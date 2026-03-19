@@ -1,37 +1,101 @@
 apply plugin: 'com.android.library'
-apply from: "${rootDir.path}/gradle/basic.gradle"
+apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-parcelize'
+apply plugin: 'kotlin-kapt'
 
 android {
+    compileSdkVersion 35
+    buildToolsVersion "35.0.0"
     namespace "per.goweii.basic.ui"
+
+    defaultConfig {
+        minSdkVersion 21
+        targetSdkVersion 35
+        versionCode 91
+        versionName "2.3.5"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled true
+    }
+
+    buildFeatures {
+        viewBinding true
+        dataBinding true
+    }
+
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'),
+                    "${rootProject.rootDir}/proguard-rules.pro",
+                    'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'),
+                    "${rootProject.rootDir}/proguard-rules.pro",
+                    'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    resourcePrefix project.name + "_"
+
+    lintOptions {
+        abortOnError false
+    }
+}
+
+repositories {
+    mavenCentral()
 }
 
 dependencies {
+    implementation libs.androidx.core
+    implementation libs.androidx.core.ktx
+
+    implementation libs.kotlin.stdlib.jdk7
+    implementation libs.jetbrains.kotlin.reflect
+
+    implementation libs.kotlinx.coroutines.core
+    implementation libs.kotlinx.coroutines.android
+
     api project(":basic:utils")
     api project(":basic:res")
     api project(":basic:l10n")
 
-    api rootProject.ext.dependencies.design
-    api rootProject.ext.dependencies.smartRefreshLayoutKernel
-    api rootProject.ext.dependencies.smartRefreshHeaderClassics
-    api rootProject.ext.dependencies.smartRefreshHeaderTwoLevel
-    api rootProject.ext.dependencies.smartRefreshFooterClassics
-    api rootProject.ext.dependencies.bravh
-    api rootProject.ext.dependencies.recyclerview
-    api rootProject.ext.dependencies.anyLayer
-    api rootProject.ext.dependencies.actionBarEx
-    api rootProject.ext.dependencies.percentImageView
-    api rootProject.ext.dependencies.roundedimageview
-    api rootProject.ext.dependencies.circleimageview
-    api rootProject.ext.dependencies.magicIndicator
-    api rootProject.ext.dependencies.materialProgressBar
-    api rootProject.ext.dependencies.shadowLayout
-//    api rootProject.ext.dependencies.blurred
-//    api rootProject.ext.dependencies.visualeffectCore
-//    api rootProject.ext.dependencies.visualeffectView
-//    api rootProject.ext.dependencies.visualeffectBlur
+    api libs.material
 
-    implementation 'com.github.woxingxiao:BounceScrollView:1.5-androidx'
-}
-repositories {
-    mavenCentral()
+    api libs.refresh.layout.kernel
+    api libs.refresh.header.classics
+    api libs.refresh.header.two.level
+    api libs.refresh.footer.classics
+
+    api libs.baserecyclerviewadapterhelper
+
+    api libs.recyclerview
+
+    api libs.anylayer
+    api libs.actionbarex
+
+    api libs.percentimageview
+    api libs.roundedimageview
+    api libs.circleimageview
+
+    api libs.magicindicator
+
+    api libs.materialprogressbar
+
+    api libs.shadowlayout
+
+    implementation libs.bouncescrollview
 }

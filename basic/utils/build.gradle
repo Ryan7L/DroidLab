@@ -1,12 +1,70 @@
 apply plugin: 'com.android.library'
-apply from: "${rootDir.path}/gradle/basic.gradle"
+apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-parcelize'
+apply plugin: 'kotlin-kapt'
 
 android {
+    compileSdkVersion 35
+    buildToolsVersion "35.0.0"
     namespace "per.goweii.basic.utils"
+
+    defaultConfig {
+        minSdkVersion 21
+        targetSdkVersion 35
+        versionCode 91
+        versionName "2.3.5"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled true
+    }
+
+    buildFeatures {
+        viewBinding true
+        dataBinding true
+    }
+
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'),
+                    "${rootProject.rootDir}/proguard-rules.pro",
+                    'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'),
+                    "${rootProject.rootDir}/proguard-rules.pro",
+                    'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    resourcePrefix project.name + "_"
+
+    lintOptions {
+        abortOnError false
+    }
 }
 
 dependencies {
-    //debugImplementation rootProject.ext.dependencies.ponyo
-    api rootProject.ext.dependencies.ponyoLog
-    api rootProject.ext.dependencies.ponyoCrash
+    implementation libs.androidx.core
+    implementation libs.androidx.core.ktx
+
+    implementation libs.kotlin.stdlib.jdk7
+    implementation libs.jetbrains.kotlin.reflect
+
+    implementation libs.kotlinx.coroutines.core
+    implementation libs.kotlinx.coroutines.android
+
+    api libs.ponyo.log
+    api libs.ponyo.crash
 }

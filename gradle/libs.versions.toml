@@ -1,6 +1,126 @@
 [versions]
+agp = "8.7.0"
+actionbarex = "3.3.0"
+anylayer = "5.0.0-alpha02"
+anypermission = "1.1.2"
+appcompat = "1.7.1"
+banner = "1.4.10"
+baserecyclerviewadapterhelper = "2.9.50"
+biometric = "1.4.0-alpha04"
+bouncescrollview = "1.5-androidx"
+butterknifeCompiler = "10.0.0"
+cardview = "1.0.0"
+circleimageview = "2.2.0"
+consecutivescroller = "4.6.4"
+core = "1.0.0"
+coreVersion = "1.10.1"
+cropimageview = "1.2.1"
+disklrucache = "2.0.2"
+eventbus = "3.3.1"
+flexbox = "1.0.0"
+glide = "4.11.0"
+gson = "2.8.5"
+jsoup = "1.13.1"
+keyboardcompat = "1.0.0"
+kotlinReflect = "2.0.0"
+kotlinStdlibJdk7 = "2.0.0"
+kotlinxCoroutinesCore = "1.7.3"
+materialprogressbar = "1.4.2"
+lifecycleRuntimeKtx = "2.9.1"
+localbroadcastmanager = "1.1.0"
+magicindicator = "1.6.0"
+multidex = "2.0.1"
+multistateview = "1.3.2"
+palette = "1.0.0"
+percentimageview = "1.0.2"
+photoview = "2.1.3"
+playServicesAds = "22.0.0"
+ponyoLog = "1.0.0"
+recyclerview = "1.4.0"
+refreshLayoutKernel = "2.0.3"
+roomRuntime = "2.7.1"
+roundedimageview = "2.3.0"
+rxhttp = "2.2.12"
+shadowlayout = "3.1.7"
+swipeback = "3.1.0-beta"
+swipelayout = "1.2.0"
+persistentcookiejar = "v1.0.1"
+reveallayout = "1.3.4"
+startupRuntime = "1.2.0"
+webkit = "1.14.0"
 
 [libraries]
+actionbarex = { module = "com.github.goweii:ActionBarEx", version.ref = "actionbarex" }
+androidx-core = { module = "androidx.core:core", version.ref = "coreVersion" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreVersion" }
+anylayer = { module = "com.github.goweii:AnyLayer", version.ref = "anylayer" }
+anypermission = { module = "com.github.goweii:AnyPermission", version.ref = "anypermission" }
+appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+banner = { module = "com.youth.banner:banner", version.ref = "banner" }
+baserecyclerviewadapterhelper = { module = "com.github.CymChad:BaseRecyclerViewAdapterHelper", version.ref = "baserecyclerviewadapterhelper" }
+biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+bouncescrollview = { module = "com.github.woxingxiao:BounceScrollView", version.ref = "bouncescrollview" }
+butterknife = { module = "com.jakewharton:butterknife", version.ref = "butterknifeCompiler" }
+butterknife-compiler = { module = "com.jakewharton:butterknife-compiler", version.ref = "butterknifeCompiler" }
+cardview = { module = "androidx.cardview:cardview", version.ref = "cardview" }
+circleimageview = { module = "de.hdodenhof:circleimageview", version.ref = "circleimageview" }
+compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
+consecutivescroller = { module = "com.github.donkingliang:ConsecutiveScroller", version.ref = "consecutivescroller" }
+core = { module = "per.goweii.codex:core", version.ref = "core" }
+cropimageview = { module = "com.github.goweii:CropImageView", version.ref = "cropimageview" }
+decorator-beep = { module = "per.goweii.codex:decorator-beep", version.ref = "core" }
+decorator-finder-wechat = { module = "per.goweii.codex:decorator-finder-wechat", version.ref = "core" }
+decorator-frozen = { module = "per.goweii.codex:decorator-frozen", version.ref = "core" }
+decorator-gesture = { module = "per.goweii.codex:decorator-gesture", version.ref = "core" }
+decorator-vibrate = { module = "per.goweii.codex:decorator-vibrate", version.ref = "core" }
+disklrucache = { module = "com.jakewharton:disklrucache", version.ref = "disklrucache" }
+eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
+flexbox = { module = "com.google.android:flexbox", version.ref = "flexbox" }
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+heartview = { module = "com.github.goweii:HeartView", version.ref = "keyboardcompat" }
+jetbrains-kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlinReflect" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+keyboardcompat = { module = "com.github.goweii:KeyboardCompat", version.ref = "keyboardcompat" }
+kotlin-stdlib-jdk7 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk7", version.ref = "kotlinStdlibJdk7" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinxCoroutinesCore" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesCore" }
+lazyfragment = { module = "com.github.goweii.LazyFragment:lazyfragment", version.ref = "anypermission" }
+materialprogressbar = { module = "me.zhanghai.android.materialprogressbar:library", version.ref = "materialprogressbar" }
+lifecycle-compiler = { module = "androidx.lifecycle:lifecycle-compiler", version.ref = "lifecycleRuntimeKtx" }
+lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+localbroadcastmanager = { module = "androidx.localbroadcastmanager:localbroadcastmanager", version.ref = "localbroadcastmanager" }
+magicindicator = { module = "com.github.hackware1993:MagicIndicator", version.ref = "magicindicator" }
+material = { module = "com.google.android.material:material", version.ref = "flexbox" }
+multidex = { module = "androidx.multidex:multidex", version.ref = "multidex" }
+multistateview = { module = "com.github.Kennyc1012:MultiStateView", version.ref = "multistateview" }
+okhttp3-integration = { module = "com.github.bumptech.glide:okhttp3-integration", version.ref = "glide" }
+palette = { module = "androidx.palette:palette", version.ref = "palette" }
+percentimageview = { module = "com.github.goweii:PercentImageView", version.ref = "percentimageview" }
+photoview = { module = "com.github.chrisbanes:PhotoView", version.ref = "photoview" }
+play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
+ponyo-crash = { module = "per.goweii.ponyo:ponyo-crash", version.ref = "ponyoLog" }
+ponyo-log = { module = "per.goweii.ponyo:ponyo-log", version.ref = "ponyoLog" }
+processor-zxing = { module = "per.goweii.codex:processor-zxing", version.ref = "core" }
+recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
+refresh-footer-classics = { module = "com.scwang.smart:refresh-footer-classics", version.ref = "refreshLayoutKernel" }
+refresh-header-classics = { module = "com.scwang.smart:refresh-header-classics", version.ref = "refreshLayoutKernel" }
+refresh-header-two-level = { module = "com.scwang.smart:refresh-header-two-level", version.ref = "refreshLayoutKernel" }
+refresh-layout-kernel = { module = "com.scwang.smart:refresh-layout-kernel", version.ref = "refreshLayoutKernel" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
+room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRuntime" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
+roundedimageview = { module = "com.makeramen:roundedimageview", version.ref = "roundedimageview" }
+rxhttp = { module = "com.github.goweii:RxHttp", version.ref = "rxhttp" }
+shadowlayout = { module = "com.github.lihangleo2:ShadowLayout", version.ref = "shadowlayout" }
+swipeback = { module = "com.github.goweii:SwipeBack", version.ref = "swipeback" }
+swipelayout = { module = "com.daimajia.swipelayout:library", version.ref = "swipelayout" }
+persistentcookiejar = { module = "com.github.franmontiel:PersistentCookieJar", version.ref = "persistentcookiejar" }
+reveallayout = { module = "com.github.goweii:RevealLayout", version.ref = "reveallayout" }
+startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startupRuntime" }
+webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 
 [plugins]
 
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }

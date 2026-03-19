@@ -1,26 +1,97 @@
 apply plugin: 'com.android.library'
-apply from: "${rootDir.path}/gradle/basic.gradle"
+apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-parcelize'
+apply plugin: 'kotlin-kapt'
 
 android {
+    compileSdkVersion 35
+    buildToolsVersion "35.0.0"
     namespace "per.goweii.basic.core"
+
+    defaultConfig {
+        minSdkVersion 21
+        targetSdkVersion 35
+        versionCode 91
+        versionName "2.3.5"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled true
+    }
+
+    buildFeatures {
+        viewBinding true
+        dataBinding true
+    }
+
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'),
+                    "${rootProject.rootDir}/proguard-rules.pro",
+                    'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'),
+                    "${rootProject.rootDir}/proguard-rules.pro",
+                    'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    resourcePrefix project.name + "_"
+
+    lintOptions {
+        abortOnError false
+    }
 }
 
 dependencies {
+    implementation libs.androidx.core
+    implementation libs.androidx.core.ktx
+
+    implementation libs.kotlin.stdlib.jdk7
+    implementation libs.jetbrains.kotlin.reflect
+
+    implementation libs.kotlinx.coroutines.core
+    implementation libs.kotlinx.coroutines.android
+
     api project(":basic:ui")
-    implementation rootProject.ext.dependencies.multidex
-    api rootProject.ext.dependencies.localbroadcastmanager
-    api rootProject.ext.dependencies.butterknife
-    api rootProject.ext.dependencies.eventbus
-    api rootProject.ext.dependencies.gson
-    api rootProject.ext.dependencies.glide
-    kapt rootProject.ext.dependencies.glideCompiler
-    api (rootProject.ext.dependencies.glideOkhttp3) {
+
+    implementation libs.multidex
+
+    api libs.localbroadcastmanager
+
+    api libs.butterknife
+    kapt libs.butterknife.compiler
+
+    api libs.eventbus
+
+    api libs.gson
+
+    api libs.glide
+    kapt libs.compiler
+
+    api(libs.okhttp3.integration) {
         transitive = false
     }
-    api (rootProject.ext.dependencies.rxHttp) {
-        exclude group: 'com.google.code.gson'
+
+    api(libs.rxhttp) {
+        exclude group: "com.google.code.gson"
     }
-    api rootProject.ext.dependencies.anyPermission
-    api rootProject.ext.dependencies.swipeBack
-    api rootProject.ext.dependencies.lazyfragment
+
+    api libs.anypermission
+
+    api libs.swipeback
+
+    api libs.lazyfragment
 }

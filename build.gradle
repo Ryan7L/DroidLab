@@ -1,9 +1,32 @@
-apply from: "${rootDir.path}/gradle/config.gradle"
-apply from: "${rootDir.path}/gradle/version.gradle"
 
+subprojects {
+    project.configurations.all {
+        resolutionStrategy.eachDependency { details ->
+            String group = details.requested.group
+            String name = details.requested.name
+            if (group == 'androidx.annotation' && name == 'annotation') {
+                //details.useVersion rootProject.ext.versions.androidx_annotation
+            } else if (group == 'androidx.arch.core') {
+                //details.useVersion rootProject.ext.versions.androidx_arch
+            } else if (group == 'androidx.core') {
+                //details.useVersion rootProject.ext.versions.androidx_core
+            } else if (group == 'androidx.fragment' && name == 'fragment') {
+                //details.useVersion rootProject.ext.versions.androidx_fragment
+            } else if (group == 'androidx.lifecycle') {
+                //details.useVersion rootProject.ext.versions.androidx_lifecycle
+            } else if (group == 'androidx.multidex' && name == 'multidex') {
+                //details.useVersion rootProject.ext.versions.androidx_multidex
+            } else if (group == 'androidx.recyclerview' && name == 'recyclerview') {
+                //details.useVersion rootProject.ext.versions.androidx_recyclerview
+            } else if (group == 'androidx.room') {
+                //details.useVersion rootProject.ext.versions.androidx_room
+            } else if (group == 'org.xerial' && name == 'sqlite-jdbc') {
+                details.useVersion '3.34.0'
+            }
+        }
+    }
+}
 buildscript {
-    ext.kotlin_version = "2.0.0"
-    ext.kotlin_coroutines_version = "1.7.1"
     repositories {
         google()
         mavenCentral()
@@ -13,7 +36,7 @@ buildscript {
     }
     dependencies {
         classpath "com.android.tools.build:gradle:8.7.0"
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.0"
         classpath 'com.tencent.bugly:symtabfileuploader:2.2.1'
     }
 }
