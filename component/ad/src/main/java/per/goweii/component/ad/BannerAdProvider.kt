@@ -1,7 +1,6 @@
 package per.goweii.component.ad
 
 import android.content.Context
-import android.util.TypedValue
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.lifecycle.DefaultLifecycleObserver

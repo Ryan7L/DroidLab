@@ -1,0 +1,60 @@
+plugins {
+    alias(libs.plugins.android.library)
+}
+
+android{
+    namespace = "per.goweii.basic.res"
+    compileSdk = 35
+    buildToolsVersion = "35.0.0"
+    defaultConfig{
+        minSdk = 21
+        version = 91
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled = true
+    }
+    buildFeatures{
+        viewBinding = true
+        buildConfig = true
+    }
+    buildTypes {
+        release{
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+
+                "${rootProject.rootDir}/proguard-rules.pro",
+                "proguard-rules.pro"
+
+            )
+        }
+        debug{
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+
+                "${rootProject.rootDir}/proguard-rules.pro",
+                "proguard-rules.pro"
+            )
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    resourcePrefix = ""
+    lint {
+        abortOnError  = false
+    }
+}
+
+dependencies {
+    implementation (libs.androidx.core)
+    implementation (libs.androidx.core.ktx)
+
+    implementation (libs.jetbrains.kotlin.reflect)
+
+    implementation (libs.kotlinx.coroutines.core)
+    implementation (libs.kotlinx.coroutines.android)
+
+    api (libs.appcompat)
+}
