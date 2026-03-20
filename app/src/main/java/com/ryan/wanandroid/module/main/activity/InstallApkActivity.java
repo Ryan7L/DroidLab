@@ -9,15 +9,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
 
-import java.io.File;
-
-import per.goweii.anypermission.AnyPermission;
-import per.goweii.anypermission.RequestListener;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.utils.LogUtils;
 import com.ryan.wanandroid.common.WanApp;
 import com.ryan.wanandroid.utils.ThemeUtils;
+
+import java.io.File;
+
+import per.goweii.anypermission.AnyPermission;
+import per.goweii.anypermission.RequestListener;
 
 public class InstallApkActivity extends BaseActivity<BasePresenter, ViewBinding> {
     private static final String APK_PATH = "apk_path";

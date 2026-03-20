@@ -1,5 +1,12 @@
 package com.ryan.wanandroid.module.mine.presenter;
 
+import com.ryan.droidlab.core.base.BasePresenter;
+import com.ryan.droidlab.utils.file.CacheUtils;
+import com.ryan.wanandroid.http.RequestListener;
+import com.ryan.wanandroid.http.WanCache;
+import com.ryan.wanandroid.module.mine.model.MineRequest;
+import com.ryan.wanandroid.module.mine.view.SettingView;
+
 import io.reactivex.Observable;
 import io.reactivex.ObservableEmitter;
 import io.reactivex.ObservableOnSubscribe;
@@ -7,14 +14,8 @@ import io.reactivex.Observer;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.utils.file.CacheUtils;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.module.mine.model.MineRequest;
-import com.ryan.wanandroid.module.mine.view.SettingView;
 
 /**
  * @author CuiZhen

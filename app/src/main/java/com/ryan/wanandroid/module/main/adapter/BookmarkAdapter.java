@@ -8,12 +8,11 @@ import androidx.annotation.NonNull;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
+import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.db.model.ReadLaterModel;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.db.model.ReadLaterModel;
 
 /**
  * @author CuiZhen

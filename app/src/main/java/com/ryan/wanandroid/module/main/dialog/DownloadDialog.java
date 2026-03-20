@@ -10,19 +10,20 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import java.io.File;
-
-import per.goweii.anylayer.AnyLayer;
-import per.goweii.anylayer.Layer;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.droidlab.utils.coder.MD5Coder;
 import com.ryan.droidlab.utils.file.CacheUtils;
 import com.ryan.droidlab.utils.file.FileUtils;
-import per.goweii.rxhttp.download.DownloadInfo;
-import per.goweii.rxhttp.download.RxDownload;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.activity.InstallApkActivity;
+
+import java.io.File;
+
+import per.goweii.anylayer.AnyLayer;
+import per.goweii.anylayer.Layer;
+import per.goweii.rxhttp.download.DownloadInfo;
+import per.goweii.rxhttp.download.RxDownload;
 
 
 /**

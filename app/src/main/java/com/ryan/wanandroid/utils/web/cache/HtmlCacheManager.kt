@@ -1,11 +1,15 @@
 package com.ryan.wanandroid.utils.web.cache
 
 import com.jakewharton.disklrucache.DiskLruCache
-import kotlinx.coroutines.*
 import com.ryan.droidlab.utils.coder.MD5Coder
 import com.ryan.droidlab.utils.file.CacheUtils
 import com.ryan.wanandroid.utils.web.interceptor.WebHttpClient
 import com.ryan.wanandroid.utils.web.interceptor.WebHttpClient.stringRespBody
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
 

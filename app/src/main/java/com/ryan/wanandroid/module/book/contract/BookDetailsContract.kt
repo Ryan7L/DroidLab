@@ -1,15 +1,21 @@
 package com.ryan.wanandroid.module.book.contract
 
-import kotlinx.coroutines.*
 import com.ryan.droidlab.core.base.BasePresenter
 import com.ryan.droidlab.core.base.BaseView
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.book.model.BookChapterBean
 import com.ryan.wanandroid.module.book.model.BookRequest
 import com.ryan.wanandroid.module.main.model.ArticleListBean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 import kotlin.coroutines.resumeWithException
 
 interface BookDetailsView : BaseView {

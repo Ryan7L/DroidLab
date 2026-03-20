@@ -1,12 +1,13 @@
 package com.ryan.wanandroid.module.login.presenter;
 
 import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.login.model.LoginBean;
 import com.ryan.wanandroid.module.login.model.LoginRequest;
 import com.ryan.wanandroid.module.login.view.RegisterView;
 import com.ryan.wanandroid.utils.UserUtils;
+
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

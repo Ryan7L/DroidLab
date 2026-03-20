@@ -1,199 +1,146 @@
-package com.ryan.wanandroid.module.home.presenter;
+package com.ryan.wanandroid.module.home.presenter
 
-import androidx.annotation.IntRange;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.home.model.BannerBean
+import com.ryan.wanandroid.module.home.model.HomeRequest
+import com.ryan.wanandroid.module.home.view.HomeView
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.widget.CollectView
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-import java.util.List;
+class HomePresenter : BasePresenter<HomeView>() {
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.home.model.BannerBean;
-import com.ryan.wanandroid.module.home.model.HomeRequest;
-import com.ryan.wanandroid.module.home.view.HomeView;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.wanandroid.widget.CollectView;
+    private var isGetBannerSuccess = false
+    private var isGetArticleListSuccess = false
+    private var isGetTopArticleListSuccess = false
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class HomePresenter extends BasePresenter<HomeView> {
-
-    private boolean isGetBannerSuccess = false;
-    private boolean isGetArticleListSuccess = false;
-    private boolean isGetTopArticleListSuccess = false;
-
-    private void isAllFailed() {
+    private fun isAllFailed() {
         if (!isGetBannerSuccess && !isGetArticleListSuccess && !isGetTopArticleListSuccess) {
-            if (isAttach()) {
-                getBaseView().allFail();
+            if (isAttach) {
+                baseView?.allFail()
             }
         }
     }
 
-    public void getBanner() {
-        HomeRequest.getBanner(getRxLife(), new RequestListener<List<BannerBean>>() {
-            @Override
-            public void onStart() {
-            }
+    fun getBanner() {
+        HomeRequest.getBanner(rxLife, object : RequestListener<List<BannerBean>> {
+            override fun onStart() {}
 
-            @Override
-            public void onSuccess(int code, List<BannerBean> data) {
-                isGetBannerSuccess = true;
-                if (isAttach()) {
-                    getBaseView().getBannerSuccess(code, data);
+            override fun onSuccess(code: Int, data: List<BannerBean>) {
+                isGetBannerSuccess = true
+                if (isAttach) {
+                    baseView?.getBannerSuccess(code, data)
                 }
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getBannerFail(code, msg);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                baseView?.getBannerFail(code, msg)
             }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onFinish() {
-                isAllFailed();
+            override fun onFinish() {
+                isAllFailed()
             }
-        });
+        })
     }
 
-    public void getArticleList(@IntRange(from = 0) int page, boolean refresh) {
-        HomeRequest.getArticleList(getRxLife(), refresh, page, new RequestListener<ArticleListBean>() {
-            @Override
-            public void onStart() {
-            }
+    fun getArticleList(page: Int, refresh: Boolean) {
+        HomeRequest.getArticleList(rxLife, refresh, page,
+            object : RequestListener<ArticleListBean> {
 
-            @Override
-            public void onSuccess(int code, ArticleListBean data) {
-                isGetArticleListSuccess = true;
-                if (isAttach()) {
-                    getBaseView().getArticleListSuccess(code, data);
+                override fun onStart() {}
+
+                override fun onSuccess(code: Int, data: ArticleListBean) {
+                    isGetArticleListSuccess = true
+                    baseView?.getArticleListSuccess(code, data)
                 }
-            }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getArticleListFailed(code, msg);
+                override fun onFailed(code: Int, msg: String) {
+                    baseView?.getArticleListFailed(code, msg)
                 }
-            }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onFinish() {
-                isAllFailed();
-            }
-        });
+                override fun onFinish() {
+                    isAllFailed()
+                }
+            })
     }
 
-    public void getTopArticleList(boolean refresh) {
-        HomeRequest.getTopArticleList(getRxLife(), refresh, new RequestListener<List<ArticleBean>>() {
-            @Override
-            public void onStart() {
-            }
+    fun getTopArticleList(refresh: Boolean) {
+        HomeRequest.getTopArticleList(rxLife, refresh,
+            object : RequestListener<List<ArticleBean>> {
 
-            @Override
-            public void onSuccess(int code, List<ArticleBean> data) {
-                isGetTopArticleListSuccess = true;
-                if (isAttach()) {
-                    getBaseView().getTopArticleListSuccess(code, data);
+                override fun onStart() {}
+
+                override fun onSuccess(code: Int, data: List<ArticleBean>) {
+                    isGetTopArticleListSuccess = true
+                    baseView?.getTopArticleListSuccess(code, data)
                 }
-            }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getTopArticleListFailed(code, msg);
+                override fun onFailed(code: Int, msg: String) {
+                    baseView?.getTopArticleListFailed(code, msg)
                 }
-            }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onFinish() {
-                isAllFailed();
-            }
-        });
+                override fun onFinish() {
+                    isAllFailed()
+                }
+            })
     }
 
-    public void collect(ArticleBean item, final CollectView v) {
-        addToRxLife(MainRequest.collectArticle(item.getId(), new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-            }
+    fun collect(item: ArticleBean, v: CollectView) {
+        addToRxLife(
+            MainRequest.collectArticle(item.id,
+                object : RequestListener<BaseBean> {
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                item.setCollect(true);
-                if (!v.isChecked()) {
-                    v.toggle();
-                }
-                CollectionEvent.postCollectWithArticleId(item.getId());
-            }
+                    override fun onStart() {}
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (v.isChecked()) {
-                    v.toggle();
-                }
-            }
+                    override fun onSuccess(code: Int, data: BaseBean) {
+                        item.isCollect = true
+                        if (!v.isChecked) v.toggle()
+                        CollectionEvent.postCollectWithArticleId(item.id)
+                    }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                    override fun onFailed(code: Int, msg: String) {
+                        if (v.isChecked) v.toggle()
+                    }
 
-            @Override
-            public void onFinish() {
-            }
-        }));
+                    override fun onError(handle: ExceptionHandle) {}
+
+                    override fun onFinish() {}
+                })
+        )
     }
 
-    public void uncollect(ArticleBean item, final CollectView v) {
-        addToRxLife(MainRequest.uncollectArticle(item.getId(), new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-            }
+    fun uncollect(item: ArticleBean, v: CollectView) {
+        addToRxLife(
+            MainRequest.uncollectArticle(item.id,
+                object : RequestListener<BaseBean> {
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                item.setCollect(false);
-                if (v.isChecked()) {
-                    v.toggle();
-                }
-                CollectionEvent.postUnCollectWithArticleId(item.getId());
-            }
+                    override fun onStart() {}
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (!v.isChecked()) {
-                    v.toggle();
-                }
-            }
+                    override fun onSuccess(code: Int, data: BaseBean) {
+                        item.isCollect = false
+                        if (v.isChecked) v.toggle()
+                        CollectionEvent.postUnCollectWithArticleId(item.id)
+                    }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                    override fun onFailed(code: Int, msg: String) {
+                        if (!v.isChecked) v.toggle()
+                    }
 
-            @Override
-            public void onFinish() {
-            }
-        }));
+                    override fun onError(handle: ExceptionHandle) {}
+
+                    override fun onFinish() {}
+                })
+        )
     }
-
 }

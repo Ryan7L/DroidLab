@@ -1,18 +1,13 @@
 package com.ryan.wanandroid.module.question.model
 
 import androidx.annotation.IntRange
-import per.goweii.rxhttp.core.RxLife
 import com.ryan.wanandroid.http.BaseRequest
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.http.WanCache
 import com.ryan.wanandroid.module.main.model.ArticleListBean
+import per.goweii.rxhttp.core.RxLife
 
-/**
- * @author CuiZhen
- * @date 2019/5/16
- * GitHub: https://github.com/goweii
- */
 object QuestionRequest : BaseRequest() {
     fun getQuestionListCache(@IntRange(from = 1) page: Int,
                              listener: RequestListener<ArticleListBean>) {

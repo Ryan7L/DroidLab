@@ -18,15 +18,6 @@ import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.net.URLEncoder;
-import java.util.Arrays;
-import java.util.List;
-
-import butterknife.BindView;
-import per.goweii.actionbarex.ActionBarEx;
-import per.goweii.anylayer.Layer;
-
-import com.ryan.wanandroid.module.main.view.WebView;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.CopyUtils;
@@ -34,7 +25,6 @@ import com.ryan.droidlab.utils.InputMethodUtils;
 import com.ryan.droidlab.utils.IntentUtils;
 import com.ryan.droidlab.utils.LogUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
-import per.goweii.swipeback.SwipeBackAbility;
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityWebBinding;
@@ -45,11 +35,20 @@ import com.ryan.wanandroid.module.main.dialog.WebMenuDialog;
 import com.ryan.wanandroid.module.main.dialog.WebQuickDialog;
 import com.ryan.wanandroid.module.main.model.CollectArticleEntity;
 import com.ryan.wanandroid.module.main.presenter.WebPresenter;
+import com.ryan.wanandroid.module.main.view.WebView;
 import com.ryan.wanandroid.utils.GuideSPUtils;
 import com.ryan.wanandroid.utils.router.Router;
 import com.ryan.wanandroid.utils.web.WebHolder;
-import com.ryan.wanandroid.widget.CollectView;
 import com.ryan.wanandroid.utils.web.view.WebContainer;
+import com.ryan.wanandroid.widget.CollectView;
+
+import java.net.URLEncoder;
+import java.util.Arrays;
+import java.util.List;
+
+import per.goweii.actionbarex.ActionBarEx;
+import per.goweii.anylayer.Layer;
+import per.goweii.swipeback.SwipeBackAbility;
 
 /**
  * @author CuiZhen
@@ -58,21 +57,13 @@ import com.ryan.wanandroid.utils.web.view.WebContainer;
  */
 public class WebActivity extends BaseActivity<WebPresenter, ActivityWebBinding> implements WebView, SwipeBackAbility.OnlyEdge, SwipeBackAbility.ForceEdge {
 
-    @BindView(R.id.ab)
     ActionBarEx ab;
-    @BindView(R.id.et_title)
     EditText et_title;
-    @BindView(R.id.cv_collect)
     CollectView cv_collect;
-    @BindView(R.id.iv_into)
     ImageView iv_into;
-    @BindView(R.id.wc)
     WebContainer wc;
-    @BindView(R.id.iv_back)
     ImageView iv_back;
-    @BindView(R.id.iv_forward)
     ImageView iv_forward;
-    @BindView(R.id.iv_menu)
     ImageView iv_menu;
 
     private int mArticleId = -1;
@@ -123,6 +114,17 @@ public class WebActivity extends BaseActivity<WebPresenter, ActivityWebBinding> 
 
     @Override
     protected void initView() {
+        ab = binding.ab;
+        et_title = binding.ab.getView(R.id.et_title);
+        cv_collect = binding.ab.getView(R.id.cv_collect);
+        iv_into = binding.ab.getView(R.id.iv_into);
+        wc = binding.wc;
+        iv_back = binding.ivBack;
+        iv_forward = binding.ivForward;
+        iv_menu = binding.ivMenu;
+
+
+
         Uri uri = Router.getUriFrom(getIntent());
         if (uri != null) {
             mUrl = uri.toString();

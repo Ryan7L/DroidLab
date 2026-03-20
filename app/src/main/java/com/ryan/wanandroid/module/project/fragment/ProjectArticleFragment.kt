@@ -2,20 +2,16 @@ package com.ryan.wanandroid.module.project.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.chad.library.adapter.base.BaseQuickAdapter
 import com.ryan.droidlab.core.base.BaseFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentProjectArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.ChapterBean
 import com.ryan.wanandroid.module.project.presenter.ProjectArticlePresenter

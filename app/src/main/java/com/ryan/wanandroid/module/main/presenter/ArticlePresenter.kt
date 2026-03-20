@@ -2,8 +2,6 @@ package com.ryan.wanandroid.module.main.presenter
 
 import android.text.TextUtils
 import com.ryan.droidlab.core.base.BasePresenter
-import per.goweii.rxhttp.request.base.BaseBean
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.event.CollectionEvent
@@ -13,6 +11,8 @@ import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.main.view.ArticleView
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen

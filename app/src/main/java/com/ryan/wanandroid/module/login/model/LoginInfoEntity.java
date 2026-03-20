@@ -2,10 +2,10 @@ package com.ryan.wanandroid.module.login.model;
 
 import android.text.TextUtils;
 
+import com.ryan.droidlab.core.base.BaseEntity;
+
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import com.ryan.droidlab.core.base.BaseEntity;
 
 public class LoginInfoEntity extends BaseEntity {
     private final String username;

@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.utils.web.interceptor
 
+import com.ryan.wanandroid.http.GoweiiHostInterceptor
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import com.ryan.wanandroid.http.GoweiiHostInterceptor
 
 /**
  * @author CuiZhen

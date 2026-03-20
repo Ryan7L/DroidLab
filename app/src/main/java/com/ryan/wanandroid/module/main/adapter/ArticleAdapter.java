@@ -16,11 +16,6 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-
 import com.ryan.droidlab.utils.StringUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.wanandroid.R;
@@ -36,6 +31,10 @@ import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.web.cache.HtmlCacheManager;
 import com.ryan.wanandroid.widget.BravhLoadMoreView;
 import com.ryan.wanandroid.widget.CollectView;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * @author CuiZhen

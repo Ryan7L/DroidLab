@@ -1,10 +1,10 @@
 package com.ryan.wanandroid.utils
 
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.drawable.toDrawable
 import com.kennyc.view.MultiStateView
 import com.ryan.droidlab.utils.ext.gone
 import com.ryan.droidlab.utils.ext.visible
@@ -39,7 +39,7 @@ class MultiStateUtils {
             view.getView(MultiStateView.VIEW_STATE_EMPTY)?.apply {
                 val iv = findViewById<ImageView>(R.id.iv_empty)
                 if (icon == null || icon <= 0) {
-                    iv.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
+                    iv.setImageDrawable(Color.TRANSPARENT.toDrawable())
                     iv.gone()
                 } else {
                     iv.setImageResource(icon)
@@ -65,7 +65,7 @@ class MultiStateUtils {
             view.getView(MultiStateView.VIEW_STATE_ERROR)?.apply {
                 val iv = findViewById<ImageView>(R.id.iv_error)
                 if (icon == null || icon <= 0) {
-                    iv.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
+                    iv.setImageDrawable(Color.TRANSPARENT.toDrawable())
                     iv.gone()
                 } else {
                     iv.setImageResource(icon)

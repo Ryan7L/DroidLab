@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.widget;
 
 import com.chad.library.adapter.base.loadmore.LoadMoreView;
-
 import com.ryan.wanandroid.R;
 
 public final class BravhLoadMoreView extends LoadMoreView {

@@ -24,9 +24,11 @@
         app:drag_edge="bottom"
         app:show_mode="pull_out">
 
-        <include layout="@layout/layout_about_me_sponsor" />
+        <include layout="@layout/layout_about_me_sponsor"
+            android:id="@+id/sponsor"/>
 
-        <include layout="@layout/layout_about_me_info" />
+        <include layout="@layout/layout_about_me_info"
+            android:id="@+id/developerInfo"/>
 
     </com.daimajia.swipe.SwipeLayout>
 

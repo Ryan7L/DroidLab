@@ -4,14 +4,14 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.droidlab.utils.LogUtils;
+import com.ryan.wanandroid.BuildConfig;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import com.ryan.droidlab.utils.LogUtils;
-import com.ryan.wanandroid.BuildConfig;
 
 /**
  * @author CuiZhen

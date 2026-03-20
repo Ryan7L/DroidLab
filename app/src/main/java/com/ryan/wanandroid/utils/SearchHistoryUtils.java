@@ -4,10 +4,9 @@ import android.text.TextUtils;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.ryan.droidlab.utils.SPUtils;
 
 import java.util.List;
-
-import com.ryan.droidlab.utils.SPUtils;
 
 /**
  * @author CuiZhen

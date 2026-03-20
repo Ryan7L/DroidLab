@@ -1,12 +1,8 @@
 package com.ryan.wanandroid.module.home.presenter;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
 import com.ryan.wanandroid.db.model.ReadLaterModel;
 import com.ryan.wanandroid.event.CollectionEvent;
@@ -15,6 +11,11 @@ import com.ryan.wanandroid.module.home.view.WebDialogView;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.module.main.model.MainRequest;
 import com.ryan.wanandroid.widget.CollectView;
+
+import java.util.List;
+
+import per.goweii.rxhttp.request.base.BaseBean;
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

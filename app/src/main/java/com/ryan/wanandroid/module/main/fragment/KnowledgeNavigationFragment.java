@@ -8,8 +8,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager.widget.ViewPager;
 
-import butterknife.BindView;
-import per.goweii.actionbarex.ActionBarEx;
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.base.BasePresenter;
@@ -22,6 +20,8 @@ import com.ryan.wanandroid.module.navigation.fragment.NaviFragment;
 import com.ryan.wanandroid.utils.MagicIndicatorUtils;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 
+import per.goweii.actionbarex.ActionBarEx;
+
 /**
  * @author CuiZhen
  * @date 2019/5/19
@@ -29,9 +29,7 @@ import com.ryan.wanandroid.utils.RvScrollTopUtils;
  */
 public class KnowledgeNavigationFragment extends BaseFragment<BasePresenter, FragmentKnowledgeNavigationBinding> implements RvScrollTopUtils.ScrollTop {
 
-    @BindView(R.id.ab)
     ActionBarEx ab;
-    @BindView(R.id.vp)
     ViewPager vp;
 
     private FixedFragmentPagerAdapter mAdapter;
@@ -56,6 +54,8 @@ public class KnowledgeNavigationFragment extends BaseFragment<BasePresenter, Fra
 
     @Override
     protected void initView() {
+        ab = binding.ab;
+        vp = binding.vp;
         mAdapter = new FixedFragmentPagerAdapter(getChildFragmentManager());
         mAdapter.setTitles(getString(R.string.navigation), getString(R.string.architecture));
         mAdapter.setFragmentList(NaviFragment.create(), KnowledgeFragment.create());

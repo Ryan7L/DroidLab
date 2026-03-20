@@ -10,10 +10,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ScrollingView;
 
+import com.ryan.wanandroid.utils.web.WebScrollableUtils;
+
 import java.util.LinkedList;
 import java.util.List;
-
-import com.ryan.wanandroid.utils.web.WebScrollableUtils;
 
 /**
  * @author CuiZhen

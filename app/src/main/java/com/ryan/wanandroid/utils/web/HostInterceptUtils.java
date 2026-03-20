@@ -2,12 +2,12 @@ package com.ryan.wanandroid.utils.web;
 
 import android.text.TextUtils;
 
-import java.util.List;
-
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.mine.model.HostEntity;
 import com.ryan.wanandroid.utils.SettingUtils;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

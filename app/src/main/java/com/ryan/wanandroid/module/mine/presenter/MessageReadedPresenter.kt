@@ -2,13 +2,13 @@ package com.ryan.wanandroid.module.mine.presenter
 
 import com.google.gson.stream.MalformedJsonException
 import com.ryan.droidlab.core.base.BasePresenter
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.module.main.model.ListBean
 import com.ryan.wanandroid.module.mine.model.MessageBean
 import com.ryan.wanandroid.module.mine.model.MineRequest
 import com.ryan.wanandroid.module.mine.view.MessageReadedView
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen

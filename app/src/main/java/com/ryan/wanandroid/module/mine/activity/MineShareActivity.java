@@ -12,14 +12,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import butterknife.BindView;
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.utils.SmartRefreshUtils;
 import com.ryan.droidlab.ui.toast.ToastMaker;
@@ -40,6 +32,13 @@ import com.ryan.wanandroid.module.mine.view.MineShareView;
 import com.ryan.wanandroid.utils.MultiStateUtils;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 import com.ryan.wanandroid.widget.CollectView;
+import com.scwang.smart.refresh.layout.SmartRefreshLayout;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import per.goweii.actionbarex.common.ActionBarCommon;
+import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 
 /**
  * @author CuiZhen
@@ -50,13 +49,9 @@ public class MineShareActivity extends BaseActivity<MineSharePresenter, Activity
 
     public static final int PAGE_START = 1;
 
-    @BindView(R.id.abc)
     ActionBarCommon abc;
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.srl)
     SmartRefreshLayout srl;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private SmartRefreshUtils mSmartRefreshUtils;
@@ -123,6 +118,10 @@ public class MineShareActivity extends BaseActivity<MineSharePresenter, Activity
 
     @Override
     protected void initView() {
+        abc = binding.abc;
+        msv = binding.msv;
+        srl = binding.srl;
+        rv = binding.rv;
         abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
             @Override
             public void onClick(View v) {

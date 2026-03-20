@@ -1,28 +1,21 @@
 package com.ryan.wanandroid.module.mine.fragment;
 
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import butterknife.BindView;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.utils.SmartRefreshUtils;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
@@ -34,6 +27,10 @@ import com.ryan.wanandroid.utils.MultiStateUtils;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.widget.CollectView;
+import com.scwang.smart.refresh.layout.SmartRefreshLayout;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 /**
  * @author CuiZhen
@@ -44,11 +41,8 @@ public class CollectionArticleFragment extends BaseFragment<CollectionArticlePre
 
     public static final int PAGE_START = 0;
 
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.srl)
     SmartRefreshLayout srl;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private SmartRefreshUtils mSmartRefreshUtils;
@@ -111,6 +105,9 @@ public class CollectionArticleFragment extends BaseFragment<CollectionArticlePre
 
     @Override
     protected void initView() {
+        msv = binding.msv;
+        srl = binding.srl;
+        rv = binding.rv;
         mSmartRefreshUtils = SmartRefreshUtils.with(srl);
         mSmartRefreshUtils.pureScrollMode();
         mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {

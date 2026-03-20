@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.module.mine.view;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BaseView;
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

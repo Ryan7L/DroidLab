@@ -1,17 +1,18 @@
 package com.ryan.wanandroid.module.mine.presenter;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.ui.toast.ToastMaker;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
 import com.ryan.wanandroid.module.main.model.MainRequest;
 import com.ryan.wanandroid.module.mine.model.MineRequest;
 import com.ryan.wanandroid.module.mine.view.CollectionLinkView;
+
+import java.util.List;
+
+import per.goweii.rxhttp.request.base.BaseBean;
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

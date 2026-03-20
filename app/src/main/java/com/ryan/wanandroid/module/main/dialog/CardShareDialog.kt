@@ -12,15 +12,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import per.goweii.anylayer.Layer
-import per.goweii.anylayer.utils.AnimatorHelper
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
 import com.ryan.droidlab.core.permission.PermissionUtils
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.ShareUtils
 import com.ryan.droidlab.utils.bitmap.BitmapUtils
 import com.ryan.wanandroid.R
+import per.goweii.anylayer.Layer
+import per.goweii.anylayer.utils.AnimatorHelper
+import per.goweii.anypermission.RequestListener
+import per.goweii.anypermission.RuntimeRequester
 
 class CardShareDialog(
         context: Context,

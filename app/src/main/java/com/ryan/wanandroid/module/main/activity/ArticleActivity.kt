@@ -20,18 +20,12 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.gms.ads.AdSize
-import per.goweii.anylayer.Layer
-import per.goweii.anylayer.guide.GuideLayer
+import com.ryan.droidlab.ad.BannerAdProvider
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.droidlab.utils.ext.invisible
 import com.ryan.droidlab.utils.ext.visible
-import com.ryan.wanandroid.utils.GoogleAdUnitIds
-import com.ryan.droidlab.ad.BannerAdProvider
-import per.goweii.statusbarcompat.StatusBarCompat
-import per.goweii.swipeback.SwipeBackAbility
-import per.goweii.swipeback.SwipeBackDirection
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
 import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
@@ -39,6 +33,7 @@ import com.ryan.wanandroid.module.main.presenter.ArticlePresenter
 import com.ryan.wanandroid.module.main.utils.FloatIconTouchListener
 import com.ryan.wanandroid.module.main.view.ArticleView
 import com.ryan.wanandroid.utils.DarkModeUtils
+import com.ryan.wanandroid.utils.GoogleAdUnitIds
 import com.ryan.wanandroid.utils.GuideSPUtils
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.RecommendManager
@@ -50,6 +45,11 @@ import com.ryan.wanandroid.utils.web.WebHolder.with
 import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
 import com.ryan.wanandroid.utils.web.interceptor.WebReadingModeInterceptor
 import com.ryan.wanandroid.utils.web.interceptor.WebResUrlInterceptor
+import per.goweii.anylayer.Layer
+import per.goweii.anylayer.guide.GuideLayer
+import per.goweii.statusbarcompat.StatusBarCompat
+import per.goweii.swipeback.SwipeBackAbility
+import per.goweii.swipeback.SwipeBackDirection
 
 /**
  * @author CuiZhen

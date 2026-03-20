@@ -8,13 +8,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.wanandroid.widget.ImagePreviewView
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.widget.SwipeLayout
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.utils.ImageLoader
-import com.ryan.wanandroid.widget.ImagePreviewView
 
 /**
  * @author CuiZhen

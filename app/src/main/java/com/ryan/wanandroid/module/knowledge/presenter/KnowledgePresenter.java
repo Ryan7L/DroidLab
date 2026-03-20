@@ -1,13 +1,14 @@
 package com.ryan.wanandroid.module.knowledge.presenter;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.knowledge.model.KnowledgeRequest;
 import com.ryan.wanandroid.module.knowledge.view.KnowledgeView;
 import com.ryan.wanandroid.module.main.model.ChapterBean;
+
+import java.util.List;
+
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.module.mine.view;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BaseView;
 import com.ryan.wanandroid.db.model.ReadRecordModel;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

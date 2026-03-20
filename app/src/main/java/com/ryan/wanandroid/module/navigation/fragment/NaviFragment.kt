@@ -1,117 +1,78 @@
-package com.ryan.wanandroid.module.navigation.fragment;
+package com.ryan.wanandroid.module.navigation.fragment
 
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
+import com.ryan.wanandroid.module.navigation.adapter.NaviAdapter
+import com.ryan.wanandroid.module.navigation.model.NaviBean
+import com.ryan.wanandroid.module.navigation.presenter.NaviPresenter
+import com.ryan.wanandroid.module.navigation.view.NaviView
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.utils.UrlOpenUtils
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+class NaviFragment : BaseFragment<NaviPresenter, FragmentKnowledgeNavigationChildBinding>(),
+    RvScrollTopUtils.ScrollTop, NaviView {
 
-import com.kennyc.view.MultiStateView;
-
-import java.util.List;
-
-import butterknife.BindView;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.navigation.adapter.NaviAdapter;
-import com.ryan.wanandroid.module.navigation.model.NaviBean;
-import com.ryan.wanandroid.module.navigation.presenter.NaviPresenter;
-import com.ryan.wanandroid.module.navigation.view.NaviView;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-import com.ryan.wanandroid.utils.UrlOpenUtils;
-
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class NaviFragment extends BaseFragment<NaviPresenter, FragmentKnowledgeNavigationChildBinding> implements RvScrollTopUtils.ScrollTop, NaviView {
-
-    @BindView(R.id.msv)
-    MultiStateView msv;
-    @BindView(R.id.rv)
-    RecyclerView rv;
-
-    private NaviAdapter mAdapter;
-
-    public static NaviFragment create() {
-        return new NaviFragment();
+    companion object {
+        @JvmStatic
+        fun create() = NaviFragment()
     }
 
-    @Nullable
-    @Override
-    protected FragmentKnowledgeNavigationChildBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentKnowledgeNavigationChildBinding.inflate(inflater, container, false);
-    }
+    private lateinit var mAdapter: NaviAdapter
 
-    @Nullable
-    @Override
-    protected NaviPresenter initPresenter() {
-        return new NaviPresenter();
-    }
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentKnowledgeNavigationChildBinding.inflate(inflater, container, false)
 
-    @Override
-    protected void initView() {
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new NaviAdapter();
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnItemClickListener(new NaviAdapter.OnItemClickListener() {
-            @Override
-            public void onClick(ArticleBean bean, int pos) {
-                UrlOpenUtils.Companion.with(bean).open(getContext());
+    override fun initPresenter() = NaviPresenter()
+
+    override fun initView() {
+        binding.rv.layoutManager = LinearLayoutManager(context)
+        mAdapter = NaviAdapter().apply {
+            setEnableLoadMore(false)
+            setOnItemClickListener { bean, _ ->
+                UrlOpenUtils.with(bean).open(context)
             }
-        });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                presenter.getKnowledgeList();
-            }
-        });
+        }
+        binding.rv.adapter = mAdapter
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
+            MultiStateUtils.toLoading(binding.msv)
+            presenter.getKnowledgeList()
+        }
     }
 
-    @Override
-    protected void loadData() {
-        MultiStateUtils.toLoading(msv);
-        presenter.getKnowledgeListCache();
+    override fun loadData() {
+        MultiStateUtils.toLoading(binding.msv)
+        presenter.getKnowledgeListCache()
     }
 
-    @Override
-    public void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
         if (isFirstVisible) {
-            presenter.getKnowledgeList();
+            presenter.getKnowledgeList()
         }
     }
 
-    @Override
-    public void scrollTop() {
-        if (isAdded() && !isDetached()) {
-            RvScrollTopUtils.smoothScrollTop(rv);
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(binding.rv)
         }
     }
 
-    @Override
-    public void getNaviListSuccess(int code, List<NaviBean> data) {
-        mAdapter.setNewData(data);
-        if (data == null || data.isEmpty()) {
-            MultiStateUtils.toEmpty(msv);
+    override fun getNaviListSuccess(code: Int, data: List<NaviBean>) {
+        mAdapter.setNewData(data)
+        if (data.isEmpty()) {
+            MultiStateUtils.toEmpty(binding.msv)
         } else {
-            MultiStateUtils.toContent(msv);
+            MultiStateUtils.toContent(binding.msv)
         }
     }
 
-    @Override
-    public void getNaviListFail(int code, String msg) {
-        ToastMaker.showShort(msg);
-        MultiStateUtils.toError(msv);
+    override fun getNaviListFail(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
+        MultiStateUtils.toError(binding.msv)
     }
 }

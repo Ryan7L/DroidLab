@@ -1,909 +1,713 @@
-package com.ryan.wanandroid.module.home.fragment;
+package com.ryan.wanandroid.module.home.fragment
 
-import android.animation.Animator;
-import android.animation.ObjectAnimator;
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.ColorDrawable;
-import android.os.Build;
-import android.text.TextUtils;
-import android.view.HapticFeedbackConstants;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
+import android.animation.Animator
+import android.animation.ObjectAnimator
+import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import androidx.activity.OnBackPressedCallback
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.graphics.toColorInt
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.chad.library.adapter.base.BaseViewHolder
+import com.chad.library.adapter.base.entity.MultiItemEntity
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.glide.GlideHelper
+import com.ryan.droidlab.core.glide.transformation.BlurTransformation
+import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.ColorUtils
+import com.ryan.droidlab.utils.ResUtils
+import com.ryan.droidlab.utils.display.DisplayInfoUtils
+import com.ryan.droidlab.utils.listener.OnClickListener2
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.databinding.FragmentHomeBinding
+import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
+import com.ryan.wanandroid.event.CloseSecondFloorEvent
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.event.HomeActionBarEvent
+import com.ryan.wanandroid.event.LoginEvent
+import com.ryan.wanandroid.event.SettingChangeEvent
+import com.ryan.wanandroid.module.book.fragment.BookFragment
+import com.ryan.wanandroid.module.home.activity.SearchActivity
+import com.ryan.wanandroid.module.home.model.BannerBean
+import com.ryan.wanandroid.module.home.presenter.HomePresenter
+import com.ryan.wanandroid.module.home.view.HomeView
+import com.ryan.wanandroid.module.main.activity.ScanActivity
+import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
+import com.ryan.wanandroid.module.main.dialog.WebDialog
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.ConfigBean
+import com.ryan.wanandroid.module.main.model.RecommendBean
+import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider
+import com.ryan.wanandroid.utils.ConfigUtils
+import com.ryan.wanandroid.utils.DarkModeUtils
+import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RecommendManager
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.utils.SettingUtils
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.router.Router
+import com.ryan.wanandroid.widget.CollectView
+import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader
+import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
+import com.scwang.smart.refresh.layout.api.RefreshHeader
+import com.scwang.smart.refresh.layout.api.RefreshLayout
+import com.scwang.smart.refresh.layout.constant.RefreshState
+import com.youth.banner.Banner
+import com.youth.banner.BannerConfig
+import com.youth.banner.Transformer
+import com.youth.banner.loader.ImageLoaderInterface
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
+import per.goweii.anylayer.Layer
+import per.goweii.cropimageview.CropImageView
+import per.goweii.statusbarcompat.utils.LuminanceUtils
 
-import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
-import androidx.recyclerview.widget.LinearLayoutManager;
+class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrollTopUtils.ScrollTop,
+    HomeView {
 
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
-import com.chad.library.adapter.base.entity.MultiItemEntity;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.core.glide.GlideHelper;
-import com.ryan.droidlab.core.glide.transformation.BlurTransformation;
-import com.ryan.droidlab.core.utils.SmartRefreshUtils;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.ColorUtils;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.droidlab.utils.display.DisplayInfoUtils;
-import com.ryan.droidlab.utils.listener.OnClickListener2;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.databinding.FragmentHomeBinding;
-import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent;
-import com.ryan.wanandroid.event.CloseSecondFloorEvent;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.event.HomeActionBarEvent;
-import com.ryan.wanandroid.event.LoginEvent;
-import com.ryan.wanandroid.event.SettingChangeEvent;
-import com.ryan.wanandroid.module.book.fragment.BookFragment;
-import com.ryan.wanandroid.module.home.activity.SearchActivity;
-import com.ryan.wanandroid.module.home.model.BannerBean;
-import com.ryan.wanandroid.module.home.presenter.HomePresenter;
-import com.ryan.wanandroid.module.home.view.HomeView;
-import com.ryan.wanandroid.module.main.activity.ScanActivity;
-import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
-import com.ryan.wanandroid.module.main.dialog.WebDialog;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.ConfigBean;
-import com.ryan.wanandroid.module.main.model.RecommendBean;
-import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider;
-import com.ryan.wanandroid.utils.ConfigUtils;
-import com.ryan.wanandroid.utils.DarkModeUtils;
-import com.ryan.wanandroid.utils.ImageLoader;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RecommendManager;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-import com.ryan.wanandroid.utils.SettingUtils;
-import com.ryan.wanandroid.utils.UrlOpenUtils;
-import com.ryan.wanandroid.utils.router.Router;
-import com.ryan.wanandroid.widget.CollectView;
-import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader;
-import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener;
-import com.scwang.smart.refresh.layout.api.RefreshHeader;
-import com.scwang.smart.refresh.layout.api.RefreshLayout;
-import com.scwang.smart.refresh.layout.constant.RefreshState;
-import com.youth.banner.Banner;
-import com.youth.banner.BannerConfig;
-import com.youth.banner.Transformer;
-import com.youth.banner.listener.OnBannerListener;
-import com.youth.banner.loader.ImageLoaderInterface;
+    companion object {
+        private const val PAGE_START = 0
 
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import kotlin.Unit;
-import kotlin.jvm.functions.Function0;
-import kotlin.jvm.functions.Function1;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.anylayer.Layer;
-import per.goweii.cropimageview.CropImageView;
-import per.goweii.statusbarcompat.utils.LuminanceUtils;
-
-/**
- * @author CuiZhen
- * @date 2019/5/11
- * GitHub: https://github.com/goweii
- */
-public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBinding> implements RvScrollTopUtils.ScrollTop, HomeView {
-
-    private static final int PAGE_START = 0;
-
-
-    private Banner mBanner;
-    private ArticleAdapter mAdapter;
-
-    private int currPage = PAGE_START;
-    private SmartRefreshUtils mSmartRefreshUtils;
-    private List<Object> mBannerDatas;
-    private WebDialog mWebDialog;
-
-    public static HomeFragment create() {
-        return new HomeFragment();
+        @JvmStatic
+        fun create() = HomeFragment()
     }
 
+    private var mBanner: Banner? = null
+    private lateinit var mAdapter: ArticleAdapter
+
+    private var currPage = PAGE_START
+    private lateinit var mSmartRefreshUtils: SmartRefreshUtils
+    private var mBannerDatas: MutableList<Any> = mutableListOf()
+    private var mWebDialog: WebDialog? = null
+
+    private var bookFragment: BookFragment? = null
+    private var onBackPressedCallback: OnBackPressedCallback? = null
+    private var secondFloorOutlineProvider: BottomDrawerViewOutlineProvider? = null
+    private var abcAnim: Animator? = null
+
+    // region EventBus
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onCollectionEvent(CollectionEvent event) {
-        if (isDetached()) {
-            return;
-        }
-        if (event.getArticleId() == -1) {
-            return;
-        }
-        mAdapter.forEach(new ArticleAdapter.ArticleForEach() {
-            @Override
-            public boolean forEach(int dataPos, int adapterPos, ArticleBean bean) {
-                if (bean.getId() == event.getArticleId()) {
-                    if (bean.isCollect() != event.isCollect()) {
-                        bean.setCollect(event.isCollect());
-                        mAdapter.notifyItemChanged(adapterPos);
+    fun onCollectionEvent(event: CollectionEvent) {
+        if (isDetached) return
+        if (event.articleId == -1) return
+        mAdapter.forEach(object : ArticleAdapter.ArticleForEach {
+            override fun forEach(dataPos: Int, adapterPos: Int, bean: ArticleBean): Boolean {
+                if (bean.id == event.articleId) {
+                    if (bean.isCollect != event.isCollect) {
+                        bean.isCollect = event.isCollect
+                        mAdapter.notifyItemChanged(adapterPos)
                     }
                     if (mWebDialog != null) {
-                        mAdapter.notifyItemChanged(adapterPos);
+                        mAdapter.notifyItemChanged(adapterPos)
                     }
-                    return true;
+                    return true
                 }
-                return false;
+                return false
             }
-        });
+        })
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onSettingChangeEvent(SettingChangeEvent event) {
-        if (isDetached()) {
-            return;
-        }
-        if (event.isShowTopChanged()) {
-            if (SettingUtils.getInstance().isShowTop()) {
-                presenter.getTopArticleList(true);
+    fun onSettingChangeEvent(event: SettingChangeEvent) {
+        if (isDetached) return
+        if (event.isShowTopChanged) {
+            if (SettingUtils.getInstance().isShowTop) {
+                presenter.getTopArticleList(true)
             } else {
-                removeTopItems();
+                removeTopItems()
             }
         }
-        if (event.isShowBannerChanged()) {
-            createHeaderBanner();
-            if (SettingUtils.getInstance().isShowBanner()) {
-                presenter.getBanner();
+        if (event.isShowBannerChanged) {
+            createHeaderBanner()
+            if (SettingUtils.getInstance().isShowBanner) {
+                presenter.getBanner()
             }
         }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onLoginEvent(LoginEvent event) {
-        if (isDetached()) {
-            return;
-        }
-        if (event.isLogin()) {
-            if (SettingUtils.getInstance().isShowTop()) {
-                presenter.getTopArticleList(true);
+    fun onLoginEvent(event: LoginEvent) {
+        if (isDetached) return
+        if (event.isLogin) {
+            if (SettingUtils.getInstance().isShowTop) {
+                presenter.getTopArticleList(true)
             }
-            currPage = PAGE_START;
-            presenter.getArticleList(currPage, true);
+            currPage = PAGE_START
+            presenter.getArticleList(currPage, true)
         } else {
-            mAdapter.notifyAllUnCollect();
+            mAdapter.notifyAllUnCollect()
         }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
-    public void onHomeActionBarEvent(HomeActionBarEvent event) {
-        event.removeSticky();
-        updateActionBarByConfig(event);
+    fun onHomeActionBarEvent(event: HomeActionBarEvent) {
+        event.removeSticky()
+        updateActionBarByConfig(event)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onCloseSecondFloorEvent(CloseSecondFloorEvent event) {
-        binding.dl.open(300);
+    fun onCloseSecondFloorEvent(event: CloseSecondFloorEvent) {
+        binding.dl.open(300)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onBannerAutoSwitchEnableEvent(BannerAutoSwitchEnableEvent event) {
-        if (mBanner == null) return;
-        if (event.isEnable()) {
+    fun onBannerAutoSwitchEnableEvent(event: BannerAutoSwitchEnableEvent) {
+        val banner = mBanner ?: return
+        if (event.isEnable) {
             if (binding.dl.isOpened()) {
-                mBanner.isAutoPlay(true);
-                mBanner.startAutoPlay();
+                banner.isAutoPlay(true)
+                banner.startAutoPlay()
             }
         } else {
-            mBanner.isAutoPlay(false);
-            mBanner.stopAutoPlay();
+            banner.isAutoPlay(false)
+            banner.stopAutoPlay()
         }
     }
 
-    @Override
-    protected boolean isRegisterEventBus() {
-        return true;
-    }
+    // endregion
 
-    @Nullable
-    @Override
-    protected FragmentHomeBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentHomeBinding.inflate(inflater, container, false);
-    }
+    override fun isRegisterEventBus() = true
 
-    @Nullable
-    @Override
-    protected HomePresenter initPresenter() {
-        return new HomePresenter();
-    }
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentHomeBinding.inflate(inflater, container, false)
 
-    @Override
-    protected void initView() {
-        binding.abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
-            @Override
-            public void onClick(View v) {
-                SearchActivity.start(getContext());
+    override fun initPresenter() = HomePresenter()
+
+    override fun initView() {
+        binding.abc.setOnRightIconClickListener { _ ->
+            SearchActivity.start(context)
+        }
+        binding.abc.setOnLeftIconClickListener { _ ->
+            activity?.let { ScanActivity.start(it) }
+        }
+
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+            pureScrollMode()
+            setRefreshListener {
+                currPage = PAGE_START
+                if (SettingUtils.getInstance().isShowBanner) presenter.getBanner()
+                if (SettingUtils.getInstance().isShowTop) presenter.getTopArticleList(true)
+                presenter.getArticleList(currPage, true)
             }
-        });
-        binding.abc.setOnLeftIconClickListener(new OnActionBarChildClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (getActivity() != null) {
-                    ScanActivity.start(getActivity());
-                }
-            }
-        });
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl);
-        mSmartRefreshUtils.pureScrollMode();
-        mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
-            @Override
-            public void onRefresh() {
-                currPage = PAGE_START;
-                if (SettingUtils.getInstance().isShowBanner()) {
-                    presenter.getBanner();
-                }
-                if (SettingUtils.getInstance().isShowTop()) {
-                    presenter.getTopArticleList(true);
-                }
-                presenter.getArticleList(currPage, true);
-            }
-        });
-        initSecondFloor();
-        binding.rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new ArticleAdapter();
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
-            @Override
-            public void onLoadMoreRequested() {
-                presenter.getArticleList(currPage, false);
-            }
-        }, binding.rv);
-//        mAdapter.setOnItemLongClickListener(new BaseQuickAdapter.OnItemLongClickListener() {
-//            @Override
-//            public boolean onItemLongClick(BaseQuickAdapter adapter, View view, int position) {
-//                showWebDialog(position);
-//                return true;
-//            }
-//        });
-        mAdapter.setOnItemChildViewClickListener(new ArticleAdapter.OnItemChildViewClickListener() {
-            @Override
-            public void onCollectClick(BaseViewHolder helper, CollectView v, int position) {
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item != null) {
-                    if (v.isChecked()) {
-                        presenter.collect(item, v);
+        }
+
+        initSecondFloor()
+
+        binding.rv.layoutManager = LinearLayoutManager(context)
+        mAdapter = ArticleAdapter().apply {
+            setEnableLoadMore(false)
+            setOnLoadMoreListener({
+                presenter.getArticleList(currPage, false)
+            }, binding.rv)
+            setOnItemChildViewClickListener(object : ArticleAdapter.OnItemChildViewClickListener {
+                override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
+                    val item = mAdapter.getArticleItem(position) ?: return
+                    if (v.isChecked) {
+                        presenter.collect(item, v)
                     } else {
-                        presenter.uncollect(item, v);
+                        presenter.uncollect(item, v)
                     }
                 }
-            }
-        });
-        createHeaderBanner();
-        binding.rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                loadData();
-            }
-        });
+            })
+        }
+
+        createHeaderBanner()
+        binding.rv.adapter = mAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv) { loadData() }
     }
 
-    private BookFragment bookFragment = null;
-    private OnBackPressedCallback onBackPressedCallback = null;
-    private BottomDrawerViewOutlineProvider secondFloorOutlineProvider = null;
-    private Animator abcAnim = null;
+    private fun initSecondFloor() {
+        val activity = activity ?: return
+        val shiciRefreshHeader = binding.srl.refreshHeader as? ShiciRefreshHeader
+        shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
 
-    private void initSecondFloor() {
-        if (getActivity() == null) return;
-        ShiciRefreshHeader shiciRefreshHeader = (ShiciRefreshHeader) binding.srl.getRefreshHeader();
-        if (shiciRefreshHeader != null) {
-            shiciRefreshHeader.setColor(ResUtils.getThemeColor(getActivity(), R.attr.colorOnMainOrSurface));
-        }
-        Fragment fragment = getChildFragmentManager().findFragmentByTag(BookFragment.class.getName());
-        if (fragment == null) {
-            bookFragment = new BookFragment();
-            FragmentTransaction ft = getChildFragmentManager().beginTransaction();
-            ft.add(R.id.fl_dl_second_floor, bookFragment, BookFragment.class.getName());
-            ft.commitAllowingStateLoss();
+        val existingFragment = childFragmentManager.findFragmentByTag(BookFragment::class.java.name)
+        bookFragment = if (existingFragment == null) {
+            BookFragment().also { bf ->
+                childFragmentManager.beginTransaction()
+                    .add(R.id.fl_dl_second_floor, bf, BookFragment::class.java.name)
+                    .commitAllowingStateLoss()
+            }
         } else {
-            bookFragment = (BookFragment) fragment;
+            existingFragment as BookFragment
         }
-        onBackPressedCallback = new OnBackPressedCallback(false) {
-            @Override
-            public void handleOnBackPressed() {
-                binding.dl.open(300);
-            }
-        };
-        getActivity().getOnBackPressedDispatcher().addCallback(onBackPressedCallback);
-        View bottomBar = getActivity().getWindow().getDecorView().findViewById(R.id.fl_bottom_bar);
 
-        binding.flDlSecondFloor.setPadding(0, 0, 0, (int) binding.dl.getCloseHeight());
-        binding.ivSecondFloorBackground.setAutoMoveDuration(20_000);
-        binding.ivSecondFloorBackground.setSmoothMoveAnimDuration(0);
-        binding.ivSecondFloorBackground.setCropScale(1.3F);
-        binding.ivSecondFloorBackground.setCropType(CropImageView.CropType.CENTER);
+        onBackPressedCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                binding.dl.open(300)
+            }
+        }
+        activity.onBackPressedDispatcher.addCallback(onBackPressedCallback!!)
 
-        binding.vDlContentMask.setOnClickListener(new OnClickListener2() {
-            @Override
-            public void onClick2(View v) {
-                binding.dl.open(300);
-            }
-        });
-        binding.dl.setEnable(true);
-        binding.dl.setDraggable(false);
-        binding.dl.onClosed(new Function0<Unit>() {
-            @Override
-            public Unit invoke() {
-                if (onBackPressedCallback != null) {
-                    onBackPressedCallback.setEnabled(true);
-                }
-                binding.vDlContentMask.setClickable(true);
-                binding.dl.setDraggable(true);
-                binding.ivSecondFloorBackground.setAutoMove(true);
-                mBanner.isAutoPlay(false);
-                mBanner.stopAutoPlay();
-                return null;
-            }
-        });
-        binding.dl.onOpened(new Function0<Unit>() {
-            @Override
-            public Unit invoke() {
-                if (onBackPressedCallback != null) {
-                    onBackPressedCallback.setEnabled(false);
-                }
-                binding.vDlContentMask.setClickable(false);
-                binding.dl.setDraggable(false);
-                if (bookFragment != null) {
-                    getChildFragmentManager().beginTransaction().hide(bookFragment).commitAllowingStateLoss();
-                }
-                binding.ivSecondFloorBackground.setAutoMove(false);
-                mBanner.isAutoPlay(true);
-                mBanner.startAutoPlay();
-                return null;
-            }
-        });
-        binding.dl.onDragStart(new Function0<Unit>() {
-            @Override
-            public Unit invoke() {
-                if (mBanner != null) {
-                    mBanner.isAutoPlay(false);
-                    mBanner.stopAutoPlay();
-                }
-                return null;
-            }
-        });
-        binding.dl.onDragEnd(new Function0<Unit>() {
-            @Override
-            public Unit invoke() {
-                return null;
-            }
-        });
-        secondFloorOutlineProvider = new BottomDrawerViewOutlineProvider(ResUtils.getDimens(R.dimen.round_radius));
-        secondFloorOutlineProvider.setToView(binding.flDlContent);
-        binding.dl.onDragging(new Function1<Float, Unit>() {
-            @Override
-            public Unit invoke(Float f) {
-                bottomBar.setTranslationY(bottomBar.getHeight() * f);
-                binding.flDlSecondFloor.setAlpha(f);
-                final float minScale = 0.95F;
-                float s = minScale + f * (1F - minScale);
-                binding.flDlSecondFloor.setPivotX(binding.flDlSecondFloor.getWidth() * 0.5F);
-                binding.flDlSecondFloor.setPivotY(binding.flDlSecondFloor.getHeight() * 0F);
-                binding.flDlSecondFloor.setScaleX(s);
-                binding.flDlSecondFloor.setScaleY(s);
-                secondFloorOutlineProvider.updateFaction(f);
-                final float bgScale = 1.3F;
-                binding.ivSecondFloorBackground.setCropScale(bgScale + (1F - f) * (1F - bgScale));
-                if ((abcAnim == null || !abcAnim.isRunning())) {
-                    binding.abc.setTranslationY(-binding.abc.getHeight() * f);
-                }
-                final float minAlpha = 0.0F;
-                final float fromFaction = 0.6F;
-                if (f < fromFaction) {
-                    binding.srl.setAlpha(1F);
-                    binding.vDlContentMask.setAlpha(0);
+        val bottomBar = activity.window.decorView.findViewById<View>(R.id.fl_bottom_bar)
 
-                    binding.vDlContentHandle.setAlpha(0);
+        binding.flDlSecondFloor.setPadding(0, 0, 0, binding.dl.getCloseHeight())
+        binding.ivSecondFloorBackground.apply {
+            autoMoveDuration = 20_000
+            smoothMoveAnimDuration = 0
+            cropScale = 1.3f
+            cropType = CropImageView.CropType.CENTER
+        }
+
+        binding.vDlContentMask.setOnClickListener(object : OnClickListener2() {
+            override fun onClick2(v: View) {
+                binding.dl.open(300)
+            }
+        })
+
+        binding.dl.apply {
+            setEnable(true)
+            setDraggable(false)
+            onClosed {
+                onBackPressedCallback?.isEnabled = true
+                binding.vDlContentMask.isClickable = true
+                setDraggable(true)
+                binding.ivSecondFloorBackground.setAutoMove(true)
+                mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
+            }
+            onOpened {
+                onBackPressedCallback?.isEnabled = false
+                binding.vDlContentMask.isClickable = false
+                setDraggable(false)
+                bookFragment?.let {
+                    childFragmentManager.beginTransaction().hide(it).commitAllowingStateLoss()
+                }
+                binding.ivSecondFloorBackground.setAutoMove(false)
+                mBanner?.apply { isAutoPlay(true); startAutoPlay() }
+            }
+            onDragStart {
+                mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
+            }
+            onDragEnd { }
+        }
+
+        secondFloorOutlineProvider = BottomDrawerViewOutlineProvider(
+            ResUtils.getDimens(R.dimen.round_radius)
+        ).also { it.setToView(binding.flDlContent) }
+
+        binding.dl.onDragging { f ->
+            bottomBar.translationY = bottomBar.height * f
+            binding.flDlSecondFloor.alpha = f
+            val minScale = 0.95f
+            val s = minScale + f * (1f - minScale)
+            binding.flDlSecondFloor.apply {
+                pivotX = width * 0.5f
+                pivotY = height * 0f
+                scaleX = s
+                scaleY = s
+            }
+            secondFloorOutlineProvider?.updateFaction(f)
+            binding.ivSecondFloorBackground.cropScale = 1.3f + (1f - f) * (1f - 1.3f)
+            if (abcAnim?.isRunning != true) {
+                binding.abc.translationY = -binding.abc.height * f
+            }
+            val fromFaction = 0.6f
+            if (f < fromFaction) {
+                binding.srl.alpha = 1f
+                binding.vDlContentMask.alpha = 0f
+                binding.vDlContentHandle.alpha = 0f
+            } else {
+                val fa = (f - fromFaction) / (1 - fromFaction)
+                binding.vDlContentMask.alpha = fa
+                binding.vDlContentHandle.alpha = fa
+            }
+            binding.srl.visibility = if (f == 1f) View.INVISIBLE else View.VISIBLE
+        }
+
+        binding.srl.setOnMultiListener(object : SimpleOnMultiListener() {
+            private var isSecondFloor = false
+
+            override fun onHeaderMoving(
+                header: RefreshHeader,
+                isDragging: Boolean,
+                percent: Float,
+                offset: Int,
+                headerHeight: Int,
+                maxDragHeight: Int
+            ) {
+                super.onHeaderMoving(
+                    header, isDragging, percent, offset, headerHeight, maxDragHeight
+                )
+                val secondPercent = 1.5f
+                if (!isDragging) return
+                if (percent > secondPercent) {
+                    if (!isSecondFloor) {
+                        isSecondFloor = true
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            binding.srl.performHapticFeedback(HapticFeedbackConstants.GESTURE_START)
+                        } else {
+                            binding.srl.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        }
+                        abcAnim?.cancel()
+                        abcAnim = ObjectAnimator.ofFloat(
+                            binding.abc,
+                            "translationY",
+                            binding.abc.translationY,
+                            -binding.abc.height.toFloat()
+                        ).also { it.start() }
+                        shiciRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
+                    }
                 } else {
-                    final float fa = (f - fromFaction) / (1 - fromFaction);
-                    //srl.setAlpha(minAlpha + (1F - fa) * (1F - minAlpha));
-                    binding.vDlContentMask.setAlpha(fa);
-                    binding.vDlContentHandle.setAlpha(fa);
-                }
-                if (f == 1F) {
-                    binding.srl.setVisibility(View.INVISIBLE);
-                } else {
-                    binding.srl.setVisibility(View.VISIBLE);
-                }
-                return null;
-            }
-        });
-        binding.srl.setOnMultiListener(new SimpleOnMultiListener() {
-            private boolean isSecondFloor = false;
-
-            @Override
-            public void onHeaderMoving(RefreshHeader header, boolean isDragging, float percent, int offset, int headerHeight, int maxDragHeight) {
-                super.onHeaderMoving(header, isDragging, percent, offset, headerHeight, maxDragHeight);
-                final float secondPercent = 1.5F;
-                if (isDragging) {
-                    if (percent > secondPercent) {
-                        if (!isSecondFloor) {
-                            isSecondFloor = true;
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                binding.srl.performHapticFeedback(HapticFeedbackConstants.GESTURE_START);
-                            } else {
-                                binding.srl.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                            }
-                            if (abcAnim != null) {
-                                abcAnim.cancel();
-                            }
-                            abcAnim = ObjectAnimator.ofFloat(binding.abc, "translationY", binding.abc.getTranslationY(), -binding.abc.getHeight());
-                            abcAnim.start();
-                            if (shiciRefreshHeader != null) {
-                                shiciRefreshHeader.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial));
-                            }
-                        }
-                    } else {
-                        if (isSecondFloor) {
-                            isSecondFloor = false;
-                            if (abcAnim != null) {
-                                abcAnim.cancel();
-                            }
-                            abcAnim = ObjectAnimator.ofFloat(binding.abc, "translationY", binding.abc.getTranslationY(), 0);
-                            abcAnim.start();
-                            if (shiciRefreshHeader != null) {
-                                shiciRefreshHeader.restoreToCurrState();
-                            }
-                        }
+                    if (isSecondFloor) {
+                        isSecondFloor = false
+                        abcAnim?.cancel()
+                        abcAnim = ObjectAnimator.ofFloat(
+                            binding.abc, "translationY", binding.abc.translationY, 0f
+                        ).also { it.start() }
+                        shiciRefreshHeader?.restoreToCurrState()
                     }
                 }
             }
 
-            @Override
-            public void onHeaderReleased(RefreshHeader header, int headerHeight, int maxDragHeight) {
-                super.onHeaderReleased(header, headerHeight, maxDragHeight);
-                if (isSecondFloor) {
-                    isSecondFloor = false;
-                    if (abcAnim != null) {
-                        abcAnim.cancel();
-                    }
-                    abcAnim = ObjectAnimator.ofFloat(binding.abc, "translationY", binding.abc.getTranslationY(), -binding.abc.getHeight());
-                    abcAnim.setDuration(300);
-                    abcAnim.start();
-                    binding.srl.closeHeaderOrFooter();
-                    binding.srl.finishRefresh();
-                    binding.dl.close(300);
-                    if (bookFragment != null) {
-                        getChildFragmentManager().beginTransaction().show(bookFragment).commitAllowingStateLoss();
-                    }
+            override fun onHeaderReleased(
+                header: RefreshHeader, headerHeight: Int, maxDragHeight: Int
+            ) {
+                super.onHeaderReleased(header, headerHeight, maxDragHeight)
+                if (!isSecondFloor) return
+                isSecondFloor = false
+                abcAnim?.cancel()
+                abcAnim = ObjectAnimator.ofFloat(
+                    binding.abc,
+                    "translationY",
+                    binding.abc.translationY,
+                    -binding.abc.height.toFloat()
+                ).apply {
+                    duration = 300
+                    start()
+                }
+                binding.srl.apply {
+                    closeHeaderOrFooter()
+                    finishRefresh()
+                }
+                binding.dl.close(300)
+                bookFragment?.let {
+                    childFragmentManager.beginTransaction().show(it).commitAllowingStateLoss()
                 }
             }
 
-            @Override
-            public void onStateChanged(@NonNull RefreshLayout refreshLayout, @NonNull RefreshState oldState, @NonNull RefreshState newState) {
+            override fun onStateChanged(
+                refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState
+            ) {
             }
-        });
+        })
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
+    private fun showWebDialog(position: Int) {
+        mWebDialog = WebDialog.create(context, null, mAdapter.articleData, position).apply {
+            setOnPageChangedListener(object : WebDialog.OnPageChangedListener {
+                override fun onPageChanged(pos: Int, data: ArticleBean) {
+                    val headerCount = mAdapter.headerLayoutCount
+                    var currItemPos =
+                        mAdapter.data.indexOfFirst { it is ArticleBean && it.id == data.id }
+                            .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
+                    currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
+                    binding.rv.smoothScrollToPosition(currItemPos)
+                }
+            })
+            addOnDismissListener(object : Layer.OnDismissListener {
+                override fun onPreDismiss(layer: Layer) {}
+                override fun onPostDismiss(layer: Layer) {
+                    mWebDialog = null
+                }
+            })
+            show()
+        }
     }
 
-    private void showWebDialog(int position) {
-        mWebDialog = WebDialog.create(getContext(), null, mAdapter.getArticleData(), position);
-        mWebDialog.setOnPageChangedListener(new WebDialog.OnPageChangedListener() {
-            @Override
-            public void onPageChanged(int pos, ArticleBean data) {
-                int headerCount = mAdapter.getHeaderLayoutCount();
-                int currItemPos = 0;
-                List<MultiItemEntity> datas = mAdapter.getData();
-                for (int i = 0; i < datas.size(); i++) {
-                    MultiItemEntity item = datas.get(i);
-                    if (item.getItemType() == ArticleAdapter.ITEM_TYPE_ARTICLE) {
-                        ArticleBean bean = (ArticleBean) item;
-                        if (bean.getId() == data.getId()) {
-                            currItemPos = headerCount + i;
-                            break;
-                        }
-                    }
-                }
-                if (currItemPos < 0) {
-                    currItemPos = 0;
-                }
-                if (currItemPos > mAdapter.getItemCount() - 1) {
-                    currItemPos = mAdapter.getItemCount() - 1;
-                }
-                binding.rv.smoothScrollToPosition(currItemPos);
-            }
-        });
-        mWebDialog.addOnDismissListener(new Layer.OnDismissListener() {
-            @Override
-            public void onPreDismiss(@NonNull Layer layer) {
-            }
-
-            @Override
-            public void onPostDismiss(@NonNull Layer layer) {
-                mWebDialog = null;
-            }
-        });
-        mWebDialog.show();
-    }
-
-    @Override
-    protected void loadData() {
-        ConfigBean configBean = ConfigUtils.getInstance().getConfig();
-        if (configBean.isEnableAtNow()) {
-            updateActionBarByConfig(new HomeActionBarEvent(configBean.getHomeTitle(), configBean.getActionBarBgColor(), configBean.getActionBarBgImageUrl(), configBean.getSecondFloorBgImageUrl(), configBean.getSecondFloorBgImageBlurPercent()));
+    override fun loadData() {
+        val configBean: ConfigBean = ConfigUtils.getInstance().config
+        val event = if (configBean.isEnableAtNow) {
+            HomeActionBarEvent(
+                configBean.homeTitle,
+                configBean.actionBarBgColor,
+                configBean.actionBarBgImageUrl,
+                configBean.secondFloorBgImageUrl,
+                configBean.secondFloorBgImageBlurPercent
+            )
         } else {
-            updateActionBarByConfig(new HomeActionBarEvent());
+            HomeActionBarEvent()
         }
-        MultiStateUtils.toLoading(binding.msv);
-        if (SettingUtils.getInstance().isShowBanner()) {
-            presenter.getBanner();
-        }
-        if (SettingUtils.getInstance().isShowTop()) {
-            presenter.getTopArticleList(false);
-        }
-        currPage = PAGE_START;
-        presenter.getArticleList(currPage, false);
-
-//        if (!CDKeyUtils.getInstance().isActive()) {
-//            new NativeAdProvider(requireActivity(), getViewLifecycleOwner(), GoogleAdUnitIds.ARTICLE_LIST_NATIVE_AD).load(new SimpleCallback<NativeAd>() {
-//                @Override
-//                public void onResult(NativeAd data) {
-//                    LinearLayoutManager layoutManager = (LinearLayoutManager) rv.getLayoutManager();
-//                    if (layoutManager != null) {
-//                        int lastVisibleItemPosition = layoutManager.findLastVisibleItemPosition();
-//                        mAdapter.addData(lastVisibleItemPosition + 1, new NativeAdBean(data));
-//                    }
-//                }
-//            });
-//        }
+        updateActionBarByConfig(event)
+        MultiStateUtils.toLoading(binding.msv)
+        if (SettingUtils.getInstance().isShowBanner) presenter.getBanner()
+        if (SettingUtils.getInstance().isShowTop) presenter.getTopArticleList(false)
+        currPage = PAGE_START
+        presenter.getArticleList(currPage, false)
     }
 
-    @Override
-    public void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
-        if (!isFirstVisible && binding.abc != null) {
-            binding.abc.refreshStatusBarMode();
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
+        if (!isFirstVisible) binding.abc.refreshStatusBarMode()
+        if (mBanner != null && binding.dl.isOpened()) {
+            mBanner?.apply { isAutoPlay(true); startAutoPlay() }
         }
-        if (mBanner != null) {
-            if (binding.dl.isOpened()) {
-                mBanner.isAutoPlay(true);
-                mBanner.startAutoPlay();
+    }
+
+    override fun onStop() {
+        super.onStop()
+        binding.dl.open(0)
+    }
+
+    override fun onInvisible() {
+        super.onInvisible()
+        mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
+    }
+
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(binding.rv)
+        }
+    }
+
+    private fun createHeaderBanner() {
+        if (mBanner == null && context != null) {
+            mBanner = Banner(context).apply {
+                val screenWidth = DisplayInfoUtils.getInstance().widthPixels
+                val screenHeight = DisplayInfoUtils.getInstance().heightPixels
+                val height = (minOf(screenWidth, screenHeight) * (9f / 16f)).toInt()
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)
+                setImageLoader(object : ImageLoaderInterface<ImageView> {
+                    override fun createImageView(context: Context) = ImageView(context).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    }
+
+                    override fun displayImage(context: Context, data: Any, imageView: ImageView) {
+                        imageView.scaleType = ImageView.ScaleType.FIT_XY
+                        when (data) {
+                            is BannerBean -> ImageLoader.banner(imageView, data.imagePath)
+                            is RecommendBean.BannerBean -> ImageLoader.banner(imageView, data.url)
+                        }
+                    }
+                })
+                setIndicatorGravity(BannerConfig.CENTER)
+                setBannerStyle(BannerConfig.CIRCLE_INDICATOR_TITLE_INSIDE)
+                setBannerAnimation(Transformer.Default)
+                startAutoPlay()
+                setDelayTime(5000)
+                setOnBannerListener { position ->
+                    when (val obj = mBannerDatas[position]) {
+                        is BannerBean -> UrlOpenUtils.with(obj.url).title(obj.title).open(context)
+                        is RecommendBean.BannerBean -> Router.routeTo(obj.route)
+                    }
+                }
             }
+            mAdapter.addHeaderView(mBanner, 0)
         }
+        mBanner?.visibility =
+            if (SettingUtils.getInstance().isShowBanner) View.VISIBLE else View.GONE
     }
 
-    @Override
-    public void onStop() {
-        super.onStop();
-        binding.dl.open(0);
-    }
-
-    @Override
-    protected void onInvisible() {
-        super.onInvisible();
-        if (mBanner != null) {
-            mBanner.isAutoPlay(false);
-            mBanner.stopAutoPlay();
-        }
-    }
-
-    @Override
-    public void scrollTop() {
-        if (isAdded() && !isDetached()) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv);
-        }
-    }
-
-    private void createHeaderBanner() {
-        if (mBanner == null && getContext() != null) {
-            mBanner = new Banner(getContext());
-            int screenWidth = DisplayInfoUtils.getInstance().getWidthPixels();
-            int screenHeight = DisplayInfoUtils.getInstance().getHeightPixels();
-            int height = (int) (Math.min(screenWidth, screenHeight) * (9F / 16F));
-            mBanner.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height));
-            mBanner.setImageLoader(new ImageLoaderInterface<ImageView>() {
-                @Override
-                public ImageView createImageView(Context context) {
-                    ImageView imageView = new ImageView(context);
-                    imageView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                    return imageView;
-                }
-
-                @Override
-                public void displayImage(Context context, Object data, ImageView imageView) {
-                    imageView.setScaleType(ImageView.ScaleType.FIT_XY);
-                    if (data instanceof BannerBean) {
-                        BannerBean bean = (BannerBean) data;
-                        ImageLoader.banner(imageView, bean.getImagePath());
-                    } else if (data instanceof RecommendBean.BannerBean) {
-                        RecommendBean.BannerBean bean = (RecommendBean.BannerBean) data;
-                        ImageLoader.banner(imageView, bean.getUrl());
-                    }
-                }
-            });
-            mBanner.setIndicatorGravity(BannerConfig.CENTER);
-            mBanner.setBannerStyle(BannerConfig.CIRCLE_INDICATOR_TITLE_INSIDE);
-            mBanner.setBannerAnimation(Transformer.Default);
-            mBanner.startAutoPlay();
-            mBanner.setDelayTime(5000);
-            mBanner.setOnBannerListener(new OnBannerListener() {
-                @Override
-                public void OnBannerClick(int position) {
-                    Object obj = mBannerDatas.get(position);
-                    if (obj instanceof BannerBean) {
-                        BannerBean bean = (BannerBean) obj;
-                        UrlOpenUtils.Companion.with(bean.getUrl()).title(bean.getTitle()).open(getContext());
-                    } else if (obj instanceof RecommendBean.BannerBean) {
-                        RecommendBean.BannerBean bean = (RecommendBean.BannerBean) obj;
-                        Router.routeTo(bean.getRoute());
-                    }
-                }
-            });
-            mAdapter.addHeaderView(mBanner, 0);
-        }
-        if (SettingUtils.getInstance().isShowBanner()) {
-            mBanner.setVisibility(View.VISIBLE);
-        } else {
-            mBanner.setVisibility(View.GONE);
-        }
-    }
-
-    private void removeTopItems() {
-        List<ArticleBean> list = mAdapter.getArticleData();
-        int from = -1;
-        int count = 0;
-        for (int i = 0; i < list.size(); i++) {
-            ArticleBean bean = list.get(i);
+    private fun removeTopItems() {
+        val list = mAdapter.articleData
+        var from = -1
+        var count = 0
+        for (i in list.indices) {
+            val bean = list[i]
             if (from < 0) {
-                if (bean.isTop()) {
-                    from = i;
-                }
+                if (bean.isTop) from = i
             }
             if (from >= 0) {
-                if (!bean.isTop()) {
-                    break;
-                }
-                count++;
+                if (!bean.isTop) break
+                count++
             }
         }
         if (from >= 0) {
-            for (int i = 0; i < count; i++) {
-                mAdapter.remove(from);
-            }
+            repeat(count) { mAdapter.remove(from) }
         }
     }
 
-    @Override
-    public void getBannerSuccess(int code, List<BannerBean> data) {
-        if (mBannerDatas == null) {
-            mBannerDatas = new ArrayList<>();
-        }
-        mBannerDatas.clear();
-        RecommendBean recommendBean = RecommendManager.getInstance().getBean();
-        if (recommendBean != null && recommendBean.getBannerList() != null) {
-            mBannerDatas.addAll(recommendBean.getBannerList());
-        }
-        mBannerDatas.addAll(data);
-        mBanner.setImages(mBannerDatas);
-        refreshBannerTitles();
-        mBanner.start();
-        MultiStateUtils.toContent(binding.msv);
+    // region HomeView callbacks
+
+    override fun getBannerSuccess(code: Int, data: List<BannerBean>) {
+        mBannerDatas.clear()
+        val recommendBean = RecommendManager.getInstance().bean
+        recommendBean?.bannerList?.let { mBannerDatas.addAll(it) }
+        mBannerDatas.addAll(data)
+        mBanner?.setImages(mBannerDatas)
+        refreshBannerTitles()
+        mBanner?.start()
+        MultiStateUtils.toContent(binding.msv)
 
         if (recommendBean == null) {
-            RecommendManager.getInstance().getBean(new RecommendManager.Callback() {
-                @Override
-                public void onResult(@Nullable RecommendBean recommendBean) {
-                    if (mBannerDatas == null) {
-                        mBannerDatas = new ArrayList<>();
-                    }
-                    mBannerDatas.clear();
-                    if (recommendBean != null && recommendBean.getBannerList() != null) {
-                        mBannerDatas.addAll(recommendBean.getBannerList());
-                    }
-                    mBannerDatas.addAll(data);
-                    mBanner.setImages(mBannerDatas);
-                    refreshBannerTitles();
-                    mBanner.start();
-                    MultiStateUtils.toContent(binding.msv);
+            RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
+                override fun onResult(bean: RecommendBean?) {
+                    mBannerDatas.clear()
+                    bean?.bannerList?.let { mBannerDatas.addAll(it) }
+                    mBannerDatas.addAll(data)
+                    mBanner?.setImages(mBannerDatas)
+                    refreshBannerTitles()
+                    mBanner?.start()
+                    MultiStateUtils.toContent(binding.msv)
                 }
-            });
+            })
         }
     }
 
-    @Override
-    public void getBannerFail(int code, String msg) {
-        RecommendManager.getInstance().getBean(new RecommendManager.Callback() {
-            @Override
-            public void onResult(@Nullable RecommendBean bean) {
-                if (mBannerDatas == null) {
-                    mBannerDatas = new ArrayList<>();
-                }
-                mBannerDatas.clear();
-                if (bean != null && bean.getBannerList() != null) {
-                    mBannerDatas.addAll(bean.getBannerList());
-                }
-                mBanner.setImages(mBannerDatas);
-                refreshBannerTitles();
-                mBanner.start();
-                MultiStateUtils.toContent(binding.msv);
+    override fun getBannerFail(code: Int, msg: String) {
+        RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
+            override fun onResult(bean: RecommendBean?) {
+                mBannerDatas.clear()
+                bean?.bannerList?.let { mBannerDatas.addAll(it) }
+                mBanner?.setImages(mBannerDatas)
+                refreshBannerTitles()
+                mBanner?.start()
+                MultiStateUtils.toContent(binding.msv)
             }
-        });
+        })
     }
 
-    private void refreshBannerTitles() {
-        List<String> titles = new ArrayList<>(mBannerDatas.size());
-        for (Object bean : mBannerDatas) {
-            if (bean instanceof BannerBean) {
-                titles.add(((BannerBean) bean).getTitle());
-            } else if (bean instanceof RecommendBean.BannerBean) {
-                titles.add(((RecommendBean.BannerBean) bean).getTitle());
+    private fun refreshBannerTitles() {
+        val titles = mBannerDatas.map { bean ->
+            when (bean) {
+                is BannerBean -> bean.title
+                is RecommendBean.BannerBean -> bean.title
+                else -> ""
             }
         }
-        mBanner.setBannerTitles(titles);
+        mBanner?.setBannerTitles(titles)
     }
 
-    @Override
-    public void getArticleListSuccess(int code, ArticleListBean data) {
-        currPage = data.getCurPage() + PAGE_START;
-        if (data.getCurPage() == 1) {
-            MultiStateUtils.toContent(binding.msv);
-            List<MultiItemEntity> adList = new ArrayList<>();
-            List<MultiItemEntity> newList = new ArrayList<>();
-            List<MultiItemEntity> oldList = mAdapter.getData();
-            for (MultiItemEntity item : oldList) {
-                if (item instanceof ArticleBean) {
-                    ArticleBean bean = (ArticleBean) item;
-                    if (bean.isTop()) {
-                        newList.add(bean);
-                    }
-                } else {
-                    adList.add(item);
-                }
-            }
-            newList.addAll(data.getDatas());
-            newList.addAll(adList);
-            mAdapter.setNewData(newList);
+    override fun getArticleListSuccess(code: Int, data: ArticleListBean) {
+        currPage = data.curPage + PAGE_START
+        if (data.curPage == 1) {
+            MultiStateUtils.toContent(binding.msv)
+            val topItems = mAdapter.data
+                .filterIsInstance<ArticleBean>()
+                .filter { it.isTop }
+            val adItems = mAdapter.data.filter { it !is ArticleBean }
+            val newList = mutableListOf<MultiItemEntity>()
+            newList.addAll(topItems)
+            newList.addAll(data.datas)
+            newList.addAll(adItems)
+            mAdapter.setNewData(newList)
+            mAdapter.setNewData(newList)
         } else {
-            mAdapter.addData(data.getDatas());
-            if (mWebDialog != null) {
-                mWebDialog.notifyDataSetChanged();
-            }
-            mAdapter.loadMoreComplete();
+            mAdapter.addData(data.datas)
+            mWebDialog?.notifyDataSetChanged()
+            mAdapter.loadMoreComplete()
         }
-        if (data.isOver()) {
-            mAdapter.loadMoreEnd();
+        if (data.isOver) {
+            mAdapter.loadMoreEnd()
         } else {
-            if (!mAdapter.isLoadMoreEnable()) {
-                mAdapter.setEnableLoadMore(true);
-            }
+            if (!mAdapter.isLoadMoreEnable) mAdapter.setEnableLoadMore(true)
         }
-        mSmartRefreshUtils.success();
+        mSmartRefreshUtils.success()
     }
 
-    @Override
-    public void getArticleListFailed(int code, String msg) {
-        ToastMaker.showShort(msg);
-        mSmartRefreshUtils.fail();
-        mAdapter.loadMoreFail();
+    override fun getArticleListFailed(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
+        mSmartRefreshUtils.fail()
+        mAdapter.loadMoreFail()
     }
 
-    @Override
-    public void getTopArticleListSuccess(int code, List<ArticleBean> data) {
-        MultiStateUtils.toContent(binding.msv);
-        for (ArticleBean bean : data) {
-            bean.setTop(true);
+    override fun getTopArticleListSuccess(code: Int, data: List<ArticleBean>) {
+        MultiStateUtils.toContent(binding.msv)
+        data.forEach { it.isTop = true }
+        val oldNonTop = mAdapter.data.filter {
+            it !is ArticleBean || !it.isTop
         }
-        List<MultiItemEntity> newList = new ArrayList<>(data);
-        List<MultiItemEntity> oldList = mAdapter.getData();
-        for (MultiItemEntity item : oldList) {
-            if (item instanceof ArticleBean) {
-                ArticleBean bean = (ArticleBean) item;
-                if (!bean.isTop()) {
-                    newList.add(bean);
+        val newList = (data + oldNonTop).toMutableList<MultiItemEntity>()
+        mAdapter.setNewData(newList)
+    }
+
+    override fun getTopArticleListFailed(code: Int, msg: String) {}
+
+    override fun allFail() {
+        MultiStateUtils.toError(binding.msv)
+    }
+
+    // endregion
+
+    // region ActionBar helpers
+
+    private fun updateActionBarByConfig(event: HomeActionBarEvent) {
+        if (event.homeTitle == null) {
+            binding.abc.titleTextView.setText(R.string.homepage)
+        } else {
+            binding.abc.titleTextView.text = event.homeTitle
+        }
+        clearActionBarIconMode()
+        changeActionBarBgColor(event.actionBarBgColor)
+        if (!event.actionBarBgImageUrl.isNullOrEmpty()) {
+            GlideHelper.with(context).asBitmap().load(event.actionBarBgImageUrl).getBitmap {
+                    binding.abc.background = BitmapDrawable(it)
                 }
-            } else {
-                newList.add(item);
-            }
         }
-        mAdapter.setNewData(newList);
-    }
-
-    @Override
-    public void getTopArticleListFailed(int code, String msg) {
-    }
-
-    @Override
-    public void allFail() {
-        MultiStateUtils.toError(binding.msv);
-    }
-
-    private void updateActionBarByConfig(@NonNull HomeActionBarEvent event) {
-        if (binding.abc != null) {
-            if (event.getHomeTitle() == null) {
-                binding.abc.getTitleTextView().setText(R.string.homepage);
-            } else {
-                binding.abc.getTitleTextView().setText(event.getHomeTitle());
-            }
-            clearActionBarIconMode();
-            changeActionBarBgColor(event.getActionBarBgColor());
-            if (!TextUtils.isEmpty(event.getActionBarBgImageUrl())) {
-                GlideHelper.with(getContext()).asBitmap().load(event.getActionBarBgImageUrl()).getBitmap(new SimpleCallback<Bitmap>() {
-                    @Override
-                    public void onResult(Bitmap data) {
-                        if (binding.abc != null) {
-                            binding.abc.setBackground(new BitmapDrawable(data));
-                        }
-                    }
-                });
-            }
-        }
-        if (binding.ivSecondFloorBackground != null) {
-            if (!TextUtils.isEmpty(event.getSecondFloorBgImageUrl())) {
-                GlideHelper.with(getContext()).asBitmap().load(event.getSecondFloorBgImageUrl()).transformation(new BlurTransformation(event.getSecondFloorBgImageBlurPercent())).into(binding.ivSecondFloorBackground);
-            } else {
-                setSecondFloorDefBgColor();
-            }
+        if (!event.secondFloorBgImageUrl.isNullOrEmpty()) {
+            GlideHelper.with(context).asBitmap().load(event.secondFloorBgImageUrl)
+                .transformation(BlurTransformation(event.secondFloorBgImageBlurPercent))
+                .into(binding.ivSecondFloorBackground)
+        } else {
+            setSecondFloorDefBgColor()
         }
     }
 
-    private void changeActionBarBgColor(@Nullable String colorStr) {
-        if (!TextUtils.isEmpty(colorStr)) {
+    private fun changeActionBarBgColor(colorStr: String?) {
+        if (!colorStr.isNullOrEmpty()) {
             try {
-                int color = Color.parseColor(colorStr);
-                binding.abc.setBackgroundColor(color);
-                changeActionBarMode(isColorLight(color));
-                return;
-            } catch (IllegalArgumentException ignore) {
+                val color = colorStr.toColorInt()
+                binding.abc.setBackgroundColor(color)
+                changeActionBarMode(isColorLight(color))
+                return
+            } catch (_: IllegalArgumentException) {
             }
         }
-        int color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface);
-        binding.abc.setBackgroundColor(color);
+        val color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface)
+        binding.abc.setBackgroundColor(color)
     }
 
-    private void setSecondFloorDefBgColor() {
-
-        if (binding.ivSecondFloorBackground == null) return;
-        int color = ResUtils.getThemeColor(binding.ivSecondFloorBackground, R.attr.colorMain);
-        color = ColorUtils.changingColor(color, Color.BLACK, 0.5F);
-        binding.ivSecondFloorBackground.setImageDrawable(new ColorDrawable(color));
+    private fun setSecondFloorDefBgColor() {
+        var color = ResUtils.getThemeColor(binding.ivSecondFloorBackground, R.attr.colorMain)
+        color = ColorUtils.changingColor(color, Color.BLACK, 0.5f)
+        binding.ivSecondFloorBackground.setImageDrawable(color.toDrawable())
     }
 
-    private boolean isColorLight(int color) {
-        double lumi = LuminanceUtils.calcLuminance(color);
-        Context context = getContext();
-        if (context != null) {
-            if (DarkModeUtils.isDarkMode(context)) {
-                return lumi > 0.1F;
-            }
+    private fun isColorLight(color: Int): Boolean {
+        val lumi = LuminanceUtils.calcLuminance(color)
+        val ctx = context
+        if (ctx != null && DarkModeUtils.isDarkMode(ctx)) {
+            return lumi > 0.1f
         }
-        return LuminanceUtils.isLight(lumi);
+        return LuminanceUtils.isLight(lumi)
     }
 
-    private void clearActionBarIconMode() {
-        int color = ResUtils.getThemeColor(binding.abc, R.attr.colorOnMainOrSurface);
-        binding.abc.getTitleTextView().setTextColor(color);
-        binding.abc.getLeftTextView().setTextColor(color);
-        binding.abc.getRightTextView().setTextColor(color);
-        binding.abc.getRightIconView().setColorFilter(color);
-        binding.abc.getLeftIconView().setColorFilter(color);
+    private fun clearActionBarIconMode() {
+        val color = ResUtils.getThemeColor(binding.abc, R.attr.colorOnMainOrSurface)
+        binding.abc.apply {
+            titleTextView.setTextColor(color)
+            leftTextView.setTextColor(color)
+            rightTextView.setTextColor(color)
+            rightIconView.setColorFilter(color)
+            leftIconView.setColorFilter(color)
+        }
     }
 
-    private void changeActionBarMode(boolean darkIcon) {
-        int color;
-        if (darkIcon) {
-            color = ResUtils.getThemeColor(binding.abc, R.attr.colorIconDark);
+    private fun changeActionBarMode(darkIcon: Boolean) {
+        val color = if (darkIcon) {
+            ResUtils.getThemeColor(binding.abc, R.attr.colorIconDark)
         } else {
-            color = ResUtils.getThemeColor(binding.abc, R.attr.colorIconLight);
+            ResUtils.getThemeColor(binding.abc, R.attr.colorIconLight)
         }
-        binding.abc.getTitleTextView().setTextColor(color);
-        binding.abc.getLeftTextView().setTextColor(color);
-        binding.abc.getRightTextView().setTextColor(color);
-        binding.abc.getRightIconView().setColorFilter(color);
-        binding.abc.getLeftIconView().setColorFilter(color);
+        binding.abc.apply {
+            titleTextView.setTextColor(color)
+            leftTextView.setTextColor(color)
+            rightTextView.setTextColor(color)
+            rightIconView.setColorFilter(color)
+            leftIconView.setColorFilter(color)
+        }
     }
+    // endregion
 }

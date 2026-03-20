@@ -10,8 +10,6 @@ import android.view.LayoutInflater
 import androidx.annotation.RequiresApi
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.utils.Base64Utils.decodeToBytes
-import per.goweii.swipeback.SwipeBackAbility
-import per.goweii.swipeback.SwipeBackDirection
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
@@ -20,6 +18,8 @@ import com.ryan.wanandroid.module.login.model.UserEntity
 import com.ryan.wanandroid.module.login.presenter.QuickLoginPresenter
 import com.ryan.wanandroid.module.login.view.QuickLoginView
 import com.ryan.wanandroid.utils.biometric.BiometricHelper
+import per.goweii.swipeback.SwipeBackAbility
+import per.goweii.swipeback.SwipeBackDirection
 
 class QuickLoginActivity : BaseActivity<QuickLoginPresenter, ActivityQuickLoginBinding>(), QuickLoginView, SwipeBackAbility.Direction {
     companion object {

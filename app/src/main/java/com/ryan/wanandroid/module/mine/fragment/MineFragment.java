@@ -7,24 +7,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.widget.NestedScrollView;
 
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-import com.scwang.smart.refresh.layout.api.RefreshFooter;
-import com.scwang.smart.refresh.layout.api.RefreshHeader;
-import com.scwang.smart.refresh.layout.simple.SimpleMultiListener;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import butterknife.BindView;
-import butterknife.OnClick;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.utils.SmartRefreshUtils;
 import com.ryan.wanandroid.R;
@@ -50,6 +38,12 @@ import com.ryan.wanandroid.module.mine.presenter.MinePresenter;
 import com.ryan.wanandroid.module.mine.view.MineView;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UserUtils;
+import com.scwang.smart.refresh.layout.api.RefreshFooter;
+import com.scwang.smart.refresh.layout.api.RefreshHeader;
+import com.scwang.smart.refresh.layout.simple.SimpleMultiListener;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 /**
  * @author CuiZhen
@@ -58,38 +52,9 @@ import com.ryan.wanandroid.utils.UserUtils;
  */
 public class MineFragment extends BaseFragment<MinePresenter, FragmentMineBinding> implements MineView {
 
-    @BindView(R.id.aiv_notification)
     ImageView aiv_notification;
-    @BindView(R.id.tv_notification)
     TextView tv_notification;
-    @BindView(R.id.srl)
-    SmartRefreshLayout srl;
-    @BindView(R.id.nsv)
-    NestedScrollView nsv;
-    @BindView(R.id.iv_blur)
-    ImageView iv_blur;
-    @BindView(R.id.rl_user_info)
-    RelativeLayout rl_user_info;
-    @BindView(R.id.civ_user_icon)
-    ImageView civ_user_icon;
-    @BindView(R.id.tv_user_name)
-    TextView tv_user_name;
-    @BindView(R.id.ll_user_level_ranking)
-    LinearLayout ll_user_level_ranking;
-    @BindView(R.id.ll_read_later)
-    LinearLayout ll_read_later;
-    @BindView(R.id.ll_read_record)
-    LinearLayout ll_read_record;
-    @BindView(R.id.ll_open)
-    LinearLayout ll_open;
-    @BindView(R.id.ll_about_me)
-    LinearLayout ll_about_me;
-    @BindView(R.id.tv_user_level)
-    TextView tv_user_level;
-    @BindView(R.id.tv_user_ranking)
-    TextView tv_user_ranking;
-    @BindView(R.id.tv_coin)
-    TextView tv_coin;
+
 
     private SmartRefreshUtils mSmartRefreshUtils;
 
@@ -143,6 +108,18 @@ public class MineFragment extends BaseFragment<MinePresenter, FragmentMineBindin
 
     @Override
     protected void initView() {
+        aiv_notification = binding.ab.getView(R.id.aiv_notification);
+        tv_notification = binding.ab.getView(R.id.tv_notification);
+        binding.civUserIcon.setOnClickListener(this);
+        binding.tvUserName.setOnClickListener(this);
+        binding.llCollect.setOnClickListener(this);
+        binding.llReadLater.setOnClickListener(this);
+        binding.llReadRecord.setOnClickListener(this);
+        binding.llAboutMe.setOnClickListener(this);
+        binding.llOpen.setOnClickListener(this);
+        binding.llSetting.setOnClickListener(this);
+        binding.llCoin.setOnClickListener(this);
+        binding.llShare.setOnClickListener(this);
         aiv_notification.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -152,38 +129,36 @@ public class MineFragment extends BaseFragment<MinePresenter, FragmentMineBindin
                 }
             }
         });
-        nsv.setOnScrollChangeListener(new NestedScrollView.OnScrollChangeListener() {
+        binding.nsv.setOnScrollChangeListener(new NestedScrollView.OnScrollChangeListener() {
             @Override
             public void onScrollChange(NestedScrollView nestedScrollView, int scrollX, int scrollY, int oldScrollX, int oldScrollY) {
-                if (nsv == null || rl_user_info == null) return;
-                setIvBlurHeight(rl_user_info.getMeasuredHeight() - scrollY);
+                setIvBlurHeight(binding.rlUserInfo.getMeasuredHeight() - scrollY);
             }
         });
-        srl.setOnMultiListener(new SimpleMultiListener() {
+        binding.srl.setOnMultiListener(new SimpleMultiListener() {
             @Override
             public void onHeaderMoving(RefreshHeader header, boolean isDragging, float percent, int offset, int headerHeight, int maxDragHeight) {
-                if (nsv == null || rl_user_info == null) return;
-                setIvBlurHeight(rl_user_info.getMeasuredHeight() - nsv.getScrollY() + offset);
+                setIvBlurHeight(binding.rlUserInfo.getMeasuredHeight() - binding.nsv.getScrollY() + offset);
             }
 
             @Override
             public void onFooterMoving(RefreshFooter footer, boolean isDragging, float percent, int offset, int footerHeight, int maxDragHeight) {
-                setIvBlurHeight(rl_user_info.getMeasuredHeight() - nsv.getScrollY() - offset);
+                setIvBlurHeight(binding.rlUserInfo.getMeasuredHeight() - binding.nsv.getScrollY() - offset);
             }
         });
-        mSmartRefreshUtils = SmartRefreshUtils.with(srl);
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl);
         mSmartRefreshUtils.pureScrollMode();
         setRefresh();
     }
 
     private void setIvBlurHeight(int h) {
-        if (iv_blur == null) return;
+        if (binding.ivBlur == null) return;
         if (h >= 0) {
-            iv_blur.getLayoutParams().height = h;
+            binding.ivBlur.getLayoutParams().height = h;
         } else {
-            iv_blur.getLayoutParams().height = 0;
+            binding.ivBlur.getLayoutParams().height = 0;
         }
-        iv_blur.requestLayout();
+        binding.ivBlur.requestLayout();
     }
 
     private void setRefresh() {
@@ -228,35 +203,31 @@ public class MineFragment extends BaseFragment<MinePresenter, FragmentMineBindin
     private void refreshUserInfo() {
         if (UserUtils.getInstance().isLogin()) {
             UserEntity bean = UserUtils.getInstance().getLoginUser();
-            ImageLoader.userIcon(civ_user_icon, bean.getAvatar());
-            ImageLoader.userBlur(iv_blur, bean.getCover());
-            tv_user_name.setText(bean.getUsername());
-            ll_user_level_ranking.setVisibility(View.VISIBLE);
+            ImageLoader.userIcon(binding.civUserIcon, bean.getAvatar());
+            ImageLoader.userBlur(binding.ivBlur, bean.getCover());
+            binding.tvUserName.setText(bean.getUsername());
+            binding.llUserLevelRanking.setVisibility(View.VISIBLE);
             if (presenter.mUserInfoBean != null) {
-                tv_coin.setText(presenter.mUserInfoBean.getCoinCount() + "");
-                tv_user_level.setText(presenter.mUserInfoBean.getLevel() + "");
-                tv_user_ranking.setText(presenter.mUserInfoBean.getRank() + "");
+                binding.tvCoin.setText(presenter.mUserInfoBean.getCoinCount() + "");
+                binding.tvUserLevel.setText(presenter.mUserInfoBean.getLevel() + "");
+                binding.tvUserRanking.setText(presenter.mUserInfoBean.getRank() + "");
             } else {
-                tv_user_level.setText("--");
-                tv_user_ranking.setText("--");
-                tv_coin.setText("");
+                binding.tvUserLevel.setText("--");
+                binding.tvUserRanking.setText("--");
+                binding.tvCoin.setText("");
             }
         } else {
-            civ_user_icon.setImageDrawable(new ColorDrawable(Color.TRANSPARENT));
-            iv_blur.setImageDrawable(new ColorDrawable(Color.TRANSPARENT));
-            tv_user_name.setText(getString(R.string.go_to_sign_in));
-            ll_user_level_ranking.setVisibility(View.INVISIBLE);
-            tv_user_level.setText("--");
-            tv_user_ranking.setText("--");
-            tv_coin.setText("");
+            binding.civUserIcon.setImageDrawable(new ColorDrawable(Color.TRANSPARENT));
+            binding.ivBlur.setImageDrawable(new ColorDrawable(Color.TRANSPARENT));
+            binding.tvUserName.setText(getString(R.string.go_to_sign_in));
+            binding.llUserLevelRanking.setVisibility(View.INVISIBLE);
+            binding.tvUserLevel.setText("--");
+            binding.tvUserRanking.setText("--");
+            binding.tvCoin.setText("");
         }
     }
 
-    @OnClick({
-            R.id.civ_user_icon, R.id.tv_user_name,
-            R.id.ll_collect, R.id.ll_read_later, R.id.ll_read_record, R.id.ll_about_me,
-            R.id.ll_open, R.id.ll_setting, R.id.ll_coin, R.id.ll_share
-    })
+
     @Override
     public void onClick(View v) {
         super.onClick(v);
@@ -309,18 +280,18 @@ public class MineFragment extends BaseFragment<MinePresenter, FragmentMineBindin
     @Override
     public void getUserInfoSuccess(int code, UserInfoBean data) {
         mSmartRefreshUtils.success();
-        tv_coin.setText(data.getCoinCount() + "");
-        ll_user_level_ranking.setVisibility(View.VISIBLE);
-        tv_user_level.setText(data.getLevel() + "");
-        tv_user_ranking.setText(data.getRank() + "");
+        binding.tvCoin.setText(data.getCoinCount() + "");
+        binding.llUserLevelRanking.setVisibility(View.VISIBLE);
+        binding.tvUserLevel.setText(data.getLevel() + "");
+        binding.tvUserRanking.setText(data.getRank() + "");
     }
 
     @Override
     public void getUserInfoFail(int code, String msg) {
         mSmartRefreshUtils.fail();
-        tv_coin.setText("");
-        tv_user_level.setText("--");
-        tv_user_ranking.setText("--");
+        binding.tvCoin.setText("");
+        binding.tvUserLevel.setText("--");
+        binding.tvUserRanking.setText("--");
     }
 
     @Override

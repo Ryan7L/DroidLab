@@ -14,21 +14,11 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.os.LocaleListCompat;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-
-import butterknife.BindView;
-import butterknife.OnClick;
-import butterknife.OnLongClick;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.ui.dialog.ListDialog;
 import com.ryan.droidlab.ui.dialog.TipDialog;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
-import per.goweii.rxhttp.request.base.BaseBean;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Constant;
 import com.ryan.wanandroid.databinding.ActivitySettingBinding;
@@ -43,33 +33,30 @@ import com.ryan.wanandroid.utils.UserUtils;
 import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation;
 import com.ryan.wanandroid.utils.web.HostInterceptUtils;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+import per.goweii.rxhttp.request.base.BaseBean;
+
 /**
  * @author CuiZhen
  * @date 2019/5/17
  * GitHub: https://github.com/goweii
  */
 public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySettingBinding> implements SettingView {
-    @BindView(R.id.tv_theme_mode)
     TextView tv_theme_mode;
-    @BindView(R.id.tv_show_read_later_notification_title)
     TextView tv_show_read_later_notification_title;
-    @BindView(R.id.tv_show_read_later_notification_desc)
     TextView tv_show_read_later_notification_desc;
-    @BindView(R.id.sc_show_read_later_notification)
     SwitchCompat sc_show_read_later_notification;
-    @BindView(R.id.sc_show_top)
     SwitchCompat sc_show_top;
-    @BindView(R.id.sc_show_banner)
     SwitchCompat sc_show_banner;
-    @BindView(R.id.sc_show_qa)
     SwitchCompat sc_show_qa;
-    @BindView(R.id.tv_intercept_host)
     TextView tv_intercept_host;
-    @BindView(R.id.tv_cache)
     TextView tv_cache;
-    @BindView(R.id.tv_curr_version)
     TextView tv_curr_version;
-    @BindView(R.id.ll_logout)
     LinearLayout ll_logout;
 
     private boolean mShowQA;
@@ -94,9 +81,39 @@ public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySett
     protected SettingPresenter initPresenter() {
         return new SettingPresenter();
     }
-
     @Override
     protected void initView() {
+        tv_theme_mode = binding.tvThemeMode;
+        tv_show_read_later_notification_title = binding.tvShowReadLaterNotificationTitle;
+        tv_show_read_later_notification_desc = binding.tvShowReadLaterNotificationDesc;
+        sc_show_read_later_notification = binding.scShowReadLaterNotification;
+        sc_show_top = binding.scShowTop;
+        sc_show_banner = binding.scShowBanner;
+        sc_show_qa = binding.scShowQa;
+        tv_intercept_host = binding.tvInterceptHost;
+        tv_cache = binding.tvCache;
+        tv_curr_version = binding.tvCurrVersion;
+        ll_logout = binding.llLogout;
+        binding.llLanguage.setOnClickListener(this);
+        binding.llThemeMode.setOnClickListener(this);
+        binding.llCache.setOnClickListener(this);
+        binding.llAbout.setOnClickListener(this);
+        binding.llPrivacyPolicy.setOnClickListener(this);
+        binding.llLogout.setOnClickListener(this);
+        binding.rlInterceptHost.setOnClickListener(this);
+        binding.rlInterceptHost.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                switch (v.getId()) {
+                    default:
+                        break;
+                    case R.id.rl_intercept_host:
+                        HostInterruptActivity.start(getContext());
+                        break;
+                }
+                return true;
+            }
+        });
         updateLanguage();
         updateThemeModeUI();
         mShowQA = SettingUtils.getInstance().isShowQA();
@@ -197,25 +214,10 @@ public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySett
         }
     }
 
-    @OnLongClick({R.id.rl_intercept_host})
-    public boolean onLongClick(View v) {
-        switch (v.getId()) {
-            default:
-                break;
-            case R.id.rl_intercept_host:
-                HostInterruptActivity.start(getContext());
-                break;
-        }
-        return true;
-    }
 
 
-    @OnClick({
-            R.id.ll_language,
-            R.id.rl_intercept_host, R.id.ll_theme_mode,
-            R.id.ll_cache, R.id.ll_about,
-            R.id.ll_privacy_policy, R.id.ll_logout
-    })
+
+
     @Override
     public void onClick(View v) {
         super.onClick(v);

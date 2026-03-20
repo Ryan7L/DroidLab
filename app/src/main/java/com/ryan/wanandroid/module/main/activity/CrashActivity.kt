@@ -8,11 +8,11 @@ import android.os.Bundle
 import android.os.Process
 import android.view.View
 import android.view.WindowManager
-import per.goweii.ponyo.crash.Crash
-import per.goweii.statusbarcompat.StatusBarCompat
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityCrashBinding
 import com.ryan.wanandroid.utils.DarkModeUtils
+import per.goweii.ponyo.crash.Crash
+import per.goweii.statusbarcompat.StatusBarCompat
 import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.system.exitProcess

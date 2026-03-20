@@ -6,7 +6,6 @@ import androidx.appcompat.widget.SwitchCompat;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.mine.model.HostEntity;
 

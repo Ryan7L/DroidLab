@@ -4,6 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.franmontiel.persistentcookiejar.PersistentCookieJar;
+import com.ryan.droidlab.core.common.Config;
+import com.ryan.droidlab.utils.DebugUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -11,8 +13,6 @@ import java.util.Map;
 import okhttp3.CacheControl;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
-import com.ryan.droidlab.core.common.Config;
-import com.ryan.droidlab.utils.DebugUtils;
 import per.goweii.rxhttp.request.setting.DefaultRequestSetting;
 import per.goweii.rxhttp.request.utils.HttpsCompat;
 

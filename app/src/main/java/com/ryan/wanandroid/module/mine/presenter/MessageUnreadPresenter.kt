@@ -1,14 +1,14 @@
 package com.ryan.wanandroid.module.mine.presenter
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.MainScope
 import com.ryan.droidlab.core.base.BasePresenter
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.ListBean
 import com.ryan.wanandroid.module.mine.model.MessageBean
 import com.ryan.wanandroid.module.mine.model.MineRequest
 import com.ryan.wanandroid.module.mine.view.MessageUnreadView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen

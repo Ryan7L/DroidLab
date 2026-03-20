@@ -8,6 +8,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.jakewharton.disklrucache.DiskLruCache;
+import com.ryan.droidlab.utils.coder.MD5Coder;
+import com.ryan.droidlab.utils.file.CacheUtils;
+import com.ryan.droidlab.utils.listener.SimpleListener;
+import com.ryan.wanandroid.utils.UserUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,10 +25,6 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.functions.Consumer;
 import io.reactivex.schedulers.Schedulers;
-import com.ryan.droidlab.utils.coder.MD5Coder;
-import com.ryan.droidlab.utils.file.CacheUtils;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.utils.UserUtils;
 
 /**
  * @author CuiZhen

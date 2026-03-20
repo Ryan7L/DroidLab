@@ -8,7 +8,6 @@ import android.widget.AbsListView
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import androidx.core.view.ScrollingView
-import java.util.*
 
 object DragCompat {
     private val localRect = Rect()

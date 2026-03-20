@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.module.main.model;
 
-import java.util.Objects;
-
 import com.ryan.droidlab.core.base.BaseEntity;
+
+import java.util.Objects;
 
 /**
  * @author CuiZhen

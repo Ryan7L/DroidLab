@@ -4,8 +4,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 import com.ryan.droidlab.core.base.BaseFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.droidlab.utils.listener.SimpleListener
@@ -19,6 +17,8 @@ import com.ryan.wanandroid.module.mine.presenter.MessageUnreadPresenter
 import com.ryan.wanandroid.module.mine.view.MessageUnreadView
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 /**
  * @author CuiZhen

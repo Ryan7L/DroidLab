@@ -20,6 +20,8 @@ import androidx.annotation.Nullable;
 import androidx.core.view.ScrollingView;
 
 import com.donkingliang.consecutivescroller.IConsecutiveScroller;
+import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.R;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -30,9 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import com.ryan.droidlab.utils.ResUtils;
 import per.goweii.heartview.HeartView;
-import com.ryan.wanandroid.R;
 
 /**
  * @author CuiZhen

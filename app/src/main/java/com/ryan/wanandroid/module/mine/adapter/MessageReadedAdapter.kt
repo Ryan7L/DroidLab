@@ -9,7 +9,6 @@ import com.daimajia.swipe.SwipeLayout.SwipeListener
 import com.ryan.droidlab.utils.StringUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.module.mine.model.MessageBean
-import java.util.*
 
 /**
  * @author CuiZhen

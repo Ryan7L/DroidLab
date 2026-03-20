@@ -10,11 +10,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import butterknife.BindView;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
@@ -24,9 +19,12 @@ import com.ryan.wanandroid.databinding.FragmentHostInterruptBinding;
 import com.ryan.wanandroid.module.mine.adapter.HostInterruptAdapter;
 import com.ryan.wanandroid.module.mine.dialog.AddHostDialog;
 import com.ryan.wanandroid.module.mine.model.HostEntity;
-import com.ryan.wanandroid.utils.RvConfigUtils;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
+import com.ryan.wanandroid.widget.BravhLoadMoreView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author CuiZhen
@@ -35,7 +33,6 @@ import com.ryan.wanandroid.utils.SettingUtils;
  */
 public class HostWhiteFragment extends BaseFragment<BasePresenter, FragmentHostInterruptBinding> implements RvScrollTopUtils.ScrollTop {
 
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private HostInterruptAdapter mAdapter = null;
@@ -58,9 +55,10 @@ public class HostWhiteFragment extends BaseFragment<BasePresenter, FragmentHostI
 
     @Override
     protected void initView() {
+        rv = binding.rv;
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new HostInterruptAdapter();
-        RvConfigUtils.init(mAdapter);
+        mAdapter.setLoadMoreView(new BravhLoadMoreView());
         mAdapter.setOnItemChildClickListener(new BaseQuickAdapter.OnItemChildClickListener() {
             @Override
             public void onItemChildClick(BaseQuickAdapter adapter, View view, int position) {

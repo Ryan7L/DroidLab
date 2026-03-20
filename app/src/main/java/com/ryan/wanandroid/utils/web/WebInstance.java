@@ -18,10 +18,10 @@ import android.webkit.WebViewClient;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.wanandroid.utils.web.view.ResuableWebView;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import com.ryan.wanandroid.utils.web.view.ResuableWebView;
 
 public class WebInstance {
     private static WebInstance sInstance = null;

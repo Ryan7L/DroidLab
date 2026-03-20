@@ -1,7 +1,8 @@
 package com.ryan.wanandroid.event;
 
-import io.reactivex.annotations.NonNull;
 import com.ryan.wanandroid.db.model.ReadRecordModel;
+
+import io.reactivex.annotations.NonNull;
 
 /**
  * @author CuiZhen

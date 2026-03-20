@@ -1,9 +1,10 @@
 package com.ryan.wanandroid.module.navigation.model;
 
+import com.ryan.wanandroid.module.main.model.ArticleBean;
+
 import java.util.List;
 
 import per.goweii.rxhttp.request.base.BaseBean;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
 
 /**
  * @author CuiZhen

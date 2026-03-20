@@ -15,13 +15,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewpager.widget.ViewPager;
 
-import butterknife.BindView;
-import kotlin.Unit;
-import kotlin.jvm.functions.Function1;
-import per.goweii.anylayer.Layer;
-import per.goweii.anylayer.notification.NotificationLayer;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.anypermission.RuntimeRequester;
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.permission.PermissionUtils;
@@ -60,6 +53,13 @@ import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 import com.ryan.wanandroid.utils.wanpwd.WanPwdParser;
 
+import kotlin.Unit;
+import kotlin.jvm.functions.Function1;
+import per.goweii.anylayer.Layer;
+import per.goweii.anylayer.notification.NotificationLayer;
+import per.goweii.anypermission.RequestListener;
+import per.goweii.anypermission.RuntimeRequester;
+
 public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBinding> implements MainView {
 
     private static final int REQ_CODE_PERMISSION = 1;
@@ -73,8 +73,6 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
     private static final String sTaskCopiedLink = "CopiedLink";
     private static final String sTaskReadLater = "ReadLater";
 
-    @BindView(R.id.vp)
-    ViewPager vp;
 
     private FixedFragmentPagerAdapter mPagerAdapter;
     private RuntimeRequester mRuntimeRequester;
@@ -117,12 +115,12 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
 
     @Override
     protected void initView() {
-        vp.setOffscreenPageLimit(1);
+        binding.vp.setOffscreenPageLimit(1);
         mPagerAdapter = new FixedFragmentPagerAdapter(getSupportFragmentManager());
-        vp.setAdapter(mPagerAdapter);
+        binding.vp.setAdapter(mPagerAdapter);
         mPagerAdapter.setFragmentList(new ExploreFragment(), MainFragment.create());
-        vp.setCurrentItem(1);
-        vp.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+        binding.vp.setCurrentItem(1);
+        binding.vp.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
             }
@@ -222,7 +220,7 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
     @Override
     protected void onStart() {
         super.onStart();
-        vp.postDelayed(new Runnable() {
+        binding.vp.postDelayed(new Runnable() {
             @Override
             public void run() {
                 CopiedTextProcessor.getInstance().process();
@@ -250,7 +248,7 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
         }
         // 没有复用的就重新创建
         if (mCopiedLinkDialog == null) {
-            mCopiedLinkDialog = new CopiedLinkDialog(vp, link);
+            mCopiedLinkDialog = new CopiedLinkDialog(binding.vp, link);
         }
         // 预定义任务是否完成？
         if (!mPredefinedTaskQueen.isCompleted()) {
@@ -335,10 +333,10 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
 
     @Override
     public void onBackPressed() {
-        if (vp.getCurrentItem() == 1) {
+        if (binding.vp.getCurrentItem() == 1) {
             super.onBackPressed();
         } else {
-            vp.setCurrentItem(1);
+            binding.vp.setCurrentItem(1);
         }
     }
 

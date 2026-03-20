@@ -1,75 +1,45 @@
-package com.ryan.wanandroid.module.navigation.presenter;
+package com.ryan.wanandroid.module.navigation.presenter
 
-import java.util.List;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.navigation.model.NaviBean
+import com.ryan.wanandroid.module.navigation.model.NaviRequest
+import com.ryan.wanandroid.module.navigation.view.NaviView
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.navigation.model.NaviBean;
-import com.ryan.wanandroid.module.navigation.model.NaviRequest;
-import com.ryan.wanandroid.module.navigation.view.NaviView;
+class NaviPresenter : BasePresenter<NaviView>() {
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class NaviPresenter extends BasePresenter<NaviView> {
+    fun getKnowledgeListCache() {
+        NaviRequest.getNaviListCache(object : RequestListener<List<NaviBean>> {
+            override fun onStart() {}
 
-    public void getKnowledgeListCache() {
-        NaviRequest.getNaviListCache(new RequestListener<List<NaviBean>>() {
-            @Override
-            public void onStart() {
+            override fun onSuccess(code: Int, data: List<NaviBean>) {
+                if (isAttach) getBaseView().getNaviListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, List<NaviBean> data) {
-                if (isAttach()) {
-                    getBaseView().getNaviListSuccess(code, data);
-                }
-            }
+            override fun onFailed(code: Int, msg: String) {}
 
-            @Override
-            public void onFailed(int code, String msg) {
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        });
+            override fun onFinish() {}
+        })
     }
 
-    public void getKnowledgeList() {
-        NaviRequest.getNaviList(getRxLife(), new RequestListener<List<NaviBean>>() {
-            @Override
-            public void onStart() {
+    fun getKnowledgeList() {
+        NaviRequest.getNaviList(rxLife, object : RequestListener<List<NaviBean>> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: List<NaviBean>) {
+                if (isAttach) getBaseView().getNaviListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, List<NaviBean> data) {
-                if (isAttach()) {
-                    getBaseView().getNaviListSuccess(code, data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) getBaseView().getNaviListFail(code, msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getNaviListFail(code, msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        });
+            override fun onFinish() {}
+        })
     }
 }

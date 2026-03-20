@@ -3,9 +3,6 @@ package com.ryan.wanandroid.module.wxarticle.model;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
-import java.util.List;
-
-import per.goweii.rxhttp.core.RxLife;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
@@ -13,13 +10,16 @@ import com.ryan.wanandroid.http.WanCache;
 import com.ryan.wanandroid.module.main.model.ArticleListBean;
 import com.ryan.wanandroid.module.main.model.ChapterBean;
 
+import java.util.List;
+
+import per.goweii.rxhttp.core.RxLife;
+
 /**
  * @author CuiZhen
  * @date 2019/5/16
  * GitHub: https://github.com/goweii
  */
 public class WxRequest extends BaseRequest {
-
     public static void getWxArticleChapters(RxLife rxLife, @NonNull RequestListener<List<ChapterBean>> listener) {
         cacheAndNetList(rxLife,
                 WanApi.api().getWxArticleChapters(),
@@ -27,13 +27,11 @@ public class WxRequest extends BaseRequest {
                 ChapterBean.class,
                 listener);
     }
-
     public static void getWxArticleListCache(int id, @IntRange(from = 1) int page, @NonNull RequestListener<ArticleListBean> listener) {
         cacheBean(WanCache.CacheKey.WXARTICLE_LIST(id, page),
                 ArticleListBean.class,
                 listener);
     }
-
     public static void getWxArticleList(RxLife rxLife, boolean refresh, int id, @IntRange(from = 1) int page, @NonNull RequestListener<ArticleListBean> listener) {
         if (page == 1) {
             cacheAndNetBean(rxLife,
@@ -46,7 +44,6 @@ public class WxRequest extends BaseRequest {
             rxLife.add(request(WanApi.api().getWxArticleList(id, page), listener));
         }
     }
-
     public static void getWxArticleList(RxLife rxLife, boolean refresh, int id, @IntRange(from = 1) int page, String key, @NonNull RequestListener<ArticleListBean> listener) {
         if (page == 1) {
             cacheAndNetBean(rxLife,

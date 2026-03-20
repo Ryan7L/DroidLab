@@ -4,7 +4,6 @@ import android.content.Context;
 import android.text.TextUtils;
 
 import com.google.gson.Gson;
-
 import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.module.login.activity.AuthActivity;
 import com.ryan.wanandroid.module.login.model.LoginBean;

@@ -1,15 +1,16 @@
 package com.ryan.wanandroid.module.home.presenter;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.home.model.HomeRequest;
 import com.ryan.wanandroid.module.home.model.HotKeyBean;
 import com.ryan.wanandroid.module.home.view.SearchHistoryView;
 import com.ryan.wanandroid.utils.SearchHistoryUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
+
+import java.util.List;
+
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

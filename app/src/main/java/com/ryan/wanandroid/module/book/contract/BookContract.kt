@@ -2,10 +2,10 @@ package com.ryan.wanandroid.module.book.contract
 
 import com.ryan.droidlab.core.base.BasePresenter
 import com.ryan.droidlab.core.base.BaseView
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.book.model.BookBean
 import com.ryan.wanandroid.module.book.model.BookRequest
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 interface BookView : BaseView {
     fun getBookListSuccess(list: List<BookBean>)

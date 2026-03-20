@@ -14,20 +14,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import butterknife.BindView;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.base.BasePresenter;
-
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityOpenBinding;
 import com.ryan.wanandroid.module.mine.model.OpenEntity;
 import com.ryan.wanandroid.utils.MultiStateUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
+import com.scwang.smart.refresh.layout.SmartRefreshLayout;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author CuiZhen
@@ -36,11 +33,8 @@ import com.ryan.wanandroid.utils.UrlOpenUtils;
  */
 public class OpenActivity extends BaseActivity<BasePresenter, ActivityOpenBinding> {
 
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.srl)
     SmartRefreshLayout srl;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private BaseQuickAdapter<OpenEntity, BaseViewHolder> mAdapter;
@@ -64,6 +58,9 @@ public class OpenActivity extends BaseActivity<BasePresenter, ActivityOpenBindin
 
     @Override
     protected void initView() {
+        msv = binding.msv;
+        srl = binding.srl;
+        rv = binding.rv;
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new BaseQuickAdapter<OpenEntity, BaseViewHolder>(R.layout.rv_item_open) {
             @Override

@@ -14,12 +14,11 @@ import androidx.annotation.Nullable;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-
-import java.util.List;
-
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.model.CoinInfoBean;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

@@ -12,11 +12,6 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.ViewPager;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import per.goweii.anylayer.dialog.DialogLayer;
-import per.goweii.anylayer.utils.AnimatorHelper;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.droidlab.utils.display.DisplayInfoUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
@@ -27,6 +22,12 @@ import com.ryan.wanandroid.module.home.view.WebDialogView;
 import com.ryan.wanandroid.module.main.adapter.WebDialogPagerAdapter;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.widget.CollectView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import per.goweii.anylayer.dialog.DialogLayer;
+import per.goweii.anylayer.utils.AnimatorHelper;
 
 /**
  * @author CuiZhen

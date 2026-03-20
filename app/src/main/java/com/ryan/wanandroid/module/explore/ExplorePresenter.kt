@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.module.explore
 
 import com.ryan.droidlab.core.base.BasePresenter
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.http.RequestListener
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class ExplorePresenter : BasePresenter<ExploreView>() {
     fun getDailyNewsFromCache() {

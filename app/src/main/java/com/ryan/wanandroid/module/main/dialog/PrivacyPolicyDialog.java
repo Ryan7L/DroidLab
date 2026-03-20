@@ -12,14 +12,15 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import per.goweii.anylayer.Layer;
-import per.goweii.anylayer.dialog.DialogLayer;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Constant;
 import com.ryan.wanandroid.common.WanApp;
 import com.ryan.wanandroid.utils.GuideSPUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
+
+import per.goweii.anylayer.Layer;
+import per.goweii.anylayer.dialog.DialogLayer;
 
 /**
  * @author CuiZhen

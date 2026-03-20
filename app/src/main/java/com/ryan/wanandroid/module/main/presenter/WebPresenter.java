@@ -2,16 +2,10 @@ package com.ryan.wanandroid.module.main.presenter;
 
 import android.text.TextUtils;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor;
@@ -26,6 +20,13 @@ import com.ryan.wanandroid.module.main.model.CollectArticleEntity;
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
 import com.ryan.wanandroid.module.main.model.MainRequest;
 import com.ryan.wanandroid.module.main.view.WebView;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import per.goweii.rxhttp.request.base.BaseBean;
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

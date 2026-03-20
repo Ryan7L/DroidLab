@@ -14,16 +14,6 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-import butterknife.BindView;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.utils.SmartRefreshUtils;
 import com.ryan.droidlab.ui.toast.ToastMaker;
@@ -40,9 +30,17 @@ import com.ryan.wanandroid.module.mine.dialog.EditCollectLinkDialog;
 import com.ryan.wanandroid.module.mine.presenter.CollectionLinkPresenter;
 import com.ryan.wanandroid.module.mine.view.CollectionLinkView;
 import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvConfigUtils;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
+import com.ryan.wanandroid.widget.BravhLoadMoreView;
+import com.scwang.smart.refresh.layout.SmartRefreshLayout;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @author CuiZhen
@@ -51,11 +49,8 @@ import com.ryan.wanandroid.utils.UrlOpenUtils;
  */
 public class CollectionLinkFragment extends BaseFragment<CollectionLinkPresenter, FragmentCollectionLinkBinding> implements RvScrollTopUtils.ScrollTop, CollectionLinkView {
 
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.srl)
     SmartRefreshLayout srl;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private SmartRefreshUtils mSmartRefreshUtils;
@@ -106,6 +101,9 @@ public class CollectionLinkFragment extends BaseFragment<CollectionLinkPresenter
 
     @Override
     protected void initView() {
+        msv = binding.msv;
+        srl = binding.srl;
+        rv = binding.rv;
         mSmartRefreshUtils = SmartRefreshUtils.with(srl);
         mSmartRefreshUtils.pureScrollMode();
         mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
@@ -116,7 +114,7 @@ public class CollectionLinkFragment extends BaseFragment<CollectionLinkPresenter
         });
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new CollectionLinkAdapter();
-        RvConfigUtils.init(mAdapter);
+        mAdapter.setLoadMoreView(new BravhLoadMoreView());
         mAdapter.setOnItemChildClickListener(new BaseQuickAdapter.OnItemChildClickListener() {
             @Override
             public void onItemChildClick(BaseQuickAdapter adapter, View view, int position) {

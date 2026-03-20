@@ -3,14 +3,14 @@ package com.ryan.wanandroid.module.main.model;
 import android.text.TextUtils;
 
 import com.chad.library.adapter.base.entity.MultiItemEntity;
+import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
 
 import java.util.List;
 import java.util.Objects;
 
-import com.ryan.droidlab.utils.ResUtils;
 import per.goweii.rxhttp.request.base.BaseBean;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
 
 /**
  * @author CuiZhen

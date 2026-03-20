@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.utils;
 
-import java.util.Date;
-
 import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.module.main.model.AdvertBean;
+
+import java.util.Date;
 
 /**
  * @author CuiZhen

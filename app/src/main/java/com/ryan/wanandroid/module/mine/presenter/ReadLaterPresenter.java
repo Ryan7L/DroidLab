@@ -1,13 +1,13 @@
 package com.ryan.wanandroid.module.mine.presenter;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.droidlab.utils.listener.SimpleListener;
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
 import com.ryan.wanandroid.db.model.ReadLaterModel;
 import com.ryan.wanandroid.module.mine.view.ReadLaterView;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

@@ -9,15 +9,21 @@ import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import per.goweii.anypermission.AnyPermission
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.bitmap.BitmapUtils
 import com.ryan.droidlab.utils.ext.gone
 import com.ryan.droidlab.utils.ext.invisible
 import com.ryan.droidlab.utils.ext.visible
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.databinding.ActivityScanBinding
+import com.ryan.wanandroid.module.main.presenter.ScanPresenter
+import com.ryan.wanandroid.module.main.view.ScanView
+import com.ryan.wanandroid.utils.PictureSelector
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import per.goweii.anypermission.AnyPermission
+import per.goweii.anypermission.RequestListener
+import per.goweii.anypermission.RuntimeRequester
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.decorator.beep.BeepDecorator
 import per.goweii.codex.decorator.gesture.GestureDecorator
@@ -30,12 +36,6 @@ import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.swipeback.SwipeBackTransformer
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.databinding.ActivityScanBinding
-import com.ryan.wanandroid.module.main.presenter.ScanPresenter
-import com.ryan.wanandroid.module.main.view.ScanView
-import com.ryan.wanandroid.utils.PictureSelector
-import com.ryan.wanandroid.utils.UrlOpenUtils
 
 /**
  * @author CuiZhen

@@ -4,8 +4,6 @@ import androidx.viewbinding.ViewBinding;
 
 import org.greenrobot.eventbus.EventBus;
 
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 import com.ryan.droidlab.core.mvp.MvpFragment;
 import com.ryan.droidlab.core.utils.LoadingBarManager;
 import com.ryan.droidlab.ui.dialog.LoadingDialog;
@@ -18,7 +16,6 @@ import com.ryan.droidlab.ui.dialog.LoadingDialog;
 public abstract class BaseFragment<P extends BasePresenter, V extends ViewBinding> extends MvpFragment<P, V> {
     private LoadingDialog mLoadingDialog = null;
     private LoadingBarManager mLoadingBarManager = null;
-    private Unbinder mUnbinder = null;
 
     /**
      * 是否注册事件分发，默认不绑定
@@ -29,9 +26,6 @@ public abstract class BaseFragment<P extends BasePresenter, V extends ViewBindin
 
     @Override
     protected void initialize() {
-        if (getRootView() != null) {
-            mUnbinder = ButterKnife.bind(this, getRootView());
-        }
         if (isRegisterEventBus()) {
             EventBus.getDefault().register(this);
         }
@@ -44,9 +38,6 @@ public abstract class BaseFragment<P extends BasePresenter, V extends ViewBindin
         super.onDestroyView();
         if (isRegisterEventBus()) {
             EventBus.getDefault().unregister(this);
-        }
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
         }
     }
 

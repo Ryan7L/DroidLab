@@ -5,10 +5,9 @@ import androidx.annotation.Nullable;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
+import com.ryan.wanandroid.R;
 
 import java.util.Locale;
-
-import com.ryan.wanandroid.R;
 
 public class LanguageAdapter extends BaseQuickAdapter<Locale, BaseViewHolder> {
     @Nullable

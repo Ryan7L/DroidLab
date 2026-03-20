@@ -14,18 +14,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.google.android.material.appbar.AppBarLayout;
-import com.scwang.smart.refresh.layout.api.RefreshFooter;
-import com.scwang.smart.refresh.layout.api.RefreshHeader;
-import com.scwang.smart.refresh.layout.api.RefreshLayout;
-import com.scwang.smart.refresh.layout.constant.RefreshState;
-import com.scwang.smart.refresh.layout.listener.OnMultiListener;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import java.util.Random;
-
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.utils.SmartRefreshUtils;
 import com.ryan.droidlab.ui.toast.ToastMaker;
@@ -49,6 +37,18 @@ import com.ryan.wanandroid.utils.MultiStateUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.router.Router;
 import com.ryan.wanandroid.widget.CollectView;
+import com.scwang.smart.refresh.layout.api.RefreshFooter;
+import com.scwang.smart.refresh.layout.api.RefreshHeader;
+import com.scwang.smart.refresh.layout.api.RefreshLayout;
+import com.scwang.smart.refresh.layout.constant.RefreshState;
+import com.scwang.smart.refresh.layout.listener.OnMultiListener;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import java.util.Random;
+
+import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 
 /**
  * @author CuiZhen

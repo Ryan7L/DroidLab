@@ -6,8 +6,6 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
@@ -26,6 +24,8 @@ import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toContent
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toError
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import kotlin.math.abs
 
 class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetailsBinding>(), BookDetailsView {

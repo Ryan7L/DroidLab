@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.module.knowledge.view;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BaseView;
 import com.ryan.wanandroid.module.main.model.ChapterBean;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

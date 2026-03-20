@@ -22,16 +22,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.daimajia.swipe.SwipeLayout;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import butterknife.BindView;
-import butterknife.OnClick;
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.anypermission.RuntimeRequester;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.glide.GlideHelper;
 import com.ryan.droidlab.core.permission.PermissionUtils;
@@ -40,7 +30,6 @@ import com.ryan.droidlab.utils.CopyUtils;
 import com.ryan.droidlab.utils.LogUtils;
 import com.ryan.droidlab.utils.RandomUtils;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
-import per.goweii.percentimageview.percentimageview.PercentImageView;
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding;
@@ -51,6 +40,15 @@ import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.router.Router;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import per.goweii.actionbarex.common.ActionBarCommon;
+import per.goweii.actionbarex.common.OnActionBarChildClickListener;
+import per.goweii.anypermission.RequestListener;
+import per.goweii.anypermission.RuntimeRequester;
+import per.goweii.percentimageview.percentimageview.PercentImageView;
+
 /**
  * @author CuiZhen
  * @date 2019/5/17
@@ -60,43 +58,69 @@ public class AboutMeActivity extends BaseActivity<AboutMePresenter, ActivityAbou
 
     private static final int REQUEST_CODE_PERMISSION = 1;
 
-    @BindView(R.id.abc)
     ActionBarCommon abc;
-    @BindView(R.id.sl)
     SwipeLayout sl;
-    @BindView(R.id.iv_blur)
     ImageView iv_blur;
-    @BindView(R.id.civ_icon)
     ImageView civ_icon;
-    @BindView(R.id.tv_name)
     TextView tv_name;
-    @BindView(R.id.tv_sign)
     TextView tv_sign;
-    @BindView(R.id.ll_github)
     LinearLayout ll_github;
-    @BindView(R.id.ll_jianshu)
     LinearLayout ll_jianshu;
-    @BindView(R.id.ll_qq)
     LinearLayout ll_qq;
-    @BindView(R.id.ll_qq_group)
     LinearLayout ll_qq_group;
-    @BindView(R.id.tv_github)
     TextView tv_github;
-    @BindView(R.id.tv_jianshu)
     TextView tv_jianshu;
-    @BindView(R.id.tv_qq)
     TextView tv_qq;
-    @BindView(R.id.tv_qq_group)
     TextView tv_qq_group;
-    @BindView(R.id.rl_info)
     RelativeLayout rl_info;
-    @BindView(R.id.rl_reward)
     RelativeLayout rl_reward;
-    @BindView(R.id.piv_zfb_qrcode)
     PercentImageView piv_zfb_qrcode;
-    @BindView(R.id.piv_wx_qrcode)
     PercentImageView piv_wx_qrcode;
 
+    @Override
+    protected void initView() {
+        abc = binding.abc;
+        sl = binding.sl;
+        iv_blur = binding.ivBlur;
+        civ_icon = binding.developerInfo.civIcon;
+        tv_name = binding.developerInfo.tvName;
+        tv_sign = binding.developerInfo.tvSign;
+        tv_github = binding.developerInfo.tvGithub;
+        tv_jianshu = binding.developerInfo.tvJianshu;
+        ll_github = binding.developerInfo.llGithub;
+        ll_jianshu = binding.developerInfo.llJianshu;
+        ll_qq = binding.developerInfo.llQq;
+        ll_qq_group = binding.developerInfo.llQqGroup;
+        tv_qq = binding.developerInfo.tvQq;
+        tv_qq_group = binding.developerInfo.tvQqGroup;
+        rl_info = binding.developerInfo.rlInfo;
+        rl_reward = binding.sponsor.rlReward;
+        piv_zfb_qrcode = binding.sponsor.pivZfbQrcode;
+        piv_wx_qrcode = binding.sponsor.pivWxQrcode;
+
+        ll_github.setOnClickListener(this);
+        ll_jianshu.setOnClickListener(this);
+        ll_qq.setOnClickListener(this);
+        ll_qq_group.setOnClickListener(this);
+        piv_zfb_qrcode.setOnClickListener(this);
+        piv_wx_qrcode.setOnClickListener(this);
+
+
+        abc.setOnRightTextClickListener(new OnActionBarChildClickListener() {
+            @Override
+            public void onClick(View v) {
+                StringBuilder s = new StringBuilder();
+                String content = getString(R.string.your_friend_orders_you_a_coffee_for_two);
+                String key = String.format(BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_ABOUTME, RandomUtils.randomLetter(10));
+                s.append(String.format(content, key));
+                LogUtils.d("UserPageActivity", s);
+                CopyUtils.copyText(s.toString());
+                ToastMaker.showShort(getString(R.string.copied));
+            }
+        });
+        changeVisible(View.INVISIBLE, civ_icon, tv_name, tv_sign);
+        changeVisible(View.GONE, ll_github, ll_jianshu, ll_qq, ll_qq_group);
+    }
     private RuntimeRequester mRuntimeRequester;
 
     public static void start(Context context) {
@@ -116,23 +140,7 @@ public class AboutMeActivity extends BaseActivity<AboutMePresenter, ActivityAbou
         return new AboutMePresenter();
     }
 
-    @Override
-    protected void initView() {
-        abc.setOnRightTextClickListener(new OnActionBarChildClickListener() {
-            @Override
-            public void onClick(View v) {
-                StringBuilder s = new StringBuilder();
-                String content = getString(R.string.your_friend_orders_you_a_coffee_for_two);
-                String key = String.format(BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_ABOUTME, RandomUtils.randomLetter(10));
-                s.append(String.format(content, key));
-                LogUtils.d("UserPageActivity", s);
-                CopyUtils.copyText(s.toString());
-                ToastMaker.showShort(getString(R.string.copied));
-            }
-        });
-        changeVisible(View.INVISIBLE, civ_icon, tv_name, tv_sign);
-        changeVisible(View.GONE, ll_github, ll_jianshu, ll_qq, ll_qq_group);
-    }
+
 
     @Override
     protected void loadData() {
@@ -152,10 +160,7 @@ public class AboutMeActivity extends BaseActivity<AboutMePresenter, ActivityAbou
         }
     }
 
-    @OnClick({
-            R.id.ll_github, R.id.ll_jianshu, R.id.ll_qq, R.id.ll_qq_group,
-            R.id.piv_zfb_qrcode, R.id.piv_wx_qrcode
-    })
+
     @Override
     public void onClick(View v) {
         super.onClick(v);

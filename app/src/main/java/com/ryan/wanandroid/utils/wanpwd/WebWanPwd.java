@@ -2,11 +2,11 @@ package com.ryan.wanandroid.utils.wanpwd;
 
 import androidx.annotation.Nullable;
 
-import java.net.URLDecoder;
-
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.router.Router;
+
+import java.net.URLDecoder;
 
 /**
  * @author CuiZhen

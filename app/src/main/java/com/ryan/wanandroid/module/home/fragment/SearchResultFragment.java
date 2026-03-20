@@ -7,22 +7,13 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import butterknife.BindView;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.utils.SmartRefreshUtils;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.FragmentSearchResultBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.module.home.presenter.SearchResultPresenter;
@@ -34,6 +25,9 @@ import com.ryan.wanandroid.utils.MultiStateUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.widget.CollectView;
 
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
 /**
  * @author CuiZhen
  * @date 2019/5/11
@@ -43,12 +37,6 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
 
     private static final int PAGE_START = 0;
 
-//    @BindView(R.id.msv)
-//    MultiStateView msv;
-//    @BindView(R.id.srl)
-//    SmartRefreshLayout srl;
-//    @BindView(R.id.rv)
-//    RecyclerView rv;
 
     private int currPage = PAGE_START;
     private SmartRefreshUtils mSmartRefreshUtils;

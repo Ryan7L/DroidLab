@@ -13,16 +13,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import java.util.List;
-
-import butterknife.BindView;
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.utils.SmartRefreshUtils;
 import com.ryan.droidlab.ui.dialog.TipDialog;
@@ -39,8 +29,17 @@ import com.ryan.wanandroid.module.mine.adapter.ReadLaterAdapter;
 import com.ryan.wanandroid.module.mine.presenter.ReadLaterPresenter;
 import com.ryan.wanandroid.module.mine.view.ReadLaterView;
 import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvConfigUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
+import com.ryan.wanandroid.widget.BravhLoadMoreView;
+import com.scwang.smart.refresh.layout.SmartRefreshLayout;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import java.util.List;
+
+import per.goweii.actionbarex.common.ActionBarCommon;
+import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 
 /**
  * @author CuiZhen
@@ -49,13 +48,9 @@ import com.ryan.wanandroid.utils.UrlOpenUtils;
  */
 public class ReadLaterActivity extends BaseActivity<ReadLaterPresenter, ActivityReadLaterBinding> implements ReadLaterView {
 
-    @BindView(R.id.abc)
     ActionBarCommon abc;
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.srl)
     SmartRefreshLayout srl;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private SmartRefreshUtils mSmartRefreshUtils;
@@ -97,6 +92,10 @@ public class ReadLaterActivity extends BaseActivity<ReadLaterPresenter, Activity
 
     @Override
     protected void initView() {
+        abc = binding.abc;
+        msv = binding.msv;
+        srl = binding.srl;
+        rv = binding.rv;
         abc.setOnRightTextClickListener(new OnActionBarChildClickListener() {
             @Override
             public void onClick(View v) {
@@ -122,7 +121,7 @@ public class ReadLaterActivity extends BaseActivity<ReadLaterPresenter, Activity
         });
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ReadLaterAdapter();
-        RvConfigUtils.init(mAdapter);
+        mAdapter.setLoadMoreView(new BravhLoadMoreView());
         mAdapter.setEnableLoadMore(false);
         mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
             @Override

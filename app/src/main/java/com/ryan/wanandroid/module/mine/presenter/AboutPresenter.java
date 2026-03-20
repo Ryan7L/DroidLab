@@ -1,11 +1,12 @@
 package com.ryan.wanandroid.module.mine.presenter;
 
 import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.main.model.MainRequest;
 import com.ryan.wanandroid.module.main.model.UpdateBean;
 import com.ryan.wanandroid.module.mine.view.AboutView;
+
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

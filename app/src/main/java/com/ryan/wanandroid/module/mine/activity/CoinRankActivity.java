@@ -12,13 +12,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.kennyc.view.MultiStateView;
-
-import butterknife.BindView;
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding;
 import com.ryan.wanandroid.module.home.activity.UserPageActivity;
 import com.ryan.wanandroid.module.main.model.CoinInfoBean;
@@ -27,7 +22,10 @@ import com.ryan.wanandroid.module.mine.model.CoinRankBean;
 import com.ryan.wanandroid.module.mine.presenter.CoinRankPresenter;
 import com.ryan.wanandroid.module.mine.view.CoinRankView;
 import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvConfigUtils;
+import com.ryan.wanandroid.widget.BravhLoadMoreView;
+
+import per.goweii.actionbarex.common.ActionBarCommon;
+import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 
 /**
  * @author CuiZhen
@@ -38,11 +36,8 @@ public class CoinRankActivity extends BaseActivity<CoinRankPresenter, ActivityCo
 
     private static final int PAGE_START = 1;
 
-    @BindView(R.id.abc)
     ActionBarCommon abc;
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private int currPage = PAGE_START;
@@ -67,6 +62,9 @@ public class CoinRankActivity extends BaseActivity<CoinRankPresenter, ActivityCo
 
     @Override
     protected void initView() {
+        abc = binding.abc;
+        msv = binding.msv;
+        rv = binding.rv;
         abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
             @Override
             public void onClick(View v) {
@@ -75,7 +73,7 @@ public class CoinRankActivity extends BaseActivity<CoinRankPresenter, ActivityCo
         });
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new CoinRankAdapter();
-        RvConfigUtils.init(mAdapter);
+        mAdapter.setLoadMoreView(new BravhLoadMoreView());
         mAdapter.setEnableLoadMore(false);
         mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
             @Override

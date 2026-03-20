@@ -3,16 +3,10 @@ package com.ryan.wanandroid.common
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import com.scwang.smart.refresh.footer.ClassicsFooter
-import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import com.ryan.droidlab.core.CoreInit
 import com.ryan.droidlab.utils.AsyncInitTask
 import com.ryan.droidlab.utils.SyncInitTask
 import com.ryan.droidlab.utils.listener.SimpleCallback
-import per.goweii.ponyo.crash.Crash
-import per.goweii.rxhttp.core.RxHttp
-import per.goweii.swipeback.SwipeBack
-import per.goweii.swipeback.SwipeBackDirection
 import com.ryan.wanandroid.db.WanDb
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
@@ -24,6 +18,12 @@ import com.ryan.wanandroid.utils.GrayFilterHelper
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
 import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader
+import com.scwang.smart.refresh.footer.ClassicsFooter
+import com.scwang.smart.refresh.layout.SmartRefreshLayout
+import per.goweii.ponyo.crash.Crash
+import per.goweii.rxhttp.core.RxHttp
+import per.goweii.swipeback.SwipeBack
+import per.goweii.swipeback.SwipeBackDirection
 
 /**
  * @author CuiZhen

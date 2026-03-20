@@ -10,14 +10,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
+import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.db.model.ReadRecordModel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.db.model.ReadRecordModel;
 
 /**
  * @author CuiZhen

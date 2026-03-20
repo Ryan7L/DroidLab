@@ -3,14 +3,15 @@ package com.ryan.wanandroid.utils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.wanandroid.http.RequestListener;
+import com.ryan.wanandroid.module.main.model.MainRequest;
+import com.ryan.wanandroid.module.main.model.RecommendBean;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.wanandroid.module.main.model.RecommendBean;
 
 public class RecommendManager {
     private static volatile RecommendManager sInstance;

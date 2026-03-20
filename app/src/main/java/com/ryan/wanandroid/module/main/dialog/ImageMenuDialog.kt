@@ -8,18 +8,18 @@ import android.graphics.drawable.BitmapDrawable
 import android.view.Gravity
 import android.widget.TextView
 import com.github.chrisbanes.photoview.PhotoView
-import per.goweii.anylayer.dialog.DialogLayer
-import per.goweii.anylayer.widget.SwipeLayout
-import per.goweii.anypermission.RequestListener
 import com.ryan.droidlab.core.permission.PermissionUtils
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.bitmap.BitmapUtils
 import com.ryan.droidlab.utils.ext.gone
 import com.ryan.droidlab.utils.ext.visible
-import per.goweii.codex.decoder.CodeDecoder
-import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import per.goweii.anylayer.dialog.DialogLayer
+import per.goweii.anylayer.widget.SwipeLayout
+import per.goweii.anypermission.RequestListener
+import per.goweii.codex.decoder.CodeDecoder
+import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import kotlin.math.max
 
 /**

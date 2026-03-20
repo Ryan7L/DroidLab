@@ -1,8 +1,6 @@
 package com.ryan.wanandroid.module.question.presenter
 
 import com.ryan.droidlab.core.base.BasePresenter
-import per.goweii.rxhttp.request.base.BaseBean
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.ArticleBean
@@ -11,6 +9,8 @@ import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.question.model.QuestionRequest
 import com.ryan.wanandroid.module.question.view.QuestionView
 import com.ryan.wanandroid.widget.CollectView
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen

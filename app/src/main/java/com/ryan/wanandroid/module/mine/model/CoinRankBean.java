@@ -1,9 +1,10 @@
 package com.ryan.wanandroid.module.mine.model;
 
+import com.ryan.wanandroid.module.main.model.CoinInfoBean;
+
 import java.util.List;
 
 import per.goweii.rxhttp.request.base.BaseBean;
-import com.ryan.wanandroid.module.main.model.CoinInfoBean;
 
 /**
  * @author CuiZhen

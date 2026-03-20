@@ -7,9 +7,6 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.activity.MainActivity;
@@ -17,6 +14,9 @@ import com.ryan.wanandroid.module.main.activity.theme.MainActivityGold;
 import com.ryan.wanandroid.module.main.activity.theme.MainActivityGreen;
 import com.ryan.wanandroid.module.main.activity.theme.MainActivityPink;
 import com.ryan.wanandroid.module.main.activity.theme.MainActivityRed;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ThemeUtils {
     private static final String THEME_NAME_RED = "red";

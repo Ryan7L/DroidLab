@@ -3,10 +3,6 @@ package com.ryan.wanandroid.module.main.fragment
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.scwang.smart.refresh.layout.api.RefreshFooter
-import com.scwang.smart.refresh.layout.constant.RefreshState
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 import com.ryan.droidlab.core.base.BaseFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentBookmarkBinding
@@ -21,9 +17,13 @@ import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toContent
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toError
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toLoading
-import com.ryan.wanandroid.utils.RvConfigUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.widget.BravhLoadMoreView
 import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
+import com.scwang.smart.refresh.layout.api.RefreshFooter
+import com.scwang.smart.refresh.layout.constant.RefreshState
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 class BookmarkFragment : BaseFragment<BookmarkPresenter, FragmentBookmarkBinding>(), BookmarkView {
 
@@ -54,7 +54,7 @@ class BookmarkFragment : BaseFragment<BookmarkPresenter, FragmentBookmarkBinding
         })
         binding.rv.layoutManager = LinearLayoutManager(context)
         mAdapter = BookmarkAdapter()
-        RvConfigUtils.init(mAdapter)
+        mAdapter.setLoadMoreView(BravhLoadMoreView())
         mAdapter.setEnableLoadMore(true)
         mAdapter.setOnLoadMoreListener({ getPageList() }, binding.rv)
         mAdapter.setOnItemClickListener { _, _, position ->

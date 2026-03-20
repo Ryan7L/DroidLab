@@ -10,14 +10,14 @@ import androidx.annotation.NonNull;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
+import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.module.book.model.BookChapterBean;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.book.model.BookChapterBean;
 
 public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseViewHolder> {
     @SuppressLint("SimpleDateFormat")

@@ -15,10 +15,11 @@ import androidx.viewbinding.ViewBinding;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.mvp.MvpPresenter;
 import com.ryan.droidlab.utils.LogUtils;
-import per.goweii.swipeback.SwipeBackAbility;
-import per.goweii.swipeback.SwipeBackDirection;
 import com.ryan.wanandroid.common.WanApp;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
+
+import per.goweii.swipeback.SwipeBackAbility;
+import per.goweii.swipeback.SwipeBackDirection;
 
 /**
  * @author CuiZhen

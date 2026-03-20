@@ -16,14 +16,6 @@ import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import butterknife.BindView;
-import butterknife.OnClick;
-import kotlin.Unit;
-import kotlin.jvm.functions.Function1;
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.anypermission.RuntimeRequester;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.permission.PermissionUtils;
 import com.ryan.droidlab.ui.dialog.TipDialog;
@@ -31,8 +23,6 @@ import com.ryan.droidlab.ui.dialog.UpdateDialog;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.AppInfoUtils;
 import com.ryan.droidlab.utils.ResUtils;
-import per.goweii.codex.encoder.CodeEncoder;
-import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityAboutBinding;
 import com.ryan.wanandroid.module.main.dialog.CardShareDialog;
@@ -43,6 +33,15 @@ import com.ryan.wanandroid.module.mine.view.AboutView;
 import com.ryan.wanandroid.utils.UpdateUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.widget.LogoAnimView;
+
+import kotlin.Unit;
+import kotlin.jvm.functions.Function1;
+import per.goweii.actionbarex.common.ActionBarCommon;
+import per.goweii.actionbarex.common.OnActionBarChildClickListener;
+import per.goweii.anypermission.RequestListener;
+import per.goweii.anypermission.RuntimeRequester;
+import per.goweii.codex.encoder.CodeEncoder;
+import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor;
 
 /**
  * @author CuiZhen
@@ -56,19 +55,12 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
 
     private static final int REQ_CODE_PERMISSION = 1;
 
-    @BindView(R.id.abc)
     ActionBarCommon abc;
-    @BindView(R.id.tv_update)
     TextView tv_update;
-    @BindView(R.id.tv_version_name)
     TextView tv_version_name;
-    @BindView(R.id.tv_web)
     TextView tv_web;
-    @BindView(R.id.tv_about)
     TextView tv_about;
-    @BindView(R.id.tv_github)
     TextView tv_github;
-    @BindView(R.id.lav)
     LogoAnimView lav;
 
     private RuntimeRequester mRuntimeRequester;
@@ -89,9 +81,21 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
     protected AboutPresenter initPresenter() {
         return new AboutPresenter();
     }
-
     @Override
     protected void initView() {
+        abc = binding.abc;
+        tv_update = binding.tvUpdate;
+        tv_version_name = binding.tvVersionName;
+        tv_web= binding.tvWeb;
+        tv_about = binding.tvAbout;
+        tv_github = binding.tvGithub;
+        lav = binding.lav;
+        binding.llUpdate.setOnClickListener(this);
+        binding.llWeb.setOnClickListener(this);
+        binding.llAbout.setOnClickListener(this);
+        binding.llGithub.setOnClickListener(this);
+        binding.llBeta.setOnClickListener(this);
+
         abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
             @Override
             public void onClick(View v) {
@@ -123,9 +127,7 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
         lav.randomBlink();
     }
 
-    @OnClick({
-            R.id.ll_update, R.id.ll_web, R.id.ll_about, R.id.ll_github, R.id.ll_beta
-    })
+
     @Override
     public void onClick(View v) {
         super.onClick(v);

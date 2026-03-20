@@ -12,13 +12,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.viewpager.widget.ViewPager;
 
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import butterknife.BindView;
 import com.ryan.droidlab.core.adapter.TabFragmentPagerAdapter;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.base.BasePresenter;
@@ -34,14 +27,16 @@ import com.ryan.wanandroid.module.mine.fragment.MineFragment;
 import com.ryan.wanandroid.module.question.fragment.QuestionFragment;
 import com.ryan.wanandroid.utils.SettingUtils;
 
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainFragment extends BaseFragment<BasePresenter, FragmentMainBinding> {
 
-    @BindView(R.id.vp_tab)
     ViewPager vp_tab;
-    @BindView(R.id.ll_bottom_bar)
     LinearLayout ll_bottom_bar;
-    //@BindView(R.id.bvef)
-    //BackdropVisualEffectView bvef;
 
     private TabFragmentPagerAdapter.Page<TabEntity> mHomePage;
     private TabFragmentPagerAdapter.Page<TabEntity> mSquarePage;
@@ -88,6 +83,8 @@ public class MainFragment extends BaseFragment<BasePresenter, FragmentMainBindin
 
     @Override
     protected void initView() {
+        vp_tab = binding.vpTab;
+        ll_bottom_bar = binding.llBottomBar;
         mTabFragmentPagerAdapter = new TabFragmentPagerAdapter<>(getChildFragmentManager(), vp_tab, ll_bottom_bar, R.layout.tab_item_main);
         mTabFragmentPagerAdapter.setPages(createPages());
 

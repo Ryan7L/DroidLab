@@ -3,15 +3,16 @@ package com.ryan.wanandroid.module.knowledge.model;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
-import java.util.List;
-
-import per.goweii.rxhttp.core.RxLife;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
 import com.ryan.wanandroid.module.main.model.ArticleListBean;
 import com.ryan.wanandroid.module.main.model.ChapterBean;
+
+import java.util.List;
+
+import per.goweii.rxhttp.core.RxLife;
 
 /**
  * @author CuiZhen

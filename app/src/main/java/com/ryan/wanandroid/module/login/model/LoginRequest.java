@@ -2,10 +2,11 @@ package com.ryan.wanandroid.module.login.model;
 
 import androidx.annotation.NonNull;
 
-import io.reactivex.disposables.Disposable;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
+
+import io.reactivex.disposables.Disposable;
 
 /**
  * @author CuiZhen

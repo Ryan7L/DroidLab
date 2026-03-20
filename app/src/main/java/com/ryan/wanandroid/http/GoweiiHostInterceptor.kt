@@ -1,10 +1,10 @@
 package com.ryan.wanandroid.http
 
 import android.net.Uri
+import com.ryan.droidlab.utils.LogUtils
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
-import com.ryan.droidlab.utils.LogUtils
 import java.io.IOException
 
 class GoweiiHostInterceptor : Interceptor {

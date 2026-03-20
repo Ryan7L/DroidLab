@@ -5,13 +5,13 @@ import android.annotation.SuppressLint;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.droidlab.core.base.BaseEntity;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import com.ryan.droidlab.core.base.BaseEntity;
 
 public class DateRangeEntity extends BaseEntity {
     private final Date from;

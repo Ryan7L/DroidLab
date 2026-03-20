@@ -17,12 +17,6 @@ import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import java.util.List;
-
-import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
-import per.goweii.anylayer.Layer;
-import per.goweii.anylayer.dialog.DialogLayer;
-import per.goweii.anylayer.utils.AnimatorHelper;
 import com.ryan.droidlab.core.glide.GlideHelper;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.droidlab.utils.display.DisplayInfoUtils;
@@ -32,6 +26,13 @@ import com.ryan.wanandroid.module.main.model.AdvertBean;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.router.Router;
 import com.ryan.wanandroid.widget.ParallaxStackLayout;
+
+import java.util.List;
+
+import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
+import per.goweii.anylayer.Layer;
+import per.goweii.anylayer.dialog.DialogLayer;
+import per.goweii.anylayer.utils.AnimatorHelper;
 
 public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
     private AdvertBean advertBean;

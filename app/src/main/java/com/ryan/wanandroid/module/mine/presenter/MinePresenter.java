@@ -2,6 +2,14 @@ package com.ryan.wanandroid.module.mine.presenter;
 
 import android.text.TextUtils;
 
+import com.ryan.droidlab.core.base.BasePresenter;
+import com.ryan.wanandroid.http.RequestListener;
+import com.ryan.wanandroid.module.mine.model.MineRequest;
+import com.ryan.wanandroid.module.mine.model.UserInfoBean;
+import com.ryan.wanandroid.module.mine.view.MineView;
+import com.ryan.wanandroid.utils.CookieUtils;
+import com.ryan.wanandroid.utils.UserUtils;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 
@@ -19,14 +27,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import okhttp3.Cookie;
-import com.ryan.droidlab.core.base.BasePresenter;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.mine.model.MineRequest;
-import com.ryan.wanandroid.module.mine.model.UserInfoBean;
-import com.ryan.wanandroid.module.mine.view.MineView;
-import com.ryan.wanandroid.utils.CookieUtils;
-import com.ryan.wanandroid.utils.UserUtils;
 
 /**
  * @author CuiZhen

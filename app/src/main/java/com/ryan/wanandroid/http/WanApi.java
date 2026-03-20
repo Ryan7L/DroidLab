@@ -1,10 +1,5 @@
 package com.ryan.wanandroid.http;
 
-import java.util.List;
-
-import io.reactivex.Observable;
-import per.goweii.rxhttp.request.Api;
-import per.goweii.rxhttp.request.base.BaseBean;
 import com.ryan.wanandroid.common.Constant;
 import com.ryan.wanandroid.module.book.model.BookBean;
 import com.ryan.wanandroid.module.explore.DailyNewsResponse;
@@ -31,6 +26,12 @@ import com.ryan.wanandroid.module.mine.model.CoinRecordBean;
 import com.ryan.wanandroid.module.mine.model.MessageBean;
 import com.ryan.wanandroid.module.mine.model.UserInfoBean;
 import com.ryan.wanandroid.module.navigation.model.NaviBean;
+
+import java.util.List;
+
+import io.reactivex.Observable;
+import per.goweii.rxhttp.request.Api;
+import per.goweii.rxhttp.request.base.BaseBean;
 import retrofit2.http.Field;
 import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;

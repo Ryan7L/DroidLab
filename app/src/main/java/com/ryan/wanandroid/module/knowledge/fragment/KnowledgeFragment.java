@@ -9,14 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.kennyc.view.MultiStateView;
-
-import java.util.List;
-
-import butterknife.BindView;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding;
 import com.ryan.wanandroid.module.knowledge.activity.KnowledgeArticleActivity;
 import com.ryan.wanandroid.module.knowledge.adapter.KnowledgeAdapter;
@@ -26,6 +21,8 @@ import com.ryan.wanandroid.module.main.model.ChapterBean;
 import com.ryan.wanandroid.utils.MultiStateUtils;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 
+import java.util.List;
+
 /**
  * @author CuiZhen
  * @date 2019/5/12
@@ -33,9 +30,7 @@ import com.ryan.wanandroid.utils.RvScrollTopUtils;
  */
 public class KnowledgeFragment extends BaseFragment<KnowledgePresenter, FragmentKnowledgeNavigationChildBinding> implements RvScrollTopUtils.ScrollTop, KnowledgeView {
 
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private KnowledgeAdapter mAdapter;
@@ -58,6 +53,8 @@ public class KnowledgeFragment extends BaseFragment<KnowledgePresenter, Fragment
 
     @Override
     protected void initView() {
+        msv = binding.msv;
+        rv = binding.rv;
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new KnowledgeAdapter();
         mAdapter.setEnableLoadMore(false);

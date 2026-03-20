@@ -4,10 +4,11 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.wanandroid.R;
+
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.popup.PopupLayer;
 import per.goweii.anylayer.widget.SwipeLayout;
-import com.ryan.wanandroid.R;
 
 /**
  * @author CuiZhen

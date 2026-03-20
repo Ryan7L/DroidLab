@@ -5,10 +5,11 @@ import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.View;
 
-import per.goweii.heartview.HeartView;
-import per.goweii.reveallayout.RevealLayout;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.UserUtils;
+
+import per.goweii.heartview.HeartView;
+import per.goweii.reveallayout.RevealLayout;
 
 /**
  * @author CuiZhen

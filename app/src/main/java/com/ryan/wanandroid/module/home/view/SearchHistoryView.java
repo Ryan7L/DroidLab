@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.module.home.view;
 
-import java.util.List;
-
 import com.ryan.droidlab.core.base.BaseView;
 import com.ryan.wanandroid.module.home.model.HotKeyBean;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

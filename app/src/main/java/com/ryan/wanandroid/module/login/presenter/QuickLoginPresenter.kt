@@ -6,13 +6,13 @@ import com.ryan.droidlab.utils.Base64Utils.decodeToString
 import com.ryan.droidlab.utils.Base64Utils.encodeToBytes
 import com.ryan.droidlab.utils.Base64Utils.encodeToString
 import com.ryan.droidlab.utils.SPUtils
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.login.model.LoginBean
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity
 import com.ryan.wanandroid.module.login.model.LoginRequest
 import com.ryan.wanandroid.module.login.view.QuickLoginView
 import com.ryan.wanandroid.utils.UserUtils
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 import javax.crypto.Cipher
 
 class QuickLoginPresenter : BasePresenter<QuickLoginView>() {

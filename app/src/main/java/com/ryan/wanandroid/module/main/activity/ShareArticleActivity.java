@@ -13,16 +13,12 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import butterknife.BindView;
-import butterknife.OnClick;
-import per.goweii.actionbarex.common.ActionBarCommon;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.InputMethodUtils;
 import com.ryan.droidlab.utils.LogUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.droidlab.utils.listener.SimpleTextWatcher;
-import per.goweii.rxhttp.request.base.BaseBean;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityShareArticleBinding;
 import com.ryan.wanandroid.module.main.presenter.ShareArticlePresenter;
@@ -31,6 +27,9 @@ import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 import com.ryan.wanandroid.utils.web.WebHolder;
 import com.ryan.wanandroid.utils.web.view.WebContainer;
+
+import per.goweii.actionbarex.common.ActionBarCommon;
+import per.goweii.rxhttp.request.base.BaseBean;
 
 /**
  * @author CuiZhen
@@ -41,15 +40,10 @@ public class ShareArticleActivity extends BaseActivity<ShareArticlePresenter, Ac
 
     private static final String TAG = ShareArticleActivity.class.getSimpleName();
 
-    @BindView(R.id.abc)
     ActionBarCommon abc;
-    @BindView(R.id.wc)
     WebContainer wc;
-    @BindView(R.id.et_title)
     EditText et_title;
-    @BindView(R.id.et_link)
     EditText et_link;
-    @BindView(R.id.tv_share)
     TextView tv_share;
 
     private WebHolder mWebHolder;
@@ -83,9 +77,15 @@ public class ShareArticleActivity extends BaseActivity<ShareArticlePresenter, Ac
     protected ShareArticlePresenter initPresenter() {
         return new ShareArticlePresenter();
     }
-
     @Override
     protected void initView() {
+        abc = binding.abc;
+        wc = binding.wc;
+        et_title = binding.etTitle;
+        et_link = binding.etLink;
+        tv_share = binding.tvShare;
+        binding.tvOpen.setOnClickListener(this);
+        binding.tvRefresh.setOnClickListener(this);
         tv_share.setOnClickListener(new OnClickListener2() {
             @Override
             public void onClick2(View v) {
@@ -192,7 +192,7 @@ public class ShareArticleActivity extends BaseActivity<ShareArticlePresenter, Ac
         et_title.setSelection(title.length());
     }
 
-    @OnClick({R.id.tv_open, R.id.tv_refresh})
+
     @Override
     public void onClick(View v) {
         super.onClick(v);

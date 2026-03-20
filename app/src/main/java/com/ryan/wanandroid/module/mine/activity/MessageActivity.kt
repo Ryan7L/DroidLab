@@ -4,9 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
-import butterknife.BindView
-import per.goweii.actionbarex.ActionBarEx
-import per.goweii.actionbarex.common.ActionIconView
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.core.base.BasePresenter
@@ -16,6 +13,7 @@ import com.ryan.wanandroid.databinding.ActivityMessageBinding
 import com.ryan.wanandroid.module.mine.fragment.MessageReadedFragment
 import com.ryan.wanandroid.module.mine.fragment.MessageUnreadFragment
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
+import per.goweii.actionbarex.common.ActionIconView
 
 /**
  * @author CuiZhen
@@ -24,8 +22,6 @@ import com.ryan.wanandroid.utils.MagicIndicatorUtils
  */
 class MessageActivity : BaseActivity<BasePresenter<BaseView>, ActivityMessageBinding>() {
 
-//    @BindView(R.id.ab)
-//    lateinit var ab: ActionBarEx
 
     companion object {
         @JvmStatic

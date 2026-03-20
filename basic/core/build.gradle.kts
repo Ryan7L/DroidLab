@@ -62,8 +62,8 @@ dependencies {
 
     api (libs.localbroadcastmanager)
 
-    api (libs.butterknife)
-    kapt( libs.butterknife.compiler)
+//    api (libs.butterknife)
+//    kapt( libs.butterknife.compiler)
 
     api (libs.eventbus)
 

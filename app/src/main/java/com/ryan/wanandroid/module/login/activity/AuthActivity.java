@@ -4,23 +4,15 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
-import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.viewpager.widget.ViewPager;
 
-import butterknife.BindView;
-import kotlin.Unit;
-import kotlin.jvm.functions.Function0;
-import per.goweii.actionbarex.common.ActionBarCommon;
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.SoftInputHelper;
 import com.ryan.droidlab.utils.display.DisplayInfoUtils;
-import per.goweii.swipeback.SwipeBackAbility;
-import per.goweii.swipeback.SwipeBackDirection;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityAuthBinding;
 import com.ryan.wanandroid.module.login.fragment.LoginFragment;
@@ -28,8 +20,11 @@ import com.ryan.wanandroid.module.login.fragment.RegisterFragment;
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity;
 import com.ryan.wanandroid.module.login.presenter.AuthPresenter;
 import com.ryan.wanandroid.module.login.view.AuthView;
-import com.ryan.wanandroid.widget.LogoAnimView;
-import com.ryan.wanandroid.widget.ParallaxStackLayout;
+
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
+import per.goweii.swipeback.SwipeBackAbility;
+import per.goweii.swipeback.SwipeBackDirection;
 
 /**
  * @author CuiZhen
@@ -40,19 +35,6 @@ public class AuthActivity extends BaseActivity<AuthPresenter, ActivityAuthBindin
 
     private static final int REQ_CODE_OPEN_QUICK_LOGIN = 1;
     private static final int REQ_CODE_USE_QUICK_LOGIN = 2;
-
-    @BindView(R.id.abc)
-    ActionBarCommon abc;
-    @BindView(R.id.rl_input)
-    ParallaxStackLayout rl_input;
-    @BindView(R.id.iv_circle_1)
-    ImageView iv_circle_1;
-    @BindView(R.id.iv_circle_2)
-    ImageView iv_circle_2;
-    @BindView(R.id.vp)
-    ViewPager vp;
-    @BindView(R.id.lav)
-    LogoAnimView lav;
 
     private SoftInputHelper mSoftInputHelper;
 
@@ -94,10 +76,11 @@ public class AuthActivity extends BaseActivity<AuthPresenter, ActivityAuthBindin
     @Override
     protected void initView() {
         int pt = DisplayInfoUtils.getInstance().getStatusBarHeight() + getResources().getDimensionPixelSize(R.dimen.action_bar_height);
-        rl_input.setPadding(0, pt, 0, 0);
-        mSoftInputHelper = SoftInputHelper.attach(this).moveBy(rl_input).moveWithScroll();
+
+        binding.rlInput.setPadding(0, pt, 0, 0);
+        mSoftInputHelper = SoftInputHelper.attach(this).moveBy(binding.rlInput).moveWithScroll();
         FixedFragmentPagerAdapter adapter = new FixedFragmentPagerAdapter(getSupportFragmentManager());
-        vp.setAdapter(adapter);
+        binding.vp.setAdapter(adapter);
         loginFragment = LoginFragment.create();
         registerFragment = RegisterFragment.create();
         adapter.setFragmentList(loginFragment, registerFragment);
@@ -137,15 +120,11 @@ public class AuthActivity extends BaseActivity<AuthPresenter, ActivityAuthBindin
     }
 
     public void changeToRegister() {
-        if (vp != null) {
-            vp.setCurrentItem(1);
-        }
+        binding.vp.setCurrentItem(1);
     }
 
     public void changeToLogin() {
-        if (vp != null) {
-            vp.setCurrentItem(0);
-        }
+        binding.vp.setCurrentItem(0);
     }
 
     public void tryOpenLoginByBiometric(String username, String password) {
@@ -184,19 +163,17 @@ public class AuthActivity extends BaseActivity<AuthPresenter, ActivityAuthBindin
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        lav.randomBlink();
+        binding.lav.randomBlink();
     }
 
     public void doEyeAnim(boolean close) {
         if (close) {
-            lav.close(null);
+            binding.lav.close(null);
         } else {
-            lav.open(new Function0<Unit>() {
+            binding.lav.open(new Function0<Unit>() {
                 @Override
                 public Unit invoke() {
-                    if (lav != null) {
-                        lav.randomBlink();
-                    }
+                    binding.lav.randomBlink();
                     return null;
                 }
             });

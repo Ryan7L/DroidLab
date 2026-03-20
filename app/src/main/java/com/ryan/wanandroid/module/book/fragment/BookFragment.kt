@@ -3,20 +3,20 @@ package com.ryan.wanandroid.module.book.fragment
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
-import com.scwang.smart.refresh.layout.api.RefreshFooter
-import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.ryan.droidlab.core.base.BaseFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentBookBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.module.book.activity.BookDetailsActivity
 import com.ryan.wanandroid.module.book.adapter.BookAdapter
-import com.ryan.wanandroid.module.book.model.BookBean
 import com.ryan.wanandroid.module.book.contract.BookPresenter
 import com.ryan.wanandroid.module.book.contract.BookView
+import com.ryan.wanandroid.module.book.model.BookBean
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RvConfigUtils
+import com.ryan.wanandroid.widget.BravhLoadMoreView
 import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
+import com.scwang.smart.refresh.layout.api.RefreshFooter
+import com.scwang.smart.refresh.layout.constant.RefreshState
 
 class BookFragment : BaseFragment<BookPresenter, FragmentBookBinding>(), BookView {
     private lateinit var mAdapter: BookAdapter
@@ -57,7 +57,7 @@ class BookFragment : BaseFragment<BookPresenter, FragmentBookBinding>(), BookVie
         })
         binding.rv.layoutManager = GridLayoutManager(context, 3)
         mAdapter = BookAdapter()
-        RvConfigUtils.init(mAdapter)
+        mAdapter.setLoadMoreView(BravhLoadMoreView())
         mAdapter.setEnableLoadMore(false)
         mAdapter.setOnItemClickListener { _, _, position ->
             mAdapter.getItem(position)?.let { item ->

@@ -3,8 +3,6 @@ package com.ryan.wanandroid.module.question.fragment
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 import com.ryan.droidlab.core.base.BaseFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.droidlab.ui.toast.ToastMaker
@@ -21,6 +19,8 @@ import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.setEmptyAndErrorClick
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils.ScrollTop
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 /**
  * @author CuiZhen

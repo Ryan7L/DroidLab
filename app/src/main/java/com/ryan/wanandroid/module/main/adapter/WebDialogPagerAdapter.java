@@ -9,12 +9,12 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.PagerAdapter;
 
-import java.util.List;
-
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.utils.web.WebHolder;
 import com.ryan.wanandroid.utils.web.view.WebContainer;
+
+import java.util.List;
 
 /**
  * @author CuiZhen

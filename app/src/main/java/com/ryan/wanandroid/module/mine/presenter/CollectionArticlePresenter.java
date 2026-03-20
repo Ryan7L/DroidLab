@@ -1,8 +1,6 @@
 package com.ryan.wanandroid.module.mine.presenter;
 
 import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
@@ -11,6 +9,9 @@ import com.ryan.wanandroid.module.main.model.MainRequest;
 import com.ryan.wanandroid.module.mine.model.MineRequest;
 import com.ryan.wanandroid.module.mine.view.CollectionArticleView;
 import com.ryan.wanandroid.widget.CollectView;
+
+import per.goweii.rxhttp.request.base.BaseBean;
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

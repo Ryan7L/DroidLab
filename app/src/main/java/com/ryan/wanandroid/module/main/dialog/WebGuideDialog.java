@@ -7,9 +7,10 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.wanandroid.R;
+
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
-import com.ryan.wanandroid.R;
 
 /**
  * @author CuiZhen

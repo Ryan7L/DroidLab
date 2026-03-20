@@ -2,7 +2,6 @@ package com.ryan.wanandroid.module.main.model;
 
 import com.chad.library.adapter.base.entity.MultiItemEntity;
 import com.google.android.gms.ads.nativead.NativeAd;
-
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
 
 public class NativeAdBean implements MultiItemEntity {

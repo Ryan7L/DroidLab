@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils.web.interceptor
 
-import okhttp3.Call
 import com.ryan.wanandroid.utils.web.interceptor.WebHttpClient.stringRespBody
+import okhttp3.Call
 
 /**
  * @author CuiZhen

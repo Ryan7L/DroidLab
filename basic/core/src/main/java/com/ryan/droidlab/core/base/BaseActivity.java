@@ -8,8 +8,6 @@ import androidx.viewbinding.ViewBinding;
 
 import org.greenrobot.eventbus.EventBus;
 
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 import com.ryan.droidlab.core.CoreInit;
 import com.ryan.droidlab.core.mvp.MvpActivity;
 import com.ryan.droidlab.core.receiver.LoginReceiver;
@@ -25,7 +23,6 @@ import com.ryan.droidlab.utils.listener.SimpleCallback;
 public abstract class BaseActivity<P extends BasePresenter, V extends ViewBinding> extends MvpActivity<P, V> {
     private LoadingDialog mLoadingDialog = null;
     private LoadingBarManager mLoadingBarManager = null;
-    private Unbinder mUnbinder = null;
     private LoginReceiver mLoginReceiver;
 
     /**
@@ -42,7 +39,6 @@ public abstract class BaseActivity<P extends BasePresenter, V extends ViewBindin
 
     @Override
     protected void initialize() {
-        mUnbinder = ButterKnife.bind(this);
         if (isRegisterEventBus()) {
             EventBus.getDefault().register(this);
         }
@@ -80,9 +76,6 @@ public abstract class BaseActivity<P extends BasePresenter, V extends ViewBindin
         super.onDestroy();
         if (isRegisterEventBus()) {
             EventBus.getDefault().unregister(this);
-        }
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
         }
     }
 

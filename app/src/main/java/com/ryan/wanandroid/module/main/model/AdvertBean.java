@@ -5,10 +5,11 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.wanandroid.module.home.model.ImageBean;
+
 import java.util.List;
 
 import per.goweii.rxhttp.request.base.BaseBean;
-import com.ryan.wanandroid.module.home.model.ImageBean;
 
 public class AdvertBean extends BaseBean {
     private String showMode;

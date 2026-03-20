@@ -10,9 +10,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import per.goweii.anylayer.AnyLayer;
-import per.goweii.anylayer.Layer;
-import per.goweii.anylayer.widget.SwipeLayout;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.mine.activity.HostInterruptActivity;
@@ -20,6 +17,10 @@ import com.ryan.wanandroid.module.mine.activity.SettingActivity;
 import com.ryan.wanandroid.utils.SettingUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 import com.ryan.wanandroid.utils.web.HostInterceptUtils;
+
+import per.goweii.anylayer.AnyLayer;
+import per.goweii.anylayer.Layer;
+import per.goweii.anylayer.widget.SwipeLayout;
 
 /**
  * @author CuiZhen

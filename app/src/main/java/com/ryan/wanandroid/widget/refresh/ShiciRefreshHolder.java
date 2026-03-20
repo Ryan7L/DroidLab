@@ -1,12 +1,13 @@
 package com.ryan.wanandroid.widget.refresh;
 
+import com.ryan.wanandroid.http.RequestCallback;
+import com.ryan.wanandroid.module.main.model.JinrishiciBean;
+import com.ryan.wanandroid.module.main.model.MainRequest;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import per.goweii.rxhttp.core.RxLife;
-import com.ryan.wanandroid.http.RequestCallback;
-import com.ryan.wanandroid.module.main.model.JinrishiciBean;
-import com.ryan.wanandroid.module.main.model.MainRequest;
 
 /**
  * @author CuiZhen

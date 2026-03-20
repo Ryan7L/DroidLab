@@ -10,8 +10,6 @@ import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.InputMethodUtils;
@@ -33,13 +31,9 @@ import com.ryan.wanandroid.widget.SubmitView;
  */
 public class LoginFragment extends BaseFragment<LoginPresenter, FragmentLoginBinding> implements LoginView {
 
-    @BindView(R.id.ll_go_register)
     LinearLayout ll_go_register;
-    @BindView(R.id.piv_login_account)
     InputView piv_account;
-    @BindView(R.id.piv_login_password)
     PasswordInputView piv_password;
-    @BindView(R.id.sv_login)
     SubmitView sv_login;
 
     private AuthActivity mActivity;
@@ -68,6 +62,12 @@ public class LoginFragment extends BaseFragment<LoginPresenter, FragmentLoginBin
 
     @Override
     protected void initView() {
+        ll_go_register = binding.llGoRegister;
+        piv_account = binding.pivLoginAccount;
+        piv_password = binding.pivLoginPassword;
+        sv_login = binding.svLogin;
+        ll_go_register.setOnClickListener(this);
+        sv_login.setOnClickListener(this);
         piv_password.setOnPwdFocusChangedListener(new PasswordInputView.OnPwdFocusChangedListener() {
             @Override
             public void onFocusChanged(boolean focus) {
@@ -102,7 +102,6 @@ public class LoginFragment extends BaseFragment<LoginPresenter, FragmentLoginBin
         super.onDestroyView();
     }
 
-    @OnClick({R.id.ll_go_register, R.id.sv_login})
     @Override
     public void onClick(View v) {
         super.onClick(v);

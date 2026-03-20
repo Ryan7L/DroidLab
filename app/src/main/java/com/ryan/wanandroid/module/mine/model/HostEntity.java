@@ -2,9 +2,9 @@ package com.ryan.wanandroid.module.mine.model;
 
 import android.text.TextUtils;
 
-import java.util.Objects;
-
 import com.ryan.droidlab.core.base.BaseEntity;
+
+import java.util.Objects;
 
 /**
  * @author CuiZhen

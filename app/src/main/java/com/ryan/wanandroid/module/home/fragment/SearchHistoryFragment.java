@@ -13,10 +13,6 @@ import androidx.annotation.Nullable;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.google.android.flexbox.FlexboxLayoutManager;
-
-import java.util.List;
-
-import butterknife.OnClick;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.ui.dialog.TipDialog;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
@@ -28,6 +24,8 @@ import com.ryan.wanandroid.module.home.presenter.SearchHistoryPresenter;
 import com.ryan.wanandroid.module.home.view.SearchHistoryView;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
+
+import java.util.List;
 
 /**
  * @author CuiZhen
@@ -56,9 +54,10 @@ public class SearchHistoryFragment extends BaseFragment<SearchHistoryPresenter, 
     protected SearchHistoryPresenter initPresenter() {
         return new SearchHistoryPresenter();
     }
-
     @Override
     protected void initView() {
+        binding.tvClean.setOnClickListener(this);
+        binding.tvDown.setOnClickListener(this);
         binding.rvHot.setNestedScrollingEnabled(false);
         binding.rvHot.setHasFixedSize(true);
         binding.rvHot.setLayoutManager(new FlexboxLayoutManager(getContext()));
@@ -206,7 +205,7 @@ public class SearchHistoryFragment extends BaseFragment<SearchHistoryPresenter, 
         }
     }
 
-    @OnClick({R.id.tv_clean, R.id.tv_down})
+
     @Override
     public void onClick(View v) {
         super.onClick(v);

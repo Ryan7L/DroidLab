@@ -3,7 +3,7 @@ package com.ryan.wanandroid.module.mine.model
 import android.annotation.SuppressLint
 import android.net.Uri
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
 
 data class MessageBean(
     val category: Int,

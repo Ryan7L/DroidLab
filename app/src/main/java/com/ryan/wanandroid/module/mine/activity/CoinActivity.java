@@ -13,15 +13,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.kennyc.view.MultiStateView;
-
-import butterknife.BindView;
-import per.goweii.actionbarex.common.ActionBarSuper;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.ui.toast.ToastMaker;
 import com.ryan.droidlab.utils.AnimatorUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.ActivityCoinBinding;
 import com.ryan.wanandroid.module.main.dialog.WebDialog;
 import com.ryan.wanandroid.module.mine.adapter.CoinRecordAdapter;
@@ -29,7 +25,9 @@ import com.ryan.wanandroid.module.mine.model.CoinRecordBean;
 import com.ryan.wanandroid.module.mine.presenter.CoinPresenter;
 import com.ryan.wanandroid.module.mine.view.CoinView;
 import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvConfigUtils;
+import com.ryan.wanandroid.widget.BravhLoadMoreView;
+
+import per.goweii.actionbarex.common.ActionBarSuper;
 
 /**
  * @author CuiZhen
@@ -40,13 +38,9 @@ public class CoinActivity extends BaseActivity<CoinPresenter, ActivityCoinBindin
 
     private static final int PAGE_START = 1;
 
-    @BindView(R.id.abc)
     ActionBarSuper abc;
-    @BindView(R.id.tv_coin)
     TextView tv_coin;
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.rv)
     RecyclerView rv;
 
     private int currPage = PAGE_START;
@@ -71,6 +65,11 @@ public class CoinActivity extends BaseActivity<CoinPresenter, ActivityCoinBindin
 
     @Override
     protected void initView() {
+        abc = binding.abc;
+        tv_coin = binding.tvCoin;
+        msv = binding.msv;
+        rv = binding.rv;
+
         abc.getRightActionView(0).setOnClickListener(new OnClickListener2() {
             @Override
             public void onClick2(View v) {
@@ -86,7 +85,7 @@ public class CoinActivity extends BaseActivity<CoinPresenter, ActivityCoinBindin
         tv_coin.setText("0");
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mCoinRecordAdapter = new CoinRecordAdapter();
-        RvConfigUtils.init(mCoinRecordAdapter);
+        mCoinRecordAdapter.setLoadMoreView(new BravhLoadMoreView());
         mCoinRecordAdapter.setEnableLoadMore(false);
         mCoinRecordAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
             @Override

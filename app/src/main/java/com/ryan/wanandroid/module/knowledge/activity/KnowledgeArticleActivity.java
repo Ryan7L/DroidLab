@@ -12,18 +12,9 @@ import androidx.annotation.Nullable;
 import androidx.viewpager.widget.ViewPager;
 
 import com.kennyc.view.MultiStateView;
-
-import net.lucode.hackware.magicindicator.MagicIndicator;
-import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator;
-
-import java.util.List;
-
-import butterknife.BindView;
-import per.goweii.actionbarex.common.ActionBarCommon;
 import com.ryan.droidlab.core.adapter.MultiFragmentPagerAdapter;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Config;
 import com.ryan.wanandroid.databinding.ActivityKnowledgeArticleBinding;
 import com.ryan.wanandroid.event.ScrollTopEvent;
@@ -36,6 +27,13 @@ import com.ryan.wanandroid.utils.MagicIndicatorUtils;
 import com.ryan.wanandroid.utils.MultiStateUtils;
 import com.ryan.wanandroid.utils.router.Router;
 
+import net.lucode.hackware.magicindicator.MagicIndicator;
+import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator;
+
+import java.util.List;
+
+import per.goweii.actionbarex.common.ActionBarCommon;
+
 /**
  * @author CuiZhen
  * @date 2019/5/12
@@ -43,13 +41,9 @@ import com.ryan.wanandroid.utils.router.Router;
  */
 public class KnowledgeArticleActivity extends BaseActivity<KnowledgePresenter, ActivityKnowledgeArticleBinding> implements KnowledgeView {
 
-    @BindView(R.id.abc)
     ActionBarCommon abc;
-    @BindView(R.id.msv)
     MultiStateView msv;
-    @BindView(R.id.mi)
     MagicIndicator mi;
-    @BindView(R.id.vp)
     ViewPager vp;
 
     private long lastClickTime = 0L;
@@ -117,25 +111,27 @@ public class KnowledgeArticleActivity extends BaseActivity<KnowledgePresenter, A
 
     @Override
     protected void initView() {
+        abc = binding.abc;
+        msv = binding.msv;
+        mi = binding.mi;
+        vp = binding.vp;
         abc.getTitleTextView().setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 notifyScrollTop(vp.getCurrentItem());
             }
         });
-        mAdapter = new MultiFragmentPagerAdapter<>(
-                getSupportFragmentManager(),
-                new MultiFragmentPagerAdapter.FragmentCreator<ChapterBean, KnowledgeArticleFragment>() {
-                    @Override
-                    public KnowledgeArticleFragment create(ChapterBean data, int pos) {
-                        return KnowledgeArticleFragment.create(data, pos);
-                    }
+        mAdapter = new MultiFragmentPagerAdapter<>(getSupportFragmentManager(), new MultiFragmentPagerAdapter.FragmentCreator<ChapterBean, KnowledgeArticleFragment>() {
+            @Override
+            public KnowledgeArticleFragment create(ChapterBean data, int pos) {
+                return KnowledgeArticleFragment.create(data, pos);
+            }
 
-                    @Override
-                    public String getTitle(ChapterBean data) {
-                        return data.getName();
-                    }
-                });
+            @Override
+            public String getTitle(ChapterBean data) {
+                return data.getName();
+            }
+        });
         vp.setAdapter(mAdapter);
         mCommonNavigator = MagicIndicatorUtils.commonNavigator(mi, vp, mAdapter, new SimpleCallback<Integer>() {
             @Override

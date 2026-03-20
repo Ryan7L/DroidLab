@@ -1,10 +1,10 @@
 package com.ryan.wanandroid.utils
 
+import com.ryan.wanandroid.module.mine.model.NotificationBean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import com.ryan.wanandroid.module.mine.model.NotificationBean
 
 /**
  * @author CuiZhen

@@ -3,12 +3,6 @@ package com.ryan.wanandroid.module.mine.model;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
-import java.util.List;
-
-import io.reactivex.disposables.Disposable;
-import per.goweii.rxhttp.core.RxLife;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
@@ -17,6 +11,13 @@ import com.ryan.wanandroid.module.main.model.ArticleListBean;
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
 import com.ryan.wanandroid.module.main.model.ListBean;
 import com.ryan.wanandroid.module.main.model.UserPageBean;
+
+import java.util.List;
+
+import io.reactivex.disposables.Disposable;
+import per.goweii.rxhttp.core.RxLife;
+import per.goweii.rxhttp.request.base.BaseBean;
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

@@ -12,12 +12,13 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import per.goweii.anylayer.Layer;
-import per.goweii.anylayer.dialog.DialogLayer;
-import per.goweii.anylayer.utils.AnimatorHelper;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.CopiedTextProcessor;
 import com.ryan.wanandroid.utils.wanpwd.WanPwdParser;
+
+import per.goweii.anylayer.Layer;
+import per.goweii.anylayer.dialog.DialogLayer;
+import per.goweii.anylayer.utils.AnimatorHelper;
 
 /**
  * @author CuiZhen

@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.module.mine.view;
 
 import com.ryan.droidlab.core.base.BaseView;
+
 import per.goweii.rxhttp.request.base.BaseBean;
 
 /**

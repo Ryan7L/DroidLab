@@ -11,8 +11,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager.widget.ViewPager;
 
-import butterknife.BindView;
-import per.goweii.actionbarex.ActionBarEx;
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.base.BasePresenter;
@@ -25,6 +23,8 @@ import com.ryan.wanandroid.module.mine.fragment.HostWhiteFragment;
 import com.ryan.wanandroid.utils.MagicIndicatorUtils;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 
+import per.goweii.actionbarex.ActionBarEx;
+
 /**
  * @author CuiZhen
  * @date 2019/5/17
@@ -32,9 +32,7 @@ import com.ryan.wanandroid.utils.RvScrollTopUtils;
  */
 public class HostInterruptActivity extends BaseActivity<BasePresenter, ActivityHostInterruptBinding> {
 
-    @BindView(R.id.ab)
     ActionBarEx ab;
-    @BindView(R.id.vp)
     ViewPager vp;
 
     private FixedFragmentPagerAdapter mAdapter;
@@ -60,6 +58,8 @@ public class HostInterruptActivity extends BaseActivity<BasePresenter, ActivityH
 
     @Override
     protected void initView() {
+        ab = binding.ab;
+        vp = binding.vp;
         ImageView ivBack = ab.getView(R.id.action_bar_fixed_magic_indicator_iv_back);
         ivBack.setVisibility(View.VISIBLE);
         ivBack.setOnClickListener(new View.OnClickListener() {

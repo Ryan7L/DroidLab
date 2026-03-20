@@ -2,12 +2,12 @@ package com.ryan.wanandroid.utils;
 
 import androidx.annotation.NonNull;
 
-import java.util.Date;
-
 import com.ryan.droidlab.utils.AppInfoUtils;
 import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.module.main.model.UpdateBean;
+
+import java.util.Date;
 
 /**
  * @author CuiZhen
