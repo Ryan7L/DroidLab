@@ -1,0 +1,17 @@
+package com.ryan.wanandroid.module.navigation.view;
+
+import java.util.List;
+
+import com.ryan.droidlab.core.base.BaseView;
+import com.ryan.wanandroid.module.navigation.model.NaviBean;
+
+/**
+ * @author CuiZhen
+ * @date 2019/5/12
+ * GitHub: https://github.com/goweii
+ */
+public interface NaviView extends BaseView {
+    void getNaviListSuccess(int code, List<NaviBean> data);
+
+    void getNaviListFail(int code, String msg);
+}

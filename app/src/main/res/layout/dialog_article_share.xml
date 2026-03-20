@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         app:srlEnablePureScrollMode="true">
 
-        <per.goweii.wanandroid.widget.ListenableNestedScrollView
+        <com.ryan.wanandroid.widget.ListenableNestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
@@ -147,7 +147,7 @@
 
             </LinearLayout>
 
-        </per.goweii.wanandroid.widget.ListenableNestedScrollView>
+        </com.ryan.wanandroid.widget.ListenableNestedScrollView>
 
     </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 

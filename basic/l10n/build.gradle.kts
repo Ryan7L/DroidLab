@@ -3,7 +3,7 @@ plugins {
 }
 
 android{
-    namespace = "per.goweii.basic.l10n"
+    namespace = "com.ryan.droidlab.l10n"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
     defaultConfig{

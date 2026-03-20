@@ -46,11 +46,11 @@ val GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD =
 
 // ===================== Android =====================
 android {
-    namespace = "per.goweii.wanandroid"
+    namespace = "com.ryan.wanandroid"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "per.goweii.wanandroid"
+        applicationId = "com.ryan.wanandroid"
         minSdk = 21
         targetSdk = 35
         versionCode = 91
@@ -197,16 +197,6 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
-
-//    applicationVariants.all {
-//        outputs.all {
-//            val variant = this@all
-//            val name =
-//                    "${variant.applicationId}-${variant.versionName}-${variant.versionCode}-${variant.buildType.name}.apk"
-//            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-//                    name
-//        }
-//    }
 }
 
 kapt {

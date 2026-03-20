@@ -1,0 +1,102 @@
+package com.ryan.wanandroid.module.mine.activity;
+
+import android.content.Context;
+import android.content.Intent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ImageView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.viewpager.widget.ViewPager;
+
+import butterknife.BindView;
+import per.goweii.actionbarex.ActionBarEx;
+import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter;
+import com.ryan.droidlab.core.base.BaseActivity;
+import com.ryan.droidlab.core.base.BasePresenter;
+import com.ryan.droidlab.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.Config;
+import com.ryan.wanandroid.databinding.ActivityHostInterruptBinding;
+import com.ryan.wanandroid.module.mine.fragment.HostBlackFragment;
+import com.ryan.wanandroid.module.mine.fragment.HostWhiteFragment;
+import com.ryan.wanandroid.utils.MagicIndicatorUtils;
+import com.ryan.wanandroid.utils.RvScrollTopUtils;
+
+/**
+ * @author CuiZhen
+ * @date 2019/5/17
+ * GitHub: https://github.com/goweii
+ */
+public class HostInterruptActivity extends BaseActivity<BasePresenter, ActivityHostInterruptBinding> {
+
+    @BindView(R.id.ab)
+    ActionBarEx ab;
+    @BindView(R.id.vp)
+    ViewPager vp;
+
+    private FixedFragmentPagerAdapter mAdapter;
+    private long lastClickTime = 0L;
+    private int lastClickPos = 0;
+
+    public static void start(Context context) {
+        Intent intent = new Intent(context, HostInterruptActivity.class);
+        context.startActivity(intent);
+    }
+
+    @Nullable
+    @Override
+    protected ActivityHostInterruptBinding initViewBinding(@NonNull LayoutInflater inflater) {
+        return ActivityHostInterruptBinding.inflate(inflater);
+    }
+
+    @Nullable
+    @Override
+    protected BasePresenter initPresenter() {
+        return null;
+    }
+
+    @Override
+    protected void initView() {
+        ImageView ivBack = ab.getView(R.id.action_bar_fixed_magic_indicator_iv_back);
+        ivBack.setVisibility(View.VISIBLE);
+        ivBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        mAdapter = new FixedFragmentPagerAdapter(getSupportFragmentManager());
+        mAdapter.setTitles(getString(R.string.whitelist), getString(R.string.blacklist));
+        mAdapter.setFragmentList(
+                HostWhiteFragment.create(),
+                HostBlackFragment.create()
+        );
+        vp.setAdapter(mAdapter);
+        MagicIndicatorUtils.commonNavigator(ab.getView(R.id.mi), vp, mAdapter, new SimpleCallback<Integer>() {
+            @Override
+            public void onResult(Integer data) {
+                notifyScrollTop(data);
+            }
+        });
+    }
+
+    @Override
+    protected void loadData() {
+    }
+
+    private void notifyScrollTop(int pos) {
+        long currClickTime = System.currentTimeMillis();
+        if (lastClickPos == pos && currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
+            Fragment fragment = mAdapter.getItem(pos);
+            if (fragment instanceof RvScrollTopUtils.ScrollTop) {
+                RvScrollTopUtils.ScrollTop scrollTop = (RvScrollTopUtils.ScrollTop) fragment;
+                scrollTop.scrollTop();
+            }
+        }
+        lastClickPos = pos;
+        lastClickTime = currClickTime;
+    }
+}
