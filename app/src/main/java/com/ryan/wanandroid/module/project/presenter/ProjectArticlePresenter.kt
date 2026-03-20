@@ -1,143 +1,108 @@
-package com.ryan.wanandroid.module.project.presenter;
+package com.ryan.wanandroid.module.project.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.wanandroid.module.project.model.ProjectRequest;
-import com.ryan.wanandroid.module.project.view.ProjectArticleView;
-import com.ryan.wanandroid.widget.CollectView;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.module.project.model.ProjectRequest
+import com.ryan.wanandroid.module.project.view.ProjectArticleView
+import com.ryan.wanandroid.widget.CollectView
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class ProjectArticlePresenter extends BasePresenter<ProjectArticleView> {
+class ProjectArticlePresenter : BasePresenter<ProjectArticleView>() {
 
-    public void getProjectArticleListCache(int id, int page) {
-        ProjectRequest.getProjectArticleListCache(id, page, new RequestListener<ArticleListBean>() {
-            @Override
-            public void onStart() {
-            }
+    fun getProjectArticleListCache(id: Int, page: Int) {
+        ProjectRequest.getProjectArticleListCache(id, page,
+            object : RequestListener<ArticleListBean> {
 
-            @Override
-            public void onSuccess(int code, ArticleListBean data) {
-                if (isAttach()) {
-                    getBaseView().getProjectArticleListSuccess(code, data);
+                override fun onStart() {}
+
+                override fun onSuccess(code: Int, data: ArticleListBean) {
+                    if (isAttach) {
+                        baseView?.getProjectArticleListSuccess(code, data)
+                    }
                 }
-            }
 
-            @Override
-            public void onFailed(int code, String msg) {
-            }
+                override fun onFailed(code: Int, msg: String?) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                override fun onError(handle: ExceptionHandle?) {}
 
-            @Override
-            public void onFinish() {
-            }
-        });
+                override fun onFinish() {}
+            })
     }
 
-    public void getProjectArticleList(int id, int page, boolean refresh) {
-        ProjectRequest.getProjectArticleList(getRxLife(), refresh, id, page, new RequestListener<ArticleListBean>() {
-            @Override
-            public void onStart() {
-            }
+    fun getProjectArticleList(id: Int, page: Int, refresh: Boolean) {
+        ProjectRequest.getProjectArticleList(rxLife, refresh, id, page,
+            object : RequestListener<ArticleListBean> {
 
-            @Override
-            public void onSuccess(int code, ArticleListBean data) {
-                if (isAttach()) {
-                    getBaseView().getProjectArticleListSuccess(code, data);
+                override fun onStart() {}
+
+                override fun onSuccess(code: Int, data: ArticleListBean) {
+                    if (isAttach) {
+                        baseView?.getProjectArticleListSuccess(code, data)
+                    }
                 }
-            }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getProjectArticleListFailed(code, msg);
+                override fun onFailed(code: Int, msg: String?) {
+                    if (isAttach) {
+                        baseView?.getProjectArticleListFailed(code, msg)
+                    }
                 }
-            }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                override fun onError(handle: ExceptionHandle?) {}
 
-            @Override
-            public void onFinish() {
-            }
-        });
+                override fun onFinish() {}
+            })
     }
 
-    public void collect(ArticleBean item, final CollectView v) {
-        addToRxLife(MainRequest.collectArticle(item.getId(), new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-            }
+    fun collect(item: ArticleBean, v: CollectView) {
+        addToRxLife(
+            MainRequest.collectArticle(item.id,
+                object : RequestListener<BaseBean> {
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                item.setCollect(true);
-                if (!v.isChecked()) {
-                    v.toggle();
-                }
-                CollectionEvent.postCollectWithArticleId(item.getId());
-            }
+                    override fun onStart() {}
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (v.isChecked()) {
-                    v.toggle();
-                }
-            }
+                    override fun onSuccess(code: Int, data: BaseBean) {
+                        item.isCollect = true
+                        if (!v.isChecked) v.toggle()
+                        CollectionEvent.postCollectWithArticleId(item.id)
+                    }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                    override fun onFailed(code: Int, msg: String?) {
+                        if (v.isChecked) v.toggle()
+                    }
 
-            @Override
-            public void onFinish() {
-            }
-        }));
+                    override fun onError(handle: ExceptionHandle?) {}
+
+                    override fun onFinish() {}
+                })
+        )
     }
 
-    public void uncollect(ArticleBean item, final CollectView v) {
-        addToRxLife(MainRequest.uncollectArticle(item.getId(), new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-            }
+    fun uncollect(item: ArticleBean, v: CollectView) {
+        addToRxLife(
+            MainRequest.uncollectArticle(item.id,
+                object : RequestListener<BaseBean> {
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                item.setCollect(false);
-                if (v.isChecked()) {
-                    v.toggle();
-                }
-                CollectionEvent.postUnCollectWithArticleId(item.getId());
-            }
+                    override fun onStart() {}
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (!v.isChecked()) {
-                    v.toggle();
-                }
-            }
+                    override fun onSuccess(code: Int, data: BaseBean) {
+                        item.isCollect = false
+                        if (v.isChecked) v.toggle()
+                        CollectionEvent.postUnCollectWithArticleId(item.id)
+                    }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+                    override fun onFailed(code: Int, msg: String?) {
+                        if (!v.isChecked) v.toggle()
+                    }
 
-            @Override
-            public void onFinish() {
-            }
-        }));
+                    override fun onError(handle: ExceptionHandle?) {}
+
+                    override fun onFinish() {}
+                })
+        )
     }
-
 }

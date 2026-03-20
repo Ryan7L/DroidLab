@@ -24,8 +24,8 @@ import com.ryan.wanandroid.utils.MagicIndicatorUtils
  */
 class MessageActivity : BaseActivity<BasePresenter<BaseView>, ActivityMessageBinding>() {
 
-    @BindView(R.id.ab)
-    lateinit var ab: ActionBarEx
+//    @BindView(R.id.ab)
+//    lateinit var ab: ActionBarEx
 
     companion object {
         @JvmStatic
@@ -42,7 +42,7 @@ class MessageActivity : BaseActivity<BasePresenter<BaseView>, ActivityMessageBin
     override fun initPresenter(): BasePresenter<BaseView>? = null
 
     override fun initView() {
-        ab.getView<ActionIconView>(R.id.action_bar_fixed_magic_indicator_iv_back).apply {
+        binding.ab.getView<ActionIconView>(R.id.action_bar_fixed_magic_indicator_iv_back).apply {
             visibility = View.VISIBLE
             setOnClickListener {
                 finish()
@@ -55,7 +55,7 @@ class MessageActivity : BaseActivity<BasePresenter<BaseView>, ActivityMessageBin
                 MessageReadedFragment.create()
         )
         binding.vp.adapter = adapter
-        MagicIndicatorUtils.commonNavigator(ab.getView(R.id.mi), binding.vp, adapter, null)
+        MagicIndicatorUtils.commonNavigator(binding.ab.getView(R.id.mi), binding.vp, adapter, null)
     }
 
     override fun loadData() {}

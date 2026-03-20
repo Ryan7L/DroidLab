@@ -13,7 +13,6 @@ import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -22,35 +21,10 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-import com.scwang.smart.refresh.layout.api.RefreshHeader;
-import com.scwang.smart.refresh.layout.api.RefreshLayout;
-import com.scwang.smart.refresh.layout.constant.RefreshState;
-import com.youth.banner.Banner;
-import com.youth.banner.BannerConfig;
-import com.youth.banner.Transformer;
-import com.youth.banner.listener.OnBannerListener;
-import com.youth.banner.loader.ImageLoaderInterface;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import butterknife.BindView;
-import kotlin.Unit;
-import kotlin.jvm.functions.Function0;
-import kotlin.jvm.functions.Function1;
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.anylayer.Layer;
 import com.ryan.droidlab.core.base.BaseFragment;
 import com.ryan.droidlab.core.glide.GlideHelper;
 import com.ryan.droidlab.core.glide.transformation.BlurTransformation;
@@ -62,8 +36,6 @@ import com.ryan.droidlab.utils.display.DisplayInfoUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import per.goweii.cropimageview.CropImageView;
-import per.goweii.statusbarcompat.utils.LuminanceUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.FragmentHomeBinding;
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent;
@@ -95,9 +67,30 @@ import com.ryan.wanandroid.utils.SettingUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.router.Router;
 import com.ryan.wanandroid.widget.CollectView;
-import com.ryan.wanandroid.widget.bottomdrawer.BottomDrawerLayout;
 import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader;
 import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener;
+import com.scwang.smart.refresh.layout.api.RefreshHeader;
+import com.scwang.smart.refresh.layout.api.RefreshLayout;
+import com.scwang.smart.refresh.layout.constant.RefreshState;
+import com.youth.banner.Banner;
+import com.youth.banner.BannerConfig;
+import com.youth.banner.Transformer;
+import com.youth.banner.listener.OnBannerListener;
+import com.youth.banner.loader.ImageLoaderInterface;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
+import kotlin.jvm.functions.Function1;
+import per.goweii.actionbarex.common.OnActionBarChildClickListener;
+import per.goweii.anylayer.Layer;
+import per.goweii.cropimageview.CropImageView;
+import per.goweii.statusbarcompat.utils.LuminanceUtils;
 
 /**
  * @author CuiZhen
@@ -108,26 +101,6 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
 
     private static final int PAGE_START = 0;
 
-    @BindView(R.id.msv)
-    MultiStateView msv;
-    @BindView(R.id.abc)
-    ActionBarCommon abc;
-    @BindView(R.id.dl)
-    BottomDrawerLayout dl;
-    @BindView(R.id.srl)
-    SmartRefreshLayout srl;
-    @BindView(R.id.rv)
-    RecyclerView rv;
-    @BindView(R.id.fl_dl_second_floor)
-    FrameLayout fl_dl_second_floor;
-    @BindView(R.id.fl_dl_content)
-    FrameLayout fl_dl_content;
-    @BindView(R.id.v_dl_content_handle)
-    FrameLayout v_dl_content_handle;
-    @BindView(R.id.v_dl_content_mask)
-    View v_dl_content_mask;
-    @BindView(R.id.iv_second_floor_background)
-    CropImageView iv_second_floor_background;
 
     private Banner mBanner;
     private ArticleAdapter mAdapter;
@@ -211,14 +184,14 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onCloseSecondFloorEvent(CloseSecondFloorEvent event) {
-        dl.open(300);
+        binding.dl.open(300);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onBannerAutoSwitchEnableEvent(BannerAutoSwitchEnableEvent event) {
         if (mBanner == null) return;
         if (event.isEnable()) {
-            if (dl.isOpened()) {
+            if (binding.dl.isOpened()) {
                 mBanner.isAutoPlay(true);
                 mBanner.startAutoPlay();
             }
@@ -247,13 +220,13 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
 
     @Override
     protected void initView() {
-        abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
+        binding.abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
             @Override
             public void onClick(View v) {
                 SearchActivity.start(getContext());
             }
         });
-        abc.setOnLeftIconClickListener(new OnActionBarChildClickListener() {
+        binding.abc.setOnLeftIconClickListener(new OnActionBarChildClickListener() {
             @Override
             public void onClick(View v) {
                 if (getActivity() != null) {
@@ -261,7 +234,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                 }
             }
         });
-        mSmartRefreshUtils = SmartRefreshUtils.with(srl);
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl);
         mSmartRefreshUtils.pureScrollMode();
         mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
             @Override
@@ -277,7 +250,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
             }
         });
         initSecondFloor();
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ArticleAdapter();
         mAdapter.setEnableLoadMore(false);
         mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
@@ -285,7 +258,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
             public void onLoadMoreRequested() {
                 presenter.getArticleList(currPage, false);
             }
-        }, rv);
+        }, binding.rv);
 //        mAdapter.setOnItemLongClickListener(new BaseQuickAdapter.OnItemLongClickListener() {
 //            @Override
 //            public boolean onItemLongClick(BaseQuickAdapter adapter, View view, int position) {
@@ -307,8 +280,8 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
             }
         });
         createHeaderBanner();
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
+        binding.rv.setAdapter(mAdapter);
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv, new SimpleListener() {
             @Override
             public void onResult() {
                 loadData();
@@ -323,7 +296,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
 
     private void initSecondFloor() {
         if (getActivity() == null) return;
-        ShiciRefreshHeader shiciRefreshHeader = (ShiciRefreshHeader) srl.getRefreshHeader();
+        ShiciRefreshHeader shiciRefreshHeader = (ShiciRefreshHeader) binding.srl.getRefreshHeader();
         if (shiciRefreshHeader != null) {
             shiciRefreshHeader.setColor(ResUtils.getThemeColor(getActivity(), R.attr.colorOnMainOrSurface));
         }
@@ -339,58 +312,58 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
         onBackPressedCallback = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                dl.open(300);
+                binding.dl.open(300);
             }
         };
         getActivity().getOnBackPressedDispatcher().addCallback(onBackPressedCallback);
         View bottomBar = getActivity().getWindow().getDecorView().findViewById(R.id.fl_bottom_bar);
-        fl_dl_second_floor.setPadding(0, 0, 0, (int) dl.getCloseHeight());
-        iv_second_floor_background.setAutoMoveDuration(20_000);
-        iv_second_floor_background.setSmoothMoveAnimDuration(0);
-        iv_second_floor_background.setCropScale(1.3F);
-        iv_second_floor_background.setCropType(CropImageView.CropType.CENTER);
-        v_dl_content_mask.setOnClickListener(new OnClickListener2() {
+
+        binding.flDlSecondFloor.setPadding(0, 0, 0, (int) binding.dl.getCloseHeight());
+        binding.ivSecondFloorBackground.setAutoMoveDuration(20_000);
+        binding.ivSecondFloorBackground.setSmoothMoveAnimDuration(0);
+        binding.ivSecondFloorBackground.setCropScale(1.3F);
+        binding.ivSecondFloorBackground.setCropType(CropImageView.CropType.CENTER);
+
+        binding.vDlContentMask.setOnClickListener(new OnClickListener2() {
             @Override
             public void onClick2(View v) {
-                dl.open(300);
+                binding.dl.open(300);
             }
         });
-        dl.setEnable(true);
-        dl.setDraggable(false);
-        dl.onClosed(new Function0<Unit>() {
+        binding.dl.setEnable(true);
+        binding.dl.setDraggable(false);
+        binding.dl.onClosed(new Function0<Unit>() {
             @Override
             public Unit invoke() {
                 if (onBackPressedCallback != null) {
                     onBackPressedCallback.setEnabled(true);
                 }
-                v_dl_content_mask.setClickable(true);
-                dl.setDraggable(true);
-                iv_second_floor_background.setAutoMove(true);
+                binding.vDlContentMask.setClickable(true);
+                binding.dl.setDraggable(true);
+                binding.ivSecondFloorBackground.setAutoMove(true);
                 mBanner.isAutoPlay(false);
                 mBanner.stopAutoPlay();
                 return null;
             }
         });
-        dl.onOpened(new Function0<Unit>() {
+        binding.dl.onOpened(new Function0<Unit>() {
             @Override
             public Unit invoke() {
                 if (onBackPressedCallback != null) {
                     onBackPressedCallback.setEnabled(false);
                 }
-                v_dl_content_mask.setClickable(false);
-                dl.setDraggable(false);
+                binding.vDlContentMask.setClickable(false);
+                binding.dl.setDraggable(false);
                 if (bookFragment != null) {
-                    getChildFragmentManager().beginTransaction()
-                            .hide(bookFragment)
-                            .commitAllowingStateLoss();
+                    getChildFragmentManager().beginTransaction().hide(bookFragment).commitAllowingStateLoss();
                 }
-                iv_second_floor_background.setAutoMove(false);
+                binding.ivSecondFloorBackground.setAutoMove(false);
                 mBanner.isAutoPlay(true);
                 mBanner.startAutoPlay();
                 return null;
             }
         });
-        dl.onDragStart(new Function0<Unit>() {
+        binding.dl.onDragStart(new Function0<Unit>() {
             @Override
             public Unit invoke() {
                 if (mBanner != null) {
@@ -400,52 +373,53 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                 return null;
             }
         });
-        dl.onDragEnd(new Function0<Unit>() {
+        binding.dl.onDragEnd(new Function0<Unit>() {
             @Override
             public Unit invoke() {
                 return null;
             }
         });
         secondFloorOutlineProvider = new BottomDrawerViewOutlineProvider(ResUtils.getDimens(R.dimen.round_radius));
-        secondFloorOutlineProvider.setToView(fl_dl_content);
-        dl.onDragging(new Function1<Float, Unit>() {
+        secondFloorOutlineProvider.setToView(binding.flDlContent);
+        binding.dl.onDragging(new Function1<Float, Unit>() {
             @Override
             public Unit invoke(Float f) {
                 bottomBar.setTranslationY(bottomBar.getHeight() * f);
-                fl_dl_second_floor.setAlpha(f);
+                binding.flDlSecondFloor.setAlpha(f);
                 final float minScale = 0.95F;
                 float s = minScale + f * (1F - minScale);
-                fl_dl_second_floor.setPivotX(fl_dl_second_floor.getWidth() * 0.5F);
-                fl_dl_second_floor.setPivotY(fl_dl_second_floor.getHeight() * 0F);
-                fl_dl_second_floor.setScaleX(s);
-                fl_dl_second_floor.setScaleY(s);
+                binding.flDlSecondFloor.setPivotX(binding.flDlSecondFloor.getWidth() * 0.5F);
+                binding.flDlSecondFloor.setPivotY(binding.flDlSecondFloor.getHeight() * 0F);
+                binding.flDlSecondFloor.setScaleX(s);
+                binding.flDlSecondFloor.setScaleY(s);
                 secondFloorOutlineProvider.updateFaction(f);
                 final float bgScale = 1.3F;
-                iv_second_floor_background.setCropScale(bgScale + (1F - f) * (1F - bgScale));
+                binding.ivSecondFloorBackground.setCropScale(bgScale + (1F - f) * (1F - bgScale));
                 if ((abcAnim == null || !abcAnim.isRunning())) {
-                    abc.setTranslationY(-abc.getHeight() * f);
+                    binding.abc.setTranslationY(-binding.abc.getHeight() * f);
                 }
                 final float minAlpha = 0.0F;
                 final float fromFaction = 0.6F;
                 if (f < fromFaction) {
-                    srl.setAlpha(1F);
-                    v_dl_content_mask.setAlpha(0);
-                    v_dl_content_handle.setAlpha(0);
+                    binding.srl.setAlpha(1F);
+                    binding.vDlContentMask.setAlpha(0);
+
+                    binding.vDlContentHandle.setAlpha(0);
                 } else {
                     final float fa = (f - fromFaction) / (1 - fromFaction);
                     //srl.setAlpha(minAlpha + (1F - fa) * (1F - minAlpha));
-                    v_dl_content_mask.setAlpha(fa);
-                    v_dl_content_handle.setAlpha(fa);
+                    binding.vDlContentMask.setAlpha(fa);
+                    binding.vDlContentHandle.setAlpha(fa);
                 }
                 if (f == 1F) {
-                    srl.setVisibility(View.INVISIBLE);
+                    binding.srl.setVisibility(View.INVISIBLE);
                 } else {
-                    srl.setVisibility(View.VISIBLE);
+                    binding.srl.setVisibility(View.VISIBLE);
                 }
                 return null;
             }
         });
-        srl.setOnMultiListener(new SimpleOnMultiListener() {
+        binding.srl.setOnMultiListener(new SimpleOnMultiListener() {
             private boolean isSecondFloor = false;
 
             @Override
@@ -457,15 +431,14 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                         if (!isSecondFloor) {
                             isSecondFloor = true;
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                srl.performHapticFeedback(HapticFeedbackConstants.GESTURE_START);
+                                binding.srl.performHapticFeedback(HapticFeedbackConstants.GESTURE_START);
                             } else {
-                                srl.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                                binding.srl.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                             }
                             if (abcAnim != null) {
                                 abcAnim.cancel();
                             }
-                            abcAnim = ObjectAnimator.ofFloat(abc, "translationY",
-                                    abc.getTranslationY(), -abc.getHeight());
+                            abcAnim = ObjectAnimator.ofFloat(binding.abc, "translationY", binding.abc.getTranslationY(), -binding.abc.getHeight());
                             abcAnim.start();
                             if (shiciRefreshHeader != null) {
                                 shiciRefreshHeader.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial));
@@ -477,8 +450,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                             if (abcAnim != null) {
                                 abcAnim.cancel();
                             }
-                            abcAnim = ObjectAnimator.ofFloat(abc, "translationY",
-                                    abc.getTranslationY(), 0);
+                            abcAnim = ObjectAnimator.ofFloat(binding.abc, "translationY", binding.abc.getTranslationY(), 0);
                             abcAnim.start();
                             if (shiciRefreshHeader != null) {
                                 shiciRefreshHeader.restoreToCurrState();
@@ -496,17 +468,14 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                     if (abcAnim != null) {
                         abcAnim.cancel();
                     }
-                    abcAnim = ObjectAnimator.ofFloat(abc, "translationY",
-                            abc.getTranslationY(), -abc.getHeight());
+                    abcAnim = ObjectAnimator.ofFloat(binding.abc, "translationY", binding.abc.getTranslationY(), -binding.abc.getHeight());
                     abcAnim.setDuration(300);
                     abcAnim.start();
-                    srl.closeHeaderOrFooter();
-                    srl.finishRefresh();
-                    dl.close(300);
+                    binding.srl.closeHeaderOrFooter();
+                    binding.srl.finishRefresh();
+                    binding.dl.close(300);
                     if (bookFragment != null) {
-                        getChildFragmentManager().beginTransaction()
-                                .show(bookFragment)
-                                .commitAllowingStateLoss();
+                        getChildFragmentManager().beginTransaction().show(bookFragment).commitAllowingStateLoss();
                     }
                 }
             }
@@ -546,7 +515,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                 if (currItemPos > mAdapter.getItemCount() - 1) {
                     currItemPos = mAdapter.getItemCount() - 1;
                 }
-                rv.smoothScrollToPosition(currItemPos);
+                binding.rv.smoothScrollToPosition(currItemPos);
             }
         });
         mWebDialog.addOnDismissListener(new Layer.OnDismissListener() {
@@ -566,17 +535,11 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     protected void loadData() {
         ConfigBean configBean = ConfigUtils.getInstance().getConfig();
         if (configBean.isEnableAtNow()) {
-            updateActionBarByConfig(new HomeActionBarEvent(
-                    configBean.getHomeTitle(),
-                    configBean.getActionBarBgColor(),
-                    configBean.getActionBarBgImageUrl(),
-                    configBean.getSecondFloorBgImageUrl(),
-                    configBean.getSecondFloorBgImageBlurPercent()
-            ));
+            updateActionBarByConfig(new HomeActionBarEvent(configBean.getHomeTitle(), configBean.getActionBarBgColor(), configBean.getActionBarBgImageUrl(), configBean.getSecondFloorBgImageUrl(), configBean.getSecondFloorBgImageBlurPercent()));
         } else {
             updateActionBarByConfig(new HomeActionBarEvent());
         }
-        MultiStateUtils.toLoading(msv);
+        MultiStateUtils.toLoading(binding.msv);
         if (SettingUtils.getInstance().isShowBanner()) {
             presenter.getBanner();
         }
@@ -603,11 +566,11 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     @Override
     public void onVisible(boolean isFirstVisible) {
         super.onVisible(isFirstVisible);
-        if (!isFirstVisible && abc != null) {
-            abc.refreshStatusBarMode();
+        if (!isFirstVisible && binding.abc != null) {
+            binding.abc.refreshStatusBarMode();
         }
         if (mBanner != null) {
-            if (dl.isOpened()) {
+            if (binding.dl.isOpened()) {
                 mBanner.isAutoPlay(true);
                 mBanner.startAutoPlay();
             }
@@ -617,7 +580,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     @Override
     public void onStop() {
         super.onStop();
-        dl.open(0);
+        binding.dl.open(0);
     }
 
     @Override
@@ -632,7 +595,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     @Override
     public void scrollTop() {
         if (isAdded() && !isDetached()) {
-            RvScrollTopUtils.smoothScrollTop(rv);
+            RvScrollTopUtils.smoothScrollTop(binding.rv);
         }
     }
 
@@ -674,10 +637,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                     Object obj = mBannerDatas.get(position);
                     if (obj instanceof BannerBean) {
                         BannerBean bean = (BannerBean) obj;
-                        UrlOpenUtils.Companion
-                                .with(bean.getUrl())
-                                .title(bean.getTitle())
-                                .open(getContext());
+                        UrlOpenUtils.Companion.with(bean.getUrl()).title(bean.getTitle()).open(getContext());
                     } else if (obj instanceof RecommendBean.BannerBean) {
                         RecommendBean.BannerBean bean = (RecommendBean.BannerBean) obj;
                         Router.routeTo(bean.getRoute());
@@ -732,7 +692,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
         mBanner.setImages(mBannerDatas);
         refreshBannerTitles();
         mBanner.start();
-        MultiStateUtils.toContent(msv);
+        MultiStateUtils.toContent(binding.msv);
 
         if (recommendBean == null) {
             RecommendManager.getInstance().getBean(new RecommendManager.Callback() {
@@ -749,7 +709,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                     mBanner.setImages(mBannerDatas);
                     refreshBannerTitles();
                     mBanner.start();
-                    MultiStateUtils.toContent(msv);
+                    MultiStateUtils.toContent(binding.msv);
                 }
             });
         }
@@ -770,7 +730,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                 mBanner.setImages(mBannerDatas);
                 refreshBannerTitles();
                 mBanner.start();
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(binding.msv);
             }
         });
     }
@@ -791,7 +751,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     public void getArticleListSuccess(int code, ArticleListBean data) {
         currPage = data.getCurPage() + PAGE_START;
         if (data.getCurPage() == 1) {
-            MultiStateUtils.toContent(msv);
+            MultiStateUtils.toContent(binding.msv);
             List<MultiItemEntity> adList = new ArrayList<>();
             List<MultiItemEntity> newList = new ArrayList<>();
             List<MultiItemEntity> oldList = mAdapter.getData();
@@ -834,7 +794,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
 
     @Override
     public void getTopArticleListSuccess(int code, List<ArticleBean> data) {
-        MultiStateUtils.toContent(msv);
+        MultiStateUtils.toContent(binding.msv);
         for (ArticleBean bean : data) {
             bean.setTop(true);
         }
@@ -859,39 +819,32 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
 
     @Override
     public void allFail() {
-        MultiStateUtils.toError(msv);
+        MultiStateUtils.toError(binding.msv);
     }
 
     private void updateActionBarByConfig(@NonNull HomeActionBarEvent event) {
-        if (abc != null) {
+        if (binding.abc != null) {
             if (event.getHomeTitle() == null) {
-                abc.getTitleTextView().setText(R.string.homepage);
+                binding.abc.getTitleTextView().setText(R.string.homepage);
             } else {
-                abc.getTitleTextView().setText(event.getHomeTitle());
+                binding.abc.getTitleTextView().setText(event.getHomeTitle());
             }
             clearActionBarIconMode();
             changeActionBarBgColor(event.getActionBarBgColor());
             if (!TextUtils.isEmpty(event.getActionBarBgImageUrl())) {
-                GlideHelper.with(getContext())
-                        .asBitmap()
-                        .load(event.getActionBarBgImageUrl())
-                        .getBitmap(new SimpleCallback<Bitmap>() {
-                            @Override
-                            public void onResult(Bitmap data) {
-                                if (abc != null) {
-                                    abc.setBackground(new BitmapDrawable(data));
-                                }
-                            }
-                        });
+                GlideHelper.with(getContext()).asBitmap().load(event.getActionBarBgImageUrl()).getBitmap(new SimpleCallback<Bitmap>() {
+                    @Override
+                    public void onResult(Bitmap data) {
+                        if (binding.abc != null) {
+                            binding.abc.setBackground(new BitmapDrawable(data));
+                        }
+                    }
+                });
             }
         }
-        if (iv_second_floor_background != null) {
+        if (binding.ivSecondFloorBackground != null) {
             if (!TextUtils.isEmpty(event.getSecondFloorBgImageUrl())) {
-                GlideHelper.with(getContext())
-                        .asBitmap()
-                        .load(event.getSecondFloorBgImageUrl())
-                        .transformation(new BlurTransformation(event.getSecondFloorBgImageBlurPercent()))
-                        .into(iv_second_floor_background);
+                GlideHelper.with(getContext()).asBitmap().load(event.getSecondFloorBgImageUrl()).transformation(new BlurTransformation(event.getSecondFloorBgImageBlurPercent())).into(binding.ivSecondFloorBackground);
             } else {
                 setSecondFloorDefBgColor();
             }
@@ -902,21 +855,22 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
         if (!TextUtils.isEmpty(colorStr)) {
             try {
                 int color = Color.parseColor(colorStr);
-                abc.setBackgroundColor(color);
+                binding.abc.setBackgroundColor(color);
                 changeActionBarMode(isColorLight(color));
                 return;
             } catch (IllegalArgumentException ignore) {
             }
         }
-        int color = ResUtils.getThemeColor(abc, R.attr.colorMainOrSurface);
-        abc.setBackgroundColor(color);
+        int color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface);
+        binding.abc.setBackgroundColor(color);
     }
 
     private void setSecondFloorDefBgColor() {
-        if (iv_second_floor_background == null) return;
-        int color = ResUtils.getThemeColor(iv_second_floor_background, R.attr.colorMain);
+
+        if (binding.ivSecondFloorBackground == null) return;
+        int color = ResUtils.getThemeColor(binding.ivSecondFloorBackground, R.attr.colorMain);
         color = ColorUtils.changingColor(color, Color.BLACK, 0.5F);
-        iv_second_floor_background.setImageDrawable(new ColorDrawable(color));
+        binding.ivSecondFloorBackground.setImageDrawable(new ColorDrawable(color));
     }
 
     private boolean isColorLight(int color) {
@@ -931,25 +885,25 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     }
 
     private void clearActionBarIconMode() {
-        int color = ResUtils.getThemeColor(abc, R.attr.colorOnMainOrSurface);
-        abc.getTitleTextView().setTextColor(color);
-        abc.getLeftTextView().setTextColor(color);
-        abc.getRightTextView().setTextColor(color);
-        abc.getRightIconView().setColorFilter(color);
-        abc.getLeftIconView().setColorFilter(color);
+        int color = ResUtils.getThemeColor(binding.abc, R.attr.colorOnMainOrSurface);
+        binding.abc.getTitleTextView().setTextColor(color);
+        binding.abc.getLeftTextView().setTextColor(color);
+        binding.abc.getRightTextView().setTextColor(color);
+        binding.abc.getRightIconView().setColorFilter(color);
+        binding.abc.getLeftIconView().setColorFilter(color);
     }
 
     private void changeActionBarMode(boolean darkIcon) {
         int color;
         if (darkIcon) {
-            color = ResUtils.getThemeColor(abc, R.attr.colorIconDark);
+            color = ResUtils.getThemeColor(binding.abc, R.attr.colorIconDark);
         } else {
-            color = ResUtils.getThemeColor(abc, R.attr.colorIconLight);
+            color = ResUtils.getThemeColor(binding.abc, R.attr.colorIconLight);
         }
-        abc.getTitleTextView().setTextColor(color);
-        abc.getLeftTextView().setTextColor(color);
-        abc.getRightTextView().setTextColor(color);
-        abc.getRightIconView().setColorFilter(color);
-        abc.getLeftIconView().setColorFilter(color);
+        binding.abc.getTitleTextView().setTextColor(color);
+        binding.abc.getLeftTextView().setTextColor(color);
+        binding.abc.getRightTextView().setTextColor(color);
+        binding.abc.getRightIconView().setColorFilter(color);
+        binding.abc.getLeftIconView().setColorFilter(color);
     }
 }

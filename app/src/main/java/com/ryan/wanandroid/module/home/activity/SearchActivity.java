@@ -10,7 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,8 +18,6 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
-import butterknife.BindView;
-import per.goweii.actionbarex.common.ActionIconView;
 import com.ryan.droidlab.core.base.BaseActivity;
 import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.utils.EditTextUtils;
@@ -30,6 +27,8 @@ import com.ryan.wanandroid.databinding.ActivitySearchBinding;
 import com.ryan.wanandroid.module.home.fragment.SearchHistoryFragment;
 import com.ryan.wanandroid.module.home.fragment.SearchResultFragment;
 
+import per.goweii.actionbarex.common.ActionIconView;
+
 /**
  * @author CuiZhen
  * @date 2019/5/18
@@ -37,16 +36,10 @@ import com.ryan.wanandroid.module.home.fragment.SearchResultFragment;
  */
 public class SearchActivity extends BaseActivity<BasePresenter, ActivitySearchBinding> {
 
-    @BindView(R.id.aiv_back)
     ActionIconView aiv_back;
-    @BindView(R.id.aiv_clear)
     ActionIconView aiv_clear;
-    @BindView(R.id.aiv_search)
     ActionIconView aiv_search;
-    @BindView(R.id.et_search)
     EditText et_search;
-    @BindView(R.id.fl)
-    FrameLayout fl;
 
     private SearchHistoryFragment mSearchHistoryFragment;
     private SearchResultFragment mSearchResultFragment;
@@ -73,6 +66,10 @@ public class SearchActivity extends BaseActivity<BasePresenter, ActivitySearchBi
 
     @Override
     protected void initView() {
+        aiv_back = binding.ab.getView(R.id.aiv_back);
+        aiv_clear = binding.ab.getView(R.id.aiv_clear);
+        aiv_search = binding.ab.getView(R.id.aiv_search);
+        et_search = binding.ab.getView(R.id.et_search);
         aiv_back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

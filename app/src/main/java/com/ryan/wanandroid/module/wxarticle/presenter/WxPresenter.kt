@@ -1,49 +1,38 @@
-package com.ryan.wanandroid.module.wxarticle.presenter;
+package com.ryan.wanandroid.module.wxarticle.presenter
 
-import java.util.List;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.main.model.ChapterBean
+import com.ryan.wanandroid.module.wxarticle.model.WxRequest
+import com.ryan.wanandroid.module.wxarticle.view.WxView
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.main.model.ChapterBean;
-import com.ryan.wanandroid.module.wxarticle.model.WxRequest;
-import com.ryan.wanandroid.module.wxarticle.view.WxView;
+class WxPresenter : BasePresenter<WxView>() {
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class WxPresenter extends BasePresenter<WxView> {
-
-    public void getWxArticleChapters() {
-        WxRequest.getWxArticleChapters(getRxLife(), new RequestListener<List<ChapterBean>>() {
-            @Override
-            public void onStart() {
+    fun getWxArticleChapters() {
+        WxRequest.getWxArticleChapters(rxLife, object : RequestListener<List<ChapterBean>> {
+            override fun onStart() {
             }
 
-            @Override
-            public void onSuccess(int code, List<ChapterBean> data) {
-                if (isAttach()) {
-                    getBaseView().getWxArticleChaptersSuccess(code, data);
+            override fun onSuccess(code: Int, data: List<ChapterBean>) {
+                if (isAttach) {
+                    baseView.getWxArticleChaptersSuccess(code, data)
                 }
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getWxArticleChaptersFailed(code, msg);
+            override fun onFailed(code: Int, msg: String?) {
+                if (isAttach) {
+                    baseView.getWxArticleChaptersFailed(code, msg)
                 }
             }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
+            override fun onError(handle: ExceptionHandle?) {
+
             }
 
-            @Override
-            public void onFinish() {
+            override fun onFinish() {
+
             }
-        });
+        })
     }
-
 }

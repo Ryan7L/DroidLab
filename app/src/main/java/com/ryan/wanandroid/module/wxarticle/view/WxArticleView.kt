@@ -1,19 +1,15 @@
-package com.ryan.wanandroid.module.wxarticle.view;
+package com.ryan.wanandroid.module.wxarticle.view
 
-import com.ryan.droidlab.core.base.BaseView;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
+import com.ryan.droidlab.core.base.BaseView
+import com.ryan.wanandroid.module.main.model.ArticleListBean
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public interface WxArticleView extends BaseView {
-    void getWxArticleListSuccess(int code, ArticleListBean data);
+interface WxArticleView : BaseView {
 
-    void getWxArticleListFailed(int code, String msg);
+    fun getWxArticleListSuccess(code: Int, data: ArticleListBean)
 
-    void getWxArticleListSearchSuccess(int code, ArticleListBean data);
+    fun getWxArticleListFailed(code: Int, msg: String?)
 
-    void getWxArticleListSearchFailed(int code, String msg);
+    fun getWxArticleListSearchSuccess(code: Int, data: ArticleListBean)
+
+    fun getWxArticleListSearchFailed(code: Int, msg: String?)
 }

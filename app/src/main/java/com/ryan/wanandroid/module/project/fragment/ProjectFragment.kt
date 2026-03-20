@@ -1,123 +1,111 @@
-package com.ryan.wanandroid.module.project.fragment;
+package com.ryan.wanandroid.module.project.fragment
 
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import com.ryan.droidlab.core.adapter.MultiFragmentPagerAdapter
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.Config
+import com.ryan.wanandroid.databinding.FragmentProjectBinding
+import com.ryan.wanandroid.event.ScrollTopEvent
+import com.ryan.wanandroid.module.main.model.ChapterBean
+import com.ryan.wanandroid.module.project.presenter.ProjectPresenter
+import com.ryan.wanandroid.module.project.view.ProjectView
+import com.ryan.wanandroid.utils.MagicIndicatorUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import net.lucode.hackware.magicindicator.MagicIndicator
+import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.viewpager.widget.ViewPager;
+class ProjectFragment :
+    BaseFragment<ProjectPresenter, FragmentProjectBinding>(),
+    RvScrollTopUtils.ScrollTop,
+    ProjectView {
 
-import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator;
+    private lateinit var adapter: MultiFragmentPagerAdapter<ChapterBean, ProjectArticleFragment>
+    private lateinit var commonNavigator: CommonNavigator
 
-import java.util.List;
+    private var lastClickTime = 0L
+    private var lastClickPos = 0
 
-import butterknife.BindView;
-import per.goweii.actionbarex.ActionBarEx;
-import com.ryan.droidlab.core.adapter.MultiFragmentPagerAdapter;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.common.Config;
-import com.ryan.wanandroid.databinding.FragmentProjectBinding;
-import com.ryan.wanandroid.event.ScrollTopEvent;
-import com.ryan.wanandroid.module.main.model.ChapterBean;
-import com.ryan.wanandroid.module.project.presenter.ProjectPresenter;
-import com.ryan.wanandroid.module.project.view.ProjectView;
-import com.ryan.wanandroid.utils.MagicIndicatorUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class ProjectFragment extends BaseFragment<ProjectPresenter, FragmentProjectBinding> implements RvScrollTopUtils.ScrollTop, ProjectView {
-
-    @BindView(R.id.ab)
-    ActionBarEx ab;
-    @BindView(R.id.vp)
-    ViewPager vp;
-
-    private MultiFragmentPagerAdapter<ChapterBean, ProjectArticleFragment> mAdapter;
-    private CommonNavigator mCommonNavigator;
-    private long lastClickTime = 0L;
-    private int lastClickPos = 0;
-
-    public static ProjectFragment create() {
-        return new ProjectFragment();
+    companion object {
+        @JvmStatic
+        fun create() = ProjectFragment()
     }
 
-    @Nullable
-    @Override
-    protected FragmentProjectBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentProjectBinding.inflate(inflater, container, false);
+    override fun initViewBinding(
+        inflater: LayoutInflater,
+        container: ViewGroup?
+    ): FragmentProjectBinding {
+        return FragmentProjectBinding.inflate(inflater, container, false)
     }
 
-    @Nullable
-    @Override
-    protected ProjectPresenter initPresenter() {
-        return new ProjectPresenter();
+    override fun initPresenter(): ProjectPresenter {
+        return ProjectPresenter()
     }
 
-    @Override
-    protected void initView() {
-        mAdapter = new MultiFragmentPagerAdapter<>(
-                getChildFragmentManager(),
-                new MultiFragmentPagerAdapter.FragmentCreator<ChapterBean, ProjectArticleFragment>() {
-                    @Override
-                    public ProjectArticleFragment create(ChapterBean data, int pos) {
-                        return ProjectArticleFragment.create(data, pos);
-                    }
+    override fun initView() {
+        adapter = MultiFragmentPagerAdapter(
+            childFragmentManager,
+            object : MultiFragmentPagerAdapter.FragmentCreator<ChapterBean, ProjectArticleFragment> {
 
-                    @Override
-                    public String getTitle(ChapterBean data) {
-                        return data.getName();
-                    }
-                });
-        vp.setAdapter(mAdapter);
-        mCommonNavigator = MagicIndicatorUtils.commonNavigator(ab.getView(R.id.mi), vp, mAdapter, new SimpleCallback<Integer>() {
-            @Override
-            public void onResult(Integer data) {
-                notifyScrollTop(data);
-            }
-        });
-    }
+                override fun create(data: ChapterBean?, pos: Int): ProjectArticleFragment {
+                    return ProjectArticleFragment.create(data, pos)
+                }
 
-    @Override
-    protected void loadData() {
-        presenter.getProjectChapters();
-    }
+                override fun getTitle(data: ChapterBean): String {
+                    return data.name
+                }
+            })
 
-    @Override
-    public void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
-    }
+        binding.vp.adapter = adapter
 
-    @Override
-    public void scrollTop() {
-        if (isAdded() && !isDetached()) {
-            new ScrollTopEvent(ProjectArticleFragment.class, vp.getCurrentItem()).post();
+        commonNavigator = MagicIndicatorUtils.commonNavigator(
+            binding.ab.getView<MagicIndicator>(R.id.mi),
+            binding.vp,
+            adapter
+        ) {
+            notifyScrollTop(it)
         }
     }
 
-    private void notifyScrollTop(int pos) {
-        long currClickTime = System.currentTimeMillis();
-        if (lastClickPos == pos && currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-            new ScrollTopEvent(ProjectArticleFragment.class, vp.getCurrentItem()).post();
+    override fun loadData() {
+        presenter.getProjectChapters()
+    }
+
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
+    }
+
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            ScrollTopEvent(
+                ProjectArticleFragment::class.java,
+                binding.vp.currentItem
+            ).post()
         }
-        lastClickPos = pos;
-        lastClickTime = currClickTime;
     }
 
-    @Override
-    public void getProjectChaptersSuccess(int code, List<ChapterBean> data) {
-        mAdapter.setDataList(data);
-        mCommonNavigator.notifyDataSetChanged();
+    private fun notifyScrollTop(pos: Int) {
+        val currClickTime = System.currentTimeMillis()
+        if (lastClickPos == pos &&
+            currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY
+        ) {
+            ScrollTopEvent(
+                ProjectArticleFragment::class.java,
+                binding.vp.currentItem
+            ).post()
+        }
+        lastClickPos = pos
+        lastClickTime = currClickTime
     }
 
-    @Override
-    public void getProjectChaptersFailed(int code, String msg) {
-        ToastMaker.showShort(msg);
+    override fun getProjectChaptersSuccess(code: Int, data: List<ChapterBean>?) {
+        adapter.dataList = data ?: emptyList()
+        commonNavigator.notifyDataSetChanged()
+    }
+
+    override fun getProjectChaptersFailed(code: Int, msg: String?) {
+        ToastMaker.showShort(msg)
     }
 }

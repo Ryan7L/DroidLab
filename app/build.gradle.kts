@@ -139,13 +139,13 @@ android {
     productFlavors {
         create("normal") {
             dimension = "applicationId"
-            applicationId = "com.goweii.wanandroid"
+            applicationId = "com.ryan.wanandroid"
             buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "true")
             extra["enableInAppUpdate"] = true
         }
         create("google") {
             dimension = "applicationId"
-            applicationId = "com.cuizhen.wanandroid"
+            applicationId = "com.ryan.droidlab"
             buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "false")
             extra["enableInAppUpdate"] = false
         }

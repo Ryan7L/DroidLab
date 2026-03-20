@@ -43,12 +43,12 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
 
     private static final int PAGE_START = 0;
 
-    @BindView(R.id.msv)
-    MultiStateView msv;
-    @BindView(R.id.srl)
-    SmartRefreshLayout srl;
-    @BindView(R.id.rv)
-    RecyclerView rv;
+//    @BindView(R.id.msv)
+//    MultiStateView msv;
+//    @BindView(R.id.srl)
+//    SmartRefreshLayout srl;
+//    @BindView(R.id.rv)
+//    RecyclerView rv;
 
     private int currPage = PAGE_START;
     private SmartRefreshUtils mSmartRefreshUtils;
@@ -90,7 +90,7 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
 
     @Override
     protected void initView() {
-        mSmartRefreshUtils = SmartRefreshUtils.with(srl);
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl);
         mSmartRefreshUtils.pureScrollMode();
         mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
             @Override
@@ -99,7 +99,7 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
                 presenter.search(currPage, mKey);
             }
         });
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.rv.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ArticleAdapter();
         mAdapter.setEnableLoadMore(false);
         mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
@@ -107,7 +107,7 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
             public void onLoadMoreRequested() {
                 presenter.search(currPage, mKey);
             }
-        }, rv);
+        }, binding.rv);
         mAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
             @Override
             public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
@@ -130,8 +130,8 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
                 }
             }
         });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
+        binding. rv.setAdapter(mAdapter);
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv, new SimpleListener() {
             @Override
             public void onResult() {
                 search(mKey);
@@ -141,14 +141,14 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
 
     @Override
     protected void loadData() {
-        MultiStateUtils.toLoading(msv);
+        MultiStateUtils.toLoading(binding.msv);
     }
 
     public void clear() {
         if (!isAdded()) return;
         mKey = null;
         currPage = PAGE_START;
-        MultiStateUtils.toLoading(msv);
+        MultiStateUtils.toLoading(binding.msv);
         if (mAdapter != null) {
             mAdapter.setNewData(null, false);
         }
@@ -158,8 +158,8 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
         if (!isAdded()) return;
         mKey = key;
         currPage = PAGE_START;
-        if (!MultiStateUtils.isContent(msv)) {
-            MultiStateUtils.toLoading(msv);
+        if (!MultiStateUtils.isContent(binding.msv)) {
+            MultiStateUtils.toLoading(binding.msv);
         }
         presenter.search(currPage, key);
     }
@@ -171,9 +171,9 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
             mAdapter.setArticleData(data.getDatas());
             mAdapter.setEnableLoadMore(true);
             if (data.getDatas() == null || data.getDatas().isEmpty()) {
-                MultiStateUtils.toEmpty(msv, true);
+                MultiStateUtils.toEmpty(binding.msv, true);
             } else {
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(binding.msv);
             }
         } else {
             mAdapter.addData(data.getDatas());
@@ -191,7 +191,7 @@ public class SearchResultFragment extends BaseFragment<SearchResultPresenter, Fr
         mSmartRefreshUtils.fail();
         mAdapter.loadMoreFail();
         if (currPage == PAGE_START) {
-            MultiStateUtils.toError(msv);
+            MultiStateUtils.toError(binding.msv);
         }
     }
 }
