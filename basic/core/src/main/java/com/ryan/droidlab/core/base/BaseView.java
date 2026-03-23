@@ -1,6 +1,6 @@
 package com.ryan.droidlab.core.base;
 
-import com.ryan.droidlab.core.mvp.MvpView;
+import android.content.Context;
 
 /**
  * 描述：
@@ -8,5 +8,16 @@ import com.ryan.droidlab.core.mvp.MvpView;
  * @author Cuizhen
  * @date 2019/3/29
  */
-public interface BaseView extends MvpView {
+public interface BaseView  {
+    Context getContext();
+
+    void showLoadingDialog();
+
+    void dismissLoadingDialog();
+
+    void showLoadingBar();
+
+    void dismissLoadingBar();
+
+    void clearLoading();
 }

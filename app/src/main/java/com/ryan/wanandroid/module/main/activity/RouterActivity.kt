@@ -11,7 +11,6 @@ import android.view.LayoutInflater
 import androidx.viewbinding.ViewBinding
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.core.base.BasePresenter
-import com.ryan.droidlab.core.mvp.MvpPresenter
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.common.WanApp
 import com.ryan.wanandroid.utils.UrlOpenUtils

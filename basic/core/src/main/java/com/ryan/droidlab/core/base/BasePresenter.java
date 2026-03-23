@@ -1,7 +1,8 @@
 package com.ryan.droidlab.core.base;
 
+import android.content.Context;
+
 import io.reactivex.disposables.Disposable;
-import com.ryan.droidlab.core.mvp.MvpPresenter;
 import per.goweii.rxhttp.core.RxLife;
 
 /**
@@ -10,18 +11,21 @@ import per.goweii.rxhttp.core.RxLife;
  * @author Cuizhen
  * @date 2019/3/29
  */
-public class BasePresenter<V extends BaseView> extends MvpPresenter<V> {
+public  class BasePresenter<V extends BaseView>  {
+    protected Context context;
+    private V baseView;
+
     private RxLife rxLife;
 
-    @Override
     public void attach(V baseView) {
-        super.attach(baseView);
+        this.baseView = baseView;
+        context = baseView.getContext();
         rxLife = RxLife.create();
     }
 
-    @Override
     public void detach() {
-        super.detach();
+        baseView = null;
+        context = null;
         rxLife.destroy();
         rxLife = null;
     }
@@ -33,6 +37,41 @@ public class BasePresenter<V extends BaseView> extends MvpPresenter<V> {
     public void addToRxLife(Disposable disposable) {
         if (rxLife != null) {
             rxLife.add(disposable);
+        }
+    }
+    public V getBaseView() {
+        return baseView;
+    }
+
+    public boolean isAttach() {
+        return baseView != null;
+    }
+
+    public Context getContext() {
+        return context;
+    }
+
+    public void showLoadingDialog() {
+        if (baseView != null) {
+            baseView.showLoadingDialog();
+        }
+    }
+
+    public void dismissLoadingDialog() {
+        if (baseView != null) {
+            baseView.dismissLoadingDialog();
+        }
+    }
+
+    public void showLoadingBar() {
+        if (baseView != null) {
+            baseView.showLoadingBar();
+        }
+    }
+
+    public void dismissLoadingBar() {
+        if (baseView != null) {
+            baseView.dismissLoadingBar();
         }
     }
 }

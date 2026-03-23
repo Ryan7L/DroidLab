@@ -75,6 +75,7 @@ class BookFragment : BaseFragment<BookPresenter, FragmentBookBinding>(), BookVie
         MultiStateUtils.toLoading(binding.msv)
     }
 
+
     override fun onVisible(isFirstVisible: Boolean) {
         super.onVisible(isFirstVisible)
         presenter.getList()

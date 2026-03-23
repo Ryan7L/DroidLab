@@ -67,6 +67,7 @@ dependencies {
     api (libs.refresh.footer.classics)
 
     api (libs.baserecyclerviewadapterhelper)
+    implementation(libs.baserecyclerviewadapterhelper4)
 
     api (libs.recyclerview)
 

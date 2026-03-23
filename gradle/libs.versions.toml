@@ -6,6 +6,7 @@ anypermission = "1.1.2"
 appcompat = "1.7.1"
 banner = "1.4.10"
 baserecyclerviewadapterhelper = "2.9.50"
+baserecyclerviewadapterhelper4 = "4.3.4"
 biometric = "1.4.0-alpha04"
 bouncescrollview = "1.5-androidx"
 cardview = "1.0.0"
@@ -57,6 +58,7 @@ anypermission = { module = "com.github.goweii:AnyPermission", version.ref = "any
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 banner = { module = "com.youth.banner:banner", version.ref = "banner" }
 baserecyclerviewadapterhelper = { module = "com.github.CymChad:BaseRecyclerViewAdapterHelper", version.ref = "baserecyclerviewadapterhelper" }
+baserecyclerviewadapterhelper4 = { module = "io.github.cymchad:BaseRecyclerViewAdapterHelper4", version.ref = "baserecyclerviewadapterhelper4" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 bouncescrollview = { module = "com.github.woxingxiao:BounceScrollView", version.ref = "bouncescrollview" }
 cardview = { module = "androidx.cardview:cardview", version.ref = "cardview" }

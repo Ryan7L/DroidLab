@@ -46,7 +46,7 @@ class App extends Application implements Application.ActivityLifecycleCallbacks 
 
     public static boolean isAppAlive() {
         if (application == null) return false;
-        return activities.size() != 0;
+        return !activities.isEmpty();
     }
 
     /**
