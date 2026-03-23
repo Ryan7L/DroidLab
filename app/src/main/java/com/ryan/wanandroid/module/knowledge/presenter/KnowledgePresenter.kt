@@ -1,106 +1,68 @@
-package com.ryan.wanandroid.module.knowledge.presenter;
+package com.ryan.wanandroid.module.knowledge.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.knowledge.model.KnowledgeRequest;
-import com.ryan.wanandroid.module.knowledge.view.KnowledgeView;
-import com.ryan.wanandroid.module.main.model.ChapterBean;
-
-import java.util.List;
-
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.knowledge.model.KnowledgeRequest
+import com.ryan.wanandroid.module.knowledge.view.KnowledgeView
+import com.ryan.wanandroid.module.main.model.ChapterBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-public class KnowledgePresenter extends BasePresenter<KnowledgeView> {
+class KnowledgePresenter : BasePresenter<KnowledgeView>() {
 
-    public void getKnowledgeListCache() {
-        KnowledgeRequest.getKnowledgeListCache(new RequestListener<List<ChapterBean>>() {
-            @Override
-            public void onStart() {
+    fun getKnowledgeListCache() {
+        KnowledgeRequest.getKnowledgeListCache(object : RequestListener<List<ChapterBean>> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: List<ChapterBean>) {
+                if (isAttach) baseView.getKnowledgeListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, List<ChapterBean> data) {
-                if (isAttach()) {
-                    getBaseView().getKnowledgeListSuccess(code, data);
-                }
-            }
+            override fun onFailed(code: Int, msg: String) {}
 
-            @Override
-            public void onFailed(int code, String msg) {
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        });
+            override fun onFinish() {}
+        })
     }
 
-    public void getKnowledgeList() {
-        KnowledgeRequest.getKnowledgeList(getRxLife(), new RequestListener<List<ChapterBean>>() {
-            @Override
-            public void onStart() {
+    fun getKnowledgeList() {
+        KnowledgeRequest.getKnowledgeList(rxLife, object : RequestListener<List<ChapterBean>> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: List<ChapterBean>) {
+                if (isAttach) baseView.getKnowledgeListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, List<ChapterBean> data) {
-                if (isAttach()) {
-                    getBaseView().getKnowledgeListSuccess(code, data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.getKnowledgeListFail(code, msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getKnowledgeListFail(code, msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        });
+            override fun onFinish() {}
+        })
     }
 
-    public void getKnowledgeListCacheAndNet() {
-        KnowledgeRequest.getKnowledgeListCacheAndNet(getRxLife(), new RequestListener<List<ChapterBean>>() {
-            @Override
-            public void onStart() {
+    fun getKnowledgeListCacheAndNet() {
+        KnowledgeRequest.getKnowledgeListCacheAndNet(rxLife, object : RequestListener<List<ChapterBean>> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: List<ChapterBean>) {
+                if (isAttach) baseView.getKnowledgeListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, List<ChapterBean> data) {
-                if (isAttach()) {
-                    getBaseView().getKnowledgeListSuccess(code, data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.getKnowledgeListFail(code, msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getKnowledgeListFail(code, msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        });
+            override fun onFinish() {}
+        })
     }
 }

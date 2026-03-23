@@ -1,240 +1,188 @@
-package com.ryan.wanandroid.module.knowledge.fragment;
+package com.ryan.wanandroid.module.knowledge.fragment
 
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
-import com.kennyc.view.MultiStateView;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.core.utils.SmartRefreshUtils;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.databinding.FragmentKnowledgeArticleBinding;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.event.LoginEvent;
-import com.ryan.wanandroid.event.ScrollTopEvent;
-import com.ryan.wanandroid.module.knowledge.presenter.KnowledgeArticlePresenter;
-import com.ryan.wanandroid.module.knowledge.view.KnowledgeArticleView;
-import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.ChapterBean;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-import com.ryan.wanandroid.utils.UrlOpenUtils;
-import com.ryan.wanandroid.widget.CollectView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.chad.library.adapter.base.BaseQuickAdapter
+import com.chad.library.adapter.base.BaseViewHolder
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.databinding.FragmentKnowledgeArticleBinding
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.event.LoginEvent
+import com.ryan.wanandroid.event.ScrollTopEvent
+import com.ryan.wanandroid.module.knowledge.presenter.KnowledgeArticlePresenter
+import com.ryan.wanandroid.module.knowledge.view.KnowledgeArticleView
+import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.ChapterBean
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.widget.CollectView
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 /**
  * @author CuiZhen
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-public class KnowledgeArticleFragment extends BaseFragment<KnowledgeArticlePresenter, FragmentKnowledgeArticleBinding> implements KnowledgeArticleView {
+class KnowledgeArticleFragment : BaseFragment<KnowledgeArticlePresenter, FragmentKnowledgeArticleBinding>(), KnowledgeArticleView {
 
-    private static final int PAGE_START = 0;
+    companion object {
+        private const val PAGE_START = 0
 
-    MultiStateView msv;
-    SmartRefreshLayout srl;
-    RecyclerView rv;
-
-    private SmartRefreshUtils mSmartRefreshUtils;
-    private ArticleAdapter mAdapter;
-
-    private ChapterBean mChapterBean;
-    private int mPosition = -1;
-
-    private int currPage = PAGE_START;
-
-    public static KnowledgeArticleFragment create(ChapterBean chapterBean, int position) {
-        KnowledgeArticleFragment fragment = new KnowledgeArticleFragment();
-        Bundle args = new Bundle(2);
-        args.putSerializable("chapterBean", chapterBean);
-        args.putInt("position", position);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onCollectionEvent(CollectionEvent event) {
-        if (isDetached()) {
-            return;
-        }
-        if (event.getArticleId() == -1) {
-            return;
-        }
-        mAdapter.notifyCollectionEvent(event);
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onLoginEvent(LoginEvent event) {
-        if (isDetached()) {
-            return;
-        }
-        if (event.isLogin()) {
-            currPage = PAGE_START;
-            getKnowledgeArticleList(true);
-        } else {
-            mAdapter.notifyAllUnCollect();
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onScrollTopEvent(ScrollTopEvent event) {
-        if (!getClass().equals(event.getClazz())) {
-            return;
-        }
-        if (mPosition != event.getPosition()) {
-            return;
-        }
-        if (isAdded() && !isDetached()) {
-            RvScrollTopUtils.smoothScrollTop(rv);
-        }
-    }
-
-    @Override
-    protected boolean isRegisterEventBus() {
-        return true;
-    }
-
-    @Nullable
-    @Override
-    protected FragmentKnowledgeArticleBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentKnowledgeArticleBinding.inflate(inflater, container, false);
-    }
-
-    @Nullable
-    @Override
-    protected KnowledgeArticlePresenter initPresenter() {
-        return new KnowledgeArticlePresenter();
-    }
-
-    @Override
-    protected void initView() {
-        msv = binding.msv;
-        srl = binding.srl;
-        rv = binding.rv;
-        Bundle args = getArguments();
-        if (args != null) {
-            mChapterBean = (ChapterBean) args.getSerializable("chapterBean");
-            mPosition = args.getInt("position", -1);
-        }
-
-        mSmartRefreshUtils = SmartRefreshUtils.with(srl);
-        mSmartRefreshUtils.pureScrollMode();
-        mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
-            @Override
-            public void onRefresh() {
-                currPage = PAGE_START;
-                getKnowledgeArticleList(true);
-            }
-        });
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new ArticleAdapter();
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
-            @Override
-            public void onLoadMoreRequested() {
-                getKnowledgeArticleList(false);
-            }
-        }, rv);
-        mAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-            @Override
-            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item != null) {
-                    UrlOpenUtils.Companion.with(item).open(getContext());
+        fun create(chapterBean: ChapterBean, position: Int): KnowledgeArticleFragment {
+            return KnowledgeArticleFragment().apply {
+                arguments = Bundle(2).apply {
+                    putSerializable("chapterBean", chapterBean)
+                    putInt("position", position)
                 }
             }
-        });
-        mAdapter.setOnItemChildViewClickListener(new ArticleAdapter.OnItemChildViewClickListener() {
-            @Override
-            public void onCollectClick(BaseViewHolder helper, CollectView v, int position) {
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item != null) {
-                    if (v.isChecked()) {
-                        presenter.collect(item, v);
+        }
+    }
+
+    private lateinit var mSmartRefreshUtils: SmartRefreshUtils
+    private lateinit var mAdapter: ArticleAdapter
+
+    private var mChapterBean: ChapterBean? = null
+    private var mPosition = -1
+    private var currPage = PAGE_START
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onCollectionEvent(event: CollectionEvent) {
+        if (isDetached) return
+        if (event.articleId == -1) return
+        mAdapter.notifyCollectionEvent(event)
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onLoginEvent(event: LoginEvent) {
+        if (isDetached) return
+        if (event.isLogin) {
+            currPage = PAGE_START
+            getKnowledgeArticleList(true)
+        } else {
+            mAdapter.notifyAllUnCollect()
+        }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onScrollTopEvent(event: ScrollTopEvent) {
+        if (javaClass != event.clazz) return
+        if (mPosition != event.position) return
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(binding.rv)
+        }
+    }
+
+    override fun isRegisterEventBus() = true
+
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentKnowledgeArticleBinding.inflate(inflater, container, false)
+
+    override fun initPresenter() = KnowledgeArticlePresenter()
+
+    override fun initView() {
+        arguments?.let { args ->
+            mChapterBean = args.getSerializable("chapterBean") as? ChapterBean
+            mPosition = args.getInt("position", -1)
+        }
+
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+            pureScrollMode()
+            setRefreshListener(object : SmartRefreshUtils.RefreshListener {
+                override fun onRefresh() {
+                    currPage = PAGE_START
+                    getKnowledgeArticleList(true)
+                }
+            })
+        }
+
+        binding.rv.layoutManager = LinearLayoutManager(context)
+
+        mAdapter = ArticleAdapter().apply {
+            setEnableLoadMore(false)
+            setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
+                getKnowledgeArticleList(false)
+            }, binding.rv)
+            setOnItemClickListener { _, _, position ->
+                val item = getArticleItem(position) ?: return@setOnItemClickListener
+                UrlOpenUtils.with(item).open(context)
+            }
+            setOnItemChildViewClickListener(object : ArticleAdapter.OnItemChildViewClickListener {
+                override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
+                    val item = getArticleItem(position) ?: return
+                    if (v.isChecked) {
+                        presenter.collect(item, v)
                     } else {
-                        presenter.uncollect(item, v);
+                        presenter.uncollect(item, v)
                     }
                 }
+            })
+        }
+
+        binding.rv.adapter = mAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+            override fun onResult() {
+                MultiStateUtils.toLoading(binding.msv)
+                currPage = PAGE_START
+                getKnowledgeArticleList(false)
             }
-        });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                currPage = PAGE_START;
-                getKnowledgeArticleList(false);
-            }
-        });
+        })
     }
 
-    @Override
-    protected void loadData() {
+    override fun loadData() {
         if (mChapterBean != null) {
-            MultiStateUtils.toLoading(msv);
-            presenter.getKnowledgeArticleListCache(mChapterBean.getId(), currPage);
+            MultiStateUtils.toLoading(binding.msv)
+            presenter.getKnowledgeArticleListCache(mChapterBean!!.id, currPage)
         } else {
-            MultiStateUtils.toError(msv);
+            MultiStateUtils.toError(binding.msv)
         }
     }
 
-    @Override
-    public void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
         if (isFirstVisible) {
-            currPage = PAGE_START;
-            getKnowledgeArticleList(false);
+            currPage = PAGE_START
+            getKnowledgeArticleList(false)
         }
     }
 
-    public void getKnowledgeArticleList(boolean refresh) {
-        if (mChapterBean != null) {
-            presenter.getKnowledgeArticleList(mChapterBean.getId(), currPage, true);
+    fun getKnowledgeArticleList(refresh: Boolean) {
+        mChapterBean?.let {
+            presenter.getKnowledgeArticleList(it.id, currPage, true)
         }
     }
 
-    @Override
-    public void getKnowledgeArticleListSuccess(int code, ArticleListBean data) {
-        currPage = data.getCurPage() + PAGE_START;
-        if (data.getCurPage() == 1) {
-            mAdapter.setArticleData(data.getDatas());
-            mAdapter.setEnableLoadMore(true);
-            if (data.getDatas() == null || data.getDatas().isEmpty()) {
-                MultiStateUtils.toEmpty(msv);
+    override fun getKnowledgeArticleListSuccess(code: Int, data: ArticleListBean) {
+        currPage = data.curPage + PAGE_START
+        if (data.curPage == 1) {
+            mAdapter.setArticleData(data.datas)
+            mAdapter.setEnableLoadMore(true)
+            if (data.datas.isNullOrEmpty()) {
+                MultiStateUtils.toEmpty(binding.msv)
             } else {
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(binding.msv)
             }
         } else {
-            mAdapter.addData(data.getDatas());
-            mAdapter.loadMoreComplete();
+            mAdapter.addData(data.datas)
+            mAdapter.loadMoreComplete()
         }
-        if (data.isOver()) {
-            mAdapter.loadMoreEnd();
-        }
-        mSmartRefreshUtils.success();
+        if (data.isOver) mAdapter.loadMoreEnd()
+        mSmartRefreshUtils.success()
     }
 
-    @Override
-    public void getKnowledgeArticleListFail(int code, String msg) {
-        ToastMaker.showShort(msg);
-        mSmartRefreshUtils.fail();
-        mAdapter.loadMoreFail();
-        if (currPage == PAGE_START) {
-            MultiStateUtils.toError(msv);
-        }
+    override fun getKnowledgeArticleListFail(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
+        mSmartRefreshUtils.fail()
+        mAdapter.loadMoreFail()
+        if (currPage == PAGE_START) MultiStateUtils.toError(binding.msv)
     }
 }

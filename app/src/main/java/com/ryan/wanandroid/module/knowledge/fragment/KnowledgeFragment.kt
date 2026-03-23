@@ -1,113 +1,90 @@
-package com.ryan.wanandroid.module.knowledge.fragment;
+package com.ryan.wanandroid.module.knowledge.fragment
 
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.kennyc.view.MultiStateView;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding;
-import com.ryan.wanandroid.module.knowledge.activity.KnowledgeArticleActivity;
-import com.ryan.wanandroid.module.knowledge.adapter.KnowledgeAdapter;
-import com.ryan.wanandroid.module.knowledge.presenter.KnowledgePresenter;
-import com.ryan.wanandroid.module.knowledge.view.KnowledgeView;
-import com.ryan.wanandroid.module.main.model.ChapterBean;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-
-import java.util.List;
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
+import com.ryan.wanandroid.module.knowledge.activity.KnowledgeArticleActivity
+import com.ryan.wanandroid.module.knowledge.adapter.KnowledgeAdapter
+import com.ryan.wanandroid.module.knowledge.presenter.KnowledgePresenter
+import com.ryan.wanandroid.module.knowledge.view.KnowledgeView
+import com.ryan.wanandroid.module.main.model.ChapterBean
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
 
 /**
  * @author CuiZhen
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-public class KnowledgeFragment extends BaseFragment<KnowledgePresenter, FragmentKnowledgeNavigationChildBinding> implements RvScrollTopUtils.ScrollTop, KnowledgeView {
+class KnowledgeFragment : BaseFragment<KnowledgePresenter, FragmentKnowledgeNavigationChildBinding>(),
+    RvScrollTopUtils.ScrollTop, KnowledgeView {
 
-    MultiStateView msv;
-    RecyclerView rv;
-
-    private KnowledgeAdapter mAdapter;
-
-    public static KnowledgeFragment create() {
-        return new KnowledgeFragment();
+    companion object {
+        @JvmStatic
+        fun create() = KnowledgeFragment()
     }
 
-    @Nullable
-    @Override
-    protected FragmentKnowledgeNavigationChildBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentKnowledgeNavigationChildBinding.inflate(inflater, container, false);
-    }
+    private lateinit var mAdapter: KnowledgeAdapter
 
-    @Nullable
-    @Override
-    protected KnowledgePresenter initPresenter() {
-        return new KnowledgePresenter();
-    }
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentKnowledgeNavigationChildBinding.inflate(inflater, container, false)
 
-    @Override
-    protected void initView() {
-        msv = binding.msv;
-        rv = binding.rv;
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new KnowledgeAdapter();
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnItemClickListener(new KnowledgeAdapter.OnItemClickListener() {
-            @Override
-            public void onClick(ChapterBean bean, int pos) {
-                KnowledgeArticleActivity.start(getContext(), bean, pos);
+    override fun initPresenter() = KnowledgePresenter()
+
+    override fun initView() {
+        binding.rv.layoutManager = LinearLayoutManager(context)
+        mAdapter = KnowledgeAdapter().apply {
+            setEnableLoadMore(false)
+            setOnItemClickListener { bean, pos ->
+                KnowledgeArticleActivity.start(
+                    requireContext(),
+                    bean,
+                    pos
+                )
             }
-        });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                presenter.getKnowledgeList();
+        }
+        binding.rv.adapter = mAdapter
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+            override fun onResult() {
+                MultiStateUtils.toLoading(binding.msv)
+                presenter.getKnowledgeList()
             }
-        });
+        })
     }
 
-    @Override
-    protected void loadData() {
-        MultiStateUtils.toLoading(msv);
-        presenter.getKnowledgeListCache();
+    override fun loadData() {
+        MultiStateUtils.toLoading(binding.msv)
+        presenter.getKnowledgeListCache()
     }
 
-    @Override
-    public void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
         if (isFirstVisible) {
-            presenter.getKnowledgeList();
+            presenter.getKnowledgeList()
         }
     }
 
-    @Override
-    public void scrollTop() {
-        if (isAdded() && !isDetached()) {
-            RvScrollTopUtils.smoothScrollTop(rv);
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(binding.rv)
         }
     }
 
-    @Override
-    public void getKnowledgeListSuccess(int code, List<ChapterBean> data) {
-        mAdapter.setNewData(data);
-        if (data == null || data.isEmpty()) {
-            MultiStateUtils.toEmpty(msv);
+    override fun getKnowledgeListSuccess(code: Int, data: List<ChapterBean>) {
+        mAdapter.setNewData(data)
+        if (data.isNullOrEmpty()) {
+            MultiStateUtils.toEmpty(binding.msv)
         } else {
-            MultiStateUtils.toContent(msv);
+            MultiStateUtils.toContent(binding.msv)
         }
     }
 
-    @Override
-    public void getKnowledgeListFail(int code, String msg) {
-        ToastMaker.showShort(msg);
-        MultiStateUtils.toError(msv);
+    override fun getKnowledgeListFail(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
+        MultiStateUtils.toError(binding.msv)
     }
 }
