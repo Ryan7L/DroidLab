@@ -8,7 +8,6 @@ banner = "1.4.10"
 baserecyclerviewadapterhelper = "2.9.50"
 biometric = "1.4.0-alpha04"
 bouncescrollview = "1.5-androidx"
-butterknifeCompiler = "10.0.0"
 cardview = "1.0.0"
 circleimageview = "2.2.0"
 consecutivescroller = "4.6.4"
@@ -60,8 +59,6 @@ banner = { module = "com.youth.banner:banner", version.ref = "banner" }
 baserecyclerviewadapterhelper = { module = "com.github.CymChad:BaseRecyclerViewAdapterHelper", version.ref = "baserecyclerviewadapterhelper" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 bouncescrollview = { module = "com.github.woxingxiao:BounceScrollView", version.ref = "bouncescrollview" }
-butterknife = { module = "com.jakewharton:butterknife", version.ref = "butterknifeCompiler" }
-butterknife-compiler = { module = "com.jakewharton:butterknife-compiler", version.ref = "butterknifeCompiler" }
 cardview = { module = "androidx.cardview:cardview", version.ref = "cardview" }
 circleimageview = { module = "de.hdodenhof:circleimageview", version.ref = "circleimageview" }
 glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }

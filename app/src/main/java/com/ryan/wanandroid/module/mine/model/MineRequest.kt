@@ -1,193 +1,189 @@
-package com.ryan.wanandroid.module.mine.model;
+package com.ryan.wanandroid.module.mine.model
 
-import androidx.annotation.IntRange;
-import androidx.annotation.NonNull;
+import androidx.annotation.IntRange
+import com.ryan.wanandroid.http.BaseRequest
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.http.WanApi
+import com.ryan.wanandroid.http.WanCache
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.CollectionLinkBean
+import com.ryan.wanandroid.module.main.model.ListBean
+import com.ryan.wanandroid.module.main.model.UserPageBean
+import io.reactivex.disposables.Disposable
+import per.goweii.rxhttp.core.RxLife
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-import com.ryan.wanandroid.http.BaseRequest;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.http.WanApi;
-import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
-import com.ryan.wanandroid.module.main.model.ListBean;
-import com.ryan.wanandroid.module.main.model.UserPageBean;
+object MineRequest : BaseRequest() {
 
-import java.util.List;
-
-import io.reactivex.disposables.Disposable;
-import per.goweii.rxhttp.core.RxLife;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
-
-/**
- * @author CuiZhen
- * @date 2019/5/16
- * GitHub: https://github.com/goweii
- */
-public class MineRequest extends BaseRequest {
-
-    public static void getCollectArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
-        cacheBean(WanCache.CacheKey.COLLECT_ARTICLE_LIST(page), ArticleListBean.class, listener);
+    @JvmStatic
+    fun getCollectArticleListCache(
+        @IntRange(from = 0) page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
+        cacheBean(WanCache.CacheKey.COLLECT_ARTICLE_LIST(page), ArticleListBean::class.java, listener)
     }
-
-    public static void getCollectArticleListNet(RxLife rxLife, @IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
-        rxLife.add(request(WanApi.api().getCollectArticleList(page), listener));
+    @JvmStatic
+    fun getCollectArticleListNet(
+        rxLife: RxLife,
+        @IntRange(from = 0) page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
+        rxLife.add(request(WanApi.api().getCollectArticleList(page), listener))
     }
-
-    public static void getCollectArticleList(RxLife rxLife, boolean removeAndRefresh, @IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
+    @JvmStatic
+    fun getCollectArticleList(
+        rxLife: RxLife,
+        removeAndRefresh: Boolean,
+        @IntRange(from = 0) page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
         if (page == 0) {
-            cacheAndNetBean(rxLife,
-                    WanApi.api().getCollectArticleList(page),
-                    removeAndRefresh,
-                    WanCache.CacheKey.COLLECT_ARTICLE_LIST(page),
-                    ArticleListBean.class,
-                    listener);
-        } else {
-            rxLife.add(request(WanApi.api().getCollectArticleList(page), listener));
-        }
-    }
-
-    public static void updateCollectArticleList(RxLife rxLife, @IntRange(from = 0) int page) {
-        netBean(rxLife,
+            cacheAndNetBean(
+                rxLife,
                 WanApi.api().getCollectArticleList(page),
-                WanCache.CacheKey.COLLECT_ARTICLE_LIST(page),
-                new RequestListener<ArticleListBean>() {
-                    @Override
-                    public void onStart() {
-                    }
-
-                    @Override
-                    public void onSuccess(int code, ArticleListBean data) {
-                    }
-
-                    @Override
-                    public void onFailed(int code, String msg) {
-                    }
-
-                    @Override
-                    public void onError(ExceptionHandle handle) {
-                    }
-
-                    @Override
-                    public void onFinish() {
-                    }
-                });
-    }
-
-    public static void getCollectLinkListCache(@NonNull RequestListener<List<CollectionLinkBean>> listener) {
-        cacheList(WanCache.CacheKey.COLLECT_LINK_LIST(), CollectionLinkBean.class, listener);
-    }
-
-    public static void getCollectLinkListNet(RxLife rxLife, @NonNull RequestListener<List<CollectionLinkBean>> listener) {
-        rxLife.add(request(WanApi.api().getCollectLinkList(), listener));
-    }
-
-    public static void getCollectLinkList(RxLife rxLife, boolean removeAndRefresh, @NonNull RequestListener<List<CollectionLinkBean>> listener) {
-        cacheAndNetList(rxLife,
-                WanApi.api().getCollectLinkList(),
                 removeAndRefresh,
-                WanCache.CacheKey.COLLECT_LINK_LIST(),
-                CollectionLinkBean.class,
-                listener);
-    }
-
-    public static void updateCollectLinkList(RxLife rxLife) {
-        netList(rxLife,
-                WanApi.api().getCollectLinkList(),
-                WanCache.CacheKey.COLLECT_LINK_LIST(),
-                new RequestListener<List<CollectionLinkBean>>() {
-                    @Override
-                    public void onStart() {
-                    }
-
-                    @Override
-                    public void onSuccess(int code, List<CollectionLinkBean> data) {
-                    }
-
-                    @Override
-                    public void onFailed(int code, String msg) {
-                    }
-
-                    @Override
-                    public void onError(ExceptionHandle handle) {
-                    }
-
-                    @Override
-                    public void onFinish() {
-                    }
-                });
-    }
-
-    public static Disposable updateCollectLink(int id, String name, String link, @NonNull RequestListener<CollectionLinkBean> listener) {
-        return request(WanApi.api().updateCollectLink(id, name, link), listener);
-    }
-
-    public static Disposable logout(@NonNull RequestListener<BaseBean> listener) {
-        return request(WanApi.api().logout(), listener);
-    }
-
-    public static void getAboutMe(RxLife rxLife, @NonNull RequestListener<AboutMeBean> listener) {
-        cacheAndNetBean(rxLife,
-                WanApi.api().getAboutMe(),
-                WanCache.CacheKey.ABOUT_ME,
-                AboutMeBean.class,
-                listener);
-    }
-
-    public static Disposable getCoin(@NonNull RequestListener<Integer> listener) {
-        return request(WanApi.api().getCoin(), listener);
-    }
-
-    public static Disposable getUserInfo(@NonNull RequestListener<UserInfoBean> listener) {
-        return request(WanApi.api().getUserInfo(), listener);
-    }
-
-    public static Disposable getMessageUnreadCount(@NonNull RequestListener<Integer> listener) {
-        return request(WanApi.api().getMessageUnreadCount(), listener);
-    }
-
-    public static Disposable getMessageUnreadList(int page, @NonNull RequestListener<ListBean<MessageBean>> listener) {
-        return request(WanApi.api().getMessageUnreadList(page), listener);
-    }
-
-    public static Disposable getMessageReadList(int page, @NonNull RequestListener<ListBean<MessageBean>> listener) {
-        return request(WanApi.api().getMessageReadList(page), listener);
-    }
-
-    public static Disposable deleteMessage(int id, @NonNull RequestListener<Object> listener) {
-        return request(WanApi.api().deleteMessage(id), listener);
-    }
-
-    public static Disposable getCoinRecordList(int page, @NonNull RequestListener<CoinRecordBean> listener) {
-        return request(WanApi.api().getCoinRecordList(page), listener);
-    }
-
-    public static Disposable getCoinRankList(int page, @NonNull RequestListener<CoinRankBean> listener) {
-        return request(WanApi.api().getCoinRankList(page), listener);
-    }
-
-    public static void getMineShareArticleListCache(@IntRange(from = 1) int page, @NonNull RequestListener<ArticleListBean> listener) {
-        cacheBean(WanCache.CacheKey.MINE_SHARE_ARTICLE_LIST(page), ArticleListBean.class, listener);
-    }
-
-    public static void getMineShareArticleListNet(RxLife rxLife, @IntRange(from = 1) int page, @NonNull RequestListener<UserPageBean> listener) {
-        rxLife.add(request(WanApi.api().getMineShareArticleList(page), listener));
-    }
-
-    public static void getMineShareArticleList(RxLife rxLife, boolean removeAndRefresh, @IntRange(from = 1) int page, @NonNull RequestListener<UserPageBean> listener) {
-        if (page == 1) {
-            cacheAndNetBean(rxLife,
-                    WanApi.api().getMineShareArticleList(page),
-                    removeAndRefresh,
-                    WanCache.CacheKey.MINE_SHARE_ARTICLE_LIST(page),
-                    UserPageBean.class,
-                    listener);
+                WanCache.CacheKey.COLLECT_ARTICLE_LIST(page),
+                ArticleListBean::class.java,
+                listener
+            )
         } else {
-            rxLife.add(request(WanApi.api().getMineShareArticleList(page), listener));
+            rxLife.add(request(WanApi.api().getCollectArticleList(page), listener))
         }
     }
-
-    public static Disposable deleteMineShareArticle(int id, @NonNull RequestListener<BaseBean> listener) {
-        return request(WanApi.api().deleteMineShareArticle(id), listener);
+    @JvmStatic
+    fun updateCollectArticleList(rxLife: RxLife, @IntRange(from = 0) page: Int) {
+        netBean(
+            rxLife,
+            WanApi.api().getCollectArticleList(page),
+            WanCache.CacheKey.COLLECT_ARTICLE_LIST(page),
+            object : RequestListener<ArticleListBean> {
+                override fun onStart() {}
+                override fun onSuccess(code: Int, data: ArticleListBean) {}
+                override fun onFailed(code: Int, msg: String) {}
+                override fun onError(handle: ExceptionHandle) {}
+                override fun onFinish() {}
+            }
+        )
     }
+    @JvmStatic
+    fun getCollectLinkListCache(listener: RequestListener<List<CollectionLinkBean>>) {
+        cacheList(WanCache.CacheKey.COLLECT_LINK_LIST(), CollectionLinkBean::class.java, listener)
+    }
+    @JvmStatic
+    fun getCollectLinkListNet(rxLife: RxLife, listener: RequestListener<List<CollectionLinkBean>>) {
+        rxLife.add(request(WanApi.api().getCollectLinkList(), listener))
+    }
+    @JvmStatic
+    fun getCollectLinkList(
+        rxLife: RxLife,
+        removeAndRefresh: Boolean,
+        listener: RequestListener<List<CollectionLinkBean>>
+    ) {
+        cacheAndNetList(
+            rxLife,
+            WanApi.api().getCollectLinkList(),
+            removeAndRefresh,
+            WanCache.CacheKey.COLLECT_LINK_LIST(),
+            CollectionLinkBean::class.java,
+            listener
+        )
+    }
+    @JvmStatic
+    fun updateCollectLinkList(rxLife: RxLife) {
+        netList(
+            rxLife,
+            WanApi.api().getCollectLinkList(),
+            WanCache.CacheKey.COLLECT_LINK_LIST(),
+            object : RequestListener<List<CollectionLinkBean>> {
+                override fun onStart() {}
+                override fun onSuccess(code: Int, data: List<CollectionLinkBean>) {}
+                override fun onFailed(code: Int, msg: String) {}
+                override fun onError(handle: ExceptionHandle) {}
+                override fun onFinish() {}
+            }
+        )
+    }
+    @JvmStatic
+    fun updateCollectLink(
+        id: Int,
+        name: String,
+        link: String,
+        listener: RequestListener<CollectionLinkBean>
+    ): Disposable = request(WanApi.api().updateCollectLink(id, name, link), listener)
+    @JvmStatic
+    fun logout(listener: RequestListener<BaseBean>): Disposable =
+        request(WanApi.api().logout(), listener)
+    @JvmStatic
+    fun getAboutMe(rxLife: RxLife, listener: RequestListener<AboutMeBean>) {
+        cacheAndNetBean(
+            rxLife,
+            WanApi.api().getAboutMe(),
+            WanCache.CacheKey.ABOUT_ME,
+            AboutMeBean::class.java,
+            listener
+        )
+    }
+    @JvmStatic
+    fun getCoin(listener: RequestListener<Int>): Disposable =
+        request(WanApi.api().getCoin(), listener)
+    @JvmStatic
+    fun getUserInfo(listener: RequestListener<UserInfoBean>): Disposable =
+        request(WanApi.api().getUserInfo(), listener)
+    @JvmStatic
+    fun getMessageUnreadCount(listener: RequestListener<Int>): Disposable =
+        request(WanApi.api().getMessageUnreadCount(), listener)
+    @JvmStatic
+    fun getMessageUnreadList(page: Int, listener: RequestListener<ListBean<MessageBean>>): Disposable =
+        request(WanApi.api().getMessageUnreadList(page), listener)
+    @JvmStatic
+    fun getMessageReadList(page: Int, listener: RequestListener<ListBean<MessageBean>>): Disposable =
+        request(WanApi.api().getMessageReadList(page), listener)
+    @JvmStatic
+    fun deleteMessage(id: Int, listener: RequestListener<Any>): Disposable =
+        request(WanApi.api().deleteMessage(id), listener)
+    @JvmStatic
+    fun getCoinRecordList(page: Int, listener: RequestListener<CoinRecordBean>): Disposable =
+        request(WanApi.api().getCoinRecordList(page), listener)
+    @JvmStatic
+    fun getCoinRankList(page: Int, listener: RequestListener<CoinRankBean>): Disposable =
+        request(WanApi.api().getCoinRankList(page), listener)
+    @JvmStatic
+    fun getMineShareArticleListCache(
+        @IntRange(from = 1) page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
+        cacheBean(WanCache.CacheKey.MINE_SHARE_ARTICLE_LIST(page), ArticleListBean::class.java, listener)
+    }
+    @JvmStatic
+    fun getMineShareArticleListNet(
+        rxLife: RxLife,
+        @IntRange(from = 1) page: Int,
+        listener: RequestListener<UserPageBean>
+    ) {
+        rxLife.add(request(WanApi.api().getMineShareArticleList(page), listener))
+    }
+    @JvmStatic
+    fun getMineShareArticleList(
+        rxLife: RxLife,
+        removeAndRefresh: Boolean,
+        @IntRange(from = 1) page: Int,
+        listener: RequestListener<UserPageBean>
+    ) {
+        if (page == 1) {
+            cacheAndNetBean(
+                rxLife,
+                WanApi.api().getMineShareArticleList(page),
+                removeAndRefresh,
+                WanCache.CacheKey.MINE_SHARE_ARTICLE_LIST(page),
+                UserPageBean::class.java,
+                listener
+            )
+        } else {
+            rxLife.add(request(WanApi.api().getMineShareArticleList(page), listener))
+        }
+    }
+    @JvmStatic
+    fun deleteMineShareArticle(id: Int, listener: RequestListener<BaseBean>): Disposable =
+        request(WanApi.api().deleteMineShareArticle(id), listener)
 }

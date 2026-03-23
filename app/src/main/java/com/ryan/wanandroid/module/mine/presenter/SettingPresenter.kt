@@ -1,124 +1,85 @@
-package com.ryan.wanandroid.module.mine.presenter;
+package com.ryan.wanandroid.module.mine.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.utils.file.CacheUtils;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.module.mine.model.MineRequest;
-import com.ryan.wanandroid.module.mine.view.SettingView;
-
-import io.reactivex.Observable;
-import io.reactivex.ObservableEmitter;
-import io.reactivex.ObservableOnSubscribe;
-import io.reactivex.Observer;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.Disposable;
-import io.reactivex.schedulers.Schedulers;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.utils.file.CacheUtils
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.http.WanCache
+import com.ryan.wanandroid.module.mine.model.MineRequest
+import com.ryan.wanandroid.module.mine.view.SettingView
+import io.reactivex.Observable
+import io.reactivex.Observer
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.disposables.Disposable
+import io.reactivex.schedulers.Schedulers
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen
  * @date 2019/5/19
  * GitHub: https://github.com/goweii
  */
-public class SettingPresenter extends BasePresenter<SettingView> {
-    public void logout() {
-        addToRxLife(MineRequest.logout(new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-                showLoadingBar();
+class SettingPresenter : BasePresenter<SettingView>() {
+
+    fun logout() {
+        addToRxLife(MineRequest.logout(object : RequestListener<BaseBean> {
+            override fun onStart() {
+                showLoadingBar()
             }
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                if (isAttach()) {
-                    getBaseView().logoutSuccess(code, data);
-                }
+            override fun onSuccess(code: Int, data: BaseBean) {
+                if (isAttach) baseView.logoutSuccess(code, data)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().logoutFailed(code, msg);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.logoutFailed(code, msg)
             }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onFinish() {
-                dismissLoadingBar();
+            override fun onFinish() {
+                dismissLoadingBar()
             }
-        }));
+        }))
     }
 
-    public void getCacheSize() {
-        Observable.create(new ObservableOnSubscribe<String>() {
-            @Override
-            public void subscribe(ObservableEmitter<String> emitter) throws Exception {
-                String size = CacheUtils.getTotalCacheSize();
-                if (!emitter.isDisposed()) {
-                    emitter.onNext(size);
+    fun getCacheSize() {
+        Observable.create<String> { emitter ->
+            val size = CacheUtils.getTotalCacheSize()
+            if (!emitter.isDisposed) emitter.onNext(size)
+        }
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(object : Observer<String> {
+                override fun onSubscribe(d: Disposable) {
+                    addToRxLife(d)
                 }
-            }
-        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new Observer<String>() {
-            @Override
-            public void onSubscribe(Disposable d) {
-                addToRxLife(d);
-            }
-
-            @Override
-            public void onNext(String size) {
-                if (isAttach()) {
-                    getBaseView().getCacheSizeSuccess(size);
+                override fun onNext(size: String) {
+                    if (isAttach) baseView.getCacheSizeSuccess(size)
                 }
-            }
-
-            @Override
-            public void onError(Throwable e) {
-            }
-
-            @Override
-            public void onComplete() {
-            }
-        });
+                override fun onError(e: Throwable) {}
+                override fun onComplete() {}
+            })
     }
 
-    public void clearCache() {
-        Observable.create(new ObservableOnSubscribe<String>() {
-            @Override
-            public void subscribe(ObservableEmitter<String> emitter) throws Exception {
-                CacheUtils.clearAllCache();
-                String size = CacheUtils.getTotalCacheSize();
-                WanCache.getInstance().openDiskLruCache();
-                if (!emitter.isDisposed()) {
-                    emitter.onNext(size);
+    fun clearCache() {
+        Observable.create<String> { emitter ->
+            CacheUtils.clearAllCache()
+            val size = CacheUtils.getTotalCacheSize()
+            WanCache.getInstance().openDiskLruCache()
+            if (!emitter.isDisposed) emitter.onNext(size)
+        }
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(object : Observer<String> {
+                override fun onSubscribe(d: Disposable) {
+                    addToRxLife(d)
                 }
-            }
-        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new Observer<String>() {
-            @Override
-            public void onSubscribe(Disposable d) {
-                addToRxLife(d);
-            }
-
-            @Override
-            public void onNext(String size) {
-                if (isAttach()) {
-                    getBaseView().getCacheSizeSuccess(size);
+                override fun onNext(size: String) {
+                    if (isAttach) baseView.getCacheSizeSuccess(size)
                 }
-            }
-
-            @Override
-            public void onError(Throwable e) {
-            }
-
-            @Override
-            public void onComplete() {
-            }
-        });
+                override fun onError(e: Throwable) {}
+                override fun onComplete() {}
+            })
     }
-
 }

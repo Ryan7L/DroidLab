@@ -1,235 +1,180 @@
-package com.ryan.wanandroid.module.mine.activity;
+package com.ryan.wanandroid.module.mine.activity
 
-import android.content.Context;
-import android.content.Intent;
-import android.view.LayoutInflater;
-import android.view.View;
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.chad.library.adapter.base.BaseQuickAdapter
+import com.kennyc.view.MultiStateView
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.Config
+import com.ryan.wanandroid.databinding.ActivityMineShareBinding
+import com.ryan.wanandroid.event.ArticleDeleteEvent
+import com.ryan.wanandroid.event.ArticleShareEvent
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.module.main.activity.ShareArticleActivity
+import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.mine.adapter.MineShareArticleAdapter
+import com.ryan.wanandroid.module.mine.presenter.MineSharePresenter
+import com.ryan.wanandroid.module.mine.view.MineShareView
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.widget.CollectView
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
+import per.goweii.actionbarex.common.ActionBarCommon
+import per.goweii.actionbarex.common.OnActionBarChildClickListener
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+class MineShareActivity : BaseActivity<MineSharePresenter, ActivityMineShareBinding>(), MineShareView {
 
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.kennyc.view.MultiStateView;
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.core.utils.SmartRefreshUtils;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.common.Config;
-import com.ryan.wanandroid.databinding.ActivityMineShareBinding;
-import com.ryan.wanandroid.event.ArticleDeleteEvent;
-import com.ryan.wanandroid.event.ArticleShareEvent;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.module.main.activity.ShareArticleActivity;
-import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.mine.adapter.MineShareArticleAdapter;
-import com.ryan.wanandroid.module.mine.presenter.MineSharePresenter;
-import com.ryan.wanandroid.module.mine.view.MineShareView;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-import com.ryan.wanandroid.widget.CollectView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-
-/**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
- */
-public class MineShareActivity extends BaseActivity<MineSharePresenter, ActivityMineShareBinding> implements MineShareView {
-
-    public static final int PAGE_START = 1;
-
-    ActionBarCommon abc;
-    MultiStateView msv;
-    SmartRefreshLayout srl;
-    RecyclerView rv;
-
-    private SmartRefreshUtils mSmartRefreshUtils;
-    private MineShareArticleAdapter mAdapter;
-
-    private int currPage = PAGE_START;
-
-    private long lastClickTime = 0L;
-
-    public static void start(Context context) {
-        Intent intent = new Intent(context, MineShareActivity.class);
-        context.startActivity(intent);
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onCollectionEvent(CollectionEvent event) {
-        if (isDestroyed()) {
-            return;
+    companion object {
+        const val PAGE_START = 1
+        @JvmStatic
+        fun start(context: Context) {
+            val intent = Intent(context, MineShareActivity::class.java)
+            context.startActivity(intent)
         }
-        mAdapter.notifyCollectionEvent(event);
+    }
+
+    private lateinit var mSmartRefreshUtils: SmartRefreshUtils
+    private lateinit var mAdapter: MineShareArticleAdapter
+
+    private var currPage = PAGE_START
+    private var lastClickTime = 0L
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onCollectionEvent(event: CollectionEvent) {
+        if (isDestroyed) return
+        mAdapter.notifyCollectionEvent(event)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onArticleShareEvent(ArticleShareEvent event) {
-        currPage = PAGE_START;
-        presenter.getMineShareArticleList(currPage, true);
+    fun onArticleShareEvent(event: ArticleShareEvent) {
+        currPage = PAGE_START
+        presenter.getMineShareArticleList(currPage, true)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onArticleDeleteEvent(ArticleDeleteEvent event) {
-        if (event.getArticleId() <= 0) {
-            currPage = PAGE_START;
-            presenter.getMineShareArticleList(currPage, true);
+    fun onArticleDeleteEvent(event: ArticleDeleteEvent) {
+        if (event.articleId <= 0) {
+            currPage = PAGE_START
+            presenter.getMineShareArticleList(currPage, true)
         } else {
-            mAdapter.forEach(new ArticleAdapter.ArticleForEach() {
-                @Override
-                public boolean forEach(int dataPos, int adapterPos, ArticleBean bean) {
-                    if (event.getArticleId() == bean.getId()) {
-                        mAdapter.remove(adapterPos);
-                        return true;
+            mAdapter.forEach(object : ArticleAdapter.ArticleForEach {
+                override fun forEach(dataPos: Int, adapterPos: Int, bean: ArticleBean): Boolean {
+                    if (event.articleId == bean.id) {
+                        mAdapter.remove(adapterPos)
+                        return true
                     }
-                    return false;
+                    return false
                 }
-            });
+            })
         }
     }
 
-    @Override
-    protected boolean isRegisterEventBus() {
-        return true;
-    }
+    override fun isRegisterEventBus() = true
 
-    @Nullable
-    @Override
-    protected ActivityMineShareBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return ActivityMineShareBinding.inflate(inflater);
-    }
+    override fun initViewBinding(inflater: LayoutInflater) =
+        ActivityMineShareBinding.inflate(inflater)
 
-    @Nullable
-    @Override
-    protected MineSharePresenter initPresenter() {
-        return new MineSharePresenter();
-    }
+    override fun initPresenter() = MineSharePresenter()
 
-    @Override
-    protected void initView() {
-        abc = binding.abc;
-        msv = binding.msv;
-        srl = binding.srl;
-        rv = binding.rv;
-        abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
-            @Override
-            public void onClick(View v) {
-                ShareArticleActivity.start(getContext());
+    override fun initView() {
+        binding.abc.setOnRightIconClickListener(OnActionBarChildClickListener {
+            ShareArticleActivity.start(context)
+        })
+        binding.abc.titleTextView.setOnClickListener {
+            val currClickTime = System.currentTimeMillis()
+            if (currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
+                RvScrollTopUtils.smoothScrollTop(binding.rv)
             }
-        });
-        abc.getTitleTextView().setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                long currClickTime = System.currentTimeMillis();
-                if (currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-                    RvScrollTopUtils.smoothScrollTop(rv);
+            lastClickTime = currClickTime
+        }
+
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+            pureScrollMode()
+            setRefreshListener(object : SmartRefreshUtils.RefreshListener {
+                override fun onRefresh() {
+                    currPage = PAGE_START
+                    presenter.getMineShareArticleList(currPage, true)
                 }
-                lastClickTime = currClickTime;
-            }
-        });
-        mSmartRefreshUtils = SmartRefreshUtils.with(srl);
-        mSmartRefreshUtils.pureScrollMode();
-        mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
-            @Override
-            public void onRefresh() {
-                currPage = PAGE_START;
-                presenter.getMineShareArticleList(currPage, true);
-            }
-        });
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new MineShareArticleAdapter();
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
-            @Override
-            public void onLoadMoreRequested() {
-                presenter.getMineShareArticleList(currPage, true);
-            }
-        }, rv);
-        mAdapter.setOnCollectListener(new ArticleAdapter.OnCollectListener() {
-            @Override
-            public void collect(ArticleBean item, CollectView v) {
-                presenter.collect(item, v);
-            }
+            })
+        }
 
-            @Override
-            public void uncollect(ArticleBean item, CollectView v) {
-                presenter.uncollect(item, v);
-            }
-        });
-        mAdapter.setOnItemChildClickListener(new BaseQuickAdapter.OnItemChildClickListener() {
-            @Override
-            public void onItemChildClick(BaseQuickAdapter adapter, View view, int position) {
-                mAdapter.closeAll(null);
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item == null) {
-                    return;
+        binding.rv.layoutManager = LinearLayoutManager(context)
+
+        mAdapter = MineShareArticleAdapter().apply {
+            setEnableLoadMore(false)
+            setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
+                presenter.getMineShareArticleList(currPage, true)
+            }, binding.rv)
+            setOnCollectListener(object : ArticleAdapter.OnCollectListener {
+                override fun collect(item: ArticleBean, v: CollectView) {
+                    presenter.collect(item, v)
                 }
-                switch (view.getId()) {
-                    default:
-                        break;
-                    case R.id.tv_delete:
-                        presenter.deleteMineShareArticle(item);
-                        break;
+                override fun uncollect(item: ArticleBean, v: CollectView) {
+                    presenter.uncollect(item, v)
+                }
+            })
+            setOnItemChildClickListener { adapter, view, position ->
+                closeAll(null)
+                val item = getArticleItem(position) ?: return@setOnItemChildClickListener
+                when (view.id) {
+                    R.id.tv_delete -> presenter.deleteMineShareArticle(item)
                 }
             }
-        });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                currPage = PAGE_START;
-                presenter.getMineShareArticleList(currPage, true);
+        }
+
+        binding.rv.adapter = mAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+            override fun onResult() {
+                MultiStateUtils.toLoading(binding.msv)
+                currPage = PAGE_START
+                presenter.getMineShareArticleList(currPage, true)
             }
-        });
+        })
     }
 
-    @Override
-    protected void loadData() {
-        MultiStateUtils.toLoading(msv);
-        currPage = PAGE_START;
-        presenter.getMineShareArticleList(currPage, false);
+    override fun loadData() {
+        MultiStateUtils.toLoading(binding.msv)
+        currPage = PAGE_START
+        presenter.getMineShareArticleList(currPage, false)
     }
 
-    @Override
-    public void getMineShareArticleListSuccess(int code, ArticleListBean data) {
-        currPage = data.getCurPage() + PAGE_START;
-        if (data.getCurPage() == 1) {
-            mAdapter.setArticleData(data.getDatas());
-            mAdapter.setEnableLoadMore(true);
-            if (data.getDatas() == null || data.getDatas().isEmpty()) {
-                MultiStateUtils.toEmpty(msv);
+    override fun getMineShareArticleListSuccess(code: Int, data: ArticleListBean) {
+        currPage = data.curPage + PAGE_START
+        if (data.curPage == 1) {
+            mAdapter.setArticleData(data.datas)
+            mAdapter.setEnableLoadMore(true)
+            if (data.datas.isNullOrEmpty()) {
+                MultiStateUtils.toEmpty(binding.msv)
             } else {
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(binding.msv)
             }
         } else {
-            mAdapter.addData(data.getDatas());
-            mAdapter.loadMoreComplete();
+            mAdapter.addData(data.datas)
+            mAdapter.loadMoreComplete()
         }
-        if (data.isOver()) {
-            mAdapter.loadMoreEnd();
+        if (data.isOver) {
+            mAdapter.loadMoreEnd()
         }
-        mSmartRefreshUtils.success();
+        mSmartRefreshUtils.success()
     }
 
-    @Override
-    public void getMineShareArticleListFailed(int code, String msg) {
-        ToastMaker.showShort(msg);
-        mSmartRefreshUtils.fail();
-        mAdapter.loadMoreFail();
+    override fun getMineShareArticleListFailed(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
+        mSmartRefreshUtils.fail()
+        mAdapter.loadMoreFail()
         if (currPage == PAGE_START) {
-            MultiStateUtils.toError(msv);
+            MultiStateUtils.toError(binding.msv)
         }
     }
 }

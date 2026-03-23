@@ -1,89 +1,73 @@
-package com.ryan.wanandroid.module.mine.presenter;
+package com.ryan.wanandroid.module.mine.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.db.executor.ReadRecordExecutor;
-import com.ryan.wanandroid.db.model.ReadRecordModel;
-import com.ryan.wanandroid.module.mine.view.ReadRecordView;
-
-import java.util.List;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.db.executor.ReadRecordExecutor
+import com.ryan.wanandroid.db.model.ReadRecordModel
+import com.ryan.wanandroid.module.mine.view.ReadRecordView
 
 /**
  * @author CuiZhen
  * @date 2019/5/17
  * GitHub: https://github.com/goweii
  */
-public class ReadRecordPresenter extends BasePresenter<ReadRecordView> {
+class ReadRecordPresenter : BasePresenter<ReadRecordView>() {
 
-    private ReadRecordExecutor mReadRecordExecutor = null;
+    private var mReadRecordExecutor: ReadRecordExecutor? = null
 
-    @Override
-    public void attach(ReadRecordView baseView) {
-        super.attach(baseView);
-        mReadRecordExecutor = new ReadRecordExecutor();
+    override fun attach(baseView: ReadRecordView) {
+        super.attach(baseView)
+        mReadRecordExecutor = ReadRecordExecutor()
     }
 
-    @Override
-    public void detach() {
-        if (mReadRecordExecutor != null) mReadRecordExecutor.destroy();
-        super.detach();
+    override fun detach() {
+        mReadRecordExecutor?.destroy()
+        super.detach()
     }
 
-    public void getList(int offset, int perPageCount) {
-        if (mReadRecordExecutor == null) return;
-        mReadRecordExecutor.getList(offset, perPageCount, new SimpleCallback<List<ReadRecordModel>>() {
-            @Override
-            public void onResult(List<ReadRecordModel> data) {
-                if (isAttach()) {
-                    getBaseView().getReadRecordListSuccess(data);
+    fun getList(offset: Int, perPageCount: Int) {
+        mReadRecordExecutor?.getList(offset, perPageCount,
+            object : SimpleCallback<List<ReadRecordModel>> {
+                override fun onResult(data: List<ReadRecordModel>) {
+                    if (isAttach) baseView.getReadRecordListSuccess(data)
+                }
+            },
+            object : SimpleListener {
+                override fun onResult() {
+                    if (isAttach) baseView.getReadRecordListFailed()
                 }
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-                if (isAttach()) {
-                    getBaseView().getReadRecordListFailed();
-                }
-            }
-        });
+        )
     }
 
-    public void remove(String link) {
-        if (mReadRecordExecutor == null) return;
-        mReadRecordExecutor.remove(link, new SimpleListener() {
-            @Override
-            public void onResult() {
-                if (isAttach()) {
-                    getBaseView().removeReadRecordSuccess(link);
+    fun remove(link: String) {
+        mReadRecordExecutor?.remove(link,
+            object : SimpleListener {
+                override fun onResult() {
+                    if (isAttach) baseView.removeReadRecordSuccess(link)
+                }
+            },
+            object : SimpleListener {
+                override fun onResult() {
+                    if (isAttach) baseView.removeReadRecordFailed()
                 }
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-                if (isAttach()) {
-                    getBaseView().removeReadRecordFailed();
-                }
-            }
-        });
+        )
     }
 
-    public void removeAll() {
-        if (mReadRecordExecutor == null) return;
-        mReadRecordExecutor.removeAll(new SimpleListener() {
-            @Override
-            public void onResult() {
-                if (isAttach()) {
-                    getBaseView().removeAllReadRecordSuccess();
+    fun removeAll() {
+        mReadRecordExecutor?.removeAll(
+            object : SimpleListener {
+                override fun onResult() {
+                    if (isAttach) baseView.removeAllReadRecordSuccess()
+                }
+            },
+            object : SimpleListener {
+                override fun onResult() {
+                    if (isAttach) baseView.removeAllReadRecordFailed()
                 }
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-                if (isAttach()) {
-                    getBaseView().removeAllReadRecordFailed();
-                }
-            }
-        });
+        )
     }
 }

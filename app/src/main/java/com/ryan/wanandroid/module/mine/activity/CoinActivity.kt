@@ -1,152 +1,125 @@
-package com.ryan.wanandroid.module.mine.activity;
+package com.ryan.wanandroid.module.mine.activity
 
-import android.content.Context;
-import android.content.Intent;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.TextView;
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.chad.library.adapter.base.BaseQuickAdapter
+import com.kennyc.view.MultiStateView
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.AnimatorUtils
+import com.ryan.droidlab.utils.listener.OnClickListener2
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.databinding.ActivityCoinBinding
+import com.ryan.wanandroid.module.main.dialog.WebDialog
+import com.ryan.wanandroid.module.mine.adapter.CoinRecordAdapter
+import com.ryan.wanandroid.module.mine.model.CoinRecordBean
+import com.ryan.wanandroid.module.mine.presenter.CoinPresenter
+import com.ryan.wanandroid.module.mine.view.CoinView
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.widget.BravhLoadMoreView
+import per.goweii.actionbarex.common.ActionBarSuper
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+class CoinActivity : BaseActivity<CoinPresenter, ActivityCoinBinding>(), CoinView {
 
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.kennyc.view.MultiStateView;
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.AnimatorUtils;
-import com.ryan.droidlab.utils.listener.OnClickListener2;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.databinding.ActivityCoinBinding;
-import com.ryan.wanandroid.module.main.dialog.WebDialog;
-import com.ryan.wanandroid.module.mine.adapter.CoinRecordAdapter;
-import com.ryan.wanandroid.module.mine.model.CoinRecordBean;
-import com.ryan.wanandroid.module.mine.presenter.CoinPresenter;
-import com.ryan.wanandroid.module.mine.view.CoinView;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.widget.BravhLoadMoreView;
-
-import per.goweii.actionbarex.common.ActionBarSuper;
-
-/**
- * @author CuiZhen
- * @date 2019/8/31
- * GitHub: https://github.com/goweii
- */
-public class CoinActivity extends BaseActivity<CoinPresenter, ActivityCoinBinding> implements CoinView {
-
-    private static final int PAGE_START = 1;
-
-    ActionBarSuper abc;
-    TextView tv_coin;
-    MultiStateView msv;
-    RecyclerView rv;
-
-    private int currPage = PAGE_START;
-    private CoinRecordAdapter mCoinRecordAdapter = null;
-
-    public static void start(Context context) {
-        Intent intent = new Intent(context, CoinActivity.class);
-        context.startActivity(intent);
+    companion object {
+        private const val PAGE_START = 1
+        @JvmStatic
+        fun start(context: Context) {
+            context.startActivity(Intent(context, CoinActivity::class.java))
+        }
     }
 
-    @Nullable
-    @Override
-    protected ActivityCoinBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return ActivityCoinBinding.inflate(inflater);
-    }
+    private lateinit var abc: ActionBarSuper
+    private lateinit var tv_coin: TextView
+    private lateinit var msv: MultiStateView
+    private lateinit var rv: RecyclerView
 
-    @Nullable
-    @Override
-    protected CoinPresenter initPresenter() {
-        return new CoinPresenter();
-    }
+    private var currPage = PAGE_START
+    private var mCoinRecordAdapter: CoinRecordAdapter? = null
 
-    @Override
-    protected void initView() {
-        abc = binding.abc;
-        tv_coin = binding.tvCoin;
-        msv = binding.msv;
-        rv = binding.rv;
+    override fun initViewBinding(inflater: LayoutInflater) =
+        ActivityCoinBinding.inflate(inflater)
 
-        abc.getRightActionView(0).setOnClickListener(new OnClickListener2() {
-            @Override
-            public void onClick2(View v) {
-                WebDialog.create(getContext(), "https://www.wanandroid.com/blog/show/2653").show();
+    override fun initPresenter() = CoinPresenter()
+
+    override fun initView() {
+        abc = binding.abc
+        tv_coin = binding.tvCoin
+        msv = binding.msv
+        rv = binding.rv
+
+        abc.getRightActionView(0).setOnClickListener(object : OnClickListener2() {
+            override fun onClick2(v: View) {
+                WebDialog.create(context, "https://www.wanandroid.com/blog/show/2653").show()
             }
-        });
-        abc.getRightActionView(1).setOnClickListener(new OnClickListener2() {
-            @Override
-            public void onClick2(View v) {
-                CoinRankActivity.start(getContext());
+        })
+        abc.getRightActionView(1).setOnClickListener(object : OnClickListener2() {
+            override fun onClick2(v: View) {
+                CoinRankActivity.start(context)
             }
-        });
-        tv_coin.setText("0");
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mCoinRecordAdapter = new CoinRecordAdapter();
-        mCoinRecordAdapter.setLoadMoreView(new BravhLoadMoreView());
-        mCoinRecordAdapter.setEnableLoadMore(false);
-        mCoinRecordAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
-            @Override
-            public void onLoadMoreRequested() {
-                presenter.getCoinRecordList(currPage);
-            }
-        }, rv);
-        rv.setAdapter(mCoinRecordAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                currPage = PAGE_START;
-                presenter.getCoinRecordList(currPage);
-            }
-        });
+        })
+
+        tv_coin.text = "0"
+        rv.layoutManager = LinearLayoutManager(context)
+        mCoinRecordAdapter = CoinRecordAdapter().also { adapter ->
+            adapter.setLoadMoreView(BravhLoadMoreView())
+            adapter.setEnableLoadMore(false)
+            adapter.setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
+                presenter.getCoinRecordList(currPage)
+            }, rv)
+        }
+        rv.adapter = mCoinRecordAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(msv) {
+            MultiStateUtils.toLoading(msv)
+            currPage = PAGE_START
+            presenter.getCoinRecordList(currPage)
+        }
     }
 
-    @Override
-    protected void loadData() {
-        presenter.getCoin();
-        MultiStateUtils.toLoading(msv);
-        currPage = PAGE_START;
-        presenter.getCoinRecordList(currPage);
+    override fun loadData() {
+        presenter.getCoin()
+        MultiStateUtils.toLoading(msv)
+        currPage = PAGE_START
+        presenter.getCoinRecordList(currPage)
     }
 
-    @Override
-    public void getCoinSuccess(int code, int coin) {
-        AnimatorUtils.doIntAnim(tv_coin, coin, 1000);
+    override fun getCoinSuccess(code: Int, coin: Int) {
+        AnimatorUtils.doIntAnim(tv_coin, coin, 1000)
     }
 
-    @Override
-    public void getCoinFail(int code, String msg) {
-        ToastMaker.showShort(msg);
+    override fun getCoinFail(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
     }
 
-    @Override
-    public void getCoinRecordListSuccess(int code, CoinRecordBean data) {
-        currPage = data.getCurPage() + PAGE_START;
-        if (data.getCurPage() == 1) {
-            mCoinRecordAdapter.setNewData(data.getDatas());
-            mCoinRecordAdapter.setEnableLoadMore(true);
-            if (data.getDatas() == null || data.getDatas().isEmpty()) {
-                MultiStateUtils.toEmpty(msv);
+    override fun getCoinRecordListSuccess(code: Int, data: CoinRecordBean) {
+        currPage = data.curPage + PAGE_START
+        if (data.curPage == 1) {
+            mCoinRecordAdapter?.setNewData(data.datas)
+            mCoinRecordAdapter?.setEnableLoadMore(true)
+            if (data.datas.isNullOrEmpty()) {
+                MultiStateUtils.toEmpty(msv)
             } else {
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(msv)
             }
         } else {
-            mCoinRecordAdapter.addData(data.getDatas());
-            mCoinRecordAdapter.loadMoreComplete();
+            mCoinRecordAdapter?.addData(data.datas)
+            mCoinRecordAdapter?.loadMoreComplete()
         }
-        if (data.isOver()) {
-            mCoinRecordAdapter.loadMoreEnd();
+        if (data.isOver) {
+            mCoinRecordAdapter?.loadMoreEnd()
         }
     }
 
-    @Override
-    public void getCoinRecordListFail(int code, String msg) {
-        mCoinRecordAdapter.loadMoreFail();
+    override fun getCoinRecordListFail(code: Int, msg: String) {
+        mCoinRecordAdapter?.loadMoreFail()
         if (currPage == PAGE_START) {
-            MultiStateUtils.toError(msv);
+            MultiStateUtils.toError(msv)
         }
     }
 }

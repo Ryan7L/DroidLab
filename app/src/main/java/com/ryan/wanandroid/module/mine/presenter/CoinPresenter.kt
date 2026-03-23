@@ -1,78 +1,45 @@
-package com.ryan.wanandroid.module.mine.presenter;
+package com.ryan.wanandroid.module.mine.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.mine.model.CoinRecordBean;
-import com.ryan.wanandroid.module.mine.model.MineRequest;
-import com.ryan.wanandroid.module.mine.view.CoinView;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.mine.model.CoinRecordBean
+import com.ryan.wanandroid.module.mine.model.MineRequest
+import com.ryan.wanandroid.module.mine.view.CoinView
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+class CoinPresenter : BasePresenter<CoinView>() {
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class CoinPresenter extends BasePresenter<CoinView> {
+    fun getCoin() {
+        addToRxLife(MineRequest.getCoin(object : RequestListener<Int> {
+            override fun onStart() {}
 
-    public void getCoin() {
-        addToRxLife(MineRequest.getCoin(new RequestListener<Integer>() {
-            @Override
-            public void onStart() {
+            override fun onSuccess(code: Int, data: Int) {
+                if (isAttach) getBaseView().getCoinSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, Integer data) {
-                if (isAttach()) {
-                    getBaseView().getCoinSuccess(code, data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) getBaseView().getCoinFail(code, msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getCoinFail(code, msg);
-                }
-            }
-
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+            override fun onError(handle: ExceptionHandle) {}
+            override fun onFinish() {}
+        }))
     }
 
-    public void getCoinRecordList(int page) {
-        addToRxLife(MineRequest.getCoinRecordList(page, new RequestListener<CoinRecordBean>() {
-            @Override
-            public void onStart() {
+    fun getCoinRecordList(page: Int) {
+        addToRxLife(MineRequest.getCoinRecordList(page, object : RequestListener<CoinRecordBean> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: CoinRecordBean) {
+                if (isAttach) getBaseView().getCoinRecordListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, CoinRecordBean data) {
-                if (isAttach()) {
-                    getBaseView().getCoinRecordListSuccess(code, data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) getBaseView().getCoinRecordListFail(code, msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getCoinRecordListFail(code, msg);
-                }
-            }
-
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+            override fun onError(handle: ExceptionHandle) {}
+            override fun onFinish() {}
+        }))
     }
-
 }

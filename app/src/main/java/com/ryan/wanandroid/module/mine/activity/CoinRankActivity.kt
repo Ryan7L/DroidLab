@@ -1,138 +1,107 @@
-package com.ryan.wanandroid.module.mine.activity;
+package com.ryan.wanandroid.module.mine.activity
 
-import android.content.Context;
-import android.content.Intent;
-import android.view.LayoutInflater;
-import android.view.View;
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.chad.library.adapter.base.BaseQuickAdapter
+import com.kennyc.view.MultiStateView
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
+import com.ryan.wanandroid.module.home.activity.UserPageActivity
+import com.ryan.wanandroid.module.main.model.CoinInfoBean
+import com.ryan.wanandroid.module.mine.adapter.CoinRankAdapter
+import com.ryan.wanandroid.module.mine.model.CoinRankBean
+import com.ryan.wanandroid.module.mine.presenter.CoinRankPresenter
+import com.ryan.wanandroid.module.mine.view.CoinRankView
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.widget.BravhLoadMoreView
+import per.goweii.actionbarex.common.ActionBarCommon
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+class CoinRankActivity : BaseActivity<CoinRankPresenter, ActivityCoinRankBinding>(), CoinRankView {
 
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.kennyc.view.MultiStateView;
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.databinding.ActivityCoinRankBinding;
-import com.ryan.wanandroid.module.home.activity.UserPageActivity;
-import com.ryan.wanandroid.module.main.model.CoinInfoBean;
-import com.ryan.wanandroid.module.mine.adapter.CoinRankAdapter;
-import com.ryan.wanandroid.module.mine.model.CoinRankBean;
-import com.ryan.wanandroid.module.mine.presenter.CoinRankPresenter;
-import com.ryan.wanandroid.module.mine.view.CoinRankView;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.widget.BravhLoadMoreView;
+    companion object {
+        private const val PAGE_START = 1
 
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-
-/**
- * @author CuiZhen
- * @date 2019/8/31
- * GitHub: https://github.com/goweii
- */
-public class CoinRankActivity extends BaseActivity<CoinRankPresenter, ActivityCoinRankBinding> implements CoinRankView {
-
-    private static final int PAGE_START = 1;
-
-    ActionBarCommon abc;
-    MultiStateView msv;
-    RecyclerView rv;
-
-    private int currPage = PAGE_START;
-    private CoinRankAdapter mAdapter = null;
-
-    public static void start(Context context) {
-        Intent intent = new Intent(context, CoinRankActivity.class);
-        context.startActivity(intent);
+        @JvmStatic
+        fun start(context: Context) {
+            context.startActivity(Intent(context, CoinRankActivity::class.java))
+        }
     }
 
-    @Nullable
-    @Override
-    protected ActivityCoinRankBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return ActivityCoinRankBinding.inflate(inflater);
-    }
+    private lateinit var abc: ActionBarCommon
+    private lateinit var msv: MultiStateView
+    private lateinit var rv: RecyclerView
 
-    @Nullable
-    @Override
-    protected CoinRankPresenter initPresenter() {
-        return new CoinRankPresenter();
-    }
+    private var currPage = PAGE_START
+    private var mAdapter: CoinRankAdapter? = null
 
-    @Override
-    protected void initView() {
-        abc = binding.abc;
-        msv = binding.msv;
-        rv = binding.rv;
-        abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
-            @Override
-            public void onClick(View v) {
+    override fun initViewBinding(inflater: LayoutInflater) =
+        ActivityCoinRankBinding.inflate(inflater)
 
-            }
-        });
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new CoinRankAdapter();
-        mAdapter.setLoadMoreView(new BravhLoadMoreView());
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
-            @Override
-            public void onLoadMoreRequested() {
-                presenter.getCoinRankList(currPage);
-            }
-        }, rv);
-        mAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-            @Override
-            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                CoinInfoBean item = mAdapter.getItem(position);
+    override fun initPresenter() = CoinRankPresenter()
+
+    override fun initView() {
+        abc = binding.abc
+        msv = binding.msv
+        rv = binding.rv
+
+        abc.setOnRightIconClickListener { }
+
+        rv.layoutManager = LinearLayoutManager(context)
+        mAdapter = CoinRankAdapter().also { adapter ->
+            adapter.setLoadMoreView(BravhLoadMoreView())
+            adapter.setEnableLoadMore(false)
+            adapter.setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
+                presenter.getCoinRankList(currPage)
+            }, rv)
+            adapter.setOnItemClickListener { _, _, position ->
+                val item: CoinInfoBean? = adapter.getItem(position)
                 if (item != null) {
-                    UserPageActivity.start(getContext(), item.getUserId());
+                    UserPageActivity.start(context, item.userId)
                 }
             }
-        });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                currPage = PAGE_START;
-                presenter.getCoinRankList(currPage);
-            }
-        });
+        }
+        rv.adapter = mAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(msv) {
+            MultiStateUtils.toLoading(msv)
+            currPage = PAGE_START
+            presenter.getCoinRankList(currPage)
+        }
     }
 
-    @Override
-    protected void loadData() {
-        MultiStateUtils.toLoading(msv);
-        currPage = PAGE_START;
-        presenter.getCoinRankList(currPage);
+    override fun loadData() {
+        MultiStateUtils.toLoading(msv)
+        currPage = PAGE_START
+        presenter.getCoinRankList(currPage)
     }
 
-    @Override
-    public void getCoinRankListSuccess(int code, CoinRankBean data) {
-        currPage = data.getCurPage() + PAGE_START;
-        if (data.getCurPage() == 1) {
-            mAdapter.setNewData(data.getDatas());
-            mAdapter.setEnableLoadMore(true);
-            if (data.getDatas() == null || data.getDatas().isEmpty()) {
-                MultiStateUtils.toEmpty(msv);
+    override fun getCoinRankListSuccess(code: Int, data: CoinRankBean) {
+        currPage = data.curPage + PAGE_START
+        if (data.curPage == 1) {
+            mAdapter?.setNewData(data.datas)
+            mAdapter?.setEnableLoadMore(true)
+            if (data.datas.isNullOrEmpty()) {
+                MultiStateUtils.toEmpty(msv)
             } else {
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(msv)
             }
         } else {
-            mAdapter.addData(data.getDatas());
-            mAdapter.loadMoreComplete();
+            mAdapter?.addData(data.datas)
+            mAdapter?.loadMoreComplete()
         }
-        if (data.isOver()) {
-            mAdapter.loadMoreEnd();
+        if (data.isOver) {
+            mAdapter?.loadMoreEnd()
         }
     }
 
-    @Override
-    public void getCoinRankListFail(int code, String msg) {
-        mAdapter.loadMoreFail();
+    override fun getCoinRankListFail(code: Int, msg: String) {
+        mAdapter?.loadMoreFail()
         if (currPage == PAGE_START) {
-            MultiStateUtils.toError(msv);
+            MultiStateUtils.toError(msv)
         }
     }
 }

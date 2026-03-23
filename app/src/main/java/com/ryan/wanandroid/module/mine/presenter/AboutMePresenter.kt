@@ -1,136 +1,112 @@
-package com.ryan.wanandroid.module.mine.presenter;
+package com.ryan.wanandroid.module.mine.presenter
 
-import android.graphics.Bitmap;
-import android.text.TextUtils;
+import android.graphics.Bitmap
+import android.text.TextUtils
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.core.glide.GlideHelper
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.AppInfoUtils
+import com.ryan.droidlab.utils.AppOpenUtils
+import com.ryan.droidlab.utils.CopyUtils
+import com.ryan.droidlab.utils.bitmap.BitmapUtils
+import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.http.RequestCallback
+import com.ryan.wanandroid.module.mine.model.AboutMeBean
+import com.ryan.wanandroid.module.mine.model.MineRequest
+import com.ryan.wanandroid.module.mine.view.AboutMeView
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.core.glide.GlideHelper;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.AppInfoUtils;
-import com.ryan.droidlab.utils.AppOpenUtils;
-import com.ryan.droidlab.utils.CopyUtils;
-import com.ryan.droidlab.utils.bitmap.BitmapUtils;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.http.RequestCallback;
-import com.ryan.wanandroid.module.mine.model.AboutMeBean;
-import com.ryan.wanandroid.module.mine.model.MineRequest;
-import com.ryan.wanandroid.module.mine.view.AboutMeView;
+class AboutMePresenter : BasePresenter<AboutMeView>() {
 
-/**
- * @author CuiZhen
- * @date 2019/5/23
- * GitHub: https://github.com/goweii
- */
-public class AboutMePresenter extends BasePresenter<AboutMeView> {
+    private var mAboutMeBean: AboutMeBean? = null
 
-    private AboutMeBean mAboutMeBean = null;
+    fun getAboutMe() {
+        MineRequest.getAboutMe(rxLife, object : RequestCallback<AboutMeBean>() {
+            override fun onSuccess(code: Int, data: AboutMeBean) {
+                mAboutMeBean = data
+                if (isAttach) baseView.getAboutMeSuccess(code, data)
+            }
 
-    public void getAboutMe() {
-        MineRequest.getAboutMe(getRxLife(), new RequestCallback<AboutMeBean>() {
-            @Override
-            public void onSuccess(int code, AboutMeBean data) {
-                mAboutMeBean = data;
-                if (isAttach()) {
-                    getBaseView().getAboutMeSuccess(code, data);
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.getAboutMeFailed(code, msg)
+            }
+        })
+    }
+
+    fun openQQChat() {
+        val bean = mAboutMeBean ?: return
+        if (AppInfoUtils.isAppInstalled(context, AppInfoUtils.PackageName.QQ)) {
+            if (AppOpenUtils.openQQChat(context, bean.qq)) return
+        }
+        CopyUtils.copyText(bean.qq)
+        ToastMaker.showShort(context.getString(R.string.copied))
+    }
+
+    fun openQQGroup() {
+        val bean = mAboutMeBean ?: return
+        if (AppInfoUtils.isAppInstalled(context, AppInfoUtils.PackageName.QQ)) {
+            if (!TextUtils.isEmpty(bean.qq_group_key)) {
+                if (AppOpenUtils.joinQQGroup(context, bean.qq_group_key)) return
+            }
+        }
+        CopyUtils.copyText(bean.qq_group)
+        ToastMaker.showShort(context.getString(R.string.copied))
+    }
+
+    fun saveQQQrcode() {
+        val bean = mAboutMeBean ?: return
+        GlideHelper.with(context)
+            .asBitmap()
+            .load(bean.qq_qrcode)
+            .getBitmap { data ->
+                if (BitmapUtils.saveGallery(
+                        data,
+                        "${bean.name}_qq_qrcode_${System.currentTimeMillis()}"
+                    )
+                ) {
+                    ToastMaker.showShort(context.getString(R.string.save_successful))
+                    AppOpenUtils.openQQ(context)
+                } else {
+                    ToastMaker.showShort(context.getString(R.string.save_failed))
                 }
             }
+    }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getAboutMeFailed(code, msg);
+    fun saveZFBQrcode() {
+        val bean = mAboutMeBean ?: return
+        GlideHelper.with(context)
+            .asBitmap()
+            .load(bean.zfb_qrcode)
+            .getBitmap { data ->
+                if (BitmapUtils.saveGallery(
+                        data,
+                        "${bean.name}_zfb_qrcode_${System.currentTimeMillis()}"
+                    )
+                ) {
+                    ToastMaker.showShort(context.getString(R.string.save_successful))
+                    AppOpenUtils.openZFBScan(context)
+                } else {
+                    ToastMaker.showShort(context.getString(R.string.save_failed))
                 }
             }
-        });
     }
 
-    public void openQQChat() {
-        if (mAboutMeBean == null) {
-            return;
-        }
-        if (AppInfoUtils.isAppInstalled(getContext(), AppInfoUtils.PackageName.QQ)) {
-            if (AppOpenUtils.openQQChat(getContext(), mAboutMeBean.getQq())) {
-                return;
-            }
-        }
-        CopyUtils.copyText(mAboutMeBean.getQq());
-        ToastMaker.showShort(getContext().getString(R.string.copied));
-    }
-
-    public void openQQGroup() {
-        if (mAboutMeBean == null) {
-            return;
-        }
-        if (AppInfoUtils.isAppInstalled(getContext(), AppInfoUtils.PackageName.QQ)) {
-            if (!TextUtils.isEmpty(mAboutMeBean.getQq_group_key())) {
-                if (AppOpenUtils.joinQQGroup(getContext(), mAboutMeBean.getQq_group_key())) {
-                    return;
+    fun saveWXQrcode() {
+        val bean = mAboutMeBean ?: return
+        GlideHelper.with(context)
+            .asBitmap()
+            .load(bean.wx_qrcode)
+            .getBitmap { data ->
+                if (BitmapUtils.saveGallery(
+                        data,
+                        "${bean.name}_wx_qrcode_${System.currentTimeMillis()}"
+                    )
+                ) {
+                    ToastMaker.showShort(context.getString(R.string.save_successful))
+                    AppOpenUtils.openWechatQRCode(context)
+                } else {
+                    ToastMaker.showShort(context.getString(R.string.save_failed))
                 }
             }
-        }
-        CopyUtils.copyText(mAboutMeBean.getQq_group());
-        ToastMaker.showShort(getContext().getString(R.string.copied));
     }
-
-    public void saveQQQrcode() {
-        if (mAboutMeBean == null) {
-            return;
-        }
-        GlideHelper.with(getContext())
-                .asBitmap()
-                .load(mAboutMeBean.getQq_qrcode())
-                .getBitmap(new SimpleCallback<Bitmap>() {
-                    @Override
-                    public void onResult(Bitmap data) {
-                        if (BitmapUtils.saveGallery(data, mAboutMeBean.getName() + "_qq_qrcode_" + System.currentTimeMillis())) {
-                            ToastMaker.showShort(getContext().getString(R.string.save_successful));
-                            AppOpenUtils.openQQ(getContext());
-                        } else {
-                            ToastMaker.showShort(getContext().getString(R.string.save_failed));
-                        }
-                    }
-                });
-    }
-
-    public void saveZFBQrcode() {
-        if (mAboutMeBean == null) {
-            return;
-        }
-        GlideHelper.with(getContext())
-                .asBitmap()
-                .load(mAboutMeBean.getZfb_qrcode())
-                .getBitmap(new SimpleCallback<Bitmap>() {
-                    @Override
-                    public void onResult(Bitmap data) {
-                        if (BitmapUtils.saveGallery(data, mAboutMeBean.getName() + "_qq_qrcode_" + System.currentTimeMillis())) {
-                            ToastMaker.showShort(getContext().getString(R.string.save_successful));
-                            AppOpenUtils.openZFBScan(getContext());
-                        } else {
-                            ToastMaker.showShort(getContext().getString(R.string.save_failed));
-                        }
-                    }
-                });
-    }
-
-    public void saveWXQrcode() {
-        if (mAboutMeBean == null) {
-            return;
-        }
-        GlideHelper.with(getContext())
-                .asBitmap()
-                .load(mAboutMeBean.getWx_qrcode())
-                .getBitmap(new SimpleCallback<Bitmap>() {
-                    @Override
-                    public void onResult(Bitmap data) {
-                        if (BitmapUtils.saveGallery(data, mAboutMeBean.getName() + "_wx_qrcode_" + System.currentTimeMillis())) {
-                            ToastMaker.showShort(getContext().getString(R.string.save_successful));
-                            AppOpenUtils.openWechatQRCode(getContext());
-                        } else {
-                            ToastMaker.showShort(getContext().getString(R.string.save_failed));
-                        }
-                    }
-                });
-    }
-
 }

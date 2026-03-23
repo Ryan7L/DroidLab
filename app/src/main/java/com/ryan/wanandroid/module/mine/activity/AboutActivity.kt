@@ -1,343 +1,235 @@
-package com.ryan.wanandroid.module.mine.activity;
+package com.ryan.wanandroid.module.mine.activity
 
-import android.Manifest;
-import android.annotation.SuppressLint;
-import android.content.Context;
-import android.content.Intent;
-import android.graphics.Bitmap;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.permission.PermissionUtils
+import com.ryan.droidlab.ui.dialog.TipDialog
+import com.ryan.droidlab.ui.dialog.UpdateDialog
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.AppInfoUtils
+import com.ryan.droidlab.utils.ResUtils
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.databinding.ActivityAboutBinding
+import com.ryan.wanandroid.module.main.dialog.CardShareDialog
+import com.ryan.wanandroid.module.main.dialog.DownloadDialog
+import com.ryan.wanandroid.module.main.model.UpdateBean
+import com.ryan.wanandroid.module.mine.presenter.AboutPresenter
+import com.ryan.wanandroid.module.mine.view.AboutView
+import com.ryan.wanandroid.utils.UpdateUtils
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.widget.LogoAnimView
+import per.goweii.actionbarex.common.ActionBarCommon
+import per.goweii.anypermission.RuntimeRequester
+import per.goweii.codex.encoder.CodeEncoder
+import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.core.view.OnApplyWindowInsetsListener;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), AboutView {
 
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.core.permission.PermissionUtils;
-import com.ryan.droidlab.ui.dialog.TipDialog;
-import com.ryan.droidlab.ui.dialog.UpdateDialog;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.AppInfoUtils;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.databinding.ActivityAboutBinding;
-import com.ryan.wanandroid.module.main.dialog.CardShareDialog;
-import com.ryan.wanandroid.module.main.dialog.DownloadDialog;
-import com.ryan.wanandroid.module.main.model.UpdateBean;
-import com.ryan.wanandroid.module.mine.presenter.AboutPresenter;
-import com.ryan.wanandroid.module.mine.view.AboutView;
-import com.ryan.wanandroid.utils.UpdateUtils;
-import com.ryan.wanandroid.utils.UrlOpenUtils;
-import com.ryan.wanandroid.widget.LogoAnimView;
-
-import kotlin.Unit;
-import kotlin.jvm.functions.Function1;
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.anypermission.RuntimeRequester;
-import per.goweii.codex.encoder.CodeEncoder;
-import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor;
-
-/**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
- */
-public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBinding> implements AboutView {
-    private static final int UPDATE_TYPE_REFRESH = 1;
-    private static final int UPDATE_TYPE_NOTICE = 2;
-    private static final int UPDATE_TYPE_SHARE = 3;
-
-    private static final int REQ_CODE_PERMISSION = 1;
-
-    ActionBarCommon abc;
-    TextView tv_update;
-    TextView tv_version_name;
-    TextView tv_web;
-    TextView tv_about;
-    TextView tv_github;
-    LogoAnimView lav;
-
-    private RuntimeRequester mRuntimeRequester;
-
-    public static void start(Context context) {
-        Intent intent = new Intent(context, AboutActivity.class);
-        context.startActivity(intent);
+    companion object {
+        private const val UPDATE_TYPE_REFRESH = 1
+        private const val UPDATE_TYPE_NOTICE = 2
+        private const val UPDATE_TYPE_SHARE = 3
+        private const val REQ_CODE_PERMISSION = 1
+        @JvmStatic
+        fun start(context: Context) {
+            context.startActivity(Intent(context, AboutActivity::class.java))
+        }
     }
 
-    @Nullable
-    @Override
-    protected ActivityAboutBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return ActivityAboutBinding.inflate(inflater);
+    private lateinit var abc: ActionBarCommon
+    private lateinit var tv_update: TextView
+    private lateinit var tv_version_name: TextView
+    private lateinit var tv_web: TextView
+    private lateinit var tv_about: TextView
+    private lateinit var tv_github: TextView
+    private lateinit var lav: LogoAnimView
+
+    private var mRuntimeRequester: RuntimeRequester? = null
+
+    override fun initViewBinding(inflater: LayoutInflater) =
+        ActivityAboutBinding.inflate(inflater)
+
+    override fun initPresenter() = AboutPresenter()
+
+    override fun initView() {
+        abc = binding.abc
+        tv_update = binding.tvUpdate
+        tv_version_name = binding.tvVersionName
+        tv_web = binding.tvWeb
+        tv_about = binding.tvAbout
+        tv_github = binding.tvGithub
+        lav = binding.lav
+
+        binding.llUpdate.setOnClickListener(this)
+        binding.llWeb.setOnClickListener(this)
+        binding.llAbout.setOnClickListener(this)
+        binding.llGithub.setOnClickListener(this)
+        binding.llBeta.setOnClickListener(this)
+
+        abc.setOnRightIconClickListener { presenter.update(UPDATE_TYPE_SHARE) }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            binding.root.setPadding(0, 0, 0, b)
+            insets
+        }
     }
 
-    @Nullable
-    @Override
-    protected AboutPresenter initPresenter() {
-        return new AboutPresenter();
-    }
-    @Override
-    protected void initView() {
-        abc = binding.abc;
-        tv_update = binding.tvUpdate;
-        tv_version_name = binding.tvVersionName;
-        tv_web= binding.tvWeb;
-        tv_about = binding.tvAbout;
-        tv_github = binding.tvGithub;
-        lav = binding.lav;
-        binding.llUpdate.setOnClickListener(this);
-        binding.llWeb.setOnClickListener(this);
-        binding.llAbout.setOnClickListener(this);
-        binding.llGithub.setOnClickListener(this);
-        binding.llBeta.setOnClickListener(this);
-
-        abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
-            @Override
-            public void onClick(View v) {
-                presenter.update(UPDATE_TYPE_SHARE);
-            }
-        });
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), new OnApplyWindowInsetsListener() {
-            @NonNull
-            @Override
-            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
-                final int b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-                binding.getRoot().setPadding(0, 0, 0, b);
-                return insets;
-            }
-        });
+    override fun loadData() {
+        tv_version_name.text = "${AppInfoUtils.getVersionName()}(${AppInfoUtils.getVersionCode()})"
+        presenter.update(UPDATE_TYPE_REFRESH)
     }
 
-    @Override
-    protected void loadData() {
-        tv_version_name.setText(String.format("%s(%d)",
-                AppInfoUtils.getVersionName(), AppInfoUtils.getVersionCode()));
-        presenter.update(UPDATE_TYPE_REFRESH);
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        lav.randomBlink()
     }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        lav.randomBlink();
+    override fun onClick(v: View) {
+        super.onClick(v)
     }
 
-
-    @Override
-    public void onClick(View v) {
-        super.onClick(v);
-    }
-
-    @Override
-    protected void onClick2(View v) {
-        switch (v.getId()) {
-            case R.id.ll_update:
-                presenter.update(UPDATE_TYPE_NOTICE);
-                break;
-            case R.id.ll_web:
-                UrlOpenUtils.Companion
-                        .with("https://www.wanandroid.com")
-                        .title(tv_web.getText().toString())
-                        .open(getContext());
-                break;
-            case R.id.ll_about:
-                UrlOpenUtils.Companion
-                        .with("https://www.wanandroid.com/about")
-                        .title(tv_about.getText().toString())
-                        .open(getContext());
-                break;
-            case R.id.ll_github:
-                UrlOpenUtils.Companion
-                        .with("https://github.com/goweii/WanAndroid")
-                        .title(tv_github.getText().toString())
-                        .open(getContext());
-                break;
-            case R.id.ll_beta:
-                String msg = new StringBuilder()
-                        .append(getString(R.string.apply_for_a_closed_beta_msg))
-                        .toString();
+    override fun onClick2(v: View) {
+        when (v.id) {
+            R.id.ll_update -> presenter.update(UPDATE_TYPE_NOTICE)
+            R.id.ll_web ->
+                UrlOpenUtils.with("https://www.wanandroid.com")
+                    .title(tv_web.text.toString())
+                    .open(context)
+            R.id.ll_about ->
+                UrlOpenUtils.with("https://www.wanandroid.com/about")
+                    .title(tv_about.text.toString())
+                    .open(context)
+            R.id.ll_github ->
+                UrlOpenUtils.with("https://github.com/goweii/WanAndroid")
+                    .title(tv_github.text.toString())
+                    .open(context)
+            R.id.ll_beta -> {
+                val msg = getString(R.string.apply_for_a_closed_beta_msg)
                 TipDialog.with(this)
-                        .title(getString(R.string.apply_for_a_closed_beta))
-                        .message(msg)
-                        .msgCenter(false)
-                        .yesText(getString(R.string.i_know))
-                        .singleYesBtn()
-                        .show();
-                break;
-            default:
-                break;
+                    .title(getString(R.string.apply_for_a_closed_beta))
+                    .message(msg)
+                    .msgCenter(false)
+                    .yesText(getString(R.string.i_know))
+                    .singleYesBtn()
+                    .show()
+            }
         }
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (mRuntimeRequester != null) {
-            mRuntimeRequester.onActivityResult(requestCode);
-        }
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        mRuntimeRequester?.onActivityResult(requestCode)
     }
 
-    @Override
-    public void updateSuccess(int code, UpdateBean data, int updateType) {
+    override fun updateSuccess(code: Int, data: UpdateBean, updateType: Int) {
         if (UpdateUtils.getInstance().isNewest(data)) {
-            tv_update.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextMain));
-            tv_update.setText(getString(R.string.discover_the_new_version_tips, data.getVersion_name()));
-            switch (updateType) {
-                case UPDATE_TYPE_REFRESH:
-                    break;
-                case UPDATE_TYPE_NOTICE:
-                    showUpdateDialog(data, false);
-                    break;
-                case UPDATE_TYPE_SHARE:
-                    showShareDialog(data);
-                    break;
-                default:
-                    break;
+            tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextMain))
+            tv_update.text = getString(R.string.discover_the_new_version_tips, data.version_name)
+            when (updateType) {
+                UPDATE_TYPE_NOTICE -> showUpdateDialog(data, false)
+                UPDATE_TYPE_SHARE -> showShareDialog(data)
             }
         } else {
-            switch (updateType) {
-                case UPDATE_TYPE_REFRESH:
-                    presenter.betaUpdate(updateType);
-                    break;
-                case UPDATE_TYPE_NOTICE:
-                    presenter.betaUpdate(updateType);
-                    break;
-                case UPDATE_TYPE_SHARE:
-                    showShareDialog(data);
-                    break;
-                default:
-                    break;
+            when (updateType) {
+                UPDATE_TYPE_REFRESH, UPDATE_TYPE_NOTICE -> presenter.betaUpdate(updateType)
+                UPDATE_TYPE_SHARE -> showShareDialog(data)
             }
         }
     }
 
-    @Override
-    public void updateFailed(int code, String msg, int updateType) {
-        tv_update.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextThird));
-        tv_update.setText(getString(R.string.this_is_the_latest_version));
+    override fun updateFailed(code: Int, msg: String, updateType: Int) {
+        tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextThird))
+        tv_update.text = getString(R.string.this_is_the_latest_version)
     }
 
-    @Override
-    public void betaUpdateSuccess(int code, UpdateBean data, int updateType) {
+    override fun betaUpdateSuccess(code: Int, data: UpdateBean, updateType: Int) {
         if (UpdateUtils.getInstance().isNewest(data)) {
-            tv_update.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextAccent));
-            tv_update.setText(getString(R.string.discover_the_closed_beta_version_tips, data.getVersion_name()));
-            switch (updateType) {
-                case UPDATE_TYPE_REFRESH:
-                    break;
-                case UPDATE_TYPE_NOTICE:
-                    showUpdateDialog(data, true);
-                    break;
-                case UPDATE_TYPE_SHARE:
-                    break;
-                default:
-                    break;
+            tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextAccent))
+            tv_update.text = getString(R.string.discover_the_closed_beta_version_tips, data.version_name)
+            if (updateType == UPDATE_TYPE_NOTICE) {
+                showUpdateDialog(data, true)
             }
         } else {
-            tv_update.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextThird));
-            tv_update.setText(getString(R.string.this_is_the_latest_version));
-            switch (updateType) {
-                case UPDATE_TYPE_REFRESH:
-                    break;
-                case UPDATE_TYPE_NOTICE:
-                    ToastMaker.showShort(getString(R.string.this_is_the_latest_version));
-                    break;
-                case UPDATE_TYPE_SHARE:
-                    break;
-                default:
-                    break;
+            tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextThird))
+            tv_update.text = getString(R.string.this_is_the_latest_version)
+            if (updateType == UPDATE_TYPE_NOTICE) {
+                ToastMaker.showShort(getString(R.string.this_is_the_latest_version))
             }
         }
     }
 
-    @Override
-    public void betaUpdateFailed(int code, String msg, int updateType) {
-        tv_update.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextThird));
-        tv_update.setText(getString(R.string.this_is_the_latest_version));
-        switch (updateType) {
-            case UPDATE_TYPE_REFRESH:
-                break;
-            case UPDATE_TYPE_NOTICE:
-                ToastMaker.showShort(getString(R.string.this_is_the_latest_version));
-                break;
-            case UPDATE_TYPE_SHARE:
-                break;
-            default:
-                break;
+    override fun betaUpdateFailed(code: Int, msg: String, updateType: Int) {
+        tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextThird))
+        tv_update.text = getString(R.string.this_is_the_latest_version)
+        if (updateType == UPDATE_TYPE_NOTICE) {
+            ToastMaker.showShort(getString(R.string.this_is_the_latest_version))
         }
     }
 
-    private void showUpdateDialog(@NonNull UpdateBean data, boolean isBeta) {
-        UpdateDialog.with(getContext())
-                .setTest(isBeta)
-                .setUrl(data.getUrl())
-                .setUrlBackup(data.getUrl_backup())
-                .setVersionCode(data.getVersion_code())
-                .setVersionName(data.getVersion_name())
-                .setForce(UpdateUtils.getInstance().shouldForceUpdate(data))
-                .setDescription(data.getDesc())
-                .setTime(data.getTime())
-                .setOnUpdateListener(new UpdateDialog.OnUpdateListener() {
-                    @Override
-                    public void onDownload(String url, String urlBackup, boolean isForce) {
-                        download(url, urlBackup, isForce);
-                    }
+    private fun showUpdateDialog(data: UpdateBean, isBeta: Boolean) {
+        UpdateDialog.with(context)
+            .setTest(isBeta)
+            .setUrl(data.url)
+            .setUrlBackup(data.url_backup)
+            .setVersionCode(data.version_code)
+            .setVersionName(data.version_name)
+            .setForce(UpdateUtils.getInstance().shouldForceUpdate(data))
+            .setDescription(data.desc)
+            .setTime(data.time)
+            .setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
+                override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
+                    download(url, urlBackup, isForce)
+                }
 
-                    @Override
-                    public void onIgnore(String versionName, int versionCode) {
-                        if (isBeta) {
-                            UpdateUtils.getInstance().ignoreBeta(versionName, versionCode);
-                        } else {
-                            UpdateUtils.getInstance().ignore(versionCode);
-                        }
-                    }
-                })
-                .show();
+                override fun onIgnore(versionName: String, versionCode: Int) {
+                    if (isBeta) UpdateUtils.getInstance().ignoreBeta(versionName, versionCode)
+                    else UpdateUtils.getInstance().ignore(versionCode)
+                }
+            })
+            .show()
     }
 
-    private void download(final String url, final String urlBackup, final boolean isForce) {
-        mRuntimeRequester = PermissionUtils.request(new RequestListener() {
-            @Override
-            public void onSuccess() {
-                DownloadDialog.with(getActivity(), isForce, url, urlBackup, null);
-            }
-
-            @Override
-            public void onFailed() {
-            }
-        }, getContext(), REQ_CODE_PERMISSION, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE);
+    private fun download(url: String, urlBackup: String, isForce: Boolean) {
+        mRuntimeRequester = PermissionUtils.request(
+            object : per.goweii.anypermission.RequestListener {
+                override fun onSuccess() {
+                    DownloadDialog.with(activity, isForce, url, urlBackup, null)
+                }
+                override fun onFailed() {}
+            },
+            context,
+            REQ_CODE_PERMISSION,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        )
     }
 
-    private void showShareDialog(@NonNull UpdateBean data) {
-        new CardShareDialog(this, R.layout.layout_app_qrcode_share, new Function1<View, Unit>() {
-            @SuppressLint("DefaultLocale")
-            @Override
-            public Unit invoke(View view) {
-                TextView tv_name = view.findViewById(R.id.layout_app_qrcode_share_tv_name);
-                TextView tv_version = view.findViewById(R.id.layout_app_qrcode_share_tv_version);
-                ImageView iv_qrcode = view.findViewById(R.id.layout_app_qrcode_share_iv_qrcode);
-                tv_name.setText(AppInfoUtils.getAppName());
-                tv_version.setText(getString(R.string.app_version_name_code, data.getVersion_name(), data.getVersion_code()));
-                new CodeEncoder(new ZXingEncodeQRCodeProcessor())
-                        .encode(data.getUrl(), new Function1<Bitmap, Unit>() {
-                            @Override
-                            public Unit invoke(Bitmap bitmap) {
-                                iv_qrcode.setImageBitmap(bitmap);
-                                return null;
-                            }
-                        }, new Function1<Exception, Unit>() {
-                            @Override
-                            public Unit invoke(Exception e) {
-                                return null;
-                            }
-                        });
-                return null;
-            }
-        }).show();
+    @SuppressLint("DefaultLocale")
+    private fun showShareDialog(data: UpdateBean) {
+        CardShareDialog(this, R.layout.layout_app_qrcode_share) { view ->
+            val tv_name = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_name)
+            val tv_version = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_version)
+            val iv_qrcode = view.findViewById<ImageView>(R.id.layout_app_qrcode_share_iv_qrcode)
+            tv_name.text = AppInfoUtils.getAppName()
+            tv_version.text = getString(R.string.app_version_name_code, data.version_name, data.version_code)
+            CodeEncoder(ZXingEncodeQRCodeProcessor())
+                .encode(
+                    data.url,
+                    { bitmap: Bitmap -> iv_qrcode.setImageBitmap(bitmap) },
+                    { _: Exception -> }
+                )
+        }.show()
     }
 }

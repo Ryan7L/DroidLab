@@ -103,7 +103,7 @@ class HomePresenter : BasePresenter<HomeView>() {
 
                     override fun onStart() {}
 
-                    override fun onSuccess(code: Int, data: BaseBean) {
+                    override fun onSuccess(code: Int, data: BaseBean?) {
                         item.isCollect = true
                         if (!v.isChecked) v.toggle()
                         CollectionEvent.postCollectWithArticleId(item.id)

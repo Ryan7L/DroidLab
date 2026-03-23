@@ -1,215 +1,172 @@
-package com.ryan.wanandroid.module.mine.fragment;
+package com.ryan.wanandroid.module.mine.fragment
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
-import com.kennyc.view.MultiStateView;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.core.utils.SmartRefreshUtils;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.mine.presenter.CollectionArticlePresenter;
-import com.ryan.wanandroid.module.mine.view.CollectionArticleView;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-import com.ryan.wanandroid.utils.UrlOpenUtils;
-import com.ryan.wanandroid.widget.CollectView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.chad.library.adapter.base.BaseQuickAdapter
+import com.chad.library.adapter.base.BaseViewHolder
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.mine.presenter.CollectionArticlePresenter
+import com.ryan.wanandroid.module.mine.view.CollectionArticleView
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.widget.CollectView
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 /**
  * @author CuiZhen
  * @date 2019/5/17
  * GitHub: https://github.com/goweii
  */
-public class CollectionArticleFragment extends BaseFragment<CollectionArticlePresenter, FragmentCollectionArticleBinding> implements RvScrollTopUtils.ScrollTop, CollectionArticleView {
+class CollectionArticleFragment :
+    BaseFragment<CollectionArticlePresenter, FragmentCollectionArticleBinding>(),
+    RvScrollTopUtils.ScrollTop, CollectionArticleView {
 
-    public static final int PAGE_START = 0;
+    companion object {
+        const val PAGE_START = 0
 
-    MultiStateView msv;
-    SmartRefreshLayout srl;
-    RecyclerView rv;
-
-    private SmartRefreshUtils mSmartRefreshUtils;
-    private ArticleAdapter mAdapter;
-
-    private int currPage = PAGE_START;
-
-    public static CollectionArticleFragment create() {
-        return new CollectionArticleFragment();
+        @JvmStatic
+        fun create() = CollectionArticleFragment()
     }
+
+    private lateinit var mSmartRefreshUtils: SmartRefreshUtils
+    private lateinit var mAdapter: ArticleAdapter
+
+    private var currPage = PAGE_START
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onCollectionEvent(CollectionEvent event) {
-        if (isDetached()) {
-            return;
-        }
-        if (event.isCollect()) {
-            currPage = PAGE_START;
-            presenter.getCollectArticleList(currPage, true);
+    fun onCollectionEvent(event: CollectionEvent) {
+        if (isDetached) return
+        if (event.isCollect) {
+            currPage = PAGE_START
+            presenter.getCollectArticleList(currPage, true)
         } else {
-            presenter.updateCollectArticleList(PAGE_START);
-            if (event.getArticleId() != -1 || event.getCollectId() != -1) {
-                mAdapter.forEach(new ArticleAdapter.ArticleForEach() {
-                    @Override
-                    public boolean forEach(int dataPos, int adapterPos, ArticleBean bean) {
-                        if (event.getArticleId() != -1) {
-                            if (bean.getOriginId() == event.getArticleId()) {
-                                mAdapter.remove(adapterPos);
-                                return true;
+            presenter.updateCollectArticleList(PAGE_START)
+            if (event.articleId != -1 || event.collectId != -1) {
+                mAdapter.forEach(object : ArticleAdapter.ArticleForEach {
+                    override fun forEach(
+                        dataPos: Int,
+                        adapterPos: Int,
+                        bean: ArticleBean
+                    ): Boolean {
+                        if (event.articleId != -1) {
+                            if (bean.originId == event.articleId) {
+                                mAdapter.remove(adapterPos)
+                                return true
                             }
-                        } else if (event.getCollectId() != -1) {
-                            if (bean.getId() == event.getCollectId()) {
-                                mAdapter.remove(adapterPos);
-                                return true;
+                        } else if (event.collectId != -1) {
+                            if (bean.id == event.collectId) {
+                                mAdapter.remove(adapterPos)
+                                return true
                             }
                         }
-                        return false;
+                        return false
                     }
-                });
+                })
             }
         }
     }
 
-    @Override
-    protected boolean isRegisterEventBus() {
-        return true;
-    }
+    override fun isRegisterEventBus() = true
 
-    @Nullable
-    @Override
-    protected FragmentCollectionArticleBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentCollectionArticleBinding.inflate(inflater, container, false);
-    }
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentCollectionArticleBinding.inflate(inflater, container, false)
 
-    @Nullable
-    @Override
-    protected CollectionArticlePresenter initPresenter() {
-        return new CollectionArticlePresenter();
-    }
+    override fun initPresenter() = CollectionArticlePresenter()
 
-    @Override
-    protected void initView() {
-        msv = binding.msv;
-        srl = binding.srl;
-        rv = binding.rv;
-        mSmartRefreshUtils = SmartRefreshUtils.with(srl);
-        mSmartRefreshUtils.pureScrollMode();
-        mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
-            @Override
-            public void onRefresh() {
-                currPage = PAGE_START;
-                presenter.getCollectArticleList(currPage, true);
-            }
-        });
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new ArticleAdapter();
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
-            @Override
-            public void onLoadMoreRequested() {
-                presenter.getCollectArticleList(currPage, true);
-            }
-        }, rv);
-        mAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-            @Override
-            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item != null) {
-                    UrlOpenUtils.Companion.with(item).open(getContext());
+    override fun initView() {
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+            pureScrollMode()
+            setRefreshListener(object : SmartRefreshUtils.RefreshListener {
+                override fun onRefresh() {
+                    currPage = PAGE_START
+                    presenter.getCollectArticleList(currPage, true)
                 }
+            })
+        }
+
+        binding.rv.layoutManager = LinearLayoutManager(context)
+
+        mAdapter = ArticleAdapter().apply {
+            setEnableLoadMore(false)
+            setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
+                presenter.getCollectArticleList(currPage, true)
+            }, binding.rv)
+            setOnItemClickListener { _, _, position ->
+                val item = getArticleItem(position) ?: return@setOnItemClickListener
+                UrlOpenUtils.with(item).open(context)
             }
-        });
-        mAdapter.setOnItemChildViewClickListener(new ArticleAdapter.OnItemChildViewClickListener() {
-            @Override
-            public void onCollectClick(BaseViewHolder helper, CollectView v, int position) {
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item != null) {
-                    presenter.uncollectArticle(item, v);
+            setOnItemChildViewClickListener(object : ArticleAdapter.OnItemChildViewClickListener {
+                override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
+                    val item = getArticleItem(position) ?: return
+                    presenter.uncollectArticle(item, v)
                 }
+            })
+        }
+
+        binding.rv.adapter = mAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+            override fun onResult() {
+                MultiStateUtils.toLoading(binding.msv)
+                currPage = PAGE_START
+                presenter.getCollectArticleList(currPage, true)
             }
-        });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                currPage = PAGE_START;
-                presenter.getCollectArticleList(currPage, true);
-            }
-        });
+        })
     }
 
-    @Override
-    protected void loadData() {
-        MultiStateUtils.toLoading(msv);
-        presenter.getCollectArticleListCache(currPage);
+    override fun loadData() {
+        MultiStateUtils.toLoading(binding.msv)
+        presenter.getCollectArticleListCache(currPage)
     }
 
-    @Override
-    public void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
         if (isFirstVisible) {
-            currPage = PAGE_START;
-            presenter.getCollectArticleList(currPage, true);
+            currPage = PAGE_START
+            presenter.getCollectArticleList(currPage, true)
         }
     }
 
-    @Override
-    public void getCollectArticleListSuccess(int code, ArticleListBean data) {
-        if (data.getDatas() != null) {
-            for (ArticleBean articleBean : data.getDatas()) {
-                articleBean.setCollect(true);
-            }
-        }
-        currPage = data.getCurPage() + PAGE_START;
-        if (data.getCurPage() == 1) {
-            mAdapter.setArticleData(data.getDatas());
-            mAdapter.setEnableLoadMore(true);
-            if (data.getDatas() == null || data.getDatas().isEmpty()) {
-                MultiStateUtils.toEmpty(msv);
+    override fun getCollectArticleListSuccess(code: Int, data: ArticleListBean) {
+        data.datas?.forEach { it.setCollect(true) }
+        currPage = data.curPage + PAGE_START
+        if (data.curPage == 1) {
+            mAdapter.setArticleData(data.datas)
+            mAdapter.setEnableLoadMore(true)
+            if (data.datas.isNullOrEmpty()) {
+                MultiStateUtils.toEmpty(binding.msv)
             } else {
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(binding.msv)
             }
         } else {
-            mAdapter.addData(data.getDatas());
-            mAdapter.loadMoreComplete();
+            mAdapter.addData(data.datas)
+            mAdapter.loadMoreComplete()
         }
-        if (data.isOver()) {
-            mAdapter.loadMoreEnd();
-        }
-        mSmartRefreshUtils.success();
+        if (data.isOver) mAdapter.loadMoreEnd()
+        mSmartRefreshUtils.success()
     }
 
-    @Override
-    public void getCollectArticleListFailed(int code, String msg) {
-        ToastMaker.showShort(msg);
-        mSmartRefreshUtils.fail();
-        mAdapter.loadMoreFail();
-        if (currPage == PAGE_START) {
-            MultiStateUtils.toError(msv);
-        }
+    override fun getCollectArticleListFailed(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
+        mSmartRefreshUtils.fail()
+        mAdapter.loadMoreFail()
+        if (currPage == PAGE_START) MultiStateUtils.toError(binding.msv)
     }
 
-    @Override
-    public void scrollTop() {
-        if (isAdded() && !isDetached()) {
-            RvScrollTopUtils.smoothScrollTop(rv);
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(binding.rv)
         }
     }
 }

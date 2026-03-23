@@ -15,10 +15,10 @@ import com.ryan.droidlab.utils.LogUtils
 
 
 class BannerAdProvider(
-    private val context: Context,
-    private val lifecycleOwner: LifecycleOwner,
-    private val adUnitId: String,
-    private val adSize: AdSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, 320)
+    context: Context,
+    lifecycleOwner: LifecycleOwner,
+    adUnitId: String,
+    adSize: AdSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, 320)
 ) {
     companion object {
         private const val TAG = "BannerAdProvider"

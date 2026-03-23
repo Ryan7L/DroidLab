@@ -1,185 +1,115 @@
-package com.ryan.wanandroid.module.mine.presenter;
+package com.ryan.wanandroid.module.mine.presenter
 
-import android.text.TextUtils;
+import android.text.TextUtils
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.mine.model.MineRequest
+import com.ryan.wanandroid.module.mine.model.UserInfoBean
+import com.ryan.wanandroid.module.mine.view.MineView
+import com.ryan.wanandroid.utils.CookieUtils
+import com.ryan.wanandroid.utils.UserUtils
+import io.reactivex.Observable
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.schedulers.Schedulers
+import org.jsoup.Jsoup
+import per.goweii.rxhttp.request.exception.ExceptionHandle
+import java.util.regex.Pattern
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.mine.model.MineRequest;
-import com.ryan.wanandroid.module.mine.model.UserInfoBean;
-import com.ryan.wanandroid.module.mine.view.MineView;
-import com.ryan.wanandroid.utils.CookieUtils;
-import com.ryan.wanandroid.utils.UserUtils;
+class MinePresenter : BasePresenter<MineView>() {
 
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
+    var mUserInfoBean: UserInfoBean? = null
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+    fun getUserInfo() {
+        addToRxLife(MineRequest.getUserInfo(object : RequestListener<UserInfoBean> {
+            override fun onStart() {}
 
-import io.reactivex.Observable;
-import io.reactivex.ObservableEmitter;
-import io.reactivex.ObservableOnSubscribe;
-import io.reactivex.Observer;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.Disposable;
-import io.reactivex.schedulers.Schedulers;
-import okhttp3.Cookie;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
-
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class MinePresenter extends BasePresenter<MineView> {
-
-    public UserInfoBean mUserInfoBean = null;
-
-    public void getUserInfo() {
-        addToRxLife(MineRequest.getUserInfo(new RequestListener<UserInfoBean>() {
-            @Override
-            public void onStart() {
+            override fun onSuccess(code: Int, data: UserInfoBean) {
+                mUserInfoBean = data
+                if (isAttach) getBaseView().getUserInfoSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, UserInfoBean data) {
-                mUserInfoBean = data;
-                if (isAttach()) {
-                    getBaseView().getUserInfoSuccess(code, data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) getBaseView().getUserInfoFail(code, msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getUserInfoFail(code, msg);
-                }
-            }
-
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+            override fun onError(handle: ExceptionHandle) {}
+            override fun onFinish() {}
+        }))
     }
 
-    public void getMessageUnreadCount() {
+    fun getMessageUnreadCount() {
         if (!UserUtils.getInstance().isLogin()) {
-            if (isAttach()) {
-                getBaseView().getMessageUnreadCountSuccess(0);
-            }
-            return;
+            if (isAttach) getBaseView().getMessageUnreadCountSuccess(0)
+            return
         }
-        addToRxLife(MineRequest.getMessageUnreadCount(new RequestListener<Integer>() {
-            @Override
-            public void onStart() {
+        addToRxLife(MineRequest.getMessageUnreadCount(object : RequestListener<Int> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: Int) {
+                if (isAttach) getBaseView().getMessageUnreadCountSuccess(data)
             }
 
-            @Override
-            public void onSuccess(int code, Integer data) {
-                if (isAttach()) {
-                    getBaseView().getMessageUnreadCountSuccess(data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) getBaseView().getMessageUnreadCountSuccess(0)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getMessageUnreadCountSuccess(0);
-                }
-            }
-
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+            override fun onError(handle: ExceptionHandle) {}
+            override fun onFinish() {}
+        }))
     }
 
-    public void getNotificationCount() {
+    fun getNotificationCount() {
         if (!UserUtils.getInstance().isLogin()) {
-            if (isAttach()) {
-                getBaseView().getMessageUnreadCountSuccess(0);
-            }
-            return;
+            if (isAttach) getBaseView().getMessageUnreadCountSuccess(0)
+            return
         }
-        Observable.create(new ObservableOnSubscribe<Integer>() {
-            @Override
-            public void subscribe(ObservableEmitter<Integer> emitter) throws Exception {
-                String url = "https://www.wanandroid.com/";
-                List<Cookie> cookies = CookieUtils.INSTANCE.loadForUrl(url);
-                if (cookies == null || cookies.isEmpty()) {
-                    emitter.onNext(0);
-                    emitter.onComplete();
-                    return;
-                }
-                Map<String, String> map = new HashMap<>(cookies.size());
-                for (Cookie cookie : cookies) {
-                    map.put(cookie.name(), cookie.value());
-                }
-                Document document = Jsoup.connect("https://www.wanandroid.com/")
-                        .cookies(map)
-                        .get();
-                String num = null;
+        Observable.create<Int> { emitter ->
+            val url = "https://www.wanandroid.com/"
+            val cookies = CookieUtils.loadForUrl(url)
+            if (cookies.isNullOrEmpty()) {
+                emitter.onNext(0)
+                emitter.onComplete()
+                return@create
+            }
+            val map = cookies.associate { it.name() to it.value() }
+            val document = Jsoup.connect("https://www.wanandroid.com/")
+                .cookies(map)
+                .get()
+
+            var num: String? = null
+            try {
+                num = document.getElementsByClass("header_inbox")[0]
+                    .getElementsByTag("a")[0]
+                    .getElementsByTag("i")[0]
+                    .ownText()
+            } catch (ignore: Exception) {}
+
+            if (TextUtils.isEmpty(num)) {
                 try {
-                    num = document.getElementsByClass("header_inbox").get(0)
-                            .getElementsByTag("a").get(0)
-                            .getElementsByTag("i").get(0)
-                            .ownText();
-                } catch (Exception ignore) {
-                }
-                if (TextUtils.isEmpty(num)) {
-                    try {
-                        Pattern pattern = Pattern.compile("你有([0-9]*)条未读消息");
-                        String text = document.getElementsByClass("lead_list").get(0)
-                                .getElementsMatchingOwnText(pattern).get(0)
-                                .ownText();
-                        Matcher matcher = pattern.matcher(text);
-                        if (matcher.find()) {
-                            num = matcher.group(1);
-                        }
-                    } catch (Exception ignore) {
+                    val pattern = Pattern.compile("你有([0-9]*)条未读消息")
+                    val text = document.getElementsByClass("lead_list")[0]
+                        .getElementsMatchingOwnText(pattern)[0]
+                        .ownText()
+                    val matcher = pattern.matcher(text)
+                    if (matcher.find()) {
+                        num = matcher.group(1)
                     }
-                }
-                int count = 0;
-                if (!TextUtils.isEmpty(num)) {
-                    count = Integer.parseInt(num);
-                }
-                emitter.onNext(count);
-                emitter.onComplete();
-            }
-        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new Observer<Integer>() {
-            @Override
-            public void onSubscribe(Disposable d) {
-                addToRxLife(d);
+                } catch (ignore: Exception) {}
             }
 
-            @Override
-            public void onNext(Integer integer) {
-                if (isAttach()) {
-                    getBaseView().getMessageUnreadCountSuccess(integer);
+            val count = if (!TextUtils.isEmpty(num)) num!!.toInt() else 0
+            emitter.onNext(count)
+            emitter.onComplete()
+        }
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { count ->
+                    if (isAttach) getBaseView().getMessageUnreadCountSuccess(count)
+                },
+                {
+                    if (isAttach) getBaseView().getMessageUnreadCountSuccess(0)
                 }
-            }
-
-            @Override
-            public void onError(Throwable e) {
-                if (isAttach()) {
-                    getBaseView().getMessageUnreadCountSuccess(0);
-                }
-            }
-
-            @Override
-            public void onComplete() {
-            }
-        });
+            ).also { addToRxLife(it) }
     }
 }

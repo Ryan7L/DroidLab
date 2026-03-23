@@ -1,51 +1,63 @@
-package com.ryan.wanandroid.module.project.model;
+package com.ryan.wanandroid.module.project.model
 
-import androidx.annotation.IntRange;
-import androidx.annotation.NonNull;
+import com.ryan.wanandroid.http.BaseRequest
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.http.WanApi
+import com.ryan.wanandroid.http.WanCache
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.ChapterBean
+import per.goweii.rxhttp.core.RxLife
 
-import com.ryan.wanandroid.http.BaseRequest;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.http.WanApi;
-import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.ChapterBean;
+object ProjectRequest : BaseRequest() {
 
-import java.util.List;
-
-import per.goweii.rxhttp.core.RxLife;
-
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class ProjectRequest extends BaseRequest {
-
-    public static void getProjectChapters(RxLife rxLife, @NonNull RequestListener<List<ChapterBean>> listener) {
-        cacheAndNetList(rxLife,
-                WanApi.api().getProjectChapters(),
-                WanCache.CacheKey.PROJECT_CHAPTERS,
-                ChapterBean.class,
-                listener);
+    fun getProjectChapters(
+        rxLife: RxLife,
+        listener: RequestListener<List<ChapterBean>>
+    ) {
+        cacheAndNetList(
+            rxLife,
+            WanApi.api().getProjectChapters(),
+            WanCache.CacheKey.PROJECT_CHAPTERS,
+            ChapterBean::class.java,
+            listener
+        )
     }
 
-    public static void getProjectArticleListCache(int id, @IntRange(from = 1) int page, @NonNull RequestListener<ArticleListBean> listener) {
-        cacheBean(WanCache.CacheKey.PROJECT_ARTICLE_LIST(id, page),
-                ArticleListBean.class,
-                listener);
+    fun getProjectArticleListCache(
+        id: Int,
+        page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
+        cacheBean(
+            WanCache.CacheKey.PROJECT_ARTICLE_LIST(id, page),
+            ArticleListBean::class.java,
+            listener
+        )
     }
 
-    public static void getProjectArticleList(RxLife rxLife, boolean refresh, int id, @IntRange(from = 1) int page, @NonNull RequestListener<ArticleListBean> listener) {
+    fun getProjectArticleList(
+        rxLife: RxLife,
+        refresh: Boolean,
+        id: Int,
+        page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
         if (page == 1) {
-            cacheAndNetBean(rxLife,
-                    WanApi.api().getProjectArticleList(page, id),
-                    refresh,
-                    WanCache.CacheKey.PROJECT_ARTICLE_LIST(id, page),
-                    ArticleListBean.class,
-                    listener);
+            cacheAndNetBean(
+                rxLife,
+                WanApi.api().getProjectArticleList(page, id),
+                refresh,
+                WanCache.CacheKey.PROJECT_ARTICLE_LIST(id, page),
+                ArticleListBean::class.java,
+                listener
+            )
         } else {
-            rxLife.add(request(WanApi.api().getProjectArticleList(page, id), listener));
+            rxLife.add(
+                request(
+                    WanApi.api().getProjectArticleList(page, id),
+                    listener
+                )
+            )
         }
     }
-
 }

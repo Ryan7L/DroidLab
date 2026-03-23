@@ -1,60 +1,90 @@
-package com.ryan.wanandroid.module.wxarticle.model;
+package com.ryan.wanandroid.module.wxarticle.model
 
-import androidx.annotation.IntRange;
-import androidx.annotation.NonNull;
+import com.ryan.wanandroid.http.BaseRequest
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.http.WanApi
+import com.ryan.wanandroid.http.WanCache
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.ChapterBean
+import per.goweii.rxhttp.core.RxLife
 
-import com.ryan.wanandroid.http.BaseRequest;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.http.WanApi;
-import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.ChapterBean;
+object WxRequest : BaseRequest() {
 
-import java.util.List;
-
-import per.goweii.rxhttp.core.RxLife;
-
-/**
- * @author CuiZhen
- * @date 2019/5/16
- * GitHub: https://github.com/goweii
- */
-public class WxRequest extends BaseRequest {
-    public static void getWxArticleChapters(RxLife rxLife, @NonNull RequestListener<List<ChapterBean>> listener) {
-        cacheAndNetList(rxLife,
-                WanApi.api().getWxArticleChapters(),
-                WanCache.CacheKey.WXARTICLE_CHAPTERS,
-                ChapterBean.class,
-                listener);
+    fun getWxArticleChapters(
+        rxLife: RxLife,
+        listener: RequestListener<List<ChapterBean>>
+    ) {
+        cacheAndNetList(
+            rxLife,
+            WanApi.api().getWxArticleChapters(),
+            WanCache.CacheKey.WXARTICLE_CHAPTERS,
+            ChapterBean::class.java,
+            listener
+        )
     }
-    public static void getWxArticleListCache(int id, @IntRange(from = 1) int page, @NonNull RequestListener<ArticleListBean> listener) {
-        cacheBean(WanCache.CacheKey.WXARTICLE_LIST(id, page),
-                ArticleListBean.class,
-                listener);
+
+    fun getWxArticleListCache(
+        id: Int,
+        page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
+        cacheBean(
+            WanCache.CacheKey.WXARTICLE_LIST(id, page),
+            ArticleListBean::class.java,
+            listener
+        )
     }
-    public static void getWxArticleList(RxLife rxLife, boolean refresh, int id, @IntRange(from = 1) int page, @NonNull RequestListener<ArticleListBean> listener) {
+
+    fun getWxArticleList(
+        rxLife: RxLife,
+        refresh: Boolean,
+        id: Int,
+        page: Int,
+        listener: RequestListener<ArticleListBean>
+    ) {
         if (page == 1) {
-            cacheAndNetBean(rxLife,
+            cacheAndNetBean(
+                rxLife,
+                WanApi.api().getWxArticleList(id, page),
+                refresh,
+                WanCache.CacheKey.WXARTICLE_LIST(id, page),
+                ArticleListBean::class.java,
+                listener
+            )
+        } else {
+            rxLife.add(
+                request(
                     WanApi.api().getWxArticleList(id, page),
-                    refresh,
-                    WanCache.CacheKey.WXARTICLE_LIST(id, page),
-                    ArticleListBean.class,
-                    listener);
-        } else {
-            rxLife.add(request(WanApi.api().getWxArticleList(id, page), listener));
-        }
-    }
-    public static void getWxArticleList(RxLife rxLife, boolean refresh, int id, @IntRange(from = 1) int page, String key, @NonNull RequestListener<ArticleListBean> listener) {
-        if (page == 1) {
-            cacheAndNetBean(rxLife,
-                    WanApi.api().getWxArticleList(id, page, key),
-                    refresh,
-                    WanCache.CacheKey.WXARTICLE_LIST_SEARCH(id, page, key),
-                    ArticleListBean.class,
-                    listener);
-        } else {
-            rxLife.add(request(WanApi.api().getWxArticleList(id, page, key), listener));
+                    listener
+                )
+            )
         }
     }
 
+    fun getWxArticleList(
+        rxLife: RxLife,
+        refresh: Boolean,
+        id: Int,
+        page: Int,
+        key: String,
+        listener: RequestListener<ArticleListBean>
+    ) {
+        if (page == 1) {
+            cacheAndNetBean(
+                rxLife,
+                WanApi.api().getWxArticleList(id, page, key),
+                refresh,
+                WanCache.CacheKey.WXARTICLE_LIST_SEARCH(id, page, key),
+                ArticleListBean::class.java,
+                listener
+            )
+        } else {
+            rxLife.add(
+                request(
+                    WanApi.api().getWxArticleList(id, page, key),
+                    listener
+                )
+            )
+        }
+    }
 }

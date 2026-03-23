@@ -5,6 +5,7 @@ import com.ryan.droidlab.core.base.BasePresenter
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.module.main.model.ListBean
+import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.mine.model.MessageBean
 import com.ryan.wanandroid.module.mine.model.MineRequest
 import com.ryan.wanandroid.module.mine.view.MessageReadedView
@@ -38,9 +39,10 @@ class MessageReadedPresenter : BasePresenter<MessageReadedView>() {
     }
 
     fun delete(item: MessageBean) {
-        addToRxLife(MineRequest.deleteMessage(item.id, object : RequestListener<Any?> {
+
+        addToRxLife(MineRequest.deleteMessage(item.id, object : RequestListener<Any> {
             override fun onStart() {}
-            override fun onSuccess(code: Int, data: Any?) {
+            override fun onSuccess(code: Int, data: Any) {
                 if (isAttach) {
                     baseView.deleteMessageSuccess(code, item)
                 }

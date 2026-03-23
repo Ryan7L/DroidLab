@@ -1,115 +1,78 @@
-package com.ryan.wanandroid.module.mine.presenter;
+package com.ryan.wanandroid.module.mine.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.wanandroid.module.mine.model.MineRequest;
-import com.ryan.wanandroid.module.mine.view.CollectionArticleView;
-import com.ryan.wanandroid.widget.CollectView;
-
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.module.mine.model.MineRequest
+import com.ryan.wanandroid.module.mine.view.CollectionArticleView
+import com.ryan.wanandroid.widget.CollectView
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen
  * @date 2019/5/17
  * GitHub: https://github.com/goweii
  */
-public class CollectionArticlePresenter extends BasePresenter<CollectionArticleView> {
+class CollectionArticlePresenter : BasePresenter<CollectionArticleView>() {
 
-    public void getCollectArticleListCache(int page) {
-        MineRequest.getCollectArticleListCache(page, new RequestListener<ArticleListBean>() {
-            @Override
-            public void onStart() {
+    fun getCollectArticleListCache(page: Int) {
+        MineRequest.getCollectArticleListCache(page, object : RequestListener<ArticleListBean> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: ArticleListBean) {
+                if (isAttach) baseView.getCollectArticleListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, ArticleListBean data) {
-                if (isAttach()) {
-                    getBaseView().getCollectArticleListSuccess(code, data);
-                }
-            }
+            override fun onFailed(code: Int, msg: String) {}
 
-            @Override
-            public void onFailed(int code, String msg) {
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        });
+            override fun onFinish() {}
+        })
     }
 
-    public void getCollectArticleList(int page, boolean refresh) {
-        MineRequest.getCollectArticleList(getRxLife(), refresh, page, new RequestListener<ArticleListBean>() {
-            @Override
-            public void onStart() {
+    fun getCollectArticleList(page: Int, refresh: Boolean) {
+        MineRequest.getCollectArticleList(rxLife, refresh, page, object : RequestListener<ArticleListBean> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: ArticleListBean) {
+                if (isAttach) baseView.getCollectArticleListSuccess(code, data)
             }
 
-            @Override
-            public void onSuccess(int code, ArticleListBean data) {
-                if (isAttach()) {
-                    getBaseView().getCollectArticleListSuccess(code, data);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.getCollectArticleListFailed(code, msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().getCollectArticleListFailed(code, msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        });
+            override fun onFinish() {}
+        })
     }
 
-    public void updateCollectArticleList(int page) {
-        MineRequest.updateCollectArticleList(getRxLife(), page);
+    fun updateCollectArticleList(page: Int) {
+        MineRequest.updateCollectArticleList(rxLife, page)
     }
 
-    public void uncollectArticle(ArticleBean item, final CollectView v) {
-        addToRxLife(MainRequest.uncollectArticle(item.getId(), item.getOriginId(), new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
+    fun uncollectArticle(item: ArticleBean, v: CollectView) {
+        addToRxLife(MainRequest.uncollectArticle(item.id, item.originId, object : RequestListener<BaseBean> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: BaseBean?) {
+                if (v.isChecked) v.toggle()
+                CollectionEvent.postUncollect(item.originId, item.id)
             }
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                if (v.isChecked()) {
-                    v.toggle();
-                }
-                CollectionEvent.postUncollect(item.getOriginId(), item.getId());
+            override fun onFailed(code: Int, msg: String) {
+                if (!v.isChecked) v.toggle()
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (!v.isChecked()) {
-                    v.toggle();
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+            override fun onFinish() {}
+        }))
     }
-
 }
