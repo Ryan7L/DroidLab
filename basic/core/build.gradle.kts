@@ -6,8 +6,8 @@ plugins {
 
 android{
     namespace = "com.ryan.droidlab.core"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig{
         minSdk = 21
         version = 91
@@ -51,7 +51,7 @@ dependencies {
     implementation (libs.androidx.core)
     implementation (libs.androidx.core.ktx)
 
-    implementation (libs.jetbrains.kotlin.reflect)
+    implementation (libs.kotlin.reflect)
 
     implementation (libs.kotlinx.coroutines.core)
     implementation (libs.kotlinx.coroutines.android)
@@ -76,7 +76,7 @@ dependencies {
         exclude(group = "com.google.code.gson")
     }
 
-    api(libs.okhttp3.integration) {
+    api(libs.glide.okhttp3.integration) {
         isTransitive = false
     }
 

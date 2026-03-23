@@ -4,8 +4,8 @@ plugins {
 
 android{
     namespace = "com.ryan.droidlab.utils"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig{
         minSdk = 21
         version = 91
@@ -50,7 +50,7 @@ dependencies {
     implementation (libs.androidx.core)
     implementation (libs.androidx.core.ktx)
 
-    implementation (libs.jetbrains.kotlin.reflect)
+    implementation (libs.kotlin.reflect)
 
     implementation (libs.kotlinx.coroutines.core)
     implementation (libs.kotlinx.coroutines.android)

@@ -47,12 +47,12 @@ val GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD =
 // ===================== Android =====================
 android {
     namespace = "com.ryan.wanandroid"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.ryan.wanandroid"
         minSdk = 23
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 91
         versionName = "2.3.5"
 
@@ -210,7 +210,7 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.core.ktx)
 
-    implementation(libs.jetbrains.kotlin.reflect)
+    implementation(libs.kotlin.reflect)
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
@@ -242,13 +242,13 @@ dependencies {
 
     implementation(libs.jsoup)
 
-    implementation(libs.core)
-    implementation(libs.decorator.gesture)
-    implementation(libs.decorator.beep)
-    implementation(libs.decorator.finder.wechat)
-    implementation(libs.decorator.frozen)
-    implementation(libs.decorator.vibrate)
-    implementation(libs.processor.zxing)
+    implementation(libs.codex.core)
+    implementation(libs.codex.decorator.gesture)
+    implementation(libs.codex.decorator.beep)
+    implementation(libs.codex.decorator.finder.wechat)
+    implementation(libs.codex.decorator.frozen)
+    implementation(libs.codex.decorator.vibrate)
+    implementation(libs.codex.processor.zxing)
 
     implementation(libs.lifecycle.runtime.ktx)
     kapt(libs.lifecycle.compiler)
