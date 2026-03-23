@@ -1,51 +1,40 @@
-package com.ryan.wanandroid.module.main.presenter;
+package com.ryan.wanandroid.module.main.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.wanandroid.event.ArticleShareEvent;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.wanandroid.module.main.view.ShareArticleView;
-
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.event.ArticleShareEvent
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.module.main.view.ShareArticleView
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen
  * @date 2019/10/12
  * GitHub: https://github.com/goweii
  */
-public class ShareArticlePresenter extends BasePresenter<ShareArticleView> {
+class ShareArticlePresenter : BasePresenter<ShareArticleView>() {
 
-    public void shareArticle(String title, String link) {
-        addToRxLife(MainRequest.shareArticle(title, link, new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-                showLoadingDialog();
+    fun shareArticle(title: String, link: String) {
+        addToRxLife(MainRequest.shareArticle(title, link, object : RequestListener<BaseBean> {
+            override fun onStart() {
+                showLoadingDialog()
             }
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                new ArticleShareEvent().post();
-                if (isAttach()) {
-                    getBaseView().shareArticleSuccess(code, data);
-                }
+            override fun onSuccess(code: Int, data: BaseBean) {
+                ArticleShareEvent().post()
+                if (isAttach) baseView.shareArticleSuccess(code, data)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().shareArticleFailed(code, msg);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.shareArticleFailed(code, msg)
             }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onFinish() {
-                dismissLoadingDialog();
+            override fun onFinish() {
+                dismissLoadingDialog()
             }
-        }));
+        }))
     }
 }

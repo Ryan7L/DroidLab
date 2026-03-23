@@ -1,91 +1,75 @@
-package com.ryan.wanandroid.module.main.activity;
+package com.ryan.wanandroid.module.main.activity
 
-import android.content.Context;
-import android.content.Intent;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
+import android.content.Context
+import android.content.Intent
+import android.text.TextUtils
+import android.view.LayoutInflater
+import androidx.viewbinding.ViewBinding
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.utils.LogUtils
+import com.ryan.wanandroid.common.WanApp
+import com.ryan.wanandroid.utils.ThemeUtils
+import per.goweii.anypermission.AnyPermission
+import per.goweii.anypermission.RequestListener
+import java.io.File
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.viewbinding.ViewBinding;
+class InstallApkActivity : BaseActivity<BasePresenter<*>, ViewBinding>() {
 
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.utils.LogUtils;
-import com.ryan.wanandroid.common.WanApp;
-import com.ryan.wanandroid.utils.ThemeUtils;
-
-import java.io.File;
-
-import per.goweii.anypermission.AnyPermission;
-import per.goweii.anypermission.RequestListener;
-
-public class InstallApkActivity extends BaseActivity<BasePresenter, ViewBinding> {
-    private static final String APK_PATH = "apk_path";
-
-    public static void start(Context context, File apk) {
-        Intent intent = new Intent(context, InstallApkActivity.class);
-        intent.putExtra(APK_PATH, apk.getPath());
-        context.startActivity(intent);
+    companion object {
+        private const val APK_PATH = "apk_path"
+        @JvmStatic
+        fun start(context: Context, apk: File) {
+            val intent = Intent(context, InstallApkActivity::class.java).apply {
+                putExtra(APK_PATH, apk.path)
+            }
+            context.startActivity(intent)
+        }
     }
 
-    private File apkFile;
+    private lateinit var apkFile: File
 
-    @Nullable
-    @Override
-    protected ViewBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return null;
-    }
+    override fun initViewBinding(inflater: LayoutInflater): ViewBinding? = null
 
-    @Nullable
-    @Override
-    protected BasePresenter initPresenter() {
-        return null;
-    }
+    override fun initPresenter(): BasePresenter<*>? = null
 
-    @Override
-    protected void initView() {
-        String apkPath = getIntent().getStringExtra(APK_PATH);
+    override fun initView() {
+        val apkPath = intent.getStringExtra(APK_PATH)
         if (TextUtils.isEmpty(apkPath)) {
-            finish();
-            return;
+            finish()
+            return
         }
-        apkFile = new File(apkPath);
+        apkFile = File(apkPath!!)
         if (!apkFile.exists()) {
-            finish();
+            finish()
         }
     }
 
-    @Override
-    protected void loadData() {
-    }
+    override fun loadData() {}
 
-    @Override
-    protected void onResume() {
-        super.onResume();
+    override fun onResume() {
+        super.onResume()
         if (!apkFile.exists()) {
-            finish();
-            return;
+            finish()
+            return
         }
         AnyPermission.with(this)
-                .install(apkFile)
-                .request(new RequestListener() {
-                    @Override
-                    public void onSuccess() {
-                        LogUtils.d("ThemeUtils", "installApk");
-                        ThemeUtils.setWillInstall();
-                        if (!ThemeUtils.isDefLauncher(getApplicationContext())) {
-                            WanApp.finishAllActivity();
-                            ThemeUtils.resetLauncher(getApplicationContext());
-                            InstallApkActivity.start(InstallApkActivity.this, apkFile);
-                        }
+            .install(apkFile)
+            .request(object : RequestListener {
+                override fun onSuccess() {
+                    LogUtils.d("ThemeUtils", "installApk")
+                    ThemeUtils.setWillInstall()
+                    if (!ThemeUtils.isDefLauncher(applicationContext)) {
+                        WanApp.finishAllActivity()
+                        ThemeUtils.resetLauncher(applicationContext)
+                        start(this@InstallApkActivity, apkFile)
                     }
+                }
 
-                    @Override
-                    public void onFailed() {
-                        ThemeUtils.setNotInstall();
-                        finish();
-                    }
-                });
+                override fun onFailed() {
+                    ThemeUtils.setNotInstall()
+                    finish()
+                }
+            })
     }
 }

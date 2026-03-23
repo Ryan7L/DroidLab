@@ -1,415 +1,325 @@
-package com.ryan.wanandroid.module.main.presenter;
+package com.ryan.wanandroid.module.main.presenter
 
-import android.text.TextUtils;
-
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
-import com.ryan.wanandroid.db.executor.ReadRecordExecutor;
-import com.ryan.wanandroid.db.model.ReadLaterModel;
-import com.ryan.wanandroid.db.model.ReadRecordModel;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.event.ReadRecordAddedEvent;
-import com.ryan.wanandroid.event.ReadRecordUpdateEvent;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.CollectArticleEntity;
-import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
-import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.wanandroid.module.main.view.WebView;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+import android.text.TextUtils
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.db.executor.ReadLaterExecutor
+import com.ryan.wanandroid.db.executor.ReadRecordExecutor
+import com.ryan.wanandroid.db.model.ReadLaterModel
+import com.ryan.wanandroid.db.model.ReadRecordModel
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.event.ReadRecordAddedEvent
+import com.ryan.wanandroid.event.ReadRecordUpdateEvent
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.CollectArticleEntity
+import com.ryan.wanandroid.module.main.model.CollectionLinkBean
+import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.module.main.view.WebView
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen
  * @date 2019/5/20
  * GitHub: https://github.com/goweii
  */
-public class WebPresenter extends BasePresenter<WebView> {
-    private List<CollectArticleEntity> mCollectedList = new ArrayList<>(1);
-    private List<ReadLaterModel> mReadLaterList = new ArrayList<>(1);
+class WebPresenter : BasePresenter<WebView>() {
 
-    private ReadLaterExecutor mReadLaterExecutor = null;
-    private ReadRecordExecutor mReadRecordExecutor = null;
+    private val mCollectedList = ArrayList<CollectArticleEntity>(1)
+    private val mReadLaterList = ArrayList<ReadLaterModel>(1)
 
-    @Override
-    public void attach(WebView baseView) {
-        super.attach(baseView);
-        mReadLaterExecutor = new ReadLaterExecutor();
-        mReadRecordExecutor = new ReadRecordExecutor();
+    private var mReadLaterExecutor: ReadLaterExecutor? = null
+    private var mReadRecordExecutor: ReadRecordExecutor? = null
+
+    override fun attach(baseView: WebView) {
+        super.attach(baseView)
+        mReadLaterExecutor = ReadLaterExecutor()
+        mReadRecordExecutor = ReadRecordExecutor()
     }
 
-    @Override
-    public void detach() {
-        if (mReadLaterExecutor != null) mReadLaterExecutor.destroy();
-        if (mReadRecordExecutor != null) mReadRecordExecutor.destroy();
-        super.detach();
+    override fun detach() {
+        mReadLaterExecutor?.destroy()
+        mReadRecordExecutor?.destroy()
+        super.detach()
     }
 
-    public void addReadLater(ReadLaterModel model) {
-        if (findReadLater(model.getLink()) != null) return;
-        mReadLaterList.add(model);
+    fun addReadLater(model: ReadLaterModel) {
+        if (findReadLater(model.link) != null) return
+        mReadLaterList.add(model)
     }
 
-    public void removeReadLater(String url) {
-        Iterator<ReadLaterModel> iterator = mReadLaterList.iterator();
+    fun removeReadLater(url: String) {
+        val iterator = mReadLaterList.iterator()
         while (iterator.hasNext()) {
-            if (TextUtils.equals(iterator.next().getLink(), url)) {
-                iterator.remove();
+            if (TextUtils.equals(iterator.next().link, url)) {
+                iterator.remove()
             }
         }
     }
 
-    public void addCollected(CollectArticleEntity entity) {
-        if (findCollected(entity.getUrl()) != null) return;
-        mCollectedList.add(entity);
+    fun addCollected(entity: CollectArticleEntity) {
+        if (findCollected(entity.url) != null) return
+        mCollectedList.add(entity)
     }
 
-    public ReadLaterModel findReadLater(String url) {
-        ReadLaterModel readLaterModel = null;
-        for (ReadLaterModel model : mReadLaterList) {
-            if (TextUtils.equals(model.getLink(), url)) {
-                readLaterModel = model;
-                break;
-            }
+    fun findReadLater(url: String): ReadLaterModel? {
+        for (model in mReadLaterList) {
+            if (TextUtils.equals(model.link, url)) return model
         }
-        return readLaterModel;
+        return null
     }
 
-    public CollectArticleEntity findCollected(String url) {
-        CollectArticleEntity collectArticleEntity = null;
-        for (CollectArticleEntity entity : mCollectedList) {
-            if (TextUtils.equals(entity.getUrl(), url)) {
-                collectArticleEntity = entity;
-                break;
-            }
+    fun findCollected(url: String): CollectArticleEntity? {
+        for (entity in mCollectedList) {
+            if (TextUtils.equals(entity.url, url)) return entity
         }
-        return collectArticleEntity;
+        return null
     }
 
-    public void collect(CollectArticleEntity entity) {
-        if (entity.isCollect()) {
-            addCollected(entity);
-            if (isAttach()) {
-                getBaseView().collectSuccess(entity);
-            }
-            return;
+    fun collect(entity: CollectArticleEntity) {
+        if (entity.isCollect) {
+            addCollected(entity)
+            if (isAttach) baseView.collectSuccess(entity)
+            return
         }
-        if (entity.getArticleId() > 0) {
-            collectArticle(entity.getArticleId(), entity);
+        if (entity.articleId > 0) {
+            collectArticle(entity.articleId, entity)
         } else {
-            if (TextUtils.isEmpty(entity.getAuthor())) {
-                collectLink(entity.getTitle(), entity.getUrl(), entity);
+            if (TextUtils.isEmpty(entity.author)) {
+                collectLink(entity.title, entity.url, entity)
             } else {
-                collectArticle(entity.getTitle(), entity.getAuthor(), entity.getUrl(), entity);
+                collectArticle(entity.title, entity.author, entity.url, entity)
             }
         }
     }
 
-    public void uncollect(CollectArticleEntity entity) {
-        if (!entity.isCollect()) {
-            if (isAttach()) {
-                getBaseView().uncollectSuccess(entity);
-            }
-            return;
+    fun uncollect(entity: CollectArticleEntity) {
+        if (!entity.isCollect) {
+            if (isAttach) baseView.uncollectSuccess(entity)
+            return
         }
-        if (entity.getArticleId() > 0) {
-            uncollectArticle(entity.getArticleId(), entity);
+        if (entity.articleId > 0) {
+            uncollectArticle(entity.articleId, entity)
         } else {
-            uncollectLink(entity.getCollectId(), entity);
+            uncollectLink(entity.collectId, entity)
         }
     }
 
-    private void collectArticle(int id, final CollectArticleEntity entity) {
-        addToRxLife(MainRequest.collectArticle(id, new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-                showLoadingBar();
+    private fun collectArticle(id: Int, entity: CollectArticleEntity) {
+        addToRxLife(MainRequest.collectArticle(id, object : RequestListener<BaseBean> {
+            override fun onStart() { showLoadingBar() }
+
+            override fun onSuccess(code: Int, data: BaseBean) {
+                CollectionEvent.postCollectWithArticleId(id)
+                entity.setCollect(true)
+                addCollected(entity)
+                if (isAttach) baseView.collectSuccess(entity)
             }
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                CollectionEvent.postCollectWithArticleId(id);
-                entity.setCollect(true);
-                addCollected(entity);
-                if (isAttach()) {
-                    getBaseView().collectSuccess(entity);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.collectFailed(msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().collectFailed(msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-                dismissLoadingBar();
-            }
-        }));
+            override fun onFinish() { dismissLoadingBar() }
+        }))
     }
 
-    private void uncollectArticle(final int id, final CollectArticleEntity entity) {
-        addToRxLife(MainRequest.uncollectArticle(id, new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
+    private fun uncollectArticle(id: Int, entity: CollectArticleEntity) {
+        addToRxLife(MainRequest.uncollectArticle(id, object : RequestListener<BaseBean> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: BaseBean) {
+                CollectionEvent.postUnCollectWithArticleId(id)
+                entity.setCollect(false)
+                if (isAttach) baseView.uncollectSuccess(entity)
             }
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                CollectionEvent.postUnCollectWithArticleId(id);
-                entity.setCollect(false);
-                if (isAttach()) {
-                    getBaseView().uncollectSuccess(entity);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.uncollectFailed(msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().uncollectFailed(msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+            override fun onFinish() {}
+        }))
     }
 
-    private void collectArticle(String title, String author, String link, CollectArticleEntity entity) {
-        addToRxLife(MainRequest.collectArticle(title, author, link, new RequestListener<ArticleBean>() {
-            @Override
-            public void onStart() {
-                showLoadingBar();
+    private fun collectArticle(title: String, author: String, link: String, entity: CollectArticleEntity) {
+        addToRxLife(MainRequest.collectArticle(title, author, link, object : RequestListener<ArticleBean> {
+            override fun onStart() { showLoadingBar() }
+
+            override fun onSuccess(code: Int, data: ArticleBean) {
+                CollectionEvent.postCollectWithCollectId(data.id)
+                entity.setArticleId(data.id)
+                entity.setCollect(true)
+                addCollected(entity)
+                if (isAttach) baseView.collectSuccess(entity)
             }
 
-            @Override
-            public void onSuccess(int code, ArticleBean data) {
-                CollectionEvent.postCollectWithCollectId(data.getId());
-                entity.setArticleId(data.getId());
-                entity.setCollect(true);
-                addCollected(entity);
-                if (isAttach()) {
-                    getBaseView().collectSuccess(entity);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.collectFailed(msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().collectFailed(msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-                dismissLoadingBar();
-            }
-        }));
+            override fun onFinish() { dismissLoadingBar() }
+        }))
     }
 
-    private void collectLink(String title, String link, CollectArticleEntity entity) {
-        addToRxLife(MainRequest.collectLink(title, link, new RequestListener<CollectionLinkBean>() {
-            @Override
-            public void onStart() {
-                showLoadingBar();
+    private fun collectLink(title: String, link: String, entity: CollectArticleEntity) {
+        addToRxLife(MainRequest.collectLink(title, link, object : RequestListener<CollectionLinkBean> {
+            override fun onStart() { showLoadingBar() }
+
+            override fun onSuccess(code: Int, data: CollectionLinkBean) {
+                CollectionEvent.postCollectWithCollectId(data.id)
+                entity.setCollectId(data.id)
+                entity.setCollect(true)
+                addCollected(entity)
+                if (isAttach) baseView.collectSuccess(entity)
             }
 
-            @Override
-            public void onSuccess(int code, CollectionLinkBean data) {
-                CollectionEvent.postCollectWithCollectId(data.getId());
-                entity.setCollectId(data.getId());
-                entity.setCollect(true);
-                addCollected(entity);
-                if (isAttach()) {
-                    getBaseView().collectSuccess(entity);
-                }
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.collectFailed(msg)
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().collectFailed(msg);
-                }
-            }
+            override fun onError(handle: ExceptionHandle) {}
 
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-                dismissLoadingBar();
-            }
-        }));
+            override fun onFinish() { dismissLoadingBar() }
+        }))
     }
 
-    private void uncollectLink(int id, CollectArticleEntity entity) {
-        addToRxLife(MainRequest.uncollectLink(id, new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
+    private fun uncollectLink(id: Int, entity: CollectArticleEntity) {
+        addToRxLife(MainRequest.uncollectLink(id, object : RequestListener<BaseBean> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: BaseBean) {
+                CollectionEvent.postUncollectWithCollectId(id)
+                entity.setCollect(false)
+                if (isAttach) baseView.uncollectSuccess(entity)
             }
 
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                CollectionEvent.postUncollectWithCollectId(id);
-                entity.setCollect(false);
-                if (isAttach()) {
-                    getBaseView().uncollectSuccess(entity);
+            override fun onFailed(code: Int, msg: String) {
+                if (isAttach) baseView.uncollectFailed(msg)
+            }
+
+            override fun onError(handle: ExceptionHandle) {}
+
+            override fun onFinish() {}
+        }))
+    }
+
+    fun addReadLater(link: String, title: String) {
+        mReadLaterExecutor?.add(link, title,
+            object : SimpleCallback<ReadLaterModel> {
+                override fun onResult(data: ReadLaterModel) {
+                    addReadLater(data)
+                    ToastMaker.showShort(context.getString(R.string.added_to_my_bookmarks))
+                }
+            },
+            object : SimpleListener {
+                override fun onResult() {
+                    ToastMaker.showShort(context.getString(R.string.failed_to_add_my_bookmarks))
                 }
             }
+        )
+    }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                if (isAttach()) {
-                    getBaseView().uncollectFailed(msg);
+    fun deleteReadLater(link: String) {
+        mReadLaterExecutor?.remove(link,
+            object : SimpleListener {
+                override fun onResult() {
+                    removeReadLater(link)
+                    ToastMaker.showShort(context.getString(R.string.moved_out_of_my_bookmarks))
+                }
+            },
+            object : SimpleListener {
+                override fun onResult() {
+                    ToastMaker.showShort(context.getString(R.string.failed_to_move_out_of_my_bookmarks))
                 }
             }
-
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+        )
     }
 
-    public void addReadLater(String link, String title) {
-        if (mReadLaterExecutor == null) return;
-        mReadLaterExecutor.add(link, title, new SimpleCallback<ReadLaterModel>() {
-            @Override
-            public void onResult(ReadLaterModel data) {
-                addReadLater(data);
-                ToastMaker.showShort(getContext().getString(R.string.added_to_my_bookmarks));
-            }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-                ToastMaker.showShort(getContext().getString(R.string.failed_to_add_my_bookmarks));
-            }
-        });
-    }
-
-    public void deleteReadLater(String link) {
-        if (mReadLaterExecutor == null) return;
-        mReadLaterExecutor.remove(link, new SimpleListener() {
-            @Override
-            public void onResult() {
-                removeReadLater(link);
-                ToastMaker.showShort(getContext().getString(R.string.moved_out_of_my_bookmarks));
-            }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-                ToastMaker.showShort(getContext().getString(R.string.failed_to_move_out_of_my_bookmarks));
-            }
-        });
-    }
-
-    public void isAddedReadLater(String link) {
-        if (mReadLaterExecutor == null) return;
-        mReadLaterExecutor.findByLink(link, new SimpleCallback<List<ReadLaterModel>>() {
-            @Override
-            public void onResult(List<ReadLaterModel> data) {
-                if (!data.isEmpty()) {
-                    ReadLaterModel readLaterModel = data.get(0);
-                    addReadLater(readLaterModel);
-                    if (isAttach()) {
-                        getBaseView().isAddedReadLaterSuccess(readLaterModel);
+    fun isAddedReadLater(link: String) {
+        mReadLaterExecutor?.findByLink(link,
+            object : SimpleCallback<List<ReadLaterModel>> {
+                override fun onResult(data: List<ReadLaterModel>) {
+                    if (data.isNotEmpty()) {
+                        val readLaterModel = data[0]
+                        addReadLater(readLaterModel)
+                        if (isAttach) baseView.isAddedReadLaterSuccess(readLaterModel)
                     }
                 }
+            },
+            object : SimpleListener {
+                override fun onResult() {}
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-            }
-        });
+        )
     }
 
-    public void addReadRecord(String link, String title, float percent) {
-        if (mReadRecordExecutor == null) return;
-        if (TextUtils.isEmpty(link)) return;
-        if (TextUtils.isEmpty(title)) {
-            title = link;
-        }
-        mReadRecordExecutor.add(link, title, percent, new SimpleCallback<ReadRecordModel>() {
-            @Override
-            public void onResult(ReadRecordModel readRecordModel) {
-                if (readRecordModel.getTime() == readRecordModel.getLastTime()) {
-                    new ReadRecordAddedEvent(readRecordModel).post();
-                } else {
-                    ReadRecordUpdateEvent readRecordUpdateEvent = new ReadRecordUpdateEvent(readRecordModel.getLink());
-                    readRecordUpdateEvent.setTime(readRecordModel.getLastTime());
-                    readRecordUpdateEvent.post();
+    fun addReadRecord(link: String, title: String, percent: Float) {
+        mReadRecordExecutor ?: return
+        if (TextUtils.isEmpty(link)) return
+        val finalTitle = if (TextUtils.isEmpty(title)) link else title
+        mReadRecordExecutor?.add(link, finalTitle, percent,
+            object : SimpleCallback<ReadRecordModel> {
+                override fun onResult(readRecordModel: ReadRecordModel) {
+                    if (readRecordModel.time == readRecordModel.lastTime) {
+                        ReadRecordAddedEvent(readRecordModel).post()
+                    } else {
+                        ReadRecordUpdateEvent(readRecordModel.link).apply {
+                            setTime(readRecordModel.lastTime)
+                        }.post()
+                    }
                 }
+            },
+            object : SimpleListener {
+                override fun onResult() {}
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-            }
-        });
+        )
     }
 
-    public void updateReadRecordTitle(String link, String title) {
-        if (mReadRecordExecutor == null) return;
-        if (TextUtils.isEmpty(link)) return;
-        if (TextUtils.isEmpty(title)) return;
-        if (TextUtils.equals(link, title)) return;
-        mReadRecordExecutor.updateTitle(link, title, new SimpleCallback<ReadRecordModel>() {
-            @Override
-            public void onResult(ReadRecordModel readRecordModel) {
-                ReadRecordUpdateEvent readRecordUpdateEvent = new ReadRecordUpdateEvent(readRecordModel.getLink());
-                readRecordUpdateEvent.setTitle(readRecordModel.getTitle());
-                readRecordUpdateEvent.post();
+    fun updateReadRecordTitle(link: String, title: String) {
+        mReadRecordExecutor ?: return
+        if (TextUtils.isEmpty(link)) return
+        if (TextUtils.isEmpty(title)) return
+        if (TextUtils.equals(link, title)) return
+        mReadRecordExecutor?.updateTitle(link, title,
+            object : SimpleCallback<ReadRecordModel> {
+                override fun onResult(readRecordModel: ReadRecordModel) {
+                    ReadRecordUpdateEvent(readRecordModel.link).apply {
+                        setTitle(readRecordModel.title)
+                    }.post()
+                }
+            },
+            object : SimpleListener {
+                override fun onResult() {}
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-            }
-        });
+        )
     }
 
-    public void updateReadRecordPercent(String link, float percent) {
-        if (mReadRecordExecutor == null) return;
-        if (TextUtils.isEmpty(link)) return;
-        long lastTime = System.currentTimeMillis();
-        mReadRecordExecutor.updatePercent(link, percent, lastTime, new SimpleCallback<ReadRecordModel>() {
-            @Override
-            public void onResult(ReadRecordModel readRecordModel) {
-                ReadRecordUpdateEvent readRecordUpdateEvent = new ReadRecordUpdateEvent(readRecordModel.getLink());
-                readRecordUpdateEvent.setTime(readRecordModel.getLastTime());
-                readRecordUpdateEvent.setPercent(readRecordModel.getPercent());
-                readRecordUpdateEvent.post();
+    fun updateReadRecordPercent(link: String, percent: Float) {
+        mReadRecordExecutor ?: return
+        if (TextUtils.isEmpty(link)) return
+        val lastTime = System.currentTimeMillis()
+        mReadRecordExecutor?.updatePercent(link, percent, lastTime,
+            object : SimpleCallback<ReadRecordModel> {
+                override fun onResult(readRecordModel: ReadRecordModel) {
+                    ReadRecordUpdateEvent(readRecordModel.link).apply {
+                        setTime(readRecordModel.lastTime)
+                        setPercent(readRecordModel.percent)
+                    }.post()
+                }
+            },
+            object : SimpleListener {
+                override fun onResult() {}
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-            }
-        });
+        )
     }
 }

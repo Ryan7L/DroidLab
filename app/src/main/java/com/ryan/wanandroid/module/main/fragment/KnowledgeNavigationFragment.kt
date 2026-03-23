@@ -1,103 +1,79 @@
-package com.ryan.wanandroid.module.main.fragment;
+package com.ryan.wanandroid.module.main.fragment
 
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.viewpager.widget.ViewPager;
-
-import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.common.Config;
-import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationBinding;
-import com.ryan.wanandroid.module.knowledge.fragment.KnowledgeFragment;
-import com.ryan.wanandroid.module.navigation.fragment.NaviFragment;
-import com.ryan.wanandroid.utils.MagicIndicatorUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-
-import per.goweii.actionbarex.ActionBarEx;
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.Config
+import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationBinding
+import com.ryan.wanandroid.module.knowledge.fragment.KnowledgeFragment
+import com.ryan.wanandroid.module.navigation.fragment.NaviFragment
+import com.ryan.wanandroid.utils.MagicIndicatorUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
 
 /**
  * @author CuiZhen
  * @date 2019/5/19
  * GitHub: https://github.com/goweii
  */
-public class KnowledgeNavigationFragment extends BaseFragment<BasePresenter, FragmentKnowledgeNavigationBinding> implements RvScrollTopUtils.ScrollTop {
+class KnowledgeNavigationFragment : BaseFragment<BasePresenter<*>, FragmentKnowledgeNavigationBinding>(),
+    RvScrollTopUtils.ScrollTop {
 
-    ActionBarEx ab;
-    ViewPager vp;
-
-    private FixedFragmentPagerAdapter mAdapter;
-    private long lastClickTime = 0L;
-    private int lastClickPos = 0;
-
-    public static KnowledgeNavigationFragment create() {
-        return new KnowledgeNavigationFragment();
+    companion object {
+        @JvmStatic
+        fun create() = KnowledgeNavigationFragment()
     }
 
-    @Nullable
-    @Override
-    protected FragmentKnowledgeNavigationBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentKnowledgeNavigationBinding.inflate(inflater, container, false);
-    }
+    private lateinit var mAdapter: FixedFragmentPagerAdapter
+    private var lastClickTime = 0L
+    private var lastClickPos = 0
 
-    @Nullable
-    @Override
-    protected BasePresenter initPresenter() {
-        return null;
-    }
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentKnowledgeNavigationBinding.inflate(inflater, container, false)
 
-    @Override
-    protected void initView() {
-        ab = binding.ab;
-        vp = binding.vp;
-        mAdapter = new FixedFragmentPagerAdapter(getChildFragmentManager());
-        mAdapter.setTitles(getString(R.string.navigation), getString(R.string.architecture));
-        mAdapter.setFragmentList(NaviFragment.create(), KnowledgeFragment.create());
-        vp.setAdapter(mAdapter);
-        MagicIndicatorUtils.commonNavigator(ab.getView(R.id.mi), vp, mAdapter, new SimpleCallback<Integer>() {
-            @Override
-            public void onResult(Integer data) {
-                notifyScrollTop(data);
+    override fun initPresenter(): BasePresenter<*>? = null
+
+    override fun initView() {
+        mAdapter = FixedFragmentPagerAdapter(childFragmentManager).apply {
+            setTitles(getString(R.string.navigation), getString(R.string.architecture))
+            setFragmentList(NaviFragment.create(), KnowledgeFragment.create())
+        }
+        binding.vp.adapter = mAdapter
+        MagicIndicatorUtils.commonNavigator(
+            binding.ab.getView(R.id.mi),
+            binding.vp,
+            mAdapter,
+            object : SimpleCallback<Int> {
+                override fun onResult(data: Int) {
+                    notifyScrollTop(data)
+                }
             }
-        });
+        )
     }
 
-    @Override
-    protected void loadData() {
+    override fun loadData() {}
+
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
     }
 
-    @Override
-    public void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
-    }
-
-    @Override
-    public void scrollTop() {
-        if (isAdded() && !isDetached()) {
-            Fragment fragment = mAdapter.getItem(vp.getCurrentItem());
-            if (fragment instanceof RvScrollTopUtils.ScrollTop) {
-                RvScrollTopUtils.ScrollTop scrollTop = (RvScrollTopUtils.ScrollTop) fragment;
-                scrollTop.scrollTop();
-            }
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            val fragment = mAdapter.getItem(binding.vp.currentItem)
+            (fragment as? RvScrollTopUtils.ScrollTop)?.scrollTop()
         }
     }
 
-    private void notifyScrollTop(int pos) {
-        long currClickTime = System.currentTimeMillis();
+    private fun notifyScrollTop(pos: Int) {
+        val currClickTime = System.currentTimeMillis()
         if (lastClickPos == pos && currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-            Fragment fragment = mAdapter.getItem(vp.getCurrentItem());
-            if (fragment instanceof RvScrollTopUtils.ScrollTop) {
-                RvScrollTopUtils.ScrollTop scrollTop = (RvScrollTopUtils.ScrollTop) fragment;
-                scrollTop.scrollTop();
-            }
+            val fragment = mAdapter.getItem(binding.vp.currentItem)
+            (fragment as? RvScrollTopUtils.ScrollTop)?.scrollTop()
         }
-        lastClickPos = pos;
-        lastClickTime = currClickTime;
+        lastClickPos = pos
+        lastClickTime = currClickTime
     }
 }

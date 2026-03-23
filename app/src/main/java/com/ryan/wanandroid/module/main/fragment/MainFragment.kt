@@ -1,175 +1,152 @@
-package com.ryan.wanandroid.module.main.fragment;
+package com.ryan.wanandroid.module.main.fragment
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.annotation.NonNull
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.viewpager.widget.ViewPager
+import com.ryan.droidlab.core.adapter.TabFragmentPagerAdapter
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.databinding.FragmentMainBinding
+import com.ryan.wanandroid.event.CloseSecondFloorEvent
+import com.ryan.wanandroid.event.MessageCountEvent
+import com.ryan.wanandroid.event.SettingChangeEvent
+import com.ryan.wanandroid.module.home.fragment.HomeFragment
+import com.ryan.wanandroid.module.main.adapter.MainTabAdapter
+import com.ryan.wanandroid.module.main.model.TabEntity
+import com.ryan.wanandroid.module.mine.fragment.MineFragment
+import com.ryan.wanandroid.module.question.fragment.QuestionFragment
+import com.ryan.wanandroid.utils.SettingUtils
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.core.view.OnApplyWindowInsetsListener;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.viewpager.widget.ViewPager;
+class MainFragment : BaseFragment<BasePresenter<*>, FragmentMainBinding>() {
 
-import com.ryan.droidlab.core.adapter.TabFragmentPagerAdapter;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.databinding.FragmentMainBinding;
-import com.ryan.wanandroid.event.CloseSecondFloorEvent;
-import com.ryan.wanandroid.event.MessageCountEvent;
-import com.ryan.wanandroid.event.SettingChangeEvent;
-import com.ryan.wanandroid.module.home.fragment.HomeFragment;
-import com.ryan.wanandroid.module.main.adapter.MainTabAdapter;
-import com.ryan.wanandroid.module.main.model.TabEntity;
-import com.ryan.wanandroid.module.mine.fragment.MineFragment;
-import com.ryan.wanandroid.module.question.fragment.QuestionFragment;
-import com.ryan.wanandroid.utils.SettingUtils;
+    companion object {
+        @JvmStatic
+        fun create() = MainFragment()
+    }
 
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
+    private var mHomePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
+    private var mSquarePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
+    private var mNaviPage: TabFragmentPagerAdapter.Page<TabEntity>? = null
+    private var mQAPage: TabFragmentPagerAdapter.Page<TabEntity>? = null
+    private var mMinePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
+    private lateinit var mTabFragmentPagerAdapter: TabFragmentPagerAdapter<TabEntity>
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class MainFragment extends BaseFragment<BasePresenter, FragmentMainBinding> {
-
-    ViewPager vp_tab;
-    LinearLayout ll_bottom_bar;
-
-    private TabFragmentPagerAdapter.Page<TabEntity> mHomePage;
-    private TabFragmentPagerAdapter.Page<TabEntity> mSquarePage;
-    private TabFragmentPagerAdapter.Page<TabEntity> mNaviPage;
-    private TabFragmentPagerAdapter.Page<TabEntity> mQAPage;
-    private TabFragmentPagerAdapter.Page<TabEntity> mMinePage;
-    private TabFragmentPagerAdapter<TabEntity> mTabFragmentPagerAdapter;
-
-    public static MainFragment create() {
-        return new MainFragment();
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onMessageCountEvent(event: MessageCountEvent) {
+        if (isDetached) return
+        mMinePage?.data?.setMsgCount(event.count)
+        mTabFragmentPagerAdapter.notifyPageDataChanged()
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onMessageCountEvent(MessageCountEvent event) {
-        if (isDetached()) return;
-        mMinePage.getData().setMsgCount(event.getCount());
-        mTabFragmentPagerAdapter.notifyPageDataChanged();
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onSettingChangeEvent(SettingChangeEvent event) {
-        if (isDetached()) return;
-        if (event.isShowQAChanged()) {
-            mTabFragmentPagerAdapter.setPages(createPages());
+    fun onSettingChangeEvent(event: SettingChangeEvent) {
+        if (isDetached) return
+        if (event.isShowQAChanged) {
+            mTabFragmentPagerAdapter.setPages(createPages())
         }
     }
 
-    @Override
-    protected boolean isRegisterEventBus() {
-        return true;
-    }
+    override fun isRegisterEventBus() = true
 
-    @Nullable
-    @Override
-    protected FragmentMainBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentMainBinding.inflate(inflater, container, false);
-    }
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentMainBinding.inflate(inflater, container, false)
 
-    @Nullable
-    @Override
-    protected BasePresenter initPresenter() {
-        return null;
-    }
+    override fun initPresenter(): BasePresenter<*>? = null
 
-    @Override
-    protected void initView() {
-        vp_tab = binding.vpTab;
-        ll_bottom_bar = binding.llBottomBar;
-        mTabFragmentPagerAdapter = new TabFragmentPagerAdapter<>(getChildFragmentManager(), vp_tab, ll_bottom_bar, R.layout.tab_item_main);
-        mTabFragmentPagerAdapter.setPages(createPages());
+    override fun initView() {
+        mTabFragmentPagerAdapter = TabFragmentPagerAdapter(
+            childFragmentManager,
+            binding.vpTab,
+            binding.llBottomBar,
+            R.layout.tab_item_main
+        )
+        mTabFragmentPagerAdapter.setPages(createPages())
 
-        vp_tab.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+        binding.vpTab.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
+            override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
+            override fun onPageSelected(position: Int) {
+                CloseSecondFloorEvent().post()
             }
+            override fun onPageScrollStateChanged(state: Int) {}
+        })
 
-            @Override
-            public void onPageSelected(int position) {
-                new CloseSecondFloorEvent().post();
-            }
-
-            @Override
-            public void onPageScrollStateChanged(int state) {
-            }
-        });
-        //bvef.setShowDebugInfo(false);
-        //bvef.setOverlayColor(ResUtils.getThemeColor(bvef, R.attr.colorBottomBarOverlay));
-        //bvef.setSimpleSize(8);
-        //bvef.setVisualEffect(new RSBlurEffect(getContext(), 8));
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.flBottomBar, new OnApplyWindowInsetsListener() {
-            @NonNull
-            @Override
-            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
-                final int b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-                binding.flBottomBar.setPadding(0, 0, 0, b);
-                return insets;
-            }
-        });
+        ViewCompat.setOnApplyWindowInsetsListener(binding.flBottomBar) { _, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            binding.flBottomBar.setPadding(0, 0, 0, b)
+            insets
+        }
     }
 
     @NonNull
-    private List<TabFragmentPagerAdapter.Page<TabEntity>> createPages() {
-        final List<TabFragmentPagerAdapter.Page<TabEntity>> pages = new ArrayList<>();
+    private fun createPages(): List<TabFragmentPagerAdapter.Page<TabEntity>> {
+        val pages = mutableListOf<TabFragmentPagerAdapter.Page<TabEntity>>()
 
         if (mHomePage == null) {
-            mHomePage = new TabFragmentPagerAdapter.Page<>(R.string.homepage, HomeFragment.create(),
-                    new TabEntity(getString(R.string.homepage), R.drawable.ic_bottom_bar_home, -1),
-                    new MainTabAdapter());
+            mHomePage = TabFragmentPagerAdapter.Page(
+                R.string.homepage,
+                HomeFragment.create(),
+                TabEntity(getString(R.string.homepage), R.drawable.ic_bottom_bar_home, -1),
+                MainTabAdapter()
+            )
         }
-        pages.add(mHomePage);
+        pages.add(mHomePage!!)
 
         if (mSquarePage == null) {
-            mSquarePage = new TabFragmentPagerAdapter.Page<>(2, UserArticleFragment.create(),
-                    new TabEntity(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
-                    new MainTabAdapter());
+            mSquarePage = TabFragmentPagerAdapter.Page(
+                2,
+                UserArticleFragment.create(),
+                TabEntity(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
+                MainTabAdapter()
+            )
         }
-        pages.add(mSquarePage);
+        pages.add(mSquarePage!!)
 
         if (SettingUtils.getInstance().isShowQA()) {
             if (mQAPage == null) {
-                mQAPage = new TabFragmentPagerAdapter.Page<>(3, QuestionFragment.create(),
-                        new TabEntity(getString(R.string.qa), R.drawable.ic_bottom_bar_ques, -1),
-                        new MainTabAdapter());
+                mQAPage = TabFragmentPagerAdapter.Page(
+                    3,
+                    QuestionFragment.create(),
+                    TabEntity(getString(R.string.qa), R.drawable.ic_bottom_bar_ques, -1),
+                    MainTabAdapter()
+                )
             }
-            pages.add(mQAPage);
+            pages.add(mQAPage!!)
         } else {
-            mQAPage = null;
+            mQAPage = null
         }
 
         if (mNaviPage == null) {
-            mNaviPage = new TabFragmentPagerAdapter.Page<>(4, KnowledgeNavigationFragment.create(),
-                    new TabEntity(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
-                    new MainTabAdapter());
+            mNaviPage = TabFragmentPagerAdapter.Page(
+                4,
+                KnowledgeNavigationFragment.create(),
+                TabEntity(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
+                MainTabAdapter()
+            )
         }
-        pages.add(mNaviPage);
+        pages.add(mNaviPage!!)
 
         if (mMinePage == null) {
-            mMinePage = new TabFragmentPagerAdapter.Page<>(5, MineFragment.create(),
-                    new TabEntity(getString(R.string.mine), R.drawable.ic_bottom_bar_mine, -1),
-                    new MainTabAdapter());
+            mMinePage = TabFragmentPagerAdapter.Page(
+                5,
+                MineFragment.create(),
+                TabEntity(getString(R.string.mine), R.drawable.ic_bottom_bar_mine, -1),
+                MainTabAdapter()
+            )
         }
-        pages.add(mMinePage);
+        pages.add(mMinePage!!)
 
-        return pages;
+        return pages
     }
 
-    @Override
-    protected void loadData() {
-    }
+    override fun loadData() {}
 
-    @Override
-    protected void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
     }
 }

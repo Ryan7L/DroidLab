@@ -1,278 +1,217 @@
-package com.ryan.wanandroid.module.main.fragment;
+package com.ryan.wanandroid.module.main.fragment
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
-import com.chad.library.adapter.base.entity.MultiItemEntity;
-import com.kennyc.view.MultiStateView;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.core.utils.SmartRefreshUtils;
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.common.Config;
-import com.ryan.wanandroid.databinding.FragmentUserArticleBinding;
-import com.ryan.wanandroid.event.ArticleShareEvent;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.event.LoginEvent;
-import com.ryan.wanandroid.module.main.activity.ShareArticleActivity;
-import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.module.main.model.ArticleListBean;
-import com.ryan.wanandroid.module.main.model.NativeAdBean;
-import com.ryan.wanandroid.module.main.presenter.UserArticlePresenter;
-import com.ryan.wanandroid.module.main.view.UserArticleView;
-import com.ryan.wanandroid.utils.MultiStateUtils;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-import com.ryan.wanandroid.utils.UrlOpenUtils;
-import com.ryan.wanandroid.widget.CollectView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
-
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import per.goweii.actionbarex.common.ActionBarCommon;
-import per.goweii.actionbarex.common.OnActionBarChildClickListener;
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.chad.library.adapter.base.BaseQuickAdapter
+import com.chad.library.adapter.base.BaseViewHolder
+import com.chad.library.adapter.base.entity.MultiItemEntity
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.common.Config
+import com.ryan.wanandroid.databinding.FragmentUserArticleBinding
+import com.ryan.wanandroid.event.ArticleShareEvent
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.event.LoginEvent
+import com.ryan.wanandroid.module.main.activity.ShareArticleActivity
+import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
+import com.ryan.wanandroid.module.main.model.ArticleBean
+import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.module.main.model.NativeAdBean
+import com.ryan.wanandroid.module.main.presenter.UserArticlePresenter
+import com.ryan.wanandroid.module.main.view.UserArticleView
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.widget.CollectView
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 /**
  * @author CuiZhen
  * @date 2019/5/18
  * GitHub: https://github.com/goweii
  */
-public class UserArticleFragment extends BaseFragment<UserArticlePresenter, FragmentUserArticleBinding> implements UserArticleView, RvScrollTopUtils.ScrollTop {
+class UserArticleFragment : BaseFragment<UserArticlePresenter, FragmentUserArticleBinding>(),
+    UserArticleView, RvScrollTopUtils.ScrollTop {
 
-    private static final int PAGE_START = 0;
+    companion object {
+        private const val PAGE_START = 0
+        @JvmStatic
+        fun create() = UserArticleFragment()
+    }
 
-    ActionBarCommon abc;
-    MultiStateView msv;
-    SmartRefreshLayout srl;
-    RecyclerView rv;
+    private lateinit var mSmartRefreshUtils: SmartRefreshUtils
+    private lateinit var mAdapter: ArticleAdapter
 
-    private SmartRefreshUtils mSmartRefreshUtils;
-    private ArticleAdapter mAdapter;
+    private var currPage = PAGE_START
+    private var lastClickTime = 0L
 
-    private int currPage = PAGE_START;
-
-    private long lastClickTime = 0L;
-
-    public static UserArticleFragment create() {
-        return new UserArticleFragment();
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onCollectionEvent(event: CollectionEvent) {
+        if (event.articleId == -1) return
+        mAdapter.notifyCollectionEvent(event)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onCollectionEvent(CollectionEvent event) {
-        if (event.getArticleId() == -1) {
-            return;
-        }
-        mAdapter.notifyCollectionEvent(event);
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onLoginEvent(LoginEvent event) {
-        if (event.isLogin()) {
-            currPage = PAGE_START;
-            getProjectArticleList(true);
+    fun onLoginEvent(event: LoginEvent) {
+        if (event.isLogin) {
+            currPage = PAGE_START
+            getProjectArticleList(true)
         } else {
-            mAdapter.notifyAllUnCollect();
+            mAdapter.notifyAllUnCollect()
         }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onArticleShareEvent(ArticleShareEvent event) {
-        currPage = PAGE_START;
-        getProjectArticleList(true);
+    fun onArticleShareEvent(event: ArticleShareEvent) {
+        currPage = PAGE_START
+        getProjectArticleList(true)
     }
 
-    @Override
-    protected boolean isRegisterEventBus() {
-        return true;
-    }
+    override fun isRegisterEventBus() = true
 
-    @Nullable
-    @Override
-    protected FragmentUserArticleBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentUserArticleBinding.inflate(inflater, container, false);
-    }
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentUserArticleBinding.inflate(inflater, container, false)
 
-    @Nullable
-    @Override
-    protected UserArticlePresenter initPresenter() {
-        return new UserArticlePresenter();
-    }
+    override fun initPresenter() = UserArticlePresenter()
 
-    @Override
-    protected void initView() {
-        abc = binding.abc;
-        msv = binding.msv;
-        srl = binding.srl;
-        rv = binding.rv;
+    override fun initView() {
+        binding.abc.titleTextView.setOnClickListener {
+            val currClickTime = System.currentTimeMillis()
+            if (currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
+                RvScrollTopUtils.smoothScrollTop(binding.rv)
+            }
+            lastClickTime = currClickTime
+        }
+        binding.abc.setOnRightIconClickListener {
+            ShareArticleActivity.start(requireContext())
+        }
 
-        abc.getTitleTextView().setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                long currClickTime = System.currentTimeMillis();
-                if (currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-                    RvScrollTopUtils.smoothScrollTop(rv);
+        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+            pureScrollMode()
+            setRefreshListener(object : SmartRefreshUtils.RefreshListener {
+                override fun onRefresh() {
+                    currPage = PAGE_START
+                    getProjectArticleList(true)
                 }
-                lastClickTime = currClickTime;
+            })
+        }
+
+        binding.rv.layoutManager = LinearLayoutManager(context)
+
+        mAdapter = ArticleAdapter().apply {
+            setEnableLoadMore(false)
+            setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
+                getProjectArticleList(true)
+            }, binding.rv)
+            setOnItemClickListener { _, _, position ->
+                val item = getArticleItem(position) ?: return@setOnItemClickListener
+                UrlOpenUtils.with(item).open(context)
             }
-        });
-        abc.setOnRightIconClickListener(new OnActionBarChildClickListener() {
-            @Override
-            public void onClick(View v) {
-                ShareArticleActivity.start(getContext());
-            }
-        });
-        mSmartRefreshUtils = SmartRefreshUtils.with(srl);
-        mSmartRefreshUtils.pureScrollMode();
-        mSmartRefreshUtils.setRefreshListener(new SmartRefreshUtils.RefreshListener() {
-            @Override
-            public void onRefresh() {
-                currPage = PAGE_START;
-                getProjectArticleList(true);
-            }
-        });
-        rv.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new ArticleAdapter();
-        mAdapter.setEnableLoadMore(false);
-        mAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
-            @Override
-            public void onLoadMoreRequested() {
-                getProjectArticleList(true);
-            }
-        }, rv);
-        mAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-            @Override
-            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item != null) {
-                    UrlOpenUtils.Companion.with(item).open(getContext());
-                }
-            }
-        });
-        mAdapter.setOnItemChildViewClickListener(new ArticleAdapter.OnItemChildViewClickListener() {
-            @Override
-            public void onCollectClick(BaseViewHolder helper, CollectView v, int position) {
-                ArticleBean item = mAdapter.getArticleItem(position);
-                if (item != null) {
-                    if (v.isChecked()) {
-                        presenter.collect(item, v);
+            setOnItemChildViewClickListener(object : ArticleAdapter.OnItemChildViewClickListener {
+                override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
+                    val item = getArticleItem(position) ?: return
+                    if (v.isChecked) {
+                        presenter.collect(item, v)
                     } else {
-                        presenter.uncollect(item, v);
+                        presenter.uncollect(item, v)
                     }
                 }
+            })
+        }
+
+        binding.rv.adapter = mAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+            override fun onResult() {
+                MultiStateUtils.toLoading(binding.msv)
+                currPage = PAGE_START
+                getProjectArticleList(true)
             }
-        });
-        rv.setAdapter(mAdapter);
-        MultiStateUtils.setEmptyAndErrorClick(msv, new SimpleListener() {
-            @Override
-            public void onResult() {
-                MultiStateUtils.toLoading(msv);
-                currPage = PAGE_START;
-                getProjectArticleList(true);
-            }
-        });
+        })
     }
 
-    @Override
-    protected void loadData() {
-        MultiStateUtils.toLoading(msv);
-        currPage = PAGE_START;
-        presenter.getUserArticleListCache(currPage);
+    override fun loadData() {
+        MultiStateUtils.toLoading(binding.msv)
+        currPage = PAGE_START
+        presenter.getUserArticleListCache(currPage)
 
 //        if (!CDKeyUtils.getInstance().isActive()) {
-//            new NativeAdProvider(requireActivity(), getViewLifecycleOwner(), GoogleAdUnitIds.ARTICLE_LIST_NATIVE_AD).load(new SimpleCallback<NativeAd>() {
-//                @Override
-//                public void onResult(NativeAd data) {
-//                    LinearLayoutManager layoutManager = (LinearLayoutManager) rv.getLayoutManager();
-//                    if (layoutManager != null) {
-//                        int lastVisibleItemPosition = layoutManager.findLastVisibleItemPosition();
-//                        mAdapter.addData(lastVisibleItemPosition + 1, new NativeAdBean(data));
+//            NativeAdProvider(requireActivity(), viewLifecycleOwner, GoogleAdUnitIds.ARTICLE_LIST_NATIVE_AD).load(object : SimpleCallback<NativeAd> {
+//                override fun onResult(data: NativeAd) {
+//                    val layoutManager = binding.rv.layoutManager as? LinearLayoutManager
+//                    layoutManager?.let {
+//                        val lastVisibleItemPosition = it.findLastVisibleItemPosition()
+//                        mAdapter.addData(lastVisibleItemPosition + 1, NativeAdBean(data))
 //                    }
 //                }
-//            });
+//            })
 //        }
     }
 
-    @Override
-    protected void onVisible(boolean isFirstVisible) {
-        super.onVisible(isFirstVisible);
+    override fun onVisible(isFirstVisible: Boolean) {
+        super.onVisible(isFirstVisible)
         if (isFirstVisible) {
-            currPage = PAGE_START;
-            getProjectArticleList(false);
+            currPage = PAGE_START
+            getProjectArticleList(false)
         }
     }
 
-    public void getProjectArticleList(boolean refresh) {
-        presenter.getUserArticleList(currPage, refresh);
+    fun getProjectArticleList(refresh: Boolean) {
+        presenter.getUserArticleList(currPage, refresh)
     }
 
-    @Override
-    public void scrollTop() {
-        if (isAdded() && !isDetached()) {
-            RvScrollTopUtils.smoothScrollTop(rv);
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(binding.rv)
         }
     }
 
-    @Override
-    public void getUserArticleListSuccess(int code, ArticleListBean data) {
-        currPage = data.getCurPage() + PAGE_START;
-        if (data.getCurPage() == 1) {
-            Map<Integer, NativeAdBean> ads = new HashMap<>(1);
-            List<MultiItemEntity> oldList = mAdapter.getData();
-            for (int i = 0; i < oldList.size(); i++) {
-                MultiItemEntity item = oldList.get(i);
-                if (item.getItemType() == ArticleAdapter.ITEM_TYPE_AD) {
-                    ads.put(i, (NativeAdBean) item);
+    override fun getUserArticleListSuccess(code: Int, data: ArticleListBean) {
+        currPage = data.curPage + PAGE_START
+        if (data.curPage == 1) {
+            // 保留广告条目位置
+            val ads = linkedMapOf<Int, NativeAdBean>()
+            val oldList = mAdapter.data
+            for (i in oldList.indices) {
+                val item = oldList[i]
+                if (item.itemType == ArticleAdapter.ITEM_TYPE_AD) {
+                    ads[i] = item as NativeAdBean
                 }
             }
-            List<MultiItemEntity> newList = new ArrayList<>(data.getDatas());
-            if (!ads.isEmpty()) {
-                for (Map.Entry<Integer, NativeAdBean> entry : ads.entrySet()) {
-                    int i = entry.getKey();
-                    if (i > 0 && i < newList.size()) {
-                        newList.add(i, entry.getValue());
+            val newList = ArrayList<MultiItemEntity>(data.datas)
+            if (ads.isNotEmpty()) {
+                for ((i, adBean) in ads) {
+                    if (i > 0 && i < newList.size) {
+                        newList.add(i, adBean)
                     } else {
-                        newList.add(entry.getValue());
+                        newList.add(adBean)
                     }
                 }
             }
-            mAdapter.setNewData(newList);
-            mAdapter.setEnableLoadMore(true);
-            if (data.getDatas() == null || data.getDatas().isEmpty()) {
-                MultiStateUtils.toEmpty(msv);
+            mAdapter.setNewData(newList)
+            mAdapter.setEnableLoadMore(true)
+            if (data.datas.isNullOrEmpty()) {
+                MultiStateUtils.toEmpty(binding.msv)
             } else {
-                MultiStateUtils.toContent(msv);
+                MultiStateUtils.toContent(binding.msv)
             }
         } else {
-            mAdapter.addData(data.getDatas());
-            mAdapter.loadMoreComplete();
+            mAdapter.addData(data.datas)
+            mAdapter.loadMoreComplete()
         }
-        if (data.isOver()) {
-            mAdapter.loadMoreEnd();
-        }
-        mSmartRefreshUtils.success();
+        if (data.isOver) mAdapter.loadMoreEnd()
+        mSmartRefreshUtils.success()
     }
 
-    @Override
-    public void getUserArticleListFailed(int code, String msg) {
-        ToastMaker.showShort(msg);
-        mSmartRefreshUtils.fail();
-        mAdapter.loadMoreFail();
-        if (currPage == PAGE_START) {
-            MultiStateUtils.toError(msv);
-        }
+    override fun getUserArticleListFailed(code: Int, msg: String) {
+        ToastMaker.showShort(msg)
+        mSmartRefreshUtils.fail()
+        mAdapter.loadMoreFail()
+        if (currPage == PAGE_START) MultiStateUtils.toError(binding.msv)
     }
 }

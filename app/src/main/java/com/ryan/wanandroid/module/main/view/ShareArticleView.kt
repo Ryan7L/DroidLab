@@ -1,16 +1,9 @@
-package com.ryan.wanandroid.module.main.view;
+package com.ryan.wanandroid.module.main.view
 
-import com.ryan.droidlab.core.base.BaseView;
+import com.ryan.droidlab.core.base.BaseView
+import per.goweii.rxhttp.request.base.BaseBean
 
-import per.goweii.rxhttp.request.base.BaseBean;
-
-/**
- * @author CuiZhen
- * @date 2019/10/12
- * GitHub: https://github.com/goweii
- */
-public interface ShareArticleView extends BaseView {
-    void shareArticleSuccess(int code, BaseBean data);
-
-    void shareArticleFailed(int code, String msg);
+interface ShareArticleView : BaseView {
+    fun shareArticleSuccess(code: Int, data: BaseBean)
+    fun shareArticleFailed(code: Int, msg: String)
 }

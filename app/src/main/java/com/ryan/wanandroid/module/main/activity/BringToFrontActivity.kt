@@ -1,40 +1,32 @@
-package com.ryan.wanandroid.module.main.activity;
+package com.ryan.wanandroid.module.main.activity
 
-import android.content.Context;
-import android.content.Intent;
-import android.view.LayoutInflater;
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import androidx.viewbinding.ViewBinding
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.BasePresenter
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.viewbinding.ViewBinding;
-
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.core.mvp.MvpPresenter;
-
-public class BringToFrontActivity extends BaseActivity {
-    public static void start(Context context) {
-        Intent intent = new Intent(context, BringToFrontActivity.class);
-        context.startActivity(intent);
+class BringToFrontActivity: BaseActivity<BasePresenter<*>, ViewBinding>() {
+    companion object{
+        @JvmStatic
+        fun start(context: Context){
+            context.startActivity(Intent(context, BringToFrontActivity::class.java))
+        }
+    }
+    override fun initViewBinding(inflater: LayoutInflater): ViewBinding? {
+        return null
     }
 
-    @Nullable
-    @Override
-    protected ViewBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return null;
+    override fun initPresenter(): BasePresenter<*>? {
+        return null
     }
 
-    @Nullable
-    @Override
-    protected MvpPresenter initPresenter() {
-        return null;
+    override fun initView() {
+        finish()
     }
 
-    @Override
-    protected void initView() {
-        finish();
+    override fun loadData() {
     }
 
-    @Override
-    protected void loadData() {
-    }
 }

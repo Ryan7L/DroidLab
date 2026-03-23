@@ -1,167 +1,122 @@
-package com.ryan.wanandroid.module.main.activity;
+package com.ryan.wanandroid.module.main.activity
 
-import android.app.Activity;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Bundle;
-import android.os.Handler;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.viewbinding.ViewBinding;
-
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.core.mvp.MvpPresenter;
-import com.ryan.droidlab.utils.LogUtils;
-import com.ryan.wanandroid.common.WanApp;
-import com.ryan.wanandroid.utils.UrlOpenUtils;
-
-import per.goweii.swipeback.SwipeBackAbility;
-import per.goweii.swipeback.SwipeBackDirection;
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.TextUtils
+import android.view.LayoutInflater
+import androidx.viewbinding.ViewBinding
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.core.mvp.MvpPresenter
+import com.ryan.droidlab.utils.LogUtils
+import com.ryan.wanandroid.common.WanApp
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import per.goweii.swipeback.SwipeBackAbility
+import per.goweii.swipeback.SwipeBackDirection
 
 /**
  * @author CuiZhen
  * @date 2019/5/7
  * GitHub: https://github.com/goweii
  */
-public class RouterActivity extends BaseActivity implements SwipeBackAbility.Direction, Runnable {
+class RouterActivity : BaseActivity<BasePresenter<*>, ViewBinding>(), SwipeBackAbility.Direction, Runnable {
 
-    private static final String TAG = RouterActivity.class.getSimpleName();
+    companion object {
+        private val TAG = RouterActivity::class.java.simpleName
+    }
+
+    private var mHandler: Handler? = null
 
     @SwipeBackDirection
-    @Override
-    public int swipeBackDirection() {
-        return 0;
-    }
+    override fun swipeBackDirection() = 0
 
-    @Nullable
-    @Override
-    protected ViewBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return null;
-    }
+    override fun initViewBinding(inflater: LayoutInflater): ViewBinding? = null
 
-    @Nullable
-    @Override
-    protected MvpPresenter initPresenter() {
-        return null;
-    }
+    override fun initPresenter(): BasePresenter<*>? = null
 
-    @Override
-    protected void initView() {
+    override fun initView() {}
 
-    }
+    override fun loadData() {}
 
-    @Override
-    protected void loadData() {
-    }
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        Activity ma = WanApp.findActivity(MainActivity.class);
-        LogUtils.i(TAG, "findActivity=" + ma);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val ma: Activity? = WanApp.findActivity(MainActivity::class.java)
+        LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
-            LogUtils.i(TAG, "start MainActivity");
-            MainActivity.start(getContext());
-            afterMainActivityStarted();
+            LogUtils.i(TAG, "start MainActivity")
+            MainActivity.start(context)
+            afterMainActivityStarted()
         } else {
-            parseIntent(getIntent());
-            finish();
+            parseIntent(intent)
+            finish()
         }
     }
 
-    @Override
-    protected void onDestroy() {
-        if (mHandler != null) {
-            mHandler.removeCallbacks(this);
-        }
-        super.onDestroy();
+    override fun onDestroy() {
+        mHandler?.removeCallbacks(this)
+        super.onDestroy()
     }
 
-    private Handler mHandler = null;
-
-    private void afterMainActivityStarted() {
-        mHandler = new Handler();
-        mHandler.postDelayed(this, 100);
+    private fun afterMainActivityStarted() {
+        mHandler = Handler(Looper.getMainLooper())
+        mHandler?.postDelayed(this, 100)
     }
 
-    @Override
-    public void run() {
-        Activity ma = WanApp.findActivity(MainActivity.class);
-        LogUtils.i(TAG, "findActivity=" + ma);
+    override fun run() {
+        val ma: Activity? = WanApp.findActivity(MainActivity::class.java)
+        LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
-            mHandler.postDelayed(this, 100);
+            mHandler?.postDelayed(this, 100)
         } else {
-            parseIntent(getIntent());
-            finish();
+            parseIntent(intent)
+            finish()
         }
     }
 
-    private void parseIntent(Intent intent) {
-        String action = intent.getAction();
-        LogUtils.d(TAG, "action=" + intent.getAction());
-        if (action == null) {
-            return;
-        }
-        switch (action) {
-            default:
-                break;
-            case Intent.ACTION_VIEW:
-                handleOpenUrl(intent.getData());
-                break;
-            case Intent.ACTION_SEND:
-                handleShareText(intent.getStringExtra(Intent.EXTRA_TEXT));
-                break;
+    private fun parseIntent(intent: Intent) {
+        val action = intent.action
+        LogUtils.d(TAG, "action=${intent.action}")
+        if (action == null) return
+        when (action) {
+            Intent.ACTION_VIEW -> handleOpenUrl(intent.data)
+            Intent.ACTION_SEND -> handleShareText(intent.getStringExtra(Intent.EXTRA_TEXT))
         }
     }
 
-    private void handleOpenUrl(Uri data) {
-        LogUtils.d(TAG, "data=" + data);
-        if (data == null) {
-            return;
-        }
-        String scheme = data.getScheme();
-        if (!TextUtils.equals(scheme, "http") && !TextUtils.equals(scheme, "https")) {
-            return;
-        }
-        UrlOpenUtils.Companion
-                .with(data.toString())
-                .open(getContext());
+    private fun handleOpenUrl(data: Uri?) {
+        LogUtils.d(TAG, "data=$data")
+        if (data == null) return
+        val scheme = data.scheme
+        if (!TextUtils.equals(scheme, "http") && !TextUtils.equals(scheme, "https")) return
+        UrlOpenUtils.with(data.toString()).open(context)
     }
 
-    private void handleShareText(String sharedText) {
+    private fun handleShareText(sharedText: String?) {
         try {
-            LogUtils.d(TAG, "sharedText=" + sharedText);
-            if (TextUtils.isEmpty(sharedText)) {
-                return;
-            }
-            int urlStartIndex = sharedText.indexOf("https://");
+            LogUtils.d(TAG, "sharedText=$sharedText")
+            if (TextUtils.isEmpty(sharedText)) return
+            var urlStartIndex = sharedText!!.indexOf("https://")
             if (urlStartIndex < 0) {
-                urlStartIndex = sharedText.indexOf("http://");
+                urlStartIndex = sharedText.indexOf("http://")
             }
-            if (urlStartIndex < 0) {
-                return;
+            if (urlStartIndex < 0) return
+            val msg = if (urlStartIndex > 0) sharedText.substring(0, urlStartIndex - 1) else ""
+            LogUtils.d(TAG, "sharedMsg=$msg")
+            val urlBuilder = StringBuilder()
+            for (i in urlStartIndex until sharedText.length) {
+                val c = sharedText[i]
+                if (c == ' ') break
+                urlBuilder.append(c)
             }
-            String msg = "";
-            if (urlStartIndex > 0) {
-                msg = sharedText.substring(0, urlStartIndex - 1);
-            }
-            LogUtils.d(TAG, "sharedMsg=" + msg);
-            StringBuilder urlBuilder = new StringBuilder();
-            for (int i = urlStartIndex; i < sharedText.length(); i++) {
-                char c = sharedText.charAt(i);
-                if (c == ' ') {
-                    break;
-                }
-                urlBuilder.append(c);
-            }
-            String url = urlBuilder.toString();
-            LogUtils.d(TAG, "sharedUrl=" + url);
-            ShareArticleActivity.start(getContext(), msg, url);
-        } catch (Exception e) {
-            e.printStackTrace();
+            val url = urlBuilder.toString()
+            LogUtils.d(TAG, "sharedUrl=$url")
+            ShareArticleActivity.start(context, msg, url)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }
