@@ -1,54 +1,45 @@
-package com.ryan.wanandroid.module.login.presenter;
+package com.ryan.wanandroid.module.login.presenter
 
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.login.model.LoginBean;
-import com.ryan.wanandroid.module.login.model.LoginRequest;
-import com.ryan.wanandroid.module.login.view.LoginView;
-import com.ryan.wanandroid.utils.UserUtils;
-
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.module.login.model.LoginBean
+import com.ryan.wanandroid.module.login.model.LoginRequest
+import com.ryan.wanandroid.module.login.view.LoginView
+import com.ryan.wanandroid.utils.UserUtils
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class LoginPresenter extends BasePresenter<LoginView> {
+class LoginPresenter : BasePresenter<LoginView>() {
 
-    public void login(String username, String password, boolean isBiometric) {
-        addToRxLife(LoginRequest.login(username, password, new RequestListener<LoginBean>() {
-            @Override
-            public void onStart() {
-                showLoadingDialog();
+    fun login(username: String, password: String, isBiometric: Boolean) {
+        addToRxLife(LoginRequest.login(username, password, object : RequestListener<LoginBean> {
+            override fun onStart() {
+                showLoadingDialog()
             }
 
-            @Override
-            public void onSuccess(int code, LoginBean data) {
-                UserUtils.getInstance().login(data);
-                if (isAttach()) {
-                    getBaseView().loginSuccess(0, UserUtils.getInstance().getLoginUser(), username, password, isBiometric);
+            override fun onSuccess(code: Int, data: LoginBean) {
+                UserUtils.getInstance().login(data)
+                if (isAttach) {
+                    baseView.loginSuccess(0, UserUtils.getInstance().loginUser, username, password, isBiometric)
                 }
-                dismissLoadingDialog();
+                dismissLoadingDialog()
             }
 
-            @Override
-            public void onFailed(int code, String msg) {
-                UserUtils.getInstance().logout();
-                if (isAttach()) {
-                    getBaseView().loginFailed(code, msg);
+            override fun onFailed(code: Int, msg: String) {
+                UserUtils.getInstance().logout()
+                if (isAttach) {
+                    baseView.loginFailed(code, msg)
                 }
-                dismissLoadingDialog();
+                dismissLoadingDialog()
             }
 
-            @Override
-            public void onError(ExceptionHandle handle) {
+            override fun onError(handle: ExceptionHandle) {}
 
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+            override fun onFinish() {}
+        }))
     }
 }
