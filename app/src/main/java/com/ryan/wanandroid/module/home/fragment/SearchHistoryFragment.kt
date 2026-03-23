@@ -1,266 +1,208 @@
-package com.ryan.wanandroid.module.home.fragment;
+package com.ryan.wanandroid.module.home.fragment
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.animation.Animation;
-import android.view.animation.ScaleAnimation;
-import android.widget.ImageView;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
-import com.google.android.flexbox.FlexboxLayoutManager;
-import com.ryan.droidlab.core.base.BaseFragment;
-import com.ryan.droidlab.ui.dialog.TipDialog;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding;
-import com.ryan.wanandroid.module.home.activity.SearchActivity;
-import com.ryan.wanandroid.module.home.model.HotKeyBean;
-import com.ryan.wanandroid.module.home.presenter.SearchHistoryPresenter;
-import com.ryan.wanandroid.module.home.view.SearchHistoryView;
-import com.ryan.wanandroid.utils.RvScrollTopUtils;
-import com.ryan.wanandroid.utils.SettingUtils;
-
-import java.util.List;
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.Animation
+import android.view.animation.ScaleAnimation
+import android.widget.ImageView
+import com.chad.library.adapter.base.BaseQuickAdapter
+import com.chad.library.adapter.base.BaseViewHolder
+import com.google.android.flexbox.FlexboxLayoutManager
+import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.ui.dialog.TipDialog
+import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
+import com.ryan.wanandroid.module.home.activity.SearchActivity
+import com.ryan.wanandroid.module.home.model.HotKeyBean
+import com.ryan.wanandroid.module.home.presenter.SearchHistoryPresenter
+import com.ryan.wanandroid.module.home.view.SearchHistoryView
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.utils.SettingUtils
 
 /**
  * @author CuiZhen
  * @date 2019/5/11
  * GitHub: https://github.com/goweii
  */
-public class SearchHistoryFragment extends BaseFragment<SearchHistoryPresenter, FragmentSearchHistoryBinding> implements SearchHistoryView {
-    private BaseQuickAdapter<HotKeyBean, BaseViewHolder> mHotAdapter;
-    private BaseQuickAdapter<String, BaseViewHolder> mHistoryAdapter;
+class SearchHistoryFragment : BaseFragment<SearchHistoryPresenter, FragmentSearchHistoryBinding>(), SearchHistoryView {
 
-    private boolean mRemoveMode = false;
-    private boolean mRemoveModeChanging = false;
-
-    public static SearchHistoryFragment create() {
-        return new SearchHistoryFragment();
+    companion object {
+        fun create() = SearchHistoryFragment()
     }
 
-    @Nullable
-    @Override
-    protected FragmentSearchHistoryBinding initViewBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        return FragmentSearchHistoryBinding.inflate(inflater, container, false);
-    }
+    private lateinit var mHotAdapter: BaseQuickAdapter<HotKeyBean, BaseViewHolder>
+    private lateinit var mHistoryAdapter: BaseQuickAdapter<String, BaseViewHolder>
 
-    @Nullable
-    @Override
-    protected SearchHistoryPresenter initPresenter() {
-        return new SearchHistoryPresenter();
-    }
-    @Override
-    protected void initView() {
-        binding.tvClean.setOnClickListener(this);
-        binding.tvDown.setOnClickListener(this);
-        binding.rvHot.setNestedScrollingEnabled(false);
-        binding.rvHot.setHasFixedSize(true);
-        binding.rvHot.setLayoutManager(new FlexboxLayoutManager(getContext()));
-        mHotAdapter = new BaseQuickAdapter<HotKeyBean, BaseViewHolder>(R.layout.rv_item_search_hot) {
-            @Override
-            protected void convert(BaseViewHolder helper, HotKeyBean item) {
-                helper.setText(R.id.tv_key, item.getName());
+    private var mRemoveMode = false
+    private var mRemoveModeChanging = false
+
+    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentSearchHistoryBinding.inflate(inflater, container, false)
+
+    override fun initPresenter() = SearchHistoryPresenter()
+
+    override fun initView() {
+        binding.tvClean.setOnClickListener(this)
+        binding.tvDown.setOnClickListener(this)
+
+        binding.rvHot.setNestedScrollingEnabled(false)
+        binding.rvHot.setHasFixedSize(true)
+        binding.rvHot.layoutManager = FlexboxLayoutManager(context)
+
+        mHotAdapter = object : BaseQuickAdapter<HotKeyBean, BaseViewHolder>(R.layout.rv_item_search_hot) {
+            override fun convert(helper: BaseViewHolder, item: HotKeyBean) {
+                helper.setText(R.id.tv_key, item.name)
             }
-        };
-        mHotAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-            @Override
-            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                HotKeyBean item = mHotAdapter.getItem(position);
-                if (item != null) {
-                    search(item.getName());
-                }
-            }
-        });
-        binding.rvHot.setAdapter(mHotAdapter);
-        binding.rvHistory.setLayoutManager(new FlexboxLayoutManager(getContext()));
-        mHistoryAdapter = new BaseQuickAdapter<String, BaseViewHolder>(R.layout.rv_item_search_history) {
-            @Override
-            protected void convert(BaseViewHolder helper, String item) {
-                helper.setText(R.id.tv_key, item);
-                helper.addOnClickListener(R.id.iv_remove);
-                ImageView iv_remove = helper.getView(R.id.iv_remove);
+        }
+        mHotAdapter.setOnItemClickListener { _, _, position ->
+            val item = mHotAdapter.getItem(position) ?: return@setOnItemClickListener
+            search(item.name)
+        }
+        binding.rvHot.adapter = mHotAdapter
+
+        binding.rvHistory.layoutManager = FlexboxLayoutManager(context)
+
+        mHistoryAdapter = object : BaseQuickAdapter<String, BaseViewHolder>(R.layout.rv_item_search_history) {
+            override fun convert(helper: BaseViewHolder, item: String) {
+                helper.setText(R.id.tv_key, item)
+                helper.addOnClickListener(R.id.iv_remove)
+                val ivRemove = helper.getView<ImageView>(R.id.iv_remove)
                 if (!mRemoveModeChanging) {
-                    helper.setVisible(R.id.iv_remove, mRemoveMode);
+                    helper.setVisible(R.id.iv_remove, mRemoveMode)
                 } else {
                     if (mRemoveMode) {
-                        ScaleAnimation scaleAnimation = new ScaleAnimation(
-                                0F, 1F, 0F, 1F,
-                                Animation.RELATIVE_TO_SELF, 0.5F,
-                                Animation.RELATIVE_TO_SELF, 0.5F
-                        );
-                        scaleAnimation.setDuration(300);
-                        scaleAnimation.setAnimationListener(new Animation.AnimationListener() {
-                            @Override
-                            public void onAnimationStart(Animation animation) {
-                                iv_remove.setVisibility(View.VISIBLE);
-                            }
-
-                            @Override
-                            public void onAnimationEnd(Animation animation) {
-                                mRemoveModeChanging = false;
-                            }
-
-                            @Override
-                            public void onAnimationRepeat(Animation animation) {
-                            }
-                        });
-                        iv_remove.startAnimation(scaleAnimation);
+                        val scaleAnimation = ScaleAnimation(
+                            0f, 1f, 0f, 1f,
+                            Animation.RELATIVE_TO_SELF, 0.5f,
+                            Animation.RELATIVE_TO_SELF, 0.5f
+                        ).apply {
+                            duration = 300
+                            setAnimationListener(object : Animation.AnimationListener {
+                                override fun onAnimationStart(animation: Animation) {
+                                    ivRemove.visibility = View.VISIBLE
+                                }
+                                override fun onAnimationEnd(animation: Animation) {
+                                    mRemoveModeChanging = false
+                                }
+                                override fun onAnimationRepeat(animation: Animation) {}
+                            })
+                        }
+                        ivRemove.startAnimation(scaleAnimation)
                     } else {
-                        ScaleAnimation scaleAnimation = new ScaleAnimation(
-                                1F, 0F, 1F, 0F,
-                                Animation.RELATIVE_TO_SELF, 0.5F,
-                                Animation.RELATIVE_TO_SELF, 0.5F
-                        );
-                        scaleAnimation.setDuration(300);
-                        scaleAnimation.setAnimationListener(new Animation.AnimationListener() {
-                            @Override
-                            public void onAnimationStart(Animation animation) {
-                            }
-
-                            @Override
-                            public void onAnimationEnd(Animation animation) {
-                                mRemoveModeChanging = false;
-                                iv_remove.setVisibility(View.INVISIBLE);
-                            }
-
-                            @Override
-                            public void onAnimationRepeat(Animation animation) {
-                            }
-                        });
-                        iv_remove.startAnimation(scaleAnimation);
+                        val scaleAnimation = ScaleAnimation(
+                            1f, 0f, 1f, 0f,
+                            Animation.RELATIVE_TO_SELF, 0.5f,
+                            Animation.RELATIVE_TO_SELF, 0.5f
+                        ).apply {
+                            duration = 300
+                            setAnimationListener(object : Animation.AnimationListener {
+                                override fun onAnimationStart(animation: Animation) {}
+                                override fun onAnimationEnd(animation: Animation) {
+                                    mRemoveModeChanging = false
+                                    ivRemove.visibility = View.INVISIBLE
+                                }
+                                override fun onAnimationRepeat(animation: Animation) {}
+                            })
+                        }
+                        ivRemove.startAnimation(scaleAnimation)
                     }
                 }
             }
-        };
-        mHistoryAdapter.setOnItemLongClickListener(new BaseQuickAdapter.OnItemLongClickListener() {
-            @Override
-            public boolean onItemLongClick(BaseQuickAdapter adapter, View view, int position) {
-                changeRemoveMode(!mRemoveMode);
-                return true;
+        }
+
+        mHistoryAdapter.setOnItemLongClickListener { _, _, _ ->
+            changeRemoveMode(!mRemoveMode)
+            true
+        }
+        mHistoryAdapter.setOnItemClickListener { _, _, position ->
+            if (!mRemoveMode) {
+                val key = mHistoryAdapter.getItem(position) ?: return@setOnItemClickListener
+                search(key)
             }
-        });
-        mHistoryAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-            @Override
-            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                if (!mRemoveMode) {
-                    String key = mHistoryAdapter.getItem(position);
-                    search(key);
-                }
-            }
-        });
-        mHistoryAdapter.setOnItemChildClickListener(new BaseQuickAdapter.OnItemChildClickListener() {
-            @Override
-            public void onItemChildClick(BaseQuickAdapter adapter, View view, int position) {
-                mHistoryAdapter.remove(position);
-                presenter.saveHistory(mHistoryAdapter.getData());
-            }
-        });
-        binding.rvHistory.setAdapter(mHistoryAdapter);
+        }
+        mHistoryAdapter.setOnItemChildClickListener { _, _, position ->
+            mHistoryAdapter.remove(position)
+            presenter.saveHistory(mHistoryAdapter.data)
+        }
+
+        binding.rvHistory.adapter = mHistoryAdapter
     }
 
-    @Override
-    protected void loadData() {
-        presenter.getHotKeyList();
-        mHistoryAdapter.setNewData(presenter.getHistory());
-        changeHistoryVisible();
+    override fun loadData() {
+        presenter.getHotKeyList()
+        mHistoryAdapter.setNewData(presenter.getHistory())
+        changeHistoryVisible()
     }
 
-    private void changeHistoryVisible() {
-        if (mHistoryAdapter == null) {
-            binding.llHistory.setVisibility(View.GONE);
+    private fun changeHistoryVisible() {
+        binding.llHistory.visibility = if (mHistoryAdapter.data.isEmpty()) {
+            View.GONE
         } else {
-            if (mHistoryAdapter.getData().isEmpty()) {
-                binding.llHistory.setVisibility(View.GONE);
-            } else {
-                binding.llHistory.setVisibility(View.VISIBLE);
-            }
+            View.VISIBLE
         }
     }
 
-    private void changeRemoveMode(boolean removeMode) {
-        if (mRemoveMode == removeMode) {
-            return;
-        }
-        mRemoveModeChanging = true;
-        mRemoveMode = removeMode;
-        mHistoryAdapter.notifyDataSetChanged();
+    private fun changeRemoveMode(removeMode: Boolean) {
+        if (mRemoveMode == removeMode) return
+        mRemoveModeChanging = true
+        mRemoveMode = removeMode
+        mHistoryAdapter.notifyDataSetChanged()
         if (removeMode) {
-            binding.tvDown.setVisibility(View.VISIBLE);
-            binding.tvClean.setVisibility(View.GONE);
+            binding.tvDown.visibility = View.VISIBLE
+            binding.tvClean.visibility = View.GONE
         } else {
-            binding.tvDown.setVisibility(View.GONE);
-            binding.tvClean.setVisibility(View.VISIBLE);
+            binding.tvDown.visibility = View.GONE
+            binding.tvClean.visibility = View.VISIBLE
         }
     }
 
-    private void search(String key) {
-        if (getActivity() instanceof SearchActivity) {
-            SearchActivity activity = (SearchActivity) getActivity();
-            activity.search(key);
+    private fun search(key: String) {
+        (activity as? SearchActivity)?.search(key)
+    }
+
+    override fun onClick(v: View) {
+        super.onClick(v)
+    }
+
+    override fun onClick2(v: View) {
+        when (v.id) {
+            R.id.tv_clean -> {
+                TipDialog.with(context)
+                    .message(R.string.make_sure_you_want_to_clear_your_search_history)
+                    .onYes(object : SimpleCallback<Void> {
+                        override fun onResult(data: Void?) {
+                            mHistoryAdapter.setNewData(null)
+                            changeHistoryVisible()
+                            presenter.saveHistory(null)
+                        }
+                    })
+                    .show()
+            }
+            R.id.tv_down -> changeRemoveMode(false)
         }
     }
 
-
-    @Override
-    public void onClick(View v) {
-        super.onClick(v);
-    }
-
-    @Override
-    protected void onClick2(View v) {
-        switch (v.getId()) {
-            default:
-                break;
-            case R.id.tv_clean:
-                TipDialog.with(getContext())
-                        .message(R.string.make_sure_you_want_to_clear_your_search_history)
-                        .onYes(new SimpleCallback<Void>() {
-                            @Override
-                            public void onResult(Void data) {
-                                mHistoryAdapter.setNewData(null);
-                                changeHistoryVisible();
-                                presenter.saveHistory(null);
-                            }
-                        })
-                        .show();
-                break;
-            case R.id.tv_down:
-                changeRemoveMode(false);
-                break;
+    fun addHistory(key: String) {
+        val datas = mHistoryAdapter.data
+        val index = datas.indexOf(key)
+        if (index == 0) return
+        if (index > 0) mHistoryAdapter.remove(index)
+        mHistoryAdapter.addData(0, key)
+        val max = SettingUtils.getInstance().getSearchHistoryMaxCount()
+        val list = mHistoryAdapter.data
+        if (list.size > max) {
+            mHistoryAdapter.remove(list.size - 1)
         }
+        RvScrollTopUtils.smoothScrollTop(binding.rvHistory)
+        presenter.saveHistory(mHistoryAdapter.data)
+        changeHistoryVisible()
     }
 
-    public void addHistory(String key) {
-        List<String> datas = mHistoryAdapter.getData();
-        int index = datas.indexOf(key);
-        if (index == 0) {
-            return;
-        }
-        if (index > 0) {
-            mHistoryAdapter.remove(index);
-        }
-        mHistoryAdapter.addData(0, key);
-        int max = SettingUtils.getInstance().getSearchHistoryMaxCount();
-        List<String> list = mHistoryAdapter.getData();
-        if (list.size() > max) {
-            mHistoryAdapter.remove(list.size() - 1);
-        }
-        RvScrollTopUtils.smoothScrollTop(binding.rvHistory);
-        presenter.saveHistory(mHistoryAdapter.getData());
-        changeHistoryVisible();
+    override fun getHotKeyListSuccess(code: Int, data: List<HotKeyBean>) {
+        mHotAdapter.setNewData(data)
     }
 
-    @Override
-    public void getHotKeyListSuccess(int code, List<HotKeyBean> data) {
-        mHotAdapter.setNewData(data);
-    }
-
-    @Override
-    public void getHotKeyListFail(int code, String msg) {
-    }
+    override fun getHotKeyListFail(code: Int, msg: String) {}
 }

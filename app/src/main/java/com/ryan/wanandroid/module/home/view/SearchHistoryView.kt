@@ -1,17 +1,14 @@
-package com.ryan.wanandroid.module.home.view;
+package com.ryan.wanandroid.module.home.view
 
-import com.ryan.droidlab.core.base.BaseView;
-import com.ryan.wanandroid.module.home.model.HotKeyBean;
-
-import java.util.List;
+import com.ryan.droidlab.core.base.BaseView
+import com.ryan.wanandroid.module.home.model.HotKeyBean
 
 /**
  * @author CuiZhen
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-public interface SearchHistoryView extends BaseView {
-    void getHotKeyListSuccess(int code, List<HotKeyBean> data);
-
-    void getHotKeyListFail(int code, String msg);
+interface SearchHistoryView : BaseView {
+    fun getHotKeyListSuccess(code: Int, data: List<HotKeyBean>)
+    fun getHotKeyListFail(code: Int, msg: String)
 }

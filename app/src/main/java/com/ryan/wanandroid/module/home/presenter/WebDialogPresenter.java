@@ -133,19 +133,13 @@ public class WebDialogPresenter extends BasePresenter<WebDialogView> {
     }
 
     public void isReadLater(String articleUrl, SimpleCallback<Boolean> callback) {
-        mReadLaterExecutor.findByLink(articleUrl, new SimpleCallback<List<ReadLaterModel>>() {
-            @Override
-            public void onResult(List<ReadLaterModel> data) {
-                if (isAttach()) {
-                    callback.onResult(data != null && !data.isEmpty());
-                }
+        mReadLaterExecutor.findByLink(articleUrl, data -> {
+            if (isAttach()) {
+                callback.onResult(data != null && !data.isEmpty());
             }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
-                if (isAttach()) {
-                    callback.onResult(false);
-                }
+        }, () -> {
+            if (isAttach()) {
+                callback.onResult(false);
             }
         });
     }

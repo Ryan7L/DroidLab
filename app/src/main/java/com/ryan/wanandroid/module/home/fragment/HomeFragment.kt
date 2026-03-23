@@ -185,7 +185,7 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
 
     override fun initView() {
         binding.abc.setOnRightIconClickListener { _ ->
-            SearchActivity.start(context)
+            SearchActivity.start(requireContext())
         }
         binding.abc.setOnLeftIconClickListener { _ ->
             activity?.let { ScanActivity.start(it) }

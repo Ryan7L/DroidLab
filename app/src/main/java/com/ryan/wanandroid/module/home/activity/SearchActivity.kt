@@ -1,195 +1,158 @@
-package com.ryan.wanandroid.module.home.activity;
+package com.ryan.wanandroid.module.home.activity
 
-import android.content.Context;
-import android.content.Intent;
-import android.text.Editable;
-import android.text.TextUtils;
-import android.text.TextWatcher;
-import android.view.KeyEvent;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
-import android.widget.TextView;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
-
-import com.ryan.droidlab.core.base.BaseActivity;
-import com.ryan.droidlab.core.base.BasePresenter;
-import com.ryan.droidlab.utils.EditTextUtils;
-import com.ryan.droidlab.utils.InputMethodUtils;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.databinding.ActivitySearchBinding;
-import com.ryan.wanandroid.module.home.fragment.SearchHistoryFragment;
-import com.ryan.wanandroid.module.home.fragment.SearchResultFragment;
-
-import per.goweii.actionbarex.common.ActionIconView;
+import android.content.Context
+import android.content.Intent
+import android.text.Editable
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.view.KeyEvent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import androidx.fragment.app.Fragment
+import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.BasePresenter
+import com.ryan.droidlab.utils.EditTextUtils
+import com.ryan.droidlab.utils.InputMethodUtils
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.databinding.ActivitySearchBinding
+import com.ryan.wanandroid.module.home.fragment.SearchHistoryFragment
+import com.ryan.wanandroid.module.home.fragment.SearchResultFragment
 
 /**
  * @author CuiZhen
  * @date 2019/5/18
  * GitHub: https://github.com/goweii
  */
-public class SearchActivity extends BaseActivity<BasePresenter, ActivitySearchBinding> {
+class SearchActivity : BaseActivity<BasePresenter<*>, ActivitySearchBinding>() {
 
-    ActionIconView aiv_back;
-    ActionIconView aiv_clear;
-    ActionIconView aiv_search;
-    EditText et_search;
-
-    private SearchHistoryFragment mSearchHistoryFragment;
-    private SearchResultFragment mSearchResultFragment;
-    private FragmentManager mFragmentManager;
-
-    private boolean mIsResultPage = false;
-
-    public static void start(Context context) {
-        Intent intent = new Intent(context, SearchActivity.class);
-        context.startActivity(intent);
+    companion object {
+        @JvmStatic
+        fun start(context: Context) {
+            context.startActivity(Intent(context, SearchActivity::class.java))
+        }
     }
 
-    @Nullable
-    @Override
-    protected ActivitySearchBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return ActivitySearchBinding.inflate(inflater);
-    }
+    private lateinit var mSearchHistoryFragment: SearchHistoryFragment
+    private lateinit var mSearchResultFragment: SearchResultFragment
 
-    @Nullable
-    @Override
-    protected BasePresenter initPresenter() {
-        return null;
-    }
+    private var mIsResultPage = false
 
-    @Override
-    protected void initView() {
-        aiv_back = binding.ab.getView(R.id.aiv_back);
-        aiv_clear = binding.ab.getView(R.id.aiv_clear);
-        aiv_search = binding.ab.getView(R.id.aiv_search);
-        et_search = binding.ab.getView(R.id.et_search);
-        aiv_back.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (mIsResultPage) {
-                    showHistoryFragment();
-                } else {
-                    finish();
-                }
-            }
-        });
-        aiv_search.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String key = et_search.getText().toString();
-                search(key);
-            }
-        });
-        aiv_clear.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                et_search.setText("");
-                InputMethodUtils.hide(et_search);
-                et_search.clearFocus();
-            }
-        });
-        et_search.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
+    override fun initViewBinding(inflater: LayoutInflater) =
+        ActivitySearchBinding.inflate(inflater)
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
+    override fun initPresenter(): BasePresenter<*>? = null
 
-            @Override
-            public void afterTextChanged(Editable s) {
-                String key = et_search.getText().toString();
+    override fun initView() {
+        val aivBack = binding.ab.getView<per.goweii.actionbarex.common.ActionIconView>(R.id.aiv_back)
+        val aivClear = binding.ab.getView<per.goweii.actionbarex.common.ActionIconView>(R.id.aiv_clear)
+        val aivSearch = binding.ab.getView<per.goweii.actionbarex.common.ActionIconView>(R.id.aiv_search)
+        val etSearch = binding.ab.getView<android.widget.EditText>(R.id.et_search)
+
+        aivBack.setOnClickListener {
+            if (mIsResultPage) showHistoryFragment() else finish()
+        }
+
+        aivSearch.setOnClickListener {
+            search(etSearch.text.toString())
+        }
+
+        aivClear.setOnClickListener {
+            etSearch.setText("")
+            InputMethodUtils.hide(etSearch)
+            etSearch.clearFocus()
+        }
+
+        etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable) {
+                val key = etSearch.text.toString()
                 if (TextUtils.isEmpty(key)) {
-                    aiv_clear.setVisibility(View.INVISIBLE);
-                    showHistoryFragment();
-                    mSearchResultFragment.clear();
+                    aivClear.visibility = View.INVISIBLE
+                    showHistoryFragment()
+                    mSearchResultFragment.clear()
                 } else {
-                    aiv_clear.setVisibility(View.VISIBLE);
+                    aivClear.visibility = View.VISIBLE
                 }
             }
-        });
-        et_search.setOnEditorActionListener(new TextView.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                if ((actionId == EditorInfo.IME_ACTION_SEARCH)) {
-                    String key = et_search.getText().toString();
-                    search(key);
-                    return true;
-                }
-                return false;
+        })
+
+        etSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                search(etSearch.text.toString())
+                true
+            } else {
+                false
             }
-        });
-        mFragmentManager = getSupportFragmentManager();
-        FragmentTransaction transaction = mFragmentManager.beginTransaction();
-        Fragment searchHistoryFragment = mFragmentManager.findFragmentByTag(SearchHistoryFragment.class.getName());
-        if (searchHistoryFragment == null) {
-            mSearchHistoryFragment = SearchHistoryFragment.create();
-            transaction.add(R.id.fl, mSearchHistoryFragment, SearchHistoryFragment.class.getName());
-        } else {
-            mSearchHistoryFragment = (SearchHistoryFragment) searchHistoryFragment;
         }
-        Fragment searchResultFragment = mFragmentManager.findFragmentByTag(SearchResultFragment.class.getName());
-        if (searchResultFragment == null) {
-            mSearchResultFragment = SearchResultFragment.create();
-            transaction.add(R.id.fl, mSearchResultFragment, SearchResultFragment.class.getName());
+
+        val fm = supportFragmentManager
+        val transaction = fm.beginTransaction()
+
+        val existingHistory = fm.findFragmentByTag(SearchHistoryFragment::class.java.name)
+        mSearchHistoryFragment = if (existingHistory == null) {
+            SearchHistoryFragment.create().also {
+                transaction.add(R.id.fl, it, SearchHistoryFragment::class.java.name)
+            }
         } else {
-            mSearchResultFragment = (SearchResultFragment) searchResultFragment;
+            existingHistory as SearchHistoryFragment
         }
-        transaction.show(mSearchHistoryFragment);
-        transaction.hide(mSearchResultFragment);
-        transaction.commit();
+
+        val existingResult = fm.findFragmentByTag(SearchResultFragment::class.java.name)
+        mSearchResultFragment = if (existingResult == null) {
+            SearchResultFragment.create().also {
+                transaction.add(R.id.fl, it, SearchResultFragment::class.java.name)
+            }
+        } else {
+            existingResult as SearchResultFragment
+        }
+
+        transaction.show(mSearchHistoryFragment)
+        transaction.hide(mSearchResultFragment)
+        transaction.commit()
     }
 
-    @Override
-    protected void loadData() {
-    }
+    override fun loadData() {}
 
-    @Override
-    public void onBackPressed() {
+    override fun onBackPressed() {
         if (mIsResultPage) {
-            showHistoryFragment();
+            showHistoryFragment()
         } else {
-            super.onBackPressed();
+            super.onBackPressed()
         }
     }
 
-    public void search(String key) {
-        InputMethodUtils.hide(et_search);
-        et_search.clearFocus();
+    fun search(key: String) {
+        val etSearch = binding.ab.getView<android.widget.EditText>(R.id.et_search)
+        InputMethodUtils.hide(etSearch)
+        etSearch.clearFocus()
         if (TextUtils.isEmpty(key)) {
-            showHistoryFragment();
-            mSearchResultFragment.clear();
+            showHistoryFragment()
+            mSearchResultFragment.clear()
         } else {
-            EditTextUtils.setTextWithSelection(et_search, key);
-            showResultFragment();
-            mSearchHistoryFragment.addHistory(key);
-            mSearchResultFragment.search(key);
+            EditTextUtils.setTextWithSelection(etSearch, key)
+            showResultFragment()
+            mSearchHistoryFragment.addHistory(key)
+            mSearchResultFragment.search(key)
         }
     }
 
-    private void showHistoryFragment() {
-        if (!mIsResultPage) return;
-        mIsResultPage = false;
-        FragmentTransaction t = mFragmentManager.beginTransaction();
-        t.hide(mSearchResultFragment);
-        t.show(mSearchHistoryFragment);
-        t.commit();
+    private fun showHistoryFragment() {
+        if (!mIsResultPage) return
+        mIsResultPage = false
+        supportFragmentManager.beginTransaction()
+            .hide(mSearchResultFragment)
+            .show(mSearchHistoryFragment)
+            .commit()
     }
 
-    private void showResultFragment() {
-        if (mIsResultPage) return;
-        mIsResultPage = true;
-        FragmentTransaction t = mFragmentManager.beginTransaction();
-        t.hide(mSearchHistoryFragment);
-        t.show(mSearchResultFragment);
-        t.commit();
+    private fun showResultFragment() {
+        if (mIsResultPage) return
+        mIsResultPage = true
+        supportFragmentManager.beginTransaction()
+            .hide(mSearchHistoryFragment)
+            .show(mSearchResultFragment)
+            .commit()
     }
 }
