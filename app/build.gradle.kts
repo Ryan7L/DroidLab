@@ -51,7 +51,7 @@ android {
 
     defaultConfig {
         applicationId = "com.ryan.wanandroid"
-        minSdk = 21
+        minSdk = 23
         targetSdk = 35
         versionCode = 91
         versionName = "2.3.5"
@@ -202,7 +202,9 @@ android {
 kapt {
     correctErrorTypes = true
 }
-
+configurations.all {
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-android-extensions-runtime")
+}
 // ===================== 依赖 =====================
 dependencies {
     implementation(libs.androidx.core)
