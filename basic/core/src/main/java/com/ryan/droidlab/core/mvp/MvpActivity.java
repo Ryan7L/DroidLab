@@ -3,11 +3,13 @@ package com.ryan.droidlab.core.mvp;
 import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.ryan.droidlab.utils.ClickHelper;
@@ -18,9 +20,22 @@ import com.ryan.droidlab.utils.ClickHelper;
  * @version v1.0.0
  * @date 2018/4/4-下午1:23
  */
-public abstract class MvpActivity<P extends MvpPresenter, V extends ViewBinding> extends CacheActivity implements MvpView, View.OnClickListener {
+public abstract class MvpActivity<P extends MvpPresenter, V extends ViewBinding> extends AppCompatActivity implements MvpView, View.OnClickListener {
     public P presenter;
     public V binding;
+    private SparseArray<View> mViewCaches = null;
+
+    public <T extends View> T findViewById(int id) {
+        if (mViewCaches == null) {
+            mViewCaches = new SparseArray<>();
+        }
+        View view = mViewCaches.get(id);
+        if (view == null) {
+            view = getWindow().getDecorView().findViewById(android.R.id.content).findViewById(id);
+            mViewCaches.put(id, view);
+        }
+        return (T) view;
+    }
 
     /**
      * 初始化ViewBinding

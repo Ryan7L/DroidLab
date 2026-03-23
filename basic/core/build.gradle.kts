@@ -84,5 +84,5 @@ dependencies {
 
     api (libs.swipeback)
 
-    api (libs.lazyfragment)
+//    api (libs.lazyfragment)
 }

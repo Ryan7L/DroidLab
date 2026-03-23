@@ -13,7 +13,6 @@ import androidx.fragment.app.Fragment;
 import androidx.viewbinding.ViewBinding;
 
 import com.ryan.droidlab.utils.ClickHelper;
-import per.goweii.lazyfragment.LazyFragment;
 
 /**
  * @author Cuizhen
@@ -87,7 +86,7 @@ public abstract class MvpFragment<T extends MvpPresenter, V extends ViewBinding>
         if (binding != null) {
             view = binding.getRoot();
         }
-        mRootView = view;
+        setRootView(view);
         return view;
     }
 
@@ -147,12 +146,7 @@ public abstract class MvpFragment<T extends MvpPresenter, V extends ViewBinding>
     @Override
     public void onClick(final View v) {
         if (!onClick1(v)) {
-            ClickHelper.onlyFirstSameView(v, new ClickHelper.Callback() {
-                @Override
-                public void onClick(View view) {
-                    onClick2(view);
-                }
-            });
+            ClickHelper.onlyFirstSameView(v, view -> onClick2(view));
         }
     }
 }
