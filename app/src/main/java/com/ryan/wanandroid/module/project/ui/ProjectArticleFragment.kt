@@ -1,11 +1,17 @@
-package com.ryan.wanandroid.module.project.fragment
+package com.ryan.wanandroid.module.project.ui
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewbinding.ViewBinding
 import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.databinding.FragmentProjectArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
@@ -14,19 +20,19 @@ import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.ChapterBean
-import com.ryan.wanandroid.module.project.presenter.ProjectArticlePresenter
-import com.ryan.wanandroid.module.project.view.ProjectArticleView
+
+import com.ryan.wanandroid.module.project.vm.ProjectArticleViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
-class ProjectArticleFragment :
-    BaseFragment<ProjectArticlePresenter, FragmentProjectArticleBinding>(),
-    ProjectArticleView {
-
+class ProjectArticleFragment : BaseMvvmFragment() {
+    override val vb: FragmentProjectArticleBinding by viewBinding(FragmentProjectArticleBinding::inflate)
+    override val vm: ProjectArticleViewModel by viewModels()
     companion object {
         private const val PAGE_START = 1
 
@@ -47,22 +53,15 @@ class ProjectArticleFragment :
 
     private var currPage = PAGE_START
 
-    override fun isRegisterEventBus() = true
-
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ) = FragmentProjectArticleBinding.inflate(inflater, container, false)
-
-    override fun initPresenter() = ProjectArticlePresenter()
-
-    override fun initView() {
+    override val isRegisterEventBus: Boolean
+        get() = true
+    override fun initViews() {
         arguments?.let {
             chapterBean = it.getSerializable("chapterBean") as? ChapterBean
             position = it.getInt("position", -1)
         }
 
-        smartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+        smartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener {
                 currPage = PAGE_START
@@ -70,7 +69,7 @@ class ProjectArticleFragment :
             }
         }
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(context)
 
         adapter = ArticleAdapter().apply {
             setEnableLoadMore(false)
@@ -78,7 +77,7 @@ class ProjectArticleFragment :
             setOnLoadMoreListener({
                 currPage++
                 getProjectArticleList(false)
-            }, binding.rv)
+            }, vb.rv)
 
             setOnItemClickListener { _, _, pos ->
                 getArticleItem(pos)?.let {
@@ -90,19 +89,19 @@ class ProjectArticleFragment :
                 if (view is CollectView) {
                     getArticleItem(pos)?.let {
                         if (view.isChecked) {
-                            presenter.collect(it, view)
+                            vm.collect(it, view)
                         } else {
-                            presenter.uncollect(it, view)
+                            vm.uncollect(it, view)
                         }
                     }
                 }
             }
         }
 
-        binding.rv.adapter = adapter
+        vb.rv.adapter = adapter
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            MultiStateUtils.toLoading(binding.msv)
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
+            MultiStateUtils.toLoading(vb.msv)
             currPage = PAGE_START
             getProjectArticleList(false)
         }
@@ -110,26 +109,33 @@ class ProjectArticleFragment :
 
     override fun loadData() {
         chapterBean?.let {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getProjectArticleListCache(it.id, currPage)
-        } ?: MultiStateUtils.toError(binding.msv)
-    }
-
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible) {
+            MultiStateUtils.toLoading(vb.msv)
             currPage = PAGE_START
             getProjectArticleList(false)
-        }
+        } ?: MultiStateUtils.toError(vb.msv)
+
     }
+
+
 
     private fun getProjectArticleList(refresh: Boolean) {
         chapterBean?.let {
-            presenter.getProjectArticleList(it.id, currPage, refresh)
+            vm.getProjectArticleList(it.id, currPage, refresh)
         }
     }
 
-    override fun getProjectArticleListSuccess(code: Int, data: ArticleListBean) {
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.articleState.collectIn(scope){
+            it?.onSuccess { data->
+                getProjectArticleListSuccess(data)
+            }?.onFailure { e->
+                getProjectArticleListFailed(e.message?:"未知错误")
+            }
+        }
+    }
+
+    private fun getProjectArticleListSuccess( data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
 
         if (data.curPage == 1) {
@@ -137,9 +143,9 @@ class ProjectArticleFragment :
             adapter.setEnableLoadMore(true)
 
             if (data.datas.isNullOrEmpty()) {
-                MultiStateUtils.toEmpty(binding.msv)
+                MultiStateUtils.toEmpty(vb.msv)
             } else {
-                MultiStateUtils.toContent(binding.msv)
+                MultiStateUtils.toContent(vb.msv)
             }
         } else {
             adapter.addData(data.datas)
@@ -153,13 +159,13 @@ class ProjectArticleFragment :
         smartRefreshUtils.success()
     }
 
-    override fun getProjectArticleListFailed(code: Int, msg: String?) {
+    private fun getProjectArticleListFailed(msg: String?) {
         ToastMaker.showShort(msg)
         smartRefreshUtils.fail()
         adapter.loadMoreFail()
 
         if (currPage == PAGE_START) {
-            MultiStateUtils.toError(binding.msv)
+            MultiStateUtils.toError(vb.msv)
         }
     }
 
@@ -190,7 +196,7 @@ class ProjectArticleFragment :
         if (position != event.position) return
 
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
         }
     }
 }

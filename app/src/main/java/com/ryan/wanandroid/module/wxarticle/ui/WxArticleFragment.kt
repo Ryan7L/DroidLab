@@ -1,11 +1,12 @@
-package com.ryan.wanandroid.module.wxarticle.fragment
+package com.ryan.wanandroid.module.wxarticle.ui
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.databinding.FragmentWxArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
@@ -14,17 +15,18 @@ import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.ChapterBean
-import com.ryan.wanandroid.module.wxarticle.presenter.WxArticlePresenter
-import com.ryan.wanandroid.module.wxarticle.view.WxArticleView
+import com.ryan.wanandroid.module.wxarticle.vm.WxArticleViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
-class WxArticleFragment :
-    BaseFragment<WxArticlePresenter, FragmentWxArticleBinding>(),
-    WxArticleView {
+class WxArticleFragment : BaseMvvmFragment() {
+
+    override val vb: FragmentWxArticleBinding by viewBinding(FragmentWxArticleBinding::inflate)
+    override val vm: WxArticleViewModel by viewModels()
 
     companion object {
         private const val PAGE_START = 1
@@ -47,26 +49,16 @@ class WxArticleFragment :
 
     private var currPage = PAGE_START
 
-    override fun isRegisterEventBus(): Boolean = true
+    override val isRegisterEventBus: Boolean
+        get() = true
 
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentWxArticleBinding {
-        return FragmentWxArticleBinding.inflate(inflater, container, false)
-    }
-
-    override fun initPresenter(): WxArticlePresenter {
-        return WxArticlePresenter()
-    }
-
-    override fun initView() {
+    override fun initViews() {
         arguments?.let {
             chapterBean = it.getSerializable("chapterBean") as? ChapterBean
             position = it.getInt("position", -1)
         }
 
-        smartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+        smartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener {
                 currPage = PAGE_START
@@ -74,33 +66,33 @@ class WxArticleFragment :
             }
         }
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(context)
 
         adapter = ArticleAdapter().apply {
             setEnableLoadMore(false)
 
             setOnLoadMoreListener({
                 getWxArticleList(false)
-            }, binding.rv)
+            }, vb.rv)
 
             setOnItemChildViewClickListener { helper, view, pos ->
                 if (view is CollectView) {
                     val item = getArticleItem(pos)
                     item?.let {
                         if (view.isChecked) {
-                            presenter.collect(it, view)
+                            vm.collect(it, view)
                         } else {
-                            presenter.uncollect(it, view)
+                            vm.uncollect(it, view)
                         }
                     }
                 }
             }
         }
 
-        binding.rv.adapter = adapter
+        vb.rv.adapter = adapter
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            MultiStateUtils.toLoading(binding.msv)
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
+            MultiStateUtils.toLoading(vb.msv)
             currPage = PAGE_START
             getWxArticleList(false)
         }
@@ -108,28 +100,22 @@ class WxArticleFragment :
 
     override fun loadData() {
         chapterBean?.let {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getWxArticleListCache(it.id, currPage)
+            MultiStateUtils.toLoading(vb.msv)
+            currPage = PAGE_START
+            getWxArticleList(false)
         } ?: run {
-            MultiStateUtils.toError(binding.msv)
+            MultiStateUtils.toError(vb.msv)
         }
     }
 
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible) {
-            currPage = PAGE_START
-            getWxArticleList(false)
-        }
-    }
 
     private fun getWxArticleList(refresh: Boolean) {
         chapterBean?.let {
-            presenter.getWxArticleList(it.id, currPage, refresh)
+            vm.getWxArticleList(it.id, currPage, refresh)
         }
     }
 
-    override fun getWxArticleListSuccess(code: Int, data: ArticleListBean) {
+    private fun getWxArticleListSuccess(data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
 
         if (data.curPage == 1) {
@@ -137,9 +123,9 @@ class WxArticleFragment :
             adapter.setEnableLoadMore(true)
 
             if (data.datas.isNullOrEmpty()) {
-                MultiStateUtils.toEmpty(binding.msv)
+                MultiStateUtils.toEmpty(vb.msv)
             } else {
-                MultiStateUtils.toContent(binding.msv)
+                MultiStateUtils.toContent(vb.msv)
             }
         } else {
             adapter.addData(data.datas)
@@ -153,19 +139,30 @@ class WxArticleFragment :
         smartRefreshUtils.success()
     }
 
-    override fun getWxArticleListFailed(code: Int, msg: String?) {
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.articleState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getWxArticleListSuccess(data)
+            }?.onFailure { e ->
+                getWxArticleListFailed(e.message ?: "未知错误")
+            }
+        }
+    }
+
+    private fun getWxArticleListFailed(msg: String?) {
         ToastMaker.showShort(msg)
         smartRefreshUtils.fail()
         adapter.loadMoreFail()
 
         if (currPage == PAGE_START) {
-            MultiStateUtils.toError(binding.msv)
+            MultiStateUtils.toError(vb.msv)
         }
     }
 
-    override fun getWxArticleListSearchSuccess(code: Int, data: ArticleListBean) {}
+    private fun getWxArticleListSearchSuccess(code: Int, data: ArticleListBean) {}
 
-    override fun getWxArticleListSearchFailed(code: Int, msg: String?) {}
+    private fun getWxArticleListSearchFailed(code: Int, msg: String?) {}
 
     // ================= EventBus =================
 
@@ -194,7 +191,7 @@ class WxArticleFragment :
         if (position != event.position) return
 
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
         }
     }
 }

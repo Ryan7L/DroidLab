@@ -1,18 +1,26 @@
-package com.ryan.wanandroid.module.project.presenter
+package com.ryan.wanandroid.module.project.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.project.model.ProjectRequest
-import com.ryan.wanandroid.module.project.view.ProjectArticleView
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-class ProjectArticlePresenter : BasePresenter<ProjectArticleView>() {
+class ProjectArticleViewModel : BaseViewModel() {
+
+    private val _articleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+
+    val articleState = _articleState.asStateFlow()
+
 
     fun getProjectArticleListCache(id: Int, page: Int) {
         ProjectRequest.getProjectArticleListCache(id, page,
@@ -21,8 +29,8 @@ class ProjectArticlePresenter : BasePresenter<ProjectArticleView>() {
                 override fun onStart() {}
 
                 override fun onSuccess(code: Int, data: ArticleListBean) {
-                    if (isAttach) {
-                        baseView?.getProjectArticleListSuccess(code, data)
+                    viewModelScope.launch {
+                        _articleState.value = Result.success(data)
                     }
                 }
 
@@ -35,20 +43,20 @@ class ProjectArticlePresenter : BasePresenter<ProjectArticleView>() {
     }
 
     fun getProjectArticleList(id: Int, page: Int, refresh: Boolean) {
-        ProjectRequest.getProjectArticleList(rxLife, refresh, id, page,
+        ProjectRequest.getProjectArticleList(rxLife!!, refresh, id, page,
             object : RequestListener<ArticleListBean> {
 
                 override fun onStart() {}
 
                 override fun onSuccess(code: Int, data: ArticleListBean) {
-                    if (isAttach) {
-                        baseView?.getProjectArticleListSuccess(code, data)
+                    viewModelScope.launch {
+                        _articleState.value = Result.success(data)
                     }
                 }
 
                 override fun onFailed(code: Int, msg: String?) {
-                    if (isAttach) {
-                        baseView?.getProjectArticleListFailed(code, msg)
+                    viewModelScope.launch {
+                        _articleState.value = Result.failure(Exception(msg))
                     }
                 }
 

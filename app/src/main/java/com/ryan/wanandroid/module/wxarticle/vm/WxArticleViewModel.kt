@@ -1,27 +1,39 @@
-package com.ryan.wanandroid.module.wxarticle.presenter
+package com.ryan.wanandroid.module.wxarticle.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.wxarticle.model.WxRequest
-import com.ryan.wanandroid.module.wxarticle.view.WxArticleView
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-class WxArticlePresenter : BasePresenter<WxArticleView>() {
+class WxArticleViewModel: BaseViewModel() {
+
+    private val _articleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+
+    private val _articleSearchState = MutableStateFlow<Result<ArticleListBean>?>(null)
+
+    val articleState = _articleState.asStateFlow()
+
+    val articleSearchState = _articleSearchState.asStateFlow()
 
     fun getWxArticleListCache(id: Int, page: Int) {
         WxRequest.getWxArticleListCache(id, page, object : RequestListener<ArticleListBean> {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: ArticleListBean) {
-                if (isAttach) {
-                    baseView?.getWxArticleListSuccess(code, data)
+                viewModelScope.launch {
+                    _articleState.value = Result.success(data)
                 }
+
             }
 
             override fun onFailed(code: Int, msg: String?) {}
@@ -33,20 +45,20 @@ class WxArticlePresenter : BasePresenter<WxArticleView>() {
     }
 
     fun getWxArticleList(id: Int, page: Int, refresh: Boolean) {
-        WxRequest.getWxArticleList(rxLife, refresh, id, page,
+        WxRequest.getWxArticleList(rxLife!!, refresh, id, page,
             object : RequestListener<ArticleListBean> {
 
                 override fun onStart() {}
 
                 override fun onSuccess(code: Int, data: ArticleListBean) {
-                    if (isAttach) {
-                        baseView?.getWxArticleListSuccess(code, data)
+                    viewModelScope.launch {
+                        _articleState.value = Result.success(data)
                     }
                 }
 
                 override fun onFailed(code: Int, msg: String?) {
-                    if (isAttach) {
-                        baseView?.getWxArticleListFailed(code, msg)
+                    viewModelScope.launch {
+                        _articleState.value = Result.failure(Exception(msg))
                     }
                 }
 
@@ -57,20 +69,20 @@ class WxArticlePresenter : BasePresenter<WxArticleView>() {
     }
 
     fun getWxArticleListSearch(id: Int, page: Int, key: String, refresh: Boolean) {
-        WxRequest.getWxArticleList(rxLife, refresh, id, page, key,
+        WxRequest.getWxArticleList(rxLife!!, refresh, id, page, key,
             object : RequestListener<ArticleListBean> {
 
                 override fun onStart() {}
 
                 override fun onSuccess(code: Int, data: ArticleListBean) {
-                    if (isAttach) {
-                        baseView?.getWxArticleListSearchSuccess(code, data)
+                    viewModelScope.launch {
+                        _articleSearchState.value = Result.success(data)
                     }
                 }
 
                 override fun onFailed(code: Int, msg: String?) {
-                    if (isAttach) {
-                        baseView?.getWxArticleListSearchFailed(code, msg)
+                    viewModelScope.launch {
+                        _articleSearchState.value = Result.failure(Exception(msg))
                     }
                 }
 
@@ -137,4 +149,6 @@ class WxArticlePresenter : BasePresenter<WxArticleView>() {
             })
         )
     }
+
+
 }
