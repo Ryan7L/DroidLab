@@ -50,7 +50,7 @@ dependencies {
     implementation( libs.androidx.core.ktx)
     implementation (libs.androidx.core)
     implementation(libs.kotlin.reflect)
-    implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation( libs.kotlinx.coroutines.core)
     implementation( libs.kotlinx.coroutines.android)
 

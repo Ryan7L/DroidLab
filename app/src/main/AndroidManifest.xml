@@ -205,7 +205,7 @@
             android:name="com.ryan.wanandroid.module.mine.activity.SettingActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.activity.AboutActivity"
+            android:name="com.ryan.wanandroid.module.mine.ui.activity.AboutActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.wanandroid.module.mine.activity.CoinActivity"

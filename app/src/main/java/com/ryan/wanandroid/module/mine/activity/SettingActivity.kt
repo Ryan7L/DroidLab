@@ -16,6 +16,7 @@ import com.ryan.wanandroid.databinding.ActivitySettingBinding
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.module.mine.presenter.SettingPresenter
+import com.ryan.wanandroid.module.mine.ui.activity.AboutActivity
 import com.ryan.wanandroid.module.mine.view.SettingView
 import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.SettingUtils

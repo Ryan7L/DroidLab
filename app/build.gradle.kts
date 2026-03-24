@@ -250,8 +250,8 @@ dependencies {
     implementation(libs.codex.decorator.vibrate)
     implementation(libs.codex.processor.zxing)
 
-    implementation(libs.lifecycle.runtime.ktx)
-    kapt(libs.lifecycle.compiler)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    kapt(libs.androidx.lifecycle.compiler)
 
     implementation(libs.palette)
     implementation(libs.cropimageview)

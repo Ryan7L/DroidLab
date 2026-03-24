@@ -61,9 +61,14 @@ dependencies {
     implementation (libs.multidex)
 
     api (libs.localbroadcastmanager)
-
-//    api (libs.butterknife)
-//    kapt( libs.butterknife.compiler)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    kapt(libs.androidx.lifecycle.compiler)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.androidx.lifecycle.lifecycle.viewmodel.savedstate)
+    implementation(libs.androidx.lifecycle.service)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.lifecycle.reactivestreams.ktx)
 
     api (libs.eventbus)
 

@@ -1,45 +1,53 @@
-package com.ryan.wanandroid.module.mine.activity
+package com.ryan.wanandroid.module.mine.ui.activity
 
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.droidlab.core.permission.PermissionUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.dialog.TipDialog
 import com.ryan.droidlab.ui.dialog.UpdateDialog
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.AppInfoUtils
+import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
 import com.ryan.wanandroid.module.main.dialog.CardShareDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
 import com.ryan.wanandroid.module.main.model.UpdateBean
-import com.ryan.wanandroid.module.mine.presenter.AboutPresenter
-import com.ryan.wanandroid.module.mine.view.AboutView
+import com.ryan.wanandroid.module.mine.vm.AboutViewModel
 import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.LogoAnimView
+import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
+import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
 
-class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), AboutView {
+class AboutActivity : BaseMvvmActivity() {
+
+    override val vb: ActivityAboutBinding by viewBinding(ActivityAboutBinding::inflate)
+    override val vm: AboutViewModel by viewModels()
 
     companion object {
         private const val UPDATE_TYPE_REFRESH = 1
         private const val UPDATE_TYPE_NOTICE = 2
         private const val UPDATE_TYPE_SHARE = 3
         private const val REQ_CODE_PERMISSION = 1
+
         @JvmStatic
         fun start(context: Context) {
             context.startActivity(Intent(context, AboutActivity::class.java))
@@ -56,38 +64,34 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
 
     private var mRuntimeRequester: RuntimeRequester? = null
 
-    override fun initViewBinding(inflater: LayoutInflater) =
-        ActivityAboutBinding.inflate(inflater)
 
-    override fun initPresenter() = AboutPresenter()
+    override fun initViews() {
+        abc = vb.abc
+        tv_update = vb.tvUpdate
+        tv_version_name = vb.tvVersionName
+        tv_web = vb.tvWeb
+        tv_about = vb.tvAbout
+        tv_github = vb.tvGithub
+        lav = vb.lav
 
-    override fun initView() {
-        abc = binding.abc
-        tv_update = binding.tvUpdate
-        tv_version_name = binding.tvVersionName
-        tv_web = binding.tvWeb
-        tv_about = binding.tvAbout
-        tv_github = binding.tvGithub
-        lav = binding.lav
+        vb.llUpdate.setOnClickListener(this)
+        vb.llWeb.setOnClickListener(this)
+        vb.llAbout.setOnClickListener(this)
+        vb.llGithub.setOnClickListener(this)
+        vb.llBeta.setOnClickListener(this)
 
-        binding.llUpdate.setOnClickListener(this)
-        binding.llWeb.setOnClickListener(this)
-        binding.llAbout.setOnClickListener(this)
-        binding.llGithub.setOnClickListener(this)
-        binding.llBeta.setOnClickListener(this)
+        abc.setOnRightIconClickListener { vm.update(UPDATE_TYPE_SHARE) }
 
-        abc.setOnRightIconClickListener { presenter.update(UPDATE_TYPE_SHARE) }
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(vb.root) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            binding.root.setPadding(0, 0, 0, b)
+            vb.root.setPadding(0, 0, 0, b)
             insets
         }
     }
 
     override fun loadData() {
         tv_version_name.text = "${AppInfoUtils.getVersionName()}(${AppInfoUtils.getVersionCode()})"
-        presenter.update(UPDATE_TYPE_REFRESH)
+        vm.update(UPDATE_TYPE_REFRESH)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -95,37 +99,26 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
         lav.randomBlink()
     }
 
-    override fun onClick(v: View) {
-        super.onClick(v)
-    }
+    override fun onSingleClick(v: View?) {
+        when (v?.id) {
+            R.id.ll_update -> vm.update(UPDATE_TYPE_NOTICE)
+            R.id.ll_web -> UrlOpenUtils.Companion.with("https://www.wanandroid.com")
+                .title(tv_web.text.toString()).open(this)
 
-    override fun onClick2(v: View) {
-        when (v.id) {
-            R.id.ll_update -> presenter.update(UPDATE_TYPE_NOTICE)
-            R.id.ll_web ->
-                UrlOpenUtils.with("https://www.wanandroid.com")
-                    .title(tv_web.text.toString())
-                    .open(context)
-            R.id.ll_about ->
-                UrlOpenUtils.with("https://www.wanandroid.com/about")
-                    .title(tv_about.text.toString())
-                    .open(context)
-            R.id.ll_github ->
-                UrlOpenUtils.with("https://github.com/goweii/WanAndroid")
-                    .title(tv_github.text.toString())
-                    .open(context)
+            R.id.ll_about -> UrlOpenUtils.Companion.with("https://www.wanandroid.com/about")
+                .title(tv_about.text.toString()).open(this)
+
+            R.id.ll_github -> UrlOpenUtils.Companion.with("https://github.com/goweii/WanAndroid")
+                .title(tv_github.text.toString()).open(this)
+
             R.id.ll_beta -> {
                 val msg = getString(R.string.apply_for_a_closed_beta_msg)
-                TipDialog.with(this)
-                    .title(getString(R.string.apply_for_a_closed_beta))
-                    .message(msg)
-                    .msgCenter(false)
-                    .yesText(getString(R.string.i_know))
-                    .singleYesBtn()
-                    .show()
+                TipDialog.with(this).title(getString(R.string.apply_for_a_closed_beta)).message(msg)
+                    .msgCenter(false).yesText(getString(R.string.i_know)).singleYesBtn().show()
             }
         }
     }
+
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -133,9 +126,29 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
         mRuntimeRequester?.onActivityResult(requestCode)
     }
 
-    override fun updateSuccess(code: Int, data: UpdateBean, updateType: Int) {
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.appVersionEvent.collectIn(scope) {
+
+            it.result.onSuccess { data ->
+                updateSuccess(data, it.updateType)
+            }.onFailure {
+                updateFailed()
+            }
+        }
+        vm.batesVersionEvent.collectIn(scope) {
+            it.result.onSuccess { data ->
+                betaUpdateSuccess(data, it.updateType)
+            }.onFailure { e ->
+                betaUpdateFailed(it.updateType)
+            }
+        }
+    }
+
+    private fun updateSuccess(data: UpdateBean, updateType: Int) {
+        LogUtils.i("AboutActivity", "updateSuccess")
         if (UpdateUtils.getInstance().isNewest(data)) {
-            tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextMain))
+            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextMain))
             tv_update.text = getString(R.string.discover_the_new_version_tips, data.version_name)
             when (updateType) {
                 UPDATE_TYPE_NOTICE -> showUpdateDialog(data, false)
@@ -143,26 +156,29 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
             }
         } else {
             when (updateType) {
-                UPDATE_TYPE_REFRESH, UPDATE_TYPE_NOTICE -> presenter.betaUpdate(updateType)
+                UPDATE_TYPE_REFRESH, UPDATE_TYPE_NOTICE -> vm.betaUpdate(updateType)
                 UPDATE_TYPE_SHARE -> showShareDialog(data)
             }
         }
     }
 
-    override fun updateFailed(code: Int, msg: String, updateType: Int) {
-        tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextThird))
+    private fun updateFailed() {
+        LogUtils.i("AboutActivity", "updateFailed")
+        tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
         tv_update.text = getString(R.string.this_is_the_latest_version)
     }
 
-    override fun betaUpdateSuccess(code: Int, data: UpdateBean, updateType: Int) {
+    private fun betaUpdateSuccess(data: UpdateBean, updateType: Int) {
+        LogUtils.i("AboutActivity", "betaUpdateSuccess")
         if (UpdateUtils.getInstance().isNewest(data)) {
-            tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextAccent))
-            tv_update.text = getString(R.string.discover_the_closed_beta_version_tips, data.version_name)
+            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextAccent))
+            tv_update.text =
+                getString(R.string.discover_the_closed_beta_version_tips, data.version_name)
             if (updateType == UPDATE_TYPE_NOTICE) {
                 showUpdateDialog(data, true)
             }
         } else {
-            tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextThird))
+            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
             tv_update.text = getString(R.string.this_is_the_latest_version)
             if (updateType == UPDATE_TYPE_NOTICE) {
                 ToastMaker.showShort(getString(R.string.this_is_the_latest_version))
@@ -170,8 +186,9 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
         }
     }
 
-    override fun betaUpdateFailed(code: Int, msg: String, updateType: Int) {
-        tv_update.setTextColor(ResUtils.getThemeColor(context, R.attr.colorTextThird))
+    private fun betaUpdateFailed(updateType: Int) {
+        LogUtils.i("AboutActivity", "betaUpdateFailed")
+        tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
         tv_update.text = getString(R.string.this_is_the_latest_version)
         if (updateType == UPDATE_TYPE_NOTICE) {
             ToastMaker.showShort(getString(R.string.this_is_the_latest_version))
@@ -179,16 +196,10 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
     }
 
     private fun showUpdateDialog(data: UpdateBean, isBeta: Boolean) {
-        UpdateDialog.with(context)
-            .setTest(isBeta)
-            .setUrl(data.url)
-            .setUrlBackup(data.url_backup)
-            .setVersionCode(data.version_code)
-            .setVersionName(data.version_name)
-            .setForce(UpdateUtils.getInstance().shouldForceUpdate(data))
-            .setDescription(data.desc)
-            .setTime(data.time)
-            .setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
+        UpdateDialog.with(this).setTest(isBeta).setUrl(data.url).setUrlBackup(data.url_backup)
+            .setVersionCode(data.version_code).setVersionName(data.version_name)
+            .setForce(UpdateUtils.getInstance().shouldForceUpdate(data)).setDescription(data.desc)
+            .setTime(data.time).setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
                 override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
                     download(url, urlBackup, isForce)
                 }
@@ -197,19 +208,19 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
                     if (isBeta) UpdateUtils.getInstance().ignoreBeta(versionName, versionCode)
                     else UpdateUtils.getInstance().ignore(versionCode)
                 }
-            })
-            .show()
+            }).show()
     }
 
     private fun download(url: String, urlBackup: String, isForce: Boolean) {
         mRuntimeRequester = PermissionUtils.request(
-            object : per.goweii.anypermission.RequestListener {
+            object : RequestListener {
                 override fun onSuccess() {
-                    DownloadDialog.with(activity, isForce, url, urlBackup, null)
+                    DownloadDialog.with(this@AboutActivity, isForce, url, urlBackup, null)
                 }
+
                 override fun onFailed() {}
             },
-            context,
+            this,
             REQ_CODE_PERMISSION,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
             Manifest.permission.READ_EXTERNAL_STORAGE
@@ -223,13 +234,12 @@ class AboutActivity : BaseActivity<AboutPresenter, ActivityAboutBinding>(), Abou
             val tv_version = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_version)
             val iv_qrcode = view.findViewById<ImageView>(R.id.layout_app_qrcode_share_iv_qrcode)
             tv_name.text = AppInfoUtils.getAppName()
-            tv_version.text = getString(R.string.app_version_name_code, data.version_name, data.version_code)
-            CodeEncoder(ZXingEncodeQRCodeProcessor())
-                .encode(
-                    data.url,
-                    { bitmap: Bitmap -> iv_qrcode.setImageBitmap(bitmap) },
-                    { _: Exception -> }
-                )
+            tv_version.text =
+                getString(R.string.app_version_name_code, data.version_name, data.version_code)
+            CodeEncoder(ZXingEncodeQRCodeProcessor()).encode(
+                data.url,
+                { bitmap: Bitmap -> iv_qrcode.setImageBitmap(bitmap) },
+                { _: Exception -> })
         }.show()
     }
 }
