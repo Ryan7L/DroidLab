@@ -17,7 +17,7 @@ import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.module.home.fragment.HomeFragment
 import com.ryan.wanandroid.module.main.adapter.MainTabAdapter
 import com.ryan.wanandroid.module.main.model.TabEntity
-import com.ryan.wanandroid.module.mine.fragment.MineFragment
+import com.ryan.wanandroid.module.mine.ui.fragment.MineFragment
 import com.ryan.wanandroid.module.question.fragment.QuestionFragment
 import com.ryan.wanandroid.utils.SettingUtils
 import org.greenrobot.eventbus.Subscribe

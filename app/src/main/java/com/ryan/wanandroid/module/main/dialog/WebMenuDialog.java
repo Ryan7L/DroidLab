@@ -12,8 +12,8 @@ import androidx.annotation.NonNull;
 
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.mine.activity.HostInterruptActivity;
-import com.ryan.wanandroid.module.mine.activity.SettingActivity;
+import com.ryan.wanandroid.module.mine.ui.activity.HostInterruptActivity;
+import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity;
 import com.ryan.wanandroid.utils.SettingUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 import com.ryan.wanandroid.utils.web.HostInterceptUtils;

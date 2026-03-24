@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -22,8 +23,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 
-abstract class BaseMvvmFragment: LazyFragment(), View.OnClickListener {
-    override fun getLayoutRes(): Int  = 0
+abstract class BaseMvvmFragment: Fragment(), View.OnClickListener {
 
     protected abstract val vb: ViewBinding
 
@@ -41,8 +41,7 @@ abstract class BaseMvvmFragment: LazyFragment(), View.OnClickListener {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        rootView = vb.root
-        return rootView
+       return vb.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -50,15 +49,11 @@ abstract class BaseMvvmFragment: LazyFragment(), View.OnClickListener {
         registerEventBus()
         initViews()
         observeData()
+        loadData()
 
     }
 
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible){
-            loadData()
-        }
-    }
+
     fun finish(){
         activity?.finish()
     }
@@ -93,7 +88,7 @@ abstract class BaseMvvmFragment: LazyFragment(), View.OnClickListener {
     private fun observeData(){
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.loadingState.drop(1) // 过滤初始默认状态
+                vm.loadingState
                     .collectIn(this) { state ->
                         when (state) {
                             is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
@@ -122,7 +117,7 @@ abstract class BaseMvvmFragment: LazyFragment(), View.OnClickListener {
 
     private fun showLoadingBar() {
         if (loadingBarManager == null) {
-            loadingBarManager = LoadingBarManager.attach(rootView)
+            loadingBarManager = LoadingBarManager.attach(vb.root)
         }
         loadingBarManager?.show()
     }

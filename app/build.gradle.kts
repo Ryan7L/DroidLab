@@ -260,4 +260,6 @@ dependencies {
     implementation(libs.consecutivescroller)
 
     implementation(project(":component:ad"))
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.activity.ktx)
 }

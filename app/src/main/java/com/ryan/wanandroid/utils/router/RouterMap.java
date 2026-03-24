@@ -11,8 +11,8 @@ import com.ryan.droidlab.utils.Utils;
 import com.ryan.wanandroid.module.home.activity.UserPageActivity;
 import com.ryan.wanandroid.module.main.activity.ArticleListActivity;
 import com.ryan.wanandroid.module.main.activity.WebActivity;
-import com.ryan.wanandroid.module.mine.activity.AboutMeActivity;
-import com.ryan.wanandroid.module.mine.activity.SettingActivity;
+import com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity;
+import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity;
 
 /**
  * @author CuiZhen

@@ -1,4 +1,5 @@
 [versions]
+activityKtx = "1.13.0"
 agp = "9.1.0"
 actionbarex = "3.3.0"
 anylayer = "5.0.0-alpha02"
@@ -18,6 +19,7 @@ cropimageview = "1.2.1"
 disklrucache = "2.0.2"
 eventbus = "3.3.1"
 flexbox = "2.0.1"
+fragmentKtx = "1.8.9"
 material = "1.13.0"
 glide = "5.0.5"
 gson = "2.13.2"
@@ -51,8 +53,10 @@ webkit = "1.15.0"
 
 [libraries]
 actionbarex = { module = "com.github.goweii:ActionBarEx", version.ref = "actionbarex" }
+androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activityKtx" }
 androidx-core = { module = "androidx.core:core", version.ref = "androidx" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx" }
+androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 anylayer = { module = "com.github.goweii:AnyLayer", version.ref = "anylayer" }
 anypermission = { module = "com.github.goweii:AnyPermission", version.ref = "anypermission" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }

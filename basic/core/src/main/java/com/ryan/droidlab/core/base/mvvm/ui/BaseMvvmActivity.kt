@@ -17,6 +17,7 @@ import com.ryan.droidlab.core.utils.LoadingBarManager
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.ui.dialog.LoadingDialog
 import com.ryan.droidlab.utils.ClickHelper
+import com.ryan.droidlab.utils.LogUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -68,8 +69,9 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
     private fun observeData() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.loadingState.drop(1) // 过滤初始默认状态
+                vm.loadingState
                     .collectIn(this) { state ->
+                        LogUtils.i("Loading",state)
                         when (state) {
                             is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
                             is LoadingState.Bar -> if (state.isVisible) showLoadingBar() else dismissLoadingBar()
