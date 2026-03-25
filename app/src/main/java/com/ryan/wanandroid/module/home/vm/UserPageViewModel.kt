@@ -1,33 +1,40 @@
-package com.ryan.wanandroid.module.home.presenter
+package com.ryan.wanandroid.module.home.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.home.view.UserPageView
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.main.model.UserPageBean
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-/**
- * @author CuiZhen
- * @date 2019/10/3
- * GitHub: https://github.com/goweii
- */
-class UserPagePresenter : BasePresenter<UserPageView>() {
+class UserPageViewModel: BaseViewModel() {
+
+    private val _userPageState = MutableStateFlow<Result<UserPageBean>?>(null)
+
+    val userPageState = _userPageState.asStateFlow()
+
 
     fun getUserPage(userId: Int, page: Int, refresh: Boolean) {
         MainRequest.getUserPage(rxLife, refresh, userId, page, object : RequestListener<UserPageBean> {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: UserPageBean) {
-                if (isAttach) baseView.getUserPageSuccess(code, data)
+                viewModelScope.launch {
+                    _userPageState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {
-                if (isAttach) baseView.getUserPageFailed(code, msg)
+                viewModelScope.launch {
+                    _userPageState.value = Result.failure(Exception(msg))
+                }
             }
 
             override fun onError(handle: ExceptionHandle) {}

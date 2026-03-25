@@ -1,35 +1,86 @@
-package com.ryan.wanandroid.module.home.presenter
+package com.ryan.wanandroid.module.home.vm
 
 import androidx.annotation.IntRange
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.home.model.HomeRequest
-import com.ryan.wanandroid.module.home.view.SearchResultView
+import com.ryan.wanandroid.module.home.model.HotKeyBean
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.utils.SearchHistoryUtils
+import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-class SearchResultPresenter : BasePresenter<SearchResultView>() {
+class SearchViewModel: BaseViewModel() {
+
+    private val _hotKeyState = MutableStateFlow<Result<List<HotKeyBean>>?>(null)
+
+
+    private val _articleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+
+    val hotkeyState = _hotKeyState.asStateFlow()
+
+    val articleState = _articleState.asStateFlow()
+    private val mSearchHistoryUtils = SearchHistoryUtils.newInstance()
+
+    fun getHotKeyList() {
+        HomeRequest.getHotKeyList(rxLife, object : RequestListener<List<HotKeyBean>> {
+            override fun onStart() {}
+
+            override fun onSuccess(code: Int, data: List<HotKeyBean>) {
+                viewModelScope.launch {
+                    _hotKeyState.value = Result.success(data)
+                }
+            }
+
+            override fun onFailed(code: Int, msg: String) {
+                viewModelScope.launch {
+                    _hotKeyState.value = Result.failure(Exception(msg))
+                }
+            }
+
+            override fun onError(handle: ExceptionHandle) {}
+
+            override fun onFinish() {}
+        })
+    }
+
+    fun getHistory(): List<String> {
+        return mSearchHistoryUtils.get() ?: emptyList()
+    }
+
+    fun saveHistory(list: List<String>?) {
+        val max = SettingUtils.getInstance().getSearchHistoryMaxCount()
+        val saves = if (list != null && list.size > max) {
+            list.subList(0, max - 1)
+        } else {
+            list
+        }
+        mSearchHistoryUtils.save(saves)
+    }
 
     fun search(@IntRange(from = 0) page: Int, key: String) {
         HomeRequest.search(rxLife, page, key, object : RequestListener<ArticleListBean> {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: ArticleListBean) {
-                if (isAttach) baseView.searchSuccess(code, data)
+                viewModelScope.launch {
+                    _articleState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {
-                if (isAttach) baseView.searchFailed(code, msg)
+                viewModelScope.launch {
+                    _articleState.value = Result.failure(Exception(msg))
+                }
             }
 
             override fun onError(handle: ExceptionHandle) {}

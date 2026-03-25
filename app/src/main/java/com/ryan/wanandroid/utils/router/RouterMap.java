@@ -8,7 +8,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 
 import com.ryan.droidlab.utils.Utils;
-import com.ryan.wanandroid.module.home.activity.UserPageActivity;
+import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity;
 import com.ryan.wanandroid.module.main.activity.ArticleListActivity;
 import com.ryan.wanandroid.module.main.activity.WebActivity;
 import com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity;

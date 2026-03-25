@@ -17,8 +17,7 @@ import com.ryan.droidlab.utils.display.DisplayInfoUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.home.presenter.WebDialogPresenter;
-import com.ryan.wanandroid.module.home.view.WebDialogView;
+import com.ryan.wanandroid.utils.WebDialogPresenter;
 import com.ryan.wanandroid.module.main.adapter.WebDialogPagerAdapter;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.widget.CollectView;
@@ -34,7 +33,7 @@ import per.goweii.anylayer.utils.AnimatorHelper;
  * @date 2019/8/31
  * GitHub: https://github.com/goweii
  */
-public class WebDialog extends DialogLayer implements WebDialogView {
+public class WebDialog extends DialogLayer  {
 
     private final int currPos;
     private final boolean singleTipMode;
@@ -140,7 +139,7 @@ public class WebDialog extends DialogLayer implements WebDialogView {
     public void onAttach() {
         super.onAttach();
         presenter = new WebDialogPresenter();
-        presenter.attach(this);
+        presenter.attach();
         final ViewPager vp = requireView(R.id.dialog_web_vp);
         final ImageView iv_read_later = requireView(R.id.dialog_web_iv_read_later);
         final CollectView cv_collect = requireView(R.id.dialog_web_cv_collect);
@@ -269,30 +268,6 @@ public class WebDialog extends DialogLayer implements WebDialogView {
         }
     }
 
-    @Override
-    public Context getContext() {
-        return getActivity();
-    }
-
-    @Override
-    public void showLoadingDialog() {
-    }
-
-    @Override
-    public void dismissLoadingDialog() {
-    }
-
-    @Override
-    public void showLoadingBar() {
-    }
-
-    @Override
-    public void dismissLoadingBar() {
-    }
-
-    @Override
-    public void clearLoading() {
-    }
 
     public interface OnPageChangedListener {
         void onPageChanged(int pos, ArticleBean data);

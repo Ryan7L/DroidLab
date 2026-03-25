@@ -1,19 +1,16 @@
-package com.ryan.wanandroid.module.home.presenter;
+package com.ryan.wanandroid.utils;
 
-import com.ryan.droidlab.core.base.BasePresenter;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.droidlab.utils.listener.SimpleListener;
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
 import com.ryan.wanandroid.db.model.ReadLaterModel;
 import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.module.home.view.WebDialogView;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.module.main.model.MainRequest;
 import com.ryan.wanandroid.widget.CollectView;
 
-import java.util.List;
-
+import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
@@ -22,18 +19,21 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle;
  * @date 2019/8/31
  * GitHub: https://github.com/goweii
  */
-public class WebDialogPresenter extends BasePresenter<WebDialogView> {
+public class WebDialogPresenter  {
 
     private ReadLaterExecutor mReadLaterExecutor = null;
 
-    @Override
-    public void attach(WebDialogView baseView) {
-        super.attach(baseView);
+    private  boolean isAttach = false;
+
+    private RxLife rxLife = null;
+    public void attach() {
         mReadLaterExecutor = new ReadLaterExecutor();
+        rxLife = RxLife.create();
+        isAttach = true;
     }
 
     public void collect(ArticleBean item, final CollectView v) {
-        addToRxLife(MainRequest.collectArticle(item.getId(), new RequestListener<BaseBean>() {
+        rxLife.add(MainRequest.collectArticle(item.getId(), new RequestListener<BaseBean>() {
             @Override
             public void onStart() {
             }
@@ -65,7 +65,7 @@ public class WebDialogPresenter extends BasePresenter<WebDialogView> {
     }
 
     public void uncollect(ArticleBean item, final CollectView v) {
-        addToRxLife(MainRequest.uncollectArticle(item.getId(), new RequestListener<BaseBean>() {
+        rxLife.add(MainRequest.uncollectArticle(item.getId(), new RequestListener<BaseBean>() {
             @Override
             public void onStart() {
             }
@@ -100,14 +100,14 @@ public class WebDialogPresenter extends BasePresenter<WebDialogView> {
         mReadLaterExecutor.add(articleUrl, articleTitle, new SimpleCallback<ReadLaterModel>() {
             @Override
             public void onResult(ReadLaterModel data) {
-                if (isAttach()) {
+                if (isAttach) {
                     callback.onResult(true);
                 }
             }
         }, new SimpleListener() {
             @Override
             public void onResult() {
-                if (isAttach()) {
+                if (isAttach) {
                     callback.onResult(false);
                 }
             }
@@ -118,14 +118,14 @@ public class WebDialogPresenter extends BasePresenter<WebDialogView> {
         mReadLaterExecutor.remove(articleUrl, new SimpleListener() {
             @Override
             public void onResult() {
-                if (isAttach()) {
+                if (isAttach) {
                     callback.onResult(true);
                 }
             }
         }, new SimpleListener() {
             @Override
             public void onResult() {
-                if (isAttach()) {
+                if (isAttach) {
                     callback.onResult(false);
                 }
             }
@@ -134,13 +134,19 @@ public class WebDialogPresenter extends BasePresenter<WebDialogView> {
 
     public void isReadLater(String articleUrl, SimpleCallback<Boolean> callback) {
         mReadLaterExecutor.findByLink(articleUrl, data -> {
-            if (isAttach()) {
+            if (isAttach) {
                 callback.onResult(data != null && !data.isEmpty());
             }
         }, () -> {
-            if (isAttach()) {
+            if (isAttach) {
                 callback.onResult(false);
             }
         });
+    }
+    public void detach(){
+        mReadLaterExecutor.destroy();
+        mReadLaterExecutor = null;
+        rxLife.destroy();
+        rxLife = null;
     }
 }

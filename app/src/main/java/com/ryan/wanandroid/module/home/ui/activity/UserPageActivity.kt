@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.home.activity
+package com.ryan.wanandroid.module.home.ui.activity
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -6,13 +6,19 @@ import android.content.Intent
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
+import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewbinding.ViewBinding
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.material.appbar.AppBarLayout
 import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.CopyUtils
 import com.ryan.droidlab.utils.LogUtils
@@ -24,8 +30,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityUserPageBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
-import com.ryan.wanandroid.module.home.presenter.UserPagePresenter
-import com.ryan.wanandroid.module.home.view.UserPageView
+import com.ryan.wanandroid.module.home.vm.UserPageViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.UserPageBean
@@ -39,6 +44,7 @@ import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.api.RefreshLayout
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.scwang.smart.refresh.layout.listener.OnMultiListener
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.util.Random
@@ -48,7 +54,10 @@ import java.util.Random
  * @date 2019/5/18
  * GitHub: https://github.com/goweii
  */
-class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding>(), UserPageView {
+class UserPageActivity : BaseMvvmActivity() {
+
+    override val vb: ActivityUserPageBinding by viewBinding(ActivityUserPageBinding::inflate)
+    override val vm: UserPageViewModel by viewModels()
 
     companion object {
         private const val PAGE_START = 1
@@ -83,17 +92,13 @@ class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding
         }
     }
 
-    override fun isRegisterEventBus() = true
+    override val isRegisterEventBus: Boolean
+        get() = true
 
-    override fun initViewBinding(inflater: LayoutInflater) =
-        ActivityUserPageBinding.inflate(inflater)
-
-    override fun initPresenter() = UserPagePresenter()
-
-    override fun initView() {
+    override fun initViews() {
         mUserId = getUserIdFromIntent(intent)
 
-        binding.abc.setOnRightTextClickListener {
+        vb.abc.setOnRightTextClickListener {
             val userId = mUserId.toString()
             val salt = RandomUtils.randomLetter(10 - userId.length)
             val id = StringBuilder()
@@ -117,7 +122,7 @@ class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding
             ToastMaker.showShort(getString(R.string.copied))
         }
 
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+        mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener(object : SmartRefreshUtils.RefreshListener {
                 override fun onRefresh() {
@@ -127,43 +132,43 @@ class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding
             })
         }
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(this)
 
         mAdapter = ArticleAdapter().apply {
             setEnableLoadMore(false)
             setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
                 getUserPage(true)
-            }, binding.rv)
+            }, vb.rv)
             setOnItemClickListener { _, _, position ->
                 val item = getArticleItem(position) ?: return@setOnItemClickListener
-                UrlOpenUtils.with(item).open(context)
+                UrlOpenUtils.with(item).open(this@UserPageActivity)
             }
             setOnItemChildViewClickListener(object : ArticleAdapter.OnItemChildViewClickListener {
                 override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
                     val item = getArticleItem(position) ?: return
                     if (v.isChecked) {
-                        presenter.collect(item, v)
+                        vm.collect(item, v)
                     } else {
-                        presenter.uncollect(item, v)
+                        vm.uncollect(item, v)
                     }
                 }
             })
         }
 
-        binding.rv.adapter = mAdapter
+        vb.rv.adapter = mAdapter
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv, object : SimpleListener {
             override fun onResult() {
-                MultiStateUtils.toLoading(binding.msv)
+                MultiStateUtils.toLoading(vb.msv)
                 currPage = PAGE_START
                 getUserPage(true)
             }
         })
 
-        binding.srl.setOnMultiListener(object : OnMultiListener {
+        vb.srl.setOnMultiListener(object : OnMultiListener {
             override fun onHeaderMoving(header: RefreshHeader, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int) {
-                binding.ivBlur.layoutParams.height = binding.rlUserInfo.measuredHeight + offset
-                binding.ivBlur.requestLayout()
+                vb.ivBlur.layoutParams.height = vb.rlUserInfo.measuredHeight + offset
+                vb.ivBlur.requestLayout()
             }
 
             override fun onHeaderReleased(header: RefreshHeader, headerHeight: Int, maxDragHeight: Int) {}
@@ -171,8 +176,8 @@ class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding
             override fun onHeaderFinish(header: RefreshHeader, success: Boolean) {}
 
             override fun onFooterMoving(footer: RefreshFooter, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int) {
-                binding.ivBlur.layoutParams.height = binding.rlUserInfo.measuredHeight - offset
-                binding.ivBlur.requestLayout()
+                vb.ivBlur.layoutParams.height = vb.rlUserInfo.measuredHeight - offset
+                vb.ivBlur.requestLayout()
             }
 
             override fun onFooterReleased(footer: RefreshFooter, footerHeight: Int, maxDragHeight: Int) {}
@@ -185,27 +190,27 @@ class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding
             override fun onStateChanged(@NonNull refreshLayout: RefreshLayout, @NonNull oldState: RefreshState, @NonNull newState: RefreshState) {}
         })
 
-        binding.abl.addOnOffsetChangedListener(AppBarLayout.OnOffsetChangedListener { abl, offset ->
+        vb.abl.addOnOffsetChangedListener(AppBarLayout.OnOffsetChangedListener { abl, offset ->
             if (Math.abs(offset) == abl.totalScrollRange) {
-                binding.abc.titleTextView.alpha = 1f
-                binding.abc.setBackgroundColor(ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface))
-                binding.rlUserInfo.alpha = 1f
+                vb.abc.titleTextView.alpha = 1f
+                vb.abc.setBackgroundColor(ResUtils.getThemeColor(vb.abc, R.attr.colorMainOrSurface))
+                vb.rlUserInfo.alpha = 1f
             } else {
-                binding.abc.titleTextView.alpha = 0f
-                binding.abc.setBackgroundColor(ResUtils.getThemeColor(binding.abc, R.attr.colorTransparent))
-                binding.rlUserInfo.alpha = 1f - (Math.abs(offset).toFloat() / abl.totalScrollRange.toFloat())
+                vb.abc.titleTextView.alpha = 0f
+                vb.abc.setBackgroundColor(ResUtils.getThemeColor(vb.abc, R.attr.colorTransparent))
+                vb.rlUserInfo.alpha = 1f - (Math.abs(offset).toFloat() / abl.totalScrollRange.toFloat())
             }
         })
 
-        binding.ctbl.post {
-            binding.ctbl.minimumHeight = binding.abc.actionBar.height
-            binding.ctbl.scrimVisibleHeightTrigger = binding.abc.actionBar.height
+        vb.ctbl.post {
+            vb.ctbl.minimumHeight = vb.abc.actionBar.height
+            vb.ctbl.scrimVisibleHeightTrigger = vb.abc.actionBar.height
         }
     }
 
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
-        binding.msvList.visibility = View.GONE
+        MultiStateUtils.toLoading(vb.msv)
+        vb.msvList.visibility = View.GONE
         currPage = PAGE_START
         getUserPage(false)
     }
@@ -232,35 +237,45 @@ class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding
             id = intent.getIntExtra("id", id)
         }
         if (id < 0) {
-            binding.abc.rightTextView.visibility = View.GONE
+            vb.abc.rightTextView.visibility = View.GONE
         } else {
-            binding.abc.rightTextView.visibility = View.VISIBLE
+            vb.abc.rightTextView.visibility = View.VISIBLE
         }
         return id
     }
 
     fun getUserPage(refresh: Boolean) {
-        presenter.getUserPage(mUserId, currPage, refresh)
+        vm.getUserPage(mUserId, currPage, refresh)
     }
 
-    override fun getUserPageSuccess(code: Int, data: UserPageBean) {
-        MultiStateUtils.toContent(binding.msv)
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.userPageState.collectIn(scope){
+            it?.onSuccess { data->
+                getUserPageSuccess(data)
+            }?.onFailure { e->
+                getUserPageFailed(e.message ?: "未知错误")
+            }
+        }
+    }
+    private fun getUserPageSuccess(data: UserPageBean) {
+        MultiStateUtils.toContent(vb.msv)
         currPage = data.shareArticles.curPage + PAGE_START
         if (data.shareArticles.curPage == 1) {
-            binding.abc.titleTextView.text = data.coinInfo.username
-            ImageLoader.userIcon(binding.civUserIcon, "")
-            ImageLoader.userBlur(binding.ivBlur, "")
-            binding.tvUserName.text = data.coinInfo.username
-            binding.tvUserId.text = "${data.coinInfo.userId}"
-            binding.tvUserCoin.text = "${data.coinInfo.coinCount}"
-            binding.tvUserRanking.text = "${data.coinInfo.rank}"
+            vb.abc.titleTextView.text = data.coinInfo.username
+            ImageLoader.userIcon(vb.civUserIcon, "")
+            ImageLoader.userBlur(vb.ivBlur, "")
+            vb.tvUserName.text = data.coinInfo.username
+            vb.tvUserId.text = "${data.coinInfo.userId}"
+            vb.tvUserCoin.text = "${data.coinInfo.coinCount}"
+            vb.tvUserRanking.text = "${data.coinInfo.rank}"
             mAdapter.setArticleData(data.shareArticles.datas)
             mAdapter.setEnableLoadMore(true)
-            binding.msvList.visibility = View.VISIBLE
+            vb.msvList.visibility = View.VISIBLE
             if (data.shareArticles.datas.isNullOrEmpty()) {
-                MultiStateUtils.toEmpty(binding.msvList)
+                MultiStateUtils.toEmpty(vb.msvList)
             } else {
-                MultiStateUtils.toContent(binding.msvList)
+                MultiStateUtils.toContent(vb.msvList)
             }
         } else {
             mAdapter.addData(data.shareArticles.datas)
@@ -270,10 +285,10 @@ class UserPageActivity : BaseActivity<UserPagePresenter, ActivityUserPageBinding
         mSmartRefreshUtils.success()
     }
 
-    override fun getUserPageFailed(code: Int, msg: String) {
+    private fun getUserPageFailed(msg: String) {
         ToastMaker.showShort(msg)
         mSmartRefreshUtils.fail()
         mAdapter.loadMoreFail()
-        if (currPage == PAGE_START) MultiStateUtils.toError(binding.msv)
+        if (currPage == PAGE_START) MultiStateUtils.toError(vb.msv)
     }
 }

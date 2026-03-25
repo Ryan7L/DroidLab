@@ -1,29 +1,48 @@
-package com.ryan.wanandroid.module.home.presenter
+package com.ryan.wanandroid.module.home.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.home.model.BannerBean
 import com.ryan.wanandroid.module.home.model.HomeRequest
-import com.ryan.wanandroid.module.home.view.HomeView
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.widget.CollectView
+import com.youth.banner.Banner
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-class HomePresenter : BasePresenter<HomeView>() {
+class HomeViewModel: BaseViewModel() {
+    private val _allFail = MutableSharedFlow<Unit>()
+
+    private val _bannerState = MutableStateFlow<Result<List<BannerBean>>?>(null)
+
+    private val _articleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+
+    private val _topArticleState = MutableStateFlow<Result<List<ArticleBean>>?>(null)
+
+
+    val allFail = _allFail.asSharedFlow()
+
+    val bannerState = _bannerState.asStateFlow()
+
+    val articleState = _articleState.asStateFlow()
+
+    val topArticleState = _topArticleState.asStateFlow()
 
     private var isGetBannerSuccess = false
     private var isGetArticleListSuccess = false
     private var isGetTopArticleListSuccess = false
-
     private fun isAllFailed() {
         if (!isGetBannerSuccess && !isGetArticleListSuccess && !isGetTopArticleListSuccess) {
-            if (isAttach) {
-                baseView?.allFail()
-            }
+            viewModelScope.launch { _allFail.emit(Unit) }
         }
     }
 
@@ -33,13 +52,16 @@ class HomePresenter : BasePresenter<HomeView>() {
 
             override fun onSuccess(code: Int, data: List<BannerBean>) {
                 isGetBannerSuccess = true
-                if (isAttach) {
-                    baseView?.getBannerSuccess(code, data)
+                viewModelScope.launch {
+                    _bannerState.value = Result.success(data)
                 }
             }
 
             override fun onFailed(code: Int, msg: String) {
-                baseView?.getBannerFail(code, msg)
+                viewModelScope.launch {
+                    _bannerState.value = Result.failure(Exception(msg))
+                }
+
             }
 
             override fun onError(handle: ExceptionHandle) {}
@@ -58,11 +80,16 @@ class HomePresenter : BasePresenter<HomeView>() {
 
                 override fun onSuccess(code: Int, data: ArticleListBean) {
                     isGetArticleListSuccess = true
-                    baseView?.getArticleListSuccess(code, data)
+                    viewModelScope.launch {
+                        _articleState.value = Result.success(data)
+                    }
                 }
 
                 override fun onFailed(code: Int, msg: String) {
-                    baseView?.getArticleListFailed(code, msg)
+                    viewModelScope.launch {
+                        _articleState.value = Result.failure(Exception(msg))
+
+                    }
                 }
 
                 override fun onError(handle: ExceptionHandle) {}
@@ -81,11 +108,17 @@ class HomePresenter : BasePresenter<HomeView>() {
 
                 override fun onSuccess(code: Int, data: List<ArticleBean>) {
                     isGetTopArticleListSuccess = true
-                    baseView?.getTopArticleListSuccess(code, data)
+                    viewModelScope.launch {
+                        _topArticleState.value = Result.success(data)
+
+                    }
                 }
 
                 override fun onFailed(code: Int, msg: String) {
-                    baseView?.getTopArticleListFailed(code, msg)
+                    viewModelScope.launch {
+                        _topArticleState.value = Result.failure(Exception(msg))
+
+                    }
                 }
 
                 override fun onError(handle: ExceptionHandle) {}
@@ -143,4 +176,7 @@ class HomePresenter : BasePresenter<HomeView>() {
                 })
         )
     }
+
+
+
 }

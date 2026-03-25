@@ -162,10 +162,10 @@
 
         <!--module.home-->
         <activity
-            android:name="com.ryan.wanandroid.module.home.activity.SearchActivity"
+            android:name="com.ryan.wanandroid.module.home.ui.activity.SearchActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.home.activity.UserPageActivity"
+            android:name="com.ryan.wanandroid.module.home.ui.activity.UserPageActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:launchMode="singleTask" />
 

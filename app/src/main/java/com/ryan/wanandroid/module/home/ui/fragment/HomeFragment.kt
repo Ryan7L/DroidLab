@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.home.fragment
+package com.ryan.wanandroid.module.home.ui.fragment
 
 import android.animation.Animator
 import android.animation.ObjectAnimator
@@ -7,20 +7,22 @@ import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.view.HapticFeedbackConstants
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.toColorInt
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseViewHolder
 import com.chad.library.adapter.base.entity.MultiItemEntity
-import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.glide.GlideHelper
 import com.ryan.droidlab.core.glide.transformation.BlurTransformation
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.ColorUtils
 import com.ryan.droidlab.utils.ResUtils
@@ -35,10 +37,9 @@ import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.module.book.fragment.BookFragment
-import com.ryan.wanandroid.module.home.activity.SearchActivity
+import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.module.home.model.BannerBean
-import com.ryan.wanandroid.module.home.presenter.HomePresenter
-import com.ryan.wanandroid.module.home.view.HomeView
+import com.ryan.wanandroid.module.home.vm.HomeViewModel
 import com.ryan.wanandroid.module.main.activity.ScanActivity
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.dialog.WebDialog
@@ -66,14 +67,16 @@ import com.youth.banner.Banner
 import com.youth.banner.BannerConfig
 import com.youth.banner.Transformer
 import com.youth.banner.loader.ImageLoaderInterface
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import per.goweii.anylayer.Layer
 import per.goweii.cropimageview.CropImageView
 import per.goweii.statusbarcompat.utils.LuminanceUtils
 
-class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrollTopUtils.ScrollTop,
-    HomeView {
+class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+    override val vb: FragmentHomeBinding by viewBinding(FragmentHomeBinding::inflate)
+    override val vm: HomeViewModel by viewModels()
 
     companion object {
         private const val PAGE_START = 0
@@ -122,7 +125,7 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         if (isDetached) return
         if (event.isShowTopChanged) {
             if (SettingUtils.getInstance().isShowTop) {
-                presenter.getTopArticleList(true)
+                vm.getTopArticleList(true)
             } else {
                 removeTopItems()
             }
@@ -130,7 +133,7 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         if (event.isShowBannerChanged) {
             createHeaderBanner()
             if (SettingUtils.getInstance().isShowBanner) {
-                presenter.getBanner()
+                vm.getBanner()
             }
         }
     }
@@ -140,10 +143,10 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         if (isDetached) return
         if (event.isLogin) {
             if (SettingUtils.getInstance().isShowTop) {
-                presenter.getTopArticleList(true)
+                vm.getTopArticleList(true)
             }
             currPage = PAGE_START
-            presenter.getArticleList(currPage, true)
+            vm.getArticleList(currPage, true)
         } else {
             mAdapter.notifyAllUnCollect()
         }
@@ -157,14 +160,14 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onCloseSecondFloorEvent(event: CloseSecondFloorEvent) {
-        binding.dl.open(300)
+        vb.dl.open(300)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onBannerAutoSwitchEnableEvent(event: BannerAutoSwitchEnableEvent) {
         val banner = mBanner ?: return
         if (event.isEnable) {
-            if (binding.dl.isOpened()) {
+            if (vb.dl.isOpened()) {
                 banner.isAutoPlay(true)
                 banner.startAutoPlay()
             }
@@ -176,60 +179,56 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
 
     // endregion
 
-    override fun isRegisterEventBus() = true
+    override val isRegisterEventBus: Boolean
+        get() = true
 
-    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
-        FragmentHomeBinding.inflate(inflater, container, false)
-
-    override fun initPresenter() = HomePresenter()
-
-    override fun initView() {
-        binding.abc.setOnRightIconClickListener { _ ->
+    override fun initViews() {
+        vb.abc.setOnRightIconClickListener { _ ->
             SearchActivity.start(requireContext())
         }
-        binding.abc.setOnLeftIconClickListener { _ ->
+        vb.abc.setOnLeftIconClickListener { _ ->
             activity?.let { ScanActivity.start(it) }
         }
-
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+        vb.abc.refreshStatusBarMode()
+        mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener {
                 currPage = PAGE_START
-                if (SettingUtils.getInstance().isShowBanner) presenter.getBanner()
-                if (SettingUtils.getInstance().isShowTop) presenter.getTopArticleList(true)
-                presenter.getArticleList(currPage, true)
+                if (SettingUtils.getInstance().isShowBanner) vm.getBanner()
+                if (SettingUtils.getInstance().isShowTop) vm.getTopArticleList(true)
+                vm.getArticleList(currPage, true)
             }
         }
 
         initSecondFloor()
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(context)
         mAdapter = ArticleAdapter().apply {
             setEnableLoadMore(false)
             setOnLoadMoreListener({
-                presenter.getArticleList(currPage, false)
-            }, binding.rv)
+                vm.getArticleList(currPage, false)
+            }, vb.rv)
             setOnItemChildViewClickListener(object : ArticleAdapter.OnItemChildViewClickListener {
                 override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
                     val item = mAdapter.getArticleItem(position) ?: return
                     if (v.isChecked) {
-                        presenter.collect(item, v)
+                        vm.collect(item, v)
                     } else {
-                        presenter.uncollect(item, v)
+                        vm.uncollect(item, v)
                     }
                 }
             })
         }
 
         createHeaderBanner()
-        binding.rv.adapter = mAdapter
+        vb.rv.adapter = mAdapter
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) { loadData() }
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv) { loadData() }
     }
 
     private fun initSecondFloor() {
         val activity = activity ?: return
-        val shiciRefreshHeader = binding.srl.refreshHeader as? ShiciRefreshHeader
+        val shiciRefreshHeader = vb.srl.refreshHeader as? ShiciRefreshHeader
         shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
 
         val existingFragment = childFragmentManager.findFragmentByTag(BookFragment::class.java.name)
@@ -245,45 +244,45 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
 
         onBackPressedCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
-                binding.dl.open(300)
+                vb.dl.open(300)
             }
         }
         activity.onBackPressedDispatcher.addCallback(onBackPressedCallback!!)
 
         val bottomBar = activity.window.decorView.findViewById<View>(R.id.fl_bottom_bar)
 
-        binding.flDlSecondFloor.setPadding(0, 0, 0, binding.dl.getCloseHeight())
-        binding.ivSecondFloorBackground.apply {
+        vb.flDlSecondFloor.setPadding(0, 0, 0, vb.dl.getCloseHeight())
+        vb.ivSecondFloorBackground.apply {
             autoMoveDuration = 20_000
             smoothMoveAnimDuration = 0
             cropScale = 1.3f
             cropType = CropImageView.CropType.CENTER
         }
 
-        binding.vDlContentMask.setOnClickListener(object : OnClickListener2() {
+        vb.vDlContentMask.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
-                binding.dl.open(300)
+                vb.dl.open(300)
             }
         })
 
-        binding.dl.apply {
+        vb.dl.apply {
             setEnable(true)
             setDraggable(false)
             onClosed {
                 onBackPressedCallback?.isEnabled = true
-                binding.vDlContentMask.isClickable = true
+                vb.vDlContentMask.isClickable = true
                 setDraggable(true)
-                binding.ivSecondFloorBackground.setAutoMove(true)
+                vb.ivSecondFloorBackground.setAutoMove(true)
                 mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
             }
             onOpened {
                 onBackPressedCallback?.isEnabled = false
-                binding.vDlContentMask.isClickable = false
+                vb.vDlContentMask.isClickable = false
                 setDraggable(false)
                 bookFragment?.let {
                     childFragmentManager.beginTransaction().hide(it).commitAllowingStateLoss()
                 }
-                binding.ivSecondFloorBackground.setAutoMove(false)
+                vb.ivSecondFloorBackground.setAutoMove(false)
                 mBanner?.apply { isAutoPlay(true); startAutoPlay() }
             }
             onDragStart {
@@ -294,38 +293,38 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
 
         secondFloorOutlineProvider = BottomDrawerViewOutlineProvider(
             ResUtils.getDimens(R.dimen.round_radius)
-        ).also { it.setToView(binding.flDlContent) }
+        ).also { it.setToView(vb.flDlContent) }
 
-        binding.dl.onDragging { f ->
+        vb.dl.onDragging { f ->
             bottomBar.translationY = bottomBar.height * f
-            binding.flDlSecondFloor.alpha = f
+            vb.flDlSecondFloor.alpha = f
             val minScale = 0.95f
             val s = minScale + f * (1f - minScale)
-            binding.flDlSecondFloor.apply {
+            vb.flDlSecondFloor.apply {
                 pivotX = width * 0.5f
                 pivotY = height * 0f
                 scaleX = s
                 scaleY = s
             }
             secondFloorOutlineProvider?.updateFaction(f)
-            binding.ivSecondFloorBackground.cropScale = 1.3f + (1f - f) * (1f - 1.3f)
+            vb.ivSecondFloorBackground.cropScale = 1.3f + (1f - f) * (1f - 1.3f)
             if (abcAnim?.isRunning != true) {
-                binding.abc.translationY = -binding.abc.height * f
+                vb.abc.translationY = -vb.abc.height * f
             }
             val fromFaction = 0.6f
             if (f < fromFaction) {
-                binding.srl.alpha = 1f
-                binding.vDlContentMask.alpha = 0f
-                binding.vDlContentHandle.alpha = 0f
+                vb.srl.alpha = 1f
+                vb.vDlContentMask.alpha = 0f
+                vb.vDlContentHandle.alpha = 0f
             } else {
                 val fa = (f - fromFaction) / (1 - fromFaction)
-                binding.vDlContentMask.alpha = fa
-                binding.vDlContentHandle.alpha = fa
+                vb.vDlContentMask.alpha = fa
+                vb.vDlContentHandle.alpha = fa
             }
-            binding.srl.visibility = if (f == 1f) View.INVISIBLE else View.VISIBLE
+            vb.srl.visibility = if (f == 1f) View.INVISIBLE else View.VISIBLE
         }
 
-        binding.srl.setOnMultiListener(object : SimpleOnMultiListener() {
+        vb.srl.setOnMultiListener(object : SimpleOnMultiListener() {
             private var isSecondFloor = false
 
             override fun onHeaderMoving(
@@ -345,16 +344,16 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
                     if (!isSecondFloor) {
                         isSecondFloor = true
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            binding.srl.performHapticFeedback(HapticFeedbackConstants.GESTURE_START)
+                            vb.srl.performHapticFeedback(HapticFeedbackConstants.GESTURE_START)
                         } else {
-                            binding.srl.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                            vb.srl.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                         }
                         abcAnim?.cancel()
                         abcAnim = ObjectAnimator.ofFloat(
-                            binding.abc,
+                            vb.abc,
                             "translationY",
-                            binding.abc.translationY,
-                            -binding.abc.height.toFloat()
+                            vb.abc.translationY,
+                            -vb.abc.height.toFloat()
                         ).also { it.start() }
                         shiciRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
                     }
@@ -363,7 +362,7 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
                         isSecondFloor = false
                         abcAnim?.cancel()
                         abcAnim = ObjectAnimator.ofFloat(
-                            binding.abc, "translationY", binding.abc.translationY, 0f
+                            vb.abc, "translationY", vb.abc.translationY, 0f
                         ).also { it.start() }
                         shiciRefreshHeader?.restoreToCurrState()
                     }
@@ -378,19 +377,19 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
                 isSecondFloor = false
                 abcAnim?.cancel()
                 abcAnim = ObjectAnimator.ofFloat(
-                    binding.abc,
+                    vb.abc,
                     "translationY",
-                    binding.abc.translationY,
-                    -binding.abc.height.toFloat()
+                    vb.abc.translationY,
+                    -vb.abc.height.toFloat()
                 ).apply {
                     duration = 300
                     start()
                 }
-                binding.srl.apply {
+                vb.srl.apply {
                     closeHeaderOrFooter()
                     finishRefresh()
                 }
-                binding.dl.close(300)
+                vb.dl.close(300)
                 bookFragment?.let {
                     childFragmentManager.beginTransaction().show(it).commitAllowingStateLoss()
                 }
@@ -412,7 +411,7 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
                         mAdapter.data.indexOfFirst { it is ArticleBean && it.id == data.id }
                             .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
                     currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
-                    binding.rv.smoothScrollToPosition(currItemPos)
+                    vb.rv.smoothScrollToPosition(currItemPos)
                 }
             })
             addOnDismissListener(object : Layer.OnDismissListener {
@@ -439,34 +438,29 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
             HomeActionBarEvent()
         }
         updateActionBarByConfig(event)
-        MultiStateUtils.toLoading(binding.msv)
-        if (SettingUtils.getInstance().isShowBanner) presenter.getBanner()
-        if (SettingUtils.getInstance().isShowTop) presenter.getTopArticleList(false)
+        MultiStateUtils.toLoading(vb.msv)
+        if (SettingUtils.getInstance().isShowBanner) vm.getBanner()
+        if (SettingUtils.getInstance().isShowTop) vm.getTopArticleList(false)
         currPage = PAGE_START
-        presenter.getArticleList(currPage, false)
-    }
-
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (!isFirstVisible) binding.abc.refreshStatusBarMode()
-        if (mBanner != null && binding.dl.isOpened()) {
+        vm.getArticleList(currPage, false)
+        if (mBanner != null && vb.dl.isOpened()) {
             mBanner?.apply { isAutoPlay(true); startAutoPlay() }
         }
     }
 
     override fun onStop() {
         super.onStop()
-        binding.dl.open(0)
+        vb.dl.open(0)
     }
 
-    override fun onInvisible() {
-        super.onInvisible()
+    override fun onPause() {
+        super.onPause()
         mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
     }
 
     override fun scrollTop() {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
         }
     }
 
@@ -529,9 +523,37 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         }
     }
 
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.allFail.collectIn(scope){
+            allFail()
+        }
+        vm.bannerState.collectIn(scope){
+            it?.onSuccess { data->
+                getBannerSuccess(data)
+            }?.onFailure { e->
+                getBannerFail(e.message?:"未知错误")
+            }
+        }
+        vm.articleState.collectIn(scope){
+            it?.onSuccess { data->
+                getArticleListSuccess(data)
+            }?.onFailure { e->
+                getArticleListFailed(e.message?:"未知错误")
+            }
+        }
+        vm.topArticleState.collectIn(scope){
+            it?.onSuccess { data->
+                getTopArticleListSuccess(data)
+            }?.onFailure {e->
+                getTopArticleListFailed(e.message?:"未知错误")
+            }
+        }
+    }
+
     // region HomeView callbacks
 
-    override fun getBannerSuccess(code: Int, data: List<BannerBean>) {
+    private fun getBannerSuccess(data: List<BannerBean>) {
         mBannerDatas.clear()
         val recommendBean = RecommendManager.getInstance().bean
         recommendBean?.bannerList?.let { mBannerDatas.addAll(it) }
@@ -539,7 +561,7 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         mBanner?.setImages(mBannerDatas)
         refreshBannerTitles()
         mBanner?.start()
-        MultiStateUtils.toContent(binding.msv)
+        MultiStateUtils.toContent(vb.msv)
 
         if (recommendBean == null) {
             RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
@@ -550,13 +572,13 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
                     mBanner?.setImages(mBannerDatas)
                     refreshBannerTitles()
                     mBanner?.start()
-                    MultiStateUtils.toContent(binding.msv)
+                    MultiStateUtils.toContent(vb.msv)
                 }
             })
         }
     }
 
-    override fun getBannerFail(code: Int, msg: String) {
+    private fun getBannerFail( msg: String) {
         RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
             override fun onResult(bean: RecommendBean?) {
                 mBannerDatas.clear()
@@ -564,7 +586,7 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
                 mBanner?.setImages(mBannerDatas)
                 refreshBannerTitles()
                 mBanner?.start()
-                MultiStateUtils.toContent(binding.msv)
+                MultiStateUtils.toContent(vb.msv)
             }
         })
     }
@@ -580,13 +602,11 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         mBanner?.setBannerTitles(titles)
     }
 
-    override fun getArticleListSuccess(code: Int, data: ArticleListBean) {
+    private fun getArticleListSuccess(data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
-            MultiStateUtils.toContent(binding.msv)
-            val topItems = mAdapter.data
-                .filterIsInstance<ArticleBean>()
-                .filter { it.isTop }
+            MultiStateUtils.toContent(vb.msv)
+            val topItems = mAdapter.data.filterIsInstance<ArticleBean>().filter { it.isTop }
             val adItems = mAdapter.data.filter { it !is ArticleBean }
             val newList = mutableListOf<MultiItemEntity>()
             newList.addAll(topItems)
@@ -607,14 +627,14 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         mSmartRefreshUtils.success()
     }
 
-    override fun getArticleListFailed(code: Int, msg: String) {
+    private fun getArticleListFailed(msg: String) {
         ToastMaker.showShort(msg)
         mSmartRefreshUtils.fail()
         mAdapter.loadMoreFail()
     }
 
-    override fun getTopArticleListSuccess(code: Int, data: List<ArticleBean>) {
-        MultiStateUtils.toContent(binding.msv)
+    private fun getTopArticleListSuccess( data: List<ArticleBean>) {
+        MultiStateUtils.toContent(vb.msv)
         data.forEach { it.isTop = true }
         val oldNonTop = mAdapter.data.filter {
             it !is ArticleBean || !it.isTop
@@ -623,10 +643,10 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         mAdapter.setNewData(newList)
     }
 
-    override fun getTopArticleListFailed(code: Int, msg: String) {}
+    private fun getTopArticleListFailed( msg: String) {}
 
-    override fun allFail() {
-        MultiStateUtils.toError(binding.msv)
+    private fun allFail() {
+        MultiStateUtils.toError(vb.msv)
     }
 
     // endregion
@@ -635,21 +655,21 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
 
     private fun updateActionBarByConfig(event: HomeActionBarEvent) {
         if (event.homeTitle == null) {
-            binding.abc.titleTextView.setText(R.string.homepage)
+            vb.abc.titleTextView.setText(R.string.homepage)
         } else {
-            binding.abc.titleTextView.text = event.homeTitle
+            vb.abc.titleTextView.text = event.homeTitle
         }
         clearActionBarIconMode()
         changeActionBarBgColor(event.actionBarBgColor)
         if (!event.actionBarBgImageUrl.isNullOrEmpty()) {
             GlideHelper.with(context).asBitmap().load(event.actionBarBgImageUrl).getBitmap {
-                    binding.abc.background = BitmapDrawable(it)
-                }
+                vb.abc.background = BitmapDrawable(it)
+            }
         }
         if (!event.secondFloorBgImageUrl.isNullOrEmpty()) {
             GlideHelper.with(context).asBitmap().load(event.secondFloorBgImageUrl)
                 .transformation(BlurTransformation(event.secondFloorBgImageBlurPercent))
-                .into(binding.ivSecondFloorBackground)
+                .into(vb.ivSecondFloorBackground)
         } else {
             setSecondFloorDefBgColor()
         }
@@ -659,20 +679,20 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
         if (!colorStr.isNullOrEmpty()) {
             try {
                 val color = colorStr.toColorInt()
-                binding.abc.setBackgroundColor(color)
+                vb.abc.setBackgroundColor(color)
                 changeActionBarMode(isColorLight(color))
                 return
             } catch (_: IllegalArgumentException) {
             }
         }
-        val color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface)
-        binding.abc.setBackgroundColor(color)
+        val color = ResUtils.getThemeColor(vb.abc, R.attr.colorMainOrSurface)
+        vb.abc.setBackgroundColor(color)
     }
 
     private fun setSecondFloorDefBgColor() {
-        var color = ResUtils.getThemeColor(binding.ivSecondFloorBackground, R.attr.colorMain)
+        var color = ResUtils.getThemeColor(vb.ivSecondFloorBackground, R.attr.colorMain)
         color = ColorUtils.changingColor(color, Color.BLACK, 0.5f)
-        binding.ivSecondFloorBackground.setImageDrawable(color.toDrawable())
+        vb.ivSecondFloorBackground.setImageDrawable(color.toDrawable())
     }
 
     private fun isColorLight(color: Int): Boolean {
@@ -685,8 +705,8 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
     }
 
     private fun clearActionBarIconMode() {
-        val color = ResUtils.getThemeColor(binding.abc, R.attr.colorOnMainOrSurface)
-        binding.abc.apply {
+        val color = ResUtils.getThemeColor(vb.abc, R.attr.colorOnMainOrSurface)
+        vb.abc.apply {
             titleTextView.setTextColor(color)
             leftTextView.setTextColor(color)
             rightTextView.setTextColor(color)
@@ -697,11 +717,11 @@ class HomeFragment : BaseFragment<HomePresenter, FragmentHomeBinding>(), RvScrol
 
     private fun changeActionBarMode(darkIcon: Boolean) {
         val color = if (darkIcon) {
-            ResUtils.getThemeColor(binding.abc, R.attr.colorIconDark)
+            ResUtils.getThemeColor(vb.abc, R.attr.colorIconDark)
         } else {
-            ResUtils.getThemeColor(binding.abc, R.attr.colorIconLight)
+            ResUtils.getThemeColor(vb.abc, R.attr.colorIconLight)
         }
-        binding.abc.apply {
+        vb.abc.apply {
             titleTextView.setTextColor(color)
             leftTextView.setTextColor(color)
             rightTextView.setTextColor(color)

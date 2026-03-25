@@ -1,24 +1,30 @@
-package com.ryan.wanandroid.module.home.fragment
+package com.ryan.wanandroid.module.home.ui.fragment
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewbinding.ViewBinding
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentSearchResultBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.module.home.presenter.SearchResultPresenter
-import com.ryan.wanandroid.module.home.view.SearchResultView
+import com.ryan.wanandroid.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
@@ -27,7 +33,10 @@ import org.greenrobot.eventbus.ThreadMode
  * @date 2019/5/11
  * GitHub: https://github.com/goweii
  */
-class SearchResultFragment : BaseFragment<SearchResultPresenter, FragmentSearchResultBinding>(), SearchResultView {
+class SearchResultFragment : BaseMvvmFragment() {
+    override val vb: FragmentSearchResultBinding by viewBinding(FragmentSearchResultBinding::inflate)
+
+    override val vm: SearchViewModel by activityViewModels()
 
     companion object {
         private const val PAGE_START = 0
@@ -47,31 +56,27 @@ class SearchResultFragment : BaseFragment<SearchResultPresenter, FragmentSearchR
         mAdapter.notifyCollectionEvent(event)
     }
 
-    override fun isRegisterEventBus() = true
+    override val isRegisterEventBus: Boolean
+        get() = true
 
-    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
-        FragmentSearchResultBinding.inflate(inflater, container, false)
-
-    override fun initPresenter() = SearchResultPresenter()
-
-    override fun initView() {
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+    override fun initViews() {
+        mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener(object : SmartRefreshUtils.RefreshListener {
                 override fun onRefresh() {
                     currPage = PAGE_START
-                    presenter.search(currPage, mKey ?: return)
+                    vm.search(currPage, mKey ?: return)
                 }
             })
         }
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(context)
 
         mAdapter = ArticleAdapter().apply {
             setEnableLoadMore(false)
             setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
-                presenter.search(currPage, mKey ?: return@RequestLoadMoreListener)
-            }, binding.rv)
+                vm.search(currPage, mKey ?: return@RequestLoadMoreListener)
+            }, vb.rv)
             setOnItemClickListener { _, _, position ->
                 val item = getArticleItem(position) ?: return@setOnItemClickListener
                 UrlOpenUtils.with(item).open(context)
@@ -80,17 +85,17 @@ class SearchResultFragment : BaseFragment<SearchResultPresenter, FragmentSearchR
                 override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
                     val item = getArticleItem(position) ?: return
                     if (v.isChecked) {
-                        presenter.collect(item, v)
+                        vm.collect(item, v)
                     } else {
-                        presenter.uncollect(item, v)
+                        vm.uncollect(item, v)
                     }
                 }
             })
         }
 
-        binding.rv.adapter = mAdapter
+        vb.rv.adapter = mAdapter
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv, object : SimpleListener {
             override fun onResult() {
                 search(mKey ?: return)
             }
@@ -98,36 +103,46 @@ class SearchResultFragment : BaseFragment<SearchResultPresenter, FragmentSearchR
     }
 
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
+        MultiStateUtils.toLoading(vb.msv)
     }
 
     fun clear() {
         if (!isAdded) return
         mKey = null
         currPage = PAGE_START
-        MultiStateUtils.toLoading(binding.msv)
+        MultiStateUtils.toLoading(vb.msv)
         mAdapter.setNewData(null as? MutableList<ArticleBean>, false)
     }
 
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.articleState.collectIn(scope){
+            it?.onSuccess { data->
+                searchSuccess(data)
+            }?.onFailure { e->
+                searchFailed(e.message ?: "未知错误")
+            }
+        }
+    }
     fun search(key: String) {
         if (!isAdded) return
         mKey = key
         currPage = PAGE_START
-        if (!MultiStateUtils.isContent(binding.msv)) {
-            MultiStateUtils.toLoading(binding.msv)
+        if (!MultiStateUtils.isContent(vb.msv)) {
+            MultiStateUtils.toLoading(vb.msv)
         }
-        presenter.search(currPage, key)
+        vm.search(currPage, key)
     }
 
-    override fun searchSuccess(code: Int, data: ArticleListBean) {
+    private fun searchSuccess(data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)
             mAdapter.setEnableLoadMore(true)
             if (data.datas.isNullOrEmpty()) {
-                MultiStateUtils.toEmpty(binding.msv, true)
+                MultiStateUtils.toEmpty(vb.msv, true)
             } else {
-                MultiStateUtils.toContent(binding.msv)
+                MultiStateUtils.toContent(vb.msv)
             }
         } else {
             mAdapter.addData(data.datas)
@@ -137,10 +152,10 @@ class SearchResultFragment : BaseFragment<SearchResultPresenter, FragmentSearchR
         mSmartRefreshUtils.success()
     }
 
-    override fun searchFailed(code: Int, msg: String) {
+    private fun searchFailed( msg: String) {
         ToastMaker.showShort(msg)
         mSmartRefreshUtils.fail()
         mAdapter.loadMoreFail()
-        if (currPage == PAGE_START) MultiStateUtils.toError(binding.msv)
+        if (currPage == PAGE_START) MultiStateUtils.toError(vb.msv)
     }
 }

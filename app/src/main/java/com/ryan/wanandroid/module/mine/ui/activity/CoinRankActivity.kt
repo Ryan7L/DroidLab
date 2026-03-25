@@ -12,7 +12,7 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
-import com.ryan.wanandroid.module.home.activity.UserPageActivity
+import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.module.main.model.CoinInfoBean
 import com.ryan.wanandroid.module.mine.adapter.CoinRankAdapter
 import com.ryan.wanandroid.module.mine.model.CoinRankBean

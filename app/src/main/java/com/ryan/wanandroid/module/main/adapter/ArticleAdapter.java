@@ -21,7 +21,7 @@ import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.module.home.activity.UserPageActivity;
+import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity;
 import com.ryan.wanandroid.module.knowledge.ui.activity.KnowledgeArticleActivity;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.module.main.model.NativeAdBean;

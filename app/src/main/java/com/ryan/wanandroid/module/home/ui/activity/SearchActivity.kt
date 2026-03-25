@@ -1,30 +1,33 @@
-package com.ryan.wanandroid.module.home.activity
+package com.ryan.wanandroid.module.home.ui.activity
 
 import android.content.Context
 import android.content.Intent
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
-import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.fragment.app.Fragment
-import com.ryan.droidlab.core.base.BaseActivity
-import com.ryan.droidlab.core.base.BasePresenter
+import android.widget.EditText
+import androidx.activity.viewModels
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.EditTextUtils
 import com.ryan.droidlab.utils.InputMethodUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivitySearchBinding
-import com.ryan.wanandroid.module.home.fragment.SearchHistoryFragment
-import com.ryan.wanandroid.module.home.fragment.SearchResultFragment
+import com.ryan.wanandroid.module.home.ui.fragment.SearchHistoryFragment
+import com.ryan.wanandroid.module.home.ui.fragment.SearchResultFragment
+import com.ryan.wanandroid.module.home.vm.SearchViewModel
+import per.goweii.actionbarex.common.ActionIconView
 
 /**
  * @author CuiZhen
  * @date 2019/5/18
  * GitHub: https://github.com/goweii
  */
-class SearchActivity : BaseActivity<BasePresenter<*>, ActivitySearchBinding>() {
+class SearchActivity : BaseMvvmActivity() {
+    override val vb: ActivitySearchBinding by viewBinding(ActivitySearchBinding::inflate)
+    override val vm: SearchViewModel by viewModels()
 
     companion object {
         @JvmStatic
@@ -38,16 +41,12 @@ class SearchActivity : BaseActivity<BasePresenter<*>, ActivitySearchBinding>() {
 
     private var mIsResultPage = false
 
-    override fun initViewBinding(inflater: LayoutInflater) =
-        ActivitySearchBinding.inflate(inflater)
 
-    override fun initPresenter(): BasePresenter<*>? = null
-
-    override fun initView() {
-        val aivBack = binding.ab.getView<per.goweii.actionbarex.common.ActionIconView>(R.id.aiv_back)
-        val aivClear = binding.ab.getView<per.goweii.actionbarex.common.ActionIconView>(R.id.aiv_clear)
-        val aivSearch = binding.ab.getView<per.goweii.actionbarex.common.ActionIconView>(R.id.aiv_search)
-        val etSearch = binding.ab.getView<android.widget.EditText>(R.id.et_search)
+    override fun initViews() {
+        val aivBack = vb.ab.getView<ActionIconView>(R.id.aiv_back)
+        val aivClear = vb.ab.getView<ActionIconView>(R.id.aiv_clear)
+        val aivSearch = vb.ab.getView<ActionIconView>(R.id.aiv_search)
+        val etSearch = vb.ab.getView<EditText>(R.id.et_search)
 
         aivBack.setOnClickListener {
             if (mIsResultPage) showHistoryFragment() else finish()
@@ -124,7 +123,7 @@ class SearchActivity : BaseActivity<BasePresenter<*>, ActivitySearchBinding>() {
     }
 
     fun search(key: String) {
-        val etSearch = binding.ab.getView<android.widget.EditText>(R.id.et_search)
+        val etSearch = vb.ab.getView<EditText>(R.id.et_search)
         InputMethodUtils.hide(etSearch)
         etSearch.clearFocus()
         if (TextUtils.isEmpty(key)) {
