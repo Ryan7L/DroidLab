@@ -11,9 +11,7 @@ import com.ryan.wanandroid.module.main.model.CollectionLinkBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.mine.model.MineRequest
 import com.ryan.wanandroid.widget.CollectView
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean

@@ -1,44 +1,31 @@
-package com.ryan.wanandroid.module.book.contract
+package com.ryan.wanandroid.module.book.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
-import com.ryan.droidlab.core.base.BaseView
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.book.model.BookChapterBean
 import com.ryan.wanandroid.module.book.model.BookRequest
 import com.ryan.wanandroid.module.main.model.ArticleListBean
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 import kotlin.coroutines.resumeWithException
 
-interface BookDetailsView : BaseView {
-    fun getBookChaptersSuccess(list: List<BookChapterBean>, curPage: Int, isOver: Boolean)
-    fun getBookChaptersFailed()
-}
+class BookDetailViewModel: BaseViewModel() {
+    private val _bookDetailState = MutableStateFlow<Result<BookDetailResult>?>(null)
 
-class BookDetailsPresenter : BasePresenter<BookDetailsView>() {
-    private lateinit var mainScope: CoroutineScope
-    private lateinit var readRecordExecutor: ReadRecordExecutor
-
-    override fun attach(baseView: BookDetailsView) {
-        super.attach(baseView)
-        mainScope = MainScope()
-        readRecordExecutor = ReadRecordExecutor()
-    }
-
-    override fun detach() {
-        super.detach()
-        mainScope.cancel()
+    val bookDetailState = _bookDetailState.asStateFlow()
+    private  var readRecordExecutor: ReadRecordExecutor = ReadRecordExecutor()
+    override fun onCleared() {
+        super.onCleared()
         readRecordExecutor.destroy()
     }
-
     fun getChapters(id: Int, page: Int) {
         BookRequest.getBookChapterList(rxLife, id, page, object : RequestListener<ArticleListBean> {
             override fun onStart() {
@@ -49,9 +36,10 @@ class BookDetailsPresenter : BasePresenter<BookDetailsView>() {
             }
 
             override fun onFailed(code: Int, msg: String?) {
-                if (isAttach) {
-                    baseView.getBookChaptersFailed()
+                viewModelScope.launch {
+                    _bookDetailState.value = Result.failure(Exception(msg))
                 }
+
             }
 
             override fun onError(handle: ExceptionHandle?) {
@@ -62,7 +50,7 @@ class BookDetailsPresenter : BasePresenter<BookDetailsView>() {
         })
     }
 
-    private fun fillReadRecord(data: ArticleListBean) = mainScope.launch {
+    private fun fillReadRecord(data: ArticleListBean) = viewModelScope.launch {
         val list = withContext(Dispatchers.Default) {
             data.datas.map { BookChapterBean(it) }
         }
@@ -73,9 +61,9 @@ class BookDetailsPresenter : BasePresenter<BookDetailsView>() {
                 bookChapterBean.percent = readRecordModel.percentFloat
             }
         }
-        if (isAttach) {
-            baseView.getBookChaptersSuccess(list, data.curPage, data.isOver)
-        }
+        _bookDetailState.value = Result.success(BookDetailResult(
+            list,data.curPage,data.isOver
+        ))
     }
 
     private suspend fun getReadRecords(articles: List<BookChapterBean>) =
@@ -87,4 +75,6 @@ class BookDetailsPresenter : BasePresenter<BookDetailsView>() {
                 continuation.resumeWithException(it)
             })
         }
+
 }
+data class BookDetailResult(val data: List<BookChapterBean>, val currPage: Int, val isOver: Boolean)

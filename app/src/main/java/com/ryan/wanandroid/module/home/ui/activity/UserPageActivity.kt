@@ -3,19 +3,14 @@ package com.ryan.wanandroid.module.home.ui.activity
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.viewbinding.ViewBinding
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.material.appbar.AppBarLayout
-import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
@@ -32,7 +27,6 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.module.home.vm.UserPageViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.UserPageBean
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils

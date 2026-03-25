@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.module.main.fragment
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
@@ -18,7 +17,6 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.module.main.activity.ShareArticleActivity
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.NativeAdBean
 import com.ryan.wanandroid.module.main.presenter.UserArticlePresenter

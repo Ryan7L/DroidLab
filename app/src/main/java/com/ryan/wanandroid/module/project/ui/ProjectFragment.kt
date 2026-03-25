@@ -15,7 +15,6 @@ import com.ryan.wanandroid.module.project.vm.ProjectViewModel
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import kotlinx.coroutines.CoroutineScope
-import net.lucode.hackware.magicindicator.MagicIndicator
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
 
 class ProjectFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {

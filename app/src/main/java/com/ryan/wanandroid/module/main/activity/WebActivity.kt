@@ -2,13 +2,12 @@ package com.ryan.wanandroid.module.main.activity
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.annotation.NonNull
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.droidlab.core.base.BaseActivity
@@ -32,12 +31,11 @@ import com.ryan.wanandroid.module.main.view.WebView
 import com.ryan.wanandroid.utils.GuideSPUtils
 import com.ryan.wanandroid.utils.router.Router
 import com.ryan.wanandroid.utils.web.WebHolder
+import com.ryan.wanandroid.utils.web.view.WebContainer
 import com.ryan.wanandroid.widget.CollectView
 import per.goweii.anylayer.Layer
 import per.goweii.swipeback.SwipeBackAbility
 import java.net.URLEncoder
-import androidx.core.net.toUri
-import com.ryan.wanandroid.utils.web.view.WebContainer
 
 /**
  * @author CuiZhen

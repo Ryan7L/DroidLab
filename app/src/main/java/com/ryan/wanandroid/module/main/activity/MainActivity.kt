@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
+import androidx.core.graphics.drawable.toDrawable
 import androidx.viewpager.widget.ViewPager
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.droidlab.core.base.BaseActivity
@@ -51,7 +52,6 @@ import per.goweii.anylayer.Layer
 import per.goweii.anylayer.notification.NotificationLayer
 import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester
-import androidx.core.graphics.drawable.toDrawable
 
 open class MainActivity : BaseActivity<MainPresenter, ActivityMainBinding>(), MainView {
 

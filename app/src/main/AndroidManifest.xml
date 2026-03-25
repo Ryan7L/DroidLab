@@ -227,7 +227,7 @@
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name="com.ryan.wanandroid.module.book.activity.BookDetailsActivity"
+            android:name="com.ryan.wanandroid.module.book.ui.activity.BookDetailsActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity

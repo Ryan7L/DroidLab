@@ -1,12 +1,14 @@
-package com.ryan.wanandroid.module.book.activity
+package com.ryan.wanandroid.module.book.ui.activity
 
 import android.content.Context
 import android.content.Intent
 import android.os.Parcelable
-import android.view.LayoutInflater
+import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
-import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
@@ -14,21 +16,24 @@ import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.module.book.adapter.BookChapterAdapter
-import com.ryan.wanandroid.module.book.contract.BookDetailsPresenter
-import com.ryan.wanandroid.module.book.contract.BookDetailsView
 import com.ryan.wanandroid.module.book.model.BookBean
 import com.ryan.wanandroid.module.book.model.BookChapterBean
+import com.ryan.wanandroid.module.book.vm.BookDetailViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toContent
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toError
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import kotlin.math.abs
 
-class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetailsBinding>(), BookDetailsView {
+class BookDetailsActivity : BaseMvvmActivity() {
+    override val vb: ActivityBookDetailsBinding by viewBinding(ActivityBookDetailsBinding::inflate)
+    override val vm: BookDetailViewModel by viewModels()
+
     companion object {
         private const val PAGE_START = 0
         private const val PARAM_BOOK = "book"
@@ -45,63 +50,60 @@ class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetai
 
     private var currPage = PAGE_START
 
-    override fun initViewBinding(inflater: LayoutInflater) = ActivityBookDetailsBinding.inflate(inflater)
-
-    override fun initPresenter(): BookDetailsPresenter = BookDetailsPresenter()
-
-    override fun initView() {
+    override fun initViews() {
         bookBean = intent.getParcelableExtra(PARAM_BOOK)!!
 
-        ImageLoader.userIcon(binding.rivBookImg, bookBean.cover)
-        binding.abc.titleTextView.text = bookBean.name
-        binding.tvBookName.text = bookBean.name
-        binding.tvBookAuthor.text = bookBean.author
-        binding.tvBookDesc.text = bookBean.desc
-        binding.tvBookCopyright.text = bookBean.lisense
-        binding.tvBookCopyright.setOnClickListener {
+        ImageLoader.userIcon(vb.rivBookImg, bookBean.cover)
+        vb.abc.titleTextView.text = bookBean.name
+        vb.tvBookName.text = bookBean.name
+        vb.tvBookAuthor.text = bookBean.author
+        vb.tvBookDesc.text = bookBean.desc
+        vb.tvBookCopyright.text = bookBean.lisense
+        vb.tvBookCopyright.setOnClickListener {
             UrlOpenUtils.with(bookBean.lisenseLink).open(this)
         }
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(this)
         adapter = BookChapterAdapter()
         adapter.setEnableLoadMore(false)
         adapter.setOnLoadMoreListener({
-            presenter.getChapters(bookBean.id, currPage)
-        }, binding.rv)
+            vm.getChapters(bookBean.id, currPage)
+        }, vb.rv)
         adapter.setOnItemClickListener { _, _, position ->
             val item: BookChapterBean = adapter.getItem(position) ?: return@setOnItemClickListener
-            UrlOpenUtils.with(item.articleBean).open(context)
+            UrlOpenUtils.with(item.articleBean).open(this)
         }
-        binding.rv.adapter = adapter
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getChapters(bookBean.id, currPage)
+        vb.rv.adapter = adapter
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
+            MultiStateUtils.toLoading(vb.msv)
+            vm.getChapters(bookBean.id, currPage)
         }
-        binding.abl.addOnOffsetChangedListener(OnOffsetChangedListener { abl, offset ->
+        vb.abl.addOnOffsetChangedListener(OnOffsetChangedListener { abl, offset ->
             if (abs(offset) == abl.totalScrollRange) {
-                binding.abc.titleTextView.alpha = 1f
-                val color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface)
-                binding.abc.setBackgroundColor(color)
-                binding.llTop.alpha = 1F
+                vb.abc.titleTextView.alpha = 1f
+                val color = ResUtils.getThemeColor(vb.abc, R.attr.colorMainOrSurface)
+                vb.abc.setBackgroundColor(color)
+                vb.llTop.alpha = 1F
             } else {
-                binding.abc.titleTextView.alpha = 0f
-                val color = ResUtils.getThemeColor(binding.abc, R.attr.colorTransparent)
-                binding.abc.setBackgroundColor(color)
-                binding.llTop.alpha = 1f - (abs(offset).toFloat() / abl.totalScrollRange.toFloat())
+                vb.abc.titleTextView.alpha = 0f
+                val color = ResUtils.getThemeColor(vb.abc, R.attr.colorTransparent)
+                vb.abc.setBackgroundColor(color)
+                vb.llTop.alpha = 1f - (abs(offset).toFloat() / abl.totalScrollRange.toFloat())
             }
         })
-        binding.ctbl.post {
-            binding.ctbl.minimumHeight = binding.abc.actionBar.height
-            binding.ctbl.scrimVisibleHeightTrigger = binding.abc.actionBar.height
+        vb.ctbl.post {
+            vb.ctbl.minimumHeight = vb.abc.actionBar.height
+            vb.ctbl.scrimVisibleHeightTrigger = vb.abc.actionBar.height
         }
     }
 
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
-        presenter.getChapters(bookBean.id, currPage)
+        MultiStateUtils.toLoading(vb.msv)
+        vm.getChapters(bookBean.id, currPage)
     }
 
-    override fun isRegisterEventBus(): Boolean = true
+    override val isRegisterEventBus: Boolean
+        get() = true
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
@@ -127,8 +129,7 @@ class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetai
                     }
                     if (event.percent != null) {
                         bookChapterBean.percent =
-                            (event.percent.toFloat() / ReadRecordModel.MAX_PERCENT)
-                                .coerceIn(0f, 1f)
+                            (event.percent.toFloat() / ReadRecordModel.MAX_PERCENT).coerceIn(0f, 1f)
                     }
                     adapter.notifyItemChanged(index)
                     return@run
@@ -137,19 +138,28 @@ class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetai
         }
     }
 
-    override fun getBookChaptersSuccess(
-        list: List<BookChapterBean>,
-        curPage: Int,
-        isOver: Boolean
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.bookDetailState.collectIn(scope){
+            it?.onSuccess { data->
+                getBookChaptersSuccess(data.data,data.currPage,data.isOver)
+            }?.onFailure {
+                getBookChaptersFailed()
+            }
+        }
+    }
+
+    private fun getBookChaptersSuccess(
+        list: List<BookChapterBean>, curPage: Int, isOver: Boolean
     ) {
         currPage = curPage + PAGE_START
         if (curPage == 1) {
             adapter.setNewData(list)
             adapter.setEnableLoadMore(true)
             if (list.isEmpty()) {
-                toEmpty(binding.msv)
+                toEmpty(vb.msv)
             } else {
-                toContent(binding.msv)
+                toContent(vb.msv)
             }
         } else {
             adapter.addData(list)
@@ -160,10 +170,10 @@ class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetai
         }
     }
 
-    override fun getBookChaptersFailed() {
+    private fun getBookChaptersFailed() {
         adapter.loadMoreFail()
         if (currPage == PAGE_START) {
-            toError(binding.msv)
+            toError(vb.msv)
         }
     }
 }

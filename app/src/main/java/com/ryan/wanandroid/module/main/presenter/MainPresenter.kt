@@ -1,10 +1,7 @@
 package com.ryan.wanandroid.module.main.presenter
 
 import com.ryan.droidlab.core.base.BasePresenter
-import com.ryan.droidlab.utils.listener.SimpleCallback
-import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor
-import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.AdvertBean

@@ -36,9 +36,9 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
-import com.ryan.wanandroid.module.book.fragment.BookFragment
-import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
+import com.ryan.wanandroid.module.book.ui.fragment.BookFragment
 import com.ryan.wanandroid.module.home.model.BannerBean
+import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.module.home.vm.HomeViewModel
 import com.ryan.wanandroid.module.main.activity.ScanActivity
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter

@@ -5,9 +5,9 @@ import android.text.TextUtils;
 
 import com.google.gson.Gson;
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.module.login.ui.activity.AuthActivity;
 import com.ryan.wanandroid.module.login.model.LoginBean;
 import com.ryan.wanandroid.module.login.model.UserEntity;
+import com.ryan.wanandroid.module.login.ui.activity.AuthActivity;
 
 /**
  * @author CuiZhen

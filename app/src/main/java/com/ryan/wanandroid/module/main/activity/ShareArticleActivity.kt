@@ -2,12 +2,12 @@ package com.ryan.wanandroid.module.main.activity
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.text.Editable
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import androidx.annotation.NonNull
+import androidx.core.net.toUri
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.InputMethodUtils
@@ -22,7 +22,6 @@ import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.web.WebHolder
 import per.goweii.rxhttp.request.base.BaseBean
-import androidx.core.net.toUri
 
 /**
  * @author CuiZhen

@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.stream.MalformedJsonException
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.module.main.model.ListBean
 import com.ryan.wanandroid.module.mine.model.MessageBean
 import com.ryan.wanandroid.module.mine.model.MineRequest

@@ -1,89 +1,90 @@
 package com.ryan.wanandroid.module.explore
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.FragmentExploreBinding
+import com.ryan.wanandroid.module.explore.vm.ExploreViewModel
 import com.ryan.wanandroid.module.main.activity.ArticleActivity
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
+import kotlinx.coroutines.CoroutineScope
 
-class ExploreFragment : BaseFragment<ExplorePresenter, FragmentExploreBinding>(), ExploreView {
+class ExploreFragment : BaseMvvmFragment() {
+    
+    override val vb: FragmentExploreBinding by viewBinding(FragmentExploreBinding::inflate)
+    override val vm: ExploreViewModel by viewModels()
     private var mSmartRefreshUtils: SmartRefreshUtils? = null
     private var mAdapter: DailyNewsAdapter? = null
 
     private var lastClickTime = 0L
 
-    override fun initPresenter(): ExplorePresenter {
-        return ExplorePresenter()
-    }
 
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-    ): FragmentExploreBinding {
-        return FragmentExploreBinding.inflate(inflater, container, false);
-    }
-
-    override fun initView() {
-        binding.abc.titleTextView.setOnClickListener {
+    override fun initViews() {
+        vb.abc.titleTextView.setOnClickListener {
             val currClickTime = System.currentTimeMillis()
             if (currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-                RvScrollTopUtils.smoothScrollTop(binding.rv)
+                RvScrollTopUtils.smoothScrollTop(vb.rv)
             }
             lastClickTime = currClickTime
         }
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl)
+        mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl)
         mSmartRefreshUtils!!.pureScrollMode()
         mSmartRefreshUtils!!.setRefreshListener {
-            presenter.getDailyNewsFromNet()
+            vm.getDailyNewsFromNet()
         }
-        binding.rv.setLayoutManager(LinearLayoutManager(context))
+        vb.rv.setLayoutManager(LinearLayoutManager(context))
         mAdapter = DailyNewsAdapter()
         mAdapter!!.setEnableLoadMore(false)
         mAdapter!!.setOnItemClickListener { adapter, view, position ->
             val bean = mAdapter?.getItem(position)
             if (bean != null) {
-                ArticleActivity.start(requireContext(),
-                    bean.url, bean.title,
-                    -1, false, "", -1)
+                ArticleActivity.start(
+                    requireContext(), bean.url, bean.title, -1, false, "", -1
+                )
 //                UrlOpenUtils.with(bean.url).open(requireContext())
             }
         }
-        binding.rv.setAdapter(mAdapter)
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getDailyNewsFromNet()
+        vb.rv.setAdapter(mAdapter)
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
+            MultiStateUtils.toLoading(vb.msv)
+            vm.getDailyNewsFromNet()
         }
     }
 
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
-        presenter.getDailyNewsFromCache()
+        MultiStateUtils.toLoading(vb.msv)
+//        vm.getDailyNewsFromCache()
+        vm.getDailyNewsFromNet()
     }
 
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible) {
-            presenter.getDailyNewsFromNet()
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.dailyNewState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getDailyNewsSuccess(data)
+            }?.onFailure {
+                getDailyFailed()
+            }
         }
     }
 
-    override fun getDailyNewsSuccess(data: List<DailyNewsBean>) {
+    private fun getDailyNewsSuccess(data: List<DailyNewsBean>) {
         mAdapter?.setNewData(data)
         if (data.isEmpty()) {
-            MultiStateUtils.toEmpty(binding.msv)
+            MultiStateUtils.toEmpty(vb.msv)
         } else {
-            MultiStateUtils.toContent(binding.msv)
+            MultiStateUtils.toContent(vb.msv)
         }
         mSmartRefreshUtils?.success()
     }
 
-    override fun getDailyFailed() {
+    private fun getDailyFailed() {
         mSmartRefreshUtils!!.fail()
-        MultiStateUtils.toError(binding.msv)
+        MultiStateUtils.toError(vb.msv)
     }
 }

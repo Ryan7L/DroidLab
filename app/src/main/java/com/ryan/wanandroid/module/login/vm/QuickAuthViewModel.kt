@@ -14,7 +14,6 @@ import com.ryan.wanandroid.module.login.model.LoginRequest
 import com.ryan.wanandroid.module.login.model.UserEntity
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
