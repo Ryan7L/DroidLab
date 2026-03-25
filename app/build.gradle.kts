@@ -134,6 +134,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     flavorDimensions += "applicationId"
 
     productFlavors {
@@ -198,7 +199,9 @@ android {
         generateLocaleConfig = true
     }
 }
-
+kotlin {
+    jvmToolchain(17)
+}
 kapt {
     correctErrorTypes = true
 }
