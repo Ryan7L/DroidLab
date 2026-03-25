@@ -177,11 +177,11 @@
 
         <!--module.login-->
         <activity
-            android:name="com.ryan.wanandroid.module.login.activity.AuthActivity"
+            android:name="com.ryan.wanandroid.module.login.ui.activity.AuthActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Login" />
         <activity
-            android:name="com.ryan.wanandroid.module.login.activity.QuickLoginActivity"
+            android:name="com.ryan.wanandroid.module.login.ui.activity.QuickLoginActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
 

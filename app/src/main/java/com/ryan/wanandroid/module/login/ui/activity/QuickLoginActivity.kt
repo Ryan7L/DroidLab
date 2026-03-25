@@ -1,27 +1,30 @@
-package com.ryan.wanandroid.module.login.activity
+package com.ryan.wanandroid.module.login.ui.activity
 
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
-import android.os.Build
 import android.text.TextUtils
-import android.view.LayoutInflater
-import androidx.annotation.RequiresApi
-import com.ryan.droidlab.core.base.BaseActivity
+import androidx.activity.viewModels
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.Base64Utils.decodeToBytes
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity
 import com.ryan.wanandroid.module.login.model.UserEntity
-import com.ryan.wanandroid.module.login.presenter.QuickLoginPresenter
-import com.ryan.wanandroid.module.login.view.QuickLoginView
+import com.ryan.wanandroid.module.login.vm.QuickAuthViewModel
 import com.ryan.wanandroid.utils.biometric.BiometricHelper
+import kotlinx.coroutines.CoroutineScope
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 
-class QuickLoginActivity : BaseActivity<QuickLoginPresenter, ActivityQuickLoginBinding>(), QuickLoginView, SwipeBackAbility.Direction {
+class QuickLoginActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
+    override val vb: ActivityQuickLoginBinding by viewBinding(ActivityQuickLoginBinding::inflate)
+    override val vm: QuickAuthViewModel by viewModels()
+
     companion object {
         private const val PARAMS_OPEN_OR_USE = "openOrUse"
         private const val PARAMS_START_PASSWORD_LOGIN_ON_FAIL = "startPasswordLoginOnFail"
@@ -70,41 +73,31 @@ class QuickLoginActivity : BaseActivity<QuickLoginPresenter, ActivityQuickLoginB
     private var startPasswordLoginOnFail = false
     private lateinit var biometricHelper: BiometricHelper
 
-    override fun initViewBinding(inflater: LayoutInflater): ActivityQuickLoginBinding {
-        return ActivityQuickLoginBinding.inflate(inflater)
-    }
 
-    override fun initPresenter(): QuickLoginPresenter {
-        return QuickLoginPresenter()
-    }
-
-    override fun initView() {
+    override fun initViews() {
         openOrUse = intent.getBooleanExtra(PARAMS_OPEN_OR_USE, openOrUse)
-        startPasswordLoginOnFail = intent.getBooleanExtra(PARAMS_START_PASSWORD_LOGIN_ON_FAIL, startPasswordLoginOnFail)
+        startPasswordLoginOnFail =
+            intent.getBooleanExtra(PARAMS_START_PASSWORD_LOGIN_ON_FAIL, startPasswordLoginOnFail)
         biometricHelper = BiometricHelper(this)
     }
 
     override fun loadData() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            finishWithFailed()
-            return
-        }
         if (!biometricHelper.canAuth()) {
             finishWithFailed()
             return
         }
         if (openOrUse) {
-            val loginInfoEntity = intent.getSerializableExtra(PARAMS_LOGIN_INFO) as? LoginInfoEntity?
+            val loginInfoEntity =
+                intent.getSerializableExtra(PARAMS_LOGIN_INFO) as? LoginInfoEntity?
             tryOpenLoginByBiometric(loginInfoEntity)
         } else {
             tryLoginByBiometric()
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.M)
     private fun tryOpenLoginByBiometric(loginInfoEntity: LoginInfoEntity?) {
         biometricHelper.onAuthSuccess = { cipher ->
-            if (presenter.encodeAndSaveLoginInfo(cipher, loginInfoEntity)) {
+            if (vm.encodeAndSaveLoginInfo(cipher, loginInfoEntity)) {
                 finishWithSuccess()
             } else {
                 finishWithFailed()
@@ -114,23 +107,25 @@ class QuickLoginActivity : BaseActivity<QuickLoginPresenter, ActivityQuickLoginB
         biometricHelper.onAuthError = { _, _ ->
             finishWithFailed()
         }
-        biometricHelper.authForEncode(getString(R.string.whether_to_enable_quick_login), getString(R.string.not_enabled_yet))
+        biometricHelper.authForEncode(
+            getString(R.string.whether_to_enable_quick_login),
+            getString(R.string.not_enabled_yet)
+        )
     }
 
-    @RequiresApi(Build.VERSION_CODES.M)
     private fun tryLoginByBiometric() {
-        val loginInfoStr: String = presenter.loginInfo
-        val ivStr: String = presenter.cipherIV
+        val loginInfoStr: String = vm.loginInfo
+        val ivStr: String = vm.cipherIV
         if (TextUtils.isEmpty(loginInfoStr) || TextUtils.isEmpty(ivStr)) {
             finishWithFailed()
             return
         }
         biometricHelper.onAuthSuccess = { cipher ->
-            val loginInfoEntity = presenter.decodeLoginInfo(cipher, loginInfoStr)
+            val loginInfoEntity = vm.decodeLoginInfo(cipher, loginInfoStr)
             if (loginInfoEntity == null || loginInfoEntity.isEmpty) {
                 finishWithFailed()
             } else {
-                presenter?.login(loginInfoEntity.username, loginInfoEntity.password)
+                vm.login(loginInfoEntity.username, loginInfoEntity.password)
             }
         }
         biometricHelper.onAuthFailure = {}
@@ -138,7 +133,11 @@ class QuickLoginActivity : BaseActivity<QuickLoginPresenter, ActivityQuickLoginB
             finishWithFailed()
         }
         val ivBytes = decodeToBytes(ivStr)
-        biometricHelper.authForDecode(ivBytes, getString(R.string.quick_sign_in), getString(R.string.password_sign_in))
+        biometricHelper.authForDecode(
+            ivBytes,
+            getString(R.string.quick_sign_in),
+            getString(R.string.password_sign_in)
+        )
     }
 
     private fun finishWithFailed() {
@@ -156,12 +155,24 @@ class QuickLoginActivity : BaseActivity<QuickLoginPresenter, ActivityQuickLoginB
         finish()
     }
 
-    override fun loginSuccess(code: Int, data: UserEntity) {
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.loginEvent.collectIn(scope) {
+            it.onSuccess { data ->
+                loginSuccess(data)
+            }.onFailure { e ->
+                loginFailed()
+            }
+
+        }
+    }
+
+    private fun loginSuccess(data: UserEntity) {
         LoginEvent(true).post()
         finishWithSuccess()
     }
 
-    override fun loginFailed(code: Int, msg: String?) {
+    private fun loginFailed() {
         finishWithFailed()
     }
 

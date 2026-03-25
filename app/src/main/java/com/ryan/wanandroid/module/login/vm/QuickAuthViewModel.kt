@@ -1,6 +1,7 @@
-package com.ryan.wanandroid.module.login.presenter
+package com.ryan.wanandroid.module.login.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.utils.Base64Utils.decodeToBytes
 import com.ryan.droidlab.utils.Base64Utils.decodeToString
 import com.ryan.droidlab.utils.Base64Utils.encodeToBytes
@@ -10,12 +11,20 @@ import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.login.model.LoginBean
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity
 import com.ryan.wanandroid.module.login.model.LoginRequest
-import com.ryan.wanandroid.module.login.view.QuickLoginView
+import com.ryan.wanandroid.module.login.model.UserEntity
 import com.ryan.wanandroid.utils.UserUtils
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 import javax.crypto.Cipher
 
-class QuickLoginPresenter : BasePresenter<QuickLoginView>() {
+class QuickAuthViewModel: BaseViewModel() {
+
+    private val _loginEvent = MutableSharedFlow<Result<UserEntity>>()
+
+    val loginEvent = _loginEvent.asSharedFlow()
     private val spUtils = SPUtils.newInstance("authInfo")
 
     val loginInfo: String
@@ -62,16 +71,17 @@ class QuickLoginPresenter : BasePresenter<QuickLoginView>() {
 
             override fun onSuccess(code: Int, data: LoginBean) {
                 UserUtils.getInstance().login(data)
-                if (isAttach) {
-                    baseView.loginSuccess(0, UserUtils.getInstance().loginUser)
+                viewModelScope.launch {
+                    _loginEvent.emit(Result.success(UserUtils.getInstance().loginUser))
                 }
             }
 
             override fun onFailed(code: Int, msg: String) {
                 UserUtils.getInstance().logout()
-                if (isAttach) {
-                    baseView.loginFailed(code, msg)
+                viewModelScope.launch {
+                    _loginEvent.emit(Result.failure(Exception(msg)))
                 }
+
             }
 
             override fun onError(handle: ExceptionHandle) {}

@@ -1,21 +1,27 @@
-package com.ryan.wanandroid.module.login.activity
+package com.ryan.wanandroid.module.login.ui.activity
 
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
+import androidx.activity.viewModels
+import androidx.viewbinding.ViewBinding
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.droidlab.core.base.BaseActivity
 import com.ryan.droidlab.core.base.BasePresenter
 import com.ryan.droidlab.core.base.BaseView
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.SoftInputHelper
 import com.ryan.droidlab.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
-import com.ryan.wanandroid.module.login.fragment.LoginFragment
-import com.ryan.wanandroid.module.login.fragment.RegisterFragment
+import com.ryan.wanandroid.module.login.ui.fragment.LoginFragment
+import com.ryan.wanandroid.module.login.ui.fragment.RegisterFragment
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity
+import com.ryan.wanandroid.module.login.vm.AuthViewModel
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 
@@ -24,7 +30,9 @@ import per.goweii.swipeback.SwipeBackDirection
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-class AuthActivity : BaseActivity<BasePresenter<*>, ActivityAuthBinding>(), BaseView, SwipeBackAbility.Direction {
+class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
+    override val vb: ActivityAuthBinding by viewBinding(ActivityAuthBinding::inflate)
+    override val vm: AuthViewModel by viewModels()
 
     companion object {
         private const val REQ_CODE_OPEN_QUICK_LOGIN = 1
@@ -53,20 +61,15 @@ class AuthActivity : BaseActivity<BasePresenter<*>, ActivityAuthBinding>(), Base
     @SwipeBackDirection
     override fun swipeBackDirection() = SwipeBackDirection.BOTTOM
 
-    override fun initViewBinding(inflater: LayoutInflater) =
-        ActivityAuthBinding.inflate(inflater)
-
-    override fun initPresenter(): BasePresenter<*>? = null
-
-    override fun initView() {
+    override fun initViews() {
         val pt = DisplayInfoUtils.getInstance().statusBarHeight +
                 resources.getDimensionPixelSize(R.dimen.action_bar_height)
-        binding.rlInput.setPadding(0, pt, 0, 0)
+        vb.rlInput.setPadding(0, pt, 0, 0)
 
-        mSoftInputHelper = SoftInputHelper.attach(this).moveBy(binding.rlInput).moveWithScroll()
+        mSoftInputHelper = SoftInputHelper.attach(this).moveBy(vb.rlInput).moveWithScroll()
 
         val adapter = FixedFragmentPagerAdapter(supportFragmentManager)
-        binding.vp.adapter = adapter
+        vb.vp.adapter = adapter
         loginFragment = LoginFragment.create()
         registerFragment = RegisterFragment.create()
         adapter.setFragmentList(loginFragment, registerFragment)
@@ -106,17 +109,17 @@ class AuthActivity : BaseActivity<BasePresenter<*>, ActivityAuthBinding>(), Base
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        binding.lav.randomBlink()
+        vb.lav.randomBlink()
     }
 
     fun getSoftInputHelper() = mSoftInputHelper
 
     fun changeToRegister() {
-        binding.vp.currentItem = 1
+        vb.vp.currentItem = 1
     }
 
     fun changeToLogin() {
-        binding.vp.currentItem = 0
+        vb.vp.currentItem = 0
     }
 
     fun tryOpenLoginByBiometric(username: String, password: String) {
@@ -129,10 +132,10 @@ class AuthActivity : BaseActivity<BasePresenter<*>, ActivityAuthBinding>(), Base
 
     fun doEyeAnim(close: Boolean) {
         if (close) {
-            binding.lav.close(null)
+            vb.lav.close(null)
         } else {
-            binding.lav.open {
-                binding.lav.randomBlink()
+            vb.lav.open {
+                vb.lav.randomBlink()
             }
         }
     }
