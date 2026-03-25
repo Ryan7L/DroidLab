@@ -10,7 +10,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationBinding
 import com.ryan.wanandroid.module.knowledge.fragment.KnowledgeFragment
-import com.ryan.wanandroid.module.navigation.fragment.NaviFragment
+import com.ryan.wanandroid.module.navigation.ui.NaviFragment
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 

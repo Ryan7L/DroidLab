@@ -1,10 +1,11 @@
-package com.ryan.wanandroid.module.question.fragment
+package com.ryan.wanandroid.module.question.ui
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentQuestionBinding
@@ -13,12 +14,10 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.model.ArticleListBean
-import com.ryan.wanandroid.module.question.presenter.QuestionPresenter
-import com.ryan.wanandroid.module.question.view.QuestionView
+import com.ryan.wanandroid.module.question.vm.QuestionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.MultiStateUtils.Companion.setEmptyAndErrorClick
 import com.ryan.wanandroid.utils.RvScrollTopUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils.ScrollTop
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
@@ -26,7 +25,9 @@ import org.greenrobot.eventbus.ThreadMode
  * @author CuiZhen
  * @date 2020/3/25
  */
-class QuestionFragment : BaseFragment<QuestionPresenter, FragmentQuestionBinding>(), QuestionView, ScrollTop {
+class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+    override val vb: FragmentQuestionBinding by viewBinding(FragmentQuestionBinding::inflate)
+    override val vm: QuestionViewModel by viewModels()
 
     companion object {
         private const val PAGE_START = 1
@@ -60,7 +61,7 @@ class QuestionFragment : BaseFragment<QuestionPresenter, FragmentQuestionBinding
         }
         if (event.isLogin) {
             currPage = PAGE_START
-            presenter.getQuestionList(currPage)
+            vm.getQuestionList(currPage)
         } else {
             mAdapter.notifyAllUnCollect()
         }
@@ -69,73 +70,71 @@ class QuestionFragment : BaseFragment<QuestionPresenter, FragmentQuestionBinding
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onScrollTopEvent(event: ScrollTopEvent) {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
         }
     }
 
-    override fun isRegisterEventBus() = true
+    override val isRegisterEventBus: Boolean
+        get() = true
 
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentQuestionBinding {
-        return FragmentQuestionBinding.inflate(inflater, container, false)
-    }
-
-    override fun initPresenter(): QuestionPresenter = QuestionPresenter()
-
-    override fun initView() {
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl)
+    override fun initViews() {
+        mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl)
         mSmartRefreshUtils.pureScrollMode()
         mSmartRefreshUtils.setRefreshListener {
             currPage = PAGE_START
-            presenter.getQuestionList(currPage)
+            vm.getQuestionList(currPage)
         }
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(context)
         mAdapter = ArticleAdapter()
         mAdapter.setEnableLoadMore(false)
         mAdapter.setOnLoadMoreListener({
-            presenter.getQuestionList(currPage)
-        }, binding.rv)
+            vm.getQuestionList(currPage)
+        }, vb.rv)
         mAdapter.setOnItemChildViewClickListener { _, v, position ->
             mAdapter.getArticleItem(position)?.let { item ->
                 if (v.isChecked) {
-                    presenter.collect(item, v)
+                    vm.collect(item, v)
                 } else {
-                    presenter.uncollect(item, v)
+                    vm.uncollect(item, v)
                 }
             }
         }
-        binding.rv.adapter = mAdapter
-        setEmptyAndErrorClick(binding.msv, SimpleListener {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getQuestionList(currPage)
-        })
+        vb.rv.adapter = mAdapter
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
+            MultiStateUtils.toLoading(vb.msv)
+            vm.getQuestionList(currPage)
+        }
     }
 
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
-        presenter.getQuestionListCache(PAGE_START)
+        MultiStateUtils.toLoading(vb.msv)
+//        vm.getQuestionListCache(PAGE_START)
+        currPage = PAGE_START
+        vm.getQuestionList(currPage)
     }
 
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible) {
-            currPage = PAGE_START
-            presenter.getQuestionList(currPage)
-        }
-    }
 
     override fun scrollTop() {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
         }
     }
 
-    override fun getQuestionListSuccess(code: Int, data: ArticleListBean) {
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.questionState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getQuestionListSuccess(data)
+            }?.onFailure { e ->
+                getQuestionListFail(e.message ?: "未知错误")
+            }
+        }
+    }
+
+    private fun getQuestionListSuccess(data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == PAGE_START) {
-            MultiStateUtils.toContent(binding.msv)
+            MultiStateUtils.toContent(vb.msv)
             mAdapter.articleData = data.datas
         } else {
             mAdapter.addData(data.datas)
@@ -151,7 +150,7 @@ class QuestionFragment : BaseFragment<QuestionPresenter, FragmentQuestionBinding
         mSmartRefreshUtils.success()
     }
 
-    override fun getQuestionListFail(code: Int, msg: String) {
+    private fun getQuestionListFail(msg: String) {
         ToastMaker.showShort(msg)
         mSmartRefreshUtils.fail()
         mAdapter.loadMoreFail()

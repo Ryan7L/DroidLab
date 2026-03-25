@@ -54,7 +54,7 @@ class ProjectFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         vb.vp.adapter = adapter
 
         commonNavigator = MagicIndicatorUtils.commonNavigator(
-            vb.ab.getView<MagicIndicator>(R.id.mi), vb.vp, adapter
+            vb.ab.getView(R.id.mi), vb.vp, adapter
         ) {
             notifyScrollTop(it)
         }

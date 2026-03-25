@@ -1,0 +1,83 @@
+package com.ryan.wanandroid.module.navigation.ui
+
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
+import com.ryan.wanandroid.module.navigation.adapter.NaviAdapter
+import com.ryan.wanandroid.module.navigation.model.NaviBean
+import com.ryan.wanandroid.module.navigation.vm.NaviViewModel
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import com.ryan.wanandroid.utils.UrlOpenUtils
+import kotlinx.coroutines.CoroutineScope
+
+class NaviFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+    override val vb: FragmentKnowledgeNavigationChildBinding by viewBinding(
+        FragmentKnowledgeNavigationChildBinding::inflate
+    )
+    override val vm: NaviViewModel by viewModels()
+
+    companion object {
+        @JvmStatic
+        fun create() = NaviFragment()
+    }
+
+    private lateinit var mAdapter: NaviAdapter
+
+
+    override fun initViews() {
+        vb.rv.layoutManager = LinearLayoutManager(context)
+        mAdapter = NaviAdapter().apply {
+            setEnableLoadMore(false)
+            setOnItemClickListener { bean, _ ->
+                UrlOpenUtils.Companion.with(bean).open(context)
+            }
+        }
+        vb.rv.adapter = mAdapter
+        MultiStateUtils.Companion.setEmptyAndErrorClick(vb.msv) {
+            MultiStateUtils.Companion.toLoading(vb.msv)
+            vm.getKnowledgeList()
+        }
+    }
+
+    override fun loadData() {
+        MultiStateUtils.Companion.toLoading(vb.msv)
+//        vm.getKnowledgeListCache()
+        vm.getKnowledgeList()
+    }
+
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
+        }
+    }
+
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.naviState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getNaviListSuccess(data)
+            }?.onFailure { e ->
+                getNaviListFail(e.message ?: "未知错误")
+            }
+        }
+    }
+
+    private fun getNaviListSuccess(data: List<NaviBean>) {
+        mAdapter.setNewData(data)
+        if (data.isEmpty()) {
+            MultiStateUtils.Companion.toEmpty(vb.msv)
+        } else {
+            MultiStateUtils.Companion.toContent(vb.msv)
+        }
+    }
+
+    private fun getNaviListFail(msg: String) {
+        ToastMaker.showShort(msg)
+        MultiStateUtils.Companion.toError(vb.msv)
+    }
+}

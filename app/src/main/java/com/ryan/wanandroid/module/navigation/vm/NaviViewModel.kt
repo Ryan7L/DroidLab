@@ -1,20 +1,27 @@
-package com.ryan.wanandroid.module.navigation.presenter
+package com.ryan.wanandroid.module.navigation.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.navigation.model.NaviBean
 import com.ryan.wanandroid.module.navigation.model.NaviRequest
-import com.ryan.wanandroid.module.navigation.view.NaviView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-class NaviPresenter : BasePresenter<NaviView>() {
+class NaviViewModel : BaseViewModel() {
+    private val _naviState = MutableStateFlow<Result<List<NaviBean>>?>(null)
+    val naviState = _naviState.asStateFlow()
 
     fun getKnowledgeListCache() {
         NaviRequest.getNaviListCache(object : RequestListener<List<NaviBean>> {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: List<NaviBean>) {
-                if (isAttach) getBaseView().getNaviListSuccess(code, data)
+                viewModelScope.launch {
+                    _naviState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {}
@@ -26,16 +33,21 @@ class NaviPresenter : BasePresenter<NaviView>() {
     }
 
     fun getKnowledgeList() {
-        NaviRequest.getNaviList(rxLife, object : RequestListener<List<NaviBean>> {
+        NaviRequest.getNaviList(rxLife!!, object : RequestListener<List<NaviBean>> {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: List<NaviBean>) {
-                if (isAttach) getBaseView().getNaviListSuccess(code, data)
+                viewModelScope.launch {
+                    _naviState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {
-                if (isAttach) getBaseView().getNaviListFail(code, msg)
+                viewModelScope.launch {
+                    _naviState.value = Result.failure(Exception(msg))
+                }
             }
+
 
             override fun onError(handle: ExceptionHandle) {}
 
