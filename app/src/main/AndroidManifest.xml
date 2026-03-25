@@ -35,15 +35,15 @@
 
         <!--module.main-->
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.SplashActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.SplashActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Splash" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.BringToFrontActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.BringToFrontActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.RouterActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.RouterActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:exported="true"
             android:launchMode="singleTask"
@@ -75,7 +75,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.MainActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.MainActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:exported="true"
             android:theme="@style/AppTheme.Main">
@@ -85,7 +85,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.theme.MainActivityRed"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityRed"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -98,7 +98,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.theme.MainActivityGreen"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGreen"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -111,7 +111,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.theme.MainActivityPink"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityPink"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -124,7 +124,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.theme.MainActivityGold"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGold"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -137,27 +137,27 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.InstallApkActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.CrashActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.CrashActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:process=":error_activity" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.WebActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.WebActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.ArticleActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.ArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.ShareArticleActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.ShareArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.ScanActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.ScanActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.activity.ArticleListActivity"
+            android:name="com.ryan.wanandroid.module.main.ui.activity.ArticleListActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
 
         <!--module.home-->

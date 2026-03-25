@@ -10,7 +10,6 @@ import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.wanandroid.db.WanDb
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.module.main.activity.CrashActivity
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.CookieUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
@@ -204,7 +203,7 @@ class CoreInitTask : SyncInitTask() {
 class CrashInitTask : SyncInitTask() {
     override fun init(application: Application) {
         Crash.initialize(application)
-        Crash.setCrashActivity(CrashActivity::class.java)
+        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.module.main.ui.activity.CrashActivity::class.java)
     }
 
     override fun onlyMainProcess(): Boolean {

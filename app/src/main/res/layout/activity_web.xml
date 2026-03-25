@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="?colorBackground"
     android:orientation="vertical"
-    tools:context="com.ryan.wanandroid.module.main.activity.MainActivity">
+    tools:context="com.ryan.wanandroid.module.main.ui.activity.MainActivity">
 
     <per.goweii.actionbarex.ActionBarEx
         android:id="@+id/ab"

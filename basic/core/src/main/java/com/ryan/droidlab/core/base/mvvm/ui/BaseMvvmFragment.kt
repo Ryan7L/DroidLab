@@ -11,7 +11,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
-import com.ryan.droidlab.core.base.LazyFragment
 import com.ryan.droidlab.core.base.mvvm.LoadingState
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.utils.LoadingBarManager
@@ -19,11 +18,10 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.ui.dialog.LoadingDialog
 import com.ryan.droidlab.utils.ClickHelper
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 
-abstract class BaseMvvmFragment: Fragment(), View.OnClickListener {
+abstract class BaseMvvmFragment : Fragment(), View.OnClickListener {
 
     protected abstract val vb: ViewBinding
 
@@ -37,11 +35,9 @@ abstract class BaseMvvmFragment: Fragment(), View.OnClickListener {
     private var loadingBarManager: LoadingBarManager? = null
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View? {
-       return vb.root
+        return vb.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -54,21 +50,23 @@ abstract class BaseMvvmFragment: Fragment(), View.OnClickListener {
     }
 
 
-    fun finish(){
+    fun finish() {
         activity?.finish()
     }
+
     override fun onDestroyView() {
         clearLoading()
         super.onDestroyView()
     }
 
-    protected open fun initViews(){
+    protected open fun initViews() {
 
     }
 
-    protected open fun loadData(){
+    protected open fun loadData() {
 
     }
+
     override fun onClick(v: View?) {
         if (!interceptClick(v)) {
             ClickHelper.onlyFirstSameView(v) { onSingleClick(it) }
@@ -85,11 +83,10 @@ abstract class BaseMvvmFragment: Fragment(), View.OnClickListener {
      * 防抖后的点击回调，子类通常只需重写此方法处理点击事件。
      */
     protected open fun onSingleClick(v: View?) {}
-    private fun observeData(){
+    private fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.loadingState
-                    .collectIn(this) { state ->
+                vm.loadingState.collectIn(this) { state ->
                         when (state) {
                             is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
                             is LoadingState.Bar -> if (state.isVisible) showLoadingBar() else dismissLoadingBar()
@@ -101,9 +98,11 @@ abstract class BaseMvvmFragment: Fragment(), View.OnClickListener {
             }
         }
     }
-    protected open fun addObserver(scope: CoroutineScope){
+
+    protected open fun addObserver(scope: CoroutineScope) {
 
     }
+
     private fun showLoadingDialog() {
         if (loadingDialog == null) {
             loadingDialog = LoadingDialog.with(requireContext())
@@ -144,6 +143,7 @@ abstract class BaseMvvmFragment: Fragment(), View.OnClickListener {
             override fun onCreate(owner: LifecycleOwner) {
                 EventBus.getDefault().register(this@BaseMvvmFragment)
             }
+
             override fun onDestroy(owner: LifecycleOwner) {
                 EventBus.getDefault().unregister(this@BaseMvvmFragment)
             }
