@@ -1,33 +1,37 @@
-package com.ryan.wanandroid.module.knowledge.activity
+package com.ryan.wanandroid.module.knowledge.ui.activity
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.text.TextUtils
-import android.view.LayoutInflater
-import android.view.View
+import androidx.activity.viewModels
+import androidx.core.net.toUri
 import com.ryan.droidlab.core.adapter.MultiFragmentPagerAdapter
-import com.ryan.droidlab.core.base.BaseActivity
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import com.ryan.wanandroid.event.ScrollTopEvent
-import com.ryan.wanandroid.module.knowledge.fragment.KnowledgeArticleFragment
-import com.ryan.wanandroid.module.knowledge.presenter.KnowledgePresenter
-import com.ryan.wanandroid.module.knowledge.view.KnowledgeView
+import com.ryan.wanandroid.module.knowledge.ui.fragment.KnowledgeArticleFragment
+import com.ryan.wanandroid.module.knowledge.vm.KnowledgeViewModel
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ChapterBean
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.router.Router
-import androidx.core.net.toUri
+import kotlinx.coroutines.CoroutineScope
+import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
 
 /**
  * @author CuiZhen
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-class KnowledgeArticleActivity : BaseActivity<KnowledgePresenter, ActivityKnowledgeArticleBinding>(), KnowledgeView {
+class KnowledgeArticleActivity : BaseMvvmActivity() {
+    override val vb: ActivityKnowledgeArticleBinding by viewBinding(ActivityKnowledgeArticleBinding::inflate)
+    override val vm: KnowledgeViewModel by viewModels()
+
 
     companion object {
         @JvmStatic
@@ -38,6 +42,7 @@ class KnowledgeArticleActivity : BaseActivity<KnowledgePresenter, ActivityKnowle
             }
             context.startActivity(intent)
         }
+
         @JvmStatic
         fun start(context: Context, superChapterId: Int, superChapterName: String, chapterId: Int) {
             val intent = Intent(context, KnowledgeArticleActivity::class.java).apply {
@@ -47,6 +52,7 @@ class KnowledgeArticleActivity : BaseActivity<KnowledgePresenter, ActivityKnowle
             }
             context.startActivity(intent)
         }
+
         @JvmStatic
         fun start(context: Context, tag: ArticleBean.TagsBean?) {
             if (tag == null) return
@@ -80,26 +86,22 @@ class KnowledgeArticleActivity : BaseActivity<KnowledgePresenter, ActivityKnowle
     private var mSuperChapterId = 0
     private var mChapterId = 0
 
-    override fun initViewBinding(inflater: LayoutInflater) =
-        ActivityKnowledgeArticleBinding.inflate(inflater)
 
-    override fun initPresenter() = KnowledgePresenter()
-
-    override fun initView() {
-        binding.abc.titleTextView.setOnClickListener {
-            notifyScrollTop(binding.vp.currentItem)
+    override fun initViews() {
+        vb.abc.titleTextView.setOnClickListener {
+            notifyScrollTop(vb.vp.currentItem)
         }
         mAdapter = MultiFragmentPagerAdapter(
             supportFragmentManager,
-            object : MultiFragmentPagerAdapter.FragmentCreator<ChapterBean, KnowledgeArticleFragment> {
+            object :
+                MultiFragmentPagerAdapter.FragmentCreator<ChapterBean, KnowledgeArticleFragment> {
                 override fun create(data: ChapterBean, pos: Int) =
-                    KnowledgeArticleFragment.create(data, pos)
+                    KnowledgeArticleFragment.Companion.create(data, pos)
 
                 override fun getTitle(data: ChapterBean) = data.name
-            }
-        )
-        binding.vp.adapter = mAdapter
-        MagicIndicatorUtils.commonNavigator(binding.mi, binding.vp, mAdapter, object : SimpleCallback<Int> {
+            })
+        vb.vp.adapter = mAdapter
+        MagicIndicatorUtils.commonNavigator(vb.mi, vb.vp, mAdapter, object : SimpleCallback<Int> {
             override fun onResult(data: Int) {
                 notifyScrollTop(data)
             }
@@ -117,15 +119,15 @@ class KnowledgeArticleActivity : BaseActivity<KnowledgePresenter, ActivityKnowle
         if (bean != null) {
             initVP(bean, currPos)
         } else {
-            MultiStateUtils.toLoading(binding.msv)
+            MultiStateUtils.Companion.toLoading(vb.msv)
             mSuperChapterId = intent.getIntExtra("superChapterId", -1)
             mChapterId = intent.getIntExtra("chapterId", -1)
             if (mSuperChapterId <= 0 && mChapterId <= 0) {
-                MultiStateUtils.toError(binding.msv)
+                MultiStateUtils.Companion.toError(vb.msv)
             } else {
                 val superChapterName = intent.getStringExtra("superChapterName")
-                binding.abc.titleTextView.text = superChapterName
-                presenter.getKnowledgeListCacheAndNet()
+                vb.abc.titleTextView.text = superChapterName
+                vm.getKnowledgeListCacheAndNet()
             }
         }
     }
@@ -133,24 +135,34 @@ class KnowledgeArticleActivity : BaseActivity<KnowledgePresenter, ActivityKnowle
     private fun notifyScrollTop(pos: Int) {
         val currClickTime = System.currentTimeMillis()
         if (lastClickPos == pos && currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-            ScrollTopEvent(KnowledgeArticleFragment::class.java, binding.vp.currentItem).post()
+            ScrollTopEvent(KnowledgeArticleFragment::class.java, vb.vp.currentItem).post()
         }
         lastClickPos = pos
         lastClickTime = currClickTime
     }
 
     private fun initVP(bean: ChapterBean, currPos: Int) {
-        MultiStateUtils.toContent(binding.msv)
-        binding.abc.titleTextView.text = bean.name
+        MultiStateUtils.Companion.toContent(vb.msv)
+        vb.abc.titleTextView.text = bean.name
         mAdapter.setDataList(bean.children)
-        binding.mi.navigator?.let {
-            (it as? net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator)
-                ?.adapter?.notifyDataSetChanged()
+        vb.mi.navigator?.let {
+            (it as? CommonNavigator)?.adapter?.notifyDataSetChanged()
         }
-        binding.vp.currentItem = currPos
+        vb.vp.currentItem = currPos
     }
 
-    override fun getKnowledgeListSuccess(code: Int, data: List<ChapterBean>) {
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.knowledgeState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getKnowledgeListSuccess(data)
+            }?.onFailure {
+                getKnowledgeListFail()
+            }
+        }
+    }
+
+    private fun getKnowledgeListSuccess(data: List<ChapterBean>) {
         var superChapterBean: ChapterBean? = null
         for (bean in data) {
             if (bean.id == mSuperChapterId) {
@@ -182,11 +194,11 @@ class KnowledgeArticleActivity : BaseActivity<KnowledgePresenter, ActivityKnowle
         if (superChapterBean != null) {
             initVP(superChapterBean, currPos)
         } else {
-            MultiStateUtils.toError(binding.msv)
+            MultiStateUtils.Companion.toError(vb.msv)
         }
     }
 
-    override fun getKnowledgeListFail(code: Int, msg: String) {
-        MultiStateUtils.toError(binding.msv)
+    private fun getKnowledgeListFail() {
+        MultiStateUtils.Companion.toError(vb.msv)
     }
 }

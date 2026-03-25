@@ -1,25 +1,28 @@
-package com.ryan.wanandroid.module.knowledge.presenter
+package com.ryan.wanandroid.module.knowledge.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.knowledge.model.KnowledgeRequest
-import com.ryan.wanandroid.module.knowledge.view.KnowledgeView
 import com.ryan.wanandroid.module.main.model.ChapterBean
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-class KnowledgePresenter : BasePresenter<KnowledgeView>() {
+class KnowledgeViewModel: BaseViewModel() {
+
+    private val _knowledgeState = MutableStateFlow<Result<List<ChapterBean>>?>(null)
+    val knowledgeState = _knowledgeState.asStateFlow()
 
     fun getKnowledgeListCache() {
         KnowledgeRequest.getKnowledgeListCache(object : RequestListener<List<ChapterBean>> {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: List<ChapterBean>) {
-                if (isAttach) baseView.getKnowledgeListSuccess(code, data)
+                viewModelScope.launch {
+                    _knowledgeState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {}
@@ -35,11 +38,15 @@ class KnowledgePresenter : BasePresenter<KnowledgeView>() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: List<ChapterBean>) {
-                if (isAttach) baseView.getKnowledgeListSuccess(code, data)
+                viewModelScope.launch {
+                    _knowledgeState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {
-                if (isAttach) baseView.getKnowledgeListFail(code, msg)
+                viewModelScope.launch {
+                    _knowledgeState.value = Result.failure(Exception(msg))
+                }
             }
 
             override fun onError(handle: ExceptionHandle) {}
@@ -53,11 +60,15 @@ class KnowledgePresenter : BasePresenter<KnowledgeView>() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: List<ChapterBean>) {
-                if (isAttach) baseView.getKnowledgeListSuccess(code, data)
+                viewModelScope.launch {
+                    _knowledgeState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {
-                if (isAttach) baseView.getKnowledgeListFail(code, msg)
+                viewModelScope.launch {
+                    _knowledgeState.value = Result.failure(Exception(msg))
+                }
             }
 
             override fun onError(handle: ExceptionHandle) {}

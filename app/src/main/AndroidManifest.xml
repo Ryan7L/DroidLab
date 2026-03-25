@@ -171,7 +171,7 @@
 
         <!--module.knowledge-->
         <activity
-            android:name="com.ryan.wanandroid.module.knowledge.activity.KnowledgeArticleActivity"
+            android:name="com.ryan.wanandroid.module.knowledge.ui.activity.KnowledgeArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:launchMode="singleTask" />
 

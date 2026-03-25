@@ -1,29 +1,33 @@
-package com.ryan.wanandroid.module.knowledge.presenter
+package com.ryan.wanandroid.module.knowledge.vm
 
-import com.ryan.droidlab.core.base.BasePresenter
+import androidx.lifecycle.viewModelScope
+import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.knowledge.model.KnowledgeRequest
-import com.ryan.wanandroid.module.knowledge.view.KnowledgeArticleView
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-class KnowledgeArticlePresenter : BasePresenter<KnowledgeArticleView>() {
+class KnowledgeArticleViewModel: BaseViewModel() {
+
+    private val _knowledgeArticleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+
+    val knowledgeArticleState = _knowledgeArticleState.asStateFlow()
 
     fun getKnowledgeArticleListCache(id: Int, page: Int) {
         KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<ArticleListBean>() {
             override fun onSuccess(code: Int, data: ArticleListBean) {
-                if (isAttach) baseView.getKnowledgeArticleListSuccess(code, data)
+                viewModelScope.launch {
+                    _knowledgeArticleState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {}
@@ -33,11 +37,15 @@ class KnowledgeArticlePresenter : BasePresenter<KnowledgeArticleView>() {
     fun getKnowledgeArticleList(id: Int, page: Int, refresh: Boolean) {
         KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<ArticleListBean>() {
             override fun onSuccess(code: Int, data: ArticleListBean) {
-                if (isAttach) baseView.getKnowledgeArticleListSuccess(code, data)
+                viewModelScope.launch {
+                    _knowledgeArticleState.value = Result.success(data)
+                }
             }
 
             override fun onFailed(code: Int, msg: String) {
-                if (isAttach) baseView.getKnowledgeArticleListFail(code, msg)
+                viewModelScope.launch {
+                    _knowledgeArticleState.value = Result.failure(Exception(msg))
+                }
             }
         })
     }

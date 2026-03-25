@@ -1,29 +1,29 @@
-package com.ryan.wanandroid.module.knowledge.fragment
+package com.ryan.wanandroid.module.knowledge.ui.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
-import com.ryan.droidlab.core.base.BaseFragment
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentKnowledgeArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
-import com.ryan.wanandroid.module.knowledge.presenter.KnowledgeArticlePresenter
-import com.ryan.wanandroid.module.knowledge.view.KnowledgeArticleView
+import com.ryan.wanandroid.module.knowledge.vm.KnowledgeArticleViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.ChapterBean
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.CollectView
+import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
@@ -32,7 +32,9 @@ import org.greenrobot.eventbus.ThreadMode
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-class KnowledgeArticleFragment : BaseFragment<KnowledgeArticlePresenter, FragmentKnowledgeArticleBinding>(), KnowledgeArticleView {
+class KnowledgeArticleFragment : BaseMvvmFragment() {
+    override val vb: FragmentKnowledgeArticleBinding by viewBinding(FragmentKnowledgeArticleBinding::inflate)
+    override val vm: KnowledgeArticleViewModel by viewModels()
 
     companion object {
         private const val PAGE_START = 0
@@ -77,24 +79,20 @@ class KnowledgeArticleFragment : BaseFragment<KnowledgeArticlePresenter, Fragmen
         if (javaClass != event.clazz) return
         if (mPosition != event.position) return
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
         }
     }
 
-    override fun isRegisterEventBus() = true
+    override val isRegisterEventBus: Boolean
+        get() = true
 
-    override fun initViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
-        FragmentKnowledgeArticleBinding.inflate(inflater, container, false)
-
-    override fun initPresenter() = KnowledgeArticlePresenter()
-
-    override fun initView() {
+    override fun initViews() {
         arguments?.let { args ->
             mChapterBean = args.getSerializable("chapterBean") as? ChapterBean
             mPosition = args.getInt("position", -1)
         }
 
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl).apply {
+        mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener(object : SmartRefreshUtils.RefreshListener {
                 override fun onRefresh() {
@@ -104,13 +102,13 @@ class KnowledgeArticleFragment : BaseFragment<KnowledgeArticlePresenter, Fragmen
             })
         }
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
+        vb.rv.layoutManager = LinearLayoutManager(context)
 
         mAdapter = ArticleAdapter().apply {
             setEnableLoadMore(false)
             setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
                 getKnowledgeArticleList(false)
-            }, binding.rv)
+            }, vb.rv)
             setOnItemClickListener { _, _, position ->
                 val item = getArticleItem(position) ?: return@setOnItemClickListener
                 UrlOpenUtils.with(item).open(context)
@@ -119,19 +117,19 @@ class KnowledgeArticleFragment : BaseFragment<KnowledgeArticlePresenter, Fragmen
                 override fun onCollectClick(helper: BaseViewHolder, v: CollectView, position: Int) {
                     val item = getArticleItem(position) ?: return
                     if (v.isChecked) {
-                        presenter.collect(item, v)
+                        vm.collect(item, v)
                     } else {
-                        presenter.uncollect(item, v)
+                        vm.uncollect(item, v)
                     }
                 }
             })
         }
 
-        binding.rv.adapter = mAdapter
+        vb.rv.adapter = mAdapter
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv, object : SimpleListener {
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv, object : SimpleListener {
             override fun onResult() {
-                MultiStateUtils.toLoading(binding.msv)
+                MultiStateUtils.toLoading(vb.msv)
                 currPage = PAGE_START
                 getKnowledgeArticleList(false)
             }
@@ -140,36 +138,42 @@ class KnowledgeArticleFragment : BaseFragment<KnowledgeArticlePresenter, Fragmen
 
     override fun loadData() {
         if (mChapterBean != null) {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getKnowledgeArticleListCache(mChapterBean!!.id, currPage)
+            MultiStateUtils.toLoading(vb.msv)
+//            vm.getKnowledgeArticleListCache(mChapterBean!!.id, currPage)
+            currPage = PAGE_START
+            getKnowledgeArticleList(false)
         } else {
-            MultiStateUtils.toError(binding.msv)
+            MultiStateUtils.toError(vb.msv)
         }
     }
 
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible) {
-            currPage = PAGE_START
-            getKnowledgeArticleList(false)
-        }
-    }
 
     fun getKnowledgeArticleList(refresh: Boolean) {
         mChapterBean?.let {
-            presenter.getKnowledgeArticleList(it.id, currPage, true)
+            vm.getKnowledgeArticleList(it.id, currPage, true)
         }
     }
 
-    override fun getKnowledgeArticleListSuccess(code: Int, data: ArticleListBean) {
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.knowledgeArticleState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getKnowledgeArticleListSuccess(data)
+            }?.onFailure { e ->
+                getKnowledgeArticleListFail(e.message ?: "未知错误")
+            }
+        }
+    }
+
+    private fun getKnowledgeArticleListSuccess(data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)
             mAdapter.setEnableLoadMore(true)
             if (data.datas.isNullOrEmpty()) {
-                MultiStateUtils.toEmpty(binding.msv)
+                MultiStateUtils.toEmpty(vb.msv)
             } else {
-                MultiStateUtils.toContent(binding.msv)
+                MultiStateUtils.toContent(vb.msv)
             }
         } else {
             mAdapter.addData(data.datas)
@@ -179,10 +183,10 @@ class KnowledgeArticleFragment : BaseFragment<KnowledgeArticlePresenter, Fragmen
         mSmartRefreshUtils.success()
     }
 
-    override fun getKnowledgeArticleListFail(code: Int, msg: String) {
+    private fun getKnowledgeArticleListFail(msg: String) {
         ToastMaker.showShort(msg)
         mSmartRefreshUtils.fail()
         mAdapter.loadMoreFail()
-        if (currPage == PAGE_START) MultiStateUtils.toError(binding.msv)
+        if (currPage == PAGE_START) MultiStateUtils.toError(vb.msv)
     }
 }
