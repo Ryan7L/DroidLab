@@ -75,6 +75,5 @@ class BookDetailViewModel: BaseViewModel() {
                 continuation.resumeWithException(it)
             })
         }
-
 }
 data class BookDetailResult(val data: List<BookChapterBean>, val currPage: Int, val isOver: Boolean)

@@ -11,6 +11,7 @@ import com.ryan.droidlab.core.CoreInit
 import com.ryan.droidlab.utils.AsyncInitTask
 import com.ryan.droidlab.utils.SyncInitTask
 import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.wanandroid.datasource.local.room.DroidLabDb
 import com.ryan.wanandroid.db.WanDb
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
@@ -174,6 +175,7 @@ class RxHttpInitTask : SyncInitTask() {
 
 class WanDbInitTask : SyncInitTask() {
     override fun init(application: Application) {
+        DroidLabDb.init(application)
         WanDb.init(application)
     }
 
@@ -202,6 +204,7 @@ class WanCacheInitTask : SyncInitTask() {
 
 class CoreInitTask : SyncInitTask() {
     override fun init(application: Application) {
+        CoreInit.getInstance().context = application
         CoreInit.getInstance().onGoLoginCallback = SimpleCallback { data ->
             UserUtils.getInstance().doIfLogin(data)
         }

@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.legacy.kapt)
+    alias(libs.plugins.kotlin.serialization)
     id ("kotlin-parcelize")
     // id("bugly")
 }
@@ -266,4 +267,6 @@ dependencies {
     implementation(project(":basic:net"))
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.brvah4)
 }

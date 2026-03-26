@@ -1,6 +1,7 @@
 package com.ryan.droidlab.core;
 
 import android.app.Activity;
+import android.content.Context;
 
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 
@@ -14,10 +15,18 @@ public class CoreInit {
 
     private SimpleCallback<Activity> mOnGoLoginCallback = null;
 
+    private Context context = null;
+
     private static class Holder {
         private static final CoreInit INSTANCE = new CoreInit();
     }
 
+    public void setContext(Context context){
+        this.context = context;
+    }
+    public Context getContext(){
+        return  context;
+    }
     private CoreInit() {
     }
 
