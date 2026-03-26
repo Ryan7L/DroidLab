@@ -88,9 +88,9 @@ class MainViewModel : BaseViewModel() {
                 viewModelScope.launch {
                     _configEvent.emit(Result.success(data))
                 }
-                val oldTheme = ConfigUtils.getInstance().getTheme()
+                val oldTheme = ConfigUtils.getInstance().theme
                 ConfigUtils.getInstance().setConfig(data)
-                val newTheme = ConfigUtils.getInstance().getTheme()
+                val newTheme = ConfigUtils.getInstance().theme
                 if (oldTheme != newTheme) {
                     viewModelScope.launch {
                         _themeFoundEvent.emit(Unit)
@@ -127,12 +127,12 @@ class MainViewModel : BaseViewModel() {
     }
 
     fun getReadLaterArticle() {
-        mReadLaterExecutor?.findLately(1,
+        mReadLaterExecutor.findLately(1,
             { data ->
                 if (data.isNotEmpty()) {
-                   viewModelScope.launch {
-                       _readLaterEvent.emit(Result.success(data[0]))
-                   }
+                    viewModelScope.launch {
+                        _readLaterEvent.emit(Result.success(data[0]))
+                    }
                 } else {
                     viewModelScope.launch {
                         _readLaterEvent.emit(Result.failure(Exception()))

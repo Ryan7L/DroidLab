@@ -75,7 +75,7 @@ class NotificationHtmlParser(
             return map
         }
         for (cookie in cookies) {
-            map[cookie.name()] = cookie.value()
+            map[cookie.name] = cookie.value
         }
         return map
     }

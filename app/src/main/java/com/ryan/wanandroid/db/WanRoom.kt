@@ -7,10 +7,6 @@ import com.ryan.wanandroid.db.dao.ReadRecordDao
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.db.model.ReadRecordModel
 
-/**
- * @author CuiZhen
- * @date 2020/3/21
- */
 @Database(
         entities = [
             ReadLaterModel::class,
@@ -26,5 +22,9 @@ abstract class WanRoom : RoomDatabase() {
     }
 
     abstract fun readLaterDao(): ReadLaterDao
+
+
+
+
     abstract fun readRecordDao(): ReadRecordDao
 }

@@ -45,7 +45,6 @@ public class ArticleBean extends BaseBean implements MultiItemEntity {
      * zan : 0
      */
 
-    private String apkLink;
     private String author;
     private String shareUser;
     private int chapterId;
@@ -77,21 +76,15 @@ public class ArticleBean extends BaseBean implements MultiItemEntity {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         ArticleBean bean = (ArticleBean) o;
-        return chapterId == bean.chapterId && collect == bean.collect && courseId == bean.courseId && top == bean.top && fresh == bean.fresh && id == bean.id && publishTime == bean.publishTime && superChapterId == bean.superChapterId && type == bean.type && userId == bean.userId && visible == bean.visible && zan == bean.zan && originId == bean.originId && Objects.equals(apkLink, bean.apkLink) && Objects.equals(author, bean.author) && Objects.equals(shareUser, bean.shareUser) && Objects.equals(chapterName, bean.chapterName) && Objects.equals(desc, bean.desc) && Objects.equals(envelopePic, bean.envelopePic) && Objects.equals(link, bean.link) && Objects.equals(niceDate, bean.niceDate) && Objects.equals(origin, bean.origin) && Objects.equals(prefix, bean.prefix) && Objects.equals(projectLink, bean.projectLink) && Objects.equals(superChapterName, bean.superChapterName) && Objects.equals(title, bean.title) && Objects.equals(tags, bean.tags);
+        return chapterId == bean.chapterId && collect == bean.collect && courseId == bean.courseId && top == bean.top && fresh == bean.fresh && id == bean.id && publishTime == bean.publishTime && superChapterId == bean.superChapterId && type == bean.type && userId == bean.userId && visible == bean.visible && zan == bean.zan && originId == bean.originId  && Objects.equals(author, bean.author) && Objects.equals(shareUser, bean.shareUser) && Objects.equals(chapterName, bean.chapterName) && Objects.equals(desc, bean.desc) && Objects.equals(envelopePic, bean.envelopePic) && Objects.equals(link, bean.link) && Objects.equals(niceDate, bean.niceDate) && Objects.equals(origin, bean.origin) && Objects.equals(prefix, bean.prefix) && Objects.equals(projectLink, bean.projectLink) && Objects.equals(superChapterName, bean.superChapterName) && Objects.equals(title, bean.title) && Objects.equals(tags, bean.tags);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(apkLink, author, shareUser, chapterId, chapterName, collect, courseId, desc, envelopePic, top, fresh, id, link, niceDate, origin, prefix, projectLink, publishTime, superChapterId, superChapterName, title, type, userId, visible, zan, tags, originId);
+        return Objects.hash(author, shareUser, chapterId, chapterName, collect, courseId, desc, envelopePic, top, fresh, id, link, niceDate, origin, prefix, projectLink, publishTime, superChapterId, superChapterName, title, type, userId, visible, zan, tags, originId);
     }
 
-    public String getApkLink() {
-        return apkLink;
-    }
 
-    public void setApkLink(String apkLink) {
-        this.apkLink = apkLink;
-    }
 
     public String getAuthor() {
         if (!TextUtils.isEmpty(author)) {

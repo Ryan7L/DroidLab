@@ -6,6 +6,7 @@ import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
 import okhttp3.Cookie
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 object CookieUtils {
     lateinit var cookieJar: PersistentCookieJar
@@ -22,6 +23,6 @@ object CookieUtils {
         if (!this::cookieJar.isInitialized) {
             return arrayListOf()
         }
-        return cookieJar.loadForRequest(HttpUrl.get(url))
+        return cookieJar.loadForRequest(url.toHttpUrl()).toMutableList()
     }
 }

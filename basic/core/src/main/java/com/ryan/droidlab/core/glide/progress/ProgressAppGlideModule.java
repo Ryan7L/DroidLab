@@ -10,12 +10,17 @@ import com.bumptech.glide.annotation.GlideModule;
 import com.bumptech.glide.integration.okhttp3.OkHttpUrlLoader;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.module.AppGlideModule;
+import com.ryan.droidlab.utils.LogUtils;
 
 import java.io.InputStream;
+import java.security.SecureRandom;
+import java.security.cert.X509Certificate;
+
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
 
 import okhttp3.OkHttpClient;
-import com.ryan.droidlab.utils.LogUtils;
-import per.goweii.rxhttp.request.utils.HttpsCompat;
 
 /**
  * 描述：
@@ -39,11 +44,31 @@ public class ProgressAppGlideModule extends AppGlideModule {
 
     private static OkHttpClient getOkHttpClient() {
         LogUtils.d("ProgressAppGlideModule", "getOkHttpClient");
-        OkHttpClient.Builder builder = new OkHttpClient.Builder();
-        HttpsCompat.ignoreSSLForOkHttp(builder);
-        HttpsCompat.enableTls12ForOkHttp(builder);
-        builder.addInterceptor(new ProgressInterceptor());
+        TrustManager[] trustAllCerts = new TrustManager[]{new X509TrustManager() {
+            public void checkClientTrusted(X509Certificate[] chain, String authType) {
+            }
+
+            public void checkServerTrusted(X509Certificate[] chain, String authType) {
+            }
+
+            public X509Certificate[] getAcceptedIssuers() {
+                return new X509Certificate[]{};
+            }
+        }};
+        SSLContext sslContext = null;
+        try {
+
+            sslContext  = SSLContext.getInstance("TLS");
+            sslContext.init(null, trustAllCerts, new SecureRandom());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        X509TrustManager trustManager = (X509TrustManager) trustAllCerts[0];
+
+        OkHttpClient client = new OkHttpClient.Builder().sslSocketFactory(sslContext.getSocketFactory(), trustManager) // ✅ 必须两个参数
+                .hostnameVerifier((hostname, session) -> true).addInterceptor(new ProgressInterceptor()).build();
         LogUtils.d("ProgressAppGlideModule", "getOkHttpClient down");
-        return builder.build();
+        return client;
     }
 }

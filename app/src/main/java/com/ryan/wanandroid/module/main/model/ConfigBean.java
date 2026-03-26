@@ -32,16 +32,17 @@ public class ConfigBean extends BaseBean {
     }
 
     public boolean isEnableAtNow() {
-        List<DateRangeEntity> list = DateRangeEntity.parse(enableAtDate);
-        if (list == null) {
-            return true;
-        }
-        for (DateRangeEntity entity : list) {
-            if (entity.containsNow()) {
-                return true;
-            }
-        }
-        return false;
+        return true;
+//        List<DateRangeEntity> list = DateRangeEntity.parse(enableAtDate);
+//        if (list == null) {
+//            return true;
+//        }
+//        for (DateRangeEntity entity : list) {
+//            if (entity.containsNow()) {
+//                return true;
+//            }
+//        }
+//        return false;
     }
 
     public boolean isGrayFilter() {

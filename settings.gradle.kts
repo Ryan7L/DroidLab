@@ -1,3 +1,4 @@
+include(":basic:net")
 
 pluginManagement {
     repositories {
@@ -40,4 +41,4 @@ include (":basic:utils")
 include (":basic:ui")
 include (":basic:res")
 include (":basic:l10n")
-include (":component:ad")
+include (":basic:ad")

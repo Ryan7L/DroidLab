@@ -3,6 +3,10 @@ package com.ryan.wanandroid.common
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import com.crayon.ryan.net.NetworkConfig
+import com.franmontiel.persistentcookiejar.PersistentCookieJar
+import com.franmontiel.persistentcookiejar.cache.SetCookieCache
+import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
 import com.ryan.droidlab.core.CoreInit
 import com.ryan.droidlab.utils.AsyncInitTask
 import com.ryan.droidlab.utils.SyncInitTask
@@ -41,6 +45,18 @@ class SmartRefreshInitTask : SyncInitTask() {
 
     override fun level(): Int {
         return 0
+    }
+}
+
+class NetworkInitTask : SyncInitTask() {
+    override fun init(application: Application) {
+        NetworkConfig.init {
+            cookieJar(
+                PersistentCookieJar(
+                    SetCookieCache(), SharedPrefsCookiePersistor(application)
+                )
+            )
+        }
     }
 }
 
