@@ -2,17 +2,17 @@ package com.ryan.wanandroid.datasource.remote.api
 
 import androidx.annotation.IntRange
 import com.crayon.ryan.net.ApiService
-import com.ryan.wanandroid.model.dto.ArticleDto
-import com.ryan.droidlab.model.dto.ChapterDto
-import com.ryan.droidlab.model.dto.CoinInfoDto
-import com.ryan.droidlab.model.dto.CoinRecordDto
 import com.ryan.droidlab.model.dto.NaviDto
-import com.ryan.droidlab.model.dto.OfficialBannerDto
-import com.ryan.droidlab.model.dto.PageDto
-import com.ryan.droidlab.model.dto.UserInfoDto
-import com.ryan.droidlab.model.dto.UserProfileDto
+import com.ryan.wanandroid.model.dto.ArticleDto
 import com.ryan.wanandroid.datasource.remote.response.WanResponse
 import com.ryan.wanandroid.model.dto.BookDto
+import com.ryan.wanandroid.model.dto.ChapterDto
+import com.ryan.wanandroid.model.dto.CoinInfoDto
+import com.ryan.wanandroid.model.dto.CoinRecordDto
+import com.ryan.wanandroid.model.dto.OfficialBannerDto
+import com.ryan.wanandroid.model.dto.PageDto
+import com.ryan.wanandroid.model.dto.UserInfoDto
+import com.ryan.wanandroid.model.dto.UserProfileDto
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET

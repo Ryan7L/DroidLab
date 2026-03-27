@@ -1,6 +1,5 @@
 package com.ryan.wanandroid.model.model
 
-import com.ryan.droidlab.model.model.ArticleTagModel
 import kotlinx.serialization.Serializable
 
 @Serializable

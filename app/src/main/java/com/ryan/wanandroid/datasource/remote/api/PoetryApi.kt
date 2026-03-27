@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.datasource.remote.api
 
 import com.crayon.ryan.net.ApiService
-import com.ryan.droidlab.model.dto.PoetryDto
+import com.ryan.wanandroid.model.dto.PoetryDto
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import retrofit2.http.GET

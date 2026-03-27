@@ -19,11 +19,7 @@ import com.ryan.wanandroid.module.login.vm.AuthViewModel
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 
-/**
- * @author CuiZhen
- * @date 2019/5/15
- * GitHub: https://github.com/goweii
- */
+
 class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
     override val vb: ActivityAuthBinding by viewBinding(ActivityAuthBinding::inflate)
     override val vm: AuthViewModel by viewModels()

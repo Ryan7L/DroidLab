@@ -14,11 +14,7 @@ import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 
-/**
- * @author CuiZhen
- * @date 2019/5/7
- * GitHub: https://github.com/goweii
- */
+
 class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable {
 
     companion object {

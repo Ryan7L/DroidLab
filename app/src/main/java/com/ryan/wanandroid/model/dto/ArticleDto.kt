@@ -1,6 +1,5 @@
 package com.ryan.wanandroid.model.dto
 
-import com.ryan.droidlab.model.dto.ArticleTagDto
 import kotlinx.serialization.Serializable
 
 /**

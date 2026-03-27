@@ -7,10 +7,7 @@ import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityArticleListBinding
 import com.ryan.wanandroid.module.main.model.ChapterBean
 
-/**
- * @author CuiZhen
- * @date 2020/3/22
- */
+
 class ArticleListActivity : BaseMvvmActivity() {
     override val vb: ActivityArticleListBinding by viewBinding(ActivityArticleListBinding::inflate)
     override val vm: BaseViewModel by viewModels()

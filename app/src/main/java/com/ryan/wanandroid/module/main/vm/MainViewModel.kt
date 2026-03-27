@@ -12,7 +12,9 @@ import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.main.model.UpdateBean
 import com.ryan.wanandroid.utils.ConfigUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
@@ -22,7 +24,7 @@ class MainViewModel : BaseViewModel() {
 
     private val _betaUpdateEvent = MutableSharedFlow<Result<UpdateBean>>()
 
-    private val _configEvent = MutableSharedFlow<Result<ConfigBean>>()
+    private val _configState = MutableStateFlow<Result<ConfigBean>?>(null)
 
     private val _themeFoundEvent = MutableSharedFlow<Unit>()
 
@@ -33,7 +35,7 @@ class MainViewModel : BaseViewModel() {
 
     val betaUpdateEvent = _betaUpdateEvent.asSharedFlow()
 
-    val configEvent = _configEvent.asSharedFlow()
+    val configState = _configState.asStateFlow()
 
     val themeFoundEvent = _themeFoundEvent.asSharedFlow()
 
@@ -86,7 +88,7 @@ class MainViewModel : BaseViewModel() {
 
             override fun onSuccess(code: Int, data: ConfigBean) {
                 viewModelScope.launch {
-                    _configEvent.emit(Result.success(data))
+                    _configState.value = Result.success(data)
                 }
                 val oldTheme = ConfigUtils.getInstance().theme
                 ConfigUtils.getInstance().setConfig(data)
@@ -100,7 +102,7 @@ class MainViewModel : BaseViewModel() {
 
             override fun onFailed(code: Int, msg: String) {
                 viewModelScope.launch {
-                    _configEvent.emit(Result.failure(Exception(msg)))
+                    _configState.value = Result.failure(Exception(msg))
                 }
             }
 
