@@ -1,7 +1,6 @@
-package com.ryan.droidlab.model.model
+package com.ryan.wanandroid.model.model
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
+import com.ryan.droidlab.model.model.ArticleTagModel
 import kotlinx.serialization.Serializable
 
 @Serializable

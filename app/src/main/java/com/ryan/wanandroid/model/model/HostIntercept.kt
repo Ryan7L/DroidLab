@@ -1,4 +1,4 @@
-package com.ryan.droidlab.model.model
+package com.ryan.wanandroid.model.model
 
 sealed class HostIntercept(val name: String, val id: Int) {
     object Nothing : HostIntercept("不拦截", 0)

@@ -1,5 +1,6 @@
-package com.ryan.droidlab.model.model
+package com.ryan.wanandroid.model.model
 
+import com.ryan.wanandroid.model.model.ArticleModel
 import kotlinx.serialization.Serializable
 
 @Serializable

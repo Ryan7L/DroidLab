@@ -2,7 +2,7 @@ package com.ryan.wanandroid.datasource.remote.api
 
 import androidx.annotation.IntRange
 import com.crayon.ryan.net.ApiService
-import com.ryan.droidlab.model.dto.ArticleDto
+import com.ryan.wanandroid.model.dto.ArticleDto
 import com.ryan.droidlab.model.dto.ChapterDto
 import com.ryan.droidlab.model.dto.CoinInfoDto
 import com.ryan.droidlab.model.dto.CoinRecordDto
@@ -11,7 +11,6 @@ import com.ryan.droidlab.model.dto.OfficialBannerDto
 import com.ryan.droidlab.model.dto.PageDto
 import com.ryan.droidlab.model.dto.UserInfoDto
 import com.ryan.droidlab.model.dto.UserProfileDto
-import com.ryan.wanandroid.datasource.remote.RequestResult
 import com.ryan.wanandroid.datasource.remote.response.WanResponse
 import com.ryan.wanandroid.model.dto.BookDto
 import retrofit2.http.Field

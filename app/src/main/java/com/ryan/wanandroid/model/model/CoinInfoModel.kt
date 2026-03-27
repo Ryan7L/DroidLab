@@ -1,4 +1,4 @@
-package com.ryan.droidlab.model.model
+package com.ryan.wanandroid.model.model
 
 data class CoinInfoModel(
     var anim: Boolean,

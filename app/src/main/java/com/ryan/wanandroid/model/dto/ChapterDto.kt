@@ -1,5 +1,6 @@
-package com.ryan.droidlab.model.dto
+package com.ryan.wanandroid.model.dto
 
+import com.ryan.wanandroid.model.dto.ArticleDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
