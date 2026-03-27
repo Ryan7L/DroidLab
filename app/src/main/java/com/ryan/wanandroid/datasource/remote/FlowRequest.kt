@@ -17,47 +17,104 @@ import java.io.IOException
 /** 服务端约定的未登录错误码 */
 const val CODE_NOT_LOGIN = -1001
 
+
 // ─────────────────────────────────────────────────────────────────────────────
-// 三态结果建模
+// 二态结果建模
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * 网络请求结果的三态建模
+ * 网络请求结果的二态建模
  *
- * - [Success]：code=0 且 data 非空
- * - [Empty]  ：code=0 但 data 为 null（服务端明确返回空）
+ * - [Success]：请求成功（code=0），data 可为 null（表示服务端明确返回空）
  * - [Failure]：请求失败（网络异常 / 业务异常 / 未登录）
+ *
+ * 空态处理：
+ * 原 [Empty] 独立类型已合并进 [Success]，通过 data 是否为 null 区分：
+ * ```
+ * Success(data != null) → 有数据，使用 onData { } 处理
+ * Success(data == null) → 空态，使用 onEmpty { } 处理
+ * Failure(error)        → 失败，使用 onFailure { } 处理
+ * ```
+ *
+ * 典型用法：
+ * ```kotlin
+ * requestFlow { api.getBooks() }
+ *     .collect { result ->
+ *         result
+ *             .onSuccess { showLoaded() }           // 请求成功（含空态）时执行
+ *             .onData { data -> render(data) }      // 有数据时执行
+ *             .onEmpty { showEmptyView() }          // 空态时执行
+ *             .onFailure { e -> showError(e) }      // 失败时执行
+ *     }
+ * ```
  */
 sealed class RequestResult<out T> {
 
-    data class Success<T>(val data: T) : RequestResult<T>()
-    data class Failure(val error: Throwable) : RequestResult<Nothing>()
-    object Empty : RequestResult<Nothing>()
+    /**
+     * 请求成功（code=0）
+     *
+     * @param data 服务端返回的数据，为 null 时表示空态（服务端明确返回空）
+     */
+    data class Success<T>(val data: T?) : RequestResult<T>()
 
-    fun onSuccess(action: (T) -> Unit): RequestResult<T> {
-        if (this is Success) action(data)
+    /**
+     * 请求失败
+     *
+     * @param error 失败原因（网络异常 / 业务异常 / 未登录）
+     */
+    data class Failure(val error: Throwable) : RequestResult<Nothing>()
+
+    /**
+     * 请求成功时执行（无论 data 是否为 null）
+     *
+     * 适合在成功时统一做 UI 状态切换，再用 [onData] / [onEmpty] 分别处理有无数据的情况。
+     */
+    fun onSuccess(action: () -> Unit): RequestResult<T> {
+        if (this is Success) action()
         return this
     }
 
+    /**
+     * 请求成功且 data 不为 null 时执行
+     *
+     * 适合渲染列表、更新 UI 等需要实际数据的场景。
+     */
+    fun onData(action: (T) -> Unit): RequestResult<T> {
+        if (this is Success && data != null) action(data)
+        return this
+    }
+
+    /**
+     * 请求成功但 data 为 null 时执行（即空态）
+     *
+     * 适合展示空页面、空列表占位图等场景。
+     */
+    fun onEmpty(action: () -> Unit): RequestResult<T> {
+        if (this is Success && data == null) action()
+        return this
+    }
+
+    /**
+     * 请求失败时执行
+     *
+     * 适合展示错误提示、上报异常等场景。
+     */
     fun onFailure(action: (Throwable) -> Unit): RequestResult<T> {
         if (this is Failure) action(error)
         return this
     }
 
-    fun onEmpty(action: () -> Unit): RequestResult<T> {
-        if (this is Empty) action()
-        return this
-    }
     /**
      * 将 [Success] 中的数据转换为另一种类型
      *
-     * 仅在 [Success] 时执行 [transform]，[Failure] 和 [Empty] 直接透传，不做任何处理。
+     * 仅在 [Success] 时执行 [transform]，[Failure] 直接透传。
+     * data 为 null（空态）时，transform 不执行，透传 Success(null)。
      *
      * 对应关系：
      * ```
-     * Success(data)  → transform(data) → Success(新数据)
-     * Failure(error) → 直接透传，不执行 transform
-     * Empty          → 直接透传，不执行 transform
+     * Success(data != null) → transform(data) → Success(新数据)
+     * Success(data == null) → 透传，不执行 transform → Success(null)
+     * Failure(error)        → 透传，不执行 transform
      * ```
      *
      * 使用示例：
@@ -65,28 +122,29 @@ sealed class RequestResult<out T> {
      * requestFlow { api.getBooks() }
      *     .collect { result ->
      *         result
-     *             .map { dtoList -> dtoList.map { it.toUiModel() } }  // DTO → UiModel
-     *             .onSuccess { uiList -> adapter.submitList(uiList) }
-     *             .onFailure { e -> showError(e.message) }
+     *             .map { dtoList -> dtoList.map { it.toUiModel() } }
+     *             .onData { uiList -> adapter.submitList(uiList) }
      *             .onEmpty { showEmptyView() }
+     *             .onFailure { e -> showError(e.message) }
      *     }
      * ```
      */
     inline fun <R> map(transform: (T) -> R): RequestResult<R> = when (this) {
-        is Success -> Success(transform(data))
-        is Failure -> this   // Failure 是 RequestResult<Nothing>，可直接赋值给任意 RequestResult<R>
-        is Empty   -> this   // Empty   是 RequestResult<Nothing>，同上
+        is Success -> Success(data?.let { transform(it) })
+        is Failure -> this
     }
 }
-
-@Deprecated("请使用 onEmpty", ReplaceWith("onEmpty(action)"))
-fun <T> RequestResult<T>.onNull(action: () -> Unit) = onEmpty(action)
 
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 内部工具函数
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * 处理未登录：切换到主线程执行登出回调，再抛出异常中断当前流程
+ *
+ * @param onNotLogin 登出回调，默认执行本地登出 + 发送未登录广播
+ */
 private suspend fun handleNotLogin(
     onNotLogin: suspend () -> Unit = {
         UserUtils.getInstance().logout()
@@ -97,18 +155,37 @@ private suspend fun handleNotLogin(
     throw ApiException(CODE_NOT_LOGIN, "用户未登录")
 }
 
+/**
+ * 将任意 [Throwable] 统一转换为 [ApiException]
+ *
+ * ```
+ * ApiException → 原样返回
+ * IOException  → ApiException(-1,  "网络异常，请检查网络连接")
+ * 其他异常     → ApiException(-2,  message ?: "未知错误")
+ * ```
+ */
 private fun Throwable.toApiException(): ApiException = when (this) {
     is ApiException -> this
     is IOException  -> ApiException(-1, "网络异常，请检查网络连接")
     else            -> ApiException(-2, message ?: "未知错误")
 }
 
+/**
+ * 将服务端响应 [WanResponse] 转换为 [RequestResult]
+ *
+ * ```
+ * code = 0          → Success(data)          data 可为 null，表示空态
+ * code = CODE_NOT_LOGIN → 执行登出 + 广播    → Failure(ApiException)
+ * 其他 code         → Failure(ApiException(code, msg))
+ * ```
+ */
 private suspend fun <T> WanResponse<T>.toRequestResult(
     onNotLogin: suspend () -> Unit,
 ): RequestResult<T> = when (code) {
-    0              -> if (data != null) RequestResult.Success(data) else RequestResult.Empty
+    0              -> RequestResult.Success(data)
     CODE_NOT_LOGIN -> {
         handleNotLogin(onNotLogin)
+        // handleNotLogin 内部会 throw，此行仅为满足编译器的类型推断
         RequestResult.Failure(ApiException(CODE_NOT_LOGIN, "用户未登录"))
     }
     else           -> RequestResult.Failure(ApiException(code, msg))
@@ -135,19 +212,23 @@ private suspend fun <T> WanResponse<T>.toRequestResult(
  *             └─► [主线程] loadingState = false
  * ```
  *
- * 注意：[requestCacheFirst] 的 Flow 持续存活不会自然结束，
- * 应在首次 emit 后手动关闭 Loading，不适合直接使用此扩展。
+ * ⚠️ [requestCacheFirst] 的 Flow 持续存活，不会自然结束，
+ * 不适合直接使用此扩展，请参考 [requestCacheFirst] 的 Loading 示例手动控制。
  *
  * 使用示例：
  * ```kotlin
- * // ViewModel
  * val loading = MutableStateFlow(false)
  *
  * fun loadData() {
  *     viewModelScope.launch {
  *         requestFlow { api.getData() }
  *             .withLoading(loading)
- *             .collect { result -> ... }
+ *             .collect { result ->
+ *                 result
+ *                     .onData { render(it) }
+ *                     .onEmpty { showEmpty() }
+ *                     .onFailure { showError(it) }
+ *             }
  *     }
  * }
  * ```
@@ -171,7 +252,7 @@ fun <T> Flow<T>.withLoading(loadingState: MutableStateFlow<Boolean>): Flow<T> = 
 /**
  * 单次网络请求，无缓存
  *
- * 适用场景：不需要本地缓存的操作，如登录、提交表单等。
+ * 适用场景：不需要本地缓存的操作，如登录、提交表单、点赞等。
  *
  * 流程：
  * ```
@@ -179,7 +260,7 @@ fun <T> Flow<T>.withLoading(loadingState: MutableStateFlow<Boolean>): Flow<T> = 
  *     │
  *     ├─► 成功 (code=0)
  *     │       ├─► data 非空 → emit Success(data)
- *     │       └─► data 为空 → emit Empty
+ *     │       └─► data 为空 → emit Success(null)   ← 空态
  *     │
  *     ├─► 未登录 (code=-1001)
  *     │       └─► [主线程] 执行登出 + 广播 → emit Failure(ApiException)
@@ -188,18 +269,19 @@ fun <T> Flow<T>.withLoading(loadingState: MutableStateFlow<Boolean>): Flow<T> = 
  *     │       └─► emit Failure(ApiException(code, msg))
  *     │
  *     └─► 异常
- *             ├─► IOException  → emit Failure(ApiException(-1, "网络异常"))
- *             └─► 其他异常     → emit Failure(ApiException(-2, "未知错误"))
+ *             ├─► IOException → emit Failure(ApiException(-1, "网络异常"))
+ *             └─► 其他异常   → emit Failure(ApiException(-2, "未知错误"))
  * ```
  *
- * Loading 控制示例：
+ * 使用示例：
  * ```kotlin
  * requestFlow { api.login(name, pwd) }
  *     .withLoading(loading)
  *     .collect { result ->
- *         result.onSuccess { }
- *               .onFailure { }
- *               .onEmpty { }
+ *         result
+ *             .onData { user -> navigateToHome(user) }
+ *             .onEmpty { showEmptyView() }
+ *             .onFailure { e -> showError(e.message) }
  *     }
  * ```
  */
@@ -229,19 +311,19 @@ fun <T> requestFlow(
  * │                                                         │
  * │  DB 监听 job（持续存活）          网络请求                │
  * │       │                              │                  │
- * │       ├─► 有缓存 → emit Success  发起 apiCall()          │
- * │       │                              │                  │
+ * │       ├─► 非空缓存 → emit Success    发起 apiCall()      │
+ * │       │   null/空列表 → 过滤，不 emit    │               │
  * │       │                    ┌─────────┴──────────┐       │
  * │       │                    │                    │       │
  * │       │               成功 (code=0)         失败/异常    │
  * │       │                    │                    │       │
- * │       │            data 非空 → saveToDb()   cancel job  │
- * │       │                    │              emit Failure  │
- * │       │        Room 写入触发 Flow            (或登出)    │
- * │       ├─◄──── emit 最新数据                             │
+ * │       │          data 非空 → saveToDb()    cancel job   │
+ * │       │                    │             emit Failure   │
+ * │       │        Room 写入触发 Flow 更新      (或登出)     │
+ * │       ├─◄──── emit Success(最新数据)                    │
  * │       │  (Room 内部 diff，无变化不触发)                  │
  * │       │                    │                            │
- * │       │            data 为空 → emit Empty               │
+ * │       │         data 为空 → emit Success(null)  ← 空态  │
  * └───────┴────────────────────┴────────────────────────────┘
  * ```
  *
@@ -257,7 +339,10 @@ fun <T> requestFlow(
  *         requestCacheFirst(dbFlow, apiCall, saveToDb)
  *             .collect { result ->
  *                 if (isFirst) { isFirst = false; loading.value = false }
- *                 // 处理 result...
+ *                 result
+ *                     .onData { render(it) }
+ *                     .onEmpty { showEmpty() }
+ *                     .onFailure { showError(it) }
  *             }
  *     }
  * }
@@ -271,10 +356,12 @@ fun <Remote, Local> requestCacheFirst(
         UserUtils.getInstance().logout(); LoginReceiver.sendNotLogin()
     },
 ): Flow<RequestResult<Local>> = channelFlow {
+    // 启动 DB 监听 job，持续将本地数据变更推送给下游
     val dbJob = launch {
         dbFlow.collect { data ->
-            if (data is Collection<*> && data.isEmpty()) return@collect  // 空列表不发送
-            if (data == null) return@collect                              // null 不发送
+            // 空列表 / null 不向下游 emit，等待网络数据写入后触发更新
+            if (data is Collection<*> && data.isEmpty()) return@collect
+            if (data == null) return@collect
             send(RequestResult.Success(data))
         }
     }
@@ -282,9 +369,22 @@ fun <Remote, Local> requestCacheFirst(
     try {
         val response = apiCall()
         when (response.code) {
-            0              -> response.data?.let { saveToDb(it) } ?: send(RequestResult.Empty)
-            CODE_NOT_LOGIN -> { dbJob.cancel(); handleNotLogin(onNotLogin) }
-            else           -> { dbJob.cancel(); send(RequestResult.Failure(ApiException(response.code, response.msg))) }
+            0 -> {
+                if (response.data != null) {
+                    saveToDb(response.data)
+                } else {
+                    dbJob.cancel()                    // ← 先停止 DB 监听
+//                    send(RequestResult.Success(null)) // ← 再发送空态
+                }
+            }
+            CODE_NOT_LOGIN -> {
+                dbJob.cancel()
+                handleNotLogin(onNotLogin)
+            }
+            else -> {
+                dbJob.cancel()
+                send(RequestResult.Failure(ApiException(response.code, response.msg)))
+            }
         }
     } catch (e: Exception) {
         dbJob.cancel()
@@ -298,7 +398,7 @@ fun <Remote, Local> requestCacheFirst(
  *
  * 适用场景：不常变化的数据，如导航列表、知识体系、分类树等。
  *
- * DAO 返回类型与"无缓存"的判定规则：
+ * DAO 返回类型与"无缓存"判定规则：
  * ```
  * Entity?       → null       视为无缓存
  * List<Entity>  → 空列表 []  视为无缓存
@@ -319,9 +419,8 @@ fun <Remote, Local> requestCacheFirst(
  *                     ├─► 成功 (code=0)
  *                     │       ├─► data 非空
  *                     │       │       ├─► saveToDb(data)  写入 Room
- *                     │       │       ├─► dbQuery()       再次读取
- *                     │       │       └─► emit Success(local) 或 Empty
- *                     │       └─► data 为空 → emit Empty
+ *                     │       │       └─► emit Success(dbQuery())  ← 含 null 可能
+ *                     │       └─► data 为空 → emit Success(null)  ← 空态
  *                     │
  *                     ├─► 未登录 (code=-1001)
  *                     │       └─► [主线程] 登出 + 广播 → emit Failure
@@ -334,11 +433,16 @@ fun <Remote, Local> requestCacheFirst(
  *                             └─► 其他异常   → emit Failure(ApiException(-2))
  * ```
  *
- * Loading 控制示例：
+ * 使用示例：
  * ```kotlin
  * requestCacheOrNet(dbQuery, apiCall, saveToDb)
  *     .withLoading(loading)
- *     .collect { result -> ... }
+ *     .collect { result ->
+ *         result
+ *             .onData { render(it) }
+ *             .onEmpty { showEmpty() }
+ *             .onFailure { showError(it) }
+ *     }
  * ```
  */
 fun <Remote, Local> requestCacheOrNet(
@@ -351,6 +455,7 @@ fun <Remote, Local> requestCacheOrNet(
 ): Flow<RequestResult<Local>> = flow {
     val cached = dbQuery()
 
+    // 有缓存直接返回，跳过网络请求
     if (cached != null && (cached !is Collection<*> || cached.isNotEmpty())) {
         emit(RequestResult.Success(cached))
         return@flow
@@ -362,11 +467,12 @@ fun <Remote, Local> requestCacheOrNet(
             0 -> {
                 if (response.data != null) {
                     saveToDb(response.data)
-                    val local = dbQuery()
-                    if (local != null) emit(RequestResult.Success(local))
-                    else emit(RequestResult.Empty)
+                    // 写入后重新读取，保证返回数据与 Room 实体一致
+                    // dbQuery() 理论上不为 null，若为 null 则以 Success(null) 表达空态
+                    emit(RequestResult.Success(dbQuery()))
                 } else {
-                    emit(RequestResult.Empty)
+                    // 服务端明确返回空，直接发送空态
+                    emit(RequestResult.Success(null))
                 }
             }
             CODE_NOT_LOGIN -> handleNotLogin(onNotLogin)
@@ -390,9 +496,8 @@ fun <Remote, Local> requestCacheOrNet(
  *     ├─► 成功 (code=0)
  *     │       ├─► data 非空
  *     │       │       ├─► saveToDb(data)   写入 Room
- *     │       │       ├─► dbQuery()        立即读取（suspend 保证顺序，读到最新写入）
- *     │       │       └─► emit Success(local)
- *     │       └─► data 为空 → emit Empty
+ *     │       │       └─► emit Success(dbQuery())   ← 读取最新写入
+ *     │       └─► data 为空 → emit Success(null)    ← 空态
  *     │
  *     ├─► 未登录 (code=-1001)
  *     │       └─► [主线程] 登出 + 广播 → emit Failure
@@ -405,11 +510,16 @@ fun <Remote, Local> requestCacheOrNet(
  *             └─► 其他异常   → emit Failure(ApiException(-2, "未知错误"))
  * ```
  *
- * Loading 控制示例：
+ * 使用示例：
  * ```kotlin
  * requestOnlyNet(apiCall, saveToDb, dbQuery)
  *     .withLoading(loading)
- *     .collect { result -> ... }
+ *     .collect { result ->
+ *         result
+ *             .onData { render(it) }
+ *             .onEmpty { showEmpty() }
+ *             .onFailure { showError(it) }
+ *     }
  * ```
  */
 fun <Remote, Local> requestOnlyNet(
@@ -426,9 +536,11 @@ fun <Remote, Local> requestOnlyNet(
             0 -> {
                 if (response.data != null) {
                     saveToDb(response.data)
+                    // suspend 保证顺序执行，dbQuery 读到的是刚写入的最新数据
                     emit(RequestResult.Success(dbQuery()))
                 } else {
-                    emit(RequestResult.Empty)
+                    // 服务端明确返回空，直接发送空态
+                    emit(RequestResult.Success(null))
                 }
             }
             CODE_NOT_LOGIN -> handleNotLogin(onNotLogin)
