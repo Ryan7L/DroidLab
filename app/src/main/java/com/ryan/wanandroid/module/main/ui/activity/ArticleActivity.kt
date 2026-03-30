@@ -31,7 +31,7 @@ import com.ryan.droidlab.utils.ext.invisible
 import com.ryan.droidlab.utils.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
-import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
+import com.ryan.wanandroid.ui.adapter.ArticleShareDialog
 import com.ryan.wanandroid.module.main.utils.FloatIconTouchListener
 import com.ryan.wanandroid.module.main.vm.ArticleViewModel
 import com.ryan.wanandroid.utils.DarkModeUtils

@@ -42,7 +42,7 @@ import com.ryan.droidlab.utils.LogUtils;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.WanApp;
-import com.ryan.wanandroid.module.main.dialog.ImagePreviewDialog;
+import com.ryan.wanandroid.ui.adapter.ImagePreviewDialog;
 import com.ryan.wanandroid.utils.CookieUtils;
 import com.ryan.wanandroid.utils.DarkModeUtils;
 import com.ryan.wanandroid.utils.SettingUtils;

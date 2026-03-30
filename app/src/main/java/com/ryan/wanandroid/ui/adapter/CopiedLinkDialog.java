@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.main.dialog;
+package com.ryan.wanandroid.ui.adapter;
 
 import android.view.View;
 import android.widget.TextView;
@@ -35,13 +35,13 @@ public class CopiedLinkDialog extends PopupLayer {
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.Companion.getInstance().processed();
             }
         }, R.id.dialog_copied_link_iv_close);
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.Companion.getInstance().processed();
                 Router.routeTo(link);
             }
         }, R.id.dialog_copied_link_rl);

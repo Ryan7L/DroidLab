@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.main.dialog;
+package com.ryan.wanandroid.ui.adapter;
 
 import android.content.Context;
 import android.view.Gravity;

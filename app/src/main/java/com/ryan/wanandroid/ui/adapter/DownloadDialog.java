@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.main.dialog;
+package com.ryan.wanandroid.ui.adapter;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

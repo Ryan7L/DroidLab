@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.main.dialog
+package com.ryan.wanandroid.ui.adapter
 
 import android.Manifest
 import android.animation.Animator
@@ -18,6 +18,7 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -30,6 +31,7 @@ import com.ryan.droidlab.utils.bitmap.BitmapUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.utils.ImageLoader
 import per.goweii.anylayer.Layer
+import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.utils.Utils
 import per.goweii.anypermission.RequestListener
@@ -44,7 +46,7 @@ class ArticleShareDialog(
         private var title: String,
         private var desc: String,
         private var url: String
-) : per.goweii.anylayer.dialog.DialogLayer(context), Layer.AnimatorCreator {
+) : DialogLayer(context), Layer.AnimatorCreator {
     private val reqCodePermission = 99
     private var runtimeRequester: RuntimeRequester? = null
     private var permissionFragment: PermissionFragment? = null
@@ -220,7 +222,7 @@ class ArticleShareDialog(
         }
     }
 
-    private class PermissionFragment : androidx.fragment.app.Fragment() {
+    private class PermissionFragment : Fragment() {
         var onActivityResult: ((requestCode: Int) -> Unit)? = null
 
         companion object {

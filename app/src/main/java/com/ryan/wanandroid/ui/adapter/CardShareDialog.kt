@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.main.dialog
+package com.ryan.wanandroid.ui.adapter
 
 import android.Manifest
 import android.animation.Animator
@@ -12,12 +12,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import com.ryan.droidlab.core.permission.PermissionUtils
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.ShareUtils
 import com.ryan.droidlab.utils.bitmap.BitmapUtils
 import com.ryan.wanandroid.R
 import per.goweii.anylayer.Layer
+import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester
@@ -26,7 +28,7 @@ class CardShareDialog(
         context: Context,
         private var layoutId: Int,
         private var bindData: (View) -> Unit
-) : per.goweii.anylayer.dialog.DialogLayer(context), Layer.AnimatorCreator {
+) : DialogLayer(context), Layer.AnimatorCreator {
     private val reqCodePermission = 99
     private var runtimeRequester: RuntimeRequester? = null
     private var permissionFragment: PermissionFragment? = null
@@ -134,7 +136,7 @@ class CardShareDialog(
         }
     }
 
-    private class PermissionFragment : androidx.fragment.app.Fragment() {
+    private class PermissionFragment : Fragment() {
         var onActivityResult: ((requestCode: Int) -> Unit)? = null
 
         companion object {

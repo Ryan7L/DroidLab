@@ -17,7 +17,7 @@ import com.ryan.droidlab.utils.AnimatorUtils
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.listener.OnClickListener2
 import com.ryan.wanandroid.databinding.ActivityCoinBinding
-import com.ryan.wanandroid.module.main.dialog.WebDialog
+import com.ryan.wanandroid.ui.adapter.WebDialog
 import com.ryan.wanandroid.module.mine.adapter.CoinRecordAdapter
 import com.ryan.wanandroid.module.mine.model.CoinRecordBean
 import com.ryan.wanandroid.module.mine.vm.CoinViewModel

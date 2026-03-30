@@ -23,11 +23,11 @@ import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
-import com.ryan.wanandroid.module.main.dialog.CardShareDialog
-import com.ryan.wanandroid.module.main.dialog.DownloadDialog
+import com.ryan.wanandroid.ui.adapter.CardShareDialog
+import com.ryan.wanandroid.ui.adapter.DownloadDialog
 import com.ryan.wanandroid.module.main.model.UpdateBean
 import com.ryan.wanandroid.module.mine.vm.AboutViewModel
-import com.ryan.wanandroid.utils.UpdateUtils
+import com.ryan.wanandroid.utils.AppVersionUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.LogoAnimView
 import kotlinx.coroutines.CoroutineScope
@@ -147,7 +147,7 @@ class AboutActivity : BaseMvvmActivity() {
 
     private fun updateSuccess(data: UpdateBean, updateType: Int) {
         LogUtils.i("AboutActivity", "updateSuccess")
-        if (UpdateUtils.getInstance().isNewest(data)) {
+        if (AppVersionUtils.isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextMain))
             tv_update.text = getString(R.string.discover_the_new_version_tips, data.version_name)
             when (updateType) {
@@ -170,7 +170,7 @@ class AboutActivity : BaseMvvmActivity() {
 
     private fun betaUpdateSuccess(data: UpdateBean, updateType: Int) {
         LogUtils.i("AboutActivity", "betaUpdateSuccess")
-        if (UpdateUtils.getInstance().isNewest(data)) {
+        if (AppVersionUtils.isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextAccent))
             tv_update.text =
                 getString(R.string.discover_the_closed_beta_version_tips, data.version_name)
@@ -198,15 +198,15 @@ class AboutActivity : BaseMvvmActivity() {
     private fun showUpdateDialog(data: UpdateBean, isBeta: Boolean) {
         UpdateDialog.with(this).setTest(isBeta).setUrl(data.url).setUrlBackup(data.url_backup)
             .setVersionCode(data.version_code).setVersionName(data.version_name)
-            .setForce(UpdateUtils.getInstance().shouldForceUpdate(data)).setDescription(data.desc)
+            .setForce(AppVersionUtils.shouldForceUpdate(data)).setDescription(data.desc)
             .setTime(data.time).setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
                 override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
                     download(url, urlBackup, isForce)
                 }
 
                 override fun onIgnore(versionName: String, versionCode: Int) {
-                    if (isBeta) UpdateUtils.getInstance().ignoreBeta(versionName, versionCode)
-                    else UpdateUtils.getInstance().ignore(versionCode)
+                    if (isBeta) AppVersionUtils.ignoreBeta(versionName, versionCode)
+                    else AppVersionUtils.ignore(versionCode)
                 }
             }).show()
     }

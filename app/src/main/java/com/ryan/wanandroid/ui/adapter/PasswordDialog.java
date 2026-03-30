@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.module.main.dialog;
+package com.ryan.wanandroid.ui.adapter;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
@@ -57,13 +57,13 @@ public class PasswordDialog extends DialogLayer {
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.Companion.getInstance().processed();
             }
         }, R.id.dialog_password_iv_close);
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.Companion.getInstance().processed();
                 Runnable runnable = mParser.getWanPwd().getRunnable();
                 if (runnable != null) runnable.run();
             }
