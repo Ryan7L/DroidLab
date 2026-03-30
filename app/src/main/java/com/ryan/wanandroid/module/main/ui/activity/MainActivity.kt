@@ -42,7 +42,7 @@ import com.ryan.wanandroid.utils.ADUtils
 import com.ryan.wanandroid.utils.AppVersionUtils
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.CopiedTextProcessor
-import com.ryan.wanandroid.utils.PredefinedTaskQueen
+import com.ryan.wanandroid.utils.PredefinedTaskQueue          // ← 修改
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.ThemeUtils
@@ -63,14 +63,15 @@ open class MainActivity : BaseMvvmActivity() {
     companion object {
         private const val REQ_CODE_PERMISSION = 1
 
-        private const val TASK_PRIVACY = "PrivacyPolicy"
-        private const val TASK_UPDATE = "Update"
-        private const val TASK_UPDATE_BETA = "BetaUpdate"
-        private const val TASK_DOWNLOAD = "Download"
-        private const val TASK_POP_UP_AD = "Advert"
-        private const val TASK_PWD = "WanPwd"
-        private const val TASK_COPY = "CopiedLink"
-        private const val TASK_BOOKMARK = "ReadLater"
+        // 任务名称常量，与 initTaskQueue() 中注册的顺序一一对应
+        private const val TASK_PRIVACY      = "PrivacyPolicy"
+        private const val TASK_UPDATE       = "Update"
+        private const val TASK_UPDATE_BETA  = "BetaUpdate"
+        private const val TASK_DOWNLOAD     = "Download"
+        private const val TASK_POP_UP_AD    = "Advert"
+        private const val TASK_PWD          = "WanPwd"
+        private const val TASK_COPY         = "CopiedLink"
+        private const val TASK_BOOKMARK     = "ReadLater"
 
         fun start(context: Context) {
             context.startActivity(Intent(context, MainActivity::class.java))
@@ -82,7 +83,8 @@ open class MainActivity : BaseMvvmActivity() {
     private var copiedLinkDialog: CopiedLinkDialog? = null
     private var passwordDialog: PasswordDialog? = null
 
-    private val predefinedTaskQueen = PredefinedTaskQueen()
+    /** 启动时按序展示弹窗的预定义任务队列 */
+    private val taskQueue = PredefinedTaskQueue()
 
     // ─────────────────────────────────────────────────────────────────────────
     // 生命周期
@@ -141,7 +143,7 @@ open class MainActivity : BaseMvvmActivity() {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> BannerAutoSwitchEnableEvent(false).post()
-            MotionEvent.ACTION_UP -> BannerAutoSwitchEnableEvent(true).post()
+            MotionEvent.ACTION_UP   -> BannerAutoSwitchEnableEvent(true).post()
         }
         return super.dispatchTouchEvent(ev)
     }
@@ -157,21 +159,16 @@ open class MainActivity : BaseMvvmActivity() {
         pageAdapter.setFragmentList(ExploreFragment(), MainFragment.create())
         vb.vp.currentItem = 1
         vb.vp.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
-            override fun onPageScrolled(
-                position: Int,
-                positionOffset: Float,
-                positionOffsetPixels: Int
-            ) {
-            }
-
-            override fun onPageSelected(position: Int) {
-                CloseSecondFloorEvent().post()
-            }
-
+            override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
+            override fun onPageSelected(position: Int) { CloseSecondFloorEvent().post() }
             override fun onPageScrollStateChanged(state: Int) {}
         })
     }
 
+    /**
+     * 按业务展示顺序向队列注册所有任务并启动。
+     * 任务的执行体（runnable）由各自的数据回调或 [initCopiedTextProcessor] 注入。
+     */
     private fun initTaskQueue() {
         listOf(
             TASK_PRIVACY,
@@ -183,9 +180,9 @@ open class MainActivity : BaseMvvmActivity() {
             TASK_COPY,
             TASK_BOOKMARK
         ).forEach { name ->
-            predefinedTaskQueen.append(PredefinedTaskQueen.Task(name))
+            taskQueue.append(PredefinedTaskQueue.Task(name))   // ← 修改
         }
-        predefinedTaskQueen.start()
+        taskQueue.start()                                       // ← 修改
     }
 
     private fun initBackPressedHandler() {
@@ -201,21 +198,29 @@ open class MainActivity : BaseMvvmActivity() {
         })
     }
 
+    /**
+     * 注册剪贴板处理器的三类回调：
+     * - 链接：弹出链接弹窗，并跳过密码弹窗任务；
+     * - 密码：弹出密码弹窗，并跳过链接弹窗任务；
+     * - 忽略：两个任务均直接完成。
+     */
     private fun initCopiedTextProcessor() {
-        CopiedTextProcessor.instance.onLink {
-            showCopiedLinkDialog(it)
-            predefinedTaskQueen.get(TASK_PWD).complete()
-        }.onPwd {
+        CopiedTextProcessor.instance
+            .onLink {
+                showCopiedLinkDialog(it)
+                taskQueue.get(TASK_PWD).complete()             // ← 修改
+            }
+            .onPwd {
                 showWanPwdDialog(it)
-                predefinedTaskQueen.get(TASK_COPY).complete()
-            }.onIgnored {
+                taskQueue.get(TASK_COPY).complete()            // ← 修改
+            }
+            .onIgnored {
                 completeTasks(TASK_COPY, TASK_PWD)
             }
-
     }
 
     private fun showPrivacyPolicyDialog() {
-        predefinedTaskQueen.get(TASK_PRIVACY).runnable { completion ->
+        taskQueue.get(TASK_PRIVACY).runnable { completion ->   // ← 修改
             PrivacyPolicyDialog.showIfFirst(this) { completion.complete() }
         }
     }
@@ -227,29 +232,37 @@ open class MainActivity : BaseMvvmActivity() {
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
 
-        vm.updateEvent.collectIn(scope) { result ->
-            result.onSuccess { data -> updateSuccess(data) }.onFailure { updateFailed() }
-        }
-
-        vm.betaUpdateEvent.collectIn(scope) { result ->
-            result.onSuccess { data -> betaUpdateSuccess(data) }.onFailure { betaUpdateFailed() }
+        vm.appVersionEvent.collectIn(scope){result->
+            result.data.onSuccess {
+                if (result.isBeta){
+                    startBetaUpdate(it)
+                }else{
+                    startReleaseUpdate(it)
+                }
+            }.onFailure {
+                if (result.isBeta){
+                    completeTasks(TASK_UPDATE_BETA, TASK_DOWNLOAD)
+                }else{
+                    completeTasks(TASK_UPDATE, TASK_UPDATE_BETA, TASK_DOWNLOAD)
+                }
+            }
         }
 
         vm.adEvent.collectIn(scope) { result ->
-            result.onSuccess { data -> getAdvertSuccess(data) }.onFailure { getAdvertFailed() }
+            result.onSuccess { data -> showAd(data) }.onFailure {  completeTasks(TASK_POP_UP_AD) }
         }
 
-        vm.configState.collectIn(scope) { result ->
-            result?.onSuccess { data -> getConfigSuccess(data) }
+        vm.themeState.collectIn(scope) { result ->
+            result?.onSuccess { data -> applyActionBarConfig(data) }
         }
 
         vm.themeFoundEvent.collectIn(scope) {
-            newThemeFounded()
+            applyNewTheme()
         }
 
         vm.readLaterEvent.collectIn(scope) { result ->
-            result.onSuccess { data -> getReadLaterArticleSuccess(data) }
-                .onFailure { getReadLaterArticleFailed() }
+            result.onSuccess { data -> showBookmarkNotification(data) }
+                .onFailure { completeTasks(TASK_BOOKMARK) }
         }
     }
 
@@ -257,79 +270,73 @@ open class MainActivity : BaseMvvmActivity() {
     // 更新
     // ─────────────────────────────────────────────────────────────────────────
 
-    private fun updateSuccess(data: UpdateBean) {
-        predefinedTaskQueen.get(TASK_UPDATE).runnable { completion ->
-            val shouldForce = AppVersionUtils.shouldForceUpdate(data)
-            if (shouldForce || AppVersionUtils.shouldUpdate(data)) {
-                predefinedTaskQueen.get(TASK_UPDATE_BETA).complete()
-                UpdateDialog.with(this).setUrl(data.url).setUrlBackup(data.url_backup)
-                    .setVersionCode(data.version_code).setVersionName(data.version_name)
-                    .setForce(shouldForce).setDescription(data.desc).setTime(data.time)
-                    .setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
-                        override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
-                            download(url, urlBackup, isForce)
-                        }
+    // ─────────────────────────────────────────────────────────────────────────
+// 更新
+// ─────────────────────────────────────────────────────────────────────────
 
-                        override fun onIgnore(versionName: String, versionCode: Int) {
-                            AppVersionUtils.ignore(versionCode)
-                        }
-                    }).setOnDismissListener {
-                        completion.complete()
-                        if (!predefinedTaskQueen.get(TASK_DOWNLOAD).isRunnable) {
-                            predefinedTaskQueen.get(TASK_DOWNLOAD).complete()
-                        }
-                    }.show()
-            } else {
-                if (!AppVersionUtils.isNewest(data) && UserUtils.getInstance()
-                        .isLogin()
-                ) {
-                    vm.betaUpdate()
-                } else {
-                    completeTasks(TASK_UPDATE_BETA, TASK_DOWNLOAD)
+    /**
+     * 启动正式办更新
+     *
+     * @param data
+     */
+    private fun startReleaseUpdate(data: UpdateBean) {
+        taskQueue.get(TASK_UPDATE).runnable { completion ->
+            val shouldForce = AppVersionUtils.shouldForceUpdate(data)
+            when {
+                shouldForce || AppVersionUtils.shouldUpdate(data) -> {
+                    // 正式更新与 Beta 更新互斥，直接跳过 Beta 任务
+                    taskQueue.get(TASK_UPDATE_BETA).complete()
+                    showUpdateDialog(
+                        data = data,
+                        isBeta = false,
+                        onIgnore = { AppVersionUtils.ignore(it.version_code) },
+                        onDismiss = { completeUpdateThenDownload(completion) }
+                    )
                 }
-                completion.complete()
+                !AppVersionUtils.isNewest(data) && UserUtils.getInstance().isLogin() -> {
+                    // 当前非最新版且已登录，尝试检查 Beta 更新
+                    vm.betaUpdate()
+                    completion.complete()
+                }
+                else -> {
+                    completeTasks(TASK_UPDATE_BETA, TASK_DOWNLOAD)
+                    completion.complete()
+                }
             }
         }
     }
 
-    private fun updateFailed() {
-        completeTasks(TASK_UPDATE, TASK_UPDATE_BETA, TASK_DOWNLOAD)
-    }
-
-    private fun betaUpdateSuccess(data: UpdateBean) {
-        predefinedTaskQueen.get(TASK_UPDATE_BETA).runnable { completion ->
+    /**
+     * 启动beta版更新
+     *
+     * @param data
+     */
+    private fun startBetaUpdate(data: UpdateBean) {
+        taskQueue.get(TASK_UPDATE_BETA).runnable { completion ->
             val shouldForce = AppVersionUtils.shouldForceUpdate(data)
             if (shouldForce || AppVersionUtils.shouldUpdateBeta(data)) {
-                UpdateDialog.with(this).setTest(true).setUrl(data.url).setUrlBackup(data.url_backup)
-                    .setVersionCode(data.version_code).setVersionName(data.version_name)
-                    .setForce(shouldForce).setDescription(data.desc).setTime(data.time)
-                    .setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
-                        override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
-                            download(url, urlBackup, isForce)
-                        }
-
-                        override fun onIgnore(versionName: String, versionCode: Int) {
-                            AppVersionUtils.ignoreBeta(versionName, versionCode)
-                        }
-                    }).setOnDismissListener {
-                        completion.complete()
-                        if (!predefinedTaskQueen.get(TASK_DOWNLOAD).isRunnable) {
-                            predefinedTaskQueen.get(TASK_DOWNLOAD).complete()
-                        }
-                    }.show()
+                showUpdateDialog(
+                    data = data,
+                    isBeta = true,
+                    onIgnore = { AppVersionUtils.ignoreBeta(it.version_name, it.version_code) },
+                    onDismiss = { completeUpdateThenDownload(completion) }
+                )
             } else {
                 completion.complete()
-                predefinedTaskQueen.get(TASK_DOWNLOAD).complete()
+                taskQueue.get(TASK_DOWNLOAD).complete()
             }
         }
     }
 
-    private fun betaUpdateFailed() {
-        completeTasks(TASK_UPDATE_BETA, TASK_DOWNLOAD)
-    }
-
-    private fun download(url: String, urlBackup: String, isForce: Boolean) {
-        predefinedTaskQueen.get(TASK_DOWNLOAD).runnable { completion ->
+    /**
+     * 开始下载
+     *
+     * @param url
+     * @param urlBackup
+     * @param isForce
+     */
+    private fun startDownload(url: String, urlBackup: String, isForce: Boolean) {
+        taskQueue.get(TASK_DOWNLOAD).runnable { completion ->
             runtimeRequester = PermissionUtils.request(
                 object : RequestListener {
                     override fun onSuccess() {
@@ -337,9 +344,9 @@ open class MainActivity : BaseMvvmActivity() {
                             completion.complete()
                         }
                     }
-
                     override fun onFailed() {
-                        if (isForce) download(url, urlBackup, true)
+                        // 强制更新时持续重试申请权限，否则跳过下载任务
+                        if (isForce) startDownload(url, urlBackup, isForce = true)
                         else completion.complete()
                     }
                 },
@@ -351,11 +358,64 @@ open class MainActivity : BaseMvvmActivity() {
         }
     }
 
+// ─────────────────────────────────────────────────────────────────────────
+// 工具
+// ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * 构建并展示更新弹窗。
+     *
+     * @param data       更新信息
+     * @param isBeta     是否为 Beta 版本更新，true 时会调用 [UpdateDialog.setTest]
+     * @param onIgnore   用户点击忽略时的回调，携带版本信息
+     * @param onDismiss  弹窗关闭时的回调
+     */
+    private fun showUpdateDialog(
+        data: UpdateBean,
+        isBeta: Boolean,
+        onIgnore: (UpdateBean) -> Unit,
+        onDismiss: () -> Unit,
+    ) {
+        val shouldForce = AppVersionUtils.shouldForceUpdate(data)
+        UpdateDialog.with(this)
+            .apply { if (isBeta) setTest(true) }
+            .setUrl(data.url).setUrlBackup(data.url_backup)
+            .setVersionCode(data.version_code).setVersionName(data.version_name)
+            .setForce(shouldForce).setDescription(data.desc).setTime(data.time)
+            .setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
+                override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
+                    startDownload(url, urlBackup, isForce)
+                }
+                override fun onIgnore(versionName: String, versionCode: Int) {
+                    onIgnore(data)
+                }
+            })
+            .setOnDismissListener { onDismiss() }
+            .show()
+    }
+
+    /**
+     * 完成当前更新任务，并在用户未触发下载流程时自动完成下载任务，使队列继续推进。
+     *
+     * @param completion 当前更新任务的完成句柄
+     */
+    private fun completeUpdateThenDownload(completion: PredefinedTaskQueue.Completion) {
+        completion.complete()
+        if (!taskQueue.get(TASK_DOWNLOAD).isRunnable) {
+            taskQueue.get(TASK_DOWNLOAD).complete()
+        }
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // 配置 / 主题
     // ─────────────────────────────────────────────────────────────────────────
 
-    private fun getConfigSuccess(configBean: ConfigBean) {
+    /**
+     * 应用 ActionBar 配置
+     *
+     * @param configBean
+     */
+    private fun applyActionBarConfig(configBean: ConfigBean) {
         val event = if (configBean.isEnableAtNow()) {
             HomeActionBarEvent(
                 configBean.homeTitle,
@@ -370,7 +430,11 @@ open class MainActivity : BaseMvvmActivity() {
         event.postSticky()
     }
 
-    private fun newThemeFounded() {
+    /**
+     * 应用新主题
+     *
+     */
+    private fun applyNewTheme() {
         WanApp.recreate()
     }
 
@@ -378,35 +442,37 @@ open class MainActivity : BaseMvvmActivity() {
     // 广告
     // ─────────────────────────────────────────────────────────────────────────
 
-    private fun getAdvertSuccess(advertBean: AdvertBean) {
+    /**
+     * 显示广告
+     *
+     * @param advertBean
+     */
+    private fun showAd(advertBean: AdvertBean) {
         if (!ADUtils.getInstance().shouldShowAD(advertBean)) {
-            predefinedTaskQueen.get(TASK_POP_UP_AD).complete()
+            // 不满足展示条件，直接跳过广告任务
+            taskQueue.get(TASK_POP_UP_AD).complete()           // ← 修改
             return
         }
-        predefinedTaskQueen.get(TASK_POP_UP_AD).runnable { completion ->
+        taskQueue.get(TASK_POP_UP_AD).runnable { completion -> // ← 修改
             AdvertDialog(this).setAdvertBean(advertBean)
                 .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                    override fun onShow(layer: Layer) {
-                        ADUtils.getInstance().setAdShown()
-                    }
-
-                    override fun onDismiss(layer: Layer) {
-                        completion.complete()
-                    }
+                    override fun onShow(layer: Layer) { ADUtils.getInstance().setAdShown() }
+                    override fun onDismiss(layer: Layer) { completion.complete() }
                 }).show()
         }
-    }
-
-    private fun getAdvertFailed() {
-        predefinedTaskQueen.get(TASK_POP_UP_AD).complete()
     }
 
     // ─────────────────────────────────────────────────────────────────────────
     // 剪贴板弹窗
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * 显示剪贴板弹窗
+     *
+     * @param link
+     */
     private fun showCopiedLinkDialog(link: String) {
-        // 链接不同时销毁旧弹窗
+        // 链接变更时销毁旧弹窗，保证弹窗内容与当前剪贴板一致
         if (copiedLinkDialog?.link != link) {
             copiedLinkDialog?.dismiss()
             copiedLinkDialog = null
@@ -415,24 +481,29 @@ open class MainActivity : BaseMvvmActivity() {
             copiedLinkDialog = CopiedLinkDialog(vb.vp, link)
         }
 
-        val task = predefinedTaskQueen.get(TASK_COPY)
-        if (!predefinedTaskQueen.isCompleted && !task.isCompleted) {
+        val task = taskQueue.get(TASK_COPY)                    // ← 修改
+        // 队列未完成且该任务未完成时，才通过队列任务驱动弹窗展示
+        if (!taskQueue.isCompleted && !task.isCompleted) {     // ← 修改
             task.runnable { completion ->
                 copiedLinkDialog?.addOnDismissListener(object : Layer.OnDismissListener {
                     override fun onPreDismiss(layer: Layer) {}
-                    override fun onPostDismiss(layer: Layer) {
-                        completion.complete()
-                    }
+                    override fun onPostDismiss(layer: Layer) { completion.complete() }
                 })
                 copiedLinkDialog?.show()
             }
         } else {
+            // 队列已完成，直接展示弹窗无需回调
             copiedLinkDialog?.show()
         }
     }
 
+    /**
+     * 显示 玩口令 弹窗
+     *
+     * @param parser
+     */
     private fun showWanPwdDialog(parser: WanPwdParser) {
-        // 密码不同时销毁旧弹窗
+        // 密码内容变更时销毁旧弹窗
         if (passwordDialog?.password != parser) {
             passwordDialog?.dismiss()
             passwordDialog = null
@@ -441,8 +512,8 @@ open class MainActivity : BaseMvvmActivity() {
             passwordDialog = PasswordDialog(this, parser)
         }
 
-        val task = predefinedTaskQueen.get(TASK_PWD)
-        if (!predefinedTaskQueen.isCompleted && !task.isCompleted) {
+        val task = taskQueue.get(TASK_PWD)                     // ← 修改
+        if (!taskQueue.isCompleted && !task.isCompleted) {     // ← 修改
             task.runnable { completion ->
                 passwordDialog?.addOnDismissListener(object : Layer.OnDismissListener {
                     override fun onPreDismiss(layer: Layer) {}
@@ -462,13 +533,19 @@ open class MainActivity : BaseMvvmActivity() {
     // 稍后阅读
     // ─────────────────────────────────────────────────────────────────────────
 
-    private fun getReadLaterArticleSuccess(readLaterModel: ReadLaterModel) {
-        predefinedTaskQueen.get(TASK_BOOKMARK).runnable { completion ->
+    /**
+     * 显示书签提醒
+     *
+     * @param readLaterModel
+     */
+    private fun showBookmarkNotification(readLaterModel: ReadLaterModel) {
+        taskQueue.get(TASK_BOOKMARK).runnable { completion ->  // ← 修改
             if (!SettingUtils.getInstance().isShowReadLaterNotification) {
                 completion.complete()
                 return@runnable
             }
-            NotificationLayer(this).setContentView(R.layout.dialog_read_later_notification)
+            NotificationLayer(this)
+                .setContentView(R.layout.dialog_read_later_notification)
                 .addOnBindDataListener { layer ->
                     layer.requireView<View>(R.id.dialog_read_later_notification)
                         .setPadding(0, DisplayInfoUtils.getInstance().statusBarHeight, 0, 0)
@@ -476,28 +553,24 @@ open class MainActivity : BaseMvvmActivity() {
                         getString(R.string.read_on_or_not)
                     layer.requireView<TextView>(R.id.dialog_read_later_notification_tv_desc).text =
                         readLaterModel.title
-                }.addOnClickToDismissListener(
+                }
+                .addOnClickToDismissListener(
                     { _, _ -> UrlOpenUtils.with(readLaterModel.link).open(this) },
                     R.id.dialog_read_later_notification_ll_content
-                ).addOnDismissListener(object : Layer.OnDismissListener {
+                )
+                .addOnDismissListener(object : Layer.OnDismissListener {
                     override fun onPreDismiss(layer: Layer) {}
-                    override fun onPostDismiss(layer: Layer) {
-                        completion.complete()
-                    }
+                    override fun onPostDismiss(layer: Layer) { completion.complete() }
                 }).show()
         }
-    }
-
-    private fun getReadLaterArticleFailed() {
-        predefinedTaskQueen.get(TASK_BOOKMARK).complete()
     }
 
     // ─────────────────────────────────────────────────────────────────────────
     // 工具
     // ─────────────────────────────────────────────────────────────────────────
 
-    /** 批量完成任务队列中的多个任务 */
+    /** 批量完成队列中的多个任务，用于异常或不需要展示弹窗时快速跳过 */
     private fun completeTasks(vararg taskNames: String) {
-        taskNames.forEach { predefinedTaskQueen.get(it).complete() }
+        taskNames.forEach { taskQueue.get(it).complete() }     // ← 修改
     }
 }
