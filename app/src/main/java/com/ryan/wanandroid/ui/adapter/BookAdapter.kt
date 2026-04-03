@@ -1,20 +1,27 @@
-package com.ryan.wanandroid.ui.adapter;
+package com.ryan.wanandroid.ui.adapter
 
-import androidx.annotation.NonNull;
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import com.chad.library.adapter4.BaseQuickAdapter
+import com.chad.library.adapter4.viewholder.QuickViewHolder
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.oldModel.model.BookBean
+import com.ryan.wanandroid.utils.ImageLoader
 
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.BookBean;
-import com.ryan.wanandroid.utils.ImageLoader;
-
-public class BookAdapter extends BaseQuickAdapter<BookBean, BaseViewHolder> {
-    public BookAdapter() {
-        super(R.layout.rv_item_book);
+class BookAdapter : BaseQuickAdapter<BookBean, QuickViewHolder>() {
+    override fun onCreateViewHolder(
+        context: Context, parent: ViewGroup, viewType: Int
+    ): QuickViewHolder {
+        return QuickViewHolder(
+            LayoutInflater.from(context).inflate(R.layout.rv_item_book, parent, false)
+        )
     }
 
-    @Override
-    protected void convert(@NonNull BaseViewHolder helper, @NonNull BookBean item) {
-        ImageLoader.image(helper.getView(R.id.piv_img), item.getCover());
+    override fun onBindViewHolder(
+        holder: QuickViewHolder, position: Int, item: BookBean?
+    ) {
+        ImageLoader.image(holder.getView(R.id.cover), item?.cover)
     }
+
 }

@@ -22,7 +22,7 @@ class BookAdapter: BaseQuickAdapter<BookModel, QuickViewHolder>() {
         position: Int,
         item: BookModel?
     ) {
-        ImageLoader.image(holder.getView(R.id.piv_img),item?.cover)
+        ImageLoader.image(holder.getView(R.id.cover),item?.cover)
     }
 
 }

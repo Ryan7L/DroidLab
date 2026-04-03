@@ -2,6 +2,7 @@ package com.ryan.wanandroid.ui.module.book.ui.fragment
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
+import com.chad.library.adapter4.util.setOnDebouncedItemClick
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
@@ -13,7 +14,6 @@ import com.ryan.wanandroid.oldModel.model.BookBean
 import com.ryan.wanandroid.ui.module.book.ui.activity.BookActivity
 import com.ryan.wanandroid.ui.module.book.vm.BookShelfViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.widget.BravhLoadMoreView
 import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
@@ -25,7 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 class BookShelfFragment : BaseMvvmFragment() {
     override val vb: FragmentBookBinding by viewBinding(FragmentBookBinding::inflate)
     override val vm: BookShelfViewModel by viewModels()
-    private lateinit var mAdapter: BookAdapter
+    private lateinit var adapter: BookAdapter
 
 
     override fun initViews() {
@@ -49,15 +49,11 @@ class BookShelfFragment : BaseMvvmFragment() {
             }
         })
         vb.rv.layoutManager = GridLayoutManager(context, 3)
-        mAdapter = BookAdapter()
-        mAdapter.setLoadMoreView(BravhLoadMoreView())
-        mAdapter.setEnableLoadMore(false)
-        mAdapter.setOnItemClickListener { _, _, position ->
-            mAdapter.getItem(position)?.let { item ->
-                BookActivity.start(requireContext(), item)
-            }
+        adapter = BookAdapter()
+        adapter.setOnDebouncedItemClick { adapter, _, i ->
+            BookActivity.start(requireContext(),adapter.getItem(i))
         }
-        vb.rv.adapter = mAdapter
+        vb.rv.adapter = adapter
         MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
             MultiStateUtils.toLoading(vb.msv)
             vm.getList()
@@ -75,23 +71,19 @@ class BookShelfFragment : BaseMvvmFragment() {
         super.addObserver(scope)
         vm.bookState.collectIn(scope) {
             it?.onSuccess { data ->
-                getBookListSuccess(data)
+                addBook(data)
             }?.onFailure {
-                getBookListFailed()
+                MultiStateUtils.toError(vb.msv)
             }
         }
     }
 
-    private fun getBookListSuccess(list: List<BookBean>) {
-        mAdapter.setNewData(list)
-        if (list.isEmpty()) {
-            MultiStateUtils.toEmpty(vb.msv, true)
-        } else {
+    private fun addBook(data:List<BookBean>){
+        if (data.isEmpty()){
+            MultiStateUtils.toEmpty(vb.msv,true)
+        }else{
+            adapter.submitList(data)
             MultiStateUtils.toContent(vb.msv)
         }
-    }
-
-    private fun getBookListFailed() {
-        MultiStateUtils.toError(vb.msv)
     }
 }

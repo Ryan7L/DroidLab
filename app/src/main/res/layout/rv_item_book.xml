@@ -14,7 +14,7 @@
     app:cardElevation="0dp">
 
     <per.goweii.percentimageview.percentimageview.PercentImageView
-        android:id="@+id/piv_img"
+        android:id="@+id/cover"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?colorSurface"

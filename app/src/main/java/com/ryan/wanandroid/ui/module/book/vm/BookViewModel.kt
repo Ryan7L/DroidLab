@@ -2,15 +2,14 @@ package com.ryan.wanandroid.ui.module.book.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.oldModel.model.BookChapterBean
 import com.ryan.wanandroid.oldModel.request.BookRequest
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.repository.ReadHistoryRepo
+import com.ryan.wanandroid.utils.ext.request
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class BookViewModel : BaseViewModel() {
     private val _bookDetailState = MutableStateFlow<Result<BookDetailResult>?>(null)
@@ -18,27 +17,14 @@ class BookViewModel : BaseViewModel() {
     val bookDetailState = _bookDetailState.asStateFlow()
     private var readHistoryRepo = ReadHistoryRepo()
     fun getChapters(id: Int, page: Int) {
-        BookRequest.getBookChapterList(rxLife, id, page, object : RequestListener<ArticleListBean> {
-            override fun onStart() {
-            }
 
-            override fun onSuccess(code: Int, data: ArticleListBean) {
-                fillReadHistory(data)
-            }
-
-            override fun onFailed(code: Int, msg: String?) {
+        request(rxLife!!) { BookRequest.getBookChapterList(rxLife, id, page, it) }.onSuccess {
+                fillReadHistory(it)
+            }.onFailed {
                 viewModelScope.launch {
-                    _bookDetailState.value = Result.failure(Exception(msg))
+                    _bookDetailState.value = Result.failure(Exception(it))
                 }
-
             }
-
-            override fun onError(handle: ExceptionHandle?) {
-            }
-
-            override fun onFinish() {
-            }
-        })
     }
 
     /**
@@ -60,7 +46,7 @@ class BookViewModel : BaseViewModel() {
 
         // 批量查询阅读历史，查询失败时降级为空列表，不阻断章节列表展示
         val historyMap = readHistoryRepo.getHistoryByLinks(links).getOrDefault(emptyList())
-            .associateBy { it.link } // 以 link 为 key 建立 Map，避免 O(n²) 的嵌套查找
+            .associateBy { it.link }
 
         chapterList.forEach { chapter ->
             historyMap[chapter.articleBean.link]?.let { history ->
