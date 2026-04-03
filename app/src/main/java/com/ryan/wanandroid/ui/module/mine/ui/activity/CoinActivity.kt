@@ -26,6 +26,10 @@ import com.ryan.wanandroid.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarSuper
 
+/**
+ * 积分页面
+ *
+ */
 class CoinActivity : BaseMvvmActivity() {
     override val vm: CoinViewModel by viewModels()
     override val vb: ActivityCoinBinding by viewBinding(ActivityCoinBinding::inflate)

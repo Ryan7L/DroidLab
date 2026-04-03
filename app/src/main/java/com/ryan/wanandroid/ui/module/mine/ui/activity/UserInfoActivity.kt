@@ -15,8 +15,8 @@ import com.ryan.wanandroid.utils.ImageLoader
 import kotlinx.coroutines.CoroutineScope
 
 /**
- * @author CuiZhen
- * @date 2020/5/27
+ * 用户消息页面
+ * TODO:可以考虑使用ProfileActivity替代
  */
 class UserInfoActivity : BaseMvvmActivity() {
 

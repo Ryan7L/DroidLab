@@ -17,12 +17,17 @@ import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.ui.module.home.ui.fragment.HomeFragment
 import com.ryan.wanandroid.ui.adapter.MainTabAdapter
 import com.ryan.wanandroid.oldModel.model.TabEntity
+import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.DiscoverFragment
 import com.ryan.wanandroid.ui.module.mine.ui.fragment.MineFragment
 import com.ryan.wanandroid.ui.module.question.ui.QuestionFragment
 import com.ryan.wanandroid.utils.SettingUtils
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
+/**
+ * 主页面
+ *
+ */
 class MainFragment : BaseMvvmFragment() {
     override val vb: FragmentMainBinding by viewBinding(FragmentMainBinding::inflate)
     override val vm: BaseViewModel by viewModels()
@@ -98,7 +103,7 @@ class MainFragment : BaseMvvmFragment() {
         if (mSquarePage == null) {
             mSquarePage = TabFragmentPagerAdapter.Page(
                 2,
-                UserArticleFragment.create(),
+                SquareFragment.create(),
                 TabEntity(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
                 MainTabAdapter()
             )
@@ -122,7 +127,7 @@ class MainFragment : BaseMvvmFragment() {
         if (mNaviPage == null) {
             mNaviPage = TabFragmentPagerAdapter.Page(
                 4,
-                KnowledgeNavigationFragment.create(),
+                DiscoverFragment.create(),
                 TabEntity(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
                 MainTabAdapter()
             )

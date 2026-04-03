@@ -28,9 +28,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 /**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
+ * 浏览记录页面
  */
 class ReadRecordActivity : BaseMvvmActivity() {
 

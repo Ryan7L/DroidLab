@@ -24,9 +24,8 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 /**
- * @author CuiZhen
- * @date 2019/5/11
- * GitHub: https://github.com/goweii
+ * 搜索结果界面
+ *
  */
 class SearchResultFragment : BaseMvvmFragment() {
     override val vb: FragmentSearchResultBinding by viewBinding(FragmentSearchResultBinding::inflate)

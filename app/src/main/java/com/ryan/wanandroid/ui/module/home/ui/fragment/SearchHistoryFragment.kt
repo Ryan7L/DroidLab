@@ -22,9 +22,7 @@ import com.ryan.wanandroid.utils.SettingUtils
 import kotlinx.coroutines.CoroutineScope
 
 /**
- * @author CuiZhen
- * @date 2019/5/11
- * GitHub: https://github.com/goweii
+ *  搜索历史界面
  */
 class SearchHistoryFragment : BaseMvvmFragment() {
     override val vb: FragmentSearchHistoryBinding by viewBinding(FragmentSearchHistoryBinding::inflate)

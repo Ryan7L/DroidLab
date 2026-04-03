@@ -14,6 +14,10 @@ import com.ryan.wanandroid.ui.adapter.LanguageAdapter
 import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
 import java.util.Locale
 
+/**
+ * 语言页面
+ *
+ */
 class LanguageActivity : BaseMvvmActivity() {
     override val vb: ActivityLanguageBinding by viewBinding(ActivityLanguageBinding::inflate)
     override val vm: BaseViewModel by viewModels()

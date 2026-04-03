@@ -25,9 +25,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 /**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
+ * 文章收藏界面
  */
 class CollectionArticleFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     override val vb: FragmentCollectionArticleBinding by viewBinding(

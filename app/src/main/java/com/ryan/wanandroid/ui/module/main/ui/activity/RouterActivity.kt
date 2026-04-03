@@ -10,12 +10,14 @@ import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.common.WanApp
-import com.ryan.wanandroid.ui.module.main.ui.activity.MainActivity
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 
-
+/**
+ * 路由页面
+ *
+ */
 class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable {
 
     companion object {
@@ -100,7 +102,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
             }
             val url = urlBuilder.toString()
             LogUtils.d(TAG, "sharedUrl=$url")
-            ShareArticleActivity.start(this, msg, url)
+            ExternalArticleShareActivity.start(this, msg, url)
         } catch (e: Exception) {
             e.printStackTrace()
         }

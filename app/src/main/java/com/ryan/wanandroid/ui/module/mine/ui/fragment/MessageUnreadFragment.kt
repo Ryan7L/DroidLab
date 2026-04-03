@@ -22,8 +22,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 /**
- * @author CuiZhen
- * @date 2020/5/16
+ * 已读消息页面
  */
 class MessageUnreadFragment : BaseMvvmFragment() {
 

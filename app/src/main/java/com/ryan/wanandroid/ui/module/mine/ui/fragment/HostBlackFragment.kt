@@ -19,9 +19,9 @@ import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView
 
 /**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
+ * 网址黑名单页面
+ *
+ *
  */
 class HostBlackFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 

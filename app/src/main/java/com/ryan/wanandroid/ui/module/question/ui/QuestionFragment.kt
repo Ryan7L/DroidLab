@@ -21,8 +21,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 /**
- * @author CuiZhen
- * @date 2020/3/25
+ * 问答页面
  */
 class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     override val vb: FragmentQuestionBinding by viewBinding(FragmentQuestionBinding::inflate)

@@ -37,6 +37,10 @@ import per.goweii.anypermission.RuntimeRequester
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
 
+/**
+ * 关于页面
+ *
+ */
 class AboutActivity : BaseMvvmActivity() {
 
     override val vb: ActivityAboutBinding by viewBinding(ActivityAboutBinding::inflate)

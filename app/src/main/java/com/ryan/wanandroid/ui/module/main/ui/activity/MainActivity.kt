@@ -27,7 +27,7 @@ import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.ui.module.explore.ui.ExploreFragment
+import com.ryan.wanandroid.ui.module.explore.ui.TrendingFragment
 import com.ryan.wanandroid.oldModel.model.AdvertBean
 import com.ryan.wanandroid.oldModel.model.ConfigBean
 import com.ryan.wanandroid.oldModel.model.UpdateBean
@@ -154,7 +154,7 @@ open class MainActivity : BaseMvvmActivity() {
         vb.vp.offscreenPageLimit = 1
         pageAdapter = FixedFragmentPagerAdapter(supportFragmentManager)
         vb.vp.adapter = pageAdapter
-        pageAdapter.setFragmentList(ExploreFragment(), MainFragment.Companion.create())
+        pageAdapter.setFragmentList(TrendingFragment(), MainFragment.Companion.create())
         vb.vp.currentItem = 1
         vb.vp.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrolled(

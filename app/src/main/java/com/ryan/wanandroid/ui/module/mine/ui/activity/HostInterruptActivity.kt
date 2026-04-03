@@ -20,6 +20,10 @@ import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import per.goweii.actionbarex.ActionBarEx
 
+/**
+ * 网址拦截页面
+ *
+ */
 class HostInterruptActivity : BaseMvvmActivity() {
     override val vb: ActivityHostInterruptBinding by viewBinding(ActivityHostInterruptBinding::inflate)
     override val vm: BaseViewModel by viewModels()

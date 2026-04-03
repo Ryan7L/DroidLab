@@ -20,7 +20,7 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.oldModel.model.ArticleListBean
-import com.ryan.wanandroid.ui.module.main.ui.activity.ShareArticleActivity
+import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.adapter.MineShareArticleAdapter
 import com.ryan.wanandroid.ui.module.mine.vm.MineShareViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
@@ -31,6 +31,10 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import per.goweii.actionbarex.common.OnActionBarChildClickListener
 
+/**
+ * 我的分享页面
+ *
+ */
 class MineShareActivity : BaseMvvmActivity() {
 
     override val vb: ActivityMineShareBinding by viewBinding(ActivityMineShareBinding::inflate)
@@ -88,7 +92,7 @@ class MineShareActivity : BaseMvvmActivity() {
 
     override fun initViews() {
         vb.abc.setOnRightIconClickListener(OnActionBarChildClickListener {
-            ShareArticleActivity.Companion.start(this)
+            ExternalArticleShareActivity.Companion.start(this)
         })
         vb.abc.titleTextView.setOnClickListener {
             val currClickTime = System.currentTimeMillis()

@@ -56,8 +56,8 @@ import per.goweii.swipeback.SwipeBackDirection
 import androidx.core.net.toUri
 
 /**
- * @author CuiZhen
- * @date 2020/2/20
+ * 文章详细页面
+ *
  */
 class ArticleActivity : BaseMvvmActivity(),
     SwipeBackAbility.Direction, SwipeBackAbility.ForceEdge {

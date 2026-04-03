@@ -18,6 +18,10 @@ import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.system.exitProcess
 
+/**
+ * 应用崩溃信息页面
+ *
+ */
 class CrashActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCrashBinding
 

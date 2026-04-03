@@ -12,7 +12,7 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
-import com.ryan.wanandroid.ui.module.home.ui.activity.UserPageActivity
+import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity
 import com.ryan.wanandroid.oldModel.model.CoinInfoBean
 import com.ryan.wanandroid.ui.adapter.CoinRankAdapter
 import com.ryan.wanandroid.oldModel.model.CoinRankBean
@@ -22,6 +22,10 @@ import com.ryan.wanandroid.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 
+/**
+ * 积分排行榜页面
+ *
+ */
 class CoinRankActivity : BaseMvvmActivity() {
     override val vb: ActivityCoinRankBinding by viewBinding(ActivityCoinRankBinding::inflate)
 
@@ -61,7 +65,7 @@ class CoinRankActivity : BaseMvvmActivity() {
             adapter.setOnItemClickListener { _, _, position ->
                 val item: CoinInfoBean? = adapter.getItem(position)
                 if (item != null) {
-                    UserPageActivity.Companion.start(this, item.userId)
+                    ProfileActivity.Companion.start(this, item.userId)
                 }
             }
         }

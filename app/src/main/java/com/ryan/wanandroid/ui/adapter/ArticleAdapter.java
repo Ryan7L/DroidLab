@@ -21,8 +21,8 @@ import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.ui.module.home.ui.activity.UserPageActivity;
-import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeArticleActivity;
+import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity;
+import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeDetailActivity;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
 import com.ryan.wanandroid.oldModel.model.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
@@ -329,7 +329,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
             tv_tag.setOnClickListener(new OnClickListener2() {
                 @Override
                 public void onClick2(View v) {
-                    KnowledgeArticleActivity.start(v.getContext(), item.getTags().get(0));
+                    KnowledgeDetailActivity.start(v.getContext(), item.getTags().get(0));
                 }
             });
         } else {
@@ -362,7 +362,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         tv_chapter_name.setOnClickListener(new OnClickListener2() {
             @Override
             public void onClick2(View v) {
-                KnowledgeArticleActivity.start(v.getContext(),
+                KnowledgeDetailActivity.start(v.getContext(),
                         item.getSuperChapterId(), item.getSuperChapterName(),
                         item.getChapterId());
             }
@@ -370,7 +370,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         tv_author.setOnClickListener(new OnClickListener2() {
             @Override
             public void onClick2(View v) {
-                UserPageActivity.start(v.getContext(), item.getUserId());
+                ProfileActivity.start(v.getContext(), item.getUserId());
             }
         });
         cv_collect.setOnClickListener(new CollectView.OnClickListener() {

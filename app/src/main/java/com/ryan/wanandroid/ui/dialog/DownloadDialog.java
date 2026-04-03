@@ -16,7 +16,7 @@ import com.ryan.droidlab.utils.coder.MD5Coder;
 import com.ryan.droidlab.utils.file.CacheUtils;
 import com.ryan.droidlab.utils.file.FileUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.ui.module.main.ui.activity.InstallApkActivity;
+import com.ryan.wanandroid.ui.module.main.ui.activity.ApkInstallActivity;
 
 import java.io.File;
 
@@ -207,7 +207,7 @@ public class DownloadDialog {
     }
 
     private void installApk() {
-        InstallApkActivity.start(mActivity, mApk);
+        ApkInstallActivity.start(mActivity, mApk);
     }
 
     private void preDownload() {

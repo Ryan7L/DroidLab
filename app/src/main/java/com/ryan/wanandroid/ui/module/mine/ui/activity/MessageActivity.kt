@@ -16,9 +16,7 @@ import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import per.goweii.actionbarex.common.ActionIconView
 
 /**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
+ * 消息页面
  */
 class MessageActivity : BaseMvvmActivity() {
     override val vb: ActivityMessageBinding by viewBinding(ActivityMessageBinding::inflate)

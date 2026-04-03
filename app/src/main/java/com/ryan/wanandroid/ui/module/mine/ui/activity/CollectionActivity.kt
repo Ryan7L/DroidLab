@@ -20,6 +20,10 @@ import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import per.goweii.actionbarex.ActionBarEx
 
+/**
+ * 收藏页面
+ *
+ */
 class CollectionActivity : BaseMvvmActivity() {
     override val vm: CollectionViewModel by viewModels()
     override val vb: ActivityCollectionBinding by viewBinding(ActivityCollectionBinding::inflate)

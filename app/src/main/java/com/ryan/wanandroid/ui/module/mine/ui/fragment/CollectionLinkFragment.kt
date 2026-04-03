@@ -29,6 +29,7 @@ import org.greenrobot.eventbus.ThreadMode
 
 /**
  * TODO:数据调用有问题
+ * 网址收藏界面
  */
 class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     override val vb: FragmentCollectionLinkBinding by viewBinding(FragmentCollectionLinkBinding::inflate)

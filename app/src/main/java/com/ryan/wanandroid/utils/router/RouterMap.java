@@ -8,10 +8,9 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 
 import com.ryan.droidlab.utils.Utils;
-import com.ryan.wanandroid.ui.module.home.ui.activity.UserPageActivity;
-import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleListActivity;
+import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity;
 import com.ryan.wanandroid.ui.module.main.ui.activity.WebActivity;
-import com.ryan.wanandroid.ui.module.mine.ui.activity.AboutMeActivity;
+import com.ryan.wanandroid.ui.module.mine.ui.activity.DeveloperInfoFragment;
 import com.ryan.wanandroid.ui.module.mine.ui.activity.SettingActivity;
 
 /**
@@ -22,10 +21,9 @@ import com.ryan.wanandroid.ui.module.mine.ui.activity.SettingActivity;
 public enum RouterMap {
     NULL(null, null),
     WEB("/main/web", WebActivity.class),
-    USER_PAGE("/main/user_page", UserPageActivity.class),
+    USER_PAGE("/main/user_page", ProfileActivity.class),
     SETTING("/mine/setting", SettingActivity.class),
-    ABOUT_ME("/mine/about_me", AboutMeActivity.class),
-    ARTICLE_LIST("/main/article_list", ArticleListActivity.class);
+    ABOUT_ME("/mine/about_me", DeveloperInfoFragment.class);
 
     private final String path;
     private final Class<? extends Activity> clazz;

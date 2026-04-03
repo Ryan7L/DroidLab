@@ -20,13 +20,13 @@ import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
 import com.ryan.wanandroid.oldModel.model.UserInfoBean
-import com.ryan.wanandroid.ui.module.mine.ui.activity.AboutMeActivity
+import com.ryan.wanandroid.ui.module.mine.ui.activity.DeveloperInfoFragment
 import com.ryan.wanandroid.ui.module.mine.ui.activity.CoinActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.CollectionActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.MessageActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.MineShareActivity
-import com.ryan.wanandroid.ui.module.mine.ui.activity.OpenActivity
-import com.ryan.wanandroid.ui.module.mine.ui.activity.ReadLaterActivity
+import com.ryan.wanandroid.ui.module.mine.ui.activity.OpenSourceActivity
+import com.ryan.wanandroid.ui.module.mine.ui.activity.BookmarkActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.ReadRecordActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.UserInfoActivity
@@ -40,6 +40,10 @@ import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
+/**
+ * 我的页面
+ *
+ */
 class MineFragment : BaseMvvmFragment() {
     override val vb: FragmentMineBinding by viewBinding(FragmentMineBinding::inflate)
 
@@ -224,10 +228,10 @@ class MineFragment : BaseMvvmFragment() {
                     .doIfLogin(requireContext())
             ) CollectionActivity.Companion.start(requireContext())
 
-            R.id.ll_read_later -> ReadLaterActivity.Companion.start(requireContext())
+            R.id.ll_read_later -> BookmarkActivity.Companion.start(requireContext())
             R.id.ll_read_record -> ReadRecordActivity.Companion.start(requireContext())
-            R.id.ll_about_me -> AboutMeActivity.Companion.start(requireContext())
-            R.id.ll_open -> OpenActivity.Companion.start(requireContext())
+            R.id.ll_about_me -> DeveloperInfoFragment.Companion.start(requireContext())
+            R.id.ll_open -> OpenSourceActivity.Companion.start(requireContext())
             R.id.ll_setting -> SettingActivity.Companion.start(requireContext())
         }
     }

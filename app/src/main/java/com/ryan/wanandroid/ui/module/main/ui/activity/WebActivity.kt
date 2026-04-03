@@ -40,6 +40,10 @@ import per.goweii.anylayer.Layer
 import per.goweii.swipeback.SwipeBackAbility
 import java.net.URLEncoder
 
+/**
+ * 网页界面
+ *
+ */
 class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbility.ForceEdge {
 
     override val vb: ActivityWebBinding by viewBinding(ActivityWebBinding::inflate)
@@ -279,7 +283,11 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             isReadLater(),
             object : WebMenuDialog.OnMenuClickListener {
                 override fun onShareArticle() {
-                    ShareArticleActivity.start(this@WebActivity, webHolder.title, webHolder.url)
+                    ExternalArticleShareActivity.start(
+                        this@WebActivity,
+                        webHolder.title,
+                        webHolder.url
+                    )
                 }
 
                 override fun onCollect() {

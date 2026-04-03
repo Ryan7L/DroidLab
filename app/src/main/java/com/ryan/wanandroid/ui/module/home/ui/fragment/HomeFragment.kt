@@ -36,7 +36,7 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
-import com.ryan.wanandroid.ui.module.book.ui.fragment.BookFragment
+import com.ryan.wanandroid.ui.module.book.ui.fragment.BookShelfFragment
 import com.ryan.wanandroid.oldModel.model.BannerBean
 import com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.ui.module.home.vm.HomeViewModel
@@ -74,6 +74,10 @@ import per.goweii.anylayer.Layer
 import per.goweii.cropimageview.CropImageView
 import per.goweii.statusbarcompat.utils.LuminanceUtils
 
+/**
+ * 首页界面
+ *
+ */
 class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     override val vb: FragmentHomeBinding by viewBinding(FragmentHomeBinding::inflate)
     override val vm: HomeViewModel by viewModels()
@@ -93,7 +97,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     private var mBannerDatas: MutableList<Any> = mutableListOf()
     private var mWebDialog: WebDialog? = null
 
-    private var bookFragment: BookFragment? = null
+    private var bookShelfFragment: BookShelfFragment? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private var secondFloorOutlineProvider: BottomDrawerViewOutlineProvider? = null
     private var abcAnim: Animator? = null
@@ -231,15 +235,15 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         val shiciRefreshHeader = vb.srl.refreshHeader as? ShiciRefreshHeader
         shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
 
-        val existingFragment = childFragmentManager.findFragmentByTag(BookFragment::class.java.name)
-        bookFragment = if (existingFragment == null) {
-            BookFragment().also { bf ->
+        val existingFragment = childFragmentManager.findFragmentByTag(BookShelfFragment::class.java.name)
+        bookShelfFragment = if (existingFragment == null) {
+            BookShelfFragment().also { bf ->
                 childFragmentManager.beginTransaction()
-                    .add(R.id.fl_dl_second_floor, bf, BookFragment::class.java.name)
+                    .add(R.id.fl_dl_second_floor, bf, BookShelfFragment::class.java.name)
                     .commitAllowingStateLoss()
             }
         } else {
-            existingFragment as BookFragment
+            existingFragment as BookShelfFragment
         }
 
         onBackPressedCallback = object : OnBackPressedCallback(false) {
@@ -279,7 +283,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                 onBackPressedCallback?.isEnabled = false
                 vb.vDlContentMask.isClickable = false
                 setDraggable(false)
-                bookFragment?.let {
+                bookShelfFragment?.let {
                     childFragmentManager.beginTransaction().hide(it).commitAllowingStateLoss()
                 }
                 vb.ivSecondFloorBackground.setAutoMove(false)
@@ -390,7 +394,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                     finishRefresh()
                 }
                 vb.dl.close(300)
-                bookFragment?.let {
+                bookShelfFragment?.let {
                     childFragmentManager.beginTransaction().show(it).commitAllowingStateLoss()
                 }
             }

@@ -21,9 +21,9 @@ import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
 import per.goweii.actionbarex.common.ActionIconView
 
 /**
- * @author CuiZhen
- * @date 2019/5/18
- * GitHub: https://github.com/goweii
+ * 搜索界面，包含 搜索历史和搜索结果两个界面
+ *
+ *
  */
 class SearchActivity : BaseMvvmActivity() {
     override val vb: ActivitySearchBinding by viewBinding(ActivitySearchBinding::inflate)
@@ -36,8 +36,8 @@ class SearchActivity : BaseMvvmActivity() {
         }
     }
 
-    private lateinit var mSearchHistoryFragment: SearchHistoryFragment
-    private lateinit var mSearchResultFragment: SearchResultFragment
+    private lateinit var searchHistoryFragment: SearchHistoryFragment
+    private lateinit var searchResultFragment: SearchResultFragment
 
     private var mIsResultPage = false
 
@@ -70,7 +70,7 @@ class SearchActivity : BaseMvvmActivity() {
                 if (TextUtils.isEmpty(key)) {
                     aivClear.visibility = View.INVISIBLE
                     showHistoryFragment()
-                    mSearchResultFragment.clear()
+                    searchResultFragment.clear()
                 } else {
                     aivClear.visibility = View.VISIBLE
                 }
@@ -90,7 +90,7 @@ class SearchActivity : BaseMvvmActivity() {
         val transaction = fm.beginTransaction()
 
         val existingHistory = fm.findFragmentByTag(SearchHistoryFragment::class.java.name)
-        mSearchHistoryFragment = if (existingHistory == null) {
+        searchHistoryFragment = if (existingHistory == null) {
             SearchHistoryFragment.create().also {
                 transaction.add(R.id.fl, it, SearchHistoryFragment::class.java.name)
             }
@@ -99,7 +99,7 @@ class SearchActivity : BaseMvvmActivity() {
         }
 
         val existingResult = fm.findFragmentByTag(SearchResultFragment::class.java.name)
-        mSearchResultFragment = if (existingResult == null) {
+        searchResultFragment = if (existingResult == null) {
             SearchResultFragment.create().also {
                 transaction.add(R.id.fl, it, SearchResultFragment::class.java.name)
             }
@@ -107,8 +107,8 @@ class SearchActivity : BaseMvvmActivity() {
             existingResult as SearchResultFragment
         }
 
-        transaction.show(mSearchHistoryFragment)
-        transaction.hide(mSearchResultFragment)
+        transaction.show(searchHistoryFragment)
+        transaction.hide(searchResultFragment)
         transaction.commit()
     }
 
@@ -128,12 +128,12 @@ class SearchActivity : BaseMvvmActivity() {
         etSearch.clearFocus()
         if (TextUtils.isEmpty(key)) {
             showHistoryFragment()
-            mSearchResultFragment.clear()
+            searchResultFragment.clear()
         } else {
             EditTextUtils.setTextWithSelection(etSearch, key)
             showResultFragment()
-            mSearchHistoryFragment.addHistory(key)
-            mSearchResultFragment.search(key)
+            searchHistoryFragment.addHistory(key)
+            searchResultFragment.search(key)
         }
     }
 
@@ -141,8 +141,8 @@ class SearchActivity : BaseMvvmActivity() {
         if (!mIsResultPage) return
         mIsResultPage = false
         supportFragmentManager.beginTransaction()
-            .hide(mSearchResultFragment)
-            .show(mSearchHistoryFragment)
+            .hide(searchResultFragment)
+            .show(searchHistoryFragment)
             .commit()
     }
 
@@ -150,8 +150,8 @@ class SearchActivity : BaseMvvmActivity() {
         if (mIsResultPage) return
         mIsResultPage = true
         supportFragmentManager.beginTransaction()
-            .hide(mSearchHistoryFragment)
-            .show(mSearchResultFragment)
+            .hide(searchHistoryFragment)
+            .show(searchResultFragment)
             .commit()
     }
 }

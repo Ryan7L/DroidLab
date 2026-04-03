@@ -28,9 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import java.util.Objects
 
 /**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
+ * 设置页面
  */
 class SettingActivity : BaseMvvmActivity() {
 

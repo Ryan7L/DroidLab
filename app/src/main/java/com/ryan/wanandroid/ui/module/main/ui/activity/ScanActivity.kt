@@ -43,8 +43,7 @@ import per.goweii.swipeback.SwipeBackTransformer
 import kotlin.math.min
 
 /**
- * @author CuiZhen
- * @date 2020/2/26
+ * 二维码扫描页面
  */
 class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAbility.Transformer {
     override val vb: ActivityScanBinding by viewBinding(ActivityScanBinding::inflate)
