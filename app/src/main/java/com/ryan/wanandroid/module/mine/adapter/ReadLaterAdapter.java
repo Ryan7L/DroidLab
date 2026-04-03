@@ -11,7 +11,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.db.model.ReadLaterModel;
+import com.ryan.wanandroid.model.entity.BookmarkEntity;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ import java.util.List;
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class ReadLaterAdapter extends BaseQuickAdapter<ReadLaterModel, BaseViewHolder> {
+public class ReadLaterAdapter extends BaseQuickAdapter<BookmarkEntity, BaseViewHolder> {
 
     private final SimpleDateFormat mSimpleDateFormat;
 
@@ -67,7 +67,7 @@ public class ReadLaterAdapter extends BaseQuickAdapter<ReadLaterModel, BaseViewH
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, ReadLaterModel item) {
+    protected void convert(BaseViewHolder helper, BookmarkEntity item) {
         SwipeLayout sl = helper.getView(R.id.sl);
         sl.addSwipeListener(new SwipeLayout.SwipeListener() {
             @Override

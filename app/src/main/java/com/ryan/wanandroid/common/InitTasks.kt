@@ -12,7 +12,6 @@ import com.ryan.droidlab.utils.AsyncInitTask
 import com.ryan.droidlab.utils.SyncInitTask
 import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.wanandroid.datasource.local.room.DroidLabDb
-import com.ryan.wanandroid.db.WanDb
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
 import com.ryan.wanandroid.utils.ConfigUtils
@@ -176,7 +175,7 @@ class RxHttpInitTask : SyncInitTask() {
 class WanDbInitTask : SyncInitTask() {
     override fun init(application: Application) {
         DroidLabDb.init(application)
-        WanDb.init(application)
+//        WanDb.init(application)
     }
 
     override fun onlyMainProcess(): Boolean {

@@ -12,7 +12,6 @@ import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
-import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.module.book.adapter.BookChapterAdapter
@@ -128,8 +127,7 @@ class BookDetailsActivity : BaseMvvmActivity() {
                         bookChapterBean.time = event.time
                     }
                     if (event.percent != null) {
-                        bookChapterBean.percent =
-                            (event.percent.toFloat() / ReadRecordModel.MAX_PERCENT).coerceIn(0f, 1f)
+                        bookChapterBean.percent = (event.percent.toFloat() / 10000).coerceIn(0f, 1f)
                     }
                     adapter.notifyItemChanged(index)
                     return@run
@@ -140,9 +138,9 @@ class BookDetailsActivity : BaseMvvmActivity() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.bookDetailState.collectIn(scope){
-            it?.onSuccess { data->
-                getBookChaptersSuccess(data.data,data.currPage,data.isOver)
+        vm.bookDetailState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getBookChaptersSuccess(data.data, data.currPage, data.isOver)
             }?.onFailure {
                 getBookChaptersFailed()
             }

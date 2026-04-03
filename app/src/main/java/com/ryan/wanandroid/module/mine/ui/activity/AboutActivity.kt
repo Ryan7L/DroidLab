@@ -23,8 +23,8 @@ import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
-import com.ryan.wanandroid.ui.adapter.CardShareDialog
-import com.ryan.wanandroid.ui.adapter.DownloadDialog
+import com.ryan.wanandroid.ui.dialog.CardShareDialog
+import com.ryan.wanandroid.ui.dialog.DownloadDialog
 import com.ryan.wanandroid.module.main.model.UpdateBean
 import com.ryan.wanandroid.module.mine.vm.AboutViewModel
 import com.ryan.wanandroid.utils.AppVersionUtils

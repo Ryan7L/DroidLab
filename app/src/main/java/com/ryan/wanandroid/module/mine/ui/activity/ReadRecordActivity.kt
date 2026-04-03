@@ -15,9 +15,9 @@ import com.ryan.droidlab.utils.CopyUtils
 import com.ryan.droidlab.utils.IntentUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityReadRecordBinding
-import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
+import com.ryan.wanandroid.model.entity.ReadHistoryEntity
 import com.ryan.wanandroid.module.mine.adapter.ReadRecordAdapter
 import com.ryan.wanandroid.module.mine.vm.ReadRecordViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
@@ -67,13 +67,14 @@ class ReadRecordActivity : BaseMvvmActivity() {
             val oldModel = data[i]
             if (TextUtils.equals(oldModel.link, event.link)) {
                 data.removeAt(i)
-                data.add(i, ReadRecordModel(
-                    oldModel.link,
-                    if (!TextUtils.isEmpty(event.title)) event.title else oldModel.title,
-                    oldModel.time,
-                    event.time ?: oldModel.lastTime,
-                    event.percent ?: oldModel.percent
-                )
+                data.add(
+                    i, ReadHistoryEntity(
+                        oldModel.link,
+                        if (!TextUtils.isEmpty(event.title)) event.title else oldModel.title,
+                        oldModel.time,
+                        event.time ?: oldModel.lastTime,
+                        event.percent ?: oldModel.percent
+                    )
                 )
                 mAdapter.notifyItemChanged(i)
                 return
@@ -88,8 +89,7 @@ class ReadRecordActivity : BaseMvvmActivity() {
         vb.abc.setOnRightTextClickListener {
             TipDialog.with(this)
                 .message(getString(R.string.are_you_sure_you_want_to_delete_them_all))
-                .onYes { vm.removeAll() }
-                .show()
+                .onYes { vm.removeAll() }.show()
         }
 
         mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
@@ -113,14 +113,15 @@ class ReadRecordActivity : BaseMvvmActivity() {
                 val item = getItem(position) ?: return@setOnItemChildClickListener
                 when (view.id) {
                     R.id.rl_top -> {
-                        UrlOpenUtils.Companion.with(item.link)
-                            .title(item.title)
+                        UrlOpenUtils.Companion.with(item.link).title(item.title)
                             .open(this@ReadRecordActivity)
                     }
+
                     R.id.tv_copy -> {
                         CopyUtils.copyText(item.link)
                         ToastMaker.showShort(getString(R.string.copied))
                     }
+
                     R.id.tv_open -> {
                         if (TextUtils.isEmpty(item.link)) {
                             ToastMaker.showShort(getString(R.string.the_link_is_empty))
@@ -128,6 +129,7 @@ class ReadRecordActivity : BaseMvvmActivity() {
                             IntentUtils.openBrowser(this@ReadRecordActivity, item.link)
                         }
                     }
+
                     R.id.tv_delete -> {
                         vm.remove(item.link)
                     }
@@ -157,21 +159,21 @@ class ReadRecordActivity : BaseMvvmActivity() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.readRecordListState.collectIn(scope){
-            it?.onSuccess { data->
+        vm.readRecordListState.collectIn(scope) {
+            it?.onSuccess { data ->
                 getReadRecordListSuccess(data)
             }?.onFailure {
                 getReadRecordListFailed()
             }
         }
-        vm.removeReadRecordEvent.collectIn(scope){
-            it.onSuccess { link->
+        vm.removeReadRecordEvent.collectIn(scope) {
+            it.onSuccess { link ->
                 removeReadRecordSuccess(link)
             }.onFailure {
                 removeReadRecordFailed()
             }
         }
-        vm.removeAllEvent.collectIn(scope){
+        vm.removeAllEvent.collectIn(scope) {
             it.onSuccess {
                 removeAllReadRecordSuccess()
             }.onFailure {
@@ -179,7 +181,8 @@ class ReadRecordActivity : BaseMvvmActivity() {
             }
         }
     }
-    private fun getReadRecordListSuccess(list: List<ReadRecordModel>) {
+
+    private fun getReadRecordListSuccess(list: List<ReadHistoryEntity>) {
         mSmartRefreshUtils.success()
         if (offset == 0) {
             mAdapter.setNewData(list)

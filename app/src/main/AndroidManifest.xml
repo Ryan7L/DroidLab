@@ -75,7 +75,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.MainActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.MainActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:exported="true"
             android:theme="@style/AppTheme.Main">
@@ -145,7 +145,7 @@
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:process=":error_activity" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.WebActivity"
+            android:name="com.ryan.wanandroid.ui.module.feature.ui.WebActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.wanandroid.module.main.ui.activity.ArticleActivity"

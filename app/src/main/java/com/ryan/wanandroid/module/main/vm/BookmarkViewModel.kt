@@ -2,34 +2,29 @@ package com.ryan.wanandroid.module.main.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.db.executor.ReadLaterExecutor
-import com.ryan.wanandroid.db.model.ReadLaterModel
+import com.ryan.wanandroid.model.entity.BookmarkEntity
+import com.ryan.wanandroid.repository.BookmarkRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class BookmarkViewModel: BaseViewModel() {
+class BookmarkViewModel : BaseViewModel() {
 
-    private val _bookmarkState = MutableStateFlow<Result<List<ReadLaterModel>>?>(null)
+    private val _bookmarkState = MutableStateFlow<Result<List<BookmarkEntity>>?>(null)
 
     val bookmarkState = _bookmarkState.asStateFlow()
 
-    private var mReadLaterExecutor: ReadLaterExecutor = ReadLaterExecutor()
+    private val bookmarkRepo = BookmarkRepo()
 
-    override fun onCleared() {
-        super.onCleared()
-        mReadLaterExecutor.destroy()
-    }
     fun getList(offset: Int, perPageCount: Int) {
-        mReadLaterExecutor.getList(offset, perPageCount, {
-            viewModelScope.launch {
-                _bookmarkState.value = Result.success(it)
-            }
-        }, {
-            viewModelScope.launch {
-                _bookmarkState.value = Result.failure(Exception())
-            }
-        })
+        viewModelScope.launch {
+            bookmarkRepo.getPagedBookmarks(offset, perPageCount).onSuccess {
+                    _bookmarkState.value = Result.success(it)
+                }.onFailure {
+                    _bookmarkState.value = Result.failure(Exception())
+                }
+        }
+
     }
 
 }

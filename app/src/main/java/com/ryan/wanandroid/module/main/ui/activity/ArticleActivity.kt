@@ -31,8 +31,8 @@ import com.ryan.droidlab.utils.ext.invisible
 import com.ryan.droidlab.utils.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
-import com.ryan.wanandroid.ui.adapter.ArticleShareDialog
-import com.ryan.wanandroid.module.main.utils.FloatIconTouchListener
+import com.ryan.wanandroid.ui.dialog.ArticleShareDialog
+import com.ryan.wanandroid.utils.FloatIconTouchListener
 import com.ryan.wanandroid.module.main.vm.ArticleViewModel
 import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.GoogleAdUnitIds
@@ -53,6 +53,7 @@ import per.goweii.anylayer.guide.GuideLayer
 import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
+import androidx.core.net.toUri
 
 /**
  * @author CuiZhen
@@ -247,7 +248,7 @@ class ArticleActivity : BaseMvvmActivity(),
 
                     showArticleFooter()
 
-                    val uri = Uri.parse(mWebHolder.url)
+                    val uri = mWebHolder.url.toUri()
                     val message = uri.getQueryParameter("scrollToKeywords")
                     if (!message.isNullOrEmpty()) {
                         mWebHolder.scrollToKeywords(message.split(","))
@@ -255,7 +256,7 @@ class ArticleActivity : BaseMvvmActivity(),
                 }
             })
             .setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
-                val pageUri = Uri.parse(vm.articleUrl)
+                val pageUri = vm.articleUrl.toUri()
                 ReadingModeManager.getUrlRegexBeanForHost(pageUri.host)
                     ?: return@setInterceptUrlInterceptor null
                 WebReadingModeInterceptor.intercept(

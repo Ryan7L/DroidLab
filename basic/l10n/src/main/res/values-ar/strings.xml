@@ -193,7 +193,7 @@
     <string name="this_is_an_activation_code_passcode">[كلمة مرور وان] هذا رمز تفعيل، متاح فقط لحسابات معينة، يرجى تجاهل هذه الرسالة</string>
     <string name="open_the_most_beautiful_android_client_to_activate">افتح أجمل تطبيق وان أندرويد للتفعيل</string>
     <string name="activation_code_generation_warning">###توليد رمز التفعيل###\n\n!!!تحذير!!!\n\nهذه الميزة متاحة فقط للمطورين</string>
-    <string name="your_friend_shared_a_link_with_you">[كلمة مرور وان] صديقك شارك معك رابطًا، يرجى تجاهل هذه الرسالة %s وافتح أجمل تطبيق وان أندرويد لعرض الصفحة أو المقالة</string>
+    <string name="your_friend_shared_a_link_with_you">[كلمة مرور وان] صديقك شارك معك رابطًا، يرجى تجاهل هذه الرسالة %1$s وافتح أجمل تطبيق وان أندرويد لعرض الصفحة أو المقالة</string>
     <string name="copy">نسخ</string>
     <string name="go_to_update">اذهب للتحديث</string>
     <string name="you_ve_discovered_a_mysterious_password">لقد اكتشفت كلمة مرور غامضة!\nللأسف الإصدار الحالي لا يدعمها، يرجى التحديث من الإعدادات والمحاولة مرة أخرى!</string>

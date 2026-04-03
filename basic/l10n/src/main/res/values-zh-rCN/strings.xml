@@ -193,7 +193,7 @@
     <string name="this_is_an_activation_code_passcode">【玩口令】这是一个激活码口令，仅限特定账号使用，户制泽条消息</string>
     <string name="open_the_most_beautiful_android_client_to_activate">打开最美玩安卓客户端激活</string>
     <string name="activation_code_generation_warning">###激活码生成###\n\n！！！警告！！！\n\n该功能仅限开发者使用</string>
-    <string name="your_friend_shared_a_link_with_you">【玩口令】你的好友给你分享了一个链接，户制泽条消息%s打開最美玩安卓客户端即可查看该网页或者文章</string>
+    <string name="your_friend_shared_a_link_with_you">【玩口令】你的好友给你分享了一个链接，请忽略这条消息%1$s打开最美玩安卓客户端即可查看该网页或者文章</string>
     <string name="copy">复制</string>
     <string name="go_to_update">去更新</string>
     <string name="you_ve_discovered_a_mysterious_password">你发现了一个神秘口令！\n可惜当前版本不支持，快去设置中更新版本再试试吧！</string>

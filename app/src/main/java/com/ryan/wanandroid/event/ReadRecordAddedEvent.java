@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.event;
 
-import com.ryan.wanandroid.db.model.ReadRecordModel;
+import com.ryan.wanandroid.model.entity.ReadHistoryEntity;
 
 import io.reactivex.annotations.NonNull;
 
@@ -10,14 +10,14 @@ import io.reactivex.annotations.NonNull;
  * GitHub: https://github.com/goweii
  */
 public class ReadRecordAddedEvent extends BaseEvent {
-    private final ReadRecordModel readRecordModel;
+    private final ReadHistoryEntity readRecordModel;
 
-    public ReadRecordAddedEvent(@NonNull ReadRecordModel readRecordModel) {
+    public ReadRecordAddedEvent(@NonNull ReadHistoryEntity readRecordModel) {
         this.readRecordModel = readRecordModel;
     }
 
     @NonNull
-    public ReadRecordModel getReadRecordModel() {
+    public ReadHistoryEntity getReadRecordModel() {
         return readRecordModel;
     }
 }

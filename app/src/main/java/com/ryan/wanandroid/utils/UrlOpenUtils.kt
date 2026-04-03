@@ -1,9 +1,10 @@
 package com.ryan.wanandroid.utils
 
 import android.content.Context
+import com.ryan.wanandroid.model.model.WebModel
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.ui.activity.ArticleActivity
-import com.ryan.wanandroid.module.main.ui.activity.WebActivity
+import com.ryan.wanandroid.ui.module.feature.ui.WebActivity
 
 /**
  * @author CuiZhen
@@ -70,7 +71,7 @@ class UrlOpenUtils(
         if (!forceWeb && articleId > 0) {
             ArticleActivity.start(context, url, title, articleId, collected, author, userId)
         } else {
-            WebActivity.start(context, url, title, articleId, collectId, collected)
+            WebActivity.start(context, WebModel(url, title, articleId, collectId, collected))
         }
     }
 }

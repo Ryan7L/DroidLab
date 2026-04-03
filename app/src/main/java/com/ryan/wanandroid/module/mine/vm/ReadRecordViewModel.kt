@@ -2,22 +2,21 @@ package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.utils.listener.SimpleCallback
-import com.ryan.droidlab.utils.listener.SimpleListener
-import com.ryan.wanandroid.db.executor.ReadRecordExecutor
-import com.ryan.wanandroid.db.model.ReadRecordModel
+import com.ryan.wanandroid.model.entity.ReadHistoryEntity
+import com.ryan.wanandroid.repository.ReadHistoryRepo
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class ReadRecordViewModel: BaseViewModel() {
-
-    private var readRecordExecutor: ReadRecordExecutor? = ReadRecordExecutor()
+class ReadRecordViewModel : BaseViewModel() {
 
 
-    private val _readRecordListState = MutableStateFlow<Result<List<ReadRecordModel>>?>(null)
+    private val readHistoryRepo = ReadHistoryRepo()
+
+
+    private val _readRecordListState = MutableStateFlow<Result<List<ReadHistoryEntity>>?>(null)
 
     private val _removeReadRecordEvent = MutableSharedFlow<Result<String>>()
 
@@ -29,65 +28,35 @@ class ReadRecordViewModel: BaseViewModel() {
 
     val removeAllEvent = _removeAllEvent.asSharedFlow()
 
-    override fun onCleared() {
-        super.onCleared()
-        readRecordExecutor?.destroy()
-        readRecordExecutor = null
-    }
 
     fun getList(offset: Int, perPageCount: Int) {
-        readRecordExecutor?.getList(offset, perPageCount,
-            object : SimpleCallback<List<ReadRecordModel>> {
-                override fun onResult(data: List<ReadRecordModel>) {
-                    viewModelScope.launch {
-                        _readRecordListState.value = Result.success(data)
-                    }
-                }
-            },
-            object : SimpleListener {
-                override fun onResult() {
-                    _readRecordListState.value = Result.failure(Exception())
-                }
+        viewModelScope.launch {
+            readHistoryRepo.getPagedHistory(offset, perPageCount).onSuccess {
+                _readRecordListState.value = Result.success(it)
+            }.onFailure {
+                _readRecordListState.value = Result.failure(Exception())
             }
-        )
+        }
     }
 
     fun remove(link: String) {
-        readRecordExecutor?.remove(link,
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeReadRecordEvent.emit(Result.success(link))
-                    }
+        viewModelScope.launch {
+            readHistoryRepo.removeHistory(link).onSuccess {
+                    _removeReadRecordEvent.emit(Result.success(link))
+                }.onFailure {
+                    _removeReadRecordEvent.emit(Result.failure(Exception()))
                 }
-            },
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeReadRecordEvent.emit(Result.failure(Exception()))
-                    }
-                }
-            }
-        )
+        }
     }
 
     fun removeAll() {
-        readRecordExecutor?.removeAll(
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeAllEvent.emit(Result.success(Unit))
-                    }
-                }
-            },
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeAllEvent.emit(Result.failure(Exception()))
-                    }
-                }
+        viewModelScope.launch {
+            readHistoryRepo.removeAllHistory().onSuccess {
+                _removeAllEvent.emit(Result.success(Unit))
+            }.onFailure {
+                _removeAllEvent.emit(Result.failure(Exception()))
             }
-        )
+        }
     }
 
 

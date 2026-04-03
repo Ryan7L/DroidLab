@@ -4,7 +4,7 @@ import android.os.Looper
 import android.os.Message
 import android.util.Patterns
 import android.webkit.JavascriptInterface
-import com.ryan.wanandroid.ui.adapter.ImagePreviewDialog
+import com.ryan.wanandroid.ui.dialog.ImagePreviewDialog
 import java.util.regex.Matcher
 
 

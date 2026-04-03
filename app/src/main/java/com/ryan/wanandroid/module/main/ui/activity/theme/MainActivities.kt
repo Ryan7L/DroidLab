@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.module.main.ui.activity.theme
 
-import com.ryan.wanandroid.module.main.ui.activity.MainActivity
+import com.ryan.wanandroid.ui.module.main.ui.activity.MainActivity
 
 class MainActivityRed : MainActivity()
 class MainActivityGold : MainActivity()

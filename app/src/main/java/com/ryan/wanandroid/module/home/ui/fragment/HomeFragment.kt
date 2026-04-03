@@ -41,13 +41,13 @@ import com.ryan.wanandroid.module.home.model.BannerBean
 import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.module.home.vm.HomeViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.ui.adapter.WebDialog
+import com.ryan.wanandroid.ui.dialog.WebDialog
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.ConfigBean
 import com.ryan.wanandroid.module.main.model.RecommendBean
 import com.ryan.wanandroid.module.main.ui.activity.ScanActivity
-import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider
+import com.ryan.wanandroid.utils.BottomDrawerViewOutlineProvider
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.ImageLoader

@@ -159,7 +159,7 @@ class HomeViewModel: BaseViewModel() {
 
                     override fun onStart() {}
 
-                    override fun onSuccess(code: Int, data: BaseBean) {
+                    override fun onSuccess(code: Int, data: BaseBean?) {
                         item.isCollect = false
                         if (v.isChecked) v.toggle()
                         CollectionEvent.postUnCollectWithArticleId(item.id)

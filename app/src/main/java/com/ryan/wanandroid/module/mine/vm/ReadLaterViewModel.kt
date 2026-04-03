@@ -2,18 +2,17 @@ package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.utils.listener.SimpleListener
-import com.ryan.wanandroid.db.executor.ReadLaterExecutor
-import com.ryan.wanandroid.db.model.ReadLaterModel
+import com.ryan.wanandroid.model.entity.BookmarkEntity
+import com.ryan.wanandroid.repository.BookmarkRepo
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class ReadLaterViewModel: BaseViewModel() {
+class ReadLaterViewModel : BaseViewModel() {
 
-    private val _readLaterListState = MutableStateFlow<Result<List<ReadLaterModel>>?>(null)
+    private val _readLaterListState = MutableStateFlow<Result<List<BookmarkEntity>>?>(null)
 
     private val _removeReadLaterState = MutableSharedFlow<Result<String>>()
 
@@ -25,65 +24,39 @@ class ReadLaterViewModel: BaseViewModel() {
 
     val removeAllReadLaterState = _removeAllReadLaterState.asSharedFlow()
 
-    private var readLaterExecutor: ReadLaterExecutor? = ReadLaterExecutor()
 
-    override fun onCleared() {
-        super.onCleared()
-        readLaterExecutor?.destroy()
-        readLaterExecutor = null
-    }
+    private val bookmarkRepo = BookmarkRepo()
+
     fun getList(offset: Int, perPageCount: Int) {
-        readLaterExecutor?.getList(offset, perPageCount,
-            { data ->
-                viewModelScope.launch {
-                    _readLaterListState.value = Result.success(data)
-                }
-            },
-            { viewModelScope.launch {
+        viewModelScope.launch {
+            bookmarkRepo.getPagedBookmarks(offset, perPageCount).onSuccess {
+                _readLaterListState.value = Result.success(it)
+            }.onFailure {
                 _readLaterListState.value = Result.failure(Exception("未知错误"))
-            } }
-        )
+            }
+        }
+
     }
 
     fun remove(link: String) {
-        readLaterExecutor?.remove(link,
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeReadLaterState.emit(Result.success(link))
-                    }
-                }
-            },
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeReadLaterState.emit(Result.failure(Exception("未知错误")))
-                    }
-                }
+        viewModelScope.launch {
+            bookmarkRepo.removeBookmark(link).onSuccess {
+                _removeReadLaterState.emit(Result.success(link))
+            }.onFailure {
+                _removeReadLaterState.emit(Result.failure(Exception("未知错误")))
             }
-        )
+        }
     }
 
     fun removeAll() {
-        readLaterExecutor?.removeAll(
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeAllReadLaterState.emit(Result.success(Unit))
-                    }
-                }
-            },
-            object : SimpleListener {
-                override fun onResult() {
-                    viewModelScope.launch {
-                        _removeAllReadLaterState.emit(Result.failure(Exception("未知错误")))
-                    }
-                }
+        viewModelScope.launch {
+            bookmarkRepo.removeAllBookmarks().onSuccess {
+                _removeAllReadLaterState.emit(Result.success(Unit))
+            }.onFailure {
+                _removeAllReadLaterState.emit(Result.failure(Exception("未知错误")))
             }
-        )
+        }
     }
-
-
 
 
 }

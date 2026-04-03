@@ -7,9 +7,9 @@ import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentBookmarkBinding
-import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.ReadLaterEvent
+import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.module.main.adapter.BookmarkAdapter
 import com.ryan.wanandroid.module.main.vm.BookmarkViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.setEmptyAndErrorClick
@@ -50,12 +50,7 @@ class BookmarkFragment : BaseMvvmFragment() {
                 maxDragHeight: Int
             ) {
                 super.onFooterMoving(
-                    footer,
-                    isDragging,
-                    percent,
-                    offset,
-                    footerHeight,
-                    maxDragHeight
+                    footer, isDragging, percent, offset, footerHeight, maxDragHeight
                 )
                 if (vb.srl.state != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
                     vb.srl.closeHeaderOrFooter()
@@ -113,7 +108,7 @@ class BookmarkFragment : BaseMvvmFragment() {
         }
     }
 
-    private fun getBookmarkListSuccess(list: List<ReadLaterModel>) {
+    private fun getBookmarkListSuccess(list: List<BookmarkEntity>) {
         if (offset == 0) {
             mAdapter.setNewData(list)
             if (list.isEmpty()) {

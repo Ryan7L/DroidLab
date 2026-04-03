@@ -193,7 +193,7 @@
     <string name="this_is_an_activation_code_passcode">[Contraseña Wan] Este es un código de activación, solo para cuentas específicas</string>
     <string name="open_the_most_beautiful_android_client_to_activate">Abre el cliente WanAndroid para activar</string>
     <string name="activation_code_generation_warning">###Generación de código de activación###\n\n¡¡¡Advertencia!!!\n\nSolo para desarrolladores</string>
-    <string name="your_friend_shared_a_link_with_you">[Contraseña Wan] Tu amigo te compartió un enlace, abre el cliente WanAndroid para verlo</string>
+    <string name="your_friend_shared_a_link_with_you">[Contraseña Wan] Tu amigo te compartió un enlace %1$s, abre el cliente WanAndroid para verlo</string>
     <string name="copy">Copiar</string>
     <string name="go_to_update">Actualizar</string>
     <string name="you_ve_discovered_a_mysterious_password">¡Has encontrado una contraseña misteriosa!\nLamentablemente, la versión actual no la soporta. Actualiza la app en configuración e inténtalo de nuevo.</string>

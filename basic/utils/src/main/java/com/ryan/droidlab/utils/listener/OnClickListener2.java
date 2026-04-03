@@ -12,12 +12,7 @@ public abstract class OnClickListener2 implements View.OnClickListener {
 
     @Override
     public final void onClick(final View v) {
-        ClickHelper.onlyFirstSameView(v, new ClickHelper.Callback() {
-            @Override
-            public void onClick(View view) {
-                onClick2(view);
-            }
-        });
+        ClickHelper.onlyFirstSameView(v, this::onClick2);
     }
 
     public abstract void onClick2(View v);

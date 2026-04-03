@@ -18,8 +18,8 @@ import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityReadLaterBinding
-import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.event.ReadLaterEvent
+import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.module.mine.adapter.ReadLaterAdapter
 import com.ryan.wanandroid.module.mine.vm.ReadLaterViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
@@ -65,14 +65,12 @@ class ReadLaterActivity : BaseMvvmActivity() {
 
     override fun initViews() {
         vb.abc.setOnRightTextClickListener {
-            TipDialog.with(this)
-                .message(R.string.are_you_sure_you_want_to_delete_them_all)
+            TipDialog.with(this).message(R.string.are_you_sure_you_want_to_delete_them_all)
                 .onYes(object : SimpleCallback<Void> {
                     override fun onResult(data: Void?) {
                         vm.removeAll()
                     }
-                })
-                .show()
+                }).show()
         }
 
         mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
@@ -98,14 +96,15 @@ class ReadLaterActivity : BaseMvvmActivity() {
                 val item = getItem(position) ?: return@setOnItemChildClickListener
                 when (view.id) {
                     R.id.rl_top -> {
-                        UrlOpenUtils.Companion.with(item.link)
-                            .title(item.title)
+                        UrlOpenUtils.Companion.with(item.link).title(item.title)
                             .open(this@ReadLaterActivity)
                     }
+
                     R.id.tv_copy -> {
                         CopyUtils.copyText(item.link)
                         ToastMaker.showShort(getString(R.string.copied))
                     }
+
                     R.id.tv_open -> {
                         if (TextUtils.isEmpty(item.link)) {
                             ToastMaker.showShort(getString(R.string.the_link_is_empty))
@@ -113,6 +112,7 @@ class ReadLaterActivity : BaseMvvmActivity() {
                             IntentUtils.openBrowser(this@ReadLaterActivity, item.link)
                         }
                     }
+
                     R.id.tv_delete -> {
                         vm.remove(item.link)
                     }
@@ -143,14 +143,14 @@ class ReadLaterActivity : BaseMvvmActivity() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.readLaterListState.collectIn(scope){
-            it?.onSuccess { data->
+        vm.readLaterListState.collectIn(scope) {
+            it?.onSuccess { data ->
                 getReadLaterListSuccess(data)
             }?.onFailure {
                 getReadLaterListFailed()
             }
         }
-        vm.removeReadLaterState.collectIn(scope){
+        vm.removeReadLaterState.collectIn(scope) {
             it.onSuccess {
                 removeReadLaterSuccess(it)
             }.onFailure {
@@ -158,7 +158,7 @@ class ReadLaterActivity : BaseMvvmActivity() {
 
             }
         }
-        vm.removeAllReadLaterState.collectIn(scope){
+        vm.removeAllReadLaterState.collectIn(scope) {
             it.onSuccess {
                 removeAllReadLaterSuccess()
             }.onFailure {
@@ -166,7 +166,8 @@ class ReadLaterActivity : BaseMvvmActivity() {
             }
         }
     }
-    private fun getReadLaterListSuccess(list: List<ReadLaterModel>) {
+
+    private fun getReadLaterListSuccess(list: List<BookmarkEntity>) {
         mSmartRefreshUtils.success()
         if (offset == 0) {
             mAdapter.setNewData(list)

@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.db.model.ReadLaterModel;
+import com.ryan.wanandroid.model.entity.BookmarkEntity;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -19,7 +19,7 @@ import java.util.Date;
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class BookmarkAdapter extends BaseQuickAdapter<ReadLaterModel, BaseViewHolder> {
+public class BookmarkAdapter extends BaseQuickAdapter<BookmarkEntity, BaseViewHolder> {
 
     private final SimpleDateFormat mSimpleDateFormat;
 
@@ -30,7 +30,7 @@ public class BookmarkAdapter extends BaseQuickAdapter<ReadLaterModel, BaseViewHo
     }
 
     @Override
-    protected void convert(@NonNull BaseViewHolder helper, ReadLaterModel item) {
+    protected void convert(@NonNull BaseViewHolder helper, BookmarkEntity item) {
         if (TextUtils.isEmpty(item.getTitle())) {
             helper.setText(R.id.tv_title, item.getLink());
         } else {

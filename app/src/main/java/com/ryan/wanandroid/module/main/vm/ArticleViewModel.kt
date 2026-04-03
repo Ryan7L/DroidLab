@@ -3,21 +3,21 @@ package com.ryan.wanandroid.module.main.vm
 import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.db.executor.ReadLaterExecutor
-import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean
 import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.repository.BookmarkRepo
+import com.ryan.wanandroid.repository.ReadHistoryRepo
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-class ArticleViewModel: BaseViewModel() {
+class ArticleViewModel : BaseViewModel() {
 
     private val _collectEvent = MutableSharedFlow<Result<Unit>>()
 
@@ -43,13 +43,8 @@ class ArticleViewModel: BaseViewModel() {
     var collected: Boolean = false
     var userName: String = ""
     var userId: Int = -1
-    private var mReadLaterExecutor: ReadLaterExecutor = ReadLaterExecutor()
-    private var mReadRecordExecutor: ReadRecordExecutor = ReadRecordExecutor()
-    override fun onCleared() {
-        super.onCleared()
-        mReadRecordExecutor.destroy()
-        mReadLaterExecutor.destroy()
-    }
+    private val bookmarkRepo = BookmarkRepo()
+    private val readHistoryRepo = ReadHistoryRepo()
 
     fun collect() {
         if (articleId > 0) {
@@ -83,29 +78,34 @@ class ArticleViewModel: BaseViewModel() {
     }
 
     private fun collectLink() {
-        addToRxLife(MainRequest.collectLink(articleTitle, articleUrl, object : RequestListener<CollectionLinkBean?> {
-            override fun onStart() {}
+        addToRxLife(
+            MainRequest.collectLink(
+                articleTitle,
+                articleUrl,
+                object : RequestListener<CollectionLinkBean?> {
+                    override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: CollectionLinkBean?) {
-                collected = true
-                collectId = data?.id ?: -1
-                viewModelScope.launch {
-                    _collectEvent.emit(Result.success(Unit))
-                }
-                if (data?.id != null) {
-                    CollectionEvent.postCollectWithCollectId(data.id)
-                }
-            }
+                    override fun onSuccess(code: Int, data: CollectionLinkBean?) {
+                        collected = true
+                        collectId = data?.id ?: -1
+                        viewModelScope.launch {
+                            _collectEvent.emit(Result.success(Unit))
+                        }
+                        if (data?.id != null) {
+                            CollectionEvent.postCollectWithCollectId(data.id)
+                        }
+                    }
 
-            override fun onFailed(code: Int, msg: String) {
-                viewModelScope.launch {
-                    _collectEvent.emit(Result.failure(Exception(msg)))
-                }
-            }
+                    override fun onFailed(code: Int, msg: String) {
+                        viewModelScope.launch {
+                            _collectEvent.emit(Result.failure(Exception(msg)))
+                        }
+                    }
 
-            override fun onError(handle: ExceptionHandle) {}
-            override fun onFinish() {}
-        }))
+                    override fun onError(handle: ExceptionHandle) {}
+                    override fun onFinish() {}
+                })
+        )
     }
 
     fun uncollect() {
@@ -169,79 +169,78 @@ class ArticleViewModel: BaseViewModel() {
         if (TextUtils.isEmpty(link)) return
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
-        mReadRecordExecutor.add(link, title, percent, {
-            if (it.time == it.lastTime) {
-                ReadRecordAddedEvent(it).post()
-            } else {
-                val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-                readRecordUpdateEvent.time = it.lastTime
-                readRecordUpdateEvent.post()
+        viewModelScope.launch {
+            readHistoryRepo.addOrUpdateHistory(link, title, percent).onSuccess {
+                if (it.time == it.lastTime) {
+                    ReadRecordAddedEvent(it).post()
+                } else {
+                    val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
+                    readRecordUpdateEvent.time = it.lastTime
+                    readRecordUpdateEvent.post()
+                }
             }
-        }, { })
+        }
     }
 
     fun updateReadRecordTitle(link: String, title: String?) {
         if (TextUtils.isEmpty(link)) return
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
-        mReadRecordExecutor?.updateTitle(link, title!!, {
-            val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-            readRecordUpdateEvent.title = it.title
-            readRecordUpdateEvent.post()
-        }, { })
+        viewModelScope.launch {
+            readHistoryRepo.updateArticleTitle(link, title!!).onSuccess {
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
+                readRecordUpdateEvent.title = it.title
+                readRecordUpdateEvent.post()
+            }
+        }
     }
 
     fun updateReadRecordPercent(link: String, percent: Float) {
-        mReadRecordExecutor ?: return
         if (TextUtils.isEmpty(link)) return
         val lastTime = System.currentTimeMillis()
-        mReadRecordExecutor?.updatePercent(link, percent, lastTime, {
-            val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-            readRecordUpdateEvent.time = it.lastTime
-            readRecordUpdateEvent.percent = it.percent
-            readRecordUpdateEvent.post()
-        }, {})
+        viewModelScope.launch {
+            readHistoryRepo.updateReadProgress(link, percent, lastTime).onSuccess {
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
+                readRecordUpdateEvent.time = it.lastTime
+                readRecordUpdateEvent.percent = it.percent
+                readRecordUpdateEvent.post()
+            }
+        }
     }
 
     fun addReadLater() {
-        mReadLaterExecutor.add(articleUrl, articleTitle, {
-            readLater = true
-            viewModelScope.launch {
+        viewModelScope.launch {
+            bookmarkRepo.addBookmark(articleUrl, articleTitle).onSuccess {
+                readLater = true
                 _addReadLaterEvent.emit(Result.success(Unit))
-            }
-        }, {
-            viewModelScope.launch {
+
+            }.onFailure {
                 _addReadLaterEvent.emit(Result.failure(Exception()))
             }
-        })
+        }
     }
 
     fun removeReadLater() {
-        mReadLaterExecutor.remove(articleUrl, {
-            readLater = false
-            viewModelScope.launch {
+        viewModelScope.launch {
+            bookmarkRepo.removeBookmark(articleUrl).onSuccess {
+                readLater = false
                 _removeReadLaterEvent.emit(Result.success(Unit))
-            }
-        }, {
-            viewModelScope.launch {
+            }.onFailure {
                 _removeReadLaterEvent.emit(Result.failure(Exception()))
             }
-        })
+        }
     }
 
     fun isReadLater(callback: (Boolean) -> Unit = {}) {
-        mReadLaterExecutor.findByLink(articleUrl, {
-            if (it.isNotEmpty()) {
-                readLater = true
-                callback.invoke(true)
-            } else {
-                readLater = false
-                callback.invoke(false)
-            }
-        }, {
-            readLater = false
-            callback.invoke(false)
-        })
+        viewModelScope.launch {
+            bookmarkRepo.isBookmarked(articleUrl).onSuccess {
+                    readLater = it
+                    callback.invoke(false)
+                }.onFailure {
+                    readLater = false
+                    callback.invoke(false)
+                }
+        }
     }
 
 }
