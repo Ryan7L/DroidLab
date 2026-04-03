@@ -16,7 +16,7 @@ import com.ryan.droidlab.utils.coder.MD5Coder;
 import com.ryan.droidlab.utils.file.CacheUtils;
 import com.ryan.droidlab.utils.file.FileUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity;
+import com.ryan.wanandroid.ui.module.main.ui.activity.InstallApkActivity;
 
 import java.io.File;
 

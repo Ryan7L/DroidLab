@@ -1,0 +1,95 @@
+package com.ryan.wanandroid.ui.module.knowledge.ui.fragment
+
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.utils.ext.collectIn
+import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
+import com.ryan.wanandroid.ui.adapter.KnowledgeAdapter
+import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeArticleActivity
+import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeViewModel
+import com.ryan.wanandroid.oldModel.model.ChapterBean
+import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.RvScrollTopUtils
+import kotlinx.coroutines.CoroutineScope
+
+/**
+ * @author CuiZhen
+ * @date 2019/5/12
+ * GitHub: https://github.com/goweii
+ */
+class KnowledgeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+
+    override val vb: FragmentKnowledgeNavigationChildBinding by viewBinding(
+        FragmentKnowledgeNavigationChildBinding::inflate
+    )
+    override val vm: KnowledgeViewModel by viewModels()
+
+    companion object {
+        @JvmStatic
+        fun create() = KnowledgeFragment()
+    }
+
+    private lateinit var mAdapter: KnowledgeAdapter
+
+
+    override fun initViews() {
+        vb.rv.layoutManager = LinearLayoutManager(context)
+        mAdapter = KnowledgeAdapter().apply {
+            setEnableLoadMore(false)
+            setOnItemClickListener { bean, pos ->
+                KnowledgeArticleActivity.start(
+                    requireContext(), bean, pos
+                )
+            }
+        }
+        vb.rv.adapter = mAdapter
+        MultiStateUtils.setEmptyAndErrorClick(vb.msv, object : SimpleListener {
+            override fun onResult() {
+                MultiStateUtils.toLoading(vb.msv)
+                vm.getKnowledgeList()
+            }
+        })
+    }
+
+    override fun loadData() {
+        MultiStateUtils.toLoading(vb.msv)
+//        vm.getKnowledgeListCache()
+        vm.getKnowledgeList()
+    }
+
+
+    override fun scrollTop() {
+        if (isAdded && !isDetached) {
+            RvScrollTopUtils.smoothScrollTop(vb.rv)
+        }
+    }
+
+    override fun addObserver(scope: CoroutineScope) {
+        super.addObserver(scope)
+        vm.knowledgeState.collectIn(scope) {
+            it?.onSuccess { data ->
+                getKnowledgeListSuccess(data)
+            }?.onFailure { e ->
+                getKnowledgeListFail(e.message ?: "未知错误")
+            }
+        }
+    }
+
+    private fun getKnowledgeListSuccess(data: List<ChapterBean>) {
+        mAdapter.setNewData(data)
+        if (data.isEmpty()) {
+            MultiStateUtils.toEmpty(vb.msv)
+        } else {
+            MultiStateUtils.toContent(vb.msv)
+        }
+    }
+
+    private fun getKnowledgeListFail(msg: String) {
+        ToastMaker.showShort(msg)
+        MultiStateUtils.toError(vb.msv)
+    }
+}

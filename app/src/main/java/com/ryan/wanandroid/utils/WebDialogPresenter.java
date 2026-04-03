@@ -6,8 +6,8 @@
 //import com.ryan.wanandroid.db.model.ReadLaterModel;
 //import com.ryan.wanandroid.event.CollectionEvent;
 //import com.ryan.wanandroid.http.RequestListener;
-//import com.ryan.wanandroid.module.main.model.ArticleBean;
-//import com.ryan.wanandroid.module.main.model.MainRequest;
+//import com.ryan.wanandroid.oldModel.model.ArticleBean;
+//import com.ryan.wanandroid.oldModel.request.MainRequest;
 //import com.ryan.wanandroid.widget.CollectView;
 //
 //import per.goweii.rxhttp.core.RxLife;

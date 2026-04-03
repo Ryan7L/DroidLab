@@ -17,8 +17,8 @@ import com.ryan.droidlab.utils.display.DisplayInfoUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.main.adapter.WebDialogPagerAdapter;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
+import com.ryan.wanandroid.ui.adapter.WebDialogPagerAdapter;
+import com.ryan.wanandroid.oldModel.model.ArticleBean;
 import com.ryan.wanandroid.utils.WebDialogPresenter;
 import com.ryan.wanandroid.widget.CollectView;
 

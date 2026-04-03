@@ -3,10 +3,10 @@ package com.ryan.wanandroid.ui.module.main.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.module.main.model.AdvertBean
-import com.ryan.wanandroid.module.main.model.ConfigBean
-import com.ryan.wanandroid.module.main.model.MainRequest
-import com.ryan.wanandroid.module.main.model.UpdateBean
+import com.ryan.wanandroid.oldModel.model.AdvertBean
+import com.ryan.wanandroid.oldModel.model.ConfigBean
+import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.oldModel.model.UpdateBean
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.ext.request

@@ -35,15 +35,15 @@
 
         <!--module.main-->
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.SplashActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.SplashActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Splash" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.BringToFrontActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.BringToFrontActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.RouterActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.RouterActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:exported="true"
             android:launchMode="singleTask"
@@ -85,7 +85,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityRed"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityRed"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -98,7 +98,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGreen"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityGreen"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -111,7 +111,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityPink"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityPink"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -124,7 +124,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGold"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityGold"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -137,101 +137,101 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.InstallApkActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.CrashActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.CrashActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:process=":error_activity" />
         <activity
-            android:name="com.ryan.wanandroid.ui.module.feature.ui.WebActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.WebActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.ArticleActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.ShareArticleActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.ShareArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.ScanActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.ScanActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.ArticleListActivity"
+            android:name="com.ryan.wanandroid.ui.module.main.ui.activity.ArticleListActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
 
         <!--module.home-->
         <activity
-            android:name="com.ryan.wanandroid.module.home.ui.activity.SearchActivity"
+            android:name="com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.home.ui.activity.UserPageActivity"
+            android:name="com.ryan.wanandroid.ui.module.home.ui.activity.UserPageActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:launchMode="singleTask" />
 
         <!--module.knowledge-->
         <activity
-            android:name="com.ryan.wanandroid.module.knowledge.ui.activity.KnowledgeArticleActivity"
+            android:name="com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:launchMode="singleTask" />
 
         <!--module.login-->
         <activity
-            android:name="com.ryan.wanandroid.module.login.ui.activity.AuthActivity"
+            android:name="com.ryan.wanandroid.ui.module.login.ui.activity.AuthActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Login" />
         <activity
-            android:name="com.ryan.wanandroid.module.login.ui.activity.QuickLoginActivity"
+            android:name="com.ryan.wanandroid.ui.module.login.ui.activity.QuickLoginActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
 
         <!--module.mine-->
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.CollectionActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.CollectionActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.ReadLaterActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.ReadLaterActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.ReadRecordActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.ReadRecordActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.OpenActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.OpenActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.AboutMeActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.SettingActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.SettingActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.AboutActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.AboutActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.CoinActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.CoinActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.CoinRankActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.CoinRankActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.MineShareActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.MineShareActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.MessageActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.MessageActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.HostInterruptActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.HostInterruptActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.UserInfoActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.UserInfoActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name="com.ryan.wanandroid.module.book.ui.activity.BookDetailsActivity"
+            android:name="com.ryan.wanandroid.ui.module.book.ui.activity.BookDetailsActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.LanguageActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.LanguageActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity

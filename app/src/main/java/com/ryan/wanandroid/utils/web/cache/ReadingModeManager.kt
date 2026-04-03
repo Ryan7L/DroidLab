@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils.web.cache
 
 import com.ryan.wanandroid.http.WanApi
-import com.ryan.wanandroid.module.main.model.WebArticleUrlRegexBean
+import com.ryan.wanandroid.oldModel.model.WebArticleUrlRegexBean
 import per.goweii.rxhttp.request.RxRequest
 
 object ReadingModeManager {

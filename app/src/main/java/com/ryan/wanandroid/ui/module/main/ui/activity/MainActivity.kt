@@ -27,11 +27,11 @@ import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.module.explore.ExploreFragment
-import com.ryan.wanandroid.module.main.model.AdvertBean
-import com.ryan.wanandroid.module.main.model.ConfigBean
-import com.ryan.wanandroid.module.main.model.UpdateBean
-import com.ryan.wanandroid.module.main.ui.fragment.MainFragment
+import com.ryan.wanandroid.ui.module.explore.ui.ExploreFragment
+import com.ryan.wanandroid.oldModel.model.AdvertBean
+import com.ryan.wanandroid.oldModel.model.ConfigBean
+import com.ryan.wanandroid.oldModel.model.UpdateBean
+import com.ryan.wanandroid.ui.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.ui.dialog.AdvertDialog
 import com.ryan.wanandroid.ui.dialog.CopiedLinkDialog
 import com.ryan.wanandroid.ui.dialog.DownloadDialog

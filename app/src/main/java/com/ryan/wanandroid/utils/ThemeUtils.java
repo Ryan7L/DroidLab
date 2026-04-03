@@ -10,10 +10,10 @@ import androidx.annotation.NonNull;
 import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.ui.module.main.ui.activity.MainActivity;
-import com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGold;
-import com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGreen;
-import com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityPink;
-import com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityRed;
+import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityGold;
+import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityGreen;
+import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityPink;
+import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityRed;
 
 import java.util.ArrayList;
 import java.util.List;

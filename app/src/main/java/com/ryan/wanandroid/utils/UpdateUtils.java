@@ -5,7 +5,7 @@
 //import com.ryan.droidlab.utils.AppInfoUtils;
 //import com.ryan.droidlab.utils.SPUtils;
 //import com.ryan.wanandroid.BuildConfig;
-//import com.ryan.wanandroid.module.main.model.UpdateBean;
+//import com.ryan.wanandroid.oldModel.model.UpdateBean;
 //
 //import java.util.Date;
 //

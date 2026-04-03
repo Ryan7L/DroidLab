@@ -2,9 +2,9 @@ package com.ryan.wanandroid.utils
 
 import android.content.Context
 import com.ryan.wanandroid.model.model.WebModel
-import com.ryan.wanandroid.module.main.model.ArticleBean
-import com.ryan.wanandroid.module.main.ui.activity.ArticleActivity
-import com.ryan.wanandroid.ui.module.feature.ui.WebActivity
+import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity
+import com.ryan.wanandroid.ui.module.main.ui.activity.WebActivity
 
 /**
  * @author CuiZhen

@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.module.main.model.ConfigBean;
+import com.ryan.wanandroid.oldModel.model.ConfigBean;
 
 /**
  * @author CuiZhen

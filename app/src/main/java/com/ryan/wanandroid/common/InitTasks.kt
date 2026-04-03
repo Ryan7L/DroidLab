@@ -221,7 +221,7 @@ class CoreInitTask : SyncInitTask() {
 class CrashInitTask : SyncInitTask() {
     override fun init(application: Application) {
         Crash.initialize(application)
-        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.module.main.ui.activity.CrashActivity::class.java)
+        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.ui.module.main.ui.activity.CrashActivity::class.java)
     }
 
     override fun onlyMainProcess(): Boolean {
