@@ -14,8 +14,7 @@ import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.ActivityHostInterruptBinding
-import com.ryan.wanandroid.ui.module.mine.ui.fragment.HostBlackFragment
-import com.ryan.wanandroid.ui.module.mine.ui.fragment.HostWhiteFragment
+import com.ryan.wanandroid.ui.module.mine.ui.fragment.HostInterruptFragment
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import per.goweii.actionbarex.ActionBarEx
@@ -54,8 +53,8 @@ class HostInterruptActivity : BaseMvvmActivity() {
         mAdapter = FixedFragmentPagerAdapter(supportFragmentManager).also { adapter ->
             adapter.setTitles(getString(R.string.whitelist), getString(R.string.blacklist))
             adapter.setFragmentList(
-                HostWhiteFragment.Companion.create(),
-                HostBlackFragment.Companion.create()
+                HostInterruptFragment.create(HostInterruptFragment.Mode.WHITE),
+                HostInterruptFragment.create(HostInterruptFragment.Mode.BLACK),
             )
         }
         vp.adapter = mAdapter

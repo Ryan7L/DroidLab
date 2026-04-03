@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.ui.module.mine.ui.fragment
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import androidx.fragment.app.viewModels
@@ -18,32 +19,39 @@ import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView
 
 /**
- * 网址白名单页面
+ * 网址黑/白名单页面
  */
-class HostWhiteFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+class HostInterruptFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
-    override val vb: FragmentHostInterruptBinding by viewBinding(FragmentHostInterruptBinding::inflate)
-
-    override val vm: BaseViewModel by viewModels()
+    enum class Mode { BLACK, WHITE }
 
     companion object {
-        fun create() = HostWhiteFragment()
+        private const val ARG_MODE = "arg_mode"
+
+        fun create(mode: Mode) = HostInterruptFragment().apply {
+            arguments = Bundle().apply { putSerializable(ARG_MODE, mode) }
+        }
+    }
+
+    override val vb: FragmentHostInterruptBinding by viewBinding(FragmentHostInterruptBinding::inflate)
+    override val vm: BaseViewModel by viewModels()
+
+    private val mode: Mode by lazy {
+        @Suppress("DEPRECATION")
+        arguments?.getSerializable(ARG_MODE) as? Mode ?: Mode.BLACK
     }
 
     private lateinit var mAdapter: HostInterruptAdapter
-
 
     override fun initViews() {
         vb.rv.layoutManager = LinearLayoutManager(context)
 
         mAdapter = HostInterruptAdapter().apply {
             setLoadMoreView(BravhLoadMoreView())
-            setOnItemChildClickListener { _, _, position ->
-                remove(position)
-            }
+            setOnItemChildClickListener { _, _, position -> remove(position) }
             setOnItemClickListener { _, _, position ->
                 val item = data[position]
-                item.setEnable(!item.isEnable)
+                item.isEnable = !item.isEnable
                 notifyItemChanged(position)
             }
             setOnCheckedChangeListener { position, isChecked ->
@@ -51,35 +59,36 @@ class HostWhiteFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
         }
 
-        val footer =
-            LayoutInflater.from(context).inflate(R.layout.rv_item_host_interrupt_footer, null)
+        val footer = LayoutInflater.from(context)
+            .inflate(R.layout.rv_item_host_interrupt_footer, null)
         footer.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
-                AddHostDialog.show(
-                    context
-                ) { data -> mAdapter.addData(HostEntity(data, true)) }
+                AddHostDialog.show(context) { data ->
+                    mAdapter.addData(HostEntity(data, true))
+                }
             }
         })
         mAdapter.addFooterView(footer)
-
         vb.rv.adapter = mAdapter
     }
 
     override fun loadData() {
-        val list = SettingUtils.getInstance().hostWhiteIntercept
+        val list = when (mode) {
+            Mode.BLACK -> SettingUtils.getInstance().hostBlackIntercept
+            Mode.WHITE -> SettingUtils.getInstance().hostWhiteIntercept
+        }
         mAdapter.setNewData(ArrayList(list))
-
     }
 
-
     override fun onDestroyView() {
-        SettingUtils.getInstance().setHostWhiteIntercept(mAdapter.data)
+        when (mode) {
+            Mode.BLACK -> SettingUtils.getInstance().setHostBlackIntercept(mAdapter.data)
+            Mode.WHITE -> SettingUtils.getInstance().setHostWhiteIntercept(mAdapter.data)
+        }
         super.onDestroyView()
     }
 
     override fun scrollTop() {
-        if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(vb.rv)
-        }
+        if (isAdded && !isDetached) RvScrollTopUtils.smoothScrollTop(vb.rv)
     }
 }

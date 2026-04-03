@@ -9,8 +9,7 @@ import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityMessageBinding
-import com.ryan.wanandroid.ui.module.mine.ui.fragment.MessageReadedFragment
-import com.ryan.wanandroid.ui.module.mine.ui.fragment.MessageUnreadFragment
+import com.ryan.wanandroid.ui.module.mine.ui.fragment.MessageFragment
 import com.ryan.wanandroid.ui.module.mine.vm.MessageViewModel
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import per.goweii.actionbarex.common.ActionIconView
@@ -39,10 +38,10 @@ class MessageActivity : BaseMvvmActivity() {
             }
         }
         val adapter = FixedFragmentPagerAdapter(supportFragmentManager)
-        adapter.setTitles(getString(R.string.new_messages),getString(R.string.historical_messages))
+        adapter.setTitles(getString(R.string.new_messages), getString(R.string.historical_messages))
         adapter.setFragmentList(
-                MessageUnreadFragment.create(),
-                MessageReadedFragment.create()
+            MessageFragment.create(MessageFragment.Mode.UNREAD),
+            MessageFragment.create(MessageFragment.Mode.READ)
         )
         vb.vp.adapter = adapter
         MagicIndicatorUtils.commonNavigator(vb.ab.getView(R.id.mi), vb.vp, adapter, null)
