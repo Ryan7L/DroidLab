@@ -2,12 +2,8 @@
 <resources>
     <string name="app_label">WanAndroid</string>
 
-    <string name="http_no_net">Не удалось подключиться к сети, пожалуйста, проверьте настройки сети</string>
-    <string name="http_error">Ошибка доступа, попробуйте позже</string>
-
     <string name="dialog_btn_yes">ОК</string>
     <string name="dialog_btn_no">Отмена</string>
-    <string name="dialog_btn_close">Закрыть</string>
 
     <!-- 版本更新 -->
     <string name="dialog_update_title">Обнаружена новая версия</string>
@@ -130,7 +126,6 @@
     <string name="long_press_the_back_button_to_have_a_surprise">Долгое нажатие на кнопку "Назад" — сюрприз!</string>
     <string name="share">Поделиться</string>
     <string name="open">Открыть</string>
-    <string name="list_of_articles">Список статей</string>
     <string name="body_of_knowledge">Система знаний</string>
     <string name="reading_history">История чтения</string>
     <string name="long_press_to_customize_the_block_list">Долгое нажатие для настройки списка блокировки</string>
@@ -229,12 +224,6 @@
     <string name="failed_to_add_my_bookmarks">Не удалось добавить в закладки</string>
     <string name="moved_out_of_my_bookmarks">Удалено из закладок</string>
     <string name="failed_to_move_out_of_my_bookmarks">Не удалось удалить из закладок</string>
-    <string name="rv_anim_none">Нет</string>
-    <string name="rv_anim_alpha_in">Появление</string>
-    <string name="rv_anim_zoom">Масштаб</string>
-    <string name="rv_anim_slide_in_bottom">Снизу</string>
-    <string name="rv_anim_slide_in_left">Слева</string>
-    <string name="rv_anim_slide_in_right">Справа</string>
     <string name="long_press_the_back_button_to_have_more_shortcut_menus">Долгое нажатие на "Назад" — больше быстрых меню</string>
     <string name="next">Далее</string>
     <string name="double_click_anywhere_to_quickly_bookmark">Двойной клик для быстрого добавления в избранное</string>

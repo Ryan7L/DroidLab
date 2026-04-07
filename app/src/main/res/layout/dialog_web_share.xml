@@ -15,7 +15,7 @@
         android:gravity="center"
         android:singleLine="true"
         android:text="@string/choose_how_you_want_to_share"
-        android:textColor="?colorTextSurface"
+        android:textColor="?attr/colorTextSurface"
         android:textSize="@dimen/text_title" />
 
     <HorizontalScrollView
@@ -41,7 +41,7 @@
                     android:gravity="center"
                     android:padding="13dp"
                     android:src="@drawable/ic_capture"
-                    android:tint="?colorIconSurface" />
+                    android:tint="?attr/colorIconSurface" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -50,7 +50,7 @@
                     android:gravity="center"
                     android:singleLine="true"
                     android:text="@string/long_picture"
-                    android:textColor="?colorTextSurface"
+                    android:textColor="?attr/colorTextSurface"
                     android:textSize="@dimen/text_notes" />
 
             </LinearLayout>
@@ -70,7 +70,7 @@
                     android:gravity="center"
                     android:padding="12dp"
                     android:src="@drawable/ic_qrcode"
-                    android:tint="?colorIconSurface" />
+                    android:tint="?attr/colorIconSurface" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -79,7 +79,7 @@
                     android:gravity="center"
                     android:singleLine="true"
                     android:text="@string/qr_code"
-                    android:textColor="?colorTextSurface"
+                    android:textColor="?attr/colorTextSurface"
                     android:textSize="@dimen/text_notes" />
 
             </LinearLayout>
@@ -92,7 +92,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="@dimen/round_radius"
-        android:background="?colorLine" />
+        android:background="?attr/colorLine" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -102,10 +102,10 @@
             android:id="@+id/dialog_web_share_iv_dismiss"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/bg_press_color_surface"
+            android:background="@color/selector_press_color_surface"
             android:padding="16dp"
             android:src="@drawable/ic_close"
-            android:tint="?colorIconThird"
+            android:tint="?attr/colorIconThird"
             tools:ignore="UseAppTint" />
 
     </FrameLayout>

@@ -21,7 +21,7 @@
         android:layout_centerVertical="true"
         android:layout_marginBottom="4dp"
         android:scaleType="fitCenter"
-        android:tint="?colorIconThird"
+        android:tint="?attr/colorIconThird"
         app:piv_basics="height"
         app:piv_percent="1"
         tools:src="@drawable/ic_bottom_bar_mine" />
@@ -33,7 +33,7 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:includeFontPadding="false"
-        android:textColor="?colorTextThird"
+        android:textColor="?attr/colorTextThird"
         android:textSize="10dp"
         tools:text="@string/mine" />
 
@@ -57,7 +57,7 @@
             android:minWidth="15dp"
             android:paddingEnd="3dp"
             android:background="@drawable/bg_solid_round_color_accent_radius_max"
-            android:textColor="?colorTextOnMain"
+            android:textColor="?attr/colorTextOnMain"
             android:textSize="10dp"
             android:visibility="gone"
             tools:text="9"

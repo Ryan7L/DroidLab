@@ -4,15 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackground">
+    android:background="?attr/colorBackground">
 
     <ImageView
         android:id="@+id/iv_blur"
         android:layout_width="match_parent"
         android:layout_height="260dp"
-        android:background="?colorMainOrSurface"
+        android:background="?attr/colorMainOrSurface"
         android:scaleType="centerCrop"
-        android:tint="?colorMineBlurOverlay"
+        android:tint="?attr/colorMineBlurOverlay"
         tools:ignore="ContentDescription,UseAppTint" />
 
     <LinearLayout
@@ -24,20 +24,20 @@
             android:id="@+id/cl"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?colorTransparent">
+            android:background="?attr/colorTransparent">
 
             <com.google.android.material.appbar.AppBarLayout
                 android:id="@+id/abl"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?colorTransparent"
+                android:background="?attr/colorTransparent"
                 app:elevation="0dp">
 
                 <com.google.android.material.appbar.CollapsingToolbarLayout
                     android:id="@+id/ctbl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:contentScrim="?colorTransparent"
+                    app:contentScrim="?attr/colorTransparent"
                     app:layout_scrollFlags="scroll|exitUntilCollapsed">
 
                     <LinearLayout
@@ -67,7 +67,7 @@
                                 android:layout_width="87dp"
                                 android:layout_height="120dp"
                                 android:layout_alignParentStart="true"
-                                android:background="?colorSurfaceMask"
+                                android:background="?attr/colorSurfaceMask"
                                 android:scaleType="centerCrop"
                                 app:riv_corner_radius="@dimen/round_radius_small"
                                 app:riv_mutate_background="true"
@@ -82,7 +82,7 @@
                                 android:layout_toEndOf="@+id/riv_book_img"
                                 android:ellipsize="end"
                                 android:maxLines="2"
-                                android:textColor="?colorOnMainOrSurface"
+                                android:textColor="?attr/colorOnMainOrSurface"
                                 android:textSize="@dimen/text_title"
                                 tools:text="@tools:sample/lorem/random" />
 
@@ -97,7 +97,7 @@
                                 android:alpha="0.8"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="?colorOnMainOrSurface"
+                                android:textColor="?attr/colorOnMainOrSurface"
                                 android:textSize="@dimen/text_auxiliary"
                                 tools:text="@tools:sample/full_names" />
 
@@ -112,7 +112,7 @@
                                 android:alpha="0.8"
                                 android:ellipsize="end"
                                 android:maxLines="2"
-                                android:textColor="?colorOnMainOrSurface"
+                                android:textColor="?attr/colorOnMainOrSurface"
                                 android:textSize="@dimen/text_auxiliary"
                                 tools:text="@tools:sample/lorem/random" />
 
@@ -126,7 +126,7 @@
                             android:alpha="0.6"
                             android:ellipsize="end"
                             android:lines="1"
-                            android:textColor="?colorOnMainOrSurface"
+                            android:textColor="?attr/colorOnMainOrSurface"
                             android:textSize="@dimen/text_notes"
                             tools:text="@tools:sample/full_names" />
 
@@ -141,7 +141,7 @@
                 style="@style/StateView_Top"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="?colorBackground"
+                android:background="?attr/colorBackground"
                 app:layout_behavior="@string/appbar_scrolling_view_behavior"
                 app:msv_viewState="empty">
 
@@ -149,7 +149,7 @@
                     android:id="@+id/rv"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="?colorBackground"
+                    android:background="?attr/colorBackground"
                     android:overScrollMode="never"
                     android:scrollbars="none"
                     tools:layoutmanager="LinearLayoutManager"
@@ -164,6 +164,6 @@
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common.Back"
-        android:background="?colorTransparent" />
+        android:background="?attr/colorTransparent" />
 
 </FrameLayout>

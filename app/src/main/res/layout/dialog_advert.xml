@@ -37,7 +37,7 @@
             android:max="100"
             app:mpb_determinateCircularProgressStyle="normal"
             app:mpb_progressStyle="circular"
-            app:mpb_progressTint="?colorMain"
+            app:mpb_progressTint="?attr/colorMain"
             app:mpb_showProgressBackground="false"
             app:mpb_useIntrinsicPadding="false"
             tools:progress="30" />
@@ -48,7 +48,7 @@
             android:layout_height="wrap_content"
             app:hl_cornerRadius="22dp"
             app:hl_layoutBackground="@color/color_transparent"
-            app:hl_shadowColor="?colorShadow"
+            app:hl_shadowColor="?attr/colorShadow"
             app:hl_shadowLimit="8dp"
             app:hl_shadowOffsetY="2dp">
 
@@ -59,7 +59,7 @@
                 android:background="@drawable/bg_solid_round_color_surface_radius_max"
                 android:padding="13dp"
                 android:src="@drawable/ic_close"
-                android:tint="?colorIconSurface"
+                android:tint="?attr/colorIconSurface"
                 tools:ignore="ContentDescription,UseAppTint" />
 
         </com.lihang.ShadowLayout>

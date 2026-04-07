@@ -4,12 +4,10 @@
         <item name="android:minHeight">1dp</item>
         <item name="android:maxHeight">5dp</item>
         <item name="mpb_showProgressBackground">false</item>
-        <item name="mpb_progressTint">?colorAssist</item>
-        <item name="mpb_indeterminateTint">?colorAssist</item>
+        <item name="mpb_progressTint">?attr/colorAssist</item>
+        <item name="mpb_indeterminateTint">?attr/colorAssist</item>
         <item name="mpb_progressStyle">horizontal</item>
         <item name="mpb_useIntrinsicPadding">false</item>
     </style>
 
-    <style name="basic_ui_LoadingBarC" parent="Widget.AppCompat.ProgressBar">
-    </style>
 </resources>

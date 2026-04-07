@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?colorSurface"
+    android:background="?attr/colorSurface"
     android:padding="16dp">
 
     <TextView
@@ -13,7 +13,7 @@
         android:includeFontPadding="false"
         android:layout_centerVertical="true"
         android:layout_alignParentEnd="true"
-        android:textColor="?colorTextMain"
+        android:textColor="?attr/colorTextMain"
         android:textSize="@dimen/text_content"
         tools:text="+31" />
 
@@ -24,7 +24,7 @@
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
         android:layout_marginTop="5dp"
-        android:textColor="?colorTextSecond"
+        android:textColor="?attr/colorTextSecond"
         android:textSize="@dimen/text_content"
         tools:text="@string/check_in_points_is" />
 
@@ -36,7 +36,7 @@
         android:lineSpacingExtra="0dp"
         android:layout_marginTop="5dp"
         android:layout_below="@+id/tv_title"
-        android:textColor="?colorTextThird"
+        android:textColor="?attr/colorTextThird"
         android:textSize="@dimen/text_time"
         tools:text="2019-08-31 00:03:16" />
 

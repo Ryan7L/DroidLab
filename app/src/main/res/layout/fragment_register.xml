@@ -20,7 +20,7 @@
             android:rotation="180"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_next"
-            android:tint="?colorIconMain"
+            android:tint="?attr/colorIconMain"
             tools:ignore="UseAppTint" />
 
         <TextView
@@ -29,7 +29,7 @@
             android:layout_marginStart="10dp"
             android:layout_marginEnd="10dp"
             android:text="@string/go_to_sign_in"
-            android:textColor="?colorTextMain"
+            android:textColor="?attr/colorTextMain"
             android:textSize="@dimen/text_content" />
 
         <ImageView
@@ -38,7 +38,7 @@
             android:rotation="0"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_next"
-            android:tint="?colorIconMain"
+            android:tint="?attr/colorIconMain"
             android:visibility="invisible"
             tools:ignore="UseAppTint" />
 

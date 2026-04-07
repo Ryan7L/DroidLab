@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     app:heart_centerX="-0.5"
     app:heart_centerY="-0.5"
-    app:heart_color="?colorSurface"
-    app:heart_edgeColor="?colorSurface"
-    app:heart_strokeColor="?colorHeartOuter"
+    app:heart_color="?attr/colorSurface"
+    app:heart_edgeColor="?attr/colorSurface"
+    app:heart_strokeColor="?attr/colorHeartOuter"
     app:heart_strokeWidth="1dp" />

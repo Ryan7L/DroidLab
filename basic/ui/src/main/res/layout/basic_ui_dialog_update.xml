@@ -40,7 +40,7 @@
             android:layout_marginStart="@dimen/margin_def"
             android:layout_marginTop="@dimen/margin_thin"
             android:gravity="center"
-            android:textColor="?colorTextSecond"
+            android:textColor="?attr/colorTextSecond"
             android:textSize="@dimen/text_auxiliary"
             tools:text="2019-03-15" />
 

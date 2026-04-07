@@ -3,7 +3,6 @@
 
     <color name="theme_green_color_primary">#3DF48B</color>
     <color name="theme_green_color_primary_a60">#993DF48B</color>
-    <color name="theme_green_color_primary_light">#73F8AB</color>
     <color name="theme_green_color_primary_light_a05">#1173F8AB</color>
     <color name="theme_green_color_primary_dark_a60">#992CA861</color>
     <color name="theme_green_color_accent">#C8A753</color>

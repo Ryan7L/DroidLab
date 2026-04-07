@@ -13,8 +13,7 @@ public class RvScrollTopUtils {
     public static void smoothScrollTop(RecyclerView rv) {
         if (rv != null) {
             RecyclerView.LayoutManager layoutManager = rv.getLayoutManager();
-            if (layoutManager instanceof LinearLayoutManager) {
-                LinearLayoutManager linearLayoutManager = (LinearLayoutManager) layoutManager;
+            if (layoutManager instanceof LinearLayoutManager linearLayoutManager) {
                 int first = linearLayoutManager.findFirstVisibleItemPosition();
                 int last = linearLayoutManager.findLastVisibleItemPosition();
                 int visibleCount = last - first + 1;

@@ -88,13 +88,13 @@ class RegisterFragment : BaseMvvmFragment() {
 
     private fun register() {
         val password = vb.pivRegisterPassword.text
-        val repassword = vb.pivRegisterPasswordAgain.text
-        if (!TextUtils.equals(password, repassword)) {
+        val rpwd = vb.pivRegisterPasswordAgain.text
+        if (!TextUtils.equals(password, rpwd)) {
             ToastMaker.showShort(getString(R.string.make_sure_that_the_password_is_the_same_for_the_two_times))
             return
         }
         val username = vb.pivRegisterAccount.text
-        vm.register(username, password, repassword)
+        vm.register(username, password, rpwd)
     }
 
     override fun addObserver(scope: CoroutineScope) {

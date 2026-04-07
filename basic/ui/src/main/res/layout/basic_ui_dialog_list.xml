@@ -12,7 +12,7 @@
         android:layout_marginTop="@dimen/round_radius"
         android:layout_height="@dimen/button_height"
         android:gravity="center"
-        android:textColor="?colorTextSurface"
+        android:textColor="?attr/colorTextSurface"
         android:textSize="@dimen/text_title"
         tools:text="@string/tips" />
 
@@ -20,7 +20,7 @@
         android:id="@+id/basic_ui_v_dialog_title_line_h"
         android:layout_width="match_parent"
         android:layout_height="@dimen/line_thin"
-        android:background="?colorLine" />
+        android:background="?attr/colorLine" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/basic_ui_rv_dialog_list"
@@ -39,7 +39,7 @@
         android:id="@+id/basic_ui_v_dialog_list_line_h"
         android:layout_width="match_parent"
         android:layout_height="@dimen/line_thin"
-        android:background="?colorLine" />
+        android:background="?attr/colorLine" />
 
     <LinearLayout
         android:id="@+id/basic_ui_ll_dialog_list_yes_no"
@@ -54,14 +54,14 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_no"
-            android:textColor="?colorTextThird"
+            android:textColor="?attr/colorTextThird"
             android:textSize="@dimen/text_content" />
 
         <View
             android:id="@+id/basic_ui_v_dialog_list_line"
             android:layout_width="@dimen/line_thin"
             android:layout_height="match_parent"
-            android:background="?colorLine" />
+            android:background="?attr/colorLine" />
 
         <TextView
             android:id="@+id/basic_ui_tv_dialog_list_yes"
@@ -70,7 +70,7 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_yes"
-            android:textColor="?colorTextMain"
+            android:textColor="?attr/colorTextMain"
             android:textSize="@dimen/text_content" />
 
     </LinearLayout>

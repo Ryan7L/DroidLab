@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="@dimen/action_bar_height"
     android:orientation="horizontal"
-    tools:background="?colorMainOrSurface">
+    tools:background="?attr/colorMainOrSurface">
 
     <per.goweii.actionbarex.common.ActionIconView
         android:id="@+id/aiv_notification"
@@ -15,7 +15,7 @@
         android:padding="12dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_notification"
-        android:tint="?colorOnMainOrSurface" />
+        android:tint="?attr/colorOnMainOrSurface" />
 
     <FrameLayout
         android:layout_width="0dp"
@@ -36,7 +36,7 @@
             android:minWidth="15dp"
             android:paddingStart="3dp"
             android:paddingEnd="3dp"
-            android:textColor="?colorTextOnMain"
+            android:textColor="?attr/colorTextOnMain"
             android:textSize="10dp"
             android:visibility="gone"
             tools:text="1"

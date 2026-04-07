@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_press_color_surface"
+    android:background="@color/selector_press_color_surface"
     android:padding="16dp">
 
     <ImageView
@@ -13,7 +14,7 @@
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:src="@drawable/ic_check"
-        android:tint="?attr/colorPrimary" />
+        app:tint="?attr/colorPrimary" />
 
     <TextView
         android:id="@+id/tv_title"
@@ -22,7 +23,7 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextSecond"
+        android:textColor="?attr/colorTextSecond"
         android:textSize="@dimen/text_content"
         tools:text="@string/follow_the_system" />
 
@@ -34,7 +35,7 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextThird"
+        android:textColor="?attr/colorTextThird"
         android:textSize="@dimen/text_auxiliary"
         tools:text="@string/follow_the_system" />
 

@@ -9,15 +9,15 @@
         android:id="@+id/iv_blur"
         android:layout_width="match_parent"
         android:layout_height="260dp"
-        android:background="?colorMainOrSurface"
+        android:background="?attr/colorMainOrSurface"
         android:scaleType="centerCrop"
-        android:tint="?colorMineBlurOverlay"
+        android:tint="?attr/colorMineBlurOverlay"
         tools:ignore="UseAppTint" />
 
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common.Back"
-        android:background="?colorTransparent"
+        android:background="?attr/colorTransparent"
         app:abc_titleText="@string/personal_data" />
 
     <com.makeramen.roundedimageview.RoundedImageView
@@ -26,7 +26,7 @@
         android:layout_height="80dp"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="110dp"
-        android:background="?colorSurfaceMask"
+        android:background="?attr/colorSurfaceMask"
         android:scaleType="centerCrop"
         app:riv_corner_radius="80dp"
         app:riv_mutate_background="true" />
@@ -35,7 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/iv_blur"
-        android:background="?colorForeground"
+        android:background="?attr/colorForeground"
         app:srlEnablePureScrollMode="true">
 
         <ScrollView
@@ -54,13 +54,13 @@
                     android:layout_height="@dimen/line_thin"
                     android:layout_marginStart="@dimen/margin_def"
                     android:layout_marginEnd="@dimen/margin_def"
-                    android:background="?colorLine" />
+                    android:background="?attr/colorLine" />
 
                 <LinearLayout
                     android:id="@+id/ll_user_id"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -71,7 +71,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/wan_id"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <View
@@ -93,7 +93,7 @@
                     android:id="@+id/ll_user_name"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -104,7 +104,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/username"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <View

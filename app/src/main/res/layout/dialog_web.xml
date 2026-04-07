@@ -13,7 +13,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:scrollbars="none"
-        tools:background="?colorDialogBg" />
+        tools:background="?attr/colorDialogBg" />
 
     <RelativeLayout
         android:id="@+id/dialog_web_rl_bottom_bar"
@@ -31,7 +31,7 @@
             android:layout_toStartOf="@+id/dialog_web_iv_close"
             android:padding="13dp"
             android:src="@drawable/ic_read_later_added"
-            android:tint="?colorOnMainOrSurface"
+            android:tint="?attr/colorOnMainOrSurface"
             tools:ignore="UseAppTint" />
 
         <ImageView
@@ -42,7 +42,7 @@
             android:background="@drawable/bg_solid_round_color_surface_radius_max"
             android:padding="13dp"
             android:src="@drawable/ic_close"
-            android:tint="?colorIconSurface"
+            android:tint="?attr/colorIconSurface"
             tools:ignore="UseAppTint" />
 
         <com.ryan.wanandroid.widget.CollectView

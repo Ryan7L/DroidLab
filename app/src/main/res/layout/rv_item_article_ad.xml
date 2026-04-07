@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_press_color_surface"
+    android:background="@color/selector_press_color_surface"
     android:padding="16dp">
 
     <com.google.android.gms.ads.nativead.NativeAdView
@@ -37,7 +37,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
                         android:text="@string/tag_new"
-                        android:textColor="?colorTextMain"
+                        android:textColor="?attr/colorTextMain"
                         android:textSize="@dimen/text_notes" />
 
                 </LinearLayout>
@@ -98,7 +98,7 @@
                         android:lineSpacingExtra="0dp"
                         android:maxLines="3"
                         android:singleLine="false"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content"
                         tools:singleLine="true"
                         tools:text="@tools:sample/full_names" />
@@ -112,7 +112,7 @@
                         android:includeFontPadding="true"
                         android:lineSpacingExtra="0dp"
                         android:maxLines="4"
-                        android:textColor="?colorTextSecond"
+                        android:textColor="?attr/colorTextSecond"
                         android:textSize="@dimen/text_auxiliary"
                         android:visibility="gone"
                         tools:text="@tools:sample/lorem/random"
@@ -148,7 +148,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
                     android:text="@string/tag_top"
-                    android:textColor="?colorTextAccent"
+                    android:textColor="?attr/colorTextAccent"
                     android:textSize="@dimen/text_notes" />
 
             </LinearLayout>
@@ -167,7 +167,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
-                    android:textColor="?colorTextAccent"
+                    android:textColor="?attr/colorTextAccent"
                     android:textSize="@dimen/text_notes" />
 
                 <TextView

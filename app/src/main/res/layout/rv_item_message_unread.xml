@@ -4,7 +4,7 @@
     android:id="@+id/rl_message"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_press_color_surface"
+    android:background="@color/selector_press_color_surface"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -26,7 +26,7 @@
             android:gravity="center"
             android:paddingStart="3dp"
             android:paddingEnd="3dp"
-            android:textColor="?colorTextMain"
+            android:textColor="?attr/colorTextMain"
             android:textSize="@dimen/text_time"
             tools:text="@string/tag_new" />
 
@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
             android:layout_toEndOf="@+id/tv_tag"
-            android:textColor="?colorTextSecond"
+            android:textColor="?attr/colorTextSecond"
             android:textSize="@dimen/text_notes"
             tools:text="@tools:sample/full_names" />
 
@@ -48,7 +48,7 @@
             android:layout_alignBottom="@+id/tv_user"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:textColor="?colorTextThird"
+            android:textColor="?attr/colorTextThird"
             android:textSize="@dimen/text_notes"
             tools:text="2025" />
 
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:lineSpacingExtra="0dp"
-            android:textColor="?colorTextSurface"
+            android:textColor="?attr/colorTextSurface"
             android:textSize="@dimen/text_content"
             tools:text="@tools:sample/lorem/random" />
 
@@ -79,7 +79,7 @@
             android:layout_marginTop="5dp"
             android:background="@drawable/bg_solid_round_color_surface_top_radius_small"
             android:padding="@dimen/margin_small"
-            android:textColor="?colorTextSecond"
+            android:textColor="?attr/colorTextSecond"
             android:textSize="@dimen/text_auxiliary"
             tools:text="@tools:sample/full_names" />
 

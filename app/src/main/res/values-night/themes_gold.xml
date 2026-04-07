@@ -3,7 +3,6 @@
 
     <color name="theme_gold_color_primary">#D5C591</color>
     <color name="theme_gold_color_primary_a60">#99D5C591</color>
-    <color name="theme_gold_color_primary_light">#B8AF91</color>
     <color name="theme_gold_color_primary_light_a05">#11C8AF6F</color>
     <color name="theme_gold_color_primary_dark_a60">#999A8140</color>
     <color name="theme_gold_color_accent">#F65442</color>

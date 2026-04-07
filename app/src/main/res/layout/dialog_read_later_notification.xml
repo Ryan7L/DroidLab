@@ -14,8 +14,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:hl_cornerRadius="@dimen/round_radius"
-        app:hl_layoutBackground="?colorTransparent"
-        app:hl_shadowColor="?colorShadow"
+        app:hl_layoutBackground="?attr/colorTransparent"
+        app:hl_shadowColor="?attr/colorShadow"
         app:hl_shadowLimit="@dimen/margin_small"
         app:hl_shadowSymmetry="false"
         app:hl_shadowOffsetY="@dimen/margin_very_thin">
@@ -38,7 +38,7 @@
                 android:layout_marginBottom="6dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_content"
                 android:textStyle="bold"
                 tools:text="@tools:sample/lorem/random" />
@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="3"
-                android:textColor="?colorTextSecond"
+                android:textColor="?attr/colorTextSecond"
                 android:textSize="@dimen/text_auxiliary"
                 tools:text="@tools:sample/lorem/random" />
 

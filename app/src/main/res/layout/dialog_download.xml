@@ -26,7 +26,7 @@
         android:layout_marginTop="15dp"
         android:layout_marginEnd="16dp"
         android:text="@string/dialog_download_state_downloading"
-        android:textColor="?colorTextSurface"
+        android:textColor="?attr/colorTextSurface"
         android:textSize="@dimen/text_content" />
 
     <ProgressBar
@@ -59,7 +59,7 @@
             android:layout_centerVertical="true"
             android:gravity="center"
             tools:text="10%"
-            android:textColor="?colorTextSecond"
+            android:textColor="?attr/colorTextSecond"
             android:textSize="@dimen/text_notes" />
 
         <LinearLayout
@@ -73,7 +73,7 @@
                 android:id="@+id/tv_dialog_download_speed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?colorTextSecond"
+                android:textColor="?attr/colorTextSecond"
                 android:textSize="@dimen/text_notes"
                 tools:text="1MB/s" />
 
@@ -85,7 +85,7 @@
                 android:layout_marginStart="5dp"
                 android:visibility="invisible"
                 android:layout_marginEnd="5dp"
-                android:textColor="?colorTextSecond"
+                android:textColor="?attr/colorTextSecond"
                 android:textSize="@dimen/text_notes"
                 android:text="|" />
 
@@ -94,7 +94,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textColor="?colorTextSecond"
+                android:textColor="?attr/colorTextSecond"
                 android:textSize="@dimen/text_notes"
                 tools:text="40M" />
 

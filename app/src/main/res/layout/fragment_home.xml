@@ -4,14 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackground"
+    android:background="?attr/colorBackground"
     android:orientation="vertical">
 
     <per.goweii.cropimageview.CropImageView
         android:id="@+id/iv_second_floor_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="?colorMainOrSurface"
+        android:src="?attr/colorMainOrSurface"
         tools:ignore="ContentDescription" />
 
     <FrameLayout
@@ -58,7 +58,7 @@
                     <com.kennyc.view.MultiStateView
                         android:id="@+id/msv"
                         style="@style/StateView_Center"
-                        android:background="?colorBackground">
+                        android:background="?attr/colorBackground">
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rv"
@@ -101,7 +101,7 @@
                             android:layout_marginStart="16dp"
                             android:layout_marginEnd="16dp"
                             android:background="@drawable/bg_solid_round_color_foreground_top_radius_max"
-                            android:backgroundTint="?colorIconThird"
+                            android:backgroundTint="?attr/colorIconThird"
                             android:padding="15dp" />
 
                     </FrameLayout>

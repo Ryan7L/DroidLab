@@ -3,7 +3,6 @@
 
     <color name="theme_pink_color_primary">#FA6594</color>
     <color name="theme_pink_color_primary_a60">#99FA6594</color>
-    <color name="theme_pink_color_primary_light">#F89BB8</color>
     <color name="theme_pink_color_primary_light_a05">#11F89BB8</color>
     <color name="theme_pink_color_primary_dark_a60">#99AC4666</color>
     <color name="theme_pink_color_accent">#ff9f1c</color>

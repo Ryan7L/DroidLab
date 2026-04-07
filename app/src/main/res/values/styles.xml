@@ -23,25 +23,25 @@
     <style name="ActionBar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">?colorMainOrSurface</item>
+        <item name="android:background">?attr/colorMainOrSurface</item>
         <item name="ab_immersion">immersed</item>
         <item name="ab_statusBarMode">auto</item>
         <item name="ab_bottomLineHeight">@dimen/action_bar_bottom_line_height</item>
         <item name="ab_foregroundLayerLayout">@layout/basic_ui_loading_bar</item>
-        <item name="ab_statusBarColor">?colorTransparent</item>
+        <item name="ab_statusBarColor">?attr/colorTransparent</item>
         <item name="ab_titleBarHeight">@dimen/action_bar_height</item>
     </style>
 
     <style name="ActionBar.Common">
-        <item name="abc_titleTextColor">?colorOnMainOrSurface</item>
-        <item name="abc_leftIconColor">?colorOnMainOrSurface</item>
+        <item name="abc_titleTextColor">?attr/colorOnMainOrSurface</item>
+        <item name="abc_leftIconColor">?attr/colorOnMainOrSurface</item>
         <item name="abc_leftIconPadding">@dimen/basic_ui_action_bar_icon_padding</item>
         <item name="abc_leftIconMarginLeft">@dimen/basic_ui_action_bar_icon_margin</item>
-        <item name="abc_leftTextColor">?colorOnMainOrSurface</item>
-        <item name="abc_rightIconColor">?colorOnMainOrSurface</item>
+        <item name="abc_leftTextColor">?attr/colorOnMainOrSurface</item>
+        <item name="abc_rightIconColor">?attr/colorOnMainOrSurface</item>
         <item name="abc_rightIconPadding">@dimen/basic_ui_action_bar_icon_padding</item>
         <item name="abc_rightIconMarginRight">@dimen/basic_ui_action_bar_icon_margin</item>
-        <item name="abc_rightTextColor">?colorOnMainOrSurface</item>
+        <item name="abc_rightTextColor">?attr/colorOnMainOrSurface</item>
     </style>
 
     <style name="ActionBar.Common.Back">
@@ -51,8 +51,8 @@
     </style>
 
     <style name="ActionBar.Super">
-        <item name="absuper_titleTextColor">?colorOnMainOrSurface</item>
-        <item name="absuper_iconColor">?colorOnMainOrSurface</item>
+        <item name="absuper_titleTextColor">?attr/colorOnMainOrSurface</item>
+        <item name="absuper_iconColor">?attr/colorOnMainOrSurface</item>
         <item name="absuper_iconPadding">@dimen/basic_ui_action_bar_icon_padding</item>
         <item name="android:paddingStart">@dimen/basic_ui_action_bar_icon_margin</item>
         <item name="android:paddingEnd">@dimen/basic_ui_action_bar_icon_margin</item>

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackground"
+    android:background="?attr/colorBackground"
     android:orientation="vertical"
     tools:context="com.ryan.wanandroid.ui.module.main.ui.activity.MainActivity">
 
@@ -23,7 +23,7 @@
         android:id="@+id/fl_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorSurface"
+        android:background="?attr/colorSurface"
         android:orientation="vertical">
 
         <LinearLayout
@@ -41,7 +41,7 @@
                 android:background="@drawable/bg_press_color_surface_radius_max"
                 android:padding="15.5dp"
                 android:src="@drawable/ic_close"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <per.goweii.actionbarex.common.ActionIconView
                 android:id="@+id/iv_menu"
@@ -52,7 +52,7 @@
                 android:background="@drawable/bg_press_color_surface_radius_max"
                 android:padding="15.5dp"
                 android:src="@drawable/ic_menu"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <per.goweii.actionbarex.common.ActionIconView
                 android:id="@+id/iv_forward"
@@ -64,14 +64,14 @@
                 android:padding="15.5dp"
                 android:rotation="180"
                 android:src="@drawable/ic_back"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/line_thin"
-            android:background="?colorLine" />
+            android:background="?attr/colorLine" />
 
     </FrameLayout>
 

@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorSurface"
+    android:background="?attr/colorSurface"
     android:orientation="vertical">
 
     <per.goweii.actionbarex.ActionBarEx
         android:id="@+id/ab"
         style="@style/ActionBar"
-        app:ab_statusBarColor="?colorSurface"
+        app:ab_statusBarColor="?attr/colorSurface"
         app:ab_titleBarHeight="0dp" />
 
     <com.donkingliang.consecutivescroller.ConsecutiveScrollerLayout
@@ -29,7 +29,7 @@
             android:id="@+id/ll_ad"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?colorBackground"
+            android:background="?attr/colorBackground"
             android:orientation="vertical">
 
             <FrameLayout
@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:visibility="gone"
                 android:layout_marginTop="@dimen/margin_common"
-                android:background="?colorSurface" />
+                android:background="?attr/colorSurface" />
 
         </LinearLayout>
 
@@ -52,12 +52,12 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/margin_common"
-                android:background="?colorBackground" />
+                android:background="?attr/colorBackground" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?colorSurface"
+                android:background="?attr/colorSurface"
                 android:orientation="vertical"
                 android:paddingTop="@dimen/margin_small"
                 android:paddingBottom="@dimen/margin_small">
@@ -70,7 +70,7 @@
                     android:layout_marginTop="@dimen/margin_small"
                     android:layout_marginEnd="@dimen/margin_def"
                     android:layout_marginBottom="@dimen/margin_small"
-                    android:textColor="?colorTextSurface"
+                    android:textColor="?attr/colorTextSurface"
                     android:textSize="@dimen/text_title" />
 
                 <com.google.android.material.imageview.ShapeableImageView
@@ -82,7 +82,7 @@
                     android:layout_marginEnd="@dimen/margin_def"
                     android:layout_marginBottom="@dimen/margin_small"
                     android:adjustViewBounds="true"
-                    android:background="?colorSurfaceMask"
+                    android:background="?attr/colorSurfaceMask"
                     android:foreground="@drawable/bg_press_color_transparent_radius_def"
                     android:scaleType="fitXY"
                     app:shapeAppearance="@style/ShapeAppearanceRoundDef" />

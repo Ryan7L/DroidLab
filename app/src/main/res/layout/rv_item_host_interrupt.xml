@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="50dp"
-    android:background="@drawable/bg_press_color_surface"
+    android:background="@color/selector_press_color_surface"
     android:paddingStart="16dp"
     android:paddingEnd="16dp">
 
@@ -22,7 +22,7 @@
         android:layout_toEndOf="@+id/sc_enable"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextSurface"
+        android:textColor="?attr/colorTextSurface"
         android:textSize="@dimen/text_content"
         tools:text="www.wanandroid.com" />
 
@@ -34,7 +34,7 @@
         android:layout_centerVertical="true"
         android:padding="10dp"
         android:src="@drawable/ic_close"
-        android:tint="?colorIconThird"
+        android:tint="?attr/colorIconThird"
         tools:ignore="UseAppTint" />
 
 </RelativeLayout>

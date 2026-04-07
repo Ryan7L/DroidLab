@@ -12,7 +12,7 @@
         android:background="@drawable/bg_solid_round_color_surface_radius_max"
         android:padding="@dimen/margin_common"
         tools:text="@string/long_press_the_back_button_to_have_a_surprise"
-        android:textColor="?colorTextSurface"
+        android:textColor="?attr/colorTextSurface"
         android:textSize="@dimen/text_content" />
 
 </FrameLayout>

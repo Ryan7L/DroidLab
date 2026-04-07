@@ -16,7 +16,7 @@
         android:gravity="center"
         android:visibility="gone"
         tools:visibility="visible"
-        android:textColor="?colorTextSurface"
+        android:textColor="?attr/colorTextSurface"
         android:textSize="@dimen/text_title"
         tools:text="@string/tips" />
 
@@ -29,14 +29,14 @@
         android:paddingTop="@dimen/margin_def"
         android:paddingEnd="@dimen/margin_middle"
         android:paddingBottom="@dimen/margin_middle"
-        android:textColor="?colorTextSurface"
+        android:textColor="?attr/colorTextSurface"
         android:textSize="@dimen/text_content"
         tools:text="@tools:sample/lorem/random" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/line_thin"
-        android:background="?colorLine" />
+        android:background="?attr/colorLine" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -50,14 +50,14 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_no"
-            android:textColor="?colorTextThird"
+            android:textColor="?attr/colorTextThird"
             android:textSize="@dimen/text_content" />
 
         <View
             android:id="@+id/basic_ui_v_dialog_tip_line"
             android:layout_width="@dimen/line_thin"
             android:layout_height="match_parent"
-            android:background="?colorLine" />
+            android:background="?attr/colorLine" />
 
         <TextView
             android:id="@+id/basic_ui_tv_dialog_tip_yes"
@@ -66,7 +66,7 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_yes"
-            android:textColor="?colorTextMain"
+            android:textColor="?attr/colorTextMain"
             android:textSize="@dimen/text_content" />
 
     </LinearLayout>

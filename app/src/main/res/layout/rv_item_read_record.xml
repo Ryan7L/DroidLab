@@ -17,36 +17,36 @@
             android:id="@+id/tv_copy"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?colorThird"
+            android:background="?attr/colorThird"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/copy_the_link"
-            android:textColor="?colorTextInvert"
+            android:textColor="?attr/colorTextInvert"
             android:textSize="@dimen/text_content" />
 
         <TextView
             android:id="@+id/tv_open"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?colorAssist"
+            android:background="?attr/colorAssist"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/open_it_in_a_browser"
-            android:textColor="?colorTextInvert"
+            android:textColor="?attr/colorTextInvert"
             android:textSize="@dimen/text_content" />
 
         <TextView
             android:id="@+id/tv_delete"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?colorStriking"
+            android:background="?attr/colorStriking"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/delete"
-            android:textColor="?colorTextInvert"
+            android:textColor="?attr/colorTextInvert"
             android:textSize="@dimen/text_content" />
 
     </LinearLayout>
@@ -55,7 +55,7 @@
         android:id="@+id/rl_top"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_press_color_surface"
+        android:background="@color/selector_press_color_surface"
         android:paddingTop="16dp"
         android:paddingBottom="16dp">
 
@@ -65,7 +65,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
-            android:textColor="?colorTextSurface"
+            android:textColor="?attr/colorTextSurface"
             android:textSize="@dimen/text_content"
             tools:text="@tools:sample/lorem/random" />
 
@@ -79,7 +79,7 @@
             android:layout_marginEnd="16dp"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="?colorTextSecond"
+            android:textColor="?attr/colorTextSecond"
             android:textSize="@dimen/text_notes"
             tools:text="2019-01-19" />
 

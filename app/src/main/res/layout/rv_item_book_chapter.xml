@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_press_color_surface"
+    android:background="@color/selector_press_color_surface"
     android:orientation="horizontal"
     android:padding="@dimen/margin_def">
 
@@ -17,7 +17,7 @@
             android:id="@+id/tv_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?colorTextSurface"
+            android:textColor="?attr/colorTextSurface"
             android:textSize="@dimen/text_content"
             tools:text="@tools:sample/lorem/random" />
 
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/margin_small"
                 android:minWidth="50dp"
-                android:textColor="?colorTextMain"
+                android:textColor="?attr/colorTextMain"
                 android:textSize="@dimen/text_notes"
                 tools:text="@string/learned_n_percent" />
 
@@ -43,7 +43,7 @@
                 android:layout_width="0dp"
                 android:layout_height="5dp"
                 android:layout_weight="1"
-                app:cardBackgroundColor="?colorTransparent"
+                app:cardBackgroundColor="?attr/colorTransparent"
                 app:cardCornerRadius="2.5dp"
                 app:cardElevation="0dp"
                 app:cardUseCompatPadding="false">
@@ -55,7 +55,7 @@
                     android:layout_height="match_parent"
                     android:indeterminate="false"
                     app:mpb_progressStyle="horizontal"
-                    app:mpb_progressTint="?colorPrimary"
+                    app:mpb_progressTint="?attr/colorPrimary"
                     app:mpb_showProgressBackground="true"
                     app:mpb_useIntrinsicPadding="false"
                     tools:progress="50" />
@@ -67,7 +67,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/margin_def"
-                android:textColor="?colorTextThird"
+                android:textColor="?attr/colorTextThird"
                 android:textSize="@dimen/text_time"
                 android:gravity="end"
                 tools:text="2022-03-27 14:39" />

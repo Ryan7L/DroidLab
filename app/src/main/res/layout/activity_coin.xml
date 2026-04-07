@@ -9,21 +9,21 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorForeground">
+        android:background="?attr/colorForeground">
 
         <ImageView
             android:id="@+id/iv_bg"
             android:layout_width="match_parent"
             android:layout_height="260dp"
-            android:background="?colorMainOrSurface"
+            android:background="?attr/colorMainOrSurface"
             android:scaleType="centerCrop"
-            android:tint="?colorMineBlurOverlay"
+            android:tint="?attr/colorMineBlurOverlay"
             tools:ignore="UseAppTint" />
 
         <per.goweii.actionbarex.common.ActionBarSuper
             android:id="@+id/abc"
             style="@style/ActionBar.Super.Back"
-            android:background="?colorTransparent"
+            android:background="?attr/colorTransparent"
             app:absuper_titleText="@string/my_points"
             app:absuper_right1Icon="@drawable/ic_rule"
             app:absuper_right2Icon="@drawable/ic_rank" />
@@ -40,7 +40,7 @@
             android:layout_alignBottom="@+id/iv_bg"
             android:gravity="center"
             android:lines="1"
-            android:textColor="?colorOnMainOrSurface"
+            android:textColor="?attr/colorOnMainOrSurface"
             android:textSize="80sp"
             tools:text="520" />
 

@@ -4,17 +4,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackground"
+    android:background="?attr/colorBackground"
     android:clipChildren="false">
 
     <ImageView
         android:id="@+id/iv_blur"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?colorBackground"
+        android:background="?attr/colorBackground"
         android:scaleType="centerCrop"
-        android:tint="?colorAboutMeBlurOverlay"
-        tools:background="?colorMain"
+        android:tint="?attr/colorAboutMeBlurOverlay"
+        tools:background="?attr/colorMain"
         tools:ignore="UseAppTint" />
 
     <com.daimajia.swipe.SwipeLayout
@@ -35,7 +35,7 @@
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common.Back"
-        android:background="?colorTransparent"
+        android:background="?attr/colorTransparent"
         app:abc_rightText="@string/wan_watchword"
         app:abc_titleText="@string/about_the_author" />
 

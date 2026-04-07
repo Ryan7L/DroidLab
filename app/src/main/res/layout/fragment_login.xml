@@ -20,7 +20,7 @@
             android:rotation="180"
             android:visibility="invisible"
             android:scaleType="fitCenter"
-            android:tint="?colorIconMain"
+            android:tint="?attr/colorIconMain"
             android:src="@drawable/ic_next"
             tools:ignore="UseAppTint" />
 
@@ -30,7 +30,7 @@
             android:layout_marginStart="@dimen/margin_small"
             android:layout_marginEnd="@dimen/margin_small"
             android:textSize="@dimen/text_content"
-            android:textColor="?colorTextMain"
+            android:textColor="?attr/colorTextMain"
             android:text="@string/go_to_sign_up"/>
 
         <ImageView
@@ -38,7 +38,7 @@
             android:layout_height="15dp"
             android:rotation="0"
             android:scaleType="fitCenter"
-            android:tint="?colorIconMain"
+            android:tint="?attr/colorIconMain"
             android:src="@drawable/ic_next"
             tools:ignore="UseAppTint" />
 

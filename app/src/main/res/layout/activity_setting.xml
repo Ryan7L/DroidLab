@@ -14,7 +14,7 @@
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?colorForeground"
+        android:background="?attr/colorForeground"
         app:srlEnablePureScrollMode="true">
 
         <ScrollView
@@ -32,7 +32,7 @@
                     android:id="@+id/ll_language"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -45,7 +45,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/language"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -55,7 +55,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="@string/follow_the_system" />
 
@@ -64,7 +64,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -73,7 +73,7 @@
                     android:id="@+id/ll_theme_mode"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -86,7 +86,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/theme_mode"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -96,7 +96,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="@string/follow_the_system" />
 
@@ -105,7 +105,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -113,7 +113,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:paddingStart="16dp"
                     android:paddingTop="14dp"
                     android:paddingEnd="16dp"
@@ -125,7 +125,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/bookmark_reminders"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -138,7 +138,7 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_read_later_notification"
                         android:text="@string/bookmark_reminders_desc"
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -153,7 +153,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:paddingStart="16dp"
                     android:paddingTop="14dp"
                     android:paddingEnd="16dp"
@@ -165,7 +165,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/show_qa_tab"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -178,7 +178,7 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_qa"
                         android:text="@string/show_qa_tab_desc"
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -193,7 +193,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:paddingStart="16dp"
                     android:paddingTop="14dp"
                     android:paddingEnd="16dp"
@@ -205,7 +205,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/show_carousel"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -218,7 +218,7 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_banner"
                         android:text="@string/show_carousel_desc"
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -233,7 +233,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:paddingStart="16dp"
                     android:paddingTop="14dp"
                     android:paddingEnd="16dp"
@@ -245,7 +245,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/show_pinned"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -258,7 +258,7 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_top"
                         android:text="@string/show_pinned_desc"
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -274,7 +274,7 @@
                     android:id="@+id/rl_intercept_host"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
                     android:paddingTop="14dp"
@@ -287,7 +287,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/web_blocking"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -300,7 +300,7 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/tv_intercept_host"
                         android:text="@string/long_press_to_customize_the_block_list"
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes" />
 
                     <TextView
@@ -312,7 +312,7 @@
                         android:layout_toStartOf="@+id/iv_intercept_host_next"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="@string/do_not_intercept" />
 
@@ -324,7 +324,7 @@
                         android:layout_centerVertical="true"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </RelativeLayout>
@@ -333,7 +333,7 @@
                     android:id="@+id/ll_cache"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -346,7 +346,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/clear_the_cache"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -356,7 +356,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="100MB" />
 
@@ -365,7 +365,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -374,7 +374,7 @@
                     android:id="@+id/ll_about"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -387,7 +387,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/about_us"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -397,7 +397,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="1.0.0" />
 
@@ -406,7 +406,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -415,7 +415,7 @@
                     android:id="@+id/ll_privacy_policy"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -428,7 +428,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/privacy_policy"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <ImageView
@@ -436,7 +436,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -445,7 +445,7 @@
                     android:id="@+id/ll_logout"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
+                    android:background="@color/selector_press_color_surface"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -458,7 +458,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/sign_out"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                 </LinearLayout>

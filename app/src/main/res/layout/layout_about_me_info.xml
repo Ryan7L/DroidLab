@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipChildren="false"
-    tools:background="?colorMain">
+    tools:background="?attr/colorMain">
 
     <de.hdodenhof.circleimageview.CircleImageView
         android:id="@+id/civ_icon"
@@ -15,7 +15,7 @@
         android:layout_centerHorizontal="true"
         android:layout_marginTop="100dp"
         android:scaleType="centerCrop"
-        app:civ_circle_background_color="?colorSurfaceMask" />
+        app:civ_circle_background_color="?attr/colorSurfaceMask" />
 
     <TextView
         android:id="@+id/tv_name"
@@ -25,7 +25,7 @@
         android:layout_centerHorizontal="true"
         android:layout_marginTop="20dp"
         android:text="Goweii"
-        android:textColor="?colorOnMainOrSurface"
+        android:textColor="?attr/colorOnMainOrSurface"
         android:textSize="@dimen/text_title" />
 
     <TextView
@@ -39,7 +39,7 @@
         android:paddingStart="30dp"
         android:paddingEnd="30dp"
         android:text="@string/my_signature"
-        android:textColor="?colorOnMainOrSurface"
+        android:textColor="?attr/colorOnMainOrSurface"
         android:textSize="@dimen/text_auxiliary" />
 
     <LinearLayout
@@ -54,7 +54,7 @@
             android:id="@+id/ll_github"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:background="@drawable/bg_press_color_transparent"
+            android:background="@color/selector_press_color_transparent"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingStart="16dp"
@@ -65,7 +65,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_github"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/colorOnMainOrSurface"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -76,7 +76,7 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="Github"
-                android:textColor="?colorOnMainOrSurface"
+                android:textColor="?attr/colorOnMainOrSurface"
                 android:textSize="@dimen/text_content" />
 
             <TextView
@@ -84,7 +84,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textColor="?attr/colorOnMainOrSurfaceAlpha"
                 android:textSize="@dimen/text_notes"
                 tools:text="https://github.com/goweii" />
 
@@ -94,7 +94,7 @@
             android:id="@+id/ll_jianshu"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:background="@drawable/bg_press_color_transparent"
+            android:background="@color/selector_press_color_transparent"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingStart="16dp"
@@ -105,7 +105,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_jianshu"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/colorOnMainOrSurface"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -116,7 +116,7 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="@string/jianshu"
-                android:textColor="?colorOnMainOrSurface"
+                android:textColor="?attr/colorOnMainOrSurface"
                 android:textSize="@dimen/text_content" />
 
             <TextView
@@ -124,7 +124,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textColor="?attr/colorOnMainOrSurfaceAlpha"
                 android:textSize="@dimen/text_notes"
                 tools:text="https://www.jianshu.com/u/78fecab193fa" />
 
@@ -134,7 +134,7 @@
             android:id="@+id/ll_qq"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:background="@drawable/bg_press_color_transparent"
+            android:background="@color/selector_press_color_transparent"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingStart="16dp"
@@ -145,7 +145,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_qq"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/colorOnMainOrSurface"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -156,7 +156,7 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="QQ"
-                android:textColor="?colorOnMainOrSurface"
+                android:textColor="?attr/colorOnMainOrSurface"
                 android:textSize="@dimen/text_content" />
 
             <TextView
@@ -164,7 +164,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textColor="?attr/colorOnMainOrSurfaceAlpha"
                 android:textSize="@dimen/text_notes"
                 tools:text="302833254" />
 
@@ -174,7 +174,7 @@
             android:id="@+id/ll_qq_group"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:background="@drawable/bg_press_color_transparent"
+            android:background="@color/selector_press_color_transparent"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingStart="16dp"
@@ -185,7 +185,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_qq_group"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/colorOnMainOrSurface"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -196,7 +196,7 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="@string/qq_group"
-                android:textColor="?colorOnMainOrSurface"
+                android:textColor="?attr/colorOnMainOrSurface"
                 android:textSize="@dimen/text_content" />
 
             <TextView
@@ -204,7 +204,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textColor="?attr/colorOnMainOrSurfaceAlpha"
                 android:textSize="@dimen/text_notes"
                 tools:text="147715512" />
 
@@ -222,7 +222,7 @@
         android:layout_marginBottom="10dp"
         android:gravity="center"
         android:text="@string/buy_you_a_coffee"
-        android:textColor="?colorOnMainOrSurfaceAlpha"
+        android:textColor="?attr/colorOnMainOrSurfaceAlpha"
         android:textSize="@dimen/text_auxiliary" />
 
     <TextView
@@ -233,7 +233,7 @@
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="10dp"
         android:text="@string/swipe_up"
-        android:textColor="?colorOnMainOrSurfaceAlpha"
+        android:textColor="?attr/colorOnMainOrSurfaceAlpha"
         android:textSize="@dimen/text_auxiliary" />
 
     <ImageView
@@ -247,7 +247,7 @@
         android:rotation="-90"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_enter"
-        android:tint="?colorOnMainOrSurface"
+        android:tint="?attr/colorOnMainOrSurface"
         tools:ignore="UseAppTint" />
 
 </RelativeLayout>

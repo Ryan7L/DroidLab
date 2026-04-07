@@ -9,7 +9,7 @@
     android:layout_marginEnd="@dimen/margin_small"
     android:layout_marginBottom="@dimen/margin_small"
     android:elevation="1dp"
-    app:cardBackgroundColor="?colorTransparent"
+    app:cardBackgroundColor="?attr/colorTransparent"
     app:cardCornerRadius="@dimen/round_radius_small"
     app:cardElevation="0dp">
 
@@ -17,8 +17,7 @@
         android:id="@+id/cover"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorSurface"
-        android:foreground="@drawable/bg_press_color_transparent"
+        android:background="@color/selector_press_color_transparent"
         android:scaleType="centerCrop"
         app:piv_basics="width"
         app:piv_percent="1.4"
