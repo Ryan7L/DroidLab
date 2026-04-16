@@ -14,7 +14,7 @@ class NotificationHtmlParser(
         private val urlPath: String // message/lg/list/ | message/lg/history/list/
 ) {
 
-    private val baseUrl = "https://www.wanandroid.com/"
+    private val baseUrl = "https://wanandroid.com/"
 
     suspend fun get(page: Int): List<NotificationBean> {
         return try {

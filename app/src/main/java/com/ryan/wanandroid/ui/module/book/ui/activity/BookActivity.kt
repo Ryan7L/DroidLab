@@ -7,6 +7,8 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.ResUtils
@@ -143,11 +145,12 @@ class BookActivity : BaseMvvmActivity() {
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.bookDetailState.collectIn(scope) {
-            it?.onSuccess { data ->
-                getBookChaptersSuccess(data.data, data.currPage, data.isOver)
-            }?.onFailure {
+            it.onSuccess { d->
+                getBookChaptersSuccess(d.data, d.currPage, d.isOver)
+            }.onError {
                 getBookChaptersFailed()
             }
+
         }
     }
 

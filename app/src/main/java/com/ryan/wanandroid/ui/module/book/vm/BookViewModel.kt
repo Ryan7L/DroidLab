@@ -2,6 +2,8 @@ package com.ryan.wanandroid.ui.module.book.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.base.mvvm.vm.emitError
+import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.oldModel.model.BookChapterBean
 import com.ryan.wanandroid.oldModel.request.BookRequest
@@ -12,17 +14,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class BookViewModel : BaseViewModel() {
-    private val _bookDetailState = MutableStateFlow<Result<BookDetailResult>?>(null)
+    private val _bookDetailState = createUiStateFlow<BookDetailResult>()//MutableStateFlow<Result<BookDetailResult>?>(null)
 
     val bookDetailState = _bookDetailState.asStateFlow()
     private var readHistoryRepo = ReadHistoryRepo()
     fun getChapters(id: Int, page: Int) {
-
         request(rxLife!!) { BookRequest.getBookChapterList(rxLife, id, page, it) }.onSuccess {
                 fillReadHistory(it)
             }.onFailed {
                 viewModelScope.launch {
-                    _bookDetailState.value = Result.failure(Exception(it))
+//                    _bookDetailState.value = Result.failure(Exception(it))
+                    _bookDetailState.emitError()
                 }
             }
     }
@@ -55,11 +57,9 @@ class BookViewModel : BaseViewModel() {
             }
         }
 
-        _bookDetailState.value = Result.success(
-            BookDetailResult(
-                chapterList, data.curPage, data.isOver
-            )
-        )
+        _bookDetailState.emitSuccess(BookDetailResult(
+            chapterList, data.curPage, data.isOver
+        ))
 
     }
 }
