@@ -7,6 +7,9 @@ import android.content.Intent
 import android.text.TextUtils
 import androidx.activity.viewModels
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onLoading
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.Base64Utils.decodeToBytes
@@ -157,13 +160,16 @@ class QuickLoginActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.loginEvent.collectIn(scope) {
-            it.onSuccess { data ->
+        vm.loginEvent.collectIn(scope){
+            it.onSuccess {data->
+                dismissLoadingDialog()
                 loginSuccess(data)
-            }.onFailure { e ->
+            }.onLoading {
+                showLoadingDialog()
+            }.onError {
+                dismissLoadingDialog()
                 loginFailed()
             }
-
         }
     }
 

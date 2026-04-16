@@ -6,6 +6,9 @@ import android.text.TextUtils
 import android.view.View
 import androidx.fragment.app.activityViewModels
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onLoading
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
@@ -100,10 +103,14 @@ class RegisterFragment : BaseMvvmFragment() {
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.registerState.collectIn(scope) {
-            it?.onSuccess { data ->
+            it.onLoading {
+                showLoadingDialog()
+            }.onSuccess { data ->
+                dismissLoadingDialog()
                 registerSuccess(data)
-            }?.onFailure { e ->
-                registerFailed(e.message ?: "未知错误")
+            }.onError { error ->
+                dismissLoadingDialog()
+                registerFailed(error.message ?: "未知错误")
             }
         }
     }

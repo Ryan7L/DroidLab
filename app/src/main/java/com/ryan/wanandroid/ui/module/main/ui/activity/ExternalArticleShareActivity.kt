@@ -9,6 +9,9 @@ import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.core.net.toUri
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onLoading
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
@@ -166,9 +169,12 @@ class ExternalArticleShareActivity : BaseMvvmActivity() {
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.event.collectIn(scope) {
-            it.onSuccess {
+            it.onLoading {
+                showLoadingDialog()
+            }.onSuccess {
+                dismissLoadingDialog()
                 finish()
-            }.onFailure { e ->
+            }.onError {e->
                 ToastMaker.showShort(e.message ?: "未知错误")
             }
         }

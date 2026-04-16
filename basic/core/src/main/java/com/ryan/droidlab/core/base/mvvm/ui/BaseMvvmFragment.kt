@@ -86,13 +86,13 @@ abstract class BaseMvvmFragment : Fragment(), View.OnClickListener {
     private fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.loadingState.collectIn(this) { state ->
-                        when (state) {
-                            is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
-                            is LoadingState.Bar -> if (state.isVisible) showLoadingBar() else dismissLoadingBar()
-                            is LoadingState.Clear -> clearLoading()
-                        }
-                    }
+//                vm.loadingState.collectIn(this) { state ->
+//                        when (state) {
+//                            is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
+//                            is LoadingState.Bar -> if (state.isVisible) showLoadingBar() else dismissLoadingBar()
+//                            is LoadingState.Clear -> clearLoading()
+//                        }
+//                    }
 
                 addObserver(this)
             }
@@ -103,29 +103,29 @@ abstract class BaseMvvmFragment : Fragment(), View.OnClickListener {
 
     }
 
-    private fun showLoadingDialog() {
+    protected fun showLoadingDialog() {
         if (loadingDialog == null) {
             loadingDialog = LoadingDialog.with(requireContext())
         }
         loadingDialog?.show()
     }
 
-    private fun dismissLoadingDialog() {
+    protected fun dismissLoadingDialog() {
         loadingDialog?.dismiss()
     }
 
-    private fun showLoadingBar() {
+    protected fun showLoadingBar() {
         if (loadingBarManager == null) {
             loadingBarManager = LoadingBarManager.attach(vb.root)
         }
         loadingBarManager?.show()
     }
 
-    private fun dismissLoadingBar() {
+    protected fun dismissLoadingBar() {
         loadingBarManager?.dismiss()
     }
 
-    private fun clearLoading() {
+    protected fun clearLoading() {
         loadingDialog?.clear()
         loadingBarManager?.clear()
         loadingBarManager?.detach()

@@ -2,6 +2,7 @@ package com.ryan.wanandroid.ui.module.login.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.droidlab.utils.Base64Utils.decodeToBytes
 import com.ryan.droidlab.utils.Base64Utils.decodeToString
 import com.ryan.droidlab.utils.Base64Utils.encodeToBytes
@@ -21,7 +22,7 @@ import javax.crypto.Cipher
 
 class QuickAuthViewModel: BaseViewModel() {
 
-    private val _loginEvent = MutableSharedFlow<Result<UserEntity>>()
+    private val _loginEvent = createSharedFlow<UiState<UserEntity>>(1)//MutableSharedFlow<Result<UserEntity>>()
 
     val loginEvent = _loginEvent.asSharedFlow()
     private val spUtils = SPUtils.newInstance("authInfo")
@@ -65,27 +66,30 @@ class QuickAuthViewModel: BaseViewModel() {
     fun login(username: String, password: String) {
         addToRxLife(LoginRequest.login(username, password, object : RequestListener<LoginBean> {
             override fun onStart() {
-                showLoadingDialog()
+//                showLoadingDialog()
+                viewModelScope.launch {
+                    _loginEvent.emit(UiState.Loading(UiState.Loading.Type.DIALOG))
+                }
             }
 
             override fun onSuccess(code: Int, data: LoginBean) {
                 UserUtils.getInstance().login(data)
                 viewModelScope.launch {
-                    _loginEvent.emit(Result.success(UserUtils.getInstance().loginUser))
+                    _loginEvent.emit(UiState.Success(UserUtils.getInstance().loginUser))
                 }
             }
 
             override fun onFailed(code: Int, msg: String) {
                 UserUtils.getInstance().logout()
                 viewModelScope.launch {
-                    _loginEvent.emit(Result.failure(Exception(msg)))
+                    _loginEvent.emit(UiState.Error(msg, code))
                 }
 
             }
 
             override fun onError(handle: ExceptionHandle) {}
             override fun onFinish() {
-                dismissLoadingDialog()
+//                dismissLoadingDialog()
             }
         }))
     }

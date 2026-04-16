@@ -6,6 +6,9 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onLoading
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.dialog.ListDialog
@@ -235,7 +238,15 @@ class SettingActivity : BaseMvvmActivity() {
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.logoutEvent.collectIn(scope){
-            it.onSuccess { logoutSuccess() }.onFailure { e-> logoutFailed(e.message?:"") }
+            it.onLoading {
+                showLoadingBar()
+            }.onSuccess {
+                dismissLoadingBar()
+                logoutSuccess()
+            }.onError {e->
+                dismissLoadingBar()
+                logoutFailed(e.message?:"")
+            }
         }
         vm.cacheSizeState.collectIn(scope){
             getCacheSizeSuccess(it)

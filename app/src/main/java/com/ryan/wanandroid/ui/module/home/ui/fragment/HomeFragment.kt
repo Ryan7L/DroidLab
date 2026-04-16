@@ -408,16 +408,14 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
     private fun showWebDialog(position: Int) {
         mWebDialog = WebDialog.create(context, null, mAdapter.articleData, position).apply {
-            setOnPageChangedListener(object : WebDialog.OnPageChangedListener {
-                override fun onPageChanged(pos: Int, data: ArticleBean) {
-                    val headerCount = mAdapter.headerLayoutCount
-                    var currItemPos =
-                        mAdapter.data.indexOfFirst { it is ArticleBean && it.id == data.id }
-                            .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
-                    currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
-                    vb.rv.smoothScrollToPosition(currItemPos)
-                }
-            })
+            setOnPageChangedListener { pos, data ->
+                val headerCount = mAdapter.headerLayoutCount
+                var currItemPos =
+                    mAdapter.data.indexOfFirst { it is ArticleBean && it.id == data.id }
+                        .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
+                currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
+                vb.rv.smoothScrollToPosition(currItemPos)
+            }
             addOnDismissListener(object : Layer.OnDismissListener {
                 override fun onPreDismiss(layer: Layer) {}
                 override fun onPostDismiss(layer: Layer) {

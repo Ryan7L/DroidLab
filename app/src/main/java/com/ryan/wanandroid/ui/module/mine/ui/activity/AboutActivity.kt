@@ -12,6 +12,9 @@ import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onLoading
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.permission.PermissionUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
@@ -134,17 +137,29 @@ class AboutActivity : BaseMvvmActivity() {
         super.addObserver(scope)
         vm.appVersionEvent.collectIn(scope) {
 
-            it.result.onSuccess { data ->
-                updateSuccess(data, it.updateType)
-            }.onFailure {
-                updateFailed()
+            it.onSuccess { data->
+                dismissLoadingBar()
+                data.result.onSuccess { d->
+                    updateSuccess(d,data.updateType)
+                }.onFailure {
+                    updateFailed()
+                }
+            }.onLoading {
+                showLoadingBar()
             }
+
         }
         vm.batesVersionEvent.collectIn(scope) {
-            it.result.onSuccess { data ->
-                betaUpdateSuccess(data, it.updateType)
-            }.onFailure { e ->
-                betaUpdateFailed(it.updateType)
+
+            it.onSuccess { data->
+                dismissLoadingBar()
+                data.result.onSuccess { d->
+                    betaUpdateSuccess(d,data.updateType)
+                }.onFailure {
+                    betaUpdateFailed(data.updateType)
+                }
+            }.onLoading {
+                showLoadingBar()
             }
         }
     }

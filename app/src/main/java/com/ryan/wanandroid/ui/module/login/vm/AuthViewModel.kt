@@ -2,48 +2,58 @@ package com.ryan.wanandroid.ui.module.login.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.base.mvvm.vm.UiState
+import com.ryan.droidlab.core.base.mvvm.vm.emitError
+import com.ryan.droidlab.core.base.mvvm.vm.emitLoading
+import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.model.LoginBean
-import com.ryan.wanandroid.oldModel.request.LoginRequest
 import com.ryan.wanandroid.oldModel.model.UserEntity
+import com.ryan.wanandroid.oldModel.request.LoginRequest
 import com.ryan.wanandroid.utils.UserUtils
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-class AuthViewModel: BaseViewModel() {
+class AuthViewModel : BaseViewModel() {
 
-    private val _loginState = MutableStateFlow<Result<AuthResult>?>(null)
+    private val _loginState = createUiStateFlow<AuthResult>(UiState.Idle)
     val loginState = _loginState.asStateFlow()
 
-    private val _registerState = MutableStateFlow<Result<AuthResult>?>(null)
+    private val _registerState =
+        createUiStateFlow<AuthResult>(UiState.Idle)//MutableStateFlow<Result<AuthResult>?>(null)
     val registerState = _registerState.asStateFlow()
 
 
     fun login(username: String, password: String, isBiometric: Boolean) {
         addToRxLife(LoginRequest.login(username, password, object : RequestListener<LoginBean> {
             override fun onStart() {
-                showLoadingDialog()
+                viewModelScope.launch {
+                    _loginState.emitLoading(UiState.Loading.Type.DIALOG)
+                }
             }
 
             override fun onSuccess(code: Int, data: LoginBean) {
                 UserUtils.getInstance().login(data)
+
                 viewModelScope.launch {
-                    _loginState.value = Result.success(
-                        AuthResult(UserUtils.getInstance().loginUser,username,password,isBiometric)
+                    _loginState.emitSuccess(
+                        AuthResult(
+                            UserUtils.getInstance().loginUser,
+                            username,
+                            password,
+                            isBiometric
+                        )
                     )
                 }
-                dismissLoadingDialog()
             }
 
             override fun onFailed(code: Int, msg: String) {
                 UserUtils.getInstance().logout()
                 viewModelScope.launch {
-                    _loginState.value = Result.failure(Exception(msg))
+//                    _loginState.value = UiState.Error(msg,code)
+                    _loginState.emitError(msg, code)
                 }
-
-                dismissLoadingDialog()
             }
 
             override fun onError(handle: ExceptionHandle) {}
@@ -53,36 +63,41 @@ class AuthViewModel: BaseViewModel() {
     }
 
     fun register(username: String, password: String, repassword: String) {
-        addToRxLife(LoginRequest.register(username, password, repassword, object : RequestListener<LoginBean> {
-            override fun onStart() {
-                showLoadingDialog()
-            }
+        addToRxLife(
+            LoginRequest.register(
+                username, password, repassword, object : RequestListener<LoginBean> {
+                    override fun onStart() {
+                        _loginState.emitLoading(UiState.Loading.Type.DIALOG)
+                    }
 
-            override fun onSuccess(code: Int, data: LoginBean) {
-                UserUtils.getInstance().login(data)
-                viewModelScope.launch {
-                    _registerState.value =   Result.success(
-                        AuthResult(UserUtils.getInstance().loginUser,username,password,false)
-                    )
-                }
+                    override fun onSuccess(code: Int, data: LoginBean) {
+                        UserUtils.getInstance().login(data)
+                        viewModelScope.launch {
+                            _registerState.emitSuccess(
+                                AuthResult(
+                                    UserUtils.getInstance().loginUser, username, password, false
+                                )
+                            )
+                        }
 
-                dismissLoadingDialog()
-            }
+                    }
 
-            override fun onFailed(code: Int, msg: String) {
-                UserUtils.getInstance().logout()
-                viewModelScope.launch {
-                    _registerState.value = Result.failure(Exception(msg))
-                }
-                dismissLoadingDialog()
-            }
+                    override fun onFailed(code: Int, msg: String) {
+                        UserUtils.getInstance().logout()
+                        viewModelScope.launch {
+                            _loginState.emitError(msg, code)
+                        }
+                    }
 
-            override fun onError(handle: ExceptionHandle) {}
+                    override fun onError(handle: ExceptionHandle) {}
 
-            override fun onFinish() {}
-        }))
+                    override fun onFinish() {}
+                })
+        )
     }
 
 }
 
-data class AuthResult(val data: UserEntity,val userName: String,val pwd: String,val isBiometric: Boolean)
+data class AuthResult(
+    val data: UserEntity, val userName: String, val pwd: String, val isBiometric: Boolean
+)

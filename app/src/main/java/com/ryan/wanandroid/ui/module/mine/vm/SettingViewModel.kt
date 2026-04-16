@@ -2,6 +2,7 @@ package com.ryan.wanandroid.ui.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.droidlab.utils.file.CacheUtils
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanCache
@@ -21,7 +22,7 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class SettingViewModel: BaseViewModel() {
 
-    private val _logoutEvent = MutableSharedFlow<Result<Int>>()
+    private val _logoutEvent = createSharedFlow<UiState<Int>>()//MutableSharedFlow<Result<Int>>()
 
     private val _cacheSizeState = MutableStateFlow("0kb")
 
@@ -32,25 +33,28 @@ class SettingViewModel: BaseViewModel() {
     fun logout() {
         addToRxLife(MineRequest.logout(object : RequestListener<BaseBean> {
             override fun onStart() {
-                showLoadingBar()
+                viewModelScope.launch {
+                    _logoutEvent.emit(
+                        UiState.Loading(UiState.Loading.Type.BAR))
+                }
             }
 
             override fun onSuccess(code: Int, data: BaseBean?) {
                 viewModelScope.launch {
-                    _logoutEvent.emit(Result.success(0))
+                    _logoutEvent.emit(UiState.Success(0))
                 }
             }
 
             override fun onFailed(code: Int, msg: String) {
                 viewModelScope.launch {
-                    _logoutEvent.emit(Result.failure(Exception(msg)))
+                    _logoutEvent.emit(UiState.Error(msg,code))
                 }
             }
 
             override fun onError(handle: ExceptionHandle) {}
 
             override fun onFinish() {
-                dismissLoadingBar()
+//                dismissLoadingBar()
             }
         }))
     }

@@ -2,6 +2,7 @@ package com.ryan.wanandroid.ui.module.main.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.request.MainRequest
@@ -14,33 +15,32 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 class ShareArticleViewModel: BaseViewModel() {
 
 
-    private val _event = MutableSharedFlow<Result<Unit>>()
+    private val _event = createSharedFlow<UiState<Unit>>()//MutableSharedFlow<Result<Unit>>()
 
     val event = _event.asSharedFlow()
 
     fun shareArticle(title: String, link: String) {
         addToRxLife(MainRequest.shareArticle(title, link, object : RequestListener<BaseBean> {
             override fun onStart() {
-                showLoadingDialog()
+//                showLoadingDialog()
             }
 
             override fun onSuccess(code: Int, data: BaseBean?) {
                 ArticleShareEvent().post()
                viewModelScope.launch {
-                   _event.emit(Result.success(Unit))
+                   _event.tryEmitEvent(UiState.Success(Unit))
                }
             }
 
             override fun onFailed(code: Int, msg: String) {
                 viewModelScope.launch {
-                    _event.emit(Result.failure(Exception(msg)))
+                    _event.tryEmitEvent(UiState.Error(msg,code))
                 }
             }
 
             override fun onError(handle: ExceptionHandle) {}
 
             override fun onFinish() {
-                dismissLoadingDialog()
             }
         }))
     }

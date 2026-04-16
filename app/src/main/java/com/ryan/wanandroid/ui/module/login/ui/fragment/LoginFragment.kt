@@ -5,6 +5,9 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onLoading
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
@@ -76,11 +79,15 @@ class LoginFragment : BaseMvvmFragment() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.loginState.collectIn(scope) {
-            it?.onSuccess { data ->
+        vm.loginState.collectIn(scope){
+            it.onLoading {
+                showLoadingDialog()
+            }.onSuccess { data->
+                dismissLoadingDialog()
                 loginSuccess(data)
-            }?.onFailure { e ->
-                loginFailed(e.message ?: "未知错误")
+            }.onError { error ->
+                dismissLoadingDialog()
+                loginFailed(error.message ?: "未知错误")
             }
         }
     }

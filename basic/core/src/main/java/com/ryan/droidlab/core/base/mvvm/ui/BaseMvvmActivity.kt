@@ -69,15 +69,15 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
     private fun observeData() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.loadingState
-                    .collectIn(this) { state ->
-                        LogUtils.i("Loading",state)
-                        when (state) {
-                            is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
-                            is LoadingState.Bar -> if (state.isVisible) showLoadingBar() else dismissLoadingBar()
-                            is LoadingState.Clear -> clearLoading()
-                        }
-                    }
+//                vm.loadingState
+//                    .collectIn(this) { state ->
+//                        LogUtils.i("Loading",state)
+//                        when (state) {
+//                            is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
+//                            is LoadingState.Bar -> if (state.isVisible) showLoadingBar() else dismissLoadingBar()
+//                            is LoadingState.Clear -> clearLoading()
+//                        }
+//                    }
 
                 addObserver(this)
             }
@@ -106,29 +106,29 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
     // Loading
     // -------------------------------------------------------------------------
 
-    private fun showLoadingDialog() {
+    protected fun showLoadingDialog() {
         if (loadingDialog == null) {
             loadingDialog = LoadingDialog.with(this)
         }
         loadingDialog?.show()
     }
 
-    private fun dismissLoadingDialog() {
+    protected fun dismissLoadingDialog() {
         loadingDialog?.dismiss()
     }
 
-    private fun showLoadingBar() {
+    protected fun showLoadingBar() {
         if (loadingBarManager == null) {
             loadingBarManager = LoadingBarManager.attach(window.decorView)
         }
         loadingBarManager?.show()
     }
 
-    private fun dismissLoadingBar() {
+    protected fun dismissLoadingBar() {
         loadingBarManager?.dismiss()
     }
 
-    private fun clearLoading() {
+    protected fun clearLoading() {
         loadingDialog?.clear()
         loadingBarManager?.clear()
         loadingBarManager?.detach()

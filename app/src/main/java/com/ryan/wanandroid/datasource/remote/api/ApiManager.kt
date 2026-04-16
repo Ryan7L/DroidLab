@@ -12,7 +12,7 @@ private const val DEVELOPER_HOST = "DEVELOPER_HOST"
 object ApiManager {
     private val baseHostMap = mapOf(
         POETRY_HOST to "https://v2.jinrishici.com/",
-        WAN_ANDROID_HOST to "https://www.wanandroid.com/",
+        WAN_ANDROID_HOST to "https://wanandroid.com/",
         DEVELOPER_HOST to "https://gitee.com/goweii/WanAndroidServer/raw/master/"
     )
 
