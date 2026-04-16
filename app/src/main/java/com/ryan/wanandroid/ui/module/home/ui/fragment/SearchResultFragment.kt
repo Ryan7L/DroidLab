@@ -81,7 +81,7 @@ class SearchResultFragment : BaseMvvmFragment() {
                     if (v.isChecked) {
                         vm.collect(item, v)
                     } else {
-                        vm.uncollect(item, v)
+                        vm.unCollect(item, v)
                     }
                 }
             })

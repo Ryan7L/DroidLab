@@ -6,7 +6,6 @@ import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.request.MainRequest
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.base.BaseBean
@@ -15,7 +14,7 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 class ShareArticleViewModel: BaseViewModel() {
 
 
-    private val _event = createSharedFlow<UiState<Unit>>()//MutableSharedFlow<Result<Unit>>()
+    private val _event = createEvent<UiState<Unit>>()//MutableSharedFlow<Result<Unit>>()
 
     val event = _event.asSharedFlow()
 

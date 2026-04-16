@@ -6,7 +6,6 @@ import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.oldModel.model.UpdateBean
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
@@ -14,11 +13,11 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 class AboutViewModel : BaseViewModel() {
 
     // App 更新
-    private val _appVersionEvent = createSharedFlow<UiState<AppVersionResult>>()
+    private val _appVersionEvent = createEvent<UiState<AppVersionResult>>()
     val appVersionEvent = _appVersionEvent.asSharedFlow()
 
     // Beta 更新
-    private val _batesVersionEvent = createSharedFlow<UiState<AppVersionResult>>()
+    private val _batesVersionEvent = createEvent<UiState<AppVersionResult>>()
     val batesVersionEvent = _batesVersionEvent.asSharedFlow()
 
     /**

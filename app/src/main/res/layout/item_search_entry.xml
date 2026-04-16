@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 标签 -->
+    <TextView
+        android:id="@+id/key"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="5dp"
+        android:background="@drawable/bg_press_color_foreground_top_radius_max"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingHorizontal="15dp"
+        android:paddingVertical="5dp"
+        android:textColor="?attr/colorTextThird"
+        android:textSize="@dimen/text_auxiliary"
+        tools:text="@tools:sample/full_names" />
+
+    <!-- 删除按钮（悬浮在右上角） -->
+    <ImageView
+        android:id="@+id/remove"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_gravity="end|top"
+        android:layout_marginEnd="0dp"
+        android:layout_marginTop="0dp"
+        android:padding="3dp"
+        android:src="@drawable/ic_remove"
+        android:visibility="gone"
+        app:tint="?attr/colorIconAccent"
+        tools:visibility="visible" />
+
+</FrameLayout>

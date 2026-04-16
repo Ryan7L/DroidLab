@@ -2,7 +2,6 @@ package com.ryan.droidlab.core.base.mvvm.vm
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.LoadingState
 import io.reactivex.disposables.Disposable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -11,7 +10,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.core.RxLife
@@ -131,7 +129,7 @@ open class BaseViewModel : ViewModel() {
      * @param onBufferOverflow
      *  - 缓冲溢出策略
      */
-    protected fun <T> createSharedFlow(
+    protected fun <T> createEvent(
         replay: Int = 1,
         extraBufferCapacity: Int = 0,
         onBufferOverflow: BufferOverflow = BufferOverflow.SUSPEND
@@ -170,4 +168,23 @@ open class BaseViewModel : ViewModel() {
         rxLife?.destroy()
         rxLife = null
     }
+}
+sealed class Event<out T> {
+
+    data class Success<T>(val data: T) : Event<T>()
+
+    data class Error(
+        val message: String? = null,
+        val code: Int? = null,
+        val cause: Throwable? = null
+    ) : Event<Nothing>()
+}
+inline fun <T> Event<T>.onSuccess(block: (T) -> Unit): Event<T> {
+    if (this is Event.Success) block(data)
+    return this
+}
+
+inline fun <T> Event<T>.onError(block: (Event.Error) -> Unit): Event<T> {
+    if (this is Event.Error) block(this)
+    return this
 }

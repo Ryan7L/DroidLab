@@ -7,6 +7,7 @@ import android.widget.ImageView
 import androidx.fragment.app.activityViewModels
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
+import com.chad.library.adapter4.BaseMultiItemAdapter
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.utils.ext.collectIn
@@ -33,7 +34,7 @@ class SearchHistoryFragment : BaseMvvmFragment() {
         fun create() = SearchHistoryFragment()
     }
 
-    private lateinit var mHotAdapter: BaseQuickAdapter<HotKeyBean, BaseViewHolder>
+    private lateinit var mHotAdapter: BaseQuickAdapter<String, BaseViewHolder>
     private lateinit var mHistoryAdapter: BaseQuickAdapter<String, BaseViewHolder>
 
     private var mRemoveMode = false
@@ -44,32 +45,32 @@ class SearchHistoryFragment : BaseMvvmFragment() {
         vb.tvClean.setOnClickListener(this)
         vb.tvDown.setOnClickListener(this)
 
-        vb.rvHot.setNestedScrollingEnabled(false)
+        vb.rvHot.isNestedScrollingEnabled = false
         vb.rvHot.setHasFixedSize(true)
         vb.rvHot.layoutManager = FlexboxLayoutManager(context)
 
         mHotAdapter =
-            object : BaseQuickAdapter<HotKeyBean, BaseViewHolder>(R.layout.rv_item_search_hot) {
-                override fun convert(helper: BaseViewHolder, item: HotKeyBean) {
-                    helper.setText(R.id.tv_key, item.name)
+            object : BaseQuickAdapter<String, BaseViewHolder>(R.layout.item_search_entry) {
+                override fun convert(helper: BaseViewHolder, item: String) {
+                    helper.setText(R.id.key, item)
                 }
             }
         mHotAdapter.setOnItemClickListener { _, _, position ->
             val item = mHotAdapter.getItem(position) ?: return@setOnItemClickListener
-            search(item.name)
+            search(item)
         }
         vb.rvHot.adapter = mHotAdapter
 
         vb.rvHistory.layoutManager = FlexboxLayoutManager(context)
 
         mHistoryAdapter =
-            object : BaseQuickAdapter<String, BaseViewHolder>(R.layout.rv_item_search_history) {
+            object : BaseQuickAdapter<String, BaseViewHolder>(R.layout.item_search_entry) {
                 override fun convert(helper: BaseViewHolder, item: String) {
-                    helper.setText(R.id.tv_key, item)
-                    helper.addOnClickListener(R.id.iv_remove)
-                    val ivRemove = helper.getView<ImageView>(R.id.iv_remove)
+                    helper.setText(R.id.key, item)
+                    helper.addOnClickListener(R.id.remove)
+                    val ivRemove = helper.getView<ImageView>(R.id.remove)
                     if (!mRemoveModeChanging) {
-                        helper.setVisible(R.id.iv_remove, mRemoveMode)
+                        helper.setVisible(R.id.remove, mRemoveMode)
                     } else {
                         if (mRemoveMode) {
                             val scaleAnimation = ScaleAnimation(
@@ -200,7 +201,7 @@ class SearchHistoryFragment : BaseMvvmFragment() {
         if (index == 0) return
         if (index > 0) mHistoryAdapter.remove(index)
         mHistoryAdapter.addData(0, key)
-        val max = SettingUtils.getInstance().getSearchHistoryMaxCount()
+        val max = SettingUtils.getInstance().searchHistoryMaxCount
         val list = mHistoryAdapter.data
         if (list.size > max) {
             mHistoryAdapter.remove(list.size - 1)
@@ -221,7 +222,7 @@ class SearchHistoryFragment : BaseMvvmFragment() {
         }
     }
 
-    private fun getHotKeyListSuccess(data: List<HotKeyBean>) {
+    private fun getHotKeyListSuccess(data: List<String>) {
         mHotAdapter.setNewData(data)
     }
 

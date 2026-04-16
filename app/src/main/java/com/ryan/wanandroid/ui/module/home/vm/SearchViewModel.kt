@@ -21,7 +21,7 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class SearchViewModel: BaseViewModel() {
 
-    private val _hotKeyState = MutableStateFlow<Result<List<HotKeyBean>>?>(null)
+    private val _hotKeyState = MutableStateFlow<Result<List<String>>?>(null)
 
 
     private val _articleState = MutableStateFlow<Result<ArticleListBean>?>(null)
@@ -37,7 +37,7 @@ class SearchViewModel: BaseViewModel() {
 
             override fun onSuccess(code: Int, data: List<HotKeyBean>) {
                 viewModelScope.launch {
-                    _hotKeyState.value = Result.success(data)
+                    _hotKeyState.value = Result.success(data.map { it.name })
                 }
             }
 
@@ -58,7 +58,7 @@ class SearchViewModel: BaseViewModel() {
     }
 
     fun saveHistory(list: List<String>?) {
-        val max = SettingUtils.getInstance().getSearchHistoryMaxCount()
+        val max = SettingUtils.getInstance().searchHistoryMaxCount
         val saves = if (list != null && list.size > max) {
             list.subList(0, max - 1)
         } else {
@@ -94,7 +94,7 @@ class SearchViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(true)
+                item.isCollect = true
                 if (!v.isChecked) v.toggle()
                 CollectionEvent.postCollectWithArticleId(item.id)
             }
@@ -109,12 +109,12 @@ class SearchViewModel: BaseViewModel() {
         }))
     }
 
-    fun uncollect(item: ArticleBean, v: CollectView) {
+    fun unCollect(item: ArticleBean, v: CollectView) {
         addToRxLife(MainRequest.uncollectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(false)
+                item.isCollect = false
                 if (v.isChecked) v.toggle()
                 CollectionEvent.postUnCollectWithArticleId(item.id)
             }

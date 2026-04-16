@@ -26,7 +26,7 @@
         android:scrollbars="none"
         tools:itemCount="9"
         tools:layoutManager="GridLayoutManager"
-        tools:listitem="@layout/rv_item_knowledge_child"
+        tools:listitem="@layout/item_search_entry"
         tools:spanCount="3" />
 
     <LinearLayout

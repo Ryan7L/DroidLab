@@ -12,7 +12,6 @@ import io.reactivex.Observer
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +21,7 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class SettingViewModel: BaseViewModel() {
 
-    private val _logoutEvent = createSharedFlow<UiState<Int>>()//MutableSharedFlow<Result<Int>>()
+    private val _logoutEvent = createEvent<UiState<Int>>()//MutableSharedFlow<Result<Int>>()
 
     private val _cacheSizeState = MutableStateFlow("0kb")
 

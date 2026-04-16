@@ -14,7 +14,6 @@ import com.ryan.wanandroid.oldModel.model.LoginInfoEntity
 import com.ryan.wanandroid.oldModel.request.LoginRequest
 import com.ryan.wanandroid.oldModel.model.UserEntity
 import com.ryan.wanandroid.utils.UserUtils
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
@@ -22,7 +21,7 @@ import javax.crypto.Cipher
 
 class QuickAuthViewModel: BaseViewModel() {
 
-    private val _loginEvent = createSharedFlow<UiState<UserEntity>>(1)//MutableSharedFlow<Result<UserEntity>>()
+    private val _loginEvent = createEvent<UiState<UserEntity>>(1)//MutableSharedFlow<Result<UserEntity>>()
 
     val loginEvent = _loginEvent.asSharedFlow()
     private val spUtils = SPUtils.newInstance("authInfo")

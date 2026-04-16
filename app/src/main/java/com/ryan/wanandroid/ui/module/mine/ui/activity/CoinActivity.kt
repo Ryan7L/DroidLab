@@ -60,7 +60,7 @@ class CoinActivity : BaseMvvmActivity() {
 
         abc.getRightActionView(0).setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
-                WebDialog.create(this@CoinActivity, "https://www.wanandroid.com/blog/show/2653")
+                WebDialog.create(this@CoinActivity, "https://wanandroid.com/blog/show/2653")
                     .show()
             }
         })
