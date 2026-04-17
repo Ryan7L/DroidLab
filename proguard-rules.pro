@@ -48,10 +48,6 @@
 -ignorewarnings
 # 设置是否允许改变作用域
 -allowaccessmodification
-# 把混淆类中的方法名也混淆了
--useuniqueclassmembernames
-# apk 包内所有 class 的内部结构
--dump class_files.txt
 # 未混淆的类和成员
 -printseeds seeds_txt
 # 列出从apk中删除的代码

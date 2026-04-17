@@ -117,7 +117,7 @@ android {
         getByName("release") {
 
             isDebuggable    = false
-            isMinifyEnabled = false  // 混淆开关，上线建议设为 true
+            isMinifyEnabled = true  // 混淆开关，上线建议设为 true
             isShrinkResources = true // 资源压缩，isMinifyEnabled=true 时才生效
             signingConfig   = signingConfigs.getByName("release")
 
