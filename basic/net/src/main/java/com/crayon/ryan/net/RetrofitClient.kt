@@ -2,7 +2,7 @@ package com.crayon.ryan.net
 
 import android.content.Context
 import com.crayon.ryan.net.event.OkHttpEventListener
-import com.crayon.ryan.net.interceptor.HTTPDNSInterceptor
+//import com.crayon.ryan.net.interceptor.HTTPDNSInterceptor
 import com.crayon.ryan.net.interceptor.NoNetworkInterceptor
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
@@ -114,11 +114,11 @@ class RetrofitClient private constructor(private val context: Context) {
             // ---- 可选优化功能 ----
             if (enableOptimization) {
                 // 阿里云 HttpDns：替换系统 DNS，防劫持、降延迟
-                dns(OkHttpDNS.get(context))
+//                dns(OkHttpDNS.get(context))
 
                 // HttpDns 拦截器：在 URL 层面将域名替换为 IP（与 OkHttpDNS 功能重叠，二选一即可）
                 // 注意：同时启用时此拦截器会再做一次替换，可能影响 Host 头正确性
-                addInterceptor(HTTPDNSInterceptor(context))
+//                addInterceptor(HTTPDNSInterceptor(context))
 
                 // 本地磁盘缓存：50MB，结合 NoNetworkInterceptor 实现离线读缓存
                 val cacheDir = File(context.cacheDir, "http_cache")

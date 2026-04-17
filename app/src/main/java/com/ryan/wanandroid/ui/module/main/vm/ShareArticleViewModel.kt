@@ -27,13 +27,13 @@ class ShareArticleViewModel: BaseViewModel() {
             override fun onSuccess(code: Int, data: BaseBean?) {
                 ArticleShareEvent().post()
                viewModelScope.launch {
-                   _event.tryEmitEvent(UiState.Success(Unit))
+                   _event.emit(UiState.Success(Unit))
                }
             }
 
             override fun onFailed(code: Int, msg: String) {
                 viewModelScope.launch {
-                    _event.tryEmitEvent(UiState.Error(msg,code))
+                    _event.emit(UiState.Error(msg,code))
                 }
             }
 

@@ -31,6 +31,7 @@ android {
 }
 
 dependencies {
+    implementation (libs.mars.xlog)
     implementation(libs.androidx.core.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)
@@ -44,7 +45,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.alicloud.android.httpdns)
+//    implementation(libs.alicloud.android.httpdns)
     implementation(libs.persistentcookiejar)
 
 

@@ -58,57 +58,6 @@ open class BaseViewModel : ViewModel() {
         initial: UiState<T> = UiState.Idle
     ): MutableStateFlow<UiState<T>> = MutableStateFlow(initial)
 
-
-    // ==================== Channel（一次性事件） ====================
-
-    /**
-     * 创建 Channel（一次性事件）
-     *
-     * 使用场景：
-     * - Toast
-     * - 页面跳转
-     * - Dialog
-     *
-     * 特点：
-     * - 事件只消费一次
-     * - 不会重放（页面重建不会重复触发）
-     *
-     * 注意：
-     * - Channel 已被官方弱化，不建议复杂场景使用
-     * - UI层更推荐 SharedFlow 替代
-     */
-    protected fun <T> createChannel(
-        capacity: Int = Channel.BUFFERED, autoClose: Boolean = true
-    ): Channel<T> = Channel<T>(capacity).also {
-        if (autoClose) channels.add(it)
-    }
-
-    /**
-     * 转换为 Flow 给 UI 层使用（只读）
-     */
-    protected fun <T> Channel<T>.asEvent(): Flow<T> = receiveAsFlow()
-
-    /**
-     * 安全发送（非挂起）
-     *
-     * 使用 trySend：
-     * - 不会抛异常
-     * - Channel 关闭时自动失败
-     */
-    protected suspend fun <T> Channel<T>.safeSend(value: T) {
-        trySend(value)
-    }
-
-    /**
-     * 非挂起发送（推荐）
-     *
-     * 自动切到 viewModelScope，避免调用方必须在协程中
-     */
-    protected fun <T> Channel<T>.trySendEvent(value: T) {
-        viewModelScope.launch { safeSend(value) }
-    }
-
-
     // ==================== SharedFlow（事件 / 广播） ====================
 
     /**
@@ -130,7 +79,7 @@ open class BaseViewModel : ViewModel() {
      *  - 缓冲溢出策略
      */
     protected fun <T> createEvent(
-        replay: Int = 1,
+        replay: Int = 0,
         extraBufferCapacity: Int = 0,
         onBufferOverflow: BufferOverflow = BufferOverflow.SUSPEND
     ): MutableSharedFlow<T> = MutableSharedFlow(
@@ -139,31 +88,9 @@ open class BaseViewModel : ViewModel() {
         onBufferOverflow = onBufferOverflow
     )
 
-    /**
-     * 暴露只读 SharedFlow
-     */
-    protected fun <T> MutableSharedFlow<T>.asEvent(): SharedFlow<T> = asSharedFlow()
-
-    /**
-     * 发送事件（非挂起）
-     */
-    protected fun <T> MutableSharedFlow<T>.tryEmitEvent(value: T) {
-        viewModelScope.launch { emit(value) }
-    }
-
-    // ==================== Channel 生命周期管理 ====================
-
-    /**
-     * 所有 Channel 集合（用于统一关闭）
-     */
-    private val channels = mutableListOf<Channel<*>>()
-
     // ==================== 生命周期释放 ====================
     override fun onCleared() {
         super.onCleared()
-        // 关闭所有 Channel，防止内存泄漏
-        channels.forEach { it.close() }
-        channels.clear()
         // 销毁 Rx 生命周期
         rxLife?.destroy()
         rxLife = null

@@ -46,6 +46,7 @@ android{
 }
 
 dependencies {
+    implementation (libs.mars.xlog)
     implementation (libs.androidx.core)
     implementation (libs.androidx.core.ktx)
 
