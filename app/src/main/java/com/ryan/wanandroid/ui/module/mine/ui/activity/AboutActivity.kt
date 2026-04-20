@@ -109,10 +109,10 @@ class AboutActivity : BaseMvvmActivity() {
     override fun onSingleClick(v: View?) {
         when (v?.id) {
             R.id.ll_update -> vm.update(UPDATE_TYPE_NOTICE)
-            R.id.ll_web -> UrlOpenUtils.Companion.with("https://wanandroid.com")
+            R.id.ll_web -> UrlOpenUtils.Companion.with("https://www.wanandroid.com")
                 .title(tv_web.text.toString()).open(this)
 
-            R.id.ll_about -> UrlOpenUtils.Companion.with("https://wanandroid.com/about")
+            R.id.ll_about -> UrlOpenUtils.Companion.with("https://www.wanandroid.com/about")
                 .title(tv_about.text.toString()).open(this)
 
             R.id.ll_github -> UrlOpenUtils.Companion.with("https://github.com/goweii/WanAndroid")

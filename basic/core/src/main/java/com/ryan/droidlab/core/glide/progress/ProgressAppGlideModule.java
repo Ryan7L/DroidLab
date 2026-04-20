@@ -12,6 +12,7 @@ import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.module.AppGlideModule;
 import com.ryan.droidlab.utils.LogUtils;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
@@ -20,7 +21,11 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
+import okhttp3.HttpUrl;
+import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 /**
  * 描述：
@@ -67,8 +72,32 @@ public class ProgressAppGlideModule extends AppGlideModule {
         X509TrustManager trustManager = (X509TrustManager) trustAllCerts[0];
 
         OkHttpClient client = new OkHttpClient.Builder().sslSocketFactory(sslContext.getSocketFactory(), trustManager) // ✅ 必须两个参数
-                .hostnameVerifier((hostname, session) -> true).addInterceptor(new ProgressInterceptor()).build();
+                .hostnameVerifier((hostname, session) -> true).addInterceptor(new ProgressInterceptor())
+                .addInterceptor(new DomainReplaceInterceptor()).build();
         LogUtils.d("ProgressAppGlideModule", "getOkHttpClient down");
         return client;
+    }
+
+    static class DomainReplaceInterceptor implements Interceptor {
+
+        @Override
+        public Response intercept(Chain chain) throws IOException {
+            Request request = chain.request();
+            HttpUrl oldUrl = request.url();
+
+            // 判断域名
+            if ("www.wanandroid.com".equals(oldUrl.host())) {
+
+                HttpUrl newUrl = oldUrl.newBuilder()
+                        .host("wanandroid.com")
+                        .build();
+
+                request = request.newBuilder()
+                        .url(newUrl)
+                        .build();
+            }
+
+            return chain.proceed(request);
+        }
     }
 }

@@ -76,7 +76,7 @@ public class RxHttpRequestSetting extends DefaultRequestSetting {
     @Override
     public Interceptor[] getInterceptors() {
         return new Interceptor[]{
-                new GoweiiHostInterceptor()
+                new DomainReplaceInterceptor()
         };
     }
 }

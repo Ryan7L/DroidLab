@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.utils.web.interceptor
 
-import com.ryan.wanandroid.http.GoweiiHostInterceptor
+import com.ryan.wanandroid.http.DomainReplaceInterceptor
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -11,7 +11,7 @@ import okhttp3.Request
  */
 object WebHttpClient {
     private val okHttpClient: OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor(GoweiiHostInterceptor())
+        .addInterceptor(DomainReplaceInterceptor())
         .build()
 
     fun request(
