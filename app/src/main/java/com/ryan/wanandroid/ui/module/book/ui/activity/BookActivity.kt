@@ -83,7 +83,7 @@ class BookActivity : BaseMvvmActivity() {
             MultiStateUtils.toLoading(vb.msv)
             vm.getChapters(bookBean.id, currPage)
         }
-        vb.abl.addOnOffsetChangedListener(OnOffsetChangedListener { abl, offset ->
+        vb.abl.addOnOffsetChangedListener { abl, offset ->
             if (abs(offset) == abl.totalScrollRange) {
                 vb.abc.titleTextView.alpha = 1f
                 val color = ResUtils.getThemeColor(vb.abc, R.attr.colorMainOrSurface)
@@ -95,7 +95,7 @@ class BookActivity : BaseMvvmActivity() {
                 vb.abc.setBackgroundColor(color)
                 vb.llTop.alpha = 1f - (abs(offset).toFloat() / abl.totalScrollRange.toFloat())
             }
-        })
+        }
         vb.ctbl.post {
             vb.ctbl.minimumHeight = vb.abc.actionBar.height
             vb.ctbl.scrimVisibleHeightTrigger = vb.abc.actionBar.height

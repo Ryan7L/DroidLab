@@ -4,16 +4,23 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.chad.library.adapter4.util.setOnDebouncedItemClick
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.base.mvvm.vm.onEmpty
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.SmartRefreshUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentBookBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.ui.adapter.BookAdapter
-import com.ryan.wanandroid.oldModel.model.BookBean
 import com.ryan.wanandroid.ui.module.book.ui.activity.BookActivity
 import com.ryan.wanandroid.ui.module.book.vm.BookShelfViewModel
-import com.ryan.wanandroid.utils.MultiStateUtils
+import com.ryan.wanandroid.utils.ext.setEmptyAndErrorClick
+import com.ryan.wanandroid.utils.ext.setMultiListener
+import com.ryan.wanandroid.utils.ext.toContent
+import com.ryan.wanandroid.utils.ext.toEmpty
+import com.ryan.wanandroid.utils.ext.toError
+import com.ryan.wanandroid.utils.ext.toLoading
 import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
@@ -30,23 +37,12 @@ class BookShelfFragment : BaseMvvmFragment() {
 
     override fun initViews() {
         SmartRefreshUtils.with(vb.srl).pureScrollMode()
-        vb.srl.setOnMultiListener(object : SimpleOnMultiListener() {
-            override fun onFooterMoving(
-                footer: RefreshFooter?,
-                isDragging: Boolean,
-                percent: Float,
-                offset: Int,
-                footerHeight: Int,
-                maxDragHeight: Int
-            ) {
-                super.onFooterMoving(
-                    footer, isDragging, percent, offset, footerHeight, maxDragHeight
-                )
-                if (vb.srl.state != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
-                    vb.srl.closeHeaderOrFooter()
-                    CloseSecondFloorEvent().post()
-                }
+        vb.srl.setMultiListener(onFooterMoving = { _, isDragging, percent, _, _, _->
+            if (vb.srl.state != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
+                vb.srl.closeHeaderOrFooter()
+                CloseSecondFloorEvent().post()
             }
+            
         })
         vb.rv.layoutManager = GridLayoutManager(context, 3)
         adapter = BookAdapter()
@@ -54,14 +50,14 @@ class BookShelfFragment : BaseMvvmFragment() {
             BookActivity.start(requireContext(),adapter.getItem(i))
         }
         vb.rv.adapter = adapter
-        MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
-            MultiStateUtils.toLoading(vb.msv)
+        vb.msv.setEmptyAndErrorClick {
+            vb.msv.toLoading()
             vm.getList()
         }
     }
 
     override fun loadData() {
-        MultiStateUtils.toLoading(vb.msv)
+        vb.msv.toLoading()
         vm.getList()
     }
 
@@ -70,20 +66,14 @@ class BookShelfFragment : BaseMvvmFragment() {
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.bookState.collectIn(scope) {
-            it?.onSuccess { data ->
-                addBook(data)
-            }?.onFailure {
-                MultiStateUtils.toError(vb.msv)
+            it.onSuccess {data->
+                adapter.submitList(data)
+                vb.msv.toContent()
+            }.onEmpty {
+                vb.msv.toEmpty(true)
+            }.onError {
+                vb.msv.toError()
             }
-        }
-    }
-
-    private fun addBook(data:List<BookBean>){
-        if (data.isEmpty()){
-            MultiStateUtils.toEmpty(vb.msv,true)
-        }else{
-            adapter.submitList(data)
-            MultiStateUtils.toContent(vb.msv)
         }
     }
 }

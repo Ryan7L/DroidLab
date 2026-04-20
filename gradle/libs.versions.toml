@@ -22,7 +22,7 @@ flexbox = "2.0.1"
 fragmentKtx = "1.8.9"
 marsXlog = "1.2.6"
 material = "1.13.0"
-alicloudAndroidHttpdns = "2.3.0-intl"
+alicloudAndroidHttpdns = "2.6.8"
 
 glide = "5.0.5"
 gson = "2.13.2"

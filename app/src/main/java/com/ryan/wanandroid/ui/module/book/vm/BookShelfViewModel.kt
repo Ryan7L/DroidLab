@@ -2,6 +2,8 @@ package com.ryan.wanandroid.ui.module.book.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.base.mvvm.vm.emitError
+import com.ryan.droidlab.core.base.mvvm.vm.emitSuccessOrEmpty
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.model.BookBean
 import com.ryan.wanandroid.oldModel.request.BookRequest
@@ -11,7 +13,7 @@ import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class BookShelfViewModel : BaseViewModel() {
-    private val _bookState = MutableStateFlow<Result<List<BookBean>>?>(null)
+    private val _bookState = createUiStateFlow<List<BookBean>>()//MutableStateFlow<Result<List<BookBean>>?>(null)
 
     val bookState = _bookState.asStateFlow()
     fun getList() {
@@ -21,13 +23,15 @@ class BookShelfViewModel : BaseViewModel() {
 
             override fun onSuccess(code: Int, data: List<BookBean>) {
                 viewModelScope.launch {
-                    _bookState.value = Result.success(data)
+                    _bookState.emitSuccessOrEmpty(data,"没有数据"){
+                        data.isEmpty()
+                    }
                 }
             }
 
             override fun onFailed(code: Int, msg: String?) {
                 viewModelScope.launch {
-                    _bookState.value = Result.failure(Exception(msg))
+                    _bookState.emitError(msg,code)
                 }
             }
 
