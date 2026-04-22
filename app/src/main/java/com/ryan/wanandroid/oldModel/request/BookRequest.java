@@ -8,7 +8,7 @@ import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.oldModel.bean.PageBean;
+import com.ryan.wanandroid.model.dto.PageDto;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
 import com.ryan.wanandroid.oldModel.bean.BookBean;
 
@@ -26,13 +26,14 @@ public class BookRequest extends BaseRequest {
                 listener);
     }
 
-    public static void getBookChapterList(RxLife rxLife, int id, @IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
+    public static void getBookChapterList(RxLife rxLife, int id, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getChapterArticleList(page, id, 1),
                     false,
                     WanCache.CacheKey.CHAPTER_ARTICLE_LIST(id, page, 1),
-                    new TypeToken<PageBean<ArticleBean>>() {},
+                    new TypeToken<>() {
+                    },
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getChapterArticleList(page, id, 1), listener));

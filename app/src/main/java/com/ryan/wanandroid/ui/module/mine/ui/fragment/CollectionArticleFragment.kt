@@ -12,7 +12,7 @@ import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.ui.module.mine.vm.CollectionViewModel
@@ -140,7 +140,7 @@ class CollectionArticleFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop
         }
     }
 
-    private fun getCollectArticleListSuccess(data: PageBean<ArticleBean>) {
+    private fun getCollectArticleListSuccess(data: PageDto<ArticleBean>) {
         data.datas?.forEach { it.setCollect(true) }
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {

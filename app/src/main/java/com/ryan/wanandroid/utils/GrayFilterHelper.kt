@@ -26,7 +26,7 @@ object GrayFilterHelper : Application.ActivityLifecycleCallbacks {
 
     private fun refresh(activity: Activity) {
         val config = ConfigUtils.getInstance().config
-        if (config.isEnableAtNow() && config.grayFilter) {
+        if (config.enableNow && config.gray) {
             enable(activity)
         } else {
             disable(activity)

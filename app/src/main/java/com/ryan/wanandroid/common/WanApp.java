@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.common;
 
+import com.crayon.ryan.net.NetworkConfig;
 import com.ryan.droidlab.core.base.BaseApp;
 import com.ryan.droidlab.utils.InitTaskRunner;
 

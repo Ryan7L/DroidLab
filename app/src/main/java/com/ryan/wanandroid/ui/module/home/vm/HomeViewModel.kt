@@ -5,7 +5,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.bean.BannerBean
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.request.HomeRequest
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
@@ -23,7 +23,7 @@ class HomeViewModel: BaseViewModel() {
 
     private val _bannerState = MutableStateFlow<Result<List<BannerBean>>?>(null)
 
-    private val _articleState = MutableStateFlow<Result<PageBean<ArticleBean>>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
 
     private val _topArticleState = MutableStateFlow<Result<List<ArticleBean>>?>(null)
 
@@ -73,11 +73,11 @@ class HomeViewModel: BaseViewModel() {
 
     fun getArticleList(page: Int, refresh: Boolean) {
         HomeRequest.getArticleList(rxLife, refresh, page,
-            object : RequestListener<PageBean<ArticleBean>> {
+            object : RequestListener<PageDto<ArticleBean>> {
 
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
+                override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
                     isGetArticleListSuccess = true
                     viewModelScope.launch {
                         _articleState.value = Result.success(data)

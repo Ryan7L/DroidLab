@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
@@ -16,16 +16,16 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class UserArticleViewModel: BaseViewModel() {
 
-    private val _userArticleState = MutableStateFlow<Result<PageBean<ArticleBean>>?>(null)
+    private val _userArticleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
 
     val userArticleState = _userArticleState.asStateFlow()
 
 
     fun getUserArticleListCache(page: Int) {
-        MainRequest.getUserArticleListCache(page, object : RequestListener<PageBean<ArticleBean>> {
+        MainRequest.getUserArticleListCache(page, object : RequestListener<PageDto<ArticleBean>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
                 viewModelScope.launch {
                     _userArticleState.value = Result.success(data)
                 }
@@ -40,10 +40,10 @@ class UserArticleViewModel: BaseViewModel() {
     }
 
     fun getUserArticleList(page: Int, refresh: Boolean) {
-        MainRequest.getUserArticleList(rxLife, refresh, page, object : RequestListener<PageBean<ArticleBean>> {
+        MainRequest.getUserArticleList(rxLife, refresh, page, object : RequestListener<PageDto<ArticleBean>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
                 viewModelScope.launch {
                     _userArticleState.value = Result.success(data)
                 }

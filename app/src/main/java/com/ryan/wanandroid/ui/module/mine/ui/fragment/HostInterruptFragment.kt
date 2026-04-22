@@ -13,7 +13,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentHostInterruptBinding
 import com.ryan.wanandroid.ui.adapter.HostInterruptAdapter
 import com.ryan.wanandroid.ui.dialog.AddHostDialog
-import com.ryan.wanandroid.oldModel.bean.HostEntity
+import com.ryan.wanandroid.model.model.HostModel
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView
@@ -51,11 +51,11 @@ class HostInterruptFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             setOnItemChildClickListener { _, _, position -> remove(position) }
             setOnItemClickListener { _, _, position ->
                 val item = data[position]
-                item.isEnable = !item.isEnable
+                item.enable = !item.enable
                 notifyItemChanged(position)
             }
             setOnCheckedChangeListener { position, isChecked ->
-                data[position].isEnable = isChecked
+                data[position].enable = isChecked
             }
         }
 
@@ -64,7 +64,7 @@ class HostInterruptFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         footer.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
                 AddHostDialog.show(context) { data ->
-                    mAdapter.addData(HostEntity(data, true))
+                    mAdapter.addData(HostModel(data, true))
                 }
             }
         })

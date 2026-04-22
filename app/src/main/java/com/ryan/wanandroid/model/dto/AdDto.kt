@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.oldModel.bean
+package com.ryan.wanandroid.model.dto
 
 import android.text.TextUtils
 import java.util.Locale
@@ -18,7 +18,7 @@ import java.util.Locale
  *   }
  *
  */
-data class AdvertBean(
+data class AdDto(
     val _showMode_: String,
     val showMode: String,
     val _showAtDate_: String,
@@ -28,20 +28,7 @@ data class AdvertBean(
     val route: String,
     val image: String
     
-){
-    fun shouldShowAtNow(): Boolean {
-        if (( image.isBlank()) && TextUtils.isEmpty(image)) {
-            return false
-        }
-        val list = DateRangeEntity.parse(showAtDate) ?: return true
-        for (entity in list) {
-            if (entity.containsNow()) {
-                return true
-            }
-        }
-        return false
-    }
-}
+)
 enum class ShowMode {
     DO_NOT_SHOW,
     ONCE_OF_DAY,

@@ -12,8 +12,6 @@ import com.jakewharton.disklrucache.DiskLruCache;
 import com.ryan.droidlab.utils.coder.MD5Coder;
 import com.ryan.droidlab.utils.file.CacheUtils;
 import com.ryan.droidlab.utils.listener.SimpleListener;
-import com.ryan.wanandroid.oldModel.bean.PageBean;
-import com.ryan.wanandroid.oldModel.model.ArticleBean;
 import com.ryan.wanandroid.utils.UserUtils;
 
 import java.io.File;

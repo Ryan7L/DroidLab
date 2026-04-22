@@ -18,7 +18,7 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.oldModel.bean.NativeAdBean
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.module.main.vm.UserArticleViewModel
@@ -174,7 +174,7 @@ class SquareFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getUserArticleListSuccess(data: PageBean<ArticleBean>) {
+    private fun getUserArticleListSuccess(data: PageDto<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             // 保留广告条目位置

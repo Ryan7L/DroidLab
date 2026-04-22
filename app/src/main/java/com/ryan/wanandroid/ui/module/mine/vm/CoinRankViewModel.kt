@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.bean.CoinInfoBean
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.request.MineRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +13,7 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class CoinRankViewModel : BaseViewModel() {
     
-    private val _coinRankState = MutableStateFlow<Result<PageBean<CoinInfoBean>>?>(null)
+    private val _coinRankState = MutableStateFlow<Result<PageDto<CoinInfoBean>>?>(null)
     
     val coinRankState = _coinRankState.asStateFlow()
     
@@ -21,10 +21,10 @@ class CoinRankViewModel : BaseViewModel() {
         addToRxLife(
             MineRequest.getCoinRankList(
                 page,
-                object : RequestListener<PageBean<CoinInfoBean>> {
+                object : RequestListener<PageDto<CoinInfoBean>> {
                     override fun onStart() {}
                     
-                    override fun onSuccess(code: Int, data: PageBean<CoinInfoBean>) {
+                    override fun onSuccess(code: Int, data: PageDto<CoinInfoBean>) {
                         viewModelScope.launch {
                             _coinRankState.value = Result.success(data)
                             

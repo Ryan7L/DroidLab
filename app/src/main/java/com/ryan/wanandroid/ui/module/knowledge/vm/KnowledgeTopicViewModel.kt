@@ -5,7 +5,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.request.KnowledgeRequest
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
@@ -18,13 +18,13 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class KnowledgeTopicViewModel: BaseViewModel() {
 
-    private val _knowledgeArticleState = MutableStateFlow<Result<PageBean<ArticleBean>>?>(null)
+    private val _knowledgeArticleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
 
     val knowledgeArticleState = _knowledgeArticleState.asStateFlow()
 
     fun getKnowledgeArticleListCache(id: Int, page: Int) {
-        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<PageBean<ArticleBean>>() {
-            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
+        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<PageDto<ArticleBean>>() {
+            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
                 viewModelScope.launch {
                     _knowledgeArticleState.value = Result.success(data)
                 }
@@ -35,8 +35,8 @@ class KnowledgeTopicViewModel: BaseViewModel() {
     }
 
     fun getKnowledgeArticleList(id: Int, page: Int, refresh: Boolean) {
-        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<PageBean<ArticleBean>>() {
-            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
+        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<PageDto<ArticleBean>>() {
+            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
                 viewModelScope.launch {
                     _knowledgeArticleState.value = Result.success(data)
                 }

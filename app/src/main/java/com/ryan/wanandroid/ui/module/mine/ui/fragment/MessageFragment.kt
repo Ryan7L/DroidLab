@@ -16,7 +16,7 @@ import com.ryan.wanandroid.databinding.FragmentMessageUnreadBinding
 import com.ryan.wanandroid.event.MessageDeleteEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
 import com.ryan.wanandroid.oldModel.bean.MessageBean
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.ui.adapter.MessageReadedAdapter
 import com.ryan.wanandroid.ui.adapter.MessageUnreadAdapter
 import com.ryan.wanandroid.ui.module.mine.vm.MessageViewModel
@@ -172,7 +172,7 @@ class MessageFragment : BaseMvvmFragment() {
     }
 
     /** 列表数据到达后的统一处理 */
-    private fun onListLoaded(data: PageBean<MessageBean>) {
+    private fun onListLoaded(data: PageDto<MessageBean>) {
         if (data.curPage == PAGE_START) {
             mAdapter.setNewData(data.datas)
             mAdapter.setEnableLoadMore(true)

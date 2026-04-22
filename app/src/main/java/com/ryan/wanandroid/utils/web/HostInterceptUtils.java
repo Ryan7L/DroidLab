@@ -4,7 +4,7 @@ import android.text.TextUtils;
 
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.bean.HostEntity;
+import com.ryan.wanandroid.model.model.HostModel;
 import com.ryan.wanandroid.utils.SettingUtils;
 
 import java.util.List;
@@ -39,20 +39,20 @@ public class HostInterceptUtils {
     }
 
     public static boolean isWhiteHost(String host) {
-        List<HostEntity> list = SettingUtils.getInstance().getHostWhiteIntercept();
-        for (HostEntity entity : list) {
+        List<HostModel> list = SettingUtils.getInstance().getHostWhiteIntercept();
+        for (HostModel entity : list) {
             if (TextUtils.equals(entity.getHost(), host)) {
-                return entity.isEnable();
+                return entity.getEnable();
             }
         }
         return false;
     }
 
     public static boolean isBlackHost(String host) {
-        List<HostEntity> list = SettingUtils.getInstance().getHostBlackIntercept();
-        for (HostEntity entity : list) {
+        List<HostModel> list = SettingUtils.getInstance().getHostBlackIntercept();
+        for (HostModel entity : list) {
             if (TextUtils.equals(entity.getHost(), host)) {
-                return entity.isEnable();
+                return entity.getEnable();
             }
         }
         return false;

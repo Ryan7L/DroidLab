@@ -17,7 +17,7 @@ import com.ryan.wanandroid.databinding.ActivityMineShareBinding
 import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
@@ -165,7 +165,7 @@ class MineShareActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getMineShareArticleListSuccess(data: PageBean<ArticleBean>) {
+    private fun getMineShareArticleListSuccess(data: PageDto<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)

@@ -4,24 +4,24 @@ import com.ryan.wanandroid.common.Constant;
 import com.ryan.wanandroid.oldModel.bean.BookBean;
 import com.ryan.wanandroid.oldModel.bean.CoinInfoBean;
 import com.ryan.wanandroid.oldModel.bean.CoinRecordBean;
-import com.ryan.wanandroid.oldModel.bean.PageBean;
+import com.ryan.wanandroid.model.dto.PageDto;
 import com.ryan.wanandroid.oldModel.bean.DailyNewsResponse;
 import com.ryan.wanandroid.oldModel.bean.BannerBean;
 import com.ryan.wanandroid.oldModel.bean.HotKeyBean;
 import com.ryan.wanandroid.oldModel.model.LoginBean;
-import com.ryan.wanandroid.oldModel.bean.AdvertBean;
+import com.ryan.wanandroid.model.dto.AdDto;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
-import com.ryan.wanandroid.oldModel.bean.BetaUserBean;
+import com.ryan.wanandroid.model.dto.TestUserDto;
 import com.ryan.wanandroid.oldModel.model.ChapterBean;
 import com.ryan.wanandroid.oldModel.model.CollectionLinkBean;
-import com.ryan.wanandroid.oldModel.bean.ConfigBean;
+import com.ryan.wanandroid.model.dto.ConfigDto;
 import com.ryan.wanandroid.oldModel.bean.JinrishiciBean;
 import com.ryan.wanandroid.oldModel.bean.RecommendBean;
 import com.ryan.wanandroid.oldModel.bean.UpdateBean;
 import com.ryan.wanandroid.oldModel.model.UsefulWebBean;
 import com.ryan.wanandroid.oldModel.model.UserPageBean;
 import com.ryan.wanandroid.oldModel.bean.WebArticleUrlRegexBean;
-import com.ryan.wanandroid.oldModel.bean.AboutMeBean;
+import com.ryan.wanandroid.model.dto.DeveloperInfoDto;
 import com.ryan.wanandroid.oldModel.bean.MessageBean;
 import com.ryan.wanandroid.oldModel.model.UserInfoBean;
 import com.ryan.wanandroid.oldModel.model.NaviBean;
@@ -87,15 +87,15 @@ public class WanApi extends Api {
 
         @GET("https://goweii/about/about_me.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AboutMeBean>> getAboutMe();
+        Observable<WanResponse<DeveloperInfoDto>> getAboutMe();
 
         @GET("https://goweii/config/config.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<ConfigBean>> getConfig();
+        Observable<WanResponse<ConfigDto>> getConfig();
 
         @GET("https://goweii/advert/advert.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AdvertBean>> getAdvert();
+        Observable<WanResponse<AdDto>> getAdvert();
 
         @GET("https://goweii/advert/recommend.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
@@ -107,7 +107,7 @@ public class WanApi extends Api {
 
         @GET("https://goweii/update/beta/users.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<List<BetaUserBean>>> betaUsers();
+        Observable<WanResponse<List<TestUserDto>>> betaUsers();
 
         /**
          * 登录
@@ -157,8 +157,8 @@ public class WanApi extends Api {
          * 公众号页码：拼接在 url 中，eg:1
          */
         @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getWxArticleList(@Path("id") int id,
-                                                                  @Path("page") int page);
+        Observable<WanResponse<PageDto<ArticleBean>>> getWxArticleList(@Path("id") int id,
+                                                                       @Path("page") int page);
 
         /**
          * 在某个公众号中搜索历史文章
@@ -169,9 +169,9 @@ public class WanApi extends Api {
          * 公众号页码：拼接在 url 中，eg:1
          */
         @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getWxArticleList(@Path("id") int id,
-                                                                  @Path("page") int page,
-                                                                  @Query("k") String key);
+        Observable<WanResponse<PageDto<ArticleBean>>> getWxArticleList(@Path("id") int id,
+                                                                       @Path("page") int page,
+                                                                       @Query("k") String key);
 
         /**
          * 项目分类
@@ -188,8 +188,8 @@ public class WanApi extends Api {
          * 页码：拼接在链接中，从1开始。
          */
         @GET("project/list/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getProjectArticleList(@Path("page") int page,
-                                                                       @Query("cid") int id);
+        Observable<WanResponse<PageDto<ArticleBean>>> getProjectArticleList(@Path("page") int page,
+                                                                            @Query("cid") int id);
 
         /**
          * 置顶文章
@@ -204,7 +204,7 @@ public class WanApi extends Api {
          * 参数：页码，拼接在连接中，从0开始。
          */
         @GET("article/list/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getArticleList(@Path("page") int page);
+        Observable<WanResponse<PageDto<ArticleBean>>> getArticleList(@Path("page") int page);
 
         /**
          * 首页banner
@@ -234,8 +234,8 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("article/query/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> search(@Path("page") int page,
-                                                        @Field("k") String key);
+        Observable<WanResponse<PageDto<ArticleBean>>> search(@Path("page") int page,
+                                                             @Field("k") String key);
 
         /**
          * 搜索热词
@@ -257,9 +257,9 @@ public class WanApi extends Api {
          * 页码：拼接在链接上，从0开始。
          */
         @GET("article/list/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getChapterArticleList(@Path("page") int page,
-                                                                       @Query("cid") int id,
-                                                                       @Query("order_type") int orderType);
+        Observable<WanResponse<PageDto<ArticleBean>>> getChapterArticleList(@Path("page") int page,
+                                                                            @Query("cid") int id,
+                                                                            @Query("order_type") int orderType);
 
         /**
          * 收藏文章列表
@@ -267,7 +267,7 @@ public class WanApi extends Api {
          * 参数： 页码：拼接在链接中，从0开始。
          */
         @GET("lg/collect/list/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getCollectArticleList(@Path("page") int page);
+        Observable<WanResponse<PageDto<ArticleBean>>> getCollectArticleList(@Path("page") int page);
 
         /**
          * 收藏网站列表
@@ -373,13 +373,13 @@ public class WanApi extends Api {
          * 未读消息列表
          */
         @GET("message/lg/unread_list/{page}/json")
-        Observable<WanResponse<PageBean<MessageBean>>> getMessageUnreadList(@Path("page") int page);
+        Observable<WanResponse<PageDto<MessageBean>>> getMessageUnreadList(@Path("page") int page);
 
         /**
          * 已读消息列表
          */
         @GET("message/lg/readed_list/{page}/json")
-        Observable<WanResponse<PageBean<MessageBean>>> getMessageReadList(@Path("page") int page);
+        Observable<WanResponse<PageDto<MessageBean>>> getMessageReadList(@Path("page") int page);
 
         /**
          * 删除消息
@@ -392,14 +392,14 @@ public class WanApi extends Api {
          * page 1开始
          */
         @GET("lg/coin/list/{page}/json")
-        Observable<WanResponse<PageBean<CoinRecordBean>>> getCoinRecordList(@Path("page") int page);
+        Observable<WanResponse<PageDto<CoinRecordBean>>> getCoinRecordList(@Path("page") int page);
 
         /**
          * 积分排行榜接口
          * page 1开始
          */
         @GET("coin/rank/{page}/json")
-        Observable<WanResponse<PageBean<CoinInfoBean>>> getCoinRankList(@Path("page") int page);
+        Observable<WanResponse<PageDto<CoinInfoBean>>> getCoinRankList(@Path("page") int page);
 
         /**
          * 广场列表数据
@@ -407,7 +407,7 @@ public class WanApi extends Api {
          * page 0开始
          */
         @GET("user_article/list/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getUserArticleList(@Path("page") int page);
+        Observable<WanResponse<PageDto<ArticleBean>>> getUserArticleList(@Path("page") int page);
 
         /**
          * 分享人对应列表数据
@@ -447,7 +447,7 @@ public class WanApi extends Api {
          * pageId,拼接在链接上，例如上面的1
          */
         @GET("wenda/list/{page}/json")
-        Observable<WanResponse<PageBean<ArticleBean>>> getQuestionList(@Path("page") int page);
+        Observable<WanResponse<PageDto<ArticleBean>>> getQuestionList(@Path("page") int page);
 
         /**
          * 教程列表

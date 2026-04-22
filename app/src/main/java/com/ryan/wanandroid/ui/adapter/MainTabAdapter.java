@@ -12,22 +12,22 @@ import com.ryan.droidlab.core.adapter.TabFragmentPagerAdapter;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Config;
-import com.ryan.wanandroid.oldModel.bean.TabEntity;
+import com.ryan.wanandroid.model.model.TabItemModel;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 
 /**
  * @author CuiZhen
  * @date 2020/3/22
  */
-public class MainTabAdapter implements TabFragmentPagerAdapter.Page.TabAdapter<TabEntity> {
+public class MainTabAdapter implements TabFragmentPagerAdapter.Page.TabAdapter<TabItemModel> {
     @SuppressLint("SetTextI18n")
     @Override
-    public void onBindData(@NonNull View view, @NonNull TabEntity data, boolean selected) {
+    public void onBindData(@NonNull View view, @NonNull TabItemModel data, boolean selected) {
         ImageView iv_tab_icon = view.findViewById(R.id.iv_tab_icon);
         TextView tv_tab_name = view.findViewById(R.id.tv_tab_name);
         TextView tv_tab_msg = view.findViewById(R.id.tv_tab_msg);
-        iv_tab_icon.setImageResource(data.getTabIcon());
-        tv_tab_name.setText(data.getTabName());
+        iv_tab_icon.setImageResource(data.getIconResId());
+        tv_tab_name.setText(data.getName());
         if (selected) {
             iv_tab_icon.setColorFilter(ResUtils.getThemeColor(iv_tab_icon, R.attr.colorIconMain));
             tv_tab_name.setTextColor(ResUtils.getThemeColor(tv_tab_name, R.attr.colorTextMain));

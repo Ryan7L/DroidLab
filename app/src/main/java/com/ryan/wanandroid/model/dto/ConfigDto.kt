@@ -1,4 +1,5 @@
-package com.ryan.wanandroid.oldModel.bean
+package com.ryan.wanandroid.model.dto
+
 
 /**
  *      {
@@ -17,7 +18,7 @@ package com.ryan.wanandroid.oldModel.bean
  *     }
  *
  */
-data class ConfigBean(
+data class ConfigDto(
     val grayFilter: Boolean,
     val theme: String,
     val homeTitle: String,
@@ -29,13 +30,5 @@ data class ConfigBean(
     val _theme_: String,
     val _enableAtDate_: String
 ){
-    fun isEnableAtNow(): Boolean {
-        val list = DateRangeEntity.parse(enableAtDate) ?: return true
-        for (entity in list) {
-            if (entity.containsNow()) {
-                return true
-            }
-        }
-        return false
-    }
+
 }

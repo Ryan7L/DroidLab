@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.oldModel.bean.ConfigBean;
+import com.ryan.wanandroid.model.model.ConfigModel;
 
 /**
  * @author CuiZhen
@@ -22,7 +22,7 @@ public class ConfigUtils {
     private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
     private final Gson mGson = new Gson();
 
-    private ConfigBean mConfigBean = null;
+    private ConfigModel mConfigModel = null;
 
     private static class Holder {
         private static final ConfigUtils INSTANCE = new ConfigUtils();
@@ -36,37 +36,37 @@ public class ConfigUtils {
     }
 
     @NonNull
-    public ConfigBean getConfig() {
-        if (mConfigBean != null) {
-            return mConfigBean;
+    public ConfigModel getConfig() {
+        if (mConfigModel != null) {
+            return mConfigModel;
         }
         String json = mSPUtils.get(KEY_CONFIG, "");
         try {
-            mConfigBean = mGson.fromJson(json, ConfigBean.class);
+            mConfigModel = mGson.fromJson(json, ConfigModel.class);
         } catch (JsonSyntaxException e) {
             e.printStackTrace();
         }
-        if (mConfigBean == null) {
+        if (mConfigModel == null) {
             setConfig(null);
         }
-        return mConfigBean;
+        return mConfigModel;
     }
 
-    public void setConfig(@Nullable ConfigBean configBean) {
-        if (configBean == null) {
-            mConfigBean = new ConfigBean(false,"","","","","",0,null,"","[]");
+    public void setConfig(@Nullable ConfigModel configModel) {
+        if (configModel == null) {
+            mConfigModel = new ConfigModel(false,"","","","","",0,false);
         } else {
-            mConfigBean = configBean;
+            mConfigModel = configModel;
         }
-        mSPUtils.save(KEY_CONFIG, mGson.toJson(mConfigBean));
+        mSPUtils.save(KEY_CONFIG, mGson.toJson(mConfigModel));
         GrayFilterHelper.INSTANCE.refresh();
     }
 
     @Nullable
     public String getThemeName() {
-        ConfigBean configBean = getConfig();
-        if (configBean.isEnableAtNow() && !TextUtils.isEmpty(configBean.getTheme())) {
-            return configBean.getTheme();
+        ConfigModel configModel = getConfig();
+        if (configModel.getEnableNow() && !TextUtils.isEmpty(configModel.getTheme())) {
+            return configModel.getTheme();
         }
         return null;
     }

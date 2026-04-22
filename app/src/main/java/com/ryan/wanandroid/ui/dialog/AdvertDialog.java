@@ -18,7 +18,7 @@ import androidx.annotation.Nullable;
 
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.bean.AdvertBean;
+import com.ryan.wanandroid.model.model.AdModel;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.router.Router;
 import com.ryan.wanandroid.widget.ParallaxStackLayout;
@@ -29,7 +29,7 @@ import per.goweii.anylayer.dialog.DialogLayer;
 import per.goweii.anylayer.utils.AnimatorHelper;
 
 public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
-    private AdvertBean advertBean;
+    private AdModel adModel;
     private ValueAnimator closeAnimator = null;
 
     private Integer mActivityRequestedOrientation = null;
@@ -47,8 +47,8 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         getActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
     }
 
-    public AdvertDialog setAdvertBean(AdvertBean advertBean) {
-        this.advertBean = advertBean;
+    public AdvertDialog setAdModel(AdModel adModel) {
+        this.adModel = adModel;
         return this;
     }
 
@@ -76,22 +76,22 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
     public void onAttach() {
         super.onAttach();
         MaterialProgressBar pb_close = requireView(R.id.dialog_advert_pb_close);
-        if (advertBean.getDuration() > 0) {
+        if (adModel.getDuration() > 0) {
             pb_close.setVisibility(View.VISIBLE);
-            pb_close.setMax(advertBean.getDuration());
-            pb_close.setProgress(advertBean.getDuration());
+            pb_close.setMax((int) adModel.getDuration());
+            pb_close.setProgress((int) adModel.getDuration());
         } else {
             pb_close.setVisibility(View.INVISIBLE);
         }
         ParallaxStackLayout psl = requireView(R.id.dialog_advert_psl);
         psl.removeAllViews();
-        fillBySingleImage(psl, advertBean.getImage());
+        fillBySingleImage(psl, adModel.getImg());
     }
 
     @Override
     protected void onPostShow() {
         super.onPostShow();
-        if (advertBean.getDuration() > 0) {
+        if (adModel.getDuration() > 0) {
             startCloseAnimator();
         }
     }
@@ -113,10 +113,10 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
     }
 
     private void handleRouteTo() {
-        if (TextUtils.isEmpty(advertBean.getRoute())) {
+        if (TextUtils.isEmpty(adModel.getRoute())) {
             return;
         }
-        Router.routeTo(advertBean.getRoute());
+        Router.routeTo(adModel.getRoute());
         dismiss();
     }
 
@@ -142,14 +142,14 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
 
 
     private void startCloseAnimator() {
-        closeAnimator = ValueAnimator.ofInt(advertBean.getDuration(), 0);
+        closeAnimator = ValueAnimator.ofInt((int) adModel.getDuration(), 0);
         closeAnimator.setInterpolator(new LinearInterpolator());
-        closeAnimator.setDuration(advertBean.getDuration());
+        closeAnimator.setDuration(adModel.getDuration());
         closeAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
             public void onAnimationUpdate(ValueAnimator animation) {
                 MaterialProgressBar pb_close = requireView(R.id.dialog_advert_pb_close);
-                pb_close.setMax(advertBean.getDuration());
+                pb_close.setMax((int) adModel.getDuration());
                 pb_close.setProgress((int) animation.getAnimatedValue());
             }
         });

@@ -2,7 +2,6 @@ package com.crayon.ryan.net
 
 import android.content.Context
 import com.crayon.ryan.net.event.OkHttpEventListener
-//import com.crayon.ryan.net.interceptor.HTTPDNSInterceptor
 import com.crayon.ryan.net.interceptor.NoNetworkInterceptor
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
@@ -63,6 +62,22 @@ class RetrofitClient private constructor(private val context: Context) {
         fun clearCache() {
             retrofitCache.clear()
         }
+        val DEFAULT_JSON = Json {
+            /** 忽略服务器多余字段 */
+            ignoreUnknownKeys = true
+            
+            /** null 不写入 JSON */
+            explicitNulls = false
+            
+            /** 容错 JSON */
+            isLenient = true
+            
+            /** 默认值支持 */
+            encodeDefaults = true
+            
+            /** 防止接口返回 null 崩溃 */
+            coerceInputValues = true
+        }
     }
 
     // ----------------------------- OkHttpClient 构建 -----------------------------
@@ -96,11 +111,12 @@ class RetrofitClient private constructor(private val context: Context) {
             connectionPool(ConnectionPool(8, 10, TimeUnit.SECONDS))
 
             // ---- SSL 配置（仅开发/测试环境使用，生产环境应使用正规证书）----
-            TrustAllCerts.Companion.createSSLSocketFactory()?.let { factory ->
-                sslSocketFactory(factory, TrustAllCerts())
+            if (config.isDebug) {
+                TrustAllCerts.createSSLSocketFactory()?.let { factory ->
+                    sslSocketFactory(factory, TrustAllCerts())
+                }
+                hostnameVerifier(TrustAllCerts.TrustAllHostnameVerifier())
             }
-            hostnameVerifier(TrustAllCerts.TrustAllHostnameVerifier())
-
             // ---- 性能监控 ----
             // 每个请求独立创建监听器实例，记录 DNS/TCP/TLS/响应各阶段耗时
             eventListenerFactory(OkHttpEventListener.Companion.FACTORY)
@@ -113,13 +129,6 @@ class RetrofitClient private constructor(private val context: Context) {
 
             // ---- 可选优化功能 ----
             if (enableOptimization) {
-                // 阿里云 HttpDns：替换系统 DNS，防劫持、降延迟
-//                dns(OkHttpDNS.get(context))
-
-                // HttpDns 拦截器：在 URL 层面将域名替换为 IP（与 OkHttpDNS 功能重叠，二选一即可）
-                // 注意：同时启用时此拦截器会再做一次替换，可能影响 Host 头正确性
-//                addInterceptor(HTTPDNSInterceptor(context))
-
                 // 本地磁盘缓存：50MB，结合 NoNetworkInterceptor 实现离线读缓存
                 val cacheDir = File(context.cacheDir, "http_cache")
                 cache(Cache(cacheDir, 50 * 1024 * 1024L))
@@ -142,23 +151,7 @@ class RetrofitClient private constructor(private val context: Context) {
         hostType: String,
         enableOptimization: Boolean,
         logLevel: HttpLoggingInterceptor.Level?,
-        json: Json = Json {
-
-            /** 忽略服务器多余字段 */
-            ignoreUnknownKeys = true
-
-            /** null 不写入 JSON */
-            explicitNulls = false
-
-            /** 容错 JSON */
-            isLenient = true
-
-            /** 默认值支持 */
-            encodeDefaults = true
-
-            /** 防止接口返回 null 崩溃 */
-            coerceInputValues = true
-        }
+        json: Json = DEFAULT_JSON
     ): Retrofit {
         val baseUrl = NetworkConfig.getInstance().getBaseUrl(hostType)
             ?: throw IllegalArgumentException(
@@ -191,29 +184,14 @@ class RetrofitClient private constructor(private val context: Context) {
         hostType: String,
         enableOptimization: Boolean = true,
         logLevel: HttpLoggingInterceptor.Level? = null,
-        json: Json = Json {
-
-            /** 忽略服务器多余字段 */
-            ignoreUnknownKeys = true
-
-            /** null 不写入 JSON */
-            explicitNulls = false
-
-            /** 容错 JSON */
-            isLenient = true
-
-            /** 默认值支持 */
-            encodeDefaults = true
-
-            /** 防止接口返回 null 崩溃 */
-            coerceInputValues = true
-        }
+        json: Json = DEFAULT_JSON
     ): T {
         val cacheKey = "${hostType}_${enableOptimization}_${logLevel?.name ?: "default"}"
-
-        // getOrPut 是线程安全的原子操作，不会重复创建 Retrofit
-        val retrofit = retrofitCache.getOrPut(cacheKey) {
-            createRetrofit(hostType, enableOptimization, logLevel,json)
+        
+        // 双重检查锁,保证原子操作
+        val retrofit = retrofitCache[cacheKey] ?: synchronized(retrofitCache) {
+            retrofitCache[cacheKey] ?: createRetrofit(hostType, enableOptimization, logLevel, json)
+                .also { retrofitCache[cacheKey] = it }
         }
 
         return retrofit.create(serviceClass)

@@ -43,8 +43,8 @@ import com.ryan.wanandroid.ui.module.home.vm.HomeViewModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.dialog.WebDialog
 import com.ryan.wanandroid.oldModel.model.ArticleBean
-import com.ryan.wanandroid.oldModel.bean.ConfigBean
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
+import com.ryan.wanandroid.model.model.ConfigModel
 import com.ryan.wanandroid.oldModel.bean.RecommendBean
 import com.ryan.wanandroid.ui.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.utils.BottomDrawerViewOutlineProvider
@@ -427,14 +427,14 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     }
 
     override fun loadData() {
-        val configBean: ConfigBean = ConfigUtils.getInstance().config
-        val event = if (configBean.isEnableAtNow()) {
+        val configModel: ConfigModel = ConfigUtils.getInstance().config
+        val event = if (configModel.enableNow) {
             HomeActionBarEvent(
-                configBean.homeTitle,
-                configBean.actionBarBgColor,
-                configBean.actionBarBgImageUrl,
-                configBean.secondFloorBgImageUrl,
-                configBean.secondFloorBgImageBlurPercent
+                configModel.homeTitle,
+                configModel.actionBarBgColor,
+                configModel.actionBarBgImageUrl,
+                configModel.secondFloorBgImageUrl,
+                configModel.secondFloorBgImageBlurPercent
             )
         } else {
             HomeActionBarEvent()
@@ -604,7 +604,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         mBanner?.setBannerTitles(titles)
     }
 
-    private fun getArticleListSuccess(data: PageBean<ArticleBean>) {
+    private fun getArticleListSuccess(data: PageDto<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             MultiStateUtils.toContent(vb.msv)

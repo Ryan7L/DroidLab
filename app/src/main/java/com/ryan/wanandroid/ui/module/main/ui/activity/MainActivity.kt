@@ -13,6 +13,7 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.viewpager.widget.ViewPager
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.permission.PermissionUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
@@ -28,8 +29,8 @@ import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.ui.module.explore.ui.TrendingFragment
-import com.ryan.wanandroid.oldModel.bean.AdvertBean
-import com.ryan.wanandroid.oldModel.bean.ConfigBean
+import com.ryan.wanandroid.model.model.AdModel
+import com.ryan.wanandroid.model.model.ConfigModel
 import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import com.ryan.wanandroid.ui.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.ui.dialog.AdvertDialog
@@ -262,8 +263,9 @@ open class MainActivity : BaseMvvmActivity() {
             result.onSuccess { data -> showAd(data) }.onFailure { completeTasks(TASK_POP_UP_AD) }
         }
 
-        vm.themeState.collectIn(scope) { result ->
-            result?.onSuccess { data -> applyActionBarConfig(data) }
+        
+        vm.themeState.collectIn(scope){
+            it.onSuccess { data->applyActionBarConfig(data) }
         }
 
         vm.themeFoundEvent.collectIn(scope) {
@@ -419,8 +421,8 @@ open class MainActivity : BaseMvvmActivity() {
      *
      * @param configBean
      */
-    private fun applyActionBarConfig(configBean: ConfigBean) {
-        val event = if (configBean.isEnableAtNow()) {
+    private fun applyActionBarConfig(configBean: ConfigModel) {
+        val event = if (configBean.enableNow) {
             HomeActionBarEvent(
                 configBean.homeTitle,
                 configBean.actionBarBgColor,
@@ -449,16 +451,16 @@ open class MainActivity : BaseMvvmActivity() {
     /**
      * 显示广告
      *
-     * @param advertBean
+     * @param adModel
      */
-    private fun showAd(advertBean: AdvertBean) {
-        if (!ADUtils.getInstance().shouldShowAD(advertBean)) {
+    private fun showAd(adModel: AdModel) {
+        if (!ADUtils.getInstance().shouldShowAD(adModel)) {
             // 不满足展示条件，直接跳过广告任务
             taskQueue.get(TASK_POP_UP_AD).complete()           // ← 修改
             return
         }
         taskQueue.get(TASK_POP_UP_AD).runnable { completion -> // ← 修改
-            AdvertDialog(this).setAdvertBean(advertBean)
+            AdvertDialog(this).setAdModel(adModel)
                 .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
                     override fun onShow(layer: Layer) {
                         ADUtils.getInstance().setAdShown()
@@ -564,7 +566,7 @@ open class MainActivity : BaseMvvmActivity() {
                     layer.requireView<TextView>(R.id.dialog_read_later_notification_tv_desc).text =
                         readLaterModel.title
                 }.addOnClickToDismissListener(
-                    { _, _ -> UrlOpenUtils.Companion.with(readLaterModel.link).open(this) },
+                    { _, _ -> UrlOpenUtils.with(readLaterModel.link).open(this) },
                     R.id.dialog_read_later_notification_ll_content
                 ).addOnDismissListener(object : Layer.OnDismissListener {
                     override fun onPreDismiss(layer: Layer) {}

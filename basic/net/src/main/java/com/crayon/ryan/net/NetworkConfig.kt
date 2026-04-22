@@ -43,7 +43,8 @@ class NetworkConfig private constructor(
     /** 写入请求超时（秒） */
     val writeTimeout: Long,
     /** 全局自定义拦截器列表，按添加顺序依次执行 */
-    val interceptors: List<Interceptor>
+    val interceptors: List<Interceptor>,
+    val isDebug: Boolean,
 ) {
 
     companion object {
@@ -153,6 +154,7 @@ class NetworkConfig private constructor(
         private var readTimeout: Long = 15L
         private var writeTimeout: Long = 15L
         private val interceptors: MutableList<Interceptor> = mutableListOf()
+        private var isDebug: Boolean = false
 
         /** 设置 Cookie 持久化管理器 */
         fun cookieJar(cookieJar: PersistentCookieJar) = apply { this.cookieJar = cookieJar }
@@ -202,7 +204,8 @@ class NetworkConfig private constructor(
 
         /** 追加一个全局自定义拦截器 */
         fun addInterceptor(interceptor: Interceptor) = apply { this.interceptors.add(interceptor) }
-
+        /** 标记当前为调试环境，启用 TrustAllCerts 等调试特性 */
+        fun debug(debug: Boolean) = apply { isDebug = debug }
         /** 构建 [NetworkConfig] 实例 */
         fun build(): NetworkConfig = NetworkConfig(
             baseHostMap = baseUrlMap,
@@ -211,7 +214,8 @@ class NetworkConfig private constructor(
             connectTimeout = connectTimeout,
             readTimeout = readTimeout,
             writeTimeout = writeTimeout,
-            interceptors = interceptors.toList()
+            interceptors = interceptors.toList(),
+            isDebug = isDebug
         )
     }
 }

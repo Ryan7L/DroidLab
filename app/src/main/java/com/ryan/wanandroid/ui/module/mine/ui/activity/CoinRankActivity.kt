@@ -12,7 +12,7 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity
 import com.ryan.wanandroid.oldModel.bean.CoinInfoBean
 import com.ryan.wanandroid.ui.adapter.CoinRankAdapter
@@ -95,7 +95,7 @@ class CoinRankActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getCoinRankListSuccess(data: PageBean<CoinInfoBean>) {
+    private fun getCoinRankListSuccess(data: PageDto<CoinInfoBean>) {
         LogUtils.i(this::class.java.name, "getCoinRankListSuccess")
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {

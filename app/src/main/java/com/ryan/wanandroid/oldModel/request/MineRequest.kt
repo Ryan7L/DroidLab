@@ -6,10 +6,10 @@ import com.ryan.wanandroid.http.BaseRequest
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.oldModel.bean.AboutMeBean
+import com.ryan.wanandroid.model.dto.DeveloperInfoDto
 import com.ryan.wanandroid.oldModel.bean.CoinInfoBean
 import com.ryan.wanandroid.oldModel.bean.CoinRecordBean
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.model.CollectionLinkBean
 import com.ryan.wanandroid.oldModel.bean.MessageBean
 import com.ryan.wanandroid.oldModel.model.ArticleBean
@@ -25,15 +25,15 @@ object MineRequest : BaseRequest() {
     @JvmStatic
     fun getCollectArticleListCache(
         @IntRange(from = 0) page: Int,
-        listener: RequestListener<PageBean<ArticleBean>>
+        listener: RequestListener<PageDto<ArticleBean>>
     ) {
-        cacheBean(WanCache.CacheKey.COLLECT_ARTICLE_LIST(page), object : TypeToken<PageBean<ArticleBean>>(){}, listener)
+        cacheBean(WanCache.CacheKey.COLLECT_ARTICLE_LIST(page), object : TypeToken<PageDto<ArticleBean>>(){}, listener)
     }
     @JvmStatic
     fun getCollectArticleListNet(
         rxLife: RxLife,
         @IntRange(from = 0) page: Int,
-        listener: RequestListener<PageBean<ArticleBean>>
+        listener: RequestListener<PageDto<ArticleBean>>
     ) {
         rxLife.add(request(WanApi.api().getCollectArticleList(page), listener))
     }
@@ -42,7 +42,7 @@ object MineRequest : BaseRequest() {
         rxLife: RxLife,
         removeAndRefresh: Boolean,
         @IntRange(from = 0) page: Int,
-        listener: RequestListener<PageBean<ArticleBean>>
+        listener: RequestListener<PageDto<ArticleBean>>
     ) {
         if (page == 0) {
             cacheAndNetBean(
@@ -50,7 +50,7 @@ object MineRequest : BaseRequest() {
                 WanApi.api().getCollectArticleList(page),
                 removeAndRefresh,
                 WanCache.CacheKey.COLLECT_ARTICLE_LIST(page),
-                object : TypeToken<PageBean<ArticleBean>>(){},
+                object : TypeToken<PageDto<ArticleBean>>(){},
                 listener
             )
         } else {
@@ -63,9 +63,9 @@ object MineRequest : BaseRequest() {
             rxLife,
             WanApi.api().getCollectArticleList(page),
             WanCache.CacheKey.COLLECT_ARTICLE_LIST(page),
-            object : RequestListener<PageBean<ArticleBean>> {
+            object : RequestListener<PageDto<ArticleBean>> {
                 override fun onStart() {}
-                override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {}
+                override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {}
                 override fun onFailed(code: Int, msg: String) {}
                 override fun onError(handle: ExceptionHandle) {}
                 override fun onFinish() {}
@@ -121,12 +121,12 @@ object MineRequest : BaseRequest() {
     fun logout(listener: RequestListener<BaseBean>): Disposable =
         request(WanApi.api().logout(), listener)
     @JvmStatic
-    fun getAboutMe(rxLife: RxLife, listener: RequestListener<AboutMeBean>) {
+    fun getAboutMe(rxLife: RxLife, listener: RequestListener<DeveloperInfoDto>) {
         cacheAndNetBean(
             rxLife,
             WanApi.api().getAboutMe(),
             WanCache.CacheKey.ABOUT_ME,
-            AboutMeBean::class.java,
+            DeveloperInfoDto::class.java,
             listener
         )
     }
@@ -140,26 +140,26 @@ object MineRequest : BaseRequest() {
     fun getMessageUnreadCount(listener: RequestListener<Int>): Disposable =
         request(WanApi.api().getMessageUnreadCount(), listener)
     @JvmStatic
-    fun getMessageUnreadList(page: Int, listener: RequestListener<PageBean<MessageBean>>): Disposable =
+    fun getMessageUnreadList(page: Int, listener: RequestListener<PageDto<MessageBean>>): Disposable =
         request(WanApi.api().getMessageUnreadList(page), listener)
     @JvmStatic
-    fun getMessageReadList(page: Int, listener: RequestListener<PageBean<MessageBean>>): Disposable =
+    fun getMessageReadList(page: Int, listener: RequestListener<PageDto<MessageBean>>): Disposable =
         request(WanApi.api().getMessageReadList(page), listener)
     @JvmStatic
     fun deleteMessage(id: Int, listener: RequestListener<Any>): Disposable =
         request(WanApi.api().deleteMessage(id), listener)
     @JvmStatic
-    fun getCoinRecordList(page: Int, listener: RequestListener<PageBean<CoinRecordBean>>): Disposable =
+    fun getCoinRecordList(page: Int, listener: RequestListener<PageDto<CoinRecordBean>>): Disposable =
         request(WanApi.api().getCoinRecordList(page), listener)
     @JvmStatic
-    fun getCoinRankList(page: Int, listener: RequestListener<PageBean<CoinInfoBean>>): Disposable =
+    fun getCoinRankList(page: Int, listener: RequestListener<PageDto<CoinInfoBean>>): Disposable =
         request(WanApi.api().getCoinRankList(page), listener)
     @JvmStatic
     fun getMineShareArticleListCache(
         @IntRange(from = 1) page: Int,
-        listener: RequestListener<PageBean<ArticleBean>>
+        listener: RequestListener<PageDto<ArticleBean>>
     ) {
-        cacheBean(WanCache.CacheKey.MINE_SHARE_ARTICLE_LIST(page), object : TypeToken<PageBean<ArticleBean>>(){}, listener)
+        cacheBean(WanCache.CacheKey.MINE_SHARE_ARTICLE_LIST(page), object : TypeToken<PageDto<ArticleBean>>(){}, listener)
     }
     @JvmStatic
     fun getMineShareArticleListNet(

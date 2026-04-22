@@ -17,6 +17,8 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import com.daimajia.swipe.SwipeLayout
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.glide.GlideHelper
 import com.ryan.droidlab.core.permission.PermissionUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
@@ -31,7 +33,7 @@ import com.ryan.droidlab.utils.bitmap.BitmapUtils
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
-import com.ryan.wanandroid.oldModel.bean.AboutMeBean
+import com.ryan.wanandroid.model.model.DeveloperInfoModel
 import com.ryan.wanandroid.ui.module.mine.vm.DeveloperInfoViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.UrlOpenUtils
@@ -47,19 +49,19 @@ import per.goweii.percentimageview.percentimageview.PercentImageView
  *
  */
 class DeveloperInfoFragment : BaseMvvmActivity() {
-
+    
     override val vb: ActivityAboutMeBinding by viewBinding(ActivityAboutMeBinding::inflate)
     override val vm: DeveloperInfoViewModel by viewModels()
-
+    
     companion object {
         private const val REQUEST_CODE_PERMISSION = 1
-
+        
         @JvmStatic
         fun start(context: Context) {
             context.startActivity(Intent(context, DeveloperInfoFragment::class.java))
         }
     }
-
+    
     private lateinit var abc: ActionBarCommon
     private lateinit var sl: SwipeLayout
     private lateinit var iv_blur: ImageView
@@ -78,13 +80,13 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
     private lateinit var rl_reward: RelativeLayout
     private lateinit var piv_zfb_qrcode: PercentImageView
     private lateinit var piv_wx_qrcode: PercentImageView
-
-    private var aboutMeBean: AboutMeBean? = null
-
-
+    
+    private var developerInfoModel: DeveloperInfoModel? = null
+    
+    
     private var mRuntimeRequester: RuntimeRequester? = null
-
-
+    
+    
     override fun initViews() {
         abc = vb.abc
         sl = vb.sl
@@ -104,14 +106,14 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
         rl_reward = vb.sponsor.rlReward
         piv_zfb_qrcode = vb.sponsor.pivZfbQrcode
         piv_wx_qrcode = vb.sponsor.pivWxQrcode
-
+        
         ll_github.setOnClickListener(this)
         ll_jianshu.setOnClickListener(this)
         ll_qq.setOnClickListener(this)
         ll_qq_group.setOnClickListener(this)
         piv_zfb_qrcode.setOnClickListener(this)
         piv_wx_qrcode.setOnClickListener(this)
-
+        
         abc.setOnRightTextClickListener {
             val content = getString(R.string.your_friend_orders_you_a_coffee_for_two)
             val key = String.Companion.format(
@@ -124,14 +126,14 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
             CopyUtils.copyText(s)
             ToastMaker.showShort(getString(R.string.copied))
         }
-
+        
         changeVisible(View.INVISIBLE, civ_icon, tv_name, tv_sign)
         changeVisible(View.GONE, ll_github, ll_jianshu, ll_qq, ll_qq_group)
     }
-
+    
     override fun loadData() {
         vm.getAboutMe()
-
+        
         val uri = Router.getUriFrom(intent)
         if (uri != null) {
             val secondFloor = uri.getBooleanQueryParameter("second_floor", false)
@@ -140,15 +142,15 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
             }
         }
     }
-
+    
     override fun onSingleClick(v: View?) {
         when (v?.id) {
-            R.id.ll_github -> UrlOpenUtils.Companion.with(tv_github.text.toString())
+            R.id.ll_github -> UrlOpenUtils.with(tv_github.text.toString())
                 .title(tv_name.text.toString()).open(this)
-
+            
             R.id.ll_jianshu -> UrlOpenUtils.Companion.with(tv_jianshu.text.toString())
                 .title(tv_name.text.toString()).open(this)
-
+            
             R.id.ll_qq -> openQQChat()
             R.id.ll_qq_group -> openQQGroup()
             R.id.piv_zfb_qrcode -> mRuntimeRequester = PermissionUtils.request(
@@ -156,7 +158,7 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
                     override fun onSuccess() {
                         saveZFBQrcode()
                     }
-
+                    
                     override fun onFailed() {}
                 },
                 this,
@@ -164,13 +166,13 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
                 Manifest.permission.WRITE_EXTERNAL_STORAGE,
                 Manifest.permission.READ_EXTERNAL_STORAGE
             )
-
+            
             R.id.piv_wx_qrcode -> mRuntimeRequester = PermissionUtils.request(
                 object : RequestListener {
                     override fun onSuccess() {
                         saveWXQrcode()
                     }
-
+                    
                     override fun onFailed() {}
                 },
                 this,
@@ -180,18 +182,18 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
             )
         }
     }
-
-
+    
+    
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         mRuntimeRequester?.onActivityResult(requestCode)
     }
-
+    
     private fun changeVisible(visible: Int, vararg views: View) {
         views.forEach { it.visibility = visible }
     }
-
+    
     private fun changeViewSize(target: View, from: Float, to: Float, dur: Long) {
         ValueAnimator.ofFloat(from, to).apply {
             duration = dur
@@ -204,7 +206,7 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
             start()
         }
     }
-
+    
     private fun changeViewAlpha(target: View, from: Float, to: Float, dur: Long) {
         ObjectAnimator.ofFloat(target, "alpha", from, to).apply {
             duration = dur
@@ -212,7 +214,7 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
             start()
         }
     }
-
+    
     private fun doDelayShowAnim(dur: Long, delay: Long, vararg targets: View) {
         targets.forEachIndexed { i, target ->
             target.alpha = 0f
@@ -228,7 +230,7 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
                     override fun onAnimationStart(animation: Animator) {
                         changeVisible(View.VISIBLE, target)
                     }
-
+                    
                     override fun onAnimationEnd(animation: Animator) {}
                     override fun onAnimationCancel(animation: Animator) {}
                     override fun onAnimationRepeat(animation: Animator) {}
@@ -237,44 +239,41 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
             }
         }
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.aboutMeState.collectIn(scope) {
-            it?.onSuccess { data ->
-                LogUtils.i(this::class.java.name,"getAboutMeSuccess")
-                aboutMeBean = data
+            it.onSuccess { data ->
+                developerInfoModel = data
                 getAboutMeSuccess(data)
-            }?.onFailure { e ->
-                LogUtils.i(this::class.java.name,"getAboutMeFailed")
-                getAboutMeFailed(e.message ?:" 未知错误")
+            }.onError { e ->
+                getAboutMeFailed(e.message ?: " 未知错误")
             }
         }
     }
-
-    private fun getAboutMeSuccess(data: AboutMeBean) {
-        ImageLoader.image(piv_zfb_qrcode, data.zfb_qrcode)
-        ImageLoader.image(piv_wx_qrcode, data.wx_qrcode)
-
-        GlideHelper.with(this).asBitmap().load(data.icon)
-            .getBitmap {
-                ImageLoader.userIcon(civ_icon, data.icon)
-                ImageLoader.userBlur(iv_blur, data.icon)
+    
+    private fun getAboutMeSuccess(data: DeveloperInfoModel) {
+        ImageLoader.image(piv_zfb_qrcode, data.zfbQrCode)
+        ImageLoader.image(piv_wx_qrcode, data.wxQrCode)
+        
+        GlideHelper.with(this).asBitmap().load(data.avatar).getBitmap {
+                ImageLoader.userIcon(civ_icon, data.avatar)
+                ImageLoader.userBlur(iv_blur, data.avatar)
                 iv_blur.alpha = 0f
                 iv_blur.post {
                     changeViewAlpha(iv_blur, 0f, 1f, 600)
                     changeViewSize(iv_blur, 2f, 1f, 1000)
                 }
             }
-
+        
         val targets = mutableListOf<View>()
         targets.add(civ_icon)
-        if (!TextUtils.isEmpty(data.name)) {
-            tv_name.text = data.name
+        if (!TextUtils.isEmpty(data.developerName)) {
+            tv_name.text = data.developerName
             targets.add(tv_name)
         }
-        if (!TextUtils.isEmpty(data.desc)) {
-            tv_sign.text = data.desc
+        if (!TextUtils.isEmpty(data.sign)) {
+            tv_sign.text = data.sign
             targets.add(tv_sign)
         }
         if (!TextUtils.isEmpty(data.github)) {
@@ -289,49 +288,46 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
             tv_qq.text = data.qq
             targets.add(ll_qq)
         }
-        if (!TextUtils.isEmpty(data.qq_group)) {
-            tv_qq_group.text = data.qq_group
+        if (!TextUtils.isEmpty(data.qqGroup)) {
+            tv_qq_group.text = data.qqGroup
             targets.add(ll_qq_group)
         }
-
+        
         civ_icon.post {
             changeViewSize(civ_icon, 0f, 1f, 300)
             doDelayShowAnim(800, 60, *targets.toTypedArray())
         }
     }
-
+    
     private fun getAboutMeFailed(msg: String) {
         ToastMaker.showShort(msg)
     }
+    
     private fun openQQChat() {
-        val bean = aboutMeBean ?: return
+        val bean = developerInfoModel ?: return
         if (AppInfoUtils.isAppInstalled(this, AppInfoUtils.PackageName.QQ)) {
             if (AppOpenUtils.openQQChat(this, bean.qq)) return
         }
         CopyUtils.copyText(bean.qq)
         ToastMaker.showShort(getString(R.string.copied))
     }
-
+    
     private fun openQQGroup() {
-        val bean = aboutMeBean ?: return
+        val bean = developerInfoModel ?: return
         if (AppInfoUtils.isAppInstalled(this, AppInfoUtils.PackageName.QQ)) {
-            if (!TextUtils.isEmpty(bean.qq_group_key)) {
-                if (AppOpenUtils.joinQQGroup(this, bean.qq_group_key)) return
+            if (!TextUtils.isEmpty(bean.qqGroupKey)) {
+                if (AppOpenUtils.joinQQGroup(this, bean.qqGroupKey)) return
             }
         }
-        CopyUtils.copyText(bean.qq_group)
+        CopyUtils.copyText(bean.qqGroup)
         ToastMaker.showShort(getString(R.string.copied))
     }
-
+    
     private fun saveQQQrcode() {
-        val bean = aboutMeBean ?: return
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(bean.qq_qrcode)
-            .getBitmap { data ->
+        val bean = developerInfoModel ?: return
+        GlideHelper.with(this).asBitmap().load(bean.qqQrCode).getBitmap { data ->
                 if (BitmapUtils.saveGallery(
-                        data,
-                        "${bean.name}_qq_qrcode_${System.currentTimeMillis()}"
+                        data, "${bean.developerName}_qq_qrcode_${System.currentTimeMillis()}"
                     )
                 ) {
                     ToastMaker.showShort(getString(R.string.save_successful))
@@ -341,16 +337,12 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
                 }
             }
     }
-
-    private  fun saveZFBQrcode() {
-        val bean = aboutMeBean ?: return
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(bean.zfb_qrcode)
-            .getBitmap { data ->
+    
+    private fun saveZFBQrcode() {
+        val bean = developerInfoModel ?: return
+        GlideHelper.with(this).asBitmap().load(bean.zfbQrCode).getBitmap { data ->
                 if (BitmapUtils.saveGallery(
-                        data,
-                        "${bean.name}_zfb_qrcode_${System.currentTimeMillis()}"
+                        data, "${bean.developerName}_zfb_qrcode_${System.currentTimeMillis()}"
                     )
                 ) {
                     ToastMaker.showShort(getString(R.string.save_successful))
@@ -360,16 +352,12 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
                 }
             }
     }
-
+    
     private fun saveWXQrcode() {
-        val bean = aboutMeBean ?: return
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(bean.wx_qrcode)
-            .getBitmap { data ->
+        val bean = developerInfoModel ?: return
+        GlideHelper.with(this).asBitmap().load(bean.wxQrCode).getBitmap { data ->
                 if (BitmapUtils.saveGallery(
-                        data,
-                        "${bean.name}_wx_qrcode_${System.currentTimeMillis()}"
+                        data, "${bean.developerName}_wx_qrcode_${System.currentTimeMillis()}"
                     )
                 ) {
                     ToastMaker.showShort(getString(R.string.save_successful))

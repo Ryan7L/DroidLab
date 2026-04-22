@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.utils;
 
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.oldModel.bean.AdvertBean;
-import com.ryan.wanandroid.oldModel.bean.ShowMode;
+import com.ryan.wanandroid.model.dto.ShowMode;
+import com.ryan.wanandroid.model.model.AdModel;
 
 import java.util.Date;
 
@@ -28,22 +28,14 @@ public class ADUtils {
     private ADUtils() {
     }
 
-    public boolean shouldShowAD(AdvertBean advertBean) {
-        ShowMode showMode = ShowMode.Companion.from(advertBean.getShowMode());
-        boolean shouldShow = false;
-        switch (showMode) {
-            case DO_NOT_SHOW:
-                shouldShow = false;
-                break;
-            case ONCE_OF_DAY:
-                shouldShow = !ADUtils.getInstance().isADShownToday();
-                break;
-            case EVERY_TIME:
-                shouldShow = true;
-                break;
-        }
+    public boolean shouldShowAD(AdModel adModel) {
+        boolean shouldShow = switch (adModel.getShowMode()) {
+            case DO_NOT_SHOW -> false;
+            case ONCE_OF_DAY -> !ADUtils.getInstance().isADShownToday();
+            case EVERY_TIME -> true;
+        };
         if (shouldShow) {
-            shouldShow = advertBean.shouldShowAtNow();
+            shouldShow = adModel.getShouldShowNow();
         }
         return shouldShow;
     }

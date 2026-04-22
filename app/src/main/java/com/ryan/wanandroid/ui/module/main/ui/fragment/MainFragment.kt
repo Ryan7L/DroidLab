@@ -16,7 +16,7 @@ import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.ui.module.home.ui.fragment.HomeFragment
 import com.ryan.wanandroid.ui.adapter.MainTabAdapter
-import com.ryan.wanandroid.oldModel.bean.TabEntity
+import com.ryan.wanandroid.model.model.TabItemModel
 import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.DiscoverFragment
 import com.ryan.wanandroid.ui.module.mine.ui.fragment.MineFragment
 import com.ryan.wanandroid.ui.module.question.ui.QuestionFragment
@@ -37,17 +37,17 @@ class MainFragment : BaseMvvmFragment() {
         fun create() = MainFragment()
     }
 
-    private var mHomePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var mSquarePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var mNaviPage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var mQAPage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var mMinePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private lateinit var mTabFragmentPagerAdapter: TabFragmentPagerAdapter<TabEntity>
+    private var mHomePage: TabFragmentPagerAdapter.Page<TabItemModel>? = null
+    private var mSquarePage: TabFragmentPagerAdapter.Page<TabItemModel>? = null
+    private var mNaviPage: TabFragmentPagerAdapter.Page<TabItemModel>? = null
+    private var mQAPage: TabFragmentPagerAdapter.Page<TabItemModel>? = null
+    private var mMinePage: TabFragmentPagerAdapter.Page<TabItemModel>? = null
+    private lateinit var mTabFragmentPagerAdapter: TabFragmentPagerAdapter<TabItemModel>
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onMessageCountEvent(event: MessageCountEvent) {
         if (isDetached) return
-        mMinePage?.data?.setMsgCount(event.count)
+        mMinePage?.data?.msgCount = (event.count)
         mTabFragmentPagerAdapter.notifyPageDataChanged()
     }
 
@@ -87,14 +87,14 @@ class MainFragment : BaseMvvmFragment() {
     }
 
     @NonNull
-    private fun createPages(): List<TabFragmentPagerAdapter.Page<TabEntity>> {
-        val pages = mutableListOf<TabFragmentPagerAdapter.Page<TabEntity>>()
+    private fun createPages(): List<TabFragmentPagerAdapter.Page<TabItemModel>> {
+        val pages = mutableListOf<TabFragmentPagerAdapter.Page<TabItemModel>>()
 
         if (mHomePage == null) {
             mHomePage = TabFragmentPagerAdapter.Page(
                 R.string.homepage,
                 HomeFragment.create(),
-                TabEntity(getString(R.string.homepage), R.drawable.ic_bottom_bar_home, -1),
+                TabItemModel(getString(R.string.homepage), R.drawable.ic_bottom_bar_home, -1),
                 MainTabAdapter()
             )
         }
@@ -104,7 +104,7 @@ class MainFragment : BaseMvvmFragment() {
             mSquarePage = TabFragmentPagerAdapter.Page(
                 2,
                 SquareFragment.create(),
-                TabEntity(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
+                TabItemModel(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
                 MainTabAdapter()
             )
         }
@@ -115,7 +115,7 @@ class MainFragment : BaseMvvmFragment() {
                 mQAPage = TabFragmentPagerAdapter.Page(
                     3,
                     QuestionFragment.create(),
-                    TabEntity(getString(R.string.qa), R.drawable.ic_bottom_bar_ques, -1),
+                    TabItemModel(getString(R.string.qa), R.drawable.ic_bottom_bar_ques, -1),
                     MainTabAdapter()
                 )
             }
@@ -128,7 +128,7 @@ class MainFragment : BaseMvvmFragment() {
             mNaviPage = TabFragmentPagerAdapter.Page(
                 4,
                 DiscoverFragment.create(),
-                TabEntity(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
+                TabItemModel(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
                 MainTabAdapter()
             )
         }
@@ -138,7 +138,7 @@ class MainFragment : BaseMvvmFragment() {
             mMinePage = TabFragmentPagerAdapter.Page(
                 5,
                 MineFragment.create(),
-                TabEntity(getString(R.string.mine), R.drawable.ic_bottom_bar_mine, -1),
+                TabItemModel(getString(R.string.mine), R.drawable.ic_bottom_bar_mine, -1),
                 MainTabAdapter()
             )
         }

@@ -2,9 +2,13 @@ package com.ryan.wanandroid.ui.module.main.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.droidlab.core.base.mvvm.vm.emitError
+import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.oldModel.bean.AdvertBean
-import com.ryan.wanandroid.oldModel.bean.ConfigBean
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.AdModel
+import com.ryan.wanandroid.model.dto.ConfigDto
+import com.ryan.wanandroid.model.model.ConfigModel
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import com.ryan.wanandroid.repository.BookmarkRepo
@@ -20,11 +24,11 @@ data class AppVersionResult(val data: Result<UpdateBean>, val isBeta: Boolean)
 class MainViewModel : BaseViewModel() {
 
 
-    private val _configState = MutableStateFlow<Result<ConfigBean>?>(null)
+    private val _configState = createUiStateFlow<ConfigModel>()//MutableStateFlow<Result<ConfigDto>?>(null)
 
     private val _themeFoundEvent = MutableSharedFlow<Unit>()
 
-    private val _adEvent = MutableSharedFlow<Result<AdvertBean>>()
+    private val _adEvent = MutableSharedFlow<Result<AdModel>>()
 
     private val _readLaterEvent = MutableSharedFlow<Result<BookmarkEntity>>()
 
@@ -74,11 +78,12 @@ class MainViewModel : BaseViewModel() {
     fun getConfig() {
 
         request(rxLife!!) { MainRequest.getConfig(rxLife, it) }.onSuccess {
+            val model = it.toModel()
             viewModelScope.launch {
-                _configState.value = Result.success(it)
+                _configState.emitSuccess(model)
             }
             val oldTheme = ConfigUtils.getInstance().theme
-            ConfigUtils.getInstance().setConfig(it)
+            ConfigUtils.getInstance().setConfig(model)
             val newTheme = ConfigUtils.getInstance().theme
             if (oldTheme != newTheme) {
                 viewModelScope.launch {
@@ -87,7 +92,7 @@ class MainViewModel : BaseViewModel() {
             }
         }.onFailed {
             viewModelScope.launch {
-                _configState.value = Result.failure(Exception(it))
+                _configState.emitError(it)
             }
         }
     }
@@ -95,7 +100,7 @@ class MainViewModel : BaseViewModel() {
     fun getAdvert() {
         request(rxLife!!) { MainRequest.getAdvert(rxLife, it) }.onSuccess {
             viewModelScope.launch {
-                _adEvent.emit(Result.success(it))
+                _adEvent.emit(Result.success(it.toModel()))
             }
         }.onFailed {
             viewModelScope.launch {

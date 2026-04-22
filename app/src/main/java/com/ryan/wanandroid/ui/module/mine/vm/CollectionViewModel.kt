@@ -5,7 +5,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.oldModel.model.CollectionLinkBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
@@ -19,7 +19,7 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class CollectionViewModel : BaseViewModel() {
 
-    private val _articleState = MutableStateFlow<Result<PageBean<ArticleBean>>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
 
     private val _linkState = MutableStateFlow<Result<List<CollectionLinkBean>>?>(null)
 
@@ -30,10 +30,10 @@ class CollectionViewModel : BaseViewModel() {
 
 
     fun getCollectArticleListCache(page: Int) {
-        MineRequest.getCollectArticleListCache(page, object : RequestListener<PageBean<ArticleBean>> {
+        MineRequest.getCollectArticleListCache(page, object : RequestListener<PageDto<ArticleBean>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
                 viewModelScope.launch {
                     _articleState.value = Result.success(data)
                 }
@@ -52,10 +52,10 @@ class CollectionViewModel : BaseViewModel() {
             rxLife!!,
             refresh,
             page,
-            object : RequestListener<PageBean<ArticleBean>> {
+            object : RequestListener<PageDto<ArticleBean>> {
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
+                override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
                     viewModelScope.launch {
                         _articleState.value = Result.success(data)
                     }

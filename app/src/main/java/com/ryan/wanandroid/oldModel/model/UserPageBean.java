@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.oldModel.model;
 
 import com.ryan.wanandroid.oldModel.bean.CoinInfoBean;
-import com.ryan.wanandroid.oldModel.bean.PageBean;
+import com.ryan.wanandroid.model.dto.PageDto;
 
 import per.goweii.rxhttp.request.base.BaseBean;
 
@@ -17,7 +17,7 @@ public class UserPageBean extends BaseBean {
      */
 
     private CoinInfoBean coinInfo;
-    private PageBean<ArticleBean> shareArticles;
+    private PageDto<ArticleBean> shareArticles;
 
     public CoinInfoBean getCoinInfo() {
         return coinInfo;
@@ -27,11 +27,11 @@ public class UserPageBean extends BaseBean {
         this.coinInfo = coinInfo;
     }
 
-    public PageBean<ArticleBean> getShareArticles() {
+    public PageDto<ArticleBean> getShareArticles() {
         return shareArticles;
     }
 
-    public void setShareArticles(PageBean<ArticleBean> shareArticles) {
+    public void setShareArticles(PageDto<ArticleBean> shareArticles) {
         this.shareArticles = shareArticles;
     }
 }

@@ -11,12 +11,12 @@ import com.ryan.wanandroid.http.RequestCallback;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.oldModel.bean.AdvertBean;
-import com.ryan.wanandroid.oldModel.bean.PageBean;
+import com.ryan.wanandroid.model.dto.AdDto;
+import com.ryan.wanandroid.model.dto.PageDto;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
-import com.ryan.wanandroid.oldModel.bean.BetaUserBean;
+import com.ryan.wanandroid.model.dto.TestUserDto;
 import com.ryan.wanandroid.oldModel.model.CollectionLinkBean;
-import com.ryan.wanandroid.oldModel.bean.ConfigBean;
+import com.ryan.wanandroid.model.dto.ConfigDto;
 import com.ryan.wanandroid.oldModel.bean.JinrishiciBean;
 import com.ryan.wanandroid.oldModel.bean.RecommendBean;
 import com.ryan.wanandroid.oldModel.bean.UpdateBean;
@@ -66,17 +66,17 @@ public class MainRequest extends BaseRequest {
     }
 
     public static void betaUpdate(RxLife rxLife, @NonNull RequestListener<UpdateBean> listener) {
-        rxLife.add(request(WanApi.api().betaUsers(), new RequestListener<List<BetaUserBean>>() {
+        rxLife.add(request(WanApi.api().betaUsers(), new RequestListener<List<TestUserDto>>() {
             @Override
             public void onStart() {
                 listener.onStart();
             }
 
             @Override
-            public void onSuccess(int code, List<BetaUserBean> data) {
+            public void onSuccess(int code, List<TestUserDto> data) {
                 boolean isBetaUser = false;
                 if (UserUtils.getInstance().isLogin()) {
-                    for (BetaUserBean betaUserBean : data) {
+                    for (TestUserDto betaUserBean : data) {
                         if (betaUserBean.getUserId() == UserUtils.getInstance().getWanId()) {
                             isBetaUser = true;
                             break;
@@ -120,11 +120,11 @@ public class MainRequest extends BaseRequest {
         }));
     }
 
-    public static void getConfig(RxLife rxLife, @NonNull RequestListener<ConfigBean> listener) {
+    public static void getConfig(RxLife rxLife, @NonNull RequestListener<ConfigDto> listener) {
         rxLife.add(request(WanApi.api().getConfig(), listener));
     }
 
-    public static void getAdvert(RxLife rxLife, @NonNull RequestListener<AdvertBean> listener) {
+    public static void getAdvert(RxLife rxLife, @NonNull RequestListener<AdDto> listener) {
         rxLife.add(request(WanApi.api().getAdvert(), listener));
     }
 
@@ -132,19 +132,19 @@ public class MainRequest extends BaseRequest {
         rxLife.add(request(WanApi.api().getRecommend(), listener));
     }
 
-    public static void getUserArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
+    public static void getUserArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
         cacheBean(WanCache.CacheKey.USER_ARTICLE_LIST(page),
-               new TypeToken<PageBean<ArticleBean>>(){},
+               new TypeToken<PageDto<ArticleBean>>(){},
                 listener);
     }
 
-    public static void getUserArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
+    public static void getUserArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getUserArticleList(page),
                     refresh,
                     WanCache.CacheKey.USER_ARTICLE_LIST(page),
-                    new TypeToken<PageBean<ArticleBean>>() {},
+                    new TypeToken<PageDto<ArticleBean>>() {},
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getUserArticleList(page), listener));

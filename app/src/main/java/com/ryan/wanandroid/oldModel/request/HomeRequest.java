@@ -8,7 +8,7 @@ import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.oldModel.bean.PageBean;
+import com.ryan.wanandroid.model.dto.PageDto;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
 import com.ryan.wanandroid.oldModel.bean.BannerBean;
 import com.ryan.wanandroid.oldModel.bean.HotKeyBean;
@@ -32,13 +32,13 @@ public class HomeRequest extends BaseRequest {
                 listener);
     }
 
-    public static void getArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
+    public static void getArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getArticleList(page),
                     refresh,
                     WanCache.CacheKey.ARTICLE_LIST(page),
-                    new TypeToken<PageBean<ArticleBean>>(){},
+                    new TypeToken<PageDto<ArticleBean>>(){},
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getArticleList(page), listener));
@@ -62,7 +62,7 @@ public class HomeRequest extends BaseRequest {
                 listener);
     }
 
-    public static void search(RxLife rxLife, @IntRange(from = 0) int page, String key, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
+    public static void search(RxLife rxLife, @IntRange(from = 0) int page, String key, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
         rxLife.add(request(WanApi.api().search(page, key), listener));
     }
 

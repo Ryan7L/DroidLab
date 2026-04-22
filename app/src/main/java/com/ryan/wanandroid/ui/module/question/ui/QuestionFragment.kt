@@ -11,7 +11,7 @@ import com.ryan.wanandroid.databinding.FragmentQuestionBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
-import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.module.question.vm.QuestionViewModel
@@ -130,7 +130,7 @@ class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getQuestionListSuccess(data: PageBean<ArticleBean>) {
+    private fun getQuestionListSuccess(data: PageDto<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == PAGE_START) {
             MultiStateUtils.toContent(vb.msv)

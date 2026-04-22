@@ -7,14 +7,14 @@ import androidx.appcompat.widget.SwitchCompat;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.bean.HostEntity;
+import com.ryan.wanandroid.model.model.HostModel;
 
 /**
  * @author CuiZhen
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class HostInterruptAdapter extends BaseQuickAdapter<HostEntity, BaseViewHolder> {
+public class HostInterruptAdapter extends BaseQuickAdapter<HostModel, BaseViewHolder> {
 
     private OnCheckedChangeListener mOnCheckedChangeListener = null;
 
@@ -27,10 +27,10 @@ public class HostInterruptAdapter extends BaseQuickAdapter<HostEntity, BaseViewH
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, HostEntity item) {
+    protected void convert(BaseViewHolder helper, HostModel item) {
         SwitchCompat sc_enable = helper.getView(R.id.sc_enable);
-        sc_enable.setChecked(item.isEnable());
-        helper.setGone(R.id.iv_delete, item.isCustom());
+        sc_enable.setChecked(item.getEnable());
+        helper.setGone(R.id.iv_delete, item.getCustom());
         helper.setText(R.id.tv_host, item.getHost());
         helper.addOnClickListener(R.id.iv_delete);
         sc_enable.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
