@@ -12,8 +12,8 @@ import com.ryan.wanandroid.http.CacheListener;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.oldModel.model.DailyNewsBean;
-import com.ryan.wanandroid.oldModel.model.DailyNewsResponse;
+import com.ryan.wanandroid.oldModel.bean.DailyNewsBean;
+import com.ryan.wanandroid.oldModel.bean.DailyNewsResponse;
 import com.ryan.wanandroid.ui.adapter.DailyNewsPlatform;
 
 import java.text.SimpleDateFormat;

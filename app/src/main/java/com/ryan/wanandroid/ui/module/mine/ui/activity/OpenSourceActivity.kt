@@ -12,7 +12,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityOpenBinding
-import com.ryan.wanandroid.oldModel.model.OpenEntity
+import com.ryan.wanandroid.oldModel.bean.OpenEntity
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 

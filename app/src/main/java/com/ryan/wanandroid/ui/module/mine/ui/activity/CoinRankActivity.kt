@@ -12,10 +12,10 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
+import com.ryan.wanandroid.oldModel.bean.PageBean
 import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity
-import com.ryan.wanandroid.oldModel.model.CoinInfoBean
+import com.ryan.wanandroid.oldModel.bean.CoinInfoBean
 import com.ryan.wanandroid.ui.adapter.CoinRankAdapter
-import com.ryan.wanandroid.oldModel.model.CoinRankBean
 import com.ryan.wanandroid.ui.module.mine.vm.CoinRankViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView
@@ -95,7 +95,7 @@ class CoinRankActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getCoinRankListSuccess(data: CoinRankBean) {
+    private fun getCoinRankListSuccess(data: PageBean<CoinInfoBean>) {
         LogUtils.i(this::class.java.name, "getCoinRankListSuccess")
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
@@ -110,7 +110,7 @@ class CoinRankActivity : BaseMvvmActivity() {
             mAdapter?.addData(data.datas)
             mAdapter?.loadMoreComplete()
         }
-        if (data.isOver) {
+        if (data.over) {
             mAdapter?.loadMoreEnd()
         }
     }

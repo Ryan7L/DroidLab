@@ -17,7 +17,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.oldModel.model.LoginInfoEntity
-import com.ryan.wanandroid.oldModel.model.UserEntity
+import com.ryan.wanandroid.oldModel.bean.UserEntity
 import com.ryan.wanandroid.ui.module.login.vm.QuickAuthViewModel
 import com.ryan.wanandroid.utils.biometric.BiometricHelper
 import kotlinx.coroutines.CoroutineScope

@@ -28,9 +28,9 @@ import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.ui.module.explore.ui.TrendingFragment
-import com.ryan.wanandroid.oldModel.model.AdvertBean
-import com.ryan.wanandroid.oldModel.model.ConfigBean
-import com.ryan.wanandroid.oldModel.model.UpdateBean
+import com.ryan.wanandroid.oldModel.bean.AdvertBean
+import com.ryan.wanandroid.oldModel.bean.ConfigBean
+import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import com.ryan.wanandroid.ui.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.ui.dialog.AdvertDialog
 import com.ryan.wanandroid.ui.dialog.CopiedLinkDialog

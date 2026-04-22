@@ -3,7 +3,7 @@ package com.ryan.wanandroid.ui.module.explore.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.DailyNewsBean
+import com.ryan.wanandroid.oldModel.bean.DailyNewsBean
 import com.ryan.wanandroid.oldModel.request.DailyNewsRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

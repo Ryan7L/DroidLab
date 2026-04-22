@@ -1,7 +1,8 @@
 package com.ryan.wanandroid.utils;
 
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.oldModel.model.AdvertBean;
+import com.ryan.wanandroid.oldModel.bean.AdvertBean;
+import com.ryan.wanandroid.oldModel.bean.ShowMode;
 
 import java.util.Date;
 
@@ -28,7 +29,7 @@ public class ADUtils {
     }
 
     public boolean shouldShowAD(AdvertBean advertBean) {
-        AdvertBean.ShowMode showMode = AdvertBean.ShowMode.from(advertBean.getShowMode());
+        ShowMode showMode = ShowMode.Companion.from(advertBean.getShowMode());
         boolean shouldShow = false;
         switch (showMode) {
             case DO_NOT_SHOW:

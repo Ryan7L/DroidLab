@@ -17,8 +17,9 @@ import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
-import com.ryan.wanandroid.oldModel.model.NativeAdBean
+import com.ryan.wanandroid.oldModel.bean.NativeAdBean
+import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.module.main.vm.UserArticleViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
@@ -173,7 +174,7 @@ class SquareFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getUserArticleListSuccess(data: ArticleListBean) {
+    private fun getUserArticleListSuccess(data: PageBean<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             // 保留广告条目位置
@@ -206,7 +207,7 @@ class SquareFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             mAdapter.addData(data.datas)
             mAdapter.loadMoreComplete()
         }
-        if (data.isOver) mAdapter.loadMoreEnd()
+        if (data.over) mAdapter.loadMoreEnd()
         mSmartRefreshUtils.success()
     }
 

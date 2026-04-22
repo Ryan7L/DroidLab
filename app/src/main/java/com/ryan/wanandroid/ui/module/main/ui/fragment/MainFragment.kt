@@ -16,7 +16,7 @@ import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.ui.module.home.ui.fragment.HomeFragment
 import com.ryan.wanandroid.ui.adapter.MainTabAdapter
-import com.ryan.wanandroid.oldModel.model.TabEntity
+import com.ryan.wanandroid.oldModel.bean.TabEntity
 import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.DiscoverFragment
 import com.ryan.wanandroid.ui.module.mine.ui.fragment.MineFragment
 import com.ryan.wanandroid.ui.module.question.ui.QuestionFragment

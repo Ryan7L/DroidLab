@@ -7,7 +7,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.text.TextUtils;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
@@ -17,17 +16,12 @@ import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.droidlab.core.glide.GlideHelper;
 import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.droidlab.utils.display.DisplayInfoUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.ImageBean;
-import com.ryan.wanandroid.oldModel.model.AdvertBean;
+import com.ryan.wanandroid.oldModel.bean.AdvertBean;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.router.Router;
 import com.ryan.wanandroid.widget.ParallaxStackLayout;
-
-import java.util.List;
 
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
 import per.goweii.anylayer.Layer;
@@ -64,10 +58,7 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         View psl = requireView(R.id.dialog_advert_psl);
         View rl_close = requireView(R.id.dialog_advert_rl_close);
         AnimatorSet animatorSet = new AnimatorSet();
-        animatorSet.playTogether(
-                AnimatorHelper.createAlphaInAnim(psl),
-                AnimatorHelper.createZoomAlphaInAnim(rl_close)
-        );
+        animatorSet.playTogether(AnimatorHelper.createAlphaInAnim(psl), AnimatorHelper.createZoomAlphaInAnim(rl_close));
         return animatorSet;
     }
 
@@ -77,10 +68,7 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         View psl = requireView(R.id.dialog_advert_psl);
         View rl_close = requireView(R.id.dialog_advert_rl_close);
         AnimatorSet animatorSet = new AnimatorSet();
-        animatorSet.playTogether(
-                AnimatorHelper.createAlphaOutAnim(psl),
-                AnimatorHelper.createZoomAlphaOutAnim(rl_close)
-        );
+        animatorSet.playTogether(AnimatorHelper.createAlphaOutAnim(psl), AnimatorHelper.createZoomAlphaOutAnim(rl_close));
         return animatorSet;
     }
 
@@ -97,11 +85,7 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         }
         ParallaxStackLayout psl = requireView(R.id.dialog_advert_psl);
         psl.removeAllViews();
-        if (advertBean.getImages() == null || advertBean.getImages().isEmpty()) {
-            fillBySingleImage(psl, advertBean.getImage());
-        } else {
-            fillByMultiImages(psl, advertBean.getImages());
-        }
+        fillBySingleImage(psl, advertBean.getImage());
     }
 
     @Override
@@ -156,90 +140,6 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         });
     }
 
-    @SuppressLint("RtlHardcoded")
-    private void fillByMultiImages(ParallaxStackLayout psl, List<ImageBean> images) {
-        for (ImageBean imageBean : images) {
-            ImageView imageView = new ImageView(getActivity());
-            ParallaxStackLayout.LayoutParams layoutParams = new ParallaxStackLayout.LayoutParams(0, 0);
-            if (imageBean.getWidth() == ParallaxStackLayout.LayoutParams.MATCH_PARENT) {
-                layoutParams.width = ParallaxStackLayout.LayoutParams.MATCH_PARENT;
-            } else if (imageBean.getWidth() == ParallaxStackLayout.LayoutParams.WRAP_CONTENT) {
-                layoutParams.width = ParallaxStackLayout.LayoutParams.WRAP_CONTENT;
-            } else {
-                layoutParams.width = (int) (0.5F + DisplayInfoUtils.getInstance().dp2px(imageBean.getWidth()));
-            }
-            if (imageBean.getHeight() == ParallaxStackLayout.LayoutParams.MATCH_PARENT) {
-                layoutParams.height = ParallaxStackLayout.LayoutParams.MATCH_PARENT;
-            } else if (imageBean.getHeight() == ParallaxStackLayout.LayoutParams.WRAP_CONTENT) {
-                layoutParams.height = ParallaxStackLayout.LayoutParams.WRAP_CONTENT;
-            } else {
-                layoutParams.height = (int) (0.5F + DisplayInfoUtils.getInstance().dp2px(imageBean.getHeight()));
-            }
-            if ((layoutParams.width == ParallaxStackLayout.LayoutParams.WRAP_CONTENT &&
-                    layoutParams.height != ParallaxStackLayout.LayoutParams.WRAP_CONTENT) ||
-                    (layoutParams.height == ParallaxStackLayout.LayoutParams.WRAP_CONTENT &&
-                            layoutParams.width != ParallaxStackLayout.LayoutParams.WRAP_CONTENT)) {
-                imageView.setScaleType(ImageView.ScaleType.FIT_XY);
-                imageView.setAdjustViewBounds(true);
-            } else if (layoutParams.width == ParallaxStackLayout.LayoutParams.MATCH_PARENT &&
-                    layoutParams.height == ParallaxStackLayout.LayoutParams.MATCH_PARENT) {
-                imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                imageView.setAdjustViewBounds(false);
-            } else {
-                imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                imageView.setAdjustViewBounds(false);
-            }
-            switch (imageBean.getGravity()) {
-                case "center_top":
-                    layoutParams.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-                    break;
-                case "center_bottom":
-                    layoutParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-                    break;
-                case "center_left":
-                    layoutParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
-                    break;
-                case "center_right":
-                    layoutParams.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-                    break;
-                case "top_left":
-                    layoutParams.gravity = Gravity.LEFT | Gravity.TOP;
-                    break;
-                case "bottom_left":
-                    layoutParams.gravity = Gravity.LEFT | Gravity.BOTTOM;
-                    break;
-                case "top_right":
-                    layoutParams.gravity = Gravity.RIGHT | Gravity.TOP;
-                    break;
-                case "bottom_right":
-                    layoutParams.gravity = Gravity.RIGHT | Gravity.BOTTOM;
-                    break;
-                case "center":
-                    layoutParams.gravity = Gravity.CENTER;
-                    break;
-                default:
-                    break;
-            }
-            layoutParams.leftMargin = (int) (0.5F + DisplayInfoUtils.getInstance().dp2px(imageBean.getMarginLeft()));
-            layoutParams.rightMargin = (int) (0.5F + DisplayInfoUtils.getInstance().dp2px(imageBean.getMarginRight()));
-            layoutParams.topMargin = (int) (0.5F + DisplayInfoUtils.getInstance().dp2px(imageBean.getMarginTop()));
-            layoutParams.bottomMargin = (int) (0.5F + DisplayInfoUtils.getInstance().dp2px(imageBean.getMarginBottom()));
-            layoutParams.setDeviationX(DisplayInfoUtils.getInstance().dp2px(imageBean.getDeviationX()));
-            layoutParams.setDeviationY(DisplayInfoUtils.getInstance().dp2px(imageBean.getDeviationY()));
-            layoutParams.setRotationX(imageBean.getRotationX());
-            layoutParams.setRotationY(imageBean.getRotationY());
-            layoutParams.setRotationZ(imageBean.getRotationZ());
-            psl.addView(imageView, layoutParams);
-            GlideHelper.with(getActivity()).load(imageBean.getUrl()).into(imageView);
-
-            psl.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    handleRouteTo();
-                }
-            });
-        }
-    }
 
     private void startCloseAnimator() {
         closeAnimator = ValueAnimator.ofInt(advertBean.getDuration(), 0);

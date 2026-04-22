@@ -3,7 +3,8 @@ package com.ryan.wanandroid.ui.module.mine.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.CoinRecordBean
+import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.oldModel.bean.CoinRecordBean
 import com.ryan.wanandroid.oldModel.request.MineRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +15,7 @@ class CoinViewModel: BaseViewModel() {
 
     private val _coinState = MutableStateFlow<Result<Int>?>(null)
 
-    private val _coinRecordState = MutableStateFlow<Result<CoinRecordBean>?>(null)
+    private val _coinRecordState = MutableStateFlow<Result<PageBean<CoinRecordBean>>?>(null)
 
     val coinState = _coinState.asStateFlow()
 
@@ -42,10 +43,10 @@ class CoinViewModel: BaseViewModel() {
     }
 
     fun getCoinRecordList(page: Int) {
-        addToRxLife(MineRequest.getCoinRecordList(page, object : RequestListener<CoinRecordBean> {
+        addToRxLife(MineRequest.getCoinRecordList(page, object : RequestListener<PageBean<CoinRecordBean>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: CoinRecordBean) {
+            override fun onSuccess(code: Int, data: PageBean<CoinRecordBean>) {
                 viewModelScope.launch {
                     _coinRecordState.value = Result.success(data)
                 }

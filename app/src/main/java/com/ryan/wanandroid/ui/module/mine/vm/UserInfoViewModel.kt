@@ -2,7 +2,7 @@ package com.ryan.wanandroid.ui.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.oldModel.model.UserEntity
+import com.ryan.wanandroid.oldModel.bean.UserEntity
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -5,7 +5,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.request.MainRequest
-import com.ryan.wanandroid.oldModel.model.UpdateBean
+import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle

@@ -6,8 +6,8 @@ import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.oldModel.bean.PageBean
 import com.ryan.wanandroid.oldModel.model.ArticleBean
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.oldModel.model.UserPageBean
 import com.ryan.wanandroid.oldModel.request.MineRequest
@@ -19,7 +19,7 @@ import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class MineShareViewModel: BaseViewModel() {
-    private val _shareArticleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+    private val _shareArticleState = MutableStateFlow<Result<PageBean<ArticleBean>>?>(null)
 
     val shareArticleState = _shareArticleState.asStateFlow()
     fun getMineShareArticleList(page: Int, refresh: Boolean) {

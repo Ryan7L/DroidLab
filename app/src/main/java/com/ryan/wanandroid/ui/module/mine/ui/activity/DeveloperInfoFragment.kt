@@ -31,7 +31,7 @@ import com.ryan.droidlab.utils.bitmap.BitmapUtils
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
-import com.ryan.wanandroid.oldModel.model.AboutMeBean
+import com.ryan.wanandroid.oldModel.bean.AboutMeBean
 import com.ryan.wanandroid.ui.module.mine.vm.DeveloperInfoViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.UrlOpenUtils

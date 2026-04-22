@@ -5,7 +5,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccessOrEmpty
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.BookBean
+import com.ryan.wanandroid.oldModel.bean.BookBean
 import com.ryan.wanandroid.oldModel.request.BookRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

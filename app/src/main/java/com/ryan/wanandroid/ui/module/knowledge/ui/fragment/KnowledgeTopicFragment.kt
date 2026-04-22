@@ -15,9 +15,10 @@ import com.ryan.wanandroid.databinding.FragmentKnowledgeArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
+import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeTopicViewModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.oldModel.model.ChapterBean
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
@@ -163,7 +164,7 @@ class KnowledgeTopicFragment : BaseMvvmFragment() {
         }
     }
 
-    private fun getKnowledgeArticleListSuccess(data: ArticleListBean) {
+    private fun getKnowledgeArticleListSuccess(data: PageBean<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)
@@ -177,7 +178,7 @@ class KnowledgeTopicFragment : BaseMvvmFragment() {
             mAdapter.addData(data.datas)
             mAdapter.loadMoreComplete()
         }
-        if (data.isOver) mAdapter.loadMoreEnd()
+        if (data.over) mAdapter.loadMoreEnd()
         mSmartRefreshUtils.success()
     }
 

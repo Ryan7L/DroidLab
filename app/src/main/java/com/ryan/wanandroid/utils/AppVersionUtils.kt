@@ -3,7 +3,7 @@ package com.ryan.wanandroid.utils
 import com.ryan.droidlab.utils.AppInfoUtils
 import com.ryan.droidlab.utils.SPUtils
 import com.ryan.wanandroid.BuildConfig
-import com.ryan.wanandroid.oldModel.model.UpdateBean
+import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import java.util.Calendar
 
 /**
@@ -115,7 +115,7 @@ object  AppVersionUtils  {
     fun shouldForceUpdate(updateBean: UpdateBean): Boolean {
         if (!isEnabled()) return false
         return shouldForceUpdate(
-            isForce = updateBean.isForce,
+            isForce = updateBean.force,
             remoteVersionCode = updateBean.version_code,
             remoteVersionName = updateBean.version_name,
             lastForceVersionCode = updateBean.last_force_version_code,

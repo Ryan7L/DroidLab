@@ -5,9 +5,9 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.oldModel.bean.PageBean
 import com.ryan.wanandroid.oldModel.request.KnowledgeRequest
 import com.ryan.wanandroid.oldModel.model.ArticleBean
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,13 +18,13 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class KnowledgeTopicViewModel: BaseViewModel() {
 
-    private val _knowledgeArticleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+    private val _knowledgeArticleState = MutableStateFlow<Result<PageBean<ArticleBean>>?>(null)
 
     val knowledgeArticleState = _knowledgeArticleState.asStateFlow()
 
     fun getKnowledgeArticleListCache(id: Int, page: Int) {
-        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<ArticleListBean>() {
-            override fun onSuccess(code: Int, data: ArticleListBean) {
+        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<PageBean<ArticleBean>>() {
+            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
                 viewModelScope.launch {
                     _knowledgeArticleState.value = Result.success(data)
                 }
@@ -35,8 +35,8 @@ class KnowledgeTopicViewModel: BaseViewModel() {
     }
 
     fun getKnowledgeArticleList(id: Int, page: Int, refresh: Boolean) {
-        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<ArticleListBean>() {
-            override fun onSuccess(code: Int, data: ArticleListBean) {
+        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<PageBean<ArticleBean>>() {
+            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
                 viewModelScope.launch {
                     _knowledgeArticleState.value = Result.success(data)
                 }

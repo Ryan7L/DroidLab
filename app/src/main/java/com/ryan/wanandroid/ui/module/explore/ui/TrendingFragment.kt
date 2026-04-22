@@ -8,7 +8,7 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.FragmentExploreBinding
-import com.ryan.wanandroid.oldModel.model.DailyNewsBean
+import com.ryan.wanandroid.oldModel.bean.DailyNewsBean
 import com.ryan.wanandroid.ui.adapter.DailyNewsAdapter
 import com.ryan.wanandroid.ui.module.explore.vm.TrendingViewModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity

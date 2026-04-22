@@ -15,7 +15,7 @@ import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.dialog.TipDialog
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
-import com.ryan.wanandroid.oldModel.model.HotKeyBean
+import com.ryan.wanandroid.oldModel.bean.HotKeyBean
 import com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.utils.RvScrollTopUtils

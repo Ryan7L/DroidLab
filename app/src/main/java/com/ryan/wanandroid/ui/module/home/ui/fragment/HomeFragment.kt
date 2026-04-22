@@ -37,15 +37,15 @@ import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.ui.module.book.ui.fragment.BookShelfFragment
-import com.ryan.wanandroid.oldModel.model.BannerBean
+import com.ryan.wanandroid.oldModel.bean.BannerBean
 import com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.ui.module.home.vm.HomeViewModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.dialog.WebDialog
 import com.ryan.wanandroid.oldModel.model.ArticleBean
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
-import com.ryan.wanandroid.oldModel.model.ConfigBean
-import com.ryan.wanandroid.oldModel.model.RecommendBean
+import com.ryan.wanandroid.oldModel.bean.ConfigBean
+import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.oldModel.bean.RecommendBean
 import com.ryan.wanandroid.ui.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.utils.BottomDrawerViewOutlineProvider
 import com.ryan.wanandroid.utils.ConfigUtils
@@ -428,7 +428,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
     override fun loadData() {
         val configBean: ConfigBean = ConfigUtils.getInstance().config
-        val event = if (configBean.isEnableAtNow) {
+        val event = if (configBean.isEnableAtNow()) {
             HomeActionBarEvent(
                 configBean.homeTitle,
                 configBean.actionBarBgColor,
@@ -604,7 +604,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         mBanner?.setBannerTitles(titles)
     }
 
-    private fun getArticleListSuccess(data: ArticleListBean) {
+    private fun getArticleListSuccess(data: PageBean<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             MultiStateUtils.toContent(vb.msv)
@@ -621,7 +621,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             mWebDialog?.notifyDataSetChanged()
             mAdapter.loadMoreComplete()
         }
-        if (data.isOver) {
+        if (data.over) {
             mAdapter.loadMoreEnd()
         } else {
             if (!mAdapter.isLoadMoreEnable) mAdapter.setEnableLoadMore(true)

@@ -28,7 +28,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
 import com.ryan.wanandroid.ui.dialog.CardShareDialog
 import com.ryan.wanandroid.ui.dialog.DownloadDialog
-import com.ryan.wanandroid.oldModel.model.UpdateBean
+import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import com.ryan.wanandroid.ui.module.mine.vm.AboutViewModel
 import com.ryan.wanandroid.utils.AppVersionUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils

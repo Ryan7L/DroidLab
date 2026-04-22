@@ -3,11 +3,13 @@ package com.ryan.wanandroid.oldModel.request;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
+import com.google.gson.reflect.TypeToken;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.oldModel.model.ArticleListBean;
+import com.ryan.wanandroid.oldModel.bean.PageBean;
+import com.ryan.wanandroid.oldModel.model.ArticleBean;
 import com.ryan.wanandroid.oldModel.model.ChapterBean;
 
 import java.util.List;
@@ -45,19 +47,19 @@ public class KnowledgeRequest extends BaseRequest {
                 listener);
     }
 
-    public static void getKnowledgeArticleListCache(int id, @IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
+    public static void getKnowledgeArticleListCache(int id, @IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
         cacheBean(WanCache.CacheKey.CHAPTER_ARTICLE_LIST(id, page, 0),
-                ArticleListBean.class,
+                new TypeToken<PageBean<ArticleBean>>(){},
                 listener);
     }
 
-    public static void getKnowledgeArticleList(RxLife rxLife, boolean refresh, int id, @IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
+    public static void getKnowledgeArticleList(RxLife rxLife, boolean refresh, int id, @IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getChapterArticleList(page, id, 0),
                     refresh,
                     WanCache.CacheKey.CHAPTER_ARTICLE_LIST(id, page, 0),
-                    ArticleListBean.class,
+                    new TypeToken<PageBean<ArticleBean>>(){},
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getChapterArticleList(page, id, 0), listener));

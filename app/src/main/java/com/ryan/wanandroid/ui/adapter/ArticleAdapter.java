@@ -24,7 +24,7 @@ import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity;
 import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeDetailActivity;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
-import com.ryan.wanandroid.oldModel.model.NativeAdBean;
+import com.ryan.wanandroid.oldModel.bean.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;

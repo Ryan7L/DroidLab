@@ -7,14 +7,18 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.google.gson.reflect.TypeToken;
 import com.jakewharton.disklrucache.DiskLruCache;
 import com.ryan.droidlab.utils.coder.MD5Coder;
 import com.ryan.droidlab.utils.file.CacheUtils;
 import com.ryan.droidlab.utils.listener.SimpleListener;
+import com.ryan.wanandroid.oldModel.bean.PageBean;
+import com.ryan.wanandroid.oldModel.model.ArticleBean;
 import com.ryan.wanandroid.utils.UserUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,12 +29,6 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.functions.Consumer;
 import io.reactivex.schedulers.Schedulers;
-
-/**
- * @author CuiZhen
- * @date 2019/5/24
- * GitHub: https://github.com/goweii
- */
 public class WanCache {
 
     private static final int MAX_SIZE = 10 * 1024 * 1024;
@@ -112,6 +110,9 @@ public class WanCache {
                 });
     }
 
+    // ------------------------------------------------
+    // getBean - Class 原版
+    // ------------------------------------------------
     public <T> Disposable getBean(String key, Class<T> clazz, CacheListener<T> listener) {
         return Observable.create(new ObservableOnSubscribe<T>() {
             @Override
@@ -135,6 +136,35 @@ public class WanCache {
         });
     }
 
+    // ------------------------------------------------
+    // getBean - TypeToken 重载（支持泛型，如 PageBean<Article>）
+    // ------------------------------------------------
+    public <T> Disposable getBean(String key, TypeToken<T> typeToken, CacheListener<T> listener) {
+        return Observable.create(new ObservableOnSubscribe<T>() {
+            @Override
+            public void subscribe(ObservableEmitter<T> emitter) throws Exception {
+                T bean = getBeanSync(key, typeToken.getType());
+                if (bean == null) {
+                    throw new NullCacheException();
+                }
+                emitter.onNext(bean);
+            }
+        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new Consumer<T>() {
+            @Override
+            public void accept(T bean) throws Exception {
+                listener.onSuccess(WanApi.ApiCode.SUCCESS, bean);
+            }
+        }, new Consumer<Throwable>() {
+            @Override
+            public void accept(Throwable throwable) throws Exception {
+                listener.onFailed();
+            }
+        });
+    }
+
+    // ------------------------------------------------
+    // getList - Class 原版
+    // ------------------------------------------------
     public <T> Disposable getList(String key, Class<T> clazz, CacheListener<List<T>> listener) {
         return Observable.create(new ObservableOnSubscribe<List<T>>() {
             @Override
@@ -158,6 +188,35 @@ public class WanCache {
         });
     }
 
+    // ------------------------------------------------
+    // getList - TypeToken 重载（支持泛型，如 List<PageBean<Article>>）
+    // ------------------------------------------------
+    public <T> Disposable getList(String key, TypeToken<List<T>> typeToken, CacheListener<List<T>> listener) {
+        return Observable.create(new ObservableOnSubscribe<List<T>>() {
+            @Override
+            public void subscribe(ObservableEmitter<List<T>> emitter) throws Exception {
+                List<T> bean = getListSync(key, typeToken.getType());
+                if (bean == null) {
+                    throw new NullCacheException();
+                }
+                emitter.onNext(bean);
+            }
+        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new Consumer<List<T>>() {
+            @Override
+            public void accept(List<T> bean) throws Exception {
+                listener.onSuccess(WanApi.ApiCode.SUCCESS, bean);
+            }
+        }, new Consumer<Throwable>() {
+            @Override
+            public void accept(Throwable throwable) throws Exception {
+                listener.onFailed();
+            }
+        });
+    }
+
+    // ------------------------------------------------
+    // 私有同步方法
+    // ------------------------------------------------
     private void removeSync(String key) throws IOException {
         synchronized (getDiskLruCache()) {
             getDiskLruCache().remove(MD5Coder.encode(key));
@@ -173,21 +232,39 @@ public class WanCache {
         }
     }
 
+    // Class 版本
     private <T> T getBeanSync(String key, Class<T> clazz) throws IOException {
+        return getBeanSync(key, (Type) clazz);
+    }
+
+    // Type 版本（Class 版和 TypeToken 版共用底层实现）
+    private <T> T getBeanSync(String key, Type type) throws IOException {
         synchronized (getDiskLruCache()) {
             DiskLruCache.Snapshot snapshot = getDiskLruCache().get(MD5Coder.encode(key));
             String json = snapshot.getString(0);
-            T bean = mGson.fromJson(json, clazz);
+            T bean = mGson.fromJson(json, type);
             snapshot.close();
             return bean;
         }
     }
 
+    // Class 版本
     private <T> List<T> getListSync(String key, Class<T> clazz) throws IOException {
         synchronized (getDiskLruCache()) {
             DiskLruCache.Snapshot snapshot = getDiskLruCache().get(MD5Coder.encode(key));
             String json = snapshot.getString(0);
             List<T> list = jsonToBeanList(json, clazz);
+            snapshot.close();
+            return list;
+        }
+    }
+
+    // Type 版本（TypeToken 重载使用，直接整体反序列化 List）
+    private <T> List<T> getListSync(String key, Type type) throws IOException {
+        synchronized (getDiskLruCache()) {
+            DiskLruCache.Snapshot snapshot = getDiskLruCache().get(MD5Coder.encode(key));
+            String json = snapshot.getString(0);
+            List<T> list = mGson.fromJson(json, type);
             snapshot.close();
             return list;
         }
@@ -205,7 +282,6 @@ public class WanCache {
         }
         return list;
     }
-
     @SuppressLint("DefaultLocale")
     public static class CacheKey {
         public static final String DAILY_NEWS = "dailynews";

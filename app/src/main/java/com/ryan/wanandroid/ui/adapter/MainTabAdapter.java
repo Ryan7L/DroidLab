@@ -12,7 +12,7 @@ import com.ryan.droidlab.core.adapter.TabFragmentPagerAdapter;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Config;
-import com.ryan.wanandroid.oldModel.model.TabEntity;
+import com.ryan.wanandroid.oldModel.bean.TabEntity;
 import com.ryan.wanandroid.utils.RvScrollTopUtils;
 
 /**

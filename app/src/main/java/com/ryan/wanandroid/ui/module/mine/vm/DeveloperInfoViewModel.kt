@@ -3,7 +3,7 @@ package com.ryan.wanandroid.ui.module.mine.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestCallback
-import com.ryan.wanandroid.oldModel.model.AboutMeBean
+import com.ryan.wanandroid.oldModel.bean.AboutMeBean
 import com.ryan.wanandroid.oldModel.request.MineRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

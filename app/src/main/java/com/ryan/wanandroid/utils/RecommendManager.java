@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.oldModel.request.MainRequest;
-import com.ryan.wanandroid.oldModel.model.RecommendBean;
+import com.ryan.wanandroid.oldModel.bean.RecommendBean;
 
 import java.util.ArrayList;
 import java.util.List;

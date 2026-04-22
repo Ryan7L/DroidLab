@@ -16,7 +16,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
-import com.ryan.wanandroid.oldModel.model.BookBean
+import com.ryan.wanandroid.oldModel.bean.BookBean
 import com.ryan.wanandroid.oldModel.model.BookChapterBean
 import com.ryan.wanandroid.ui.adapter.BookChapterAdapter
 import com.ryan.wanandroid.ui.module.book.vm.BookViewModel
@@ -63,9 +63,9 @@ class BookActivity : BaseMvvmActivity() {
         vb.tvBookName.text = bookBean.name
         vb.tvBookAuthor.text = bookBean.author
         vb.tvBookDesc.text = bookBean.desc
-        vb.tvBookCopyright.text = bookBean.lisense
+        vb.tvBookCopyright.text = bookBean.license
         vb.tvBookCopyright.setOnClickListener {
-            UrlOpenUtils.with(bookBean.lisenseLink).open(this)
+            UrlOpenUtils.with(bookBean.licenseLink).open(this)
         }
 
         vb.rv.layoutManager = LinearLayoutManager(this)

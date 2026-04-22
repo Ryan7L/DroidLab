@@ -1,0 +1,16 @@
+package com.ryan.wanandroid.oldModel.bean
+
+/**
+ * @author CuiZhen
+ * @date 2019/5/8
+ * GitHub: https://github.com/goweii
+ */
+data class UserEntity(
+        val email: String?,
+        val username: String?,
+        val wanid: Int,
+        val sex: Int,
+        val signature: String?,
+        val avatar: String?,
+        val cover: String?
+)

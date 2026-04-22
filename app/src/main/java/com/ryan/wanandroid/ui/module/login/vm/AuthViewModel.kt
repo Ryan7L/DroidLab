@@ -8,7 +8,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.emitLoading
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.model.LoginBean
-import com.ryan.wanandroid.oldModel.model.UserEntity
+import com.ryan.wanandroid.oldModel.bean.UserEntity
 import com.ryan.wanandroid.oldModel.request.LoginRequest
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.asStateFlow

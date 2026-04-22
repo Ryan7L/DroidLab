@@ -11,8 +11,9 @@ import com.ryan.wanandroid.databinding.FragmentQuestionBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
+import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.ui.module.question.vm.QuestionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
@@ -129,7 +130,7 @@ class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getQuestionListSuccess(data: ArticleListBean) {
+    private fun getQuestionListSuccess(data: PageBean<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == PAGE_START) {
             MultiStateUtils.toContent(vb.msv)
@@ -138,7 +139,7 @@ class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             mAdapter.addData(data.datas)
             mAdapter.loadMoreComplete()
         }
-        if (data.isOver) {
+        if (data.over) {
             mAdapter.loadMoreEnd()
         } else {
             if (!mAdapter.isLoadMoreEnable) {

@@ -8,7 +8,7 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityUserInfoBinding
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
-import com.ryan.wanandroid.oldModel.model.UserEntity
+import com.ryan.wanandroid.oldModel.bean.UserEntity
 import com.ryan.wanandroid.ui.module.login.ui.activity.AuthActivity
 import com.ryan.wanandroid.ui.module.mine.vm.UserInfoViewModel
 import com.ryan.wanandroid.utils.ImageLoader

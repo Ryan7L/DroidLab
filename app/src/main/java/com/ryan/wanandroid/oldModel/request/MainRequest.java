@@ -3,6 +3,7 @@ package com.ryan.wanandroid.oldModel.request;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
+import com.google.gson.reflect.TypeToken;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.http.BaseRequest;
@@ -10,15 +11,15 @@ import com.ryan.wanandroid.http.RequestCallback;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.oldModel.model.AdvertBean;
+import com.ryan.wanandroid.oldModel.bean.AdvertBean;
+import com.ryan.wanandroid.oldModel.bean.PageBean;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
-import com.ryan.wanandroid.oldModel.model.ArticleListBean;
-import com.ryan.wanandroid.oldModel.model.BetaUserBean;
+import com.ryan.wanandroid.oldModel.bean.BetaUserBean;
 import com.ryan.wanandroid.oldModel.model.CollectionLinkBean;
-import com.ryan.wanandroid.oldModel.model.ConfigBean;
-import com.ryan.wanandroid.oldModel.model.JinrishiciBean;
-import com.ryan.wanandroid.oldModel.model.RecommendBean;
-import com.ryan.wanandroid.oldModel.model.UpdateBean;
+import com.ryan.wanandroid.oldModel.bean.ConfigBean;
+import com.ryan.wanandroid.oldModel.bean.JinrishiciBean;
+import com.ryan.wanandroid.oldModel.bean.RecommendBean;
+import com.ryan.wanandroid.oldModel.bean.UpdateBean;
 import com.ryan.wanandroid.oldModel.model.UserPageBean;
 import com.ryan.wanandroid.utils.UserUtils;
 
@@ -131,19 +132,19 @@ public class MainRequest extends BaseRequest {
         rxLife.add(request(WanApi.api().getRecommend(), listener));
     }
 
-    public static void getUserArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
+    public static void getUserArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
         cacheBean(WanCache.CacheKey.USER_ARTICLE_LIST(page),
-                ArticleListBean.class,
+               new TypeToken<PageBean<ArticleBean>>(){},
                 listener);
     }
 
-    public static void getUserArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
+    public static void getUserArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getUserArticleList(page),
                     refresh,
                     WanCache.CacheKey.USER_ARTICLE_LIST(page),
-                    ArticleListBean.class,
+                    new TypeToken<PageBean<ArticleBean>>() {},
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getUserArticleList(page), listener));

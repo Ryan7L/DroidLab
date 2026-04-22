@@ -13,7 +13,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentHostInterruptBinding
 import com.ryan.wanandroid.ui.adapter.HostInterruptAdapter
 import com.ryan.wanandroid.ui.dialog.AddHostDialog
-import com.ryan.wanandroid.oldModel.model.HostEntity
+import com.ryan.wanandroid.oldModel.bean.HostEntity
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView

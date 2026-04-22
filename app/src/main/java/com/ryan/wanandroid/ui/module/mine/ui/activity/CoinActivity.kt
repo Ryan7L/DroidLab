@@ -17,9 +17,10 @@ import com.ryan.droidlab.utils.AnimatorUtils
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.listener.OnClickListener2
 import com.ryan.wanandroid.databinding.ActivityCoinBinding
+import com.ryan.wanandroid.oldModel.bean.CoinRecordBean
+import com.ryan.wanandroid.oldModel.bean.PageBean
 import com.ryan.wanandroid.ui.dialog.WebDialog
 import com.ryan.wanandroid.ui.adapter.CoinRecordAdapter
-import com.ryan.wanandroid.oldModel.model.CoinRecordBean
 import com.ryan.wanandroid.ui.module.mine.vm.CoinViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView
@@ -124,7 +125,7 @@ class CoinActivity : BaseMvvmActivity() {
         ToastMaker.showShort(msg)
     }
 
-    private fun getCoinRecordListSuccess(data: CoinRecordBean) {
+    private fun getCoinRecordListSuccess(data: PageBean<CoinRecordBean>) {
         LogUtils.i(this::class.java.name, "getCoinRecordListSuccess")
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
@@ -139,7 +140,7 @@ class CoinActivity : BaseMvvmActivity() {
             mCoinRecordAdapter?.addData(data.datas)
             mCoinRecordAdapter?.loadMoreComplete()
         }
-        if (data.isOver) {
+        if (data.over) {
             mCoinRecordAdapter?.loadMoreEnd()
         }
     }

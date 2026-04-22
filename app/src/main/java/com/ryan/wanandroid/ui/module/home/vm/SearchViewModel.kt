@@ -6,9 +6,9 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.request.HomeRequest
-import com.ryan.wanandroid.oldModel.model.HotKeyBean
+import com.ryan.wanandroid.oldModel.bean.HotKeyBean
+import com.ryan.wanandroid.oldModel.bean.PageBean
 import com.ryan.wanandroid.oldModel.model.ArticleBean
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.utils.SearchHistoryUtils
 import com.ryan.wanandroid.utils.SettingUtils
@@ -24,7 +24,7 @@ class SearchViewModel: BaseViewModel() {
     private val _hotKeyState = MutableStateFlow<Result<List<String>>?>(null)
 
 
-    private val _articleState = MutableStateFlow<Result<ArticleListBean>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageBean<ArticleBean>>?>(null)
 
     val hotkeyState = _hotKeyState.asStateFlow()
 
@@ -68,10 +68,10 @@ class SearchViewModel: BaseViewModel() {
     }
 
     fun search(@IntRange(from = 0) page: Int, key: String) {
-        HomeRequest.search(rxLife, page, key, object : RequestListener<ArticleListBean> {
+        HomeRequest.search(rxLife, page, key, object : RequestListener<PageBean<ArticleBean>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: ArticleListBean) {
+            override fun onSuccess(code: Int, data: PageBean<ArticleBean>) {
                 viewModelScope.launch {
                     _articleState.value = Result.success(data)
                 }

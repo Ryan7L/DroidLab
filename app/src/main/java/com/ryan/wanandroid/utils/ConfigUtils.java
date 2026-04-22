@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.oldModel.model.ConfigBean;
+import com.ryan.wanandroid.oldModel.bean.ConfigBean;
 
 /**
  * @author CuiZhen
@@ -54,7 +54,7 @@ public class ConfigUtils {
 
     public void setConfig(@Nullable ConfigBean configBean) {
         if (configBean == null) {
-            mConfigBean = new ConfigBean();
+            mConfigBean = new ConfigBean(false,"","","","","",0,null,"","[]");
         } else {
             mConfigBean = configBean;
         }

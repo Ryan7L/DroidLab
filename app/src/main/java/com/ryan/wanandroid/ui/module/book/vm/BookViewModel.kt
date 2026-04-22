@@ -4,7 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
+import com.ryan.wanandroid.oldModel.bean.PageBean
+import com.ryan.wanandroid.oldModel.model.ArticleBean
 import com.ryan.wanandroid.oldModel.model.BookChapterBean
 import com.ryan.wanandroid.oldModel.request.BookRequest
 import com.ryan.wanandroid.repository.ReadHistoryRepo
@@ -40,7 +41,7 @@ class BookViewModel : BaseViewModel() {
      *
      * @param data 网络返回的文章列表数据，为 null 时直接返回
      */
-    private fun fillReadHistory(data: ArticleListBean?) = viewModelScope.launch {
+    private fun fillReadHistory(data: PageBean<ArticleBean>?) = viewModelScope.launch {
         data ?: return@launch
 
         val chapterList = data.datas.map { BookChapterBean(it) }
@@ -58,7 +59,7 @@ class BookViewModel : BaseViewModel() {
         }
 
         _bookDetailState.emitSuccess(BookDetailResult(
-            chapterList, data.curPage, data.isOver
+            chapterList, data.curPage, data.over
         ))
 
     }

@@ -4,8 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.stream.MalformedJsonException
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.ListBean
-import com.ryan.wanandroid.oldModel.model.MessageBean
+import com.ryan.wanandroid.oldModel.bean.MessageBean
+import com.ryan.wanandroid.oldModel.bean.PageBean
 import com.ryan.wanandroid.oldModel.request.MineRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,11 +17,11 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 //TODO:_msgDeleteEvent实际上有问题，后续修改
 class MessageViewModel: BaseViewModel() {
 
-    private val _msgState = MutableStateFlow<Result<ListBean<MessageBean>>?>(null)
+    private val _msgState = MutableStateFlow<Result<PageBean<MessageBean>>?>(null)
 
     private val _msgDeleteEvent = MutableSharedFlow<Result<MessageBean>>()
 
-    private val _unReadMsgState = MutableStateFlow<Result<ListBean<MessageBean>>?>(null)
+    private val _unReadMsgState = MutableStateFlow<Result<PageBean<MessageBean>>?>(null)
 
 
     val msgState = _msgState.asStateFlow()
@@ -32,9 +32,9 @@ class MessageViewModel: BaseViewModel() {
 
 
     fun getMessageReadList(page: Int) {
-        addToRxLife(MineRequest.getMessageReadList(page, object : RequestListener<ListBean<MessageBean>> {
+        addToRxLife(MineRequest.getMessageReadList(page, object : RequestListener<PageBean<MessageBean>> {
             override fun onStart() {}
-            override fun onSuccess(code: Int, data: ListBean<MessageBean>) {
+            override fun onSuccess(code: Int, data: PageBean<MessageBean>) {
                 viewModelScope.launch {
                     _msgState.value = Result.success(data)
                 }
@@ -83,9 +83,9 @@ class MessageViewModel: BaseViewModel() {
     }
 
     fun getMessageUnreadList(page: Int) {
-        addToRxLife(MineRequest.getMessageUnreadList(page, object : RequestListener<ListBean<MessageBean>> {
+        addToRxLife(MineRequest.getMessageUnreadList(page, object : RequestListener<PageBean<MessageBean>> {
             override fun onStart() {}
-            override fun onSuccess(code: Int, data: ListBean<MessageBean>) {
+            override fun onSuccess(code: Int, data: PageBean<MessageBean>) {
                 viewModelScope.launch {
                     _unReadMsgState.value = Result.success(data)
                 }

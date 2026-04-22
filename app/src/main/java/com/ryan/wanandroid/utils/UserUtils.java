@@ -6,7 +6,7 @@ import android.text.TextUtils;
 import com.google.gson.Gson;
 import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.oldModel.model.LoginBean;
-import com.ryan.wanandroid.oldModel.model.UserEntity;
+import com.ryan.wanandroid.oldModel.bean.UserEntity;
 import com.ryan.wanandroid.ui.module.login.ui.activity.AuthActivity;
 
 /**

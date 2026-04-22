@@ -3,6 +3,7 @@ package com.ryan.wanandroid.http;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.reflect.TypeToken;
 import com.ryan.droidlab.core.receiver.LoginReceiver;
 import com.ryan.droidlab.core.utils.JsonFormatUtils;
 import com.ryan.droidlab.utils.LogUtils;
@@ -16,13 +17,11 @@ import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.RxRequest;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
 public class BaseRequest {
 
+    // ------------------------------------------------
+    // request（无需重载，T 由外部决定）
+    // ------------------------------------------------
     protected static <T> Disposable request(@NonNull Observable<WanResponse<T>> observable,
                                             @NonNull RequestListener<T> listener) {
         return request(observable, listener, null);
@@ -75,6 +74,9 @@ public class BaseRequest {
                 });
     }
 
+    // ------------------------------------------------
+    // cacheBean
+    // ------------------------------------------------
     protected static <T> void cacheBean(String key,
                                         Class<T> clazz,
                                         RequestListener<T> listener) {
@@ -91,6 +93,25 @@ public class BaseRequest {
         });
     }
 
+    protected static <T> void cacheBean(String key,
+                                        TypeToken<T> typeToken,
+                                        RequestListener<T> listener) {
+        WanCache.getInstance().getBean(key, typeToken, new CacheListener<T>() {
+            @Override
+            public void onSuccess(int code, T data) {
+                listener.onSuccess(code, data);
+            }
+
+            @Override
+            public void onFailed() {
+                listener.onFailed(WanApi.ApiCode.FAILED_NO_CACHE, "");
+            }
+        });
+    }
+
+    // ------------------------------------------------
+    // cacheList
+    // ------------------------------------------------
     protected static <T> void cacheList(String key,
                                         Class<T> clazz,
                                         RequestListener<List<T>> listener) {
@@ -107,12 +128,39 @@ public class BaseRequest {
         });
     }
 
+    protected static <T> void cacheList(String key,
+                                        TypeToken<List<T>> typeToken,
+                                        RequestListener<List<T>> listener) {
+        WanCache.getInstance().getList(key, typeToken, new CacheListener<List<T>>() {
+            @Override
+            public void onSuccess(int code, final List<T> data) {
+                listener.onSuccess(code, data);
+            }
+
+            @Override
+            public void onFailed() {
+                listener.onFailed(WanApi.ApiCode.FAILED_NO_CACHE, "");
+            }
+        });
+    }
+
+    // ------------------------------------------------
+    // cacheAndNetList
+    // ------------------------------------------------
     protected static <T> void cacheAndNetList(RxLife rxLife,
                                               Observable<WanResponse<List<T>>> observable,
                                               String key,
                                               Class<T> clazz,
                                               RequestListener<List<T>> listener) {
         cacheAndNetList(rxLife, observable, false, key, clazz, listener);
+    }
+
+    protected static <T> void cacheAndNetList(RxLife rxLife,
+                                              Observable<WanResponse<List<T>>> observable,
+                                              String key,
+                                              TypeToken<List<T>> typeToken,
+                                              RequestListener<List<T>> listener) {
+        cacheAndNetList(rxLife, observable, false, key, typeToken, listener);
     }
 
     protected static <T> void cacheAndNetList(RxLife rxLife,
@@ -160,6 +208,54 @@ public class BaseRequest {
         }));
     }
 
+    protected static <T> void cacheAndNetList(RxLife rxLife,
+                                              Observable<WanResponse<List<T>>> observable,
+                                              boolean refresh,
+                                              String key,
+                                              TypeToken<List<T>> typeToken,
+                                              RequestListener<List<T>> listener) {
+        if (refresh) {
+            rxLife.add(request(observable, listener, new ResponseToCache<List<T>>() {
+                @Override
+                public boolean onResponse(List<T> resp) {
+                    WanCache.getInstance().save(key, resp);
+                    return true;
+                }
+            }));
+            return;
+        }
+        rxLife.add(WanCache.getInstance().getList(key, typeToken, new CacheListener<List<T>>() {
+            @Override
+            public void onSuccess(int code, final List<T> data) {
+                listener.onSuccess(code, data);
+                rxLife.add(request(observable, listener, new ResponseToCache<List<T>>() {
+                    @Override
+                    public boolean onResponse(List<T> resp) {
+                        if (WanCache.getInstance().isSame(data, resp)) {
+                            return false;
+                        }
+                        WanCache.getInstance().save(key, resp);
+                        return true;
+                    }
+                }));
+            }
+
+            @Override
+            public void onFailed() {
+                rxLife.add(request(observable, listener, new ResponseToCache<List<T>>() {
+                    @Override
+                    public boolean onResponse(List<T> resp) {
+                        WanCache.getInstance().save(key, resp);
+                        return true;
+                    }
+                }));
+            }
+        }));
+    }
+
+    // ------------------------------------------------
+    // netList（不涉及 Class/TypeToken，无需重载）
+    // ------------------------------------------------
     protected static <T> void netList(RxLife rxLife,
                                       Observable<WanResponse<List<T>>> observable,
                                       String key,
@@ -173,12 +269,23 @@ public class BaseRequest {
         }));
     }
 
+    // ------------------------------------------------
+    // cacheAndNetBean
+    // ------------------------------------------------
     protected static <T> void cacheAndNetBean(RxLife rxLife,
                                               Observable<WanResponse<T>> observable,
                                               String key,
                                               Class<T> clazz,
                                               RequestListener<T> listener) {
         cacheAndNetBean(rxLife, observable, false, key, clazz, listener);
+    }
+
+    protected static <T> void cacheAndNetBean(RxLife rxLife,
+                                              Observable<WanResponse<T>> observable,
+                                              String key,
+                                              TypeToken<T> typeToken,
+                                              RequestListener<T> listener) {
+        cacheAndNetBean(rxLife, observable, false, key, typeToken, listener);
     }
 
     protected static <T> void cacheAndNetBean(RxLife rxLife,
@@ -226,12 +333,68 @@ public class BaseRequest {
         }));
     }
 
+    protected static <T> void cacheAndNetBean(RxLife rxLife,
+                                              Observable<WanResponse<T>> observable,
+                                              boolean refresh,
+                                              String key,
+                                              TypeToken<T> typeToken,
+                                              RequestListener<T> listener) {
+        if (refresh) {
+            rxLife.add(request(observable, listener, new ResponseToCache<T>() {
+                @Override
+                public boolean onResponse(T resp) {
+                    WanCache.getInstance().save(key, resp);
+                    return true;
+                }
+            }));
+            return;
+        }
+        rxLife.add(WanCache.getInstance().getBean(key, typeToken, new CacheListener<T>() {
+            @Override
+            public void onSuccess(int code, T data) {
+                listener.onSuccess(code, data);
+                rxLife.add(request(observable, listener, new ResponseToCache<T>() {
+                    @Override
+                    public boolean onResponse(T resp) {
+                        if (WanCache.getInstance().isSame(data, resp)) {
+                            return false;
+                        }
+                        WanCache.getInstance().save(key, resp);
+                        return true;
+                    }
+                }));
+            }
+
+            @Override
+            public void onFailed() {
+                rxLife.add(request(observable, listener, new ResponseToCache<T>() {
+                    @Override
+                    public boolean onResponse(T resp) {
+                        WanCache.getInstance().save(key, resp);
+                        return true;
+                    }
+                }));
+            }
+        }));
+    }
+
+    // ------------------------------------------------
+    // cacheOrNetBean
+    // ------------------------------------------------
     protected static <T> void cacheOrNetBean(RxLife rxLife,
                                              Observable<WanResponse<T>> observable,
                                              String key,
                                              Class<T> clazz,
                                              RequestListener<T> listener) {
         cacheOrNetBean(rxLife, observable, false, key, clazz, listener);
+    }
+
+    protected static <T> void cacheOrNetBean(RxLife rxLife,
+                                             Observable<WanResponse<T>> observable,
+                                             String key,
+                                             TypeToken<T> typeToken,
+                                             RequestListener<T> listener) {
+        cacheOrNetBean(rxLife, observable, false, key, typeToken, listener);
     }
 
     protected static <T> void cacheOrNetBean(RxLife rxLife,
@@ -257,6 +420,32 @@ public class BaseRequest {
         }));
     }
 
+    protected static <T> void cacheOrNetBean(RxLife rxLife,
+                                             Observable<WanResponse<T>> observable,
+                                             boolean refresh,
+                                             String key,
+                                             TypeToken<T> typeToken,
+                                             RequestListener<T> listener) {
+        if (refresh) {
+            netBean(rxLife, observable, key, listener);
+            return;
+        }
+        rxLife.add(WanCache.getInstance().getBean(key, typeToken, new CacheListener<T>() {
+            @Override
+            public void onSuccess(int code, T data) {
+                listener.onSuccess(code, data);
+            }
+
+            @Override
+            public void onFailed() {
+                netBean(rxLife, observable, key, listener);
+            }
+        }));
+    }
+
+    // ------------------------------------------------
+    // netBean（不涉及 Class/TypeToken，无需重载）
+    // ------------------------------------------------
     protected static <T> void netBean(RxLife rxLife,
                                       Observable<WanResponse<T>> observable,
                                       String key,
@@ -273,5 +462,4 @@ public class BaseRequest {
     public interface ResponseToCache<T> {
         boolean onResponse(T resp);
     }
-
 }

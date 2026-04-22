@@ -12,10 +12,10 @@ import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentSearchResultBinding
 import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.oldModel.bean.PageBean
 import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.oldModel.model.ArticleBean
-import com.ryan.wanandroid.oldModel.model.ArticleListBean
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.CollectView
@@ -128,12 +128,12 @@ class SearchResultFragment : BaseMvvmFragment() {
         vm.search(currPage, key)
     }
 
-    private fun searchSuccess(data: ArticleListBean) {
+    private fun searchSuccess(data: PageBean<ArticleBean>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)
             mAdapter.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) {
+            if (data.datas.isEmpty()) {
                 MultiStateUtils.toEmpty(vb.msv, true)
             } else {
                 MultiStateUtils.toContent(vb.msv)
@@ -142,7 +142,7 @@ class SearchResultFragment : BaseMvvmFragment() {
             mAdapter.addData(data.datas)
             mAdapter.loadMoreComplete()
         }
-        if (data.isOver) mAdapter.loadMoreEnd()
+        if (data.over) mAdapter.loadMoreEnd()
         mSmartRefreshUtils.success()
     }
 

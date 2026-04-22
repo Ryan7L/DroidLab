@@ -317,7 +317,7 @@ class ProfileActivity : BaseMvvmActivity() {
             mAdapter.setArticleData(data.shareArticles.datas)
             mAdapter.setEnableLoadMore(true)
             vb.msvList.visibility = View.VISIBLE
-            if (data.shareArticles.datas.isNullOrEmpty()) {
+            if (data.shareArticles.datas.isEmpty()) {
                 MultiStateUtils.toEmpty(vb.msvList)
             } else {
                 MultiStateUtils.toContent(vb.msvList)
@@ -326,7 +326,7 @@ class ProfileActivity : BaseMvvmActivity() {
             mAdapter.addData(data.shareArticles.datas)
             mAdapter.loadMoreComplete()
         }
-        if (data.shareArticles.isOver) mAdapter.loadMoreEnd()
+        if (data.shareArticles.over) mAdapter.loadMoreEnd()
         mSmartRefreshUtils.success()
     }
 

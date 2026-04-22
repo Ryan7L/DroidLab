@@ -3,14 +3,15 @@ package com.ryan.wanandroid.oldModel.request;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
+import com.google.gson.reflect.TypeToken;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
+import com.ryan.wanandroid.oldModel.bean.PageBean;
 import com.ryan.wanandroid.oldModel.model.ArticleBean;
-import com.ryan.wanandroid.oldModel.model.ArticleListBean;
-import com.ryan.wanandroid.oldModel.model.BannerBean;
-import com.ryan.wanandroid.oldModel.model.HotKeyBean;
+import com.ryan.wanandroid.oldModel.bean.BannerBean;
+import com.ryan.wanandroid.oldModel.bean.HotKeyBean;
 
 import java.util.List;
 
@@ -31,13 +32,13 @@ public class HomeRequest extends BaseRequest {
                 listener);
     }
 
-    public static void getArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<ArticleListBean> listener) {
+    public static void getArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getArticleList(page),
                     refresh,
                     WanCache.CacheKey.ARTICLE_LIST(page),
-                    ArticleListBean.class,
+                    new TypeToken<PageBean<ArticleBean>>(){},
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getArticleList(page), listener));
@@ -61,7 +62,7 @@ public class HomeRequest extends BaseRequest {
                 listener);
     }
 
-    public static void search(RxLife rxLife, @IntRange(from = 0) int page, String key, @NonNull RequestListener<ArticleListBean> listener) {
+    public static void search(RxLife rxLife, @IntRange(from = 0) int page, String key, @NonNull RequestListener<PageBean<ArticleBean>> listener) {
         rxLife.add(request(WanApi.api().search(page, key), listener));
     }
 
