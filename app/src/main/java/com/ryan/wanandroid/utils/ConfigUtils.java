@@ -54,7 +54,7 @@ public class ConfigUtils {
 
     public void setConfig(@Nullable ConfigModel configModel) {
         if (configModel == null) {
-            mConfigModel = new ConfigModel(false,"","","","","",0,false);
+            mConfigModel = new ConfigModel(false,"",null,"","","",0,false);
         } else {
             mConfigModel = configModel;
         }

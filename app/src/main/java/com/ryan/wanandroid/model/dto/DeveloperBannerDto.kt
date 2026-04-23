@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.oldModel.bean
+package com.ryan.wanandroid.model.dto
 
 /**
  *      {
@@ -17,12 +17,10 @@ package com.ryan.wanandroid.oldModel.bean
  *
  *
  */
-data class RecommendBean(
-    val bannerList: List<BannerBean>, val articleFooter: BannerBean
+data class DeveloperBannerDto(
+    val bannerList: List<BannerDto>, val articleFooter: BannerDto
 ) {
-    data class BannerBean(
+    data class BannerDto(
         val title: String, val url: String, val route: String
     )
 }
-
-

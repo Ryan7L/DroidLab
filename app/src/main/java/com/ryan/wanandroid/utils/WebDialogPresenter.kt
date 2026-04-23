@@ -3,7 +3,7 @@ package com.ryan.wanandroid.utils
 import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.widget.CollectView
@@ -31,7 +31,7 @@ class WebDialogPresenter {
         isAttach = false
     }
 
-    fun collect(item: ArticleBean, v: CollectView) {
+    fun collect(item: ArticleModel, v: CollectView) {
         rxLife?.add(MainRequest.collectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() = Unit
             override fun onError(handle: ExceptionHandle) = Unit
@@ -49,7 +49,7 @@ class WebDialogPresenter {
         }))
     }
 
-    fun uncollect(item: ArticleBean, v: CollectView) {
+    fun uncollect(item: ArticleModel, v: CollectView) {
         rxLife?.add(MainRequest.uncollectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() = Unit
             override fun onError(handle: ExceptionHandle) = Unit

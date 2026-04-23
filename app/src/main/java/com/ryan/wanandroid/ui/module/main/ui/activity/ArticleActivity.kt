@@ -7,7 +7,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -306,18 +305,19 @@ class ArticleActivity : BaseMvvmActivity(),
     }
 
     private fun showArticleFooter() {
-        RecommendManager.getInstance().getBean {
-            it?.articleFooter?.let { articleFooter ->
+        RecommendManager.getInstance().getBannerList {
+         
+            it?.find {d-> d.isFooter }?.let { bannerModel ->
                 vb.llFooter.isVisible = true
 
-                vb.tvFooterTitle.isVisible = !articleFooter.title.isNullOrBlank()
-                vb.tvFooterTitle.text = articleFooter.title
+                vb.tvFooterTitle.isVisible = bannerModel.title.isNotBlank()
+                vb.tvFooterTitle.text = bannerModel.title
 
-                vb.ivFooterImage.isVisible = !articleFooter.url.isNullOrBlank()
-                if (!articleFooter.url.isNullOrEmpty()) {
-                    ImageLoader.image(vb.ivFooterImage, articleFooter.url)
+                vb.ivFooterImage.isVisible = bannerModel.imgUrl.isNotBlank()
+                if (bannerModel.imgUrl.isNotEmpty()) {
+                    ImageLoader.image(vb.ivFooterImage, bannerModel.imgUrl)
                     vb.ivFooterImage.setOnClickListener {
-                        Router.routeTo(articleFooter.route)
+                        Router.routeTo(bannerModel.route)
                     }
                 }
             }

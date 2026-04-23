@@ -37,15 +37,14 @@ import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.ui.module.book.ui.fragment.BookShelfFragment
-import com.ryan.wanandroid.oldModel.bean.BannerBean
 import com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.ui.module.home.vm.HomeViewModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.dialog.WebDialog
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.model.model.ConfigModel
-import com.ryan.wanandroid.oldModel.bean.RecommendBean
+import com.ryan.wanandroid.model.model.BannerModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.utils.BottomDrawerViewOutlineProvider
 import com.ryan.wanandroid.utils.ConfigUtils
@@ -73,6 +72,7 @@ import org.greenrobot.eventbus.ThreadMode
 import per.goweii.anylayer.Layer
 import per.goweii.cropimageview.CropImageView
 import per.goweii.statusbarcompat.utils.LuminanceUtils
+import kotlin.collections.emptyList
 
 /**
  * 首页界面
@@ -108,7 +108,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         if (isDetached) return
         if (event.articleId == -1) return
         mAdapter.forEach(object : ArticleAdapter.ArticleForEach {
-            override fun forEach(dataPos: Int, adapterPos: Int, bean: ArticleBean): Boolean {
+            override fun forEach(dataPos: Int, adapterPos: Int, bean: ArticleModel): Boolean {
                 if (bean.id == event.articleId) {
                     if (bean.isCollect != event.isCollect) {
                         bean.isCollect = event.isCollect
@@ -411,7 +411,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             setOnPageChangedListener { pos, data ->
                 val headerCount = mAdapter.headerLayoutCount
                 var currItemPos =
-                    mAdapter.data.indexOfFirst { it is ArticleBean && it.id == data.id }
+                    mAdapter.data.indexOfFirst { it is ArticleModel && it.id == data.id }
                         .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
                 currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
                 vb.rv.smoothScrollToPosition(currItemPos)
@@ -482,10 +482,8 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
                     override fun displayImage(context: Context, data: Any, imageView: ImageView) {
                         imageView.scaleType = ImageView.ScaleType.FIT_XY
-                        when (data) {
-                            is BannerBean -> ImageLoader.banner(imageView, data.imagePath)
-                            is RecommendBean.BannerBean -> ImageLoader.banner(imageView, data.url)
-                        }
+                        ImageLoader.banner(imageView, (data as BannerModel).imgUrl)
+                        
                     }
                 })
                 setIndicatorGravity(BannerConfig.CENTER)
@@ -494,9 +492,11 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                 startAutoPlay()
                 setDelayTime(5000)
                 setOnBannerListener { position ->
-                    when (val obj = mBannerDatas[position]) {
-                        is BannerBean -> UrlOpenUtils.with(obj.url).title(obj.title).open(context)
-                        is RecommendBean.BannerBean -> Router.routeTo(obj.route)
+                    val model = mBannerDatas[position] as BannerModel
+                    if (model.isOfficial){
+                        UrlOpenUtils.with(model.route).title(model.title).open(context)
+                    }else{
+                        Router.routeTo(model.route)
                     }
                 }
             }
@@ -534,7 +534,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             it?.onSuccess { data->
                 getBannerSuccess(data)
             }?.onFailure { e->
-                getBannerFail(e.message?:"未知错误")
+                getBannerFail()
             }
         }
         vm.articleState.collectIn(scope){
@@ -555,10 +555,10 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
     // region HomeView callbacks
 
-    private fun getBannerSuccess(data: List<BannerBean>) {
+    private fun getBannerSuccess(data: List<BannerModel>) {
         mBannerDatas.clear()
-        val recommendBean = RecommendManager.getInstance().bean
-        recommendBean?.bannerList?.let { mBannerDatas.addAll(it) }
+        val recommendBean = RecommendManager.getInstance().getBannerList()
+        mBannerDatas.addAll(recommendBean?.filter { !it.isFooter } ?: emptyList())
         mBannerDatas.addAll(data)
         mBanner?.setImages(mBannerDatas)
         refreshBannerTitles()
@@ -566,10 +566,10 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         MultiStateUtils.toContent(vb.msv)
 
         if (recommendBean == null) {
-            RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
-                override fun onResult(bean: RecommendBean?) {
+            RecommendManager.getInstance().getBannerList(object : RecommendManager.Callback {
+                override fun onResult(bean: List<BannerModel>?) {
                     mBannerDatas.clear()
-                    bean?.bannerList?.let { mBannerDatas.addAll(it) }
+                    mBannerDatas.addAll(bean?.filter { !it.isFooter }?:emptyList())
                     mBannerDatas.addAll(data)
                     mBanner?.setImages(mBannerDatas)
                     refreshBannerTitles()
@@ -580,36 +580,30 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getBannerFail( msg: String) {
-        RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
-            override fun onResult(bean: RecommendBean?) {
-                mBannerDatas.clear()
-                bean?.bannerList?.let { mBannerDatas.addAll(it) }
-                mBanner?.setImages(mBannerDatas)
-                refreshBannerTitles()
-                mBanner?.start()
-                MultiStateUtils.toContent(vb.msv)
-            }
-        })
+    private fun getBannerFail() {
+        RecommendManager.getInstance().getBannerList { bean ->
+            mBannerDatas.clear()
+            mBannerDatas.addAll(bean?.filter { !it.isFooter } ?: emptyList())
+            mBanner?.setImages(mBannerDatas)
+            refreshBannerTitles()
+            mBanner?.start()
+            MultiStateUtils.toContent(vb.msv)
+        }
     }
 
     private fun refreshBannerTitles() {
         val titles = mBannerDatas.map { bean ->
-            when (bean) {
-                is BannerBean -> bean.title
-                is RecommendBean.BannerBean -> bean.title
-                else -> ""
-            }
+           (bean as BannerModel).title
         }
         mBanner?.setBannerTitles(titles)
     }
 
-    private fun getArticleListSuccess(data: PageDto<ArticleBean>) {
+    private fun getArticleListSuccess(data: PageDto<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             MultiStateUtils.toContent(vb.msv)
-            val topItems = mAdapter.data.filterIsInstance<ArticleBean>().filter { it.isTop }
-            val adItems = mAdapter.data.filter { it !is ArticleBean }
+            val topItems = mAdapter.data.filterIsInstance<ArticleModel>().filter { it.isTop }
+            val adItems = mAdapter.data.filter { it !is ArticleModel }
             val newList = mutableListOf<MultiItemEntity>()
             newList.addAll(topItems)
             newList.addAll(data.datas)
@@ -635,11 +629,11 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         mAdapter.loadMoreFail()
     }
 
-    private fun getTopArticleListSuccess( data: List<ArticleBean>) {
+    private fun getTopArticleListSuccess( data: List<ArticleModel>) {
         MultiStateUtils.toContent(vb.msv)
         data.forEach { it.isTop = true }
         val oldNonTop = mAdapter.data.filter {
-            it !is ArticleBean || !it.isTop
+            it !is ArticleModel || !it.isTop
         }
         val newList = (data + oldNonTop).toMutableList<MultiItemEntity>()
         mAdapter.setNewData(newList)

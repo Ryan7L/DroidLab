@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Parcelable
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.droidlab.core.base.mvvm.vm.onError
 import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
@@ -76,7 +75,7 @@ class BookActivity : BaseMvvmActivity() {
         }, vb.rv)
         adapter.setOnItemClickListener { _, _, position ->
             val item: BookChapterBean = adapter.getItem(position) ?: return@setOnItemClickListener
-            UrlOpenUtils.with(item.articleBean).open(this)
+            UrlOpenUtils.with(item.articleModel).open(this)
         }
         vb.rv.adapter = adapter
         MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
@@ -114,7 +113,7 @@ class BookActivity : BaseMvvmActivity() {
     fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
         run {
             adapter.data.forEachIndexed { index, bookChapterBean ->
-                if (bookChapterBean.articleBean.link == event.readRecordModel.link) {
+                if (bookChapterBean.articleModel.link == event.readRecordModel.link) {
                     bookChapterBean.time = event.readRecordModel.time
                     bookChapterBean.percent = event.readRecordModel.percentFloat
                     adapter.notifyItemChanged(index)
@@ -128,7 +127,7 @@ class BookActivity : BaseMvvmActivity() {
     fun onReadRecordUpdateEvent(event: ReadRecordUpdateEvent) {
         run {
             adapter.data.forEachIndexed { index, bookChapterBean ->
-                if (bookChapterBean.articleBean.link == event.link) {
+                if (bookChapterBean.articleModel.link == event.link) {
                     if (event.time != null) {
                         bookChapterBean.time = event.time
                     }

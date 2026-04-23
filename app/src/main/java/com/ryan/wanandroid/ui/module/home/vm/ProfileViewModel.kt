@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.oldModel.model.UserPageBean
 import com.ryan.wanandroid.widget.CollectView
@@ -43,7 +43,7 @@ class ProfileViewModel: BaseViewModel() {
         })
     }
 
-    fun collect(item: ArticleBean, v: CollectView) {
+    fun collect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.collectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 
@@ -63,7 +63,7 @@ class ProfileViewModel: BaseViewModel() {
         }))
     }
 
-    fun uncollect(item: ArticleBean, v: CollectView) {
+    fun uncollect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.uncollectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 

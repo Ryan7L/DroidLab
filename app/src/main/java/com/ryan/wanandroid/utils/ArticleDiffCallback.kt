@@ -2,7 +2,7 @@ package com.ryan.wanandroid.utils
 
 import com.chad.library.adapter.base.entity.MultiItemEntity
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.bean.NativeAdBean
 
 /**
@@ -10,13 +10,13 @@ import com.ryan.wanandroid.oldModel.bean.NativeAdBean
  * @date 2020/3/7
  */
 class ArticleDiffCallback(
-        newList: List<ArticleBean>?
-) : com.chad.library.adapter.base.diff.BaseQuickDiffCallback<ArticleBean>(newList) {
-    override fun areItemsTheSame(oldItem: ArticleBean, newItem: ArticleBean): Boolean {
+        newList: List<ArticleModel>?
+) : com.chad.library.adapter.base.diff.BaseQuickDiffCallback<ArticleModel>(newList) {
+    override fun areItemsTheSame(oldItem: ArticleModel, newItem: ArticleModel): Boolean {
         return oldItem.id == newItem.id
     }
 
-    override fun areContentsTheSame(oldItem: ArticleBean, newItem: ArticleBean): Boolean {
+    override fun areContentsTheSame(oldItem: ArticleModel, newItem: ArticleModel): Boolean {
         return oldItem == newItem
     }
 }
@@ -29,8 +29,8 @@ class ArticleAndAdDiffCallback(
             return false
         }
         if (oldItem.itemType == ArticleAdapter.ITEM_TYPE_ARTICLE) {
-            oldItem as ArticleBean
-            newItem as ArticleBean
+            oldItem as ArticleModel
+            newItem as ArticleModel
             return oldItem.id == newItem.id
         } else if (oldItem.itemType == ArticleAdapter.ITEM_TYPE_AD) {
             oldItem as NativeAdBean
@@ -45,8 +45,8 @@ class ArticleAndAdDiffCallback(
             return false
         }
         if (oldItem.itemType == ArticleAdapter.ITEM_TYPE_ARTICLE) {
-            oldItem as ArticleBean
-            newItem as ArticleBean
+            oldItem as ArticleModel
+            newItem as ArticleModel
             return oldItem == newItem
         } else if (oldItem.itemType == ArticleAdapter.ITEM_TYPE_AD) {
             oldItem as NativeAdBean

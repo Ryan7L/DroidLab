@@ -5,7 +5,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.model.BookChapterBean
 import com.ryan.wanandroid.oldModel.request.BookRequest
 import com.ryan.wanandroid.repository.ReadHistoryRepo
@@ -40,18 +40,18 @@ class BookViewModel : BaseViewModel() {
      *
      * @param data 网络返回的文章列表数据，为 null 时直接返回
      */
-    private fun fillReadHistory(data: PageDto<ArticleBean>?) = viewModelScope.launch {
+    private fun fillReadHistory(data: PageDto<ArticleModel>?) = viewModelScope.launch {
         data ?: return@launch
 
         val chapterList = data.datas.map { BookChapterBean(it) }
-        val links = chapterList.map { it.articleBean.link }
+        val links = chapterList.map { it.articleModel.link }
 
         // 批量查询阅读历史，查询失败时降级为空列表，不阻断章节列表展示
         val historyMap = readHistoryRepo.getHistoryByLinks(links).getOrDefault(emptyList())
             .associateBy { it.link }
 
         chapterList.forEach { chapter ->
-            historyMap[chapter.articleBean.link]?.let { history ->
+            historyMap[chapter.articleModel.link]?.let { history ->
                 chapter.time = history.lastTime
                 chapter.percent = history.percentFloat
             }

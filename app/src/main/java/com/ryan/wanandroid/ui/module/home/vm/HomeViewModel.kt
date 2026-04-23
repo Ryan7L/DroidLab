@@ -4,10 +4,12 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.bean.BannerBean
+import com.ryan.wanandroid.model.dto.OfficialBannerDto
 import com.ryan.wanandroid.model.dto.PageDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.BannerModel
 import com.ryan.wanandroid.oldModel.request.HomeRequest
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,11 +23,11 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 class HomeViewModel: BaseViewModel() {
     private val _allFail = MutableSharedFlow<Unit>()
 
-    private val _bannerState = MutableStateFlow<Result<List<BannerBean>>?>(null)
+    private val _bannerState = MutableStateFlow<Result<List<BannerModel>>?>(null)
 
-    private val _articleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
 
-    private val _topArticleState = MutableStateFlow<Result<List<ArticleBean>>?>(null)
+    private val _topArticleState = MutableStateFlow<Result<List<ArticleModel>>?>(null)
 
 
     val allFail = _allFail.asSharedFlow()
@@ -46,13 +48,13 @@ class HomeViewModel: BaseViewModel() {
     }
 
     fun getBanner() {
-        HomeRequest.getBanner(rxLife, object : RequestListener<List<BannerBean>> {
+        HomeRequest.getBanner(rxLife, object : RequestListener<List<OfficialBannerDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: List<BannerBean>) {
+            override fun onSuccess(code: Int, data: List<OfficialBannerDto>) {
                 isGetBannerSuccess = true
                 viewModelScope.launch {
-                    _bannerState.value = Result.success(data)
+                    _bannerState.value = Result.success(data.map { it.toModel() })
                 }
             }
 
@@ -73,11 +75,11 @@ class HomeViewModel: BaseViewModel() {
 
     fun getArticleList(page: Int, refresh: Boolean) {
         HomeRequest.getArticleList(rxLife, refresh, page,
-            object : RequestListener<PageDto<ArticleBean>> {
+            object : RequestListener<PageDto<ArticleModel>> {
 
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
+                override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
                     isGetArticleListSuccess = true
                     viewModelScope.launch {
                         _articleState.value = Result.success(data)
@@ -101,11 +103,11 @@ class HomeViewModel: BaseViewModel() {
 
     fun getTopArticleList(refresh: Boolean) {
         HomeRequest.getTopArticleList(rxLife, refresh,
-            object : RequestListener<List<ArticleBean>> {
+            object : RequestListener<List<ArticleModel>> {
 
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: List<ArticleBean>) {
+                override fun onSuccess(code: Int, data: List<ArticleModel>) {
                     isGetTopArticleListSuccess = true
                     viewModelScope.launch {
                         _topArticleState.value = Result.success(data)
@@ -128,7 +130,7 @@ class HomeViewModel: BaseViewModel() {
             })
     }
 
-    fun collect(item: ArticleBean, v: CollectView) {
+    fun collect(item: ArticleModel, v: CollectView) {
         addToRxLife(
             MainRequest.collectArticle(item.id,
                 object : RequestListener<BaseBean> {
@@ -152,7 +154,7 @@ class HomeViewModel: BaseViewModel() {
         )
     }
 
-    fun uncollect(item: ArticleBean, v: CollectView) {
+    fun uncollect(item: ArticleModel, v: CollectView) {
         addToRxLife(
             MainRequest.uncollectArticle(item.id,
                 object : RequestListener<BaseBean> {

@@ -120,24 +120,11 @@ public class WebHolder {
         }
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            cookieManager.removeSessionCookie();
-            cookieManager.removeExpiredCookie();
-        } else {
-            cookieManager.removeSessionCookies(null);
+        cookieManager.removeSessionCookies(null);
+        for (Cookie cookie : cookies) {
+            cookieManager.setCookie(url, cookie.name() + "=" + cookie.value());
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            for (Cookie cookie : cookies) {
-                cookieManager.setCookie(url, cookie.name() + "=" + cookie.value());
-            }
-            CookieSyncManager.createInstance(WanApp.getAppContext());
-            CookieSyncManager.getInstance().sync();
-        } else {
-            for (Cookie cookie : cookies) {
-                cookieManager.setCookie(url, cookie.name() + "=" + cookie.value());
-            }
-            cookieManager.flush();
-        }
+        cookieManager.flush();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -235,6 +222,13 @@ public class WebHolder {
     }
 
     public WebHolder loadUrl(String url) {
+        Uri uri = Uri.parse(url);
+        if ("www.wanandroid.com".equalsIgnoreCase(uri.getHost())) {
+            url = uri.buildUpon()
+                    .authority("wanandroid.com")
+                    .build()
+                    .toString();
+        }
         mWebView.loadUrl(url);
         return this;
     }
@@ -715,6 +709,16 @@ public class WebHolder {
                 }
                 return true;
             }
+            if ("www.wanandroid.com".equals(uri.getHost())) {
+                Uri newUri = uri.buildUpon()
+                        .authority("wanandroid.com")
+                        .build();
+
+                LogUtils.i(TAG, "Rewrite URL: " + uri + " -> " + newUri);
+
+                view.loadUrl(newUri.toString());
+                return true; // 拦截原请求
+            }
             if (mOverrideUrlInterceptor != null) {
                 if (mOverrideUrlInterceptor.onOverrideUrl(uri.toString())) {
                     return true;
@@ -756,7 +760,6 @@ public class WebHolder {
             return shouldOverrideUrlLoading(view, Uri.parse(url));
         }
 
-        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             return shouldOverrideUrlLoading(view, request.getUrl());

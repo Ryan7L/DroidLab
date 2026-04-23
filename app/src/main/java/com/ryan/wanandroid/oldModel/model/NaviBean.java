@@ -18,7 +18,7 @@ public class NaviBean extends BaseBean {
 
     private int cid;
     private String name;
-    private List<ArticleBean> articles;
+    private List<ArticleModel> articles;
 
     public int getCid() {
         return cid;
@@ -36,11 +36,11 @@ public class NaviBean extends BaseBean {
         this.name = name;
     }
 
-    public List<ArticleBean> getArticles() {
+    public List<ArticleModel> getArticles() {
         return articles;
     }
 
-    public void setArticles(List<ArticleBean> articles) {
+    public void setArticles(List<ArticleModel> articles) {
         this.articles = articles;
     }
 }

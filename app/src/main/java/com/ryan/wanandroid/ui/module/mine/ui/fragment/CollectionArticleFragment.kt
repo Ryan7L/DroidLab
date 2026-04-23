@@ -14,7 +14,7 @@ import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.ui.module.mine.vm.CollectionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
@@ -56,7 +56,7 @@ class CollectionArticleFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop
             if (event.articleId != -1 || event.collectId != -1) {
                 mAdapter.forEach(object : ArticleAdapter.ArticleForEach {
                     override fun forEach(
-                        dataPos: Int, adapterPos: Int, bean: ArticleBean
+                        dataPos: Int, adapterPos: Int, bean: ArticleModel
                     ): Boolean {
                         if (event.articleId != -1) {
                             if (bean.originId == event.articleId) {
@@ -140,7 +140,7 @@ class CollectionArticleFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop
         }
     }
 
-    private fun getCollectArticleListSuccess(data: PageDto<ArticleBean>) {
+    private fun getCollectArticleListSuccess(data: PageDto<ArticleModel>) {
         data.datas?.forEach { it.setCollect(true) }
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {

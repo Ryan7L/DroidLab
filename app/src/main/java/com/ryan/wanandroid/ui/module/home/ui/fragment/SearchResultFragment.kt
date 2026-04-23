@@ -15,7 +15,7 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.CollectView
@@ -105,7 +105,7 @@ class SearchResultFragment : BaseMvvmFragment() {
         mKey = null
         currPage = PAGE_START
         MultiStateUtils.toLoading(vb.msv)
-        mAdapter.setNewData(null as? MutableList<ArticleBean>, false)
+        mAdapter.setNewData(null as? MutableList<ArticleModel>, false)
     }
 
     override fun addObserver(scope: CoroutineScope) {
@@ -128,7 +128,7 @@ class SearchResultFragment : BaseMvvmFragment() {
         vm.search(currPage, key)
     }
 
-    private fun searchSuccess(data: PageDto<ArticleBean>) {
+    private fun searchSuccess(data: PageDto<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)

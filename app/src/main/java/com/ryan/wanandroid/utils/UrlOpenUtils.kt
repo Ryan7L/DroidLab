@@ -2,7 +2,7 @@ package com.ryan.wanandroid.utils
 
 import android.content.Context
 import com.ryan.wanandroid.model.model.WebModel
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.ui.module.main.ui.activity.WebActivity
 
@@ -27,7 +27,7 @@ class UrlOpenUtils(
     companion object {
         fun with(url: String?) = UrlOpenUtils(url ?: "")
 
-        fun with(article: ArticleBean?) = with(article?.link).apply {
+        fun with(article: ArticleModel?) = with(article?.link).apply {
             article?.let {
                 articleId(if (it.originId != 0) it.originId else it.id)
                 title(it.title)

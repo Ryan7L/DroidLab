@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.ArticleBean;
+import com.ryan.wanandroid.oldModel.model.ArticleModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +67,7 @@ public class MineShareArticleAdapter extends ArticleAdapter {
     }
 
     @Override
-    protected void convertArticle(@NonNull BaseViewHolder helper, ArticleBean item) {
+    protected void convertArticle(@NonNull BaseViewHolder helper, ArticleModel item) {
         SwipeLayout sl = helper.getView(R.id.sl);
         sl.addSwipeListener(new SwipeLayout.SwipeListener() {
             @Override

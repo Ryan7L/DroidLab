@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.oldModel.model
 
 data class BookChapterBean(
-    val articleBean: ArticleBean,
+    val articleModel: ArticleModel,
     var time: Long = 0L,
     var percent: Float = 0F,
 )

@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.viewpager.widget.PagerAdapter;
 
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.ArticleBean;
+import com.ryan.wanandroid.oldModel.model.ArticleModel;
 import com.ryan.wanandroid.utils.web.WebHolder;
 import com.ryan.wanandroid.utils.web.view.WebContainer;
 
@@ -24,13 +24,13 @@ import java.util.List;
 public class WebDialogPagerAdapter extends PagerAdapter {
 
     private final Activity mActivity;
-    private final List<ArticleBean> mTopUrls;
-    private final List<ArticleBean> mUrls;
+    private final List<ArticleModel> mTopUrls;
+    private final List<ArticleModel> mUrls;
     private final SparseArray<WebHolder> mWebs = new SparseArray<>();
 
     private OnDoubleClickListener mOnDoubleClickListener = null;
 
-    public WebDialogPagerAdapter(Activity activity, List<ArticleBean> topUrls, List<ArticleBean> urls) {
+    public WebDialogPagerAdapter(Activity activity, List<ArticleModel> topUrls, List<ArticleModel> urls) {
         mTopUrls = topUrls;
         mUrls = urls;
         mActivity = activity;
@@ -78,7 +78,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
         }
     }
 
-    public ArticleBean getArticleBean(int pos) {
+    public ArticleModel getArticleBean(int pos) {
         int topUrlCount = mTopUrls == null ? 0 : mTopUrls.size();
         if (pos < topUrlCount) {
             return mTopUrls.get(pos);
@@ -101,7 +101,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
     @NonNull
     @Override
     public Object instantiateItem(@NonNull ViewGroup container, int position) {
-        final ArticleBean bean = getArticleBean(position);
+        final ArticleModel bean = getArticleBean(position);
         View rootView = LayoutInflater.from(container.getContext()).inflate(R.layout.dialog_web_vp_item, container, false);
         WebContainer wc = rootView.findViewById(R.id.dialog_web_wc);
         wc.setOnDoubleClickListener(new WebContainer.OnDoubleClickListener() {
@@ -141,6 +141,6 @@ public class WebDialogPagerAdapter extends PagerAdapter {
     }
 
     public interface OnDoubleClickListener {
-        void onDoubleClick(ArticleBean data);
+        void onDoubleClick(ArticleModel data);
     }
 }

@@ -15,7 +15,7 @@ import com.ryan.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.KnowledgeTopicFragment
 import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeViewModel
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.model.ChapterBean
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
@@ -52,7 +52,7 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
         }
 
         @JvmStatic
-        fun start(context: Context, tag: ArticleBean.TagsBean?) {
+        fun start(context: Context, tag: ArticleModel.TagsBean?) {
             if (tag == null) return
             val url = tag.url
             if (TextUtils.isEmpty(url)) return

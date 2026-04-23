@@ -18,7 +18,7 @@ import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.ui.adapter.WebDialogPagerAdapter;
-import com.ryan.wanandroid.oldModel.model.ArticleBean;
+import com.ryan.wanandroid.oldModel.model.ArticleModel;
 import com.ryan.wanandroid.utils.WebDialogPresenter;
 import com.ryan.wanandroid.widget.CollectView;
 
@@ -43,20 +43,20 @@ public class WebDialog extends DialogLayer  {
     private WebDialogPagerAdapter mAdapter;
 
     public static WebDialog create(Context context, String url) {
-        List<ArticleBean> urls = new ArrayList<>(1);
-        ArticleBean bean = new ArticleBean();
+        List<ArticleModel> urls = new ArrayList<>(1);
+        ArticleModel bean = new ArticleModel();
         bean.setLink(url);
         urls.add(bean);
         return new WebDialog(context, urls, null, 0, true);
     }
 
-    public static WebDialog create(Context context, final List<ArticleBean> topUrls, final List<ArticleBean> urls, final int currPos) {
+    public static WebDialog create(Context context, final List<ArticleModel> topUrls, final List<ArticleModel> urls, final int currPos) {
         return new WebDialog(context, topUrls, urls, currPos, false);
     }
 
     private WebDialog(final Context context,
-                      final List<ArticleBean> topUrls,
-                      final List<ArticleBean> urls,
+                      final List<ArticleModel> topUrls,
+                      final List<ArticleModel> urls,
                       final int currPos,
                       final boolean singleTipMode) {
         super(context);
@@ -153,7 +153,7 @@ public class WebDialog extends DialogLayer  {
                 @Override
                 public void onClick2(View v) {
                     if (mAdapter != null) {
-                        ArticleBean data = mAdapter.getArticleBean(vp.getCurrentItem());
+                        ArticleModel data = mAdapter.getArticleBean(vp.getCurrentItem());
                         if (data != null) {
                             presenter.isReadLater(data.getLink(), new SimpleCallback<Boolean>() {
                                 @Override
@@ -182,7 +182,7 @@ public class WebDialog extends DialogLayer  {
             cv_collect.setOnClickListener(new CollectView.OnClickListener() {
                 @Override
                 public void onClick(CollectView v) {
-                    ArticleBean data = mAdapter.getArticleBean(vp.getCurrentItem());
+                    ArticleModel data = mAdapter.getArticleBean(vp.getCurrentItem());
                     if (data != null) {
                         if (v.isChecked()) {
                             presenter.collect(data, v);
@@ -201,7 +201,7 @@ public class WebDialog extends DialogLayer  {
             @Override
             public void onPageSelected(int i) {
                 if (mAdapter != null) {
-                    ArticleBean data = mAdapter.getArticleBean(i);
+                    ArticleModel data = mAdapter.getArticleBean(i);
                     if (data != null) {
                         cv_collect.setChecked(data.isCollect(), true);
                         presenter.isReadLater(data.getLink(), new SimpleCallback<Boolean>() {
@@ -223,7 +223,7 @@ public class WebDialog extends DialogLayer  {
         });
         mAdapter.setOnDoubleClickListener(new WebDialogPagerAdapter.OnDoubleClickListener() {
             @Override
-            public void onDoubleClick(ArticleBean data) {
+            public void onDoubleClick(ArticleModel data) {
                 if (presenter != null) {
                     presenter.collect(data, cv_collect);
                 }
@@ -231,7 +231,7 @@ public class WebDialog extends DialogLayer  {
         });
         vp.setAdapter(mAdapter);
         vp.setCurrentItem(currPos);
-        ArticleBean data = mAdapter.getArticleBean(currPos);
+        ArticleModel data = mAdapter.getArticleBean(currPos);
         presenter.isReadLater(data.getLink(), new SimpleCallback<Boolean>() {
             @Override
             public void onResult(Boolean isReadLater) {
@@ -270,7 +270,7 @@ public class WebDialog extends DialogLayer  {
 
 
     public interface OnPageChangedListener {
-        void onPageChanged(int pos, ArticleBean data);
+        void onPageChanged(int pos, ArticleModel data);
     }
 
 }

@@ -12,7 +12,6 @@ import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.onError
 import com.ryan.droidlab.core.base.mvvm.vm.onLoading
 import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.permission.PermissionUtils
@@ -26,9 +25,9 @@ import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
+import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.ui.dialog.CardShareDialog
 import com.ryan.wanandroid.ui.dialog.DownloadDialog
-import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import com.ryan.wanandroid.ui.module.mine.vm.AboutViewModel
 import com.ryan.wanandroid.utils.AppVersionUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
@@ -164,11 +163,11 @@ class AboutActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun updateSuccess(data: UpdateBean, updateType: Int) {
+    private fun updateSuccess(data: AppUpdateModel, updateType: Int) {
         LogUtils.i("AboutActivity", "updateSuccess")
         if (AppVersionUtils.isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextMain))
-            tv_update.text = getString(R.string.discover_the_new_version_tips, data.version_name)
+            tv_update.text = getString(R.string.discover_the_new_version_tips, data.versionName)
             when (updateType) {
                 UPDATE_TYPE_NOTICE -> showUpdateDialog(data, false)
                 UPDATE_TYPE_SHARE -> showShareDialog(data)
@@ -187,12 +186,12 @@ class AboutActivity : BaseMvvmActivity() {
         tv_update.text = getString(R.string.this_is_the_latest_version)
     }
 
-    private fun betaUpdateSuccess(data: UpdateBean, updateType: Int) {
+    private fun betaUpdateSuccess(data: AppUpdateModel, updateType: Int) {
         LogUtils.i("AboutActivity", "betaUpdateSuccess")
         if (AppVersionUtils.isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextAccent))
             tv_update.text =
-                getString(R.string.discover_the_closed_beta_version_tips, data.version_name)
+                getString(R.string.discover_the_closed_beta_version_tips, data.versionName)
             if (updateType == UPDATE_TYPE_NOTICE) {
                 showUpdateDialog(data, true)
             }
@@ -214,11 +213,11 @@ class AboutActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun showUpdateDialog(data: UpdateBean, isBeta: Boolean) {
-        UpdateDialog.with(this).setTest(isBeta).setUrl(data.url).setUrlBackup(data.url_backup)
-            .setVersionCode(data.version_code).setVersionName(data.version_name)
-            .setForce(AppVersionUtils.shouldForceUpdate(data)).setDescription(data.desc)
-            .setTime(data.time).setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
+    private fun showUpdateDialog(data: AppUpdateModel, isBeta: Boolean) {
+        UpdateDialog.with(this).setTest(isBeta).setUrl(data.url).setUrlBackup(data.urlBackup)
+            .setVersionCode(data.versionCode).setVersionName(data.versionName)
+            .setForce(AppVersionUtils.shouldForceUpdate(data)).setDescription(data.description)
+            .setTime(data.publishTime).setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
                 override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
                     download(url, urlBackup, isForce)
                 }
@@ -247,14 +246,14 @@ class AboutActivity : BaseMvvmActivity() {
     }
 
     @SuppressLint("DefaultLocale")
-    private fun showShareDialog(data: UpdateBean) {
+    private fun showShareDialog(data: AppUpdateModel) {
         CardShareDialog(this, R.layout.layout_app_qrcode_share) { view ->
             val tv_name = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_name)
             val tv_version = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_version)
             val iv_qrcode = view.findViewById<ImageView>(R.id.layout_app_qrcode_share_iv_qrcode)
             tv_name.text = AppInfoUtils.getAppName()
             tv_version.text =
-                getString(R.string.app_version_name_code, data.version_name, data.version_code)
+                getString(R.string.app_version_name_code, data.versionName, data.versionCode)
             CodeEncoder(ZXingEncodeQRCodeProcessor()).encode(
                 data.url,
                 { bitmap: Bitmap -> iv_qrcode.setImageBitmap(bitmap) },

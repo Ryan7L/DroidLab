@@ -9,8 +9,8 @@ import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
 import com.ryan.wanandroid.model.dto.PageDto;
-import com.ryan.wanandroid.oldModel.model.ArticleBean;
-import com.ryan.wanandroid.oldModel.bean.BannerBean;
+import com.ryan.wanandroid.oldModel.model.ArticleModel;
+import com.ryan.wanandroid.model.dto.OfficialBannerDto;
 import com.ryan.wanandroid.oldModel.bean.HotKeyBean;
 
 import java.util.List;
@@ -24,33 +24,33 @@ import per.goweii.rxhttp.core.RxLife;
  */
 public class HomeRequest extends BaseRequest {
 
-    public static void getBanner(RxLife rxLife, @NonNull RequestListener<List<BannerBean>> listener) {
+    public static void getBanner(RxLife rxLife, @NonNull RequestListener<List<OfficialBannerDto>> listener) {
         cacheAndNetList(rxLife,
                 WanApi.api().getBanner(),
                 WanCache.CacheKey.BANNER,
-                BannerBean.class,
+                OfficialBannerDto.class,
                 listener);
     }
 
-    public static void getArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
+    public static void getArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleModel>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getArticleList(page),
                     refresh,
                     WanCache.CacheKey.ARTICLE_LIST(page),
-                    new TypeToken<PageDto<ArticleBean>>(){},
+                    new TypeToken<PageDto<ArticleModel>>(){},
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getArticleList(page), listener));
         }
     }
 
-    public static void getTopArticleList(RxLife rxLife, boolean refresh, @NonNull RequestListener<List<ArticleBean>> listener) {
+    public static void getTopArticleList(RxLife rxLife, boolean refresh, @NonNull RequestListener<List<ArticleModel>> listener) {
         cacheAndNetList(rxLife,
                 WanApi.api().getTopArticleList(),
                 refresh,
                 WanCache.CacheKey.TOP_ARTICLE_LIST,
-                ArticleBean.class,
+                ArticleModel.class,
                 listener);
     }
 
@@ -62,7 +62,7 @@ public class HomeRequest extends BaseRequest {
                 listener);
     }
 
-    public static void search(RxLife rxLife, @IntRange(from = 0) int page, String key, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
+    public static void search(RxLife rxLife, @IntRange(from = 0) int page, String key, @NonNull RequestListener<PageDto<ArticleModel>> listener) {
         rxLife.add(request(WanApi.api().search(page, key), listener));
     }
 

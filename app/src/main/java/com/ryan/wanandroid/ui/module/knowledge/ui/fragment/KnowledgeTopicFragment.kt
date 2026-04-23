@@ -16,7 +16,7 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeTopicViewModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.oldModel.model.ChapterBean
@@ -164,7 +164,7 @@ class KnowledgeTopicFragment : BaseMvvmFragment() {
         }
     }
 
-    private fun getKnowledgeArticleListSuccess(data: PageDto<ArticleBean>) {
+    private fun getKnowledgeArticleListSuccess(data: PageDto<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)

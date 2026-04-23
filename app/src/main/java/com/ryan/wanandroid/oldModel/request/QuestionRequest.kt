@@ -7,22 +7,22 @@ import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.http.WanCache
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import per.goweii.rxhttp.core.RxLife
 
 object QuestionRequest : BaseRequest() {
     fun getQuestionListCache(@IntRange(from = 1) page: Int,
-                             listener: RequestListener<PageDto<ArticleBean>>
+                             listener: RequestListener<PageDto<ArticleModel>>
     ) {
         cacheBean(
             WanCache.CacheKey.QUESTION_LIST(page),
-            object : TypeToken<PageDto<ArticleBean>>() {},
+            object : TypeToken<PageDto<ArticleModel>>() {},
                 listener)
     }
 
     fun getQuestionList(rxLife: RxLife,
                         @IntRange(from = 1) page: Int,
-                        listener: RequestListener<PageDto<ArticleBean>>
+                        listener: RequestListener<PageDto<ArticleModel>>
     ) {
         if (page == 1) {
             netBean(rxLife,

@@ -23,7 +23,7 @@ import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity;
 import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeDetailActivity;
-import com.ryan.wanandroid.oldModel.model.ArticleBean;
+import com.ryan.wanandroid.oldModel.model.ArticleModel;
 import com.ryan.wanandroid.oldModel.bean.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
 import com.ryan.wanandroid.utils.ImageLoader;
@@ -62,13 +62,13 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         mOnItemChildViewClickListener = onItemChildViewClickListener;
     }
 
-    public List<ArticleBean> getArticleData() {
-        List<ArticleBean> beans = new ArrayList<>();
+    public List<ArticleModel> getArticleData() {
+        List<ArticleModel> beans = new ArrayList<>();
         List<MultiItemEntity> data = getData();
         for (int i = 0; i < data.size(); i++) {
             MultiItemEntity item = data.get(i);
             if (item.getItemType() == ITEM_TYPE_ARTICLE) {
-                beans.add((ArticleBean) item);
+                beans.add((ArticleModel) item);
             }
         }
         return beans;
@@ -86,7 +86,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         return beans;
     }
 
-    public void setArticleData(@Nullable List<ArticleBean> data) {
+    public void setArticleData(@Nullable List<ArticleModel> data) {
         if (data == null || data.isEmpty()) {
             setNewData(null, false);
         } else {
@@ -123,13 +123,13 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     }
 
     @Nullable
-    public ArticleBean getArticleItem(int position) {
+    public ArticleModel getArticleItem(int position) {
         MultiItemEntity item = super.getItem(position);
         if (item == null) {
             return null;
         }
         if (item.getItemType() == ArticleAdapter.ITEM_TYPE_ARTICLE) {
-            return (ArticleBean) item;
+            return (ArticleModel) item;
         }
         return null;
     }
@@ -137,7 +137,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     public void notifyAllUnCollect() {
         forEach(new ArticleAdapter.ArticleForEach() {
             @Override
-            public boolean forEach(int dataPos, int adapterPos, ArticleBean bean) {
+            public boolean forEach(int dataPos, int adapterPos, ArticleModel bean) {
                 if (bean.isCollect()) {
                     bean.setCollect(false);
                     notifyItemChanged(adapterPos);
@@ -150,7 +150,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     public void notifyCollectionEvent(CollectionEvent event) {
         forEach(new ArticleAdapter.ArticleForEach() {
             @Override
-            public boolean forEach(int dataPos, int adapterPos, ArticleBean bean) {
+            public boolean forEach(int dataPos, int adapterPos, ArticleModel bean) {
                 if (bean.getId() == event.getArticleId()) {
                     if (bean.isCollect() != event.isCollect()) {
                         bean.setCollect(event.isCollect());
@@ -168,7 +168,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         for (int i = 0; i < list.size(); i++) {
             MultiItemEntity item = list.get(i);
             if (item.getItemType() == ITEM_TYPE_ARTICLE) {
-                ArticleBean bean = (ArticleBean) item;
+                ArticleModel bean = (ArticleModel) item;
                 if (articleForEach.forEach(i, i + getHeaderLayoutCount(), bean)) {
                     break;
                 }
@@ -180,7 +180,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     protected void convert(@NonNull BaseViewHolder helper, MultiItemEntity item) {
         switch (helper.getItemViewType()) {
             case ITEM_TYPE_ARTICLE:
-                convertArticle(helper, (ArticleBean) item);
+                convertArticle(helper, (ArticleModel) item);
                 break;
             case ITEM_TYPE_AD:
                 convertAd(helper, (NativeAdBean) item);
@@ -188,17 +188,17 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         }
     }
 
-    protected void convertArticle(BaseViewHolder helper, ArticleBean item) {
+    protected void convertArticle(BaseViewHolder helper, ArticleModel item) {
         bindArticle(helper.itemView, item, new OnCollectListener() {
             @Override
-            public void collect(ArticleBean item, CollectView v) {
+            public void collect(ArticleModel item, CollectView v) {
                 if (mOnItemChildViewClickListener != null) {
                     mOnItemChildViewClickListener.onCollectClick(helper, v, helper.getAdapterPosition() - getHeaderLayoutCount());
                 }
             }
 
             @Override
-            public void uncollect(ArticleBean item, CollectView v) {
+            public void uncollect(ArticleModel item, CollectView v) {
                 if (mOnItemChildViewClickListener != null) {
                     mOnItemChildViewClickListener.onCollectClick(helper, v, helper.getAdapterPosition() - getHeaderLayoutCount());
                 }
@@ -295,12 +295,12 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     }
 
     public interface OnCollectListener {
-        void collect(ArticleBean item, CollectView v);
+        void collect(ArticleModel item, CollectView v);
 
-        void uncollect(ArticleBean item, CollectView v);
+        void uncollect(ArticleModel item, CollectView v);
     }
 
-    public static void bindArticle(View view, ArticleBean item, OnCollectListener onCollectListener) {
+    public static void bindArticle(View view, ArticleModel item, OnCollectListener onCollectListener) {
         HtmlCacheManager.INSTANCE.submit(item.getLink());
         TextView tv_top = view.findViewById(R.id.tv_top);
         TextView tv_new = view.findViewById(R.id.tv_new);
@@ -409,6 +409,6 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     }
 
     public interface ArticleForEach {
-        boolean forEach(int dataPos, int adapterPos, ArticleBean bean);
+        boolean forEach(int dataPos, int adapterPos, ArticleModel bean);
     }
 }

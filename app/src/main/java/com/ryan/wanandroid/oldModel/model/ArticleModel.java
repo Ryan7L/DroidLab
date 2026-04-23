@@ -17,7 +17,7 @@ import per.goweii.rxhttp.request.base.BaseBean;
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class ArticleBean extends BaseBean implements MultiItemEntity {
+public class ArticleModel extends BaseBean implements MultiItemEntity {
     /**
      * apkLink :
      * author : 玉刚说
@@ -75,7 +75,7 @@ public class ArticleBean extends BaseBean implements MultiItemEntity {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        ArticleBean bean = (ArticleBean) o;
+        ArticleModel bean = (ArticleModel) o;
         return chapterId == bean.chapterId && collect == bean.collect && courseId == bean.courseId && top == bean.top && fresh == bean.fresh && id == bean.id && publishTime == bean.publishTime && superChapterId == bean.superChapterId && type == bean.type && userId == bean.userId && visible == bean.visible && zan == bean.zan && originId == bean.originId  && Objects.equals(author, bean.author) && Objects.equals(shareUser, bean.shareUser) && Objects.equals(chapterName, bean.chapterName) && Objects.equals(desc, bean.desc) && Objects.equals(envelopePic, bean.envelopePic) && Objects.equals(link, bean.link) && Objects.equals(niceDate, bean.niceDate) && Objects.equals(origin, bean.origin) && Objects.equals(prefix, bean.prefix) && Objects.equals(projectLink, bean.projectLink) && Objects.equals(superChapterName, bean.superChapterName) && Objects.equals(title, bean.title) && Objects.equals(tags, bean.tags);
     }
 

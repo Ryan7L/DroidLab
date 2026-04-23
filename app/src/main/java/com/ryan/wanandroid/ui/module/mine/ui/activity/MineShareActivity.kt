@@ -19,7 +19,7 @@ import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.adapter.MineShareArticleAdapter
 import com.ryan.wanandroid.ui.module.mine.vm.MineShareViewModel
@@ -75,7 +75,7 @@ class MineShareActivity : BaseMvvmActivity() {
             vm.getMineShareArticleList(currPage, true)
         } else {
             mAdapter.forEach(object : ArticleAdapter.ArticleForEach {
-                override fun forEach(dataPos: Int, adapterPos: Int, bean: ArticleBean): Boolean {
+                override fun forEach(dataPos: Int, adapterPos: Int, bean: ArticleModel): Boolean {
                     if (event.articleId == bean.id) {
                         mAdapter.remove(adapterPos)
                         return true
@@ -120,11 +120,11 @@ class MineShareActivity : BaseMvvmActivity() {
                 vm.getMineShareArticleList(currPage, true)
             }, vb.rv)
             setOnCollectListener(object : ArticleAdapter.OnCollectListener {
-                override fun collect(item: ArticleBean, v: CollectView) {
+                override fun collect(item: ArticleModel, v: CollectView) {
                     vm.collect(item, v)
                 }
 
-                override fun uncollect(item: ArticleBean, v: CollectView) {
+                override fun uncollect(item: ArticleModel, v: CollectView) {
                     vm.uncollect(item, v)
                 }
             })
@@ -165,7 +165,7 @@ class MineShareActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getMineShareArticleListSuccess(data: PageDto<ArticleBean>) {
+    private fun getMineShareArticleListSuccess(data: PageDto<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter.setArticleData(data.datas)

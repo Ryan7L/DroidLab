@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.oldModel.bean
+package com.ryan.wanandroid.model.dto
 
 /**
  *      {
@@ -13,7 +13,7 @@ package com.ryan.wanandroid.oldModel.bean
  *     }
  *
  */
-data class BannerBean(
+data class OfficialBannerDto(
     val desc: String,
     val id: Int,
     val imagePath: String,

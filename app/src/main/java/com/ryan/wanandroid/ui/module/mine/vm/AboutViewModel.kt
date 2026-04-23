@@ -5,7 +5,9 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.oldModel.request.MainRequest
-import com.ryan.wanandroid.oldModel.bean.UpdateBean
+import com.ryan.wanandroid.model.dto.AppUpdateDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.AppUpdateModel
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
@@ -24,7 +26,7 @@ class AboutViewModel : BaseViewModel() {
      * 正式版本更新
      */
     fun update(updateType: Int) {
-        MainRequest.update(rxLife, object : RequestListener<UpdateBean> {
+        MainRequest.update(rxLife, object : RequestListener<AppUpdateDto> {
 
             override fun onStart() {
 //                showLoadingBar()
@@ -34,13 +36,13 @@ class AboutViewModel : BaseViewModel() {
                 }
             }
 
-            override fun onSuccess(code: Int, data: UpdateBean) {
+            override fun onSuccess(code: Int, data: AppUpdateDto) {
                 viewModelScope.launch {
                     _appVersionEvent.emit(
                         UiState.Success(
                         AppVersionResult(
                             updateType = updateType,
-                            result = Result.success(data)
+                            result = Result.success(data.toModel())
                         )
                     ))
                 }
@@ -81,7 +83,7 @@ class AboutViewModel : BaseViewModel() {
      * Beta 更新
      */
     fun betaUpdate(updateType: Int) {
-        MainRequest.betaUpdate(rxLife, object : RequestListener<UpdateBean> {
+        MainRequest.betaUpdate(rxLife, object : RequestListener<AppUpdateDto> {
 
             override fun onStart() {
                 viewModelScope.launch {
@@ -90,13 +92,13 @@ class AboutViewModel : BaseViewModel() {
                 }
             }
 
-            override fun onSuccess(code: Int, data: UpdateBean) {
+            override fun onSuccess(code: Int, data: AppUpdateDto) {
                 viewModelScope.launch {
                     _batesVersionEvent.emit(
                         UiState.Success(
                             AppVersionResult(
                                 updateType = updateType,
-                                result = Result.success(data)
+                                result = Result.success(data.toModel())
                             )
                         )
                     )
@@ -142,5 +144,5 @@ class AboutViewModel : BaseViewModel() {
  */
 data class AppVersionResult(
     val updateType: Int,
-    val result: Result<UpdateBean>
+    val result: Result<AppUpdateModel>
 )

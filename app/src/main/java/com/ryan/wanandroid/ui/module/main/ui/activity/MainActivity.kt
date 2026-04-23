@@ -30,8 +30,8 @@ import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.ui.module.explore.ui.TrendingFragment
 import com.ryan.wanandroid.model.model.AdModel
+import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.model.model.ConfigModel
-import com.ryan.wanandroid.oldModel.bean.UpdateBean
 import com.ryan.wanandroid.ui.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.ui.dialog.AdvertDialog
 import com.ryan.wanandroid.ui.dialog.CopiedLinkDialog
@@ -287,7 +287,7 @@ open class MainActivity : BaseMvvmActivity() {
      *
      * @param data
      */
-    private fun startReleaseUpdate(data: UpdateBean) {
+    private fun startReleaseUpdate(data: AppUpdateModel) {
         taskQueue.get(TASK_UPDATE).runnable { completion ->
             val shouldForce = AppVersionUtils.shouldForceUpdate(data)
             when {
@@ -297,7 +297,7 @@ open class MainActivity : BaseMvvmActivity() {
                     showUpdateDialog(
                         data = data,
                         isBeta = false,
-                        onIgnore = { AppVersionUtils.ignore(it.version_code) },
+                        onIgnore = { AppVersionUtils.ignore(it.versionCode) },
                         onDismiss = { completeUpdateThenDownload(completion) })
                 }
 
@@ -320,14 +320,14 @@ open class MainActivity : BaseMvvmActivity() {
      *
      * @param data
      */
-    private fun startBetaUpdate(data: UpdateBean) {
+    private fun startBetaUpdate(data: AppUpdateModel) {
         taskQueue.get(TASK_UPDATE_BETA).runnable { completion ->
             val shouldForce = AppVersionUtils.shouldForceUpdate(data)
             if (shouldForce || AppVersionUtils.shouldUpdateBeta(data)) {
                 showUpdateDialog(
                     data = data,
                     isBeta = true,
-                    onIgnore = { AppVersionUtils.ignoreBeta(it.version_name, it.version_code) },
+                    onIgnore = { AppVersionUtils.ignoreBeta(it.versionName, it.versionCode) },
                     onDismiss = { completeUpdateThenDownload(completion) })
             } else {
                 completion.complete()
@@ -380,16 +380,16 @@ open class MainActivity : BaseMvvmActivity() {
      * @param onDismiss  弹窗关闭时的回调
      */
     private fun showUpdateDialog(
-        data: UpdateBean,
+        data: AppUpdateModel,
         isBeta: Boolean,
-        onIgnore: (UpdateBean) -> Unit,
+        onIgnore: (AppUpdateModel) -> Unit,
         onDismiss: () -> Unit,
     ) {
         val shouldForce = AppVersionUtils.shouldForceUpdate(data)
         UpdateDialog.with(this).apply { if (isBeta) setTest(true) }.setUrl(data.url)
-            .setUrlBackup(data.url_backup).setVersionCode(data.version_code)
-            .setVersionName(data.version_name).setForce(shouldForce).setDescription(data.desc)
-            .setTime(data.time).setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
+            .setUrlBackup(data.urlBackup).setVersionCode(data.versionCode)
+            .setVersionName(data.versionName).setForce(shouldForce).setDescription(data.description)
+            .setTime(data.publishTime).setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
                 override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
                     startDownload(url, urlBackup, isForce)
                 }

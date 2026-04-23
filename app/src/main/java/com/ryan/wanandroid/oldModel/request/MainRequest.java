@@ -13,13 +13,13 @@ import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
 import com.ryan.wanandroid.model.dto.AdDto;
 import com.ryan.wanandroid.model.dto.PageDto;
-import com.ryan.wanandroid.oldModel.model.ArticleBean;
+import com.ryan.wanandroid.oldModel.model.ArticleModel;
 import com.ryan.wanandroid.model.dto.TestUserDto;
 import com.ryan.wanandroid.oldModel.model.CollectionLinkBean;
 import com.ryan.wanandroid.model.dto.ConfigDto;
 import com.ryan.wanandroid.oldModel.bean.JinrishiciBean;
-import com.ryan.wanandroid.oldModel.bean.RecommendBean;
-import com.ryan.wanandroid.oldModel.bean.UpdateBean;
+import com.ryan.wanandroid.model.dto.DeveloperBannerDto;
+import com.ryan.wanandroid.model.dto.AppUpdateDto;
 import com.ryan.wanandroid.oldModel.model.UserPageBean;
 import com.ryan.wanandroid.utils.UserUtils;
 
@@ -41,7 +41,7 @@ public class MainRequest extends BaseRequest {
         return request(WanApi.api().collectArticle(id), listener);
     }
 
-    public static Disposable collectArticle(String title, String author, String link, @NonNull RequestListener<ArticleBean> listener) {
+    public static Disposable collectArticle(String title, String author, String link, @NonNull RequestListener<ArticleModel> listener) {
         return request(WanApi.api().collectArticle(title, author, link), listener);
     }
 
@@ -61,11 +61,11 @@ public class MainRequest extends BaseRequest {
         return request(WanApi.api().uncollectArticle(id, originId), listener);
     }
 
-    public static void update(RxLife rxLife, @NonNull RequestListener<UpdateBean> listener) {
+    public static void update(RxLife rxLife, @NonNull RequestListener<AppUpdateDto> listener) {
         rxLife.add(request(WanApi.api().update(), listener));
     }
 
-    public static void betaUpdate(RxLife rxLife, @NonNull RequestListener<UpdateBean> listener) {
+    public static void betaUpdate(RxLife rxLife, @NonNull RequestListener<AppUpdateDto> listener) {
         rxLife.add(request(WanApi.api().betaUsers(), new RequestListener<List<TestUserDto>>() {
             @Override
             public void onStart() {
@@ -84,9 +84,9 @@ public class MainRequest extends BaseRequest {
                     }
                 }
                 if (isBetaUser) {
-                    rxLife.add(request(WanApi.api().betaUpdate(), new RequestCallback<UpdateBean>() {
+                    rxLife.add(request(WanApi.api().betaUpdate(), new RequestCallback<AppUpdateDto>() {
                         @Override
-                        public void onSuccess(int code, UpdateBean data) {
+                        public void onSuccess(int code, AppUpdateDto data) {
                             listener.onSuccess(code, data);
                             listener.onFinish();
                         }
@@ -128,23 +128,23 @@ public class MainRequest extends BaseRequest {
         rxLife.add(request(WanApi.api().getAdvert(), listener));
     }
 
-    public static void getRecommend(RxLife rxLife, @NonNull RequestListener<RecommendBean> listener) {
+    public static void getRecommend(RxLife rxLife, @NonNull RequestListener<DeveloperBannerDto> listener) {
         rxLife.add(request(WanApi.api().getRecommend(), listener));
     }
 
-    public static void getUserArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
+    public static void getUserArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleModel>> listener) {
         cacheBean(WanCache.CacheKey.USER_ARTICLE_LIST(page),
-               new TypeToken<PageDto<ArticleBean>>(){},
+               new TypeToken<PageDto<ArticleModel>>(){},
                 listener);
     }
 
-    public static void getUserArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleBean>> listener) {
+    public static void getUserArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleModel>> listener) {
         if (page == 0) {
             cacheAndNetBean(rxLife,
                     WanApi.api().getUserArticleList(page),
                     refresh,
                     WanCache.CacheKey.USER_ARTICLE_LIST(page),
-                    new TypeToken<PageDto<ArticleBean>>() {},
+                    new TypeToken<PageDto<ArticleModel>>() {},
                     listener);
         } else {
             rxLife.add(request(WanApi.api().getUserArticleList(page), listener));

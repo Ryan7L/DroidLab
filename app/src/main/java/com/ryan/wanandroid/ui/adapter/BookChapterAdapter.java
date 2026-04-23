@@ -36,7 +36,7 @@ public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseVi
         LinearLayout ll_state = helper.getView(R.id.ll_state);
         MaterialProgressBar pb_percent = helper.getView(R.id.pb_percent);
 
-        tv_title.setText((helper.getAdapterPosition() + 1) + ". " + Html.fromHtml(item.getArticleBean().getTitle()));
+        tv_title.setText((helper.getAdapterPosition() + 1) + ". " + Html.fromHtml(item.getArticleModel().getTitle()));
         if (item.getTime() == 0) {
             ll_state.setVisibility(View.VISIBLE);
             tv_state.setText(R.string.not_learned);

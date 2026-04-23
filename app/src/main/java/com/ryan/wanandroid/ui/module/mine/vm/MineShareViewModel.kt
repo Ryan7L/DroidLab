@@ -7,7 +7,7 @@ import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.oldModel.model.UserPageBean
 import com.ryan.wanandroid.oldModel.request.MineRequest
@@ -19,7 +19,7 @@ import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class MineShareViewModel: BaseViewModel() {
-    private val _shareArticleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
+    private val _shareArticleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
 
     val shareArticleState = _shareArticleState.asStateFlow()
     fun getMineShareArticleList(page: Int, refresh: Boolean) {
@@ -44,7 +44,7 @@ class MineShareViewModel: BaseViewModel() {
         })
     }
 
-    fun deleteMineShareArticle(item: ArticleBean) {
+    fun deleteMineShareArticle(item: ArticleModel) {
         addToRxLife(MineRequest.deleteMineShareArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 
@@ -62,7 +62,7 @@ class MineShareViewModel: BaseViewModel() {
         }))
     }
 
-    fun collect(item: ArticleBean, v: CollectView) {
+    fun collect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.collectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 
@@ -86,7 +86,7 @@ class MineShareViewModel: BaseViewModel() {
         }))
     }
 
-    fun uncollect(item: ArticleBean, v: CollectView) {
+    fun uncollect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.uncollectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 

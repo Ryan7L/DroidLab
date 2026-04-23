@@ -6,7 +6,7 @@ import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.model.CollectionLinkBean
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.oldModel.request.MineRequest
@@ -19,7 +19,7 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class CollectionViewModel : BaseViewModel() {
 
-    private val _articleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
 
     private val _linkState = MutableStateFlow<Result<List<CollectionLinkBean>>?>(null)
 
@@ -30,10 +30,10 @@ class CollectionViewModel : BaseViewModel() {
 
 
     fun getCollectArticleListCache(page: Int) {
-        MineRequest.getCollectArticleListCache(page, object : RequestListener<PageDto<ArticleBean>> {
+        MineRequest.getCollectArticleListCache(page, object : RequestListener<PageDto<ArticleModel>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
                 viewModelScope.launch {
                     _articleState.value = Result.success(data)
                 }
@@ -52,10 +52,10 @@ class CollectionViewModel : BaseViewModel() {
             rxLife!!,
             refresh,
             page,
-            object : RequestListener<PageDto<ArticleBean>> {
+            object : RequestListener<PageDto<ArticleModel>> {
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
+                override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
                     viewModelScope.launch {
                         _articleState.value = Result.success(data)
                     }
@@ -77,7 +77,7 @@ class CollectionViewModel : BaseViewModel() {
         MineRequest.updateCollectArticleList(rxLife!!, page)
     }
 
-    fun uncollectArticle(item: ArticleBean, v: CollectView) {
+    fun uncollectArticle(item: ArticleModel, v: CollectView) {
         addToRxLife(
             MainRequest.uncollectArticle(
                 item.id,

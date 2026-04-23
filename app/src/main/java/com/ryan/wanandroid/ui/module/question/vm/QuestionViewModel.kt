@@ -5,7 +5,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.oldModel.request.QuestionRequest
 import com.ryan.wanandroid.widget.CollectView
@@ -17,16 +17,16 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class QuestionViewModel: BaseViewModel() {
 
-    private val _questionState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
+    private val _questionState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
 
     val questionState = _questionState.asStateFlow()
 
 
 
     fun getQuestionListCache(page: Int) {
-        QuestionRequest.getQuestionListCache(page, object : RequestListener<PageDto<ArticleBean>> {
+        QuestionRequest.getQuestionListCache(page, object : RequestListener<PageDto<ArticleModel>> {
             override fun onStart() {}
-            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
                 viewModelScope.launch {
                     _questionState.value = Result.success(data)
                 }
@@ -40,9 +40,9 @@ class QuestionViewModel: BaseViewModel() {
     }
 
     fun getQuestionList(page: Int) {
-        QuestionRequest.getQuestionList(rxLife!!, page, object : RequestListener<PageDto<ArticleBean>> {
+        QuestionRequest.getQuestionList(rxLife!!, page, object : RequestListener<PageDto<ArticleModel>> {
             override fun onStart() {}
-            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
                 viewModelScope.launch {
                     _questionState.value = Result.success(data)
                 }
@@ -60,7 +60,7 @@ class QuestionViewModel: BaseViewModel() {
         })
     }
 
-    fun collect(item: ArticleBean, v: CollectView) {
+    fun collect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.collectArticle(item.id, object : RequestListener<BaseBean?> {
             override fun onStart() {}
             override fun onSuccess(code: Int, data: BaseBean?) {
@@ -82,7 +82,7 @@ class QuestionViewModel: BaseViewModel() {
         }))
     }
 
-    fun uncollect(item: ArticleBean, v: CollectView) {
+    fun uncollect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.uncollectArticle(item.id, object : RequestListener<BaseBean?> {
             override fun onStart() {}
             override fun onSuccess(code: Int, data: BaseBean?) {

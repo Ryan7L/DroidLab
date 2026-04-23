@@ -7,7 +7,7 @@ import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.oldModel.request.KnowledgeRequest
-import com.ryan.wanandroid.oldModel.model.ArticleBean
+import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,13 +18,13 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class KnowledgeTopicViewModel: BaseViewModel() {
 
-    private val _knowledgeArticleState = MutableStateFlow<Result<PageDto<ArticleBean>>?>(null)
+    private val _knowledgeArticleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
 
     val knowledgeArticleState = _knowledgeArticleState.asStateFlow()
 
     fun getKnowledgeArticleListCache(id: Int, page: Int) {
-        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<PageDto<ArticleBean>>() {
-            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
+        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<PageDto<ArticleModel>>() {
+            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
                 viewModelScope.launch {
                     _knowledgeArticleState.value = Result.success(data)
                 }
@@ -35,8 +35,8 @@ class KnowledgeTopicViewModel: BaseViewModel() {
     }
 
     fun getKnowledgeArticleList(id: Int, page: Int, refresh: Boolean) {
-        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<PageDto<ArticleBean>>() {
-            override fun onSuccess(code: Int, data: PageDto<ArticleBean>) {
+        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<PageDto<ArticleModel>>() {
+            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
                 viewModelScope.launch {
                     _knowledgeArticleState.value = Result.success(data)
                 }
@@ -50,7 +50,7 @@ class KnowledgeTopicViewModel: BaseViewModel() {
         })
     }
 
-    fun collect(item: ArticleBean, v: CollectView) {
+    fun collect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.collectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 
@@ -70,7 +70,7 @@ class KnowledgeTopicViewModel: BaseViewModel() {
         }))
     }
 
-    fun uncollect(item: ArticleBean, v: CollectView) {
+    fun uncollect(item: ArticleModel, v: CollectView) {
         addToRxLife(MainRequest.uncollectArticle(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 

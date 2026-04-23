@@ -17,7 +17,7 @@ public class UserPageBean extends BaseBean {
      */
 
     private CoinInfoBean coinInfo;
-    private PageDto<ArticleBean> shareArticles;
+    private PageDto<ArticleModel> shareArticles;
 
     public CoinInfoBean getCoinInfo() {
         return coinInfo;
@@ -27,11 +27,11 @@ public class UserPageBean extends BaseBean {
         this.coinInfo = coinInfo;
     }
 
-    public PageDto<ArticleBean> getShareArticles() {
+    public PageDto<ArticleModel> getShareArticles() {
         return shareArticles;
     }
 
-    public void setShareArticles(PageDto<ArticleBean> shareArticles) {
+    public void setShareArticles(PageDto<ArticleModel> shareArticles) {
         this.shareArticles = shareArticles;
     }
 }

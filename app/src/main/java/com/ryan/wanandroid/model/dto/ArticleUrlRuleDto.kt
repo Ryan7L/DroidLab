@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.oldModel.bean
+package com.ryan.wanandroid.model.dto
 
 /**
  *      {
@@ -10,11 +10,10 @@ package com.ryan.wanandroid.oldModel.bean
  *         }
  *
  */
-data class WebArticleUrlRegexBean(
+data class ArticleUrlRuleDto(
     val name: String,
     val host: String,
     val regex: String,
     val _host: String,
     val _regex: String
-) {
-}
+)
