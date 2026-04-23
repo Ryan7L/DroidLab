@@ -5,11 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.request.HomeRequest
-import com.ryan.wanandroid.oldModel.bean.HotKeyBean
+import com.ryan.wanandroid.model.dto.ArticleDto
+import com.ryan.wanandroid.model.dto.HotKeyDto
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.HomeRequest
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.utils.SearchHistoryUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.widget.CollectView
@@ -24,7 +27,7 @@ class SearchViewModel: BaseViewModel() {
     private val _hotKeyState = MutableStateFlow<Result<List<String>>?>(null)
 
 
-    private val _articleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageModel<ArticleModel>>?>(null)
 
     val hotkeyState = _hotKeyState.asStateFlow()
 
@@ -32,10 +35,10 @@ class SearchViewModel: BaseViewModel() {
     private val mSearchHistoryUtils = SearchHistoryUtils.newInstance()
 
     fun getHotKeyList() {
-        HomeRequest.getHotKeyList(rxLife, object : RequestListener<List<HotKeyBean>> {
+        HomeRequest.getHotKeyList(rxLife, object : RequestListener<List<HotKeyDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: List<HotKeyBean>) {
+            override fun onSuccess(code: Int, data: List<HotKeyDto>) {
                 viewModelScope.launch {
                     _hotKeyState.value = Result.success(data.map { it.name })
                 }
@@ -68,12 +71,12 @@ class SearchViewModel: BaseViewModel() {
     }
 
     fun search(@IntRange(from = 0) page: Int, key: String) {
-        HomeRequest.search(rxLife, page, key, object : RequestListener<PageDto<ArticleModel>> {
+        HomeRequest.search(rxLife, page, key, object : RequestListener<PageDto<ArticleDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleDto>) {
                 viewModelScope.launch {
-                    _articleState.value = Result.success(data)
+                    _articleState.value = Result.success(data.toModel { it.toModel() })
                 }
             }
 
@@ -94,7 +97,7 @@ class SearchViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.isCollect = true
+                item.collect = true
                 if (!v.isChecked) v.toggle()
                 CollectionEvent.postCollectWithArticleId(item.id)
             }
@@ -114,7 +117,7 @@ class SearchViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.isCollect = false
+                item.collect = false
                 if (v.isChecked) v.toggle()
                 CollectionEvent.postUnCollectWithArticleId(item.id)
             }

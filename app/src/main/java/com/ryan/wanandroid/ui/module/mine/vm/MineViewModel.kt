@@ -3,16 +3,19 @@ package com.ryan.wanandroid.ui.module.mine.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.request.MineRequest
-import com.ryan.wanandroid.oldModel.model.UserInfoBean
+import com.ryan.wanandroid.model.dto.CoinInfoDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.CoinInfoModel
+import com.ryan.wanandroid.http.request.MineRequest
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
+
 class MineViewModel: BaseViewModel() {
 
-    private val _userInfoState = MutableStateFlow<Result<UserInfoBean>?>(null)
+    private val _userInfoState = MutableStateFlow<Result<CoinInfoModel>?>(null)
     private val _unreadMsgCountState = MutableStateFlow(0)
 
     val userInfoState = _userInfoState.asStateFlow()
@@ -29,13 +32,13 @@ class MineViewModel: BaseViewModel() {
     }
 
     fun getUserInfo() {
-        addToRxLife(MineRequest.getUserInfo(object : RequestListener<UserInfoBean> {
+        addToRxLife(MineRequest.getUserInfo(object : RequestListener<CoinInfoDto> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: UserInfoBean?) {
+            override fun onSuccess(code: Int, data: CoinInfoDto?) {
                 viewModelScope.launch {
                     if (data != null) {
-                        _userInfoState.value = Result.success(data)
+                        _userInfoState.value = Result.success(data.toModel())
                     } else {
                         _userInfoState.value = Result.failure(Exception("data is null"))
                     }

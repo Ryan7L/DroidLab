@@ -5,10 +5,13 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.model.dto.ArticleDto
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.request.KnowledgeRequest
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.KnowledgeRequest
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,15 +21,15 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class KnowledgeTopicViewModel: BaseViewModel() {
 
-    private val _knowledgeArticleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
+    private val _knowledgeArticleState = MutableStateFlow<Result<PageModel<ArticleModel>>?>(null)
 
     val knowledgeArticleState = _knowledgeArticleState.asStateFlow()
 
     fun getKnowledgeArticleListCache(id: Int, page: Int) {
-        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<PageDto<ArticleModel>>() {
-            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+        KnowledgeRequest.getKnowledgeArticleListCache(id, page, object : RequestCallback<PageDto<ArticleDto>>() {
+            override fun onSuccess(code: Int, data: PageDto<ArticleDto>) {
                 viewModelScope.launch {
-                    _knowledgeArticleState.value = Result.success(data)
+                    _knowledgeArticleState.value = Result.success(data.toModel { it.toModel() })
                 }
             }
 
@@ -35,10 +38,10 @@ class KnowledgeTopicViewModel: BaseViewModel() {
     }
 
     fun getKnowledgeArticleList(id: Int, page: Int, refresh: Boolean) {
-        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<PageDto<ArticleModel>>() {
-            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+        KnowledgeRequest.getKnowledgeArticleList(rxLife, refresh, id, page, object : RequestCallback<PageDto<ArticleDto>>() {
+            override fun onSuccess(code: Int, data: PageDto<ArticleDto>) {
                 viewModelScope.launch {
-                    _knowledgeArticleState.value = Result.success(data)
+                    _knowledgeArticleState.value = Result.success(data.toModel { it.toModel() })
                 }
             }
 
@@ -55,7 +58,7 @@ class KnowledgeTopicViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(true)
+                item.collect = true
                 if (!v.isChecked) v.toggle()
                 CollectionEvent.postCollectWithArticleId(item.id)
             }
@@ -75,7 +78,7 @@ class KnowledgeTopicViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(false)
+                item.collect = false
                 if (v.isChecked) v.toggle()
                 CollectionEvent.postUnCollectWithArticleId(item.id)
             }

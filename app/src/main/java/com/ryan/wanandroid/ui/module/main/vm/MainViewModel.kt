@@ -9,7 +9,7 @@ import com.ryan.wanandroid.model.mapper.toModel
 import com.ryan.wanandroid.model.model.AdModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.model.model.ConfigModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.ext.request

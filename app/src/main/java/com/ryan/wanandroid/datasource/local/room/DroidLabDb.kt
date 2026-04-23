@@ -3,6 +3,9 @@ package com.ryan.wanandroid.datasource.local.room
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.room.Room
+import com.ryan.wanandroid.datasource.local.room.DroidLabDb._instance
+import com.ryan.wanandroid.datasource.local.room.DroidLabDb.init
+import com.ryan.wanandroid.datasource.local.room.DroidLabDb.instance
 
 /**
  * Room 数据库全局单例管理类

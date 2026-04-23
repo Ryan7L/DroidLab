@@ -21,8 +21,6 @@ import com.ryan.wanandroid.utils.ext.toContent
 import com.ryan.wanandroid.utils.ext.toEmpty
 import com.ryan.wanandroid.utils.ext.toError
 import com.ryan.wanandroid.utils.ext.toLoading
-import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
-import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import kotlinx.coroutines.CoroutineScope
 

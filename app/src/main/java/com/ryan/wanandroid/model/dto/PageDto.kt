@@ -1,7 +1,5 @@
 package com.ryan.wanandroid.model.dto
 
-import com.google.gson.annotations.SerializedName
-
 /**
  *      {
  *          "curPage": 1,

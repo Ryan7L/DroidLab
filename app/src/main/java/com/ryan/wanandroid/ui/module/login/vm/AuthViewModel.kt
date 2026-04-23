@@ -7,9 +7,10 @@ import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitLoading
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.LoginBean
-import com.ryan.wanandroid.oldModel.bean.UserEntity
-import com.ryan.wanandroid.oldModel.request.LoginRequest
+import com.ryan.wanandroid.model.dto.AuthDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.UserEntity
+import com.ryan.wanandroid.http.request.LoginRequest
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -26,15 +27,15 @@ class AuthViewModel : BaseViewModel() {
 
 
     fun login(username: String, password: String, isBiometric: Boolean) {
-        addToRxLife(LoginRequest.login(username, password, object : RequestListener<LoginBean> {
+        addToRxLife(LoginRequest.login(username, password, object : RequestListener<AuthDto> {
             override fun onStart() {
                 viewModelScope.launch {
                     _loginState.emitLoading(UiState.Loading.Type.DIALOG)
                 }
             }
 
-            override fun onSuccess(code: Int, data: LoginBean) {
-                UserUtils.getInstance().login(data)
+            override fun onSuccess(code: Int, data: AuthDto) {
+                UserUtils.getInstance().login(data.toModel())
 
                 viewModelScope.launch {
                     _loginState.emitSuccess(
@@ -65,13 +66,13 @@ class AuthViewModel : BaseViewModel() {
     fun register(username: String, password: String, repassword: String) {
         addToRxLife(
             LoginRequest.register(
-                username, password, repassword, object : RequestListener<LoginBean> {
+                username, password, repassword, object : RequestListener<AuthDto> {
                     override fun onStart() {
                         _loginState.emitLoading(UiState.Loading.Type.DIALOG)
                     }
 
-                    override fun onSuccess(code: Int, data: LoginBean) {
-                        UserUtils.getInstance().login(data)
+                    override fun onSuccess(code: Int, data: AuthDto) {
+                        UserUtils.getInstance().login(data.toModel())
                         viewModelScope.launch {
                             _registerState.emitSuccess(
                                 AuthResult(

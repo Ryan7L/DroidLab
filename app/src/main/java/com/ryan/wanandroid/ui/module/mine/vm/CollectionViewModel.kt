@@ -5,11 +5,15 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.model.dto.CollectedArticleDto
+import com.ryan.wanandroid.model.dto.CollectedLinkDto
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.model.CollectionLinkBean
-import com.ryan.wanandroid.oldModel.request.MainRequest
-import com.ryan.wanandroid.oldModel.request.MineRequest
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.CollectedLinkModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.MainRequest
+import com.ryan.wanandroid.http.request.MineRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,9 +23,9 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class CollectionViewModel : BaseViewModel() {
 
-    private val _articleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageModel<ArticleModel>>?>(null)
 
-    private val _linkState = MutableStateFlow<Result<List<CollectionLinkBean>>?>(null)
+    private val _linkState = MutableStateFlow<Result<List<CollectedLinkModel>>?>(null)
 
 
     val articleState = _articleState.asStateFlow()
@@ -30,12 +34,12 @@ class CollectionViewModel : BaseViewModel() {
 
 
     fun getCollectArticleListCache(page: Int) {
-        MineRequest.getCollectArticleListCache(page, object : RequestListener<PageDto<ArticleModel>> {
+        MineRequest.getCollectArticleListCache(page, object : RequestListener<PageDto<CollectedArticleDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+            override fun onSuccess(code: Int, data: PageDto<CollectedArticleDto>) {
                 viewModelScope.launch {
-                    _articleState.value = Result.success(data)
+                    _articleState.value = Result.success(data.toModel { it.toModel() })
                 }
             }
 
@@ -52,12 +56,12 @@ class CollectionViewModel : BaseViewModel() {
             rxLife!!,
             refresh,
             page,
-            object : RequestListener<PageDto<ArticleModel>> {
+            object : RequestListener<PageDto<CollectedArticleDto>> {
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+                override fun onSuccess(code: Int, data: PageDto<CollectedArticleDto>) {
                     viewModelScope.launch {
-                        _articleState.value = Result.success(data)
+                        _articleState.value = Result.success(data.toModel { it.toModel() })
                     }
                 }
 
@@ -102,12 +106,12 @@ class CollectionViewModel : BaseViewModel() {
     }
 
     fun getCollectLinkListCache() {
-        MineRequest.getCollectLinkListCache(object : RequestListener<List<CollectionLinkBean>> {
+        MineRequest.getCollectLinkListCache(object : RequestListener<List<CollectedLinkDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: List<CollectionLinkBean>) {
+            override fun onSuccess(code: Int, data: List<CollectedLinkDto>) {
                 viewModelScope.launch {
-                    _linkState.value = Result.success(data)
+                    _linkState.value = Result.success(data.map { it.toModel() })
                 }
             }
             override fun onFailed(code: Int, msg: String) {}
@@ -122,12 +126,12 @@ class CollectionViewModel : BaseViewModel() {
         MineRequest.getCollectLinkList(
             rxLife!!,
             refresh,
-            object : RequestListener<List<CollectionLinkBean>> {
+            object : RequestListener<List<CollectedLinkDto>> {
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: List<CollectionLinkBean>) {
+                override fun onSuccess(code: Int, data: List<CollectedLinkDto>) {
                     viewModelScope.launch {
-                        _linkState.value = Result.success(data)
+                        _linkState.value = Result.success(data.map { it.toModel() })
                     }
                 }
 
@@ -147,7 +151,7 @@ class CollectionViewModel : BaseViewModel() {
         MineRequest.updateCollectLinkList(rxLife!!)
     }
 
-    fun uncollectLink(item: CollectionLinkBean) {
+    fun uncollectLink(item: CollectedLinkModel) {
         addToRxLife(MainRequest.uncollectLink(item.id, object : RequestListener<BaseBean> {
             override fun onStart() {}
 
@@ -165,25 +169,23 @@ class CollectionViewModel : BaseViewModel() {
         }))
     }
 
-    fun updateCollectLink(item: CollectionLinkBean) {
+    fun updateCollectLink(item: CollectedLinkModel) {
         addToRxLife(
             MineRequest.updateCollectLink(
                 item.id,
                 item.name,
                 item.link,
-                object : RequestListener<CollectionLinkBean> {
+                object : RequestListener<CollectedLinkDto> {
                     override fun onStart() {}
 
-                    override fun onSuccess(code: Int, data: CollectionLinkBean) {
+                    override fun onSuccess(code: Int, data: CollectedLinkDto) {
                         viewModelScope.launch {
                             // 直接更新 _linkState 中的列表
                             val current = _linkState.value?.getOrNull() ?: return@launch
                             val updated = current.map {
-                                if (it.id == data.id) data else it
+                               if (it.id == data.id) data else it
                             }
-                            viewModelScope.launch {
-                                _linkState.value = Result.success(updated)
-                            }
+                            _linkState.value = Result.success(updated as List<CollectedLinkModel>)
                         }
 
                     }

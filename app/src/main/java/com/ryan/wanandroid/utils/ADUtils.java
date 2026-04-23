@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.utils;
 
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.model.dto.ShowMode;
 import com.ryan.wanandroid.model.model.AdModel;
 
 import java.util.Date;

@@ -7,7 +7,6 @@ import android.widget.ImageView
 import androidx.fragment.app.activityViewModels
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
-import com.chad.library.adapter4.BaseMultiItemAdapter
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.droidlab.core.utils.ext.collectIn
@@ -15,7 +14,6 @@ import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.dialog.TipDialog
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
-import com.ryan.wanandroid.oldModel.bean.HotKeyBean
 import com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.utils.RvScrollTopUtils

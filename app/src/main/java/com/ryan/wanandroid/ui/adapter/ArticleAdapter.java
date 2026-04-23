@@ -21,10 +21,10 @@ import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
+import com.ryan.wanandroid.model.model.ArticleModel;
+import com.ryan.wanandroid.model.model.NativeAdModel;
 import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity;
 import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeDetailActivity;
-import com.ryan.wanandroid.oldModel.model.ArticleModel;
-import com.ryan.wanandroid.oldModel.bean.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
@@ -74,13 +74,13 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         return beans;
     }
 
-    public List<NativeAdBean> getNativeAdData() {
-        List<NativeAdBean> beans = new ArrayList<>();
+    public List<NativeAdModel> getNativeAdData() {
+        List<NativeAdModel> beans = new ArrayList<>();
         List<MultiItemEntity> data = getData();
         for (int i = 0; i < data.size(); i++) {
             MultiItemEntity item = data.get(i);
             if (item.getItemType() == ITEM_TYPE_AD) {
-                beans.add((NativeAdBean) item);
+                beans.add((NativeAdModel) item);
             }
         }
         return beans;
@@ -138,7 +138,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         forEach(new ArticleAdapter.ArticleForEach() {
             @Override
             public boolean forEach(int dataPos, int adapterPos, ArticleModel bean) {
-                if (bean.isCollect()) {
+                if (bean.getCollect()) {
                     bean.setCollect(false);
                     notifyItemChanged(adapterPos);
                 }
@@ -152,7 +152,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
             @Override
             public boolean forEach(int dataPos, int adapterPos, ArticleModel bean) {
                 if (bean.getId() == event.getArticleId()) {
-                    if (bean.isCollect() != event.isCollect()) {
+                    if (bean.getCollect() != event.isCollect()) {
                         bean.setCollect(event.isCollect());
                         notifyItemChanged(adapterPos);
                     }
@@ -183,7 +183,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
                 convertArticle(helper, (ArticleModel) item);
                 break;
             case ITEM_TYPE_AD:
-                convertAd(helper, (NativeAdBean) item);
+                convertAd(helper, (NativeAdModel) item);
                 break;
         }
     }
@@ -206,7 +206,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         });
     }
 
-    private void convertAd(BaseViewHolder helper, NativeAdBean item) {
+    private void convertAd(BaseViewHolder helper, NativeAdModel item) {
         NativeAd nativeAd = item.getNativeAd();
         if (nativeAd == null) {
             helper.itemView.setVisibility(View.GONE);
@@ -312,12 +312,12 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         TextView tv_desc = view.findViewById(R.id.tv_desc);
         TextView tv_chapter_name = view.findViewById(R.id.tv_chapter_name);
         CollectView cv_collect = view.findViewById(R.id.cv_collect);
-        if (item.isTop()) {
+        if (item.getTop()) {
             tv_top.setVisibility(View.VISIBLE);
         } else {
             tv_top.setVisibility(View.GONE);
         }
-        if (item.isFresh()) {
+        if (item.getFresh()) {
             tv_new.setVisibility(View.VISIBLE);
         } else {
             tv_new.setVisibility(View.GONE);
@@ -354,7 +354,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
             tv_desc.setText(desc);
         }
         tv_chapter_name.setText(Html.fromHtml(formatChapterName(item.getSuperChapterName(), item.getChapterName())));
-        if (item.isCollect()) {
+        if (item.getCollect()) {
             cv_collect.setChecked(true, false);
         } else {
             cv_collect.setChecked(false, false);
@@ -373,17 +373,14 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
                 ProfileActivity.start(v.getContext(), item.getUserId());
             }
         });
-        cv_collect.setOnClickListener(new CollectView.OnClickListener() {
-            @Override
-            public void onClick(CollectView v) {
-                if (v.isChecked()) {
-                    if (onCollectListener != null) {
-                        onCollectListener.collect(item, v);
-                    }
-                } else {
-                    if (onCollectListener != null) {
-                        onCollectListener.uncollect(item, v);
-                    }
+        cv_collect.setOnClickListener((CollectView.OnClickListener) v -> {
+            if (v.isChecked()) {
+                if (onCollectListener != null) {
+                    onCollectListener.collect(item, v);
+                }
+            } else {
+                if (onCollectListener != null) {
+                    onCollectListener.uncollect(item, v);
                 }
             }
         });

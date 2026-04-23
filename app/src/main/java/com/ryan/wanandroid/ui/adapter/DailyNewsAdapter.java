@@ -12,26 +12,26 @@ import androidx.annotation.Nullable;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.bean.DailyNewsBean;
+import com.ryan.wanandroid.model.model.DailyNewsModel;
 import com.ryan.wanandroid.utils.web.cache.HtmlCacheManager;
 import com.ryan.wanandroid.widget.BravhLoadMoreView;
 import com.ryan.wanandroid.widget.CollectView;
 
 import java.util.List;
 
-public class DailyNewsAdapter extends BaseQuickAdapter<DailyNewsBean, BaseViewHolder> {
+public class DailyNewsAdapter extends BaseQuickAdapter<DailyNewsModel, BaseViewHolder> {
     public DailyNewsAdapter() {
         super(R.layout.rv_item_article, null);
         setLoadMoreView(new BravhLoadMoreView());
     }
 
     @Override
-    public void setNewData(@Nullable List<DailyNewsBean> data) {
+    public void setNewData(@Nullable List<DailyNewsModel> data) {
         setNewDiffData(new DailyNewsDiffCallback(data));
     }
 
     @Override
-    protected void convert(@NonNull BaseViewHolder helper, DailyNewsBean item) {
+    protected void convert(@NonNull BaseViewHolder helper, DailyNewsModel item) {
         final View view = helper.itemView;
         HtmlCacheManager.INSTANCE.submit(item.getUrl());
         LinearLayout ll_top = view.findViewById(R.id.ll_top);
@@ -56,7 +56,7 @@ public class DailyNewsAdapter extends BaseQuickAdapter<DailyNewsBean, BaseViewHo
         tv_tag.setVisibility(View.GONE);
         tv_chapter_name.setVisibility(View.GONE);
         tv_time.setVisibility(View.VISIBLE);
-        tv_time.setText(item.getPublish_time());
+        tv_time.setText(item.getPublishTime());
         iv_img.setVisibility(View.GONE);
         tv_title.setText(Html.fromHtml(item.getTitle()));
         tv_desc.setVisibility(View.GONE);

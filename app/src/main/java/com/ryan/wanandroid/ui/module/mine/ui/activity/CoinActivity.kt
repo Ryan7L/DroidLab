@@ -17,10 +17,11 @@ import com.ryan.droidlab.utils.AnimatorUtils
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.droidlab.utils.listener.OnClickListener2
 import com.ryan.wanandroid.databinding.ActivityCoinBinding
-import com.ryan.wanandroid.oldModel.bean.CoinRecordBean
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.ui.dialog.WebDialog
+import com.ryan.wanandroid.model.model.CoinRecordModel
+import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.CoinRecordAdapter
+import com.ryan.wanandroid.ui.dialog.WebDialog
 import com.ryan.wanandroid.ui.module.mine.vm.CoinViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView
@@ -125,19 +126,19 @@ class CoinActivity : BaseMvvmActivity() {
         ToastMaker.showShort(msg)
     }
 
-    private fun getCoinRecordListSuccess(data: PageDto<CoinRecordBean>) {
+    private fun getCoinRecordListSuccess(data: PageModel<CoinRecordModel>) {
         LogUtils.i(this::class.java.name, "getCoinRecordListSuccess")
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
-            mCoinRecordAdapter?.setNewData(data.datas)
+            mCoinRecordAdapter?.setNewData(data.data)
             mCoinRecordAdapter?.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) {
+            if (data.data.isNullOrEmpty()) {
                 MultiStateUtils.Companion.toEmpty(msv)
             } else {
                 MultiStateUtils.Companion.toContent(msv)
             }
         } else {
-            mCoinRecordAdapter?.addData(data.datas)
+            mCoinRecordAdapter?.addData(data.data)
             mCoinRecordAdapter?.loadMoreComplete()
         }
         if (data.over) {

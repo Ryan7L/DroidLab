@@ -16,10 +16,10 @@ import com.ryan.wanandroid.databinding.FragmentUserArticleBinding
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.model.model.NativeAdModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.bean.NativeAdBean
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.module.main.vm.UserArticleViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
@@ -174,19 +174,19 @@ class SquareFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getUserArticleListSuccess(data: PageDto<ArticleModel>) {
+    private fun getUserArticleListSuccess(data: PageModel<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             // 保留广告条目位置
-            val ads = linkedMapOf<Int, NativeAdBean>()
+            val ads = linkedMapOf<Int, NativeAdModel>()
             val oldList = mAdapter.data
             for (i in oldList.indices) {
                 val item = oldList[i]
                 if (item.itemType == ArticleAdapter.ITEM_TYPE_AD) {
-                    ads[i] = item as NativeAdBean
+                    ads[i] = item as NativeAdModel
                 }
             }
-            val newList = ArrayList<MultiItemEntity>(data.datas)
+            val newList = ArrayList<MultiItemEntity>(data.data)
             if (ads.isNotEmpty()) {
                 for ((i, adBean) in ads) {
                     if (i > 0 && i < newList.size) {
@@ -198,13 +198,13 @@ class SquareFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
             mAdapter.setNewData(newList)
             mAdapter.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) {
+            if (data.data.isNullOrEmpty()) {
                 MultiStateUtils.toEmpty(vb.msv)
             } else {
                 MultiStateUtils.toContent(vb.msv)
             }
         } else {
-            mAdapter.addData(data.datas)
+            mAdapter.addData(data.data)
             mAdapter.loadMoreComplete()
         }
         if (data.over) mAdapter.loadMoreEnd()

@@ -8,7 +8,7 @@ import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
-import com.ryan.wanandroid.oldModel.model.ChapterBean
+import com.ryan.wanandroid.model.model.ChapterModel
 import com.ryan.wanandroid.ui.adapter.KnowledgeAdapter
 import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeDetailActivity
 import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeViewModel
@@ -77,7 +77,7 @@ class KnowledgeNavFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getKnowledgeListSuccess(data: List<ChapterBean>) {
+    private fun getKnowledgeListSuccess(data: List<ChapterModel>) {
         mAdapter.setNewData(data)
         if (data.isEmpty()) {
             MultiStateUtils.toEmpty(vb.msv)

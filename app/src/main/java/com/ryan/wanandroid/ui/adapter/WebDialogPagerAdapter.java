@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.viewpager.widget.PagerAdapter;
 
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.ArticleModel;
+import com.ryan.wanandroid.model.model.ArticleModel;
 import com.ryan.wanandroid.utils.web.WebHolder;
 import com.ryan.wanandroid.utils.web.view.WebContainer;
 

@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.utils
 
 import com.chad.library.adapter.base.entity.MultiItemEntity
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.NativeAdModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.bean.NativeAdBean
 
 /**
  * @author CuiZhen
@@ -33,8 +33,8 @@ class ArticleAndAdDiffCallback(
             newItem as ArticleModel
             return oldItem.id == newItem.id
         } else if (oldItem.itemType == ArticleAdapter.ITEM_TYPE_AD) {
-            oldItem as NativeAdBean
-            newItem as NativeAdBean
+            oldItem as NativeAdModel
+            newItem as NativeAdModel
             return oldItem === newItem
         }
         return false
@@ -49,8 +49,8 @@ class ArticleAndAdDiffCallback(
             newItem as ArticleModel
             return oldItem == newItem
         } else if (oldItem.itemType == ArticleAdapter.ITEM_TYPE_AD) {
-            oldItem as NativeAdBean
-            newItem as NativeAdBean
+            oldItem as NativeAdModel
+            newItem as NativeAdModel
             return oldItem.nativeAd === newItem.nativeAd
         }
         return false

@@ -4,9 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
-import com.ryan.wanandroid.oldModel.model.UserPageBean
+import com.ryan.wanandroid.model.dto.UserProfileDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.UserProfileModel
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,18 +18,18 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class ProfileViewModel: BaseViewModel() {
 
-    private val _userPageState = MutableStateFlow<Result<UserPageBean>?>(null)
+    private val _userPageState = MutableStateFlow<Result<UserProfileModel>?>(null)
 
     val userPageState = _userPageState.asStateFlow()
 
 
     fun getUserPage(userId: Int, page: Int, refresh: Boolean) {
-        MainRequest.getUserPage(rxLife, refresh, userId, page, object : RequestListener<UserPageBean> {
+        MainRequest.getUserPage(rxLife, refresh, userId, page, object : RequestListener<UserProfileDto> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: UserPageBean) {
+            override fun onSuccess(code: Int, data: UserProfileDto) {
                 viewModelScope.launch {
-                    _userPageState.value = Result.success(data)
+                    _userPageState.value = Result.success(data.toModel())
                 }
             }
 
@@ -48,7 +50,7 @@ class ProfileViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(true)
+                item.collect = true
                 if (!v.isChecked) v.toggle()
                 CollectionEvent.postCollectWithArticleId(item.id)
             }
@@ -68,7 +70,7 @@ class ProfileViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(false)
+                item.collect = false
                 if (v.isChecked) v.toggle()
                 CollectionEvent.postUnCollectWithArticleId(item.id)
             }

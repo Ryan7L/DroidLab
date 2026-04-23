@@ -4,9 +4,12 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.model.dto.ArticleDto
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,18 +19,18 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class UserArticleViewModel: BaseViewModel() {
 
-    private val _userArticleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
+    private val _userArticleState = MutableStateFlow<Result<PageModel<ArticleModel>>?>(null)
 
     val userArticleState = _userArticleState.asStateFlow()
 
 
     fun getUserArticleListCache(page: Int) {
-        MainRequest.getUserArticleListCache(page, object : RequestListener<PageDto<ArticleModel>> {
+        MainRequest.getUserArticleListCache(page, object : RequestListener<PageDto<ArticleDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleDto>) {
                 viewModelScope.launch {
-                    _userArticleState.value = Result.success(data)
+                    _userArticleState.value = Result.success(data.toModel{it.toModel()})
                 }
             }
 
@@ -40,12 +43,12 @@ class UserArticleViewModel: BaseViewModel() {
     }
 
     fun getUserArticleList(page: Int, refresh: Boolean) {
-        MainRequest.getUserArticleList(rxLife, refresh, page, object : RequestListener<PageDto<ArticleModel>> {
+        MainRequest.getUserArticleList(rxLife, refresh, page, object : RequestListener<PageDto<ArticleDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+            override fun onSuccess(code: Int, data: PageDto<ArticleDto>) {
                 viewModelScope.launch {
-                    _userArticleState.value = Result.success(data)
+                    _userArticleState.value = Result.success(data.toModel { it.toModel() })
                 }
             }
 
@@ -62,11 +65,11 @@ class UserArticleViewModel: BaseViewModel() {
     }
 
     fun collect(item: ArticleModel, v: CollectView) {
-        addToRxLife(MainRequest.collectArticle(item.id, object : RequestListener<BaseBean> {
+        addToRxLife(MainRequest.collectArticle(item.id, object : RequestListener<BaseBean?> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(true)
+            override fun onSuccess(code: Int, data: BaseBean?) {
+                item.collect = true
                 if (!v.isChecked) v.toggle()
                 CollectionEvent.postCollectWithArticleId(item.id)
             }
@@ -86,7 +89,7 @@ class UserArticleViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(false)
+                item.collect = false
                 if (v.isChecked) v.toggle()
                 CollectionEvent.postUnCollectWithArticleId(item.id)
             }

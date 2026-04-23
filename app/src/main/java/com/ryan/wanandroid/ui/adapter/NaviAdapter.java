@@ -11,8 +11,8 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.google.android.flexbox.FlexboxLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.ArticleModel;
-import com.ryan.wanandroid.oldModel.model.NaviBean;
+import com.ryan.wanandroid.model.model.ArticleModel;
+import com.ryan.wanandroid.model.model.NaviModel;
 
 import java.util.LinkedList;
 import java.util.Queue;
@@ -22,7 +22,7 @@ import java.util.Queue;
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-public class NaviAdapter extends BaseQuickAdapter<NaviBean, BaseViewHolder> {
+public class NaviAdapter extends BaseQuickAdapter<NaviModel, BaseViewHolder> {
 
     private LayoutInflater mInflater = null;
     private Queue<TextView> mFlexItemTextViewCaches = new LinkedList<>();
@@ -37,7 +37,7 @@ public class NaviAdapter extends BaseQuickAdapter<NaviBean, BaseViewHolder> {
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, NaviBean item) {
+    protected void convert(BaseViewHolder helper, NaviModel item) {
         helper.setText(R.id.tv_name, item.getName());
         FlexboxLayout fbl = helper.getView(R.id.fbl);
         for (int i = 0; i < item.getArticles().size(); i++) {

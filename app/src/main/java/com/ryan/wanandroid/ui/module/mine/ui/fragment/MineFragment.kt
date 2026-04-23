@@ -19,14 +19,14 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
-import com.ryan.wanandroid.oldModel.model.UserInfoBean
-import com.ryan.wanandroid.ui.module.mine.ui.activity.DeveloperInfoFragment
+import com.ryan.wanandroid.model.model.CoinInfoModel
+import com.ryan.wanandroid.ui.module.mine.ui.activity.BookmarkActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.CoinActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.CollectionActivity
+import com.ryan.wanandroid.ui.module.mine.ui.activity.DeveloperInfoFragment
 import com.ryan.wanandroid.ui.module.mine.ui.activity.MessageActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.MineShareActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.OpenSourceActivity
-import com.ryan.wanandroid.ui.module.mine.ui.activity.BookmarkActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.ReadRecordActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.UserInfoActivity
@@ -64,7 +64,7 @@ class MineFragment : BaseMvvmFragment() {
 
         if (!UserUtils.getInstance().isLogin()) {
             vm.logout()
-            userInfoBean = null   // ⭐ 必须清本地缓存
+            coinInfo = null   // ⭐ 必须清本地缓存
             refreshUserInfo()
             setRefresh()
             return
@@ -180,7 +180,7 @@ class MineFragment : BaseMvvmFragment() {
     }
 
 
-    private var userInfoBean: UserInfoBean? = null
+    private var coinInfo: CoinInfoModel? = null
 
     @SuppressLint("SetTextI18n")
     private fun refreshUserInfo() {
@@ -190,7 +190,7 @@ class MineFragment : BaseMvvmFragment() {
             ImageLoader.userBlur(vb.ivBlur, bean.cover)
             vb.tvUserName.text = bean.username
             vb.llUserLevelRanking.visibility = View.VISIBLE
-            userInfoBean?.let {
+            coinInfo?.let {
                 vb.tvCoin.text = "${it.coinCount}"
                 vb.tvUserLevel.text = "${it.level}"
                 vb.tvUserRanking.text = "${it.rank}"
@@ -240,11 +240,11 @@ class MineFragment : BaseMvvmFragment() {
         super.addObserver(scope)
 
         vm.userInfoState.collectIn(scope){
-            // ⭐ 关键：拦截未登录状态
+            // 拦截未登录状态
             if (!UserUtils.getInstance().isLogin()) return@collectIn
 
             it?.onSuccess { data ->
-                userInfoBean = data
+                coinInfo = data
                 getUserInfoSuccess(data)
             }?.onFailure {
                 getUserInfoFail()
@@ -252,7 +252,7 @@ class MineFragment : BaseMvvmFragment() {
         }
 
         vm.unreadMsgCountState.collectIn(scope){
-            // ⭐ 关键：未登录直接清0
+            // 未登录直接清0
             if (!UserUtils.getInstance().isLogin()) {
                 getMessageUnreadCountSuccess(0)
                 return@collectIn
@@ -261,7 +261,7 @@ class MineFragment : BaseMvvmFragment() {
         }
     }
 
-    private fun getUserInfoSuccess(data: UserInfoBean) {
+    private fun getUserInfoSuccess(data: CoinInfoModel) {
         mSmartRefreshUtils.success()
         vb.tvCoin.text = "${data.coinCount}"
         vb.llUserLevelRanking.visibility = View.VISIBLE
@@ -270,7 +270,7 @@ class MineFragment : BaseMvvmFragment() {
     }
 
     private fun getUserInfoFail() {
-        userInfoBean = null
+        coinInfo = null
         mSmartRefreshUtils.fail()
         vb.tvCoin.text = ""
         vb.tvUserLevel.text = "--"

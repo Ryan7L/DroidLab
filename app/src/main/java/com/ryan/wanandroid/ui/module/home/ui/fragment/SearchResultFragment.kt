@@ -12,10 +12,10 @@ import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentSearchResultBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleModel
+import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.widget.CollectView
@@ -128,18 +128,18 @@ class SearchResultFragment : BaseMvvmFragment() {
         vm.search(currPage, key)
     }
 
-    private fun searchSuccess(data: PageDto<ArticleModel>) {
+    private fun searchSuccess(data: PageModel<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
-            mAdapter.setArticleData(data.datas)
+            mAdapter.setArticleData(data.data)
             mAdapter.setEnableLoadMore(true)
-            if (data.datas.isEmpty()) {
+            if (data.data.isEmpty()) {
                 MultiStateUtils.toEmpty(vb.msv, true)
             } else {
                 MultiStateUtils.toContent(vb.msv)
             }
         } else {
-            mAdapter.addData(data.datas)
+            mAdapter.addData(data.data)
             mAdapter.loadMoreComplete()
         }
         if (data.over) mAdapter.loadMoreEnd()

@@ -12,14 +12,14 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.BookChapterBean;
+import com.ryan.wanandroid.model.model.BookChapterModel;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
 
-public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseViewHolder> {
+public class BookChapterAdapter extends BaseQuickAdapter<BookChapterModel, BaseViewHolder> {
     @SuppressLint("SimpleDateFormat")
     private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
@@ -29,7 +29,7 @@ public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseVi
 
     @SuppressLint("SetTextI18n")
     @Override
-    protected void convert(@NonNull BaseViewHolder helper, @NonNull BookChapterBean item) {
+    protected void convert(@NonNull BaseViewHolder helper, @NonNull BookChapterModel item) {
         TextView tv_title = helper.getView(R.id.tv_title);
         TextView tv_state = helper.getView(R.id.tv_state);
         TextView tv_time = helper.getView(R.id.tv_time);

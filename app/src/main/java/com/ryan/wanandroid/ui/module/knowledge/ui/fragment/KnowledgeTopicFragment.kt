@@ -15,11 +15,11 @@ import com.ryan.wanandroid.databinding.FragmentKnowledgeArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeTopicViewModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.ChapterModel
+import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ChapterBean
+import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeTopicViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
@@ -38,7 +38,7 @@ class KnowledgeTopicFragment : BaseMvvmFragment() {
     companion object {
         private const val PAGE_START = 0
 
-        fun create(chapterBean: ChapterBean, position: Int): KnowledgeTopicFragment {
+        fun create(chapterBean: ChapterModel, position: Int): KnowledgeTopicFragment {
             return KnowledgeTopicFragment().apply {
                 arguments = Bundle(2).apply {
                     putSerializable("chapterBean", chapterBean)
@@ -51,7 +51,7 @@ class KnowledgeTopicFragment : BaseMvvmFragment() {
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
     private lateinit var mAdapter: ArticleAdapter
 
-    private var mChapterBean: ChapterBean? = null
+    private var mChapterBean: ChapterModel? = null
     private var mPosition = -1
     private var currPage = PAGE_START
 
@@ -87,7 +87,7 @@ class KnowledgeTopicFragment : BaseMvvmFragment() {
 
     override fun initViews() {
         arguments?.let { args ->
-            mChapterBean = args.getSerializable("chapterBean") as? ChapterBean
+            mChapterBean = args.getSerializable("chapterBean") as? ChapterModel
             mPosition = args.getInt("position", -1)
         }
 
@@ -164,18 +164,18 @@ class KnowledgeTopicFragment : BaseMvvmFragment() {
         }
     }
 
-    private fun getKnowledgeArticleListSuccess(data: PageDto<ArticleModel>) {
+    private fun getKnowledgeArticleListSuccess(data: PageModel<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
-            mAdapter.setArticleData(data.datas)
+            mAdapter.setArticleData(data.data)
             mAdapter.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) {
+            if (data.data.isNullOrEmpty()) {
                 MultiStateUtils.toEmpty(vb.msv)
             } else {
                 MultiStateUtils.toContent(vb.msv)
             }
         } else {
-            mAdapter.addData(data.datas)
+            mAdapter.addData(data.data)
             mAdapter.loadMoreComplete()
         }
         if (data.over) mAdapter.loadMoreEnd()

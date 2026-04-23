@@ -15,7 +15,7 @@ import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentCollectionLinkBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.oldModel.model.CollectionLinkBean
+import com.ryan.wanandroid.model.model.CollectedLinkModel
 import com.ryan.wanandroid.ui.adapter.CollectionLinkAdapter
 import com.ryan.wanandroid.ui.dialog.EditCollectLinkDialog
 import com.ryan.wanandroid.ui.module.mine.vm.CollectionViewModel
@@ -151,7 +151,7 @@ class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
     }
 
-    private fun getCollectLinkListSuccess(data: List<CollectionLinkBean>) {
+    private fun getCollectLinkListSuccess(data: List<CollectedLinkModel>) {
         val copyList = ArrayList(data)
         copyList.reverse()
         // setNewData 替换为 updateWithDiff

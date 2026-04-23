@@ -4,13 +4,15 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.model.dto.ArticleDto
 import com.ryan.wanandroid.model.dto.OfficialBannerDto
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.BannerModel
-import com.ryan.wanandroid.oldModel.request.HomeRequest
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.HomeRequest
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +27,7 @@ class HomeViewModel: BaseViewModel() {
 
     private val _bannerState = MutableStateFlow<Result<List<BannerModel>>?>(null)
 
-    private val _articleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
+    private val _articleState = MutableStateFlow<Result<PageModel<ArticleModel>>?>(null)
 
     private val _topArticleState = MutableStateFlow<Result<List<ArticleModel>>?>(null)
 
@@ -75,14 +77,16 @@ class HomeViewModel: BaseViewModel() {
 
     fun getArticleList(page: Int, refresh: Boolean) {
         HomeRequest.getArticleList(rxLife, refresh, page,
-            object : RequestListener<PageDto<ArticleModel>> {
+            object : RequestListener<PageDto<ArticleDto>> {
 
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: PageDto<ArticleModel>) {
+                override fun onSuccess(code: Int, data: PageDto<ArticleDto>) {
                     isGetArticleListSuccess = true
                     viewModelScope.launch {
-                        _articleState.value = Result.success(data)
+//                        _articleState.value = Result.success(data.toModel({it.toModel()}))
+                       
+                        _articleState.value = Result.success( data.toModel { it.toModel() })
                     }
                 }
 
@@ -103,14 +107,14 @@ class HomeViewModel: BaseViewModel() {
 
     fun getTopArticleList(refresh: Boolean) {
         HomeRequest.getTopArticleList(rxLife, refresh,
-            object : RequestListener<List<ArticleModel>> {
+            object : RequestListener<List<ArticleDto>> {
 
                 override fun onStart() {}
 
-                override fun onSuccess(code: Int, data: List<ArticleModel>) {
+                override fun onSuccess(code: Int, data: List<ArticleDto>) {
                     isGetTopArticleListSuccess = true
                     viewModelScope.launch {
-                        _topArticleState.value = Result.success(data)
+                        _topArticleState.value = Result.success(data.map { it.toModel(true) })
 
                     }
                 }
@@ -138,7 +142,7 @@ class HomeViewModel: BaseViewModel() {
                     override fun onStart() {}
 
                     override fun onSuccess(code: Int, data: BaseBean?) {
-                        item.isCollect = true
+                        item.collect = true
                         if (!v.isChecked) v.toggle()
                         CollectionEvent.postCollectWithArticleId(item.id)
                     }
@@ -162,7 +166,7 @@ class HomeViewModel: BaseViewModel() {
                     override fun onStart() {}
 
                     override fun onSuccess(code: Int, data: BaseBean?) {
-                        item.isCollect = false
+                        item.collect = false
                         if (v.isChecked) v.toggle()
                         CollectionEvent.postUnCollectWithArticleId(item.id)
                     }

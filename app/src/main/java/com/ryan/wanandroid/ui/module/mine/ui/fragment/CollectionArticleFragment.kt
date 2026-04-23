@@ -12,9 +12,9 @@ import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.droidlab.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.model.dto.PageDto
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.ui.module.mine.vm.CollectionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
@@ -140,19 +140,19 @@ class CollectionArticleFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop
         }
     }
 
-    private fun getCollectArticleListSuccess(data: PageDto<ArticleModel>) {
-        data.datas?.forEach { it.setCollect(true) }
+    private fun getCollectArticleListSuccess(data: PageModel<ArticleModel>) {
+        data.data.forEach { it.collect = true }
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
-            mAdapter.setArticleData(data.datas)
+            mAdapter.setArticleData(data.data)
             mAdapter.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) {
+            if (data.data.isNullOrEmpty()) {
                 MultiStateUtils.toEmpty(vb.msv)
             } else {
                 MultiStateUtils.toContent(vb.msv)
             }
         } else {
-            mAdapter.addData(data.datas)
+            mAdapter.addData(data.data)
             mAdapter.loadMoreComplete()
         }
         if (data.over) mAdapter.loadMoreEnd()

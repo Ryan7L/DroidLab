@@ -2,10 +2,10 @@ package com.ryan.wanandroid.utils
 
 import androidx.annotation.Nullable
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.model.dto.DeveloperBannerDto
 import com.ryan.wanandroid.model.mapper.toModels
 import com.ryan.wanandroid.model.model.BannerModel
+import com.ryan.wanandroid.http.request.MainRequest
 import per.goweii.rxhttp.core.RxLife
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 

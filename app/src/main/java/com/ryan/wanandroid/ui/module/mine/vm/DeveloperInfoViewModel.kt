@@ -8,7 +8,7 @@ import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.model.dto.DeveloperInfoDto
 import com.ryan.wanandroid.model.mapper.toModel
 import com.ryan.wanandroid.model.model.DeveloperInfoModel
-import com.ryan.wanandroid.oldModel.request.MineRequest
+import com.ryan.wanandroid.http.request.MineRequest
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 

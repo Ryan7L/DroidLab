@@ -4,10 +4,10 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.request.MainRequest
 import com.ryan.wanandroid.model.dto.AppUpdateDto
 import com.ryan.wanandroid.model.mapper.toModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
+import com.ryan.wanandroid.http.request.MainRequest
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle

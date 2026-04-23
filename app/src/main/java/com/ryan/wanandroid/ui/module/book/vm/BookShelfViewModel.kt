@@ -5,25 +5,26 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccessOrEmpty
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.bean.BookBean
-import com.ryan.wanandroid.oldModel.request.BookRequest
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.ryan.wanandroid.model.dto.BookDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.BookModel
+import com.ryan.wanandroid.http.request.BookRequest
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class BookShelfViewModel : BaseViewModel() {
-    private val _bookState = createUiStateFlow<List<BookBean>>()//MutableStateFlow<Result<List<BookBean>>?>(null)
+    private val _bookState = createUiStateFlow<List<BookModel>>()//MutableStateFlow<Result<List<BookBean>>?>(null)
 
     val bookState = _bookState.asStateFlow()
     fun getList() {
-        BookRequest.getBookList(rxLife, object : RequestListener<List<BookBean>> {
+        BookRequest.getBookList(rxLife, object : RequestListener<List<BookDto>> {
             override fun onStart() {
             }
 
-            override fun onSuccess(code: Int, data: List<BookBean>) {
+            override fun onSuccess(code: Int, data: List<BookDto>) {
                 viewModelScope.launch {
-                    _bookState.emitSuccessOrEmpty(data,"没有数据"){
+                    _bookState.emitSuccessOrEmpty(data.map { it.toModel() },"没有数据"){
                         data.isEmpty()
                     }
                 }

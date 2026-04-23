@@ -25,7 +25,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityWebBinding
 import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.model.model.WebModel
-import com.ryan.wanandroid.oldModel.model.CollectArticleEntity
+import com.ryan.wanandroid.model.model.CollectArticleEntity
 import com.ryan.wanandroid.ui.dialog.ArticleShareDialog
 import com.ryan.wanandroid.ui.dialog.WebGuideDialog
 import com.ryan.wanandroid.ui.dialog.WebMenuDialog

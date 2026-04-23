@@ -14,9 +14,9 @@ import com.ryan.wanandroid.databinding.FragmentMainBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
-import com.ryan.wanandroid.ui.module.home.ui.fragment.HomeFragment
-import com.ryan.wanandroid.ui.adapter.MainTabAdapter
 import com.ryan.wanandroid.model.model.TabItemModel
+import com.ryan.wanandroid.ui.adapter.MainTabAdapter
+import com.ryan.wanandroid.ui.module.home.ui.fragment.HomeFragment
 import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.DiscoverFragment
 import com.ryan.wanandroid.ui.module.mine.ui.fragment.MineFragment
 import com.ryan.wanandroid.ui.module.question.ui.QuestionFragment

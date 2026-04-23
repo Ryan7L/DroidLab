@@ -3,8 +3,10 @@ package com.ryan.wanandroid.ui.module.knowledge.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.request.KnowledgeRequest
-import com.ryan.wanandroid.oldModel.model.ChapterBean
+import com.ryan.wanandroid.model.dto.ChapterDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ChapterModel
+import com.ryan.wanandroid.http.request.KnowledgeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -12,16 +14,16 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class KnowledgeViewModel: BaseViewModel() {
 
-    private val _knowledgeState = MutableStateFlow<Result<List<ChapterBean>>?>(null)
+    private val _knowledgeState = MutableStateFlow<Result<List<ChapterModel>>?>(null)
     val knowledgeState = _knowledgeState.asStateFlow()
 
     fun getKnowledgeListCache() {
-        KnowledgeRequest.getKnowledgeListCache(object : RequestListener<List<ChapterBean>> {
+        KnowledgeRequest.getKnowledgeListCache(object : RequestListener<List<ChapterDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: List<ChapterBean>) {
+            override fun onSuccess(code: Int, data: List<ChapterDto>) {
                 viewModelScope.launch {
-                    _knowledgeState.value = Result.success(data)
+                    _knowledgeState.value = Result.success(data.map { it.toModel() })
                 }
             }
 
@@ -34,12 +36,12 @@ class KnowledgeViewModel: BaseViewModel() {
     }
 
     fun getKnowledgeList() {
-        KnowledgeRequest.getKnowledgeList(rxLife, object : RequestListener<List<ChapterBean>> {
+        KnowledgeRequest.getKnowledgeList(rxLife, object : RequestListener<List<ChapterDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: List<ChapterBean>) {
+            override fun onSuccess(code: Int, data: List<ChapterDto>) {
                 viewModelScope.launch {
-                    _knowledgeState.value = Result.success(data)
+                    _knowledgeState.value = Result.success(data.map { it.toModel() })
                 }
             }
 
@@ -56,12 +58,12 @@ class KnowledgeViewModel: BaseViewModel() {
     }
 
     fun getKnowledgeListCacheAndNet() {
-        KnowledgeRequest.getKnowledgeListCacheAndNet(rxLife, object : RequestListener<List<ChapterBean>> {
+        KnowledgeRequest.getKnowledgeListCacheAndNet(rxLife, object : RequestListener<List<ChapterDto>> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: List<ChapterBean>) {
+            override fun onSuccess(code: Int, data: List<ChapterDto>) {
                 viewModelScope.launch {
-                    _knowledgeState.value = Result.success(data)
+                    _knowledgeState.value = Result.success(data.map { it.toModel() })
                 }
             }
 

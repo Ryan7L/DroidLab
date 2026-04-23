@@ -5,9 +5,11 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.model.BookChapterBean
-import com.ryan.wanandroid.oldModel.request.BookRequest
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.BookChapterModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.BookRequest
 import com.ryan.wanandroid.repository.ReadHistoryRepo
 import com.ryan.wanandroid.utils.ext.request
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +22,7 @@ class BookViewModel : BaseViewModel() {
     private var readHistoryRepo = ReadHistoryRepo()
     fun getChapters(id: Int, page: Int) {
         request(rxLife!!) { BookRequest.getBookChapterList(rxLife, id, page, it) }.onSuccess {
-                fillReadHistory(it)
+                fillReadHistory(it.toModel { d->d.toModel() })
             }.onFailed {
                 viewModelScope.launch {
 //                    _bookDetailState.value = Result.failure(Exception(it))
@@ -33,17 +35,17 @@ class BookViewModel : BaseViewModel() {
      * 将阅读历史注入章节列表并推送结果。
      *
      * 流程：
-     * 1. 将网络数据映射为 [BookChapterBean] 列表
+     * 1. 将网络数据映射为 [BookChapterModel] 列表
      * 2. 批量查询本地阅读历史，以 link 为 key 建立索引
      * 3. 将阅读时间和进度注入对应的章节，无历史记录的章节保持默认值
      * 4. 封装为 [PageDto] 推送给 UI 层
      *
      * @param data 网络返回的文章列表数据，为 null 时直接返回
      */
-    private fun fillReadHistory(data: PageDto<ArticleModel>?) = viewModelScope.launch {
+    private fun fillReadHistory(data: PageModel<ArticleModel>?) = viewModelScope.launch {
         data ?: return@launch
 
-        val chapterList = data.datas.map { BookChapterBean(it) }
+        val chapterList = data.data.map { BookChapterModel(it) }
         val links = chapterList.map { it.articleModel.link }
 
         // 批量查询阅读历史，查询失败时降级为空列表，不阻断章节列表展示
@@ -64,4 +66,4 @@ class BookViewModel : BaseViewModel() {
     }
 }
 
-data class BookDetailResult(val data: List<BookChapterBean>, val currPage: Int, val isOver: Boolean)
+data class BookDetailResult(val data: List<BookChapterModel>, val currPage: Int, val isOver: Boolean)

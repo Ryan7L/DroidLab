@@ -13,9 +13,10 @@ import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity
-import com.ryan.wanandroid.oldModel.bean.CoinInfoBean
+import com.ryan.wanandroid.model.model.CoinInfoModel
+import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.CoinRankAdapter
+import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity
 import com.ryan.wanandroid.ui.module.mine.vm.CoinRankViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.widget.BravhLoadMoreView
@@ -63,7 +64,7 @@ class CoinRankActivity : BaseMvvmActivity() {
                 vm.getCoinRankList(currPage)
             }, rv)
             adapter.setOnItemClickListener { _, _, position ->
-                val item: CoinInfoBean? = adapter.getItem(position)
+                val item: CoinInfoModel? = adapter.getItem(position)
                 if (item != null) {
                     ProfileActivity.Companion.start(this, item.userId)
                 }
@@ -95,19 +96,19 @@ class CoinRankActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getCoinRankListSuccess(data: PageDto<CoinInfoBean>) {
+    private fun getCoinRankListSuccess(data: PageModel<CoinInfoModel>) {
         LogUtils.i(this::class.java.name, "getCoinRankListSuccess")
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
-            mAdapter?.setNewData(data.datas)
+            mAdapter?.setNewData(data.data)
             mAdapter?.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) {
+            if (data.data.isNullOrEmpty()) {
                 MultiStateUtils.Companion.toEmpty(msv)
             } else {
                 MultiStateUtils.Companion.toContent(msv)
             }
         } else {
-            mAdapter?.addData(data.datas)
+            mAdapter?.addData(data.data)
             mAdapter?.loadMoreComplete()
         }
         if (data.over) {

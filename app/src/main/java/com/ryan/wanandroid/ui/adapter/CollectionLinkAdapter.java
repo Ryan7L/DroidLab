@@ -10,7 +10,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.CollectionLinkBean;
+import com.ryan.wanandroid.model.model.CollectedLinkModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.List;
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class CollectionLinkAdapter extends BaseQuickAdapter<CollectionLinkBean, BaseViewHolder> {
+public class CollectionLinkAdapter extends BaseQuickAdapter<CollectedLinkModel, BaseViewHolder> {
 
     private final List<SwipeLayout> mUnCloseList = new ArrayList<>();
 
@@ -40,7 +40,7 @@ public class CollectionLinkAdapter extends BaseQuickAdapter<CollectionLinkBean, 
         }
     }
 
-    public void updateWithDiff(List<CollectionLinkBean> newList) {
+    public void updateWithDiff(List<CollectedLinkModel> newList) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffCallback(getData(), newList));
         getData().clear();
         getData().addAll(newList);
@@ -67,7 +67,7 @@ public class CollectionLinkAdapter extends BaseQuickAdapter<CollectionLinkBean, 
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, CollectionLinkBean item) {
+    protected void convert(BaseViewHolder helper, CollectedLinkModel item) {
         SwipeLayout sl = helper.getView(R.id.sl);
 
         if (sl.getTag(R.id.sl) == null) {
@@ -111,10 +111,10 @@ public class CollectionLinkAdapter extends BaseQuickAdapter<CollectionLinkBean, 
 
     private static class DiffCallback extends DiffUtil.Callback {
 
-        private final List<CollectionLinkBean> oldList;
-        private final List<CollectionLinkBean> newList;
+        private final List<CollectedLinkModel> oldList;
+        private final List<CollectedLinkModel> newList;
 
-        DiffCallback(List<CollectionLinkBean> oldList, List<CollectionLinkBean> newList) {
+        DiffCallback(List<CollectedLinkModel> oldList, List<CollectedLinkModel> newList) {
             this.oldList = oldList;
             this.newList = newList;
         }
@@ -136,8 +136,8 @@ public class CollectionLinkAdapter extends BaseQuickAdapter<CollectionLinkBean, 
 
         @Override
         public boolean areContentsTheSame(int oldPos, int newPos) {
-            CollectionLinkBean oldItem = oldList.get(oldPos);
-            CollectionLinkBean newItem = newList.get(newPos);
+            CollectedLinkModel oldItem = oldList.get(oldPos);
+            CollectedLinkModel newItem = newList.get(newPos);
             String oldName = oldItem.getName() == null ? "" : oldItem.getName();
             String oldLink = oldItem.getLink() == null ? "" : oldItem.getLink();
             String newName = newItem.getName() == null ? "" : newItem.getName();

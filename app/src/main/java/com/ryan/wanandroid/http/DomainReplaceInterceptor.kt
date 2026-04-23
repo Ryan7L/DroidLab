@@ -1,6 +1,8 @@
 package com.ryan.wanandroid.http
 
 import com.ryan.droidlab.utils.LogUtils
+import com.ryan.wanandroid.http.DomainReplaceInterceptor.Companion.GOWEII_HOST
+import com.ryan.wanandroid.http.DomainReplaceInterceptor.Companion.HOST_REPLACEMENTS
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor

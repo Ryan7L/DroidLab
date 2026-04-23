@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.utils
 
-import com.ryan.wanandroid.oldModel.bean.NotificationBean
+import com.ryan.wanandroid.model.model.NotificationModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
@@ -16,7 +16,7 @@ class NotificationHtmlParser(
 
     private val baseUrl = "https://www.wanandroid.com/"
 
-    suspend fun get(page: Int): List<NotificationBean> {
+    suspend fun get(page: Int): List<NotificationModel> {
         return try {
             parseDocument(request("$baseUrl$urlPath$page"))
         } catch (e: Throwable) {
@@ -28,8 +28,8 @@ class NotificationHtmlParser(
         Jsoup.connect(url).cookies(getCookies(url)).get()
     }
 
-    private suspend fun parseDocument(doc: Document): List<NotificationBean> = withContext(Dispatchers.IO) {
-        val list = arrayListOf<NotificationBean>()
+    private suspend fun parseDocument(doc: Document): List<NotificationModel> = withContext(Dispatchers.IO) {
+        val list = arrayListOf<NotificationModel>()
         val listArticleElements = doc.getElementsByClass("list_article list_msg")
         if (listArticleElements.isNullOrEmpty()) {
             return@withContext list
@@ -63,7 +63,7 @@ class NotificationHtmlParser(
             if (!ariticleUrl.startsWith("http://") && !ariticleUrl.startsWith("https://")) {
                 ariticleUrl = "https://www.wanandroid.com$ariticleUrl"
             }
-            list.add(NotificationBean(tags, aniceDate, fromUser, articleContent, content, ariticleUrl, deleteUrl))
+            list.add(NotificationModel(tags, aniceDate, fromUser, articleContent, content, ariticleUrl, deleteUrl))
         }
         list
     }

@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.utils
 
 import android.content.Context
+import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.WebModel
-import com.ryan.wanandroid.oldModel.model.ArticleModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.ui.module.main.ui.activity.WebActivity
 
@@ -31,7 +31,7 @@ class UrlOpenUtils(
             article?.let {
                 articleId(if (it.originId != 0) it.originId else it.id)
                 title(it.title)
-                collected(it.isCollect)
+                collected(it.collect)
                 author(it.author)
                 userId(it.userId)
             }

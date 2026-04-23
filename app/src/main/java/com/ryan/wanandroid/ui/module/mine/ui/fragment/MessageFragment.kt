@@ -15,10 +15,12 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentMessageUnreadBinding
 import com.ryan.wanandroid.event.MessageDeleteEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
-import com.ryan.wanandroid.oldModel.bean.MessageBean
 import com.ryan.wanandroid.model.dto.PageDto
+import com.ryan.wanandroid.model.model.MessageModel
+import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.MessageReadedAdapter
 import com.ryan.wanandroid.ui.adapter.MessageUnreadAdapter
+import com.ryan.wanandroid.ui.module.mine.ui.fragment.MessageFragment.Companion.create
 import com.ryan.wanandroid.ui.module.mine.vm.MessageViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
@@ -60,7 +62,7 @@ class MessageFragment : BaseMvvmFragment() {
     }
 
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
-    private lateinit var mAdapter: BaseQuickAdapter<MessageBean, BaseViewHolder>
+    private lateinit var mAdapter: BaseQuickAdapter<MessageModel, BaseViewHolder>
 
     private var currPage = PAGE_START
 
@@ -146,7 +148,7 @@ class MessageFragment : BaseMvvmFragment() {
     // ── 私有方法 ──────────────────────────────────────────────────────────────
 
     /** 根据模式构建对应适配器，并配置点击事件 */
-    private fun buildAdapter(): BaseQuickAdapter<MessageBean, BaseViewHolder> =
+    private fun buildAdapter(): BaseQuickAdapter<MessageModel, BaseViewHolder> =
         when (mode) {
             Mode.UNREAD -> MessageUnreadAdapter().apply {
                 onItemClickListener = BaseQuickAdapter.OnItemClickListener { _, _, position ->
@@ -172,14 +174,14 @@ class MessageFragment : BaseMvvmFragment() {
     }
 
     /** 列表数据到达后的统一处理 */
-    private fun onListLoaded(data: PageDto<MessageBean>) {
+    private fun onListLoaded(data: PageModel<MessageModel>) {
         if (data.curPage == PAGE_START) {
-            mAdapter.setNewData(data.datas)
+            mAdapter.setNewData(data.data)
             mAdapter.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) MultiStateUtils.toEmpty(vb.msv)
+            if (data.data.isNullOrEmpty()) MultiStateUtils.toEmpty(vb.msv)
             else MultiStateUtils.toContent(vb.msv)
         } else {
-            mAdapter.addData(data.datas)
+            mAdapter.addData(data.data)
             mAdapter.loadMoreComplete()
         }
         if (data.over) mAdapter.loadMoreEnd()

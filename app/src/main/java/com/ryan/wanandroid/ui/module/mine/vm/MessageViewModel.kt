@@ -4,9 +4,12 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.stream.MalformedJsonException
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.bean.MessageBean
+import com.ryan.wanandroid.model.dto.MessageDto
 import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.request.MineRequest
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.MessageModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.MineRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -17,11 +20,11 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 //TODO:_msgDeleteEvent实际上有问题，后续修改
 class MessageViewModel: BaseViewModel() {
 
-    private val _msgState = MutableStateFlow<Result<PageDto<MessageBean>>?>(null)
+    private val _msgState = MutableStateFlow<Result<PageModel<MessageModel>>?>(null)
 
-    private val _msgDeleteEvent = MutableSharedFlow<Result<MessageBean>>()
+    private val _msgDeleteEvent = MutableSharedFlow<Result<MessageModel>>()
 
-    private val _unReadMsgState = MutableStateFlow<Result<PageDto<MessageBean>>?>(null)
+    private val _unReadMsgState = MutableStateFlow<Result<PageModel<MessageModel>>?>(null)
 
 
     val msgState = _msgState.asStateFlow()
@@ -32,11 +35,11 @@ class MessageViewModel: BaseViewModel() {
 
 
     fun getMessageReadList(page: Int) {
-        addToRxLife(MineRequest.getMessageReadList(page, object : RequestListener<PageDto<MessageBean>> {
+        addToRxLife(MineRequest.getMessageReadList(page, object : RequestListener<PageDto<MessageDto>> {
             override fun onStart() {}
-            override fun onSuccess(code: Int, data: PageDto<MessageBean>) {
+            override fun onSuccess(code: Int, data: PageDto<MessageDto>) {
                 viewModelScope.launch {
-                    _msgState.value = Result.success(data)
+                    _msgState.value = Result.success(data.toModel { it.toModel() })
                 }
             }
 
@@ -51,7 +54,7 @@ class MessageViewModel: BaseViewModel() {
         }))
     }
 
-    fun delete(item: MessageBean) {
+    fun delete(item: MessageModel) {
 
         addToRxLife(MineRequest.deleteMessage(item.id, object : RequestListener<Any> {
             override fun onStart() {}
@@ -83,11 +86,11 @@ class MessageViewModel: BaseViewModel() {
     }
 
     fun getMessageUnreadList(page: Int) {
-        addToRxLife(MineRequest.getMessageUnreadList(page, object : RequestListener<PageDto<MessageBean>> {
+        addToRxLife(MineRequest.getMessageUnreadList(page, object : RequestListener<PageDto<MessageDto>> {
             override fun onStart() {}
-            override fun onSuccess(code: Int, data: PageDto<MessageBean>) {
+            override fun onSuccess(code: Int, data: PageDto<MessageDto>) {
                 viewModelScope.launch {
-                    _unReadMsgState.value = Result.success(data)
+                    _unReadMsgState.value = Result.success(data.toModel { it.toModel() })
                 }
             }
 

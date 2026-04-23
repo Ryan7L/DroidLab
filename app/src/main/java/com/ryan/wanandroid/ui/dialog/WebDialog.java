@@ -17,8 +17,9 @@ import com.ryan.droidlab.utils.display.DisplayInfoUtils;
 import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.model.model.ArticleModel;
+import com.ryan.wanandroid.model.model.ArticleTagModel;
 import com.ryan.wanandroid.ui.adapter.WebDialogPagerAdapter;
-import com.ryan.wanandroid.oldModel.model.ArticleModel;
 import com.ryan.wanandroid.utils.WebDialogPresenter;
 import com.ryan.wanandroid.widget.CollectView;
 
@@ -44,7 +45,7 @@ public class WebDialog extends DialogLayer  {
 
     public static WebDialog create(Context context, String url) {
         List<ArticleModel> urls = new ArrayList<>(1);
-        ArticleModel bean = new ArticleModel();
+        ArticleModel bean = new ArticleModel("",0,"",false,"","",false,false,0,"","",0,"","",0,new ArrayList<ArticleTagModel>(),0);
         bean.setLink(url);
         urls.add(bean);
         return new WebDialog(context, urls, null, 0, true);
@@ -203,7 +204,7 @@ public class WebDialog extends DialogLayer  {
                 if (mAdapter != null) {
                     ArticleModel data = mAdapter.getArticleBean(i);
                     if (data != null) {
-                        cv_collect.setChecked(data.isCollect(), true);
+                        cv_collect.setChecked(data.getCollect(), true);
                         presenter.isReadLater(data.getLink(), new SimpleCallback<Boolean>() {
                             @Override
                             public void onResult(Boolean isReadLater) {

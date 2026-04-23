@@ -6,11 +6,12 @@ import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
-import com.ryan.wanandroid.oldModel.model.UserPageBean
-import com.ryan.wanandroid.oldModel.request.MineRequest
+import com.ryan.wanandroid.model.dto.UserProfileDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.http.request.MainRequest
+import com.ryan.wanandroid.http.request.MineRequest
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,16 +20,16 @@ import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class MineShareViewModel: BaseViewModel() {
-    private val _shareArticleState = MutableStateFlow<Result<PageDto<ArticleModel>>?>(null)
+    private val _shareArticleState = MutableStateFlow<Result<PageModel<ArticleModel>>?>(null)
 
     val shareArticleState = _shareArticleState.asStateFlow()
     fun getMineShareArticleList(page: Int, refresh: Boolean) {
-        MineRequest.getMineShareArticleList(rxLife!!, refresh, page, object : RequestListener<UserPageBean> {
+        MineRequest.getMineShareArticleList(rxLife!!, refresh, page, object : RequestListener<UserProfileDto> {
             override fun onStart() {}
 
-            override fun onSuccess(code: Int, data: UserPageBean) {
+            override fun onSuccess(code: Int, data: UserProfileDto) {
                 viewModelScope.launch {
-                    _shareArticleState.value = Result.success(data.shareArticles)
+                    _shareArticleState.value = Result.success(data.shareArticles.toModel { it.toModel() })
                 }
             }
 
@@ -67,7 +68,7 @@ class MineShareViewModel: BaseViewModel() {
             override fun onStart() {}
 
             override fun onSuccess(code: Int, data: BaseBean) {
-                item.setCollect(true)
+                item.collect = true
                 if (!v.isChecked) {
                     v.toggle()
                 }

@@ -11,7 +11,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.google.android.flexbox.FlexboxLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.ChapterBean;
+import com.ryan.wanandroid.model.model.ChapterModel;
 
 import java.util.LinkedList;
 import java.util.Queue;
@@ -21,7 +21,7 @@ import java.util.Queue;
  * @date 2019/5/12
  * GitHub: https://github.com/goweii
  */
-public class KnowledgeAdapter extends BaseQuickAdapter<ChapterBean, BaseViewHolder> {
+public class KnowledgeAdapter extends BaseQuickAdapter<ChapterModel, BaseViewHolder> {
 
     private LayoutInflater mInflater = null;
     private Queue<TextView> mFlexItemTextViewCaches = new LinkedList<>();
@@ -36,11 +36,11 @@ public class KnowledgeAdapter extends BaseQuickAdapter<ChapterBean, BaseViewHold
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, ChapterBean item) {
+    protected void convert(BaseViewHolder helper, ChapterModel item) {
         helper.setText(R.id.tv_name, item.getName());
         FlexboxLayout fbl = helper.getView(R.id.fbl);
         for (int i = 0; i < item.getChildren().size(); i++) {
-            ChapterBean childItem = item.getChildren().get(i);
+            ChapterModel childItem = item.getChildren().get(i);
             TextView child = createOrGetCacheFlexItemTextView(fbl);
             child.setText(Html.fromHtml(childItem.getName()));
             int finalI = i;
@@ -90,6 +90,6 @@ public class KnowledgeAdapter extends BaseQuickAdapter<ChapterBean, BaseViewHold
     }
 
     public interface OnItemClickListener {
-        void onClick(ChapterBean bean, int pos);
+        void onClick(ChapterModel bean, int pos);
     }
 }

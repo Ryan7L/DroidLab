@@ -6,10 +6,10 @@ import android.view.ViewGroup
 import com.chad.library.adapter4.BaseQuickAdapter
 import com.chad.library.adapter4.viewholder.QuickViewHolder
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.oldModel.bean.BookBean
+import com.ryan.wanandroid.model.model.BookModel
 import com.ryan.wanandroid.utils.ImageLoader
 
-class BookAdapter : BaseQuickAdapter<BookBean, QuickViewHolder>() {
+class BookAdapter : BaseQuickAdapter<BookModel, QuickViewHolder>() {
     override fun onCreateViewHolder(
         context: Context, parent: ViewGroup, viewType: Int
     ): QuickViewHolder {
@@ -19,7 +19,7 @@ class BookAdapter : BaseQuickAdapter<BookBean, QuickViewHolder>() {
     }
 
     override fun onBindViewHolder(
-        holder: QuickViewHolder, position: Int, item: BookBean?
+        holder: QuickViewHolder, position: Int, item: BookModel?
     ) {
         ImageLoader.image(holder.getView(R.id.cover), item?.cover)
     }

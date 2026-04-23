@@ -6,8 +6,8 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.oldModel.model.CollectArticleEntity
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.model.model.CollectArticleEntity
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.repository.ReadHistoryRepo
 import com.ryan.wanandroid.utils.ext.request

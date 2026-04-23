@@ -12,7 +12,7 @@ import com.ryan.droidlab.utils.SoftInputHelper
 import com.ryan.droidlab.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
-import com.ryan.wanandroid.oldModel.model.LoginInfoEntity
+import com.ryan.wanandroid.model.model.LoginInfoEntity
 import com.ryan.wanandroid.ui.module.login.ui.fragment.LoginFragment
 import com.ryan.wanandroid.ui.module.login.ui.fragment.RegisterFragment
 import com.ryan.wanandroid.ui.module.login.vm.AuthViewModel

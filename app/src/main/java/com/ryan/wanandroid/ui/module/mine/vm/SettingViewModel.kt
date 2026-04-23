@@ -6,7 +6,7 @@ import com.ryan.droidlab.core.base.mvvm.vm.UiState
 import com.ryan.droidlab.utils.file.CacheUtils
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.oldModel.request.MineRequest
+import com.ryan.wanandroid.http.request.MineRequest
 import io.reactivex.Observable
 import io.reactivex.Observer
 import io.reactivex.android.schedulers.AndroidSchedulers

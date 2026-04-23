@@ -3,21 +3,21 @@ package com.ryan.wanandroid.ui.adapter;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.bean.CoinRecordBean;
+import com.ryan.wanandroid.model.model.CoinRecordModel;
 
 /**
  * @author CuiZhen
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class CoinRecordAdapter extends BaseQuickAdapter<CoinRecordBean, BaseViewHolder> {
+public class CoinRecordAdapter extends BaseQuickAdapter<CoinRecordModel, BaseViewHolder> {
 
     public CoinRecordAdapter() {
         super(R.layout.rv_item_coin_record);
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, CoinRecordBean item) {
+    protected void convert(BaseViewHolder helper, CoinRecordModel item) {
         String desc = item.getDesc();
         int firstSpace = desc.indexOf(" ");
         int secondSpace = desc.indexOf(" ", firstSpace + 1);

@@ -18,10 +18,11 @@ import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.model.dto.PageDto
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.adapter.MineShareArticleAdapter
+import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.module.mine.vm.MineShareViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
@@ -165,18 +166,18 @@ class MineShareActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getMineShareArticleListSuccess(data: PageDto<ArticleModel>) {
+    private fun getMineShareArticleListSuccess(data: PageModel<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
-            mAdapter.setArticleData(data.datas)
+            mAdapter.setArticleData(data.data)
             mAdapter.setEnableLoadMore(true)
-            if (data.datas.isNullOrEmpty()) {
+            if (data.data.isNullOrEmpty()) {
                 MultiStateUtils.Companion.toEmpty(vb.msv)
             } else {
                 MultiStateUtils.Companion.toContent(vb.msv)
             }
         } else {
-            mAdapter.addData(data.datas)
+            mAdapter.addData(data.data)
             mAdapter.loadMoreComplete()
         }
         if (data.over) {

@@ -16,7 +16,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.bean.CoinInfoBean;
+import com.ryan.wanandroid.model.model.CoinInfoModel;
 
 import java.util.List;
 
@@ -25,7 +25,7 @@ import java.util.List;
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class CoinRankAdapter extends BaseQuickAdapter<CoinInfoBean, BaseViewHolder> {
+public class CoinRankAdapter extends BaseQuickAdapter<CoinInfoModel, BaseViewHolder> {
 
     private final int mScale = 1000;
     private int mMax = 0;
@@ -35,7 +35,7 @@ public class CoinRankAdapter extends BaseQuickAdapter<CoinInfoBean, BaseViewHold
     }
 
     @Override
-    public void setNewData(@Nullable List<CoinInfoBean> data) {
+    public void setNewData(@Nullable List<CoinInfoModel> data) {
         super.setNewData(data);
         if (data != null && !data.isEmpty()) {
             mMax = data.get(0).getCoinCount();
@@ -43,12 +43,12 @@ public class CoinRankAdapter extends BaseQuickAdapter<CoinInfoBean, BaseViewHold
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, CoinInfoBean item) {
+    protected void convert(BaseViewHolder helper, CoinInfoModel item) {
         ProgressBar pb = helper.getView(R.id.pb);
         pb.setMax(mMax * mScale);
         cancelProgressAnim(pb);
-        if (!item.anim) {
-            item.anim = true;
+        if (!item.getAnim()) {
+            item.setAnim(true);
             doProgressAnim(pb, item.getCoinCount());
         } else {
             pb.setProgress(item.getCoinCount() * mScale);

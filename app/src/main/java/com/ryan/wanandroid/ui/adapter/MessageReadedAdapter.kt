@@ -9,13 +9,13 @@ import com.daimajia.swipe.SwipeLayout
 import com.daimajia.swipe.SwipeLayout.SwipeListener
 import com.ryan.droidlab.utils.StringUtils
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.oldModel.bean.MessageBean
+import com.ryan.wanandroid.model.model.MessageModel
 
 /**
  * @author CuiZhen
  * @date 2020/5/16
  */
-class MessageReadedAdapter : BaseQuickAdapter<MessageBean, BaseViewHolder>(
+class MessageReadedAdapter : BaseQuickAdapter<MessageModel, BaseViewHolder>(
         R.layout.rv_item_message_readed
 ) {
 
@@ -45,7 +45,7 @@ class MessageReadedAdapter : BaseQuickAdapter<MessageBean, BaseViewHolder>(
         }
     }
 
-    override fun convert(helper: BaseViewHolder, item: MessageBean) {
+    override fun convert(helper: BaseViewHolder, item: MessageModel) {
         val sl = helper.getView<SwipeLayout>(R.id.sl)
         sl.addSwipeListener(object : SwipeListener {
             override fun onStartOpen(layout: SwipeLayout) {

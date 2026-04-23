@@ -36,15 +36,14 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.model.model.BannerModel
+import com.ryan.wanandroid.model.model.ConfigModel
+import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.module.book.ui.fragment.BookShelfFragment
 import com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.ui.module.home.vm.HomeViewModel
-import com.ryan.wanandroid.ui.adapter.ArticleAdapter
-import com.ryan.wanandroid.ui.dialog.WebDialog
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.model.model.ConfigModel
-import com.ryan.wanandroid.model.model.BannerModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.utils.BottomDrawerViewOutlineProvider
 import com.ryan.wanandroid.utils.ConfigUtils
@@ -69,10 +68,8 @@ import com.youth.banner.loader.ImageLoaderInterface
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import per.goweii.anylayer.Layer
 import per.goweii.cropimageview.CropImageView
 import per.goweii.statusbarcompat.utils.LuminanceUtils
-import kotlin.collections.emptyList
 
 /**
  * 首页界面
@@ -95,7 +92,6 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     private var currPage = PAGE_START
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
     private var mBannerDatas: MutableList<Any> = mutableListOf()
-    private var mWebDialog: WebDialog? = null
 
     private var bookShelfFragment: BookShelfFragment? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
@@ -110,11 +106,8 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         mAdapter.forEach(object : ArticleAdapter.ArticleForEach {
             override fun forEach(dataPos: Int, adapterPos: Int, bean: ArticleModel): Boolean {
                 if (bean.id == event.articleId) {
-                    if (bean.isCollect != event.isCollect) {
-                        bean.isCollect = event.isCollect
-                        mAdapter.notifyItemChanged(adapterPos)
-                    }
-                    if (mWebDialog != null) {
+                    if (bean.collect != event.isCollect) {
+                        bean.collect = event.isCollect
                         mAdapter.notifyItemChanged(adapterPos)
                     }
                     return true
@@ -405,27 +398,6 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
         })
     }
-
-    private fun showWebDialog(position: Int) {
-        mWebDialog = WebDialog.create(context, null, mAdapter.articleData, position).apply {
-            setOnPageChangedListener { pos, data ->
-                val headerCount = mAdapter.headerLayoutCount
-                var currItemPos =
-                    mAdapter.data.indexOfFirst { it is ArticleModel && it.id == data.id }
-                        .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
-                currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
-                vb.rv.smoothScrollToPosition(currItemPos)
-            }
-            addOnDismissListener(object : Layer.OnDismissListener {
-                override fun onPreDismiss(layer: Layer) {}
-                override fun onPostDismiss(layer: Layer) {
-                    mWebDialog = null
-                }
-            })
-            show()
-        }
-    }
-
     override fun loadData() {
         val configModel: ConfigModel = ConfigUtils.getInstance().config
         val event = if (configModel.enableNow) {
@@ -513,10 +485,10 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         for (i in list.indices) {
             val bean = list[i]
             if (from < 0) {
-                if (bean.isTop) from = i
+                if (bean.top) from = i
             }
             if (from >= 0) {
-                if (!bean.isTop) break
+                if (!bean.top) break
                 count++
             }
         }
@@ -598,21 +570,20 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         mBanner?.setBannerTitles(titles)
     }
 
-    private fun getArticleListSuccess(data: PageDto<ArticleModel>) {
+    private fun getArticleListSuccess(data: PageModel<ArticleModel>) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             MultiStateUtils.toContent(vb.msv)
-            val topItems = mAdapter.data.filterIsInstance<ArticleModel>().filter { it.isTop }
+            val topItems = mAdapter.data.filterIsInstance<ArticleModel>().filter { it.top }
             val adItems = mAdapter.data.filter { it !is ArticleModel }
             val newList = mutableListOf<MultiItemEntity>()
             newList.addAll(topItems)
-            newList.addAll(data.datas)
+            newList.addAll(data.data)
             newList.addAll(adItems)
             mAdapter.setNewData(newList)
             mAdapter.setNewData(newList)
         } else {
-            mAdapter.addData(data.datas)
-            mWebDialog?.notifyDataSetChanged()
+            mAdapter.addData(data.data)
             mAdapter.loadMoreComplete()
         }
         if (data.over) {
@@ -631,9 +602,9 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
     private fun getTopArticleListSuccess( data: List<ArticleModel>) {
         MultiStateUtils.toContent(vb.msv)
-        data.forEach { it.isTop = true }
+        data.forEach { it.top = true }
         val oldNonTop = mAdapter.data.filter {
-            it !is ArticleModel || !it.isTop
+            it !is ArticleModel || !it.top
         }
         val newList = (data + oldNonTop).toMutableList<MultiItemEntity>()
         mAdapter.setNewData(newList)

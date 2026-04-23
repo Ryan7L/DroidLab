@@ -9,10 +9,11 @@ import com.ryan.droidlab.utils.Base64Utils.encodeToBytes
 import com.ryan.droidlab.utils.Base64Utils.encodeToString
 import com.ryan.droidlab.utils.SPUtils
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.LoginBean
-import com.ryan.wanandroid.oldModel.model.LoginInfoEntity
-import com.ryan.wanandroid.oldModel.request.LoginRequest
-import com.ryan.wanandroid.oldModel.bean.UserEntity
+import com.ryan.wanandroid.model.dto.AuthDto
+import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.model.model.UserEntity
+import com.ryan.wanandroid.model.model.LoginInfoEntity
+import com.ryan.wanandroid.http.request.LoginRequest
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
@@ -63,7 +64,7 @@ class QuickAuthViewModel: BaseViewModel() {
     }
 
     fun login(username: String, password: String) {
-        addToRxLife(LoginRequest.login(username, password, object : RequestListener<LoginBean> {
+        addToRxLife(LoginRequest.login(username, password, object : RequestListener<AuthDto> {
             override fun onStart() {
 //                showLoadingDialog()
                 viewModelScope.launch {
@@ -71,8 +72,8 @@ class QuickAuthViewModel: BaseViewModel() {
                 }
             }
 
-            override fun onSuccess(code: Int, data: LoginBean) {
-                UserUtils.getInstance().login(data)
+            override fun onSuccess(code: Int, data: AuthDto) {
+                UserUtils.getInstance().login(data.toModel())
                 viewModelScope.launch {
                     _loginEvent.emit(UiState.Success(UserUtils.getInstance().loginUser))
                 }

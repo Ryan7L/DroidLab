@@ -1,20 +1,20 @@
 package com.ryan.wanandroid.ui.adapter
 
 import com.chad.library.adapter.base.diff.BaseQuickDiffCallback
-import com.ryan.wanandroid.oldModel.bean.DailyNewsBean
+import com.ryan.wanandroid.model.model.DailyNewsModel
 
 /**
  * @author CuiZhen
  * @date 2020/3/7
  */
 class DailyNewsDiffCallback(
-    newList: List<DailyNewsBean>?
-) : BaseQuickDiffCallback<DailyNewsBean>(newList) {
-    override fun areItemsTheSame(oldItem: DailyNewsBean, newItem: DailyNewsBean): Boolean {
+    newList: List<DailyNewsModel>?
+) : BaseQuickDiffCallback<DailyNewsModel>(newList) {
+    override fun areItemsTheSame(oldItem: DailyNewsModel, newItem: DailyNewsModel): Boolean {
         return oldItem.url == newItem.url
     }
 
-    override fun areContentsTheSame(oldItem: DailyNewsBean, newItem: DailyNewsBean): Boolean {
+    override fun areContentsTheSame(oldItem: DailyNewsModel, newItem: DailyNewsModel): Boolean {
         return oldItem == newItem
     }
 }

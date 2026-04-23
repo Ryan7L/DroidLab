@@ -11,7 +11,7 @@ import com.ryan.droidlab.utils.EditTextUtils;
 import com.ryan.droidlab.utils.InputMethodUtils;
 import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.oldModel.model.CollectionLinkBean;
+import com.ryan.wanandroid.model.model.CollectedLinkModel;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
@@ -24,7 +24,7 @@ import per.goweii.anylayer.widget.SwipeLayout;
  */
 public class EditCollectLinkDialog {
 
-    public static void show(Context context, CollectionLinkBean data, SimpleCallback<CollectionLinkBean> callback) {
+    public static void show(Context context, CollectedLinkModel data, SimpleCallback<CollectedLinkModel> callback) {
         AnyLayer.dialog(context)
                 .setContentView(R.layout.dialog_edit_collect_link)
                 .setSwipeDismiss(SwipeLayout.Direction.BOTTOM)
@@ -78,10 +78,7 @@ public class EditCollectLinkDialog {
                         if (callback != null) {
                             String title = et_title.getText().toString();
                             String link = et_link.getText().toString();
-                            CollectionLinkBean bean = new CollectionLinkBean();
-                            bean.setId(data.getId());
-                            bean.setName(title);
-                            bean.setLink(link);
+                            CollectedLinkModel bean = new CollectedLinkModel(data.getId(),title,link);
                             callback.onResult(bean);
                         }
                     }

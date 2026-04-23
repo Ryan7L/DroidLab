@@ -15,8 +15,8 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
-import com.ryan.wanandroid.oldModel.bean.BookBean
-import com.ryan.wanandroid.oldModel.model.BookChapterBean
+import com.ryan.wanandroid.model.model.BookChapterModel
+import com.ryan.wanandroid.model.model.BookModel
 import com.ryan.wanandroid.ui.adapter.BookChapterAdapter
 import com.ryan.wanandroid.ui.module.book.vm.BookViewModel
 import com.ryan.wanandroid.utils.ImageLoader
@@ -42,14 +42,14 @@ class BookActivity : BaseMvvmActivity() {
         private const val PAGE_START = 0
         private const val PARAM_BOOK = "book"
 
-        fun start(context: Context, bookBean: BookBean) {
+        fun start(context: Context, bookBean: BookModel) {
             context.startActivity(Intent(context, BookActivity::class.java).apply {
                 putExtra(PARAM_BOOK, bookBean as Parcelable)
             })
         }
     }
 
-    private lateinit var bookBean: BookBean
+    private lateinit var bookBean: BookModel
     private lateinit var adapter: BookChapterAdapter
 
     private var currPage = PAGE_START
@@ -74,7 +74,7 @@ class BookActivity : BaseMvvmActivity() {
             vm.getChapters(bookBean.id, currPage)
         }, vb.rv)
         adapter.setOnItemClickListener { _, _, position ->
-            val item: BookChapterBean = adapter.getItem(position) ?: return@setOnItemClickListener
+            val item: BookChapterModel = adapter.getItem(position) ?: return@setOnItemClickListener
             UrlOpenUtils.with(item.articleModel).open(this)
         }
         vb.rv.adapter = adapter
@@ -154,7 +154,7 @@ class BookActivity : BaseMvvmActivity() {
     }
 
     private fun getBookChaptersSuccess(
-        list: List<BookChapterBean>, curPage: Int, isOver: Boolean
+        list: List<BookChapterModel>, curPage: Int, isOver: Boolean
     ) {
         currPage = curPage + PAGE_START
         if (curPage == 1) {

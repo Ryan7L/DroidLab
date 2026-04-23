@@ -25,7 +25,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityUserPageBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
-import com.ryan.wanandroid.oldModel.model.UserPageBean
+import com.ryan.wanandroid.model.model.UserProfileModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.module.home.vm.ProfileViewModel
 import com.ryan.wanandroid.utils.ImageLoader
@@ -303,7 +303,7 @@ class ProfileActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getUserPageSuccess(data: UserPageBean) {
+    private fun getUserPageSuccess(data: UserProfileModel) {
         MultiStateUtils.toContent(vb.msv)
         currPage = data.shareArticles.curPage + PAGE_START
         if (data.shareArticles.curPage == 1) {
@@ -314,16 +314,16 @@ class ProfileActivity : BaseMvvmActivity() {
             vb.tvUserId.text = "${data.coinInfo.userId}"
             vb.tvUserCoin.text = "${data.coinInfo.coinCount}"
             vb.tvUserRanking.text = "${data.coinInfo.rank}"
-            mAdapter.setArticleData(data.shareArticles.datas)
+            mAdapter.setArticleData(data.shareArticles.data)
             mAdapter.setEnableLoadMore(true)
             vb.msvList.visibility = View.VISIBLE
-            if (data.shareArticles.datas.isEmpty()) {
+            if (data.shareArticles.data.isEmpty()) {
                 MultiStateUtils.toEmpty(vb.msvList)
             } else {
                 MultiStateUtils.toContent(vb.msvList)
             }
         } else {
-            mAdapter.addData(data.shareArticles.datas)
+            mAdapter.addData(data.shareArticles.data)
             mAdapter.loadMoreComplete()
         }
         if (data.shareArticles.over) mAdapter.loadMoreEnd()

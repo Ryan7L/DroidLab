@@ -7,8 +7,8 @@ import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.ui.toast.ToastMaker
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
+import com.ryan.wanandroid.model.model.NaviModel
 import com.ryan.wanandroid.ui.adapter.NaviAdapter
-import com.ryan.wanandroid.oldModel.model.NaviBean
 import com.ryan.wanandroid.ui.module.navigation.vm.ResourceViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
@@ -71,7 +71,7 @@ class ResourceFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
     }
 
-    private fun getNaviListSuccess(data: List<NaviBean>) {
+    private fun getNaviListSuccess(data: List<NaviModel>) {
         mAdapter.setNewData(data)
         if (data.isEmpty()) {
             MultiStateUtils.Companion.toEmpty(vb.msv)

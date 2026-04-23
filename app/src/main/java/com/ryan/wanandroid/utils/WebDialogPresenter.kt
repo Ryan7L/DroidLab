@@ -3,8 +3,8 @@ package com.ryan.wanandroid.utils
 import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.model.model.ArticleModel
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.MainScope
@@ -39,7 +39,7 @@ class WebDialogPresenter {
 
             override fun onSuccess(code: Int, data: BaseBean) {
                 CollectionEvent.postCollectWithArticleId(item.id)
-                item.isCollect = true
+                item.collect = true
                 if (!v.isChecked) v.toggle()
             }
 
@@ -57,7 +57,7 @@ class WebDialogPresenter {
 
             override fun onSuccess(code: Int, data: BaseBean) {
                 CollectionEvent.postUnCollectWithArticleId(item.id)
-                item.isCollect = false
+                item.collect = false
                 if (v.isChecked) v.toggle()
             }
 

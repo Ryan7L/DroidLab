@@ -6,14 +6,14 @@ import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.ryan.droidlab.utils.StringUtils
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.oldModel.bean.MessageBean
+import com.ryan.wanandroid.model.model.MessageModel
 
 /**
  * @author CuiZhen
  * @date 2020/5/16
  */
-class MessageUnreadAdapter : BaseQuickAdapter<MessageBean, BaseViewHolder>(R.layout.rv_item_message_unread) {
-    override fun convert(helper: BaseViewHolder, item: MessageBean) {
+class MessageUnreadAdapter : BaseQuickAdapter<MessageModel, BaseViewHolder>(R.layout.rv_item_message_unread) {
+    override fun convert(helper: BaseViewHolder, item: MessageModel) {
         if (TextUtils.isEmpty(item.tag)) {
             helper.setGone(R.id.tv_tag, false)
         } else {

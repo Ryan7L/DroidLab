@@ -13,10 +13,10 @@ import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import com.ryan.wanandroid.event.ScrollTopEvent
+import com.ryan.wanandroid.model.model.ArticleTagModel
+import com.ryan.wanandroid.model.model.ChapterModel
 import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.KnowledgeTopicFragment
 import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeViewModel
-import com.ryan.wanandroid.oldModel.model.ArticleModel
-import com.ryan.wanandroid.oldModel.model.ChapterBean
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.router.Router
@@ -33,7 +33,7 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
 
     companion object {
         @JvmStatic
-        fun start(context: Context, chapterBean: ChapterBean, currPos: Int) {
+        fun start(context: Context, chapterBean: ChapterModel, currPos: Int) {
             val intent = Intent(context, KnowledgeDetailActivity::class.java).apply {
                 putExtra("chapterBean", chapterBean)
                 putExtra("currPos", currPos)
@@ -52,7 +52,7 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
         }
 
         @JvmStatic
-        fun start(context: Context, tag: ArticleModel.TagsBean?) {
+        fun start(context: Context, tag: ArticleTagModel?) {
             if (tag == null) return
             val url = tag.url
             if (TextUtils.isEmpty(url)) return
@@ -80,7 +80,7 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
 
     private var lastClickTime = 0L
     private var lastClickPos = 0
-    private lateinit var mAdapter: MultiFragmentPagerAdapter<ChapterBean, KnowledgeTopicFragment>
+    private lateinit var mAdapter: MultiFragmentPagerAdapter<ChapterModel, KnowledgeTopicFragment>
     private var mSuperChapterId = 0
     private var mChapterId = 0
 
@@ -92,11 +92,11 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
         mAdapter = MultiFragmentPagerAdapter(
             supportFragmentManager,
             object :
-                MultiFragmentPagerAdapter.FragmentCreator<ChapterBean, KnowledgeTopicFragment> {
-                override fun create(data: ChapterBean, pos: Int) =
+                MultiFragmentPagerAdapter.FragmentCreator<ChapterModel, KnowledgeTopicFragment> {
+                override fun create(data: ChapterModel, pos: Int) =
                     KnowledgeTopicFragment.Companion.create(data, pos)
 
-                override fun getTitle(data: ChapterBean) = data.name
+                override fun getTitle(data: ChapterModel) = data.name
             })
         vb.vp.adapter = mAdapter
         MagicIndicatorUtils.commonNavigator(vb.mi, vb.vp, mAdapter, object : SimpleCallback<Int> {
@@ -112,7 +112,7 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
     }
 
     override fun loadData() {
-        val bean = intent.getSerializableExtra("chapterBean") as? ChapterBean
+        val bean = intent.getSerializableExtra("chapterBean") as? ChapterModel
         val currPos = intent.getIntExtra("currPos", 0)
         if (bean != null) {
             initVP(bean, currPos)
@@ -139,7 +139,7 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
         lastClickTime = currClickTime
     }
 
-    private fun initVP(bean: ChapterBean, currPos: Int) {
+    private fun initVP(bean: ChapterModel, currPos: Int) {
         MultiStateUtils.Companion.toContent(vb.msv)
         vb.abc.titleTextView.text = bean.name
         mAdapter.setDataList(bean.children)
@@ -160,8 +160,8 @@ class KnowledgeDetailActivity : BaseMvvmActivity() {
         }
     }
 
-    private fun getKnowledgeListSuccess(data: List<ChapterBean>) {
-        var superChapterBean: ChapterBean? = null
+    private fun getKnowledgeListSuccess(data: List<ChapterModel>) {
+        var superChapterBean: ChapterModel? = null
         for (bean in data) {
             if (bean.id == mSuperChapterId) {
                 superChapterBean = bean

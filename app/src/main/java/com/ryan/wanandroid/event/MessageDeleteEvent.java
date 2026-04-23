@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.event;
 
-import com.ryan.wanandroid.oldModel.bean.MessageBean;
+import com.ryan.wanandroid.model.model.MessageModel;
 
 /**
  * @author CuiZhen
@@ -9,17 +9,17 @@ import com.ryan.wanandroid.oldModel.bean.MessageBean;
  */
 public class MessageDeleteEvent extends BaseEvent {
 
-    private MessageBean bean;
+    private MessageModel bean;
 
-    public static void post(MessageBean bean) {
+    public static void post(MessageModel bean) {
         new MessageDeleteEvent(bean).post();
     }
 
-    private MessageDeleteEvent(MessageBean bean) {
+    private MessageDeleteEvent(MessageModel bean) {
         this.bean = bean;
     }
 
-    public MessageBean getMessageBean() {
+    public MessageModel getMessageBean() {
         return bean;
     }
 }

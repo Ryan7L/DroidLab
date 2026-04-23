@@ -7,8 +7,8 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.oldModel.model.CollectionLinkBean
-import com.ryan.wanandroid.oldModel.request.MainRequest
+import com.ryan.wanandroid.model.dto.CollectedLinkDto
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.repository.ReadHistoryRepo
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -82,10 +82,10 @@ class ArticleViewModel : BaseViewModel() {
             MainRequest.collectLink(
                 articleTitle,
                 articleUrl,
-                object : RequestListener<CollectionLinkBean?> {
+                object : RequestListener<CollectedLinkDto?> {
                     override fun onStart() {}
 
-                    override fun onSuccess(code: Int, data: CollectionLinkBean?) {
+                    override fun onSuccess(code: Int, data: CollectedLinkDto?) {
                         collected = true
                         collectId = data?.id ?: -1
                         viewModelScope.launch {

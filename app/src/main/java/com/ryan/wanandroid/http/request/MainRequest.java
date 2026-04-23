@@ -1,0 +1,176 @@
+package com.ryan.wanandroid.http.request;
+
+import androidx.annotation.IntRange;
+import androidx.annotation.NonNull;
+
+import com.google.gson.reflect.TypeToken;
+import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.http.BaseRequest;
+import com.ryan.wanandroid.http.RequestCallback;
+import com.ryan.wanandroid.http.RequestListener;
+import com.ryan.wanandroid.http.WanApi;
+import com.ryan.wanandroid.http.WanCache;
+import com.ryan.wanandroid.model.dto.AdDto;
+import com.ryan.wanandroid.model.dto.AppUpdateDto;
+import com.ryan.wanandroid.model.dto.ArticleDto;
+import com.ryan.wanandroid.model.dto.CollectedArticleDto;
+import com.ryan.wanandroid.model.dto.CollectedLinkDto;
+import com.ryan.wanandroid.model.dto.ConfigDto;
+import com.ryan.wanandroid.model.dto.DeveloperBannerDto;
+import com.ryan.wanandroid.model.dto.PageDto;
+import com.ryan.wanandroid.model.dto.PoetryDto;
+import com.ryan.wanandroid.model.dto.TestUserDto;
+import com.ryan.wanandroid.model.dto.UserProfileDto;
+import com.ryan.wanandroid.utils.UserUtils;
+
+import java.util.List;
+
+import io.reactivex.disposables.Disposable;
+import per.goweii.rxhttp.core.RxLife;
+import per.goweii.rxhttp.request.base.BaseBean;
+import per.goweii.rxhttp.request.exception.ExceptionHandle;
+
+/**
+ * @author CuiZhen
+ * @date 2019/5/16
+ * GitHub: https://github.com/goweii
+ */
+public class MainRequest extends BaseRequest {
+
+    public static Disposable collectArticle(int id, @NonNull RequestListener<BaseBean> listener) {
+        return request(WanApi.api().collectArticle(id), listener);
+    }
+
+    public static Disposable collectArticle(String title, String author, String link, @NonNull RequestListener<CollectedArticleDto> listener) {
+        return request(WanApi.api().collectArticle(title, author, link), listener);
+    }
+
+    public static Disposable collectLink(String title, String link, @NonNull RequestListener<CollectedLinkDto> listener) {
+        return request(WanApi.api().collectLink(title, link), listener);
+    }
+
+    public static Disposable uncollectArticle(int id, @NonNull RequestListener<BaseBean> listener) {
+        return request(WanApi.api().uncollectArticle(id), listener);
+    }
+
+    public static Disposable uncollectLink(int id, @NonNull RequestListener<BaseBean> listener) {
+        return request(WanApi.api().uncollectLink(id), listener);
+    }
+
+    public static Disposable uncollectArticle(int id, int originId, @NonNull RequestListener<BaseBean> listener) {
+        return request(WanApi.api().uncollectArticle(id, originId), listener);
+    }
+
+    public static void update(RxLife rxLife, @NonNull RequestListener<AppUpdateDto> listener) {
+        rxLife.add(request(WanApi.api().update(), listener));
+    }
+
+    public static void betaUpdate(RxLife rxLife, @NonNull RequestListener<AppUpdateDto> listener) {
+        rxLife.add(request(WanApi.api().betaUsers(), new RequestListener<List<TestUserDto>>() {
+            @Override
+            public void onStart() {
+                listener.onStart();
+            }
+
+            @Override
+            public void onSuccess(int code, List<TestUserDto> data) {
+                boolean isBetaUser = false;
+                if (UserUtils.getInstance().isLogin()) {
+                    for (TestUserDto betaUserBean : data) {
+                        if (betaUserBean.getUserId() == UserUtils.getInstance().getWanId()) {
+                            isBetaUser = true;
+                            break;
+                        }
+                    }
+                }
+                if (isBetaUser) {
+                    rxLife.add(request(WanApi.api().betaUpdate(), new RequestCallback<AppUpdateDto>() {
+                        @Override
+                        public void onSuccess(int code, AppUpdateDto data) {
+                            listener.onSuccess(code, data);
+                            listener.onFinish();
+                        }
+
+                        @Override
+                        public void onFailed(int code, String msg) {
+                            listener.onFailed(code, msg);
+                            listener.onFinish();
+                        }
+                    }));
+                } else {
+                    listener.onFailed(WanApi.ApiCode.ERROR, ResUtils.getString(R.string.not_the_beta_user));
+                    listener.onFinish();
+                }
+            }
+
+            @Override
+            public void onFailed(int code, String msg) {
+                listener.onFailed(code, msg);
+                listener.onFinish();
+            }
+
+            @Override
+            public void onError(ExceptionHandle handle) {
+                listener.onError(handle);
+            }
+
+            @Override
+            public void onFinish() {
+            }
+        }));
+    }
+
+    public static void getConfig(RxLife rxLife, @NonNull RequestListener<ConfigDto> listener) {
+        rxLife.add(request(WanApi.api().getConfig(), listener));
+    }
+
+    public static void getAdvert(RxLife rxLife, @NonNull RequestListener<AdDto> listener) {
+        rxLife.add(request(WanApi.api().getAdvert(), listener));
+    }
+
+    public static void getRecommend(RxLife rxLife, @NonNull RequestListener<DeveloperBannerDto> listener) {
+        rxLife.add(request(WanApi.api().getRecommend(), listener));
+    }
+
+    public static void getUserArticleListCache(@IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleDto>> listener) {
+        cacheBean(WanCache.CacheKey.USER_ARTICLE_LIST(page), new TypeToken<PageDto<ArticleDto>>() {
+        }, listener);
+    }
+
+    public static void getUserArticleList(RxLife rxLife, boolean refresh, @IntRange(from = 0) int page, @NonNull RequestListener<PageDto<ArticleDto>> listener) {
+        if (page == 0) {
+            cacheAndNetBean(rxLife, WanApi.api().getUserArticleList(page), refresh, WanCache.CacheKey.USER_ARTICLE_LIST(page), new TypeToken<PageDto<ArticleDto>>() {
+            }, listener);
+        } else {
+            rxLife.add(request(WanApi.api().getUserArticleList(page), listener));
+        }
+    }
+
+    public static void getUserPage(RxLife rxLife, boolean refresh, int userId, @IntRange(from = 1) int page, @NonNull RequestListener<UserProfileDto> listener) {
+        if (page == 1) {
+            cacheAndNetBean(rxLife, WanApi.api().getUserPage(userId, page), refresh, WanCache.CacheKey.USER_PAGE(userId, page), UserProfileDto.class, listener);
+        } else {
+            rxLife.add(request(WanApi.api().getUserPage(userId, page), listener));
+        }
+    }
+
+    public static Disposable shareArticle(String title, String link, @NonNull RequestListener<BaseBean> listener) {
+        return request(WanApi.api().shareArticle(title, link), listener);
+    }
+
+    public static void getJinrishici(RxLife rxLife, @NonNull RequestListener<PoetryDto> listener) {
+        cacheOrNetBean(rxLife, WanApi.api().getJinrishiciToken(), WanCache.CacheKey.JINRISHICI_TOKEN, String.class, new RequestCallback<String>() {
+            @Override
+            public void onSuccess(int code, String data) {
+                rxLife.add(request(WanApi.api().getJinrishici(data), listener));
+            }
+
+            @Override
+            public void onFailed(int code, String msg) {
+                listener.onFailed(code, msg);
+            }
+        });
+    }
+
+}

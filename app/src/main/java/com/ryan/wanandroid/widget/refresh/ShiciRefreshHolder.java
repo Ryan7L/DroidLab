@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.widget.refresh;
 
 import com.ryan.wanandroid.http.RequestCallback;
-import com.ryan.wanandroid.oldModel.bean.JinrishiciBean;
-import com.ryan.wanandroid.oldModel.request.MainRequest;
+import com.ryan.wanandroid.model.dto.PoetryDto;
+import com.ryan.wanandroid.http.request.MainRequest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +38,9 @@ public class ShiciRefreshHolder {
         if (mCache.size() >= MAX_SIZE) {
             return;
         }
-        MainRequest.getJinrishici(mRxLife, new RequestCallback<JinrishiciBean>() {
+        MainRequest.getJinrishici(mRxLife, new RequestCallback<PoetryDto>() {
             @Override
-            public void onSuccess(int code, JinrishiciBean data) {
+            public void onSuccess(int code, PoetryDto data) {
                 mCache.add(data.getContent());
                 request();
             }
