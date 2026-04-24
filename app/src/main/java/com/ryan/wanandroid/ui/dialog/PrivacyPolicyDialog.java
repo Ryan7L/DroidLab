@@ -30,7 +30,7 @@ import per.goweii.anylayer.dialog.DialogLayer;
 public class PrivacyPolicyDialog extends DialogLayer {
 
     public static void showIfFirst(Context context, CompleteCallback callback) {
-        if (GuideSPUtils.getInstance().isPrivacyPolicyShown()) {
+        if (GuideSPUtils.INSTANCE.isPrivacyPolicyShown()) {
             if (callback != null) {
                 callback.onComplete();
             }
@@ -61,7 +61,7 @@ public class PrivacyPolicyDialog extends DialogLayer {
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                GuideSPUtils.getInstance().setPrivacyPolicyShown();
+                GuideSPUtils.INSTANCE.setPrivacyPolicyShown(true);
             }
         }, R.id.dialog_privacy_policy_tv_yes);
         addOnClickToDismissListener(new OnClickListener() {

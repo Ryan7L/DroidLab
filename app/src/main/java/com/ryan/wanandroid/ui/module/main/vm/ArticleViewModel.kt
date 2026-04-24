@@ -230,15 +230,17 @@ class ArticleViewModel : BaseViewModel() {
             }
         }
     }
-
+    
     fun isReadLater(callback: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
-            bookmarkRepo.isBookmarked(articleUrl).onSuccess {
-                    readLater = it
-                    callback.invoke(false)
-                }.onFailure {
+            bookmarkRepo.isBookmarked(articleUrl)
+                .onSuccess { isBookmarked ->
+                    readLater = isBookmarked
+                    callback(isBookmarked)      // ← 修复：传真实值而非硬编码 false
+                }
+                .onFailure {
                     readLater = false
-                    callback.invoke(false)
+                    callback(false)
                 }
         }
     }

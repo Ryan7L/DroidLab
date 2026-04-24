@@ -229,13 +229,13 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     }
 
     private fun showWebGuideDialogIfNeeded() {
-        if (GuideSPUtils.getInstance().isWebGuideShown()) return
+        if (GuideSPUtils.isWebGuideShown) return
         if (webGuideDialog != null) return
         webGuideDialog = WebGuideDialog(this).apply {
             addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
                 override fun onShow(layer: Layer) {}
                 override fun onDismiss(layer: Layer) {
-                    GuideSPUtils.getInstance().setWebGuideShown()
+                    GuideSPUtils.isWebGuideShown = true
                     webGuideDialog = null
                 }
             })

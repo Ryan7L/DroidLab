@@ -1,67 +1,61 @@
-package com.ryan.wanandroid.utils;
+package com.ryan.wanandroid.utils
 
-import com.ryan.droidlab.utils.SPUtils;
+import com.ryan.droidlab.utils.SPUtils
 
-/**
- * @author CuiZhen
- * @date 2019/5/18
- * GitHub: https://github.com/goweii
- */
-public class GuideSPUtils {
+object GuideSPUtils {
 
-    private static final String SP_NAME = "guide";
-    private static final String KEY_WEB_GUIDE = "KEY_WEB_GUIDE";
-    private static final String KEY_ARTICLE_GUIDE = "KEY_ARTICLE_GUIDE";
-    private static final String KEY_PRIVACY_POLICY = "KEY_PRIVACY_POLICY";
+    private const val SP_NAME = "guide"
 
-    private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
+    private const val KEY_WEB_GUIDE = "KEY_WEB_GUIDE"
+    private const val KEY_ARTICLE_GUIDE = "KEY_ARTICLE_GUIDE"
+    private const val KEY_PRIVACY_POLICY = "KEY_PRIVACY_POLICY"
 
-    private boolean webGuideShown = false;
-    private boolean articleGuideShown = false;
-    private boolean privacyPolicyShown = false;
+    private val sp by lazy { SPUtils.newInstance(SP_NAME) }
 
-    private static class Holder {
-        private static final GuideSPUtils INSTANCE = new GuideSPUtils();
+    // ===== 内存缓存（避免频繁读 SP）=====
+    private var webGuideShownCache: Boolean? = null
+    private var articleGuideShownCache: Boolean? = null
+    private var privacyPolicyShownCache: Boolean? = null
+
+    // ===== 通用方法 =====
+    private fun get(key: String, cache: Boolean?): Boolean {
+        return cache ?: sp.get(key, false)
     }
 
-    public static GuideSPUtils getInstance() {
-        return Holder.INSTANCE;
+    private fun set(key: String, setter: (Boolean) -> Unit) {
+        setter(true)
+        sp.save(key, true)
     }
 
-    private GuideSPUtils() {
-    }
+    // ===== API =====
 
-    public boolean isWebGuideShown() {
-        if (webGuideShown) return true;
-        webGuideShown = mSPUtils.get(KEY_WEB_GUIDE, false);
-        return webGuideShown;
-    }
+    var isWebGuideShown: Boolean
+        get() {
+            val value = get(KEY_WEB_GUIDE, webGuideShownCache)
+            webGuideShownCache = value
+            return value
+        }
+        set(value) {
+            if (value) set(KEY_WEB_GUIDE) { webGuideShownCache = it }
+        }
 
-    public void setWebGuideShown() {
-        webGuideShown = true;
-        mSPUtils.save(KEY_WEB_GUIDE, true);
-    }
+    var isArticleGuideShown: Boolean
+        get() {
+            val value = get(KEY_ARTICLE_GUIDE, articleGuideShownCache)
+            articleGuideShownCache = value
+            return value
+        }
+        set(value) {
+            if (value) set(KEY_ARTICLE_GUIDE) { articleGuideShownCache = it }
+        }
 
-    public boolean isArticleGuideShown() {
-        if (articleGuideShown) return true;
-        articleGuideShown = mSPUtils.get(KEY_ARTICLE_GUIDE, false);
-        return articleGuideShown;
-    }
-
-    public void setArticleGuideShown() {
-        articleGuideShown = true;
-        mSPUtils.save(KEY_ARTICLE_GUIDE, true);
-    }
-
-    public boolean isPrivacyPolicyShown() {
-        if (privacyPolicyShown) return true;
-        privacyPolicyShown = mSPUtils.get(KEY_PRIVACY_POLICY, false);
-        return privacyPolicyShown;
-    }
-
-    public void setPrivacyPolicyShown() {
-        privacyPolicyShown = true;
-        mSPUtils.save(KEY_PRIVACY_POLICY, true);
-    }
-
+    var isPrivacyPolicyShown: Boolean
+        get() {
+            val value = get(KEY_PRIVACY_POLICY, privacyPolicyShownCache)
+            privacyPolicyShownCache = value
+            return value
+        }
+        set(value) {
+            if (value) set(KEY_PRIVACY_POLICY) { privacyPolicyShownCache = it }
+        }
 }

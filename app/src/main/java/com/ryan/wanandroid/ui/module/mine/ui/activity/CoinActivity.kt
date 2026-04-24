@@ -77,14 +77,14 @@ class CoinActivity : BaseMvvmActivity() {
         mCoinRecordAdapter = CoinRecordAdapter().also { adapter ->
             adapter.setLoadMoreView(BravhLoadMoreView())
             adapter.setEnableLoadMore(false)
-            adapter.setOnLoadMoreListener(BaseQuickAdapter.RequestLoadMoreListener {
+            adapter.setOnLoadMoreListener({
                 vm.getCoinRecordList(currPage)
             }, rv)
         }
         rv.adapter = mCoinRecordAdapter
 
-        MultiStateUtils.Companion.setEmptyAndErrorClick(msv) {
-            MultiStateUtils.Companion.toLoading(msv)
+        MultiStateUtils.setEmptyAndErrorClick(msv) {
+            MultiStateUtils.toLoading(msv)
             currPage = PAGE_START
             vm.getCoinRecordList(currPage)
         }
@@ -133,9 +133,9 @@ class CoinActivity : BaseMvvmActivity() {
             mCoinRecordAdapter?.setNewData(data.data)
             mCoinRecordAdapter?.setEnableLoadMore(true)
             if (data.data.isNullOrEmpty()) {
-                MultiStateUtils.Companion.toEmpty(msv)
+                MultiStateUtils.toEmpty(msv)
             } else {
-                MultiStateUtils.Companion.toContent(msv)
+                MultiStateUtils.toContent(msv)
             }
         } else {
             mCoinRecordAdapter?.addData(data.data)
@@ -150,7 +150,7 @@ class CoinActivity : BaseMvvmActivity() {
         LogUtils.i(this::class.java.name, "getCoinRecordListFail")
         mCoinRecordAdapter?.loadMoreFail()
         if (currPage == PAGE_START) {
-            MultiStateUtils.Companion.toError(msv)
+            MultiStateUtils.toError(msv)
         }
     }
 }

@@ -24,15 +24,13 @@ import java.util.List;
 public class WebDialogPagerAdapter extends PagerAdapter {
 
     private final Activity mActivity;
-    private final List<ArticleModel> mTopUrls;
-    private final List<ArticleModel> mUrls;
+    private final List<String> urls;
     private final SparseArray<WebHolder> mWebs = new SparseArray<>();
 
     private OnDoubleClickListener mOnDoubleClickListener = null;
 
-    public WebDialogPagerAdapter(Activity activity, List<ArticleModel> topUrls, List<ArticleModel> urls) {
-        mTopUrls = topUrls;
-        mUrls = urls;
+    public WebDialogPagerAdapter(Activity activity, List<String> urls) {
+        this.urls = urls;
         mActivity = activity;
     }
 
@@ -78,40 +76,24 @@ public class WebDialogPagerAdapter extends PagerAdapter {
         }
     }
 
-    public ArticleModel getArticleBean(int pos) {
-        int topUrlCount = mTopUrls == null ? 0 : mTopUrls.size();
-        if (pos < topUrlCount) {
-            return mTopUrls.get(pos);
-        }
-        return mUrls.get(pos - topUrlCount);
+    public String getArticleBean(int pos) {
+        if (pos < urls.size() - 1)return null;
+        return urls.get(pos);
+
     }
 
     @Override
     public int getCount() {
-        int count = 0;
-        if (mTopUrls != null) {
-            count += mTopUrls.size();
-        }
-        if (mUrls != null) {
-            count += mUrls.size();
-        }
-        return count;
+
+        return urls.size();
     }
 
     @NonNull
     @Override
     public Object instantiateItem(@NonNull ViewGroup container, int position) {
-        final ArticleModel bean = getArticleBean(position);
         View rootView = LayoutInflater.from(container.getContext()).inflate(R.layout.dialog_web_vp_item, container, false);
         WebContainer wc = rootView.findViewById(R.id.dialog_web_wc);
-        wc.setOnDoubleClickListener(new WebContainer.OnDoubleClickListener() {
-            @Override
-            public void onDoubleClick(float x, float y) {
-                if (bean != null && mOnDoubleClickListener != null) {
-                    mOnDoubleClickListener.onDoubleClick(bean);
-                }
-            }
-        });
+
         WebHolder web = WebHolder.with(mActivity, wc)
                 .setAllowOpenOtherApp(false)
                 .setAllowOpenDownload(false)
@@ -122,7 +104,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
                         return true;
                     }
                 })
-                .loadUrl(bean != null ? bean.getLink() : "");
+                .loadUrl(urls.get(position));
         mWebs.put(position, web);
         container.addView(rootView);
         return rootView;
