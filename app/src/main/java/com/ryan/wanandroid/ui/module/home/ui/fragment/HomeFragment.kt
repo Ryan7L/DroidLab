@@ -38,7 +38,7 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.BannerModel
-import com.ryan.wanandroid.model.model.ConfigModel
+import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
 import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.module.book.ui.fragment.BookShelfFragment
@@ -399,14 +399,14 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         })
     }
     override fun loadData() {
-        val configModel: ConfigModel = ConfigUtils.getInstance().config
-        val event = if (configModel.enableNow) {
+        val themeConfigModel: DynamicThemeConfigModel = ConfigUtils.getInstance().config
+        val event = if (themeConfigModel.enableNow) {
             HomeActionBarEvent(
-                configModel.homeTitle,
-                configModel.actionBarBgColor,
-                configModel.actionBarBgImageUrl,
-                configModel.secondFloorBgImageUrl,
-                configModel.secondFloorBgImageBlurPercent
+                themeConfigModel.homeTitle,
+                themeConfigModel.actionBarBgColor,
+                themeConfigModel.actionBarBgImageUrl,
+                themeConfigModel.secondFloorBgImageUrl,
+                themeConfigModel.secondFloorBgImageBlurPercent
             )
         } else {
             HomeActionBarEvent()

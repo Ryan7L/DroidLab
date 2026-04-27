@@ -18,7 +18,7 @@ package com.ryan.wanandroid.model.dto
  *     }
  *
  */
-data class ConfigDto(
+data class DynamicThemeConfigDto(
     val grayFilter: Boolean,
     val theme: String,
     val homeTitle: String?,

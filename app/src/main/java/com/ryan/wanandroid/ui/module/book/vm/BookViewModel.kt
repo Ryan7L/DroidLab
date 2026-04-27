@@ -21,7 +21,7 @@ class BookViewModel : BaseViewModel() {
     val bookDetailState = _bookDetailState.asStateFlow()
     private var readHistoryRepo = ReadHistoryRepo()
     fun getChapters(id: Int, page: Int) {
-        request(rxLife!!) { BookRequest.getBookChapterList(rxLife, id, page, it) }.onSuccess {
+        request{ BookRequest.getBookChapterList(rxLife, id, page, it) }.onSuccess {
                 fillReadHistory(it.toModel { d->d.toModel() })
             }.onFailed {
                 viewModelScope.launch {

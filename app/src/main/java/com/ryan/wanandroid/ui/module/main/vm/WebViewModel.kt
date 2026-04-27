@@ -81,7 +81,7 @@ class WebViewModel(
     }
 
     private fun collectArticleById(id: Int, entity: CollectArticleEntity) {
-        request(rxLife!!) { MainRequest.collectArticle(id, it) }
+        request{ MainRequest.collectArticle(id, it) }
             .onSuccess {
                 CollectionEvent.postCollectWithArticleId(id)
                 entity.isCollect = true
@@ -92,7 +92,7 @@ class WebViewModel(
     }
 
     private fun unCollectArticle(id: Int, entity: CollectArticleEntity) {
-        request(rxLife!!) { MainRequest.uncollectArticle(id, it) }
+        request{ MainRequest.uncollectArticle(id, it) }
             .onSuccess {
                 CollectionEvent.postUnCollectWithArticleId(id)
                 entity.isCollect = false
@@ -104,7 +104,7 @@ class WebViewModel(
     private fun collectArticleByMeta(
         title: String, author: String, link: String, entity: CollectArticleEntity
     ) {
-        request(rxLife!!) { MainRequest.collectArticle(title, author, link, it) }
+        request{ MainRequest.collectArticle(title, author, link, it) }
             .onSuccess {
                 CollectionEvent.postCollectWithCollectId(it.id)
                 entity.articleId = it.id
@@ -116,7 +116,7 @@ class WebViewModel(
     }
 
     private fun collectLink(title: String, link: String, entity: CollectArticleEntity) {
-        request(rxLife!!) { MainRequest.collectLink(title, link, it) }
+        request { MainRequest.collectLink(title, link, it) }
             .onSuccess {
                 CollectionEvent.postCollectWithCollectId(it.id)
                 entity.collectId = it.id
@@ -128,7 +128,7 @@ class WebViewModel(
     }
 
     private fun unCollectLink(id: Int, entity: CollectArticleEntity) {
-        request(rxLife!!) { MainRequest.uncollectLink(id, it) }
+        request{ MainRequest.uncollectLink(id, it) }
             .onSuccess {
                 CollectionEvent.postUncollectWithCollectId(id)
                 entity.isCollect = false

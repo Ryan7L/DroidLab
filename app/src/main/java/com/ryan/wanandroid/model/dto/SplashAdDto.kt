@@ -18,7 +18,7 @@ import java.util.Locale
  *   }
  *
  */
-data class AdDto(
+data class SplashAdDto(
     val _showMode_: String,
     val showMode: String,
     val _showAtDate_: String,

@@ -4,7 +4,7 @@ import com.ryan.wanandroid.http.RequestListener
 import per.goweii.rxhttp.core.RxLife
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-fun <T> request(rxLife: RxLife, call: (RequestListener<T>) -> Unit): RequestBuilder<T> {
+fun <T> request( call: (RequestListener<T>) -> Unit): RequestBuilder<T> {
     val builder = RequestBuilder<T>()
     call(builder)
     return builder

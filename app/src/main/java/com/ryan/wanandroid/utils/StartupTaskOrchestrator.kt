@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils
 
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.model.model.AdModel
+import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.utils.wanpwd.WanPwdParser
 import kotlinx.coroutines.CoroutineScope
@@ -102,7 +102,7 @@ class StartupTaskOrchestrator(private val scope: CoroutineScope) {
             }
     }
     
-    fun onAdResult(result: Result<AdModel>) {
+    fun onAdResult(result: Result<SplashAdModel>) {
         result
             .onSuccess { data -> showAdTask(data) }
             .onFailure { completeTasks(TASK_POP_UP_AD) }
@@ -183,14 +183,14 @@ class StartupTaskOrchestrator(private val scope: CoroutineScope) {
         }
     }
     
-    private fun showAdTask(adModel: AdModel) {
-        if (!ADUtils.getInstance().shouldShowAD(adModel)) {
+    private fun showAdTask(splashAdModel: SplashAdModel) {
+        if (!ADUtils.getInstance().shouldShowAD(splashAdModel)) {
             taskQueue.get(TASK_POP_UP_AD).complete()
             return
         }
         taskQueue.get(TASK_POP_UP_AD).runnable { completion ->
             emit(StartupCommand.ShowAdDialog(
-                adModel   = adModel,
+                splashAdModel   = splashAdModel,
                 onAdShown = { ADUtils.getInstance().setAdShown() },
                 complete  = { completion.complete() },
             ))

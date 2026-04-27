@@ -26,7 +26,7 @@ import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
-import com.ryan.wanandroid.model.model.ConfigModel
+import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
 import com.ryan.wanandroid.ui.dialog.AdvertDialog
 import com.ryan.wanandroid.ui.dialog.CopiedLinkDialog
 import com.ryan.wanandroid.ui.dialog.DownloadDialog
@@ -113,19 +113,19 @@ open class MainActivity : BaseMvvmActivity() {
         }
         
         // ② 各 ViewModel 事件转交给 Orchestrator 处理
-        vm.appVersionEvent.collectIn(scope) { result ->
+        vm.appUpdateEvent.collectIn(scope) { result ->
             orchestrator.onAppVersionResult(result.isBeta, result.data)
         }
-        vm.adEvent.collectIn(scope) { result ->
+        vm.splashAdEvent.collectIn(scope) { result ->
             orchestrator.onAdResult(result)
         }
-        vm.readLaterEvent.collectIn(scope) { result ->
+        vm.bookmarkEvent.collectIn(scope) { result ->
             orchestrator.onReadLaterResult(result)
         }
-        vm.themeState.collectIn(scope) {
+        vm.dynamicThemeConfigUiState.collectIn(scope) {
             it.onSuccess { data -> applyActionBarConfig(data) }
         }
-        vm.themeFoundEvent.collectIn(scope) {
+        vm.themeChangeEvent.collectIn(scope) {
             WanApp.recreate()
         }
     }
@@ -174,7 +174,7 @@ open class MainActivity : BaseMvvmActivity() {
     }
     
     private fun showAdDialog(cmd: StartupCommand.ShowAdDialog) {
-        AdvertDialog(this).setAdModel(cmd.adModel)
+        AdvertDialog(this).setAdModel(cmd.splashAdModel)
             .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
                 override fun onShow(layer: Layer) {
                     cmd.onAdShown()
@@ -249,7 +249,7 @@ open class MainActivity : BaseMvvmActivity() {
             }).show()
     }
     
-    private fun applyActionBarConfig(configBean: ConfigModel) {
+    private fun applyActionBarConfig(configBean: DynamicThemeConfigModel) {
         val event = if (configBean.enableNow) {
             HomeActionBarEvent(
                 configBean.homeTitle, configBean.actionBarBgColor,

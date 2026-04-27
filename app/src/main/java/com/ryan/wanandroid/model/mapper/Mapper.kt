@@ -3,7 +3,7 @@ package com.ryan.wanandroid.model.mapper
 import androidx.core.net.toUri
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.model.dto.AdDto
+import com.ryan.wanandroid.model.dto.SplashAdDto
 import com.ryan.wanandroid.model.dto.AppUpdateDto
 import com.ryan.wanandroid.model.dto.ArticleDto
 import com.ryan.wanandroid.model.dto.ArticleTagDto
@@ -15,7 +15,7 @@ import com.ryan.wanandroid.model.dto.CoinInfoDto
 import com.ryan.wanandroid.model.dto.CoinRecordDto
 import com.ryan.wanandroid.model.dto.CollectedArticleDto
 import com.ryan.wanandroid.model.dto.CollectedLinkDto
-import com.ryan.wanandroid.model.dto.ConfigDto
+import com.ryan.wanandroid.model.dto.DynamicThemeConfigDto
 import com.ryan.wanandroid.model.dto.DailyNewsDto
 import com.ryan.wanandroid.model.dto.DeveloperBannerDto
 import com.ryan.wanandroid.model.dto.DeveloperInfoDto
@@ -25,7 +25,7 @@ import com.ryan.wanandroid.model.dto.OfficialBannerDto
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.model.dto.ShowMode
 import com.ryan.wanandroid.model.dto.UserProfileDto
-import com.ryan.wanandroid.model.model.AdModel
+import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.ArticleTagModel
@@ -37,7 +37,7 @@ import com.ryan.wanandroid.model.model.ChapterModel
 import com.ryan.wanandroid.model.model.CoinInfoModel
 import com.ryan.wanandroid.model.model.CoinRecordModel
 import com.ryan.wanandroid.model.model.CollectedLinkModel
-import com.ryan.wanandroid.model.model.ConfigModel
+import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
 import com.ryan.wanandroid.model.model.DailyNewsModel
 import com.ryan.wanandroid.model.model.DeveloperInfoModel
 import com.ryan.wanandroid.model.model.MessageModel
@@ -48,7 +48,6 @@ import com.ryan.wanandroid.utils.DateRangeParser
 import com.ryan.wanandroid.utils.containsNow
 import java.text.SimpleDateFormat
 import java.util.Date
-import kotlin.toString
 
 
 fun <T, R> PageDto<T>.toModel(mapper: (T) -> R): PageModel<R> {
@@ -71,13 +70,13 @@ fun DeveloperInfoDto.toModel() = DeveloperInfoModel(
     zfbQrCode = zfb_qrcode
 )
 
-fun AdDto.toModel() = AdModel(
+fun SplashAdDto.toModel() = SplashAdModel(
     showMode = ShowMode.from(showMode), shouldShowNow = if (image.isBlank()) false else {
         DateRangeParser.parse(showAtDate)?.containsNow() ?: false
     }, duration = duration.toLong(), img = image, route = route
 )
 
-fun ConfigDto.toModel() = ConfigModel(
+fun DynamicThemeConfigDto.toModel() = DynamicThemeConfigModel(
     gray = grayFilter,
     theme = theme,
     homeTitle = homeTitle,

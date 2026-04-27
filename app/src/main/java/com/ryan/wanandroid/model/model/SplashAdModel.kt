@@ -2,7 +2,7 @@ package com.ryan.wanandroid.model.model
 
 import com.ryan.wanandroid.model.dto.ShowMode
 
-data class AdModel(
+data class SplashAdModel(
     val showMode: ShowMode,
     val shouldShowNow: Boolean,
     val duration: Long,

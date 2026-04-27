@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils;
 
 import com.ryan.droidlab.utils.SPUtils;
-import com.ryan.wanandroid.model.model.AdModel;
+import com.ryan.wanandroid.model.model.SplashAdModel;
 
 import java.util.Date;
 
@@ -27,14 +27,14 @@ public class ADUtils {
     private ADUtils() {
     }
 
-    public boolean shouldShowAD(AdModel adModel) {
-        boolean shouldShow = switch (adModel.getShowMode()) {
+    public boolean shouldShowAD(SplashAdModel splashAdModel) {
+        boolean shouldShow = switch (splashAdModel.getShowMode()) {
             case DO_NOT_SHOW -> false;
             case ONCE_OF_DAY -> !ADUtils.getInstance().isADShownToday();
             case EVERY_TIME -> true;
         };
         if (shouldShow) {
-            shouldShow = adModel.getShouldShowNow();
+            shouldShow = splashAdModel.getShouldShowNow();
         }
         return shouldShow;
     }

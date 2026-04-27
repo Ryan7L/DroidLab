@@ -11,12 +11,12 @@ import com.ryan.wanandroid.http.RequestCallback;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.model.dto.AdDto;
+import com.ryan.wanandroid.model.dto.SplashAdDto;
 import com.ryan.wanandroid.model.dto.AppUpdateDto;
 import com.ryan.wanandroid.model.dto.ArticleDto;
 import com.ryan.wanandroid.model.dto.CollectedArticleDto;
 import com.ryan.wanandroid.model.dto.CollectedLinkDto;
-import com.ryan.wanandroid.model.dto.ConfigDto;
+import com.ryan.wanandroid.model.dto.DynamicThemeConfigDto;
 import com.ryan.wanandroid.model.dto.DeveloperBannerDto;
 import com.ryan.wanandroid.model.dto.PageDto;
 import com.ryan.wanandroid.model.dto.PoetryDto;
@@ -121,11 +121,11 @@ public class MainRequest extends BaseRequest {
         }));
     }
 
-    public static void getConfig(RxLife rxLife, @NonNull RequestListener<ConfigDto> listener) {
+    public static void getConfig(RxLife rxLife, @NonNull RequestListener<DynamicThemeConfigDto> listener) {
         rxLife.add(request(WanApi.api().getConfig(), listener));
     }
 
-    public static void getAdvert(RxLife rxLife, @NonNull RequestListener<AdDto> listener) {
+    public static void getAdvert(RxLife rxLife, @NonNull RequestListener<SplashAdDto> listener) {
         rxLife.add(request(WanApi.api().getAdvert(), listener));
     }
 

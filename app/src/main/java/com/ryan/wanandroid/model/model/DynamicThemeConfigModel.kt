@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.model.model
 
-data class ConfigModel(
+data class DynamicThemeConfigModel(
     val gray: Boolean,
     val theme: String,
     val homeTitle: String?,

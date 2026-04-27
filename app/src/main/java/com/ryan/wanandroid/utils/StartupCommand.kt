@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils
 
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.model.model.AdModel
+import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.utils.wanpwd.WanPwdParser
 
@@ -42,7 +42,7 @@ sealed interface StartupCommand {
 
     /** 展示开屏广告 */
     data class ShowAdDialog(
-        val adModel: AdModel,
+        val splashAdModel: SplashAdModel,
         val onAdShown: () -> Unit,
         val complete: () -> Unit,
     ) : StartupCommand

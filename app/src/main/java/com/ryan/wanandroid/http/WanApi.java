@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.http;
 
 import com.ryan.wanandroid.common.Constant;
-import com.ryan.wanandroid.model.dto.AdDto;
 import com.ryan.wanandroid.model.dto.AppUpdateDto;
 import com.ryan.wanandroid.model.dto.ArticleDto;
 import com.ryan.wanandroid.model.dto.ArticleUrlRuleDto;
@@ -12,17 +11,17 @@ import com.ryan.wanandroid.model.dto.CoinInfoDto;
 import com.ryan.wanandroid.model.dto.CoinRecordDto;
 import com.ryan.wanandroid.model.dto.CollectedArticleDto;
 import com.ryan.wanandroid.model.dto.CollectedLinkDto;
-import com.ryan.wanandroid.model.dto.ConfigDto;
 import com.ryan.wanandroid.model.dto.DeveloperBannerDto;
 import com.ryan.wanandroid.model.dto.DeveloperInfoDto;
+import com.ryan.wanandroid.model.dto.DynamicThemeConfigDto;
 import com.ryan.wanandroid.model.dto.HotKeyDto;
 import com.ryan.wanandroid.model.dto.MessageDto;
 import com.ryan.wanandroid.model.dto.NaviDto;
 import com.ryan.wanandroid.model.dto.OfficialBannerDto;
 import com.ryan.wanandroid.model.dto.PageDto;
 import com.ryan.wanandroid.model.dto.PoetryDto;
+import com.ryan.wanandroid.model.dto.SplashAdDto;
 import com.ryan.wanandroid.model.dto.TestUserDto;
-import com.ryan.wanandroid.model.dto.UsefulWebDto;
 import com.ryan.wanandroid.model.dto.UserProfileDto;
 
 import java.util.List;
@@ -89,11 +88,11 @@ public class WanApi extends Api {
 
         @GET("https://goweii/config/config.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<ConfigDto>> getConfig();
+        Observable<WanResponse<DynamicThemeConfigDto>> getConfig();
 
         @GET("https://goweii/advert/advert.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AdDto>> getAdvert();
+        Observable<WanResponse<SplashAdDto>> getAdvert();
 
         @GET("https://goweii/advert/recommend.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
@@ -137,50 +136,6 @@ public class WanApi extends Api {
         @GET("user/logout/json")
         Observable<WanResponse<BaseBean>> logout();
 
-        /**
-         * 获取公众号列表
-         * 方法： GET
-         */
-        @GET("wxarticle/chapters/json")
-        Observable<WanResponse<List<ChapterDto>>> getWxArticleChapters();
-
-        /**
-         * 查看某个公众号历史数据
-         * 方法：GET
-         * 参数：
-         * 公众号 ID：拼接在 url 中，eg:405
-         * 公众号页码：拼接在 url 中，eg:1
-         */
-        @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<PageDto<ArticleDto>>> getWxArticleList(@Path("id") int id, @Path("page") int page);
-
-        /**
-         * 在某个公众号中搜索历史文章
-         * 方法：GET
-         * 参数：
-         * k : 字符串，eg:Java
-         * 公众号 ID：拼接在 url 中，eg:405
-         * 公众号页码：拼接在 url 中，eg:1
-         */
-        @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<PageDto<ArticleDto>>> getWxArticleList(@Path("id") int id, @Path("page") int page, @Query("k") String key);
-
-        /**
-         * 项目分类
-         * 方法： GET
-         */
-        @GET("project/tree/json")
-        Observable<WanResponse<List<ChapterDto>>> getProjectChapters();
-
-        /**
-         * 项目列表数据
-         * 方法：GET
-         * 参数：
-         * cid 分类的id，上面项目分类接口
-         * 页码：拼接在链接中，从1开始。
-         */
-        @GET("project/list/{page}/json")
-        Observable<WanResponse<PageDto<ArticleDto>>> getProjectArticleList(@Path("page") int page, @Query("cid") int id);
 
         /**
          * 置顶文章
@@ -203,11 +158,6 @@ public class WanApi extends Api {
         @GET("banner/json")
         Observable<WanResponse<List<OfficialBannerDto>>> getBanner();
 
-        /**
-         * 常用网站
-         */
-        @GET("friend/json")
-        Observable<WanResponse<List<UsefulWebDto>>> getUsefulWebList();
 
         /**
          * 搜索热词

@@ -4,12 +4,13 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
+import com.ryan.wanandroid.datasource.remote.api.ApiManager
+import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.AdModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
-import com.ryan.wanandroid.model.model.ConfigModel
-import com.ryan.wanandroid.http.request.MainRequest
+import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
+import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.ext.request
@@ -18,57 +19,71 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class AppVersionResult(val data: Result<AppUpdateModel>, val isBeta: Boolean)
+data class AppUpdateResult(val data: Result<AppUpdateModel>, val isBeta: Boolean)
 class MainViewModel : BaseViewModel() {
     
     
-    private val _configState =
-        createUiStateFlow<ConfigModel>()//MutableStateFlow<Result<ConfigDto>?>(null)
+    /**
+     * 动态主题配置状态
+     */
+    private val _dynamicThemeConfigUiState = createUiStateFlow<DynamicThemeConfigModel>()
     
-    private val _themeFoundEvent = MutableSharedFlow<Unit>()
+    /**
+     * 主题切换事件
+     */
+    private val _themeChangeEvent = MutableSharedFlow<Unit>()
     
-    private val _adEvent = MutableSharedFlow<Result<AdModel>>()
+    /**
+     * 开屏广告事件
+     */
+    private val _splashAdEvent = MutableSharedFlow<Result<SplashAdModel>>()
     
-    private val _readLaterEvent = MutableSharedFlow<Result<BookmarkEntity>>()
+    /**
+     * 书签事件
+     */
+    private val _bookmarkEvent = MutableSharedFlow<Result<BookmarkEntity>>()
     
-    val themeState = _configState.asStateFlow()
+    val dynamicThemeConfigUiState = _dynamicThemeConfigUiState.asStateFlow()
     
-    val themeFoundEvent = _themeFoundEvent.asSharedFlow()
+    val themeChangeEvent = _themeChangeEvent.asSharedFlow()
     
-    val adEvent = _adEvent.asSharedFlow()
+    val splashAdEvent = _splashAdEvent.asSharedFlow()
     
-    val readLaterEvent = _readLaterEvent.asSharedFlow()
+    val bookmarkEvent = _bookmarkEvent.asSharedFlow()
     
-    private val _appVersionEvent = MutableSharedFlow<AppVersionResult>()
+    private val _appUpdateEvent = MutableSharedFlow<AppUpdateResult>()
     
-    val appVersionEvent = _appVersionEvent.asSharedFlow()
+    val appUpdateEvent = _appUpdateEvent.asSharedFlow()
     
     
     private val bookmarkRepo = BookmarkRepo()
     
     
     fun update() {
-        request(rxLife!!) { MainRequest.update(rxLife, it) }.onSuccess {
+        viewModelScope.launch {
+        
+        }
+        request{ MainRequest.update(rxLife, it) }.onSuccess {
             viewModelScope.launch {
-                _appVersionEvent.emit(AppVersionResult(Result.success(it.toModel()), false))
+                _appUpdateEvent.emit(AppUpdateResult(Result.success(it.toModel()), false))
             }
         }.onFailed {
             viewModelScope.launch {
-                _appVersionEvent.emit(AppVersionResult(Result.failure(Exception(it)), false))
+                _appUpdateEvent.emit(AppUpdateResult(Result.failure(Exception(it)), false))
             }
         }
         
     }
     
     fun betaUpdate() {
-        request(rxLife!!) { MainRequest.betaUpdate(rxLife, it) }.onSuccess {
+        request { MainRequest.betaUpdate(rxLife, it) }.onSuccess {
             viewModelScope.launch {
-                _appVersionEvent.emit(AppVersionResult(Result.success(it.toModel()), true))
+                _appUpdateEvent.emit(AppUpdateResult(Result.success(it.toModel()), true))
                 
             }
         }.onFailed {
             viewModelScope.launch {
-                _appVersionEvent.emit(AppVersionResult(Result.failure(Exception(it)), true))
+                _appUpdateEvent.emit(AppUpdateResult(Result.failure(Exception(it)), true))
             }
         }
         
@@ -76,34 +91,34 @@ class MainViewModel : BaseViewModel() {
     
     fun getConfig() {
         
-        request(rxLife!!) { MainRequest.getConfig(rxLife, it) }.onSuccess {
+        request{ MainRequest.getConfig(rxLife, it) }.onSuccess {
             val model = it.toModel()
             viewModelScope.launch {
-                _configState.emitSuccess(model)
+                _dynamicThemeConfigUiState.emitSuccess(model)
             }
             val oldTheme = ConfigUtils.getInstance().theme
             ConfigUtils.getInstance().setConfig(model)
             val newTheme = ConfigUtils.getInstance().theme
             if (oldTheme != newTheme) {
                 viewModelScope.launch {
-                    _themeFoundEvent.emit(Unit)
+                    _themeChangeEvent.emit(Unit)
                 }
             }
         }.onFailed {
             viewModelScope.launch {
-                _configState.emitError(it)
+                _dynamicThemeConfigUiState.emitError(it)
             }
         }
     }
     
     fun getAdvert() {
-        request(rxLife!!) { MainRequest.getAdvert(rxLife, it) }.onSuccess {
+        request { MainRequest.getAdvert(rxLife, it) }.onSuccess {
             viewModelScope.launch {
-                _adEvent.emit(Result.success(it.toModel()))
+                _splashAdEvent.emit(Result.success(it.toModel()))
             }
         }.onFailed {
             viewModelScope.launch {
-                _adEvent.emit(Result.failure(Exception(it)))
+                _splashAdEvent.emit(Result.failure(Exception(it)))
             }
         }
     }
@@ -112,12 +127,12 @@ class MainViewModel : BaseViewModel() {
         viewModelScope.launch {
             bookmarkRepo.getRecentBookmarks(1).onSuccess {
                 if (it.isNotEmpty()) {
-                    _readLaterEvent.emit(Result.success(it[0]))
+                    _bookmarkEvent.emit(Result.success(it[0]))
                 } else {
-                    _readLaterEvent.emit(Result.failure(Exception()))
+                    _bookmarkEvent.emit(Result.failure(Exception()))
                 }
             }.onFailure {
-                _readLaterEvent.emit(Result.failure(Exception()))
+                _bookmarkEvent.emit(Result.failure(Exception()))
             }
         }
         
