@@ -13,24 +13,24 @@ import kotlinx.coroutines.withContext
 // ==================== 模式一：纯状态模式 ====================
 
 /**
- * 纯状态模式：结果直接写入 [UiState]，适合页面初始化加载。
+ * 纯状态模式：请求结果直接写入 [UiState]，页面持久展示。
  *
  * 状态流转：Idle → Loading → Success / Empty / Error
  *
  * 适用场景：
- * - 列表首次加载
+ * - 列表首次加载、下拉刷新
  * - 详情页数据拉取
- * - 任何"结果需要持久展示在页面上"的场景
+ * - 任何"结果需要持续渲染在页面上"的场景
  *
- * @param state        目标状态流
+ * @param state        目标状态流，结果直接写入此流
  * @param showLoading  是否展示 Loading，默认 true
  * @param loadingType  Loading 样式，默认全屏 Dialog
- * @param emptyMessage 空状态提示文案
- * @param emptyChecker 自定义空判断，true → Empty，默认见 [isConsideredEmpty]
- * @param dispatcher   协程调度器，默认 IO
- * @param onSuccess    成功副作用回调（埋点等），在状态写入前执行
- * @param onError      失败副作用回调（日志等），在状态写入前执行
- * @param block        实际的挂起请求函数
+ * @param emptyMessage 空态提示文案
+ * @param emptyChecker 自定义空判断，true → Empty；默认见 [isConsideredEmpty]
+ * @param dispatcher   执行 [block] 的协程调度器，默认 IO
+ * @param onSuccess    成功副作用（埋点等），在状态写入前执行，运行于主线程
+ * @param onError      失败副作用（日志上报等），在状态写入前执行，运行于主线程
+ * @param block        实际的挂起请求函数，运行于 [dispatcher]
  */
 fun <T> ViewModel.requestAsState(
     state: MutableStateFlow<UiState<T>>,
@@ -62,33 +62,33 @@ fun <T> ViewModel.requestAsState(
 // ==================== 模式二：状态 + Channel 事件模式 ====================
 
 /**
- * 状态 + Channel 事件模式：[state] 控制 Loading 展示，结果以 [UiEvent.Result] 一次性发送到 [eventChannel]。
+ * 状态 + Channel 事件模式：[state] 控制 Loading，结果以 [UiEvent] 一次性发送给单消费者。
  *
- * 状态流转：Idle → Loading → Idle（结果通过 Channel 事件通知，不写入 State）
+ * 状态流转：Idle → Loading → Idle（Loading 自动重置；结果通过 Channel 通知，不写入 State）
  *
  * 适用场景：
- * - 表单提交（成功后需要导航，不需要在当前页持久展示结果）
+ * - 表单提交（成功后导航离开，不需要在当前页持久展示结果）
  * - 编辑保存（完成后关闭页面）
- * - 任何"有 Loading 遮罩，但结果是一次性的，且只有单一消费者"的场景
+ * - 任何"有 Loading 遮罩、结果一次性消费、且只有当前页面关心结果"的场景
  *
- * > Channel vs SharedFlow 选择：此模式仅有**单一订阅者**（当前页面）消费结果，
- * > 旋转屏幕后不需重放事件，使用 Channel 是最合适的选择。
- * > 若多个订阅者需要同时感知结果，请改用 [requestWithBroadcast]。
+ * > Channel vs SharedFlow：此模式仅有**单一消费者**（当前页面），
+ * > 旋转屏幕后不需重放事件，Channel 是最合适的选择。
+ * > 若多个订阅者均需感知结果，请改用 [requestWithBroadcast]。
  *
- * @param state        用于控制 Loading 显示的状态流
- * @param eventChannel 结果事件通道
- * @param tag          事件标识，区分同一页面多个请求
+ * @param state        用于控制 Loading 遮罩的状态流，请求结束后自动重置为 Idle
+ * @param eventChannel 结果事件通道，对应 [BaseViewModel.createEventChannel]
+ * @param tag          事件标识，区分同一 Channel 中多个不同请求的结果
  * @param loadingType  Loading 样式，默认全屏 Dialog
- * @param emptyMessage 空状态提示文案
+ * @param emptyMessage 空态提示文案
  * @param emptyChecker 自定义空判断
- * @param dispatcher   协程调度器，默认 IO
- * @param onSuccess    成功副作用回调
- * @param onError      失败副作用回调
- * @param block        实际的挂起请求函数
+ * @param dispatcher   执行 [block] 的协程调度器，默认 IO
+ * @param onSuccess    成功副作用，运行于主线程
+ * @param onError      失败副作用，运行于主线程
+ * @param block        实际的挂起请求函数，运行于 [dispatcher]
  */
 fun <T> ViewModel.requestWithLoading(
-    state: MutableStateFlow<UiState<T>>,
-    eventChannel: Channel<UiEvent>,
+    state: MutableStateFlow<UiState<*>>,
+    eventChannel: Channel<UiEvent<T>>,
     tag: String = "",
     loadingType: UiState.Loading.Type = UiState.Loading.Type.DIALOG,
     emptyMessage: String? = null,
@@ -120,26 +120,26 @@ fun <T> ViewModel.requestWithLoading(
 // ==================== 模式三：纯 Channel 事件模式 ====================
 
 /**
- * 纯 Channel 事件模式：无 Loading 遮罩，结果以 [UiEvent.Result] 一次性发送到 [eventChannel]。
+ * 纯 Channel 事件模式：无 Loading 遮罩，结果以 [UiEvent] 一次性发送给单消费者。
  *
  * 适用场景：
- * - 后台静默操作（删除、收藏、点赞），仅当前页面关心结果
+ * - 后台静默操作（点赞、收藏、删除），仅当前页面关心结果
  * - 不需要 Loading 遮罩的轻量操作
- * - 任何"Fire and forget，只有单一消费者关心结果"的场景
+ * - 任何"Fire and forget、单消费者关心结果"的场景
  *
- * > 若多个页面（订阅者）均需感知操作结果，请改用 [requestAsBroadcast]。
+ * > 若多个订阅者均需感知结果，请改用 [requestAsBroadcast]。
  *
- * @param eventChannel 结果事件通道
- * @param tag          事件标识，区分同一页面多个请求
- * @param emptyMessage 空状态提示文案
+ * @param eventChannel 结果事件通道，对应 [BaseViewModel.createEventChannel]
+ * @param tag          事件标识，区分同一 Channel 中多个不同请求的结果
+ * @param emptyMessage 空态提示文案
  * @param emptyChecker 自定义空判断
- * @param dispatcher   协程调度器，默认 IO
- * @param onSuccess    成功副作用回调
- * @param onError      失败副作用回调
- * @param block        实际的挂起请求函数
+ * @param dispatcher   执行 [block] 的协程调度器，默认 IO
+ * @param onSuccess    成功副作用，运行于主线程
+ * @param onError      失败副作用，运行于主线程
+ * @param block        实际的挂起请求函数，运行于 [dispatcher]
  */
 fun <T> ViewModel.requestAsEvent(
-    eventChannel: Channel<UiEvent>,
+    eventChannel: Channel<UiEvent<T>>,
     tag: String = "",
     emptyMessage: String? = null,
     emptyChecker: (T) -> Boolean = { it.isConsideredEmpty() },
@@ -165,36 +165,37 @@ fun <T> ViewModel.requestAsEvent(
 // ==================== 模式四：状态 + SharedFlow 广播模式 ====================
 
 /**
- * 状态 + SharedFlow 广播模式：[state] 控制 Loading 展示，结果广播至 [broadcastFlow]（支持多订阅者）。
+ * 状态 + SharedFlow 广播模式：[state] 控制 Loading，结果广播至 [broadcastFlow]（支持多消费者）。
  *
- * 状态流转：Idle → Loading → Idle（Loading 结束后自动重置，结果通过 SharedFlow 广播）
+ * 状态流转：Idle → Loading → Idle（Loading 自动重置；结果通过 SharedFlow 广播）
  *
  * 适用场景：
- * - 多个 Fragment 共享同一 ViewModel，均需响应操作结果（如编辑页保存后通知列表页 + 详情页同步刷新）
- * - 跨 Activity 的全局操作反馈（如购物车加购后通知底部 Tab 徽标更新）
- * - 任何"有 Loading 遮罩，且多个订阅者需要同时感知结果"的场景
+ * - 多个 Fragment 共享同一 ViewModel，均需响应操作结果
+ *   （如编辑页保存后，列表页和详情页同步刷新）
+ * - 跨 Activity 的全局操作反馈（如加购后通知底部 Tab 徽标更新）
+ * - 任何"有 Loading 遮罩、多消费者需同时感知结果"的场景
  *
- * > Channel vs SharedFlow 选择：
- * > - 单一消费者、事件不可重放 → [requestWithLoading]（Channel）
- * > - 多消费者、或屏幕旋转后需重放最近一次结果（replay=1）→ 此方法（SharedFlow）
+ * > Channel vs SharedFlow：
+ * > - 单消费者、事件不重放 → [requestWithLoading]（Channel）
+ * > - 多消费者、或需重放最近结果（replay=1）→ 此方法（SharedFlow）
  *
- * ⚠️ 注意：[broadcastFlow] 的 `onBufferOverflow` 策略为 `DROP_OLDEST`，
- * 短时间内大量结果可能丢弃旧事件，如不允许丢失请调大 [createBroadcastFlow] 的 capacity。
+ * ⚠️ [broadcastFlow] 默认 DROP_OLDEST，短时间大量结果可能丢弃旧事件，
+ *    如不允许丢失请调大 [BaseViewModel.createBroadcastFlow] 的 capacity。
  *
- * @param state         用于控制 Loading 显示的状态流
- * @param broadcastFlow 结果广播流（通常由 [BaseViewModel.createBroadcastFlow] 创建）
- * @param tag           事件标识，区分同一 ViewModel 多个请求
+ * @param state         用于控制 Loading 遮罩的状态流，请求结束后自动重置为 Idle
+ * @param broadcastFlow 结果广播流，对应 [BaseViewModel.createBroadcastFlow]
+ * @param tag           事件标识，区分同一广播流中多个不同请求的结果
  * @param loadingType   Loading 样式，默认全屏 Dialog
- * @param emptyMessage  空状态提示文案
+ * @param emptyMessage  空态提示文案
  * @param emptyChecker  自定义空判断
- * @param dispatcher    协程调度器，默认 IO
- * @param onSuccess     成功副作用回调
- * @param onError       失败副作用回调
- * @param block         实际的挂起请求函数
+ * @param dispatcher    执行 [block] 的协程调度器，默认 IO
+ * @param onSuccess     成功副作用，运行于主线程
+ * @param onError       失败副作用，运行于主线程
+ * @param block         实际的挂起请求函数，运行于 [dispatcher]
  */
 fun <T> ViewModel.requestWithBroadcast(
     state: MutableStateFlow<UiState<*>>,
-    broadcastFlow: MutableSharedFlow<UiEvent>,
+    broadcastFlow: MutableSharedFlow<UiEvent<T>>,
     tag: String = "",
     loadingType: UiState.Loading.Type = UiState.Loading.Type.DIALOG,
     emptyMessage: String? = null,
@@ -226,29 +227,29 @@ fun <T> ViewModel.requestWithBroadcast(
 // ==================== 模式五：纯 SharedFlow 广播模式 ====================
 
 /**
- * 纯 SharedFlow 广播模式：无 Loading 遮罩，结果广播至 [broadcastFlow]（支持多订阅者）。
+ * 纯 SharedFlow 广播模式：无 Loading 遮罩，结果广播至 [broadcastFlow]（支持多消费者）。
  *
  * 适用场景：
- * - 多页面均需响应的静默操作（如关注/取关后通知所有显示该用户的页面同步状态）
- * - 全局数据变更通知（点赞、收藏后通知所有持有该内容的页面刷新角标）
- * - 跨 ViewModel 结果通知（A 操作完成后通知 B ViewModel 重新拉取数据）
- * - 任何"Fire and forget，多个观察者均关心结果"的场景
+ * - 多页面均需响应的静默操作（关注/取关后，所有显示该用户的页面同步状态）
+ * - 全局数据变更通知（点赞后，所有持有该内容的页面刷新角标）
+ * - 跨 ViewModel 结果通知（操作完成后通知其他 ViewModel 重新拉取数据）
+ * - 任何"Fire and forget、多消费者均关心结果"的场景
  *
- * > Channel vs SharedFlow 选择：
- * > - 单一消费者 → [requestAsEvent]（Channel）
+ * > Channel vs SharedFlow：
+ * > - 单消费者 → [requestAsEvent]（Channel）
  * > - 多消费者 → 此方法（SharedFlow）
  *
- * @param broadcastFlow 结果广播流（通常由 [BaseViewModel.createBroadcastFlow] 创建）
- * @param tag           事件标识，区分同一 ViewModel 多个请求
- * @param emptyMessage  空状态提示文案
+ * @param broadcastFlow 结果广播流，对应 [BaseViewModel.createBroadcastFlow]
+ * @param tag           事件标识，区分同一广播流中多个不同请求的结果
+ * @param emptyMessage  空态提示文案
  * @param emptyChecker  自定义空判断
- * @param dispatcher    协程调度器，默认 IO
- * @param onSuccess     成功副作用回调
- * @param onError       失败副作用回调
- * @param block         实际的挂起请求函数
+ * @param dispatcher    执行 [block] 的协程调度器，默认 IO
+ * @param onSuccess     成功副作用，运行于主线程
+ * @param onError       失败副作用，运行于主线程
+ * @param block         实际的挂起请求函数，运行于 [dispatcher]
  */
 fun <T> ViewModel.requestAsBroadcast(
-    broadcastFlow: MutableSharedFlow<UiEvent>,
+    broadcastFlow: MutableSharedFlow<UiEvent<T>>,
     tag: String = "",
     emptyMessage: String? = null,
     emptyChecker: (T) -> Boolean = { it.isConsideredEmpty() },

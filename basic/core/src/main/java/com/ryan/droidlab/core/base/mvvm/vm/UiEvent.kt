@@ -4,228 +4,202 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 /**
- * UI 事件封装类，用于 ViewModel → UI 的一次性通信。
+ * 网络请求结果事件，用于 ViewModel → UI 的一次性结果分发。
  *
+ * ─────────────────────────────────────────────────────────────────────
+ * ★ 设计定位
+ * ─────────────────────────────────────────────────────────────────────
+ *
+ * [UiEvent] 只承载"一次请求的三种结果"，不负责导航、Toast、弹窗等 UI 指令。
  * 与 [UiState] 的区别：
- * - [UiState]  描述"页面当前是什么状态"，有持久值，可重放
- * - [UiEvent]  描述"发生了什么事"，消费一次即失效
+ *   - [UiState]  描述"页面当前处于什么状态"，持久存在，重订阅可重放
+ *   - [UiEvent]  描述"这次操作的结果是什么"，消费一次即失效
  *
  * 典型用途：
- * - 导航跳转
- * - Toast / Snackbar 提示
- * - 弹窗展示
- * - 权限请求触发
+ *   - 表单提交 / 编辑保存的结果回调
+ *   - 点赞、收藏、删除等操作的成功 / 失败通知
+ *   - 任何"操作完成后触发一次性 UI 响应"的场景
+ *
+ * ─────────────────────────────────────────────────────────────────────
+ * ★ 与 UiState 的配合关系
+ * ─────────────────────────────────────────────────────────────────────
+ *
+ *   操作结束后，页面是否需要持续展示新状态？
+ *     ├─ 是（如列表刷新后展示新数据）→ 用 UiState
+ *     └─ 否（如点赞后弹 Toast）       → 用 UiEvent
+ *
+ * ─────────────────────────────────────────────────────────────────────
+ * ★ 传输载体选择
+ * ─────────────────────────────────────────────────────────────────────
+ *
+ *   只有一个消费者（当前页面）→ Channel<UiEvent<T>>
+ *   多个消费者同时需要感知    → SharedFlow<UiEvent<T>>
+ *
+ * @param T 成功时携带的业务数据类型
  */
-sealed class UiEvent {
-
-    /**
-     * 导航事件。
-     *
-     * @param route      目标路由或 Action ID（兼容 NavController / DeepLink）
-     * @param args       可选的参数 Bundle，使用 [Map] 避免引入 Android 依赖
-     * @param popBackTo  导航前需要弹出到的路由，null 表示不弹出
-     * @param inclusive  [popBackTo] 对应的页面是否也一并弹出
-     */
-    data class Navigate(
-        val route: String,
-        val args: Map<String, Any?> = emptyMap(),
-        val popBackTo: String? = null,
-        val inclusive: Boolean = false,
-    ) : UiEvent()
-
-    /**
-     * 返回上一页事件。
-     *
-     * @param result 可选的返回结果，供上一页处理
-     */
-    data class NavigateBack(
-        val result: Map<String, Any?> = emptyMap()
-    ) : UiEvent()
-
-    /**
-     * Toast 提示事件。
-     *
-     * @param message  提示文案
-     * @param duration 显示时长，参考 [android.widget.Toast.LENGTH_SHORT]
-     */
-    data class Toast(
-        val message: String,
-        val duration: Int = android.widget.Toast.LENGTH_SHORT,
-    ) : UiEvent()
-
-    /**
-     * Snackbar 提示事件。
-     *
-     * @param message    提示文案
-     * @param actionText 操作按钮文案，null 表示无操作按钮
-     * @param actionTag  操作按钮标识，由 UI 层根据 tag 决定行为
-     */
-    data class Snackbar(
-        val message: String,
-        val actionText: String? = null,
-        val actionTag: String? = null,
-    ) : UiEvent()
-
-    /**
-     * 对话框事件。
-     *
-     * @param tag  对话框唯一标识，UI 层根据 tag 决定展示哪种弹窗
-     * @param args 可选参数
-     */
-    data class Dialog(
-        val tag: String,
-        val args: Map<String, Any?> = emptyMap(),
-    ) : UiEvent()
-
-    /**
-     * 自定义事件，用于业务层扩展。
-     *
-     * 当上述预定义类型不满足需求时，可通过 [tag] + [data] 传递任意事件。
-     *
-     * 注意：尽量优先使用预定义子类，Custom 应作为兜底手段。
-     */
-    data class Custom(
-        val tag: String,
-        val data: Any? = null,
-    ) : UiEvent()
+sealed class UiEvent<out T> {
     
-    sealed class Result<out T> : UiEvent() {
-        
-        data class Success<T>(
-            val data: T,
-            val tag: String = "",
-        ) : Result<T>()
-        
-        data class Empty(
-            val message: String? = null,
-            val tag: String = "",
-        ) : Result<Nothing>()
-        
-        data class Failure(
-            val message: String? = null,
-            val code: Int? = null,
-            val tag: String = "",
-            @Transient val cause: Throwable? = null,
-        ) : Result<Nothing>()
-    }
+    /**
+     * 请求成功，携带业务数据。
+     *
+     * @param data 业务数据
+     * @param tag  操作来源标识，用于区分同一通道中多个不同请求的结果
+     */
+    data class Success<T>(
+        val data: T,
+        val tag: String = "",
+    ) : UiEvent<T>()
+    
+    /**
+     * 请求成功，但数据为空（如列表为空、搜索无结果）。
+     *
+     * @param message 空态提示文案，如"暂无数据"
+     * @param tag     操作来源标识
+     */
+    data class Empty(
+        val message: String? = null,
+        val tag: String = "",
+    ) : UiEvent<Nothing>()
+    
+    /**
+     * 请求失败或发生异常。
+     *
+     * @param message 错误描述，可直接展示给用户
+     * @param code    业务错误码或 HTTP 状态码
+     * @param tag     操作来源标识
+     * @param cause   原始异常，标记 [@Transient] 使其不参与 equals / hashCode / copy
+     */
+    data class Failure(
+        val message: String? = null,
+        val code: Int? = null,
+        val tag: String = "",
+        @Transient val cause: Throwable? = null,
+    ) : UiEvent<Nothing>()
 }
 
-
-// ==================== UiEvent.Result 链式扩展 ====================
+// ==================== 链式扩展 ====================
 
 /**
- * 当结果为 [UiEvent.Result.Success] 时执行 [block]，支持链式调用。
+ * 当事件为 [UiEvent.Success] 时执行 [block]，支持链式调用。
  *
  * 用法：
+ * ```kotlin
+ * event.onSuccess { showList(it.data) }
+ *      .onEmpty   { showEmpty(it.message) }
+ *      .onFailure { showError(it.message) }
  * ```
- * event.onSuccess { data -> showList(data) }
- *      .onEmpty   { msg  -> showEmpty(msg) }
- *      .onFailure { err  -> showError(err.message) }
- * ```
  */
-fun <T> UiEvent.Result<T>.onSuccess(block: (UiEvent.Result.Success<T>) -> Unit): UiEvent.Result<T> {
-    if (this is UiEvent.Result.Success) block(this)
+fun <T> UiEvent<T>.onSuccess(block: (UiEvent.Success<T>) -> Unit): UiEvent<T> {
+    if (this is UiEvent.Success) block(this)
     return this
 }
 
 /**
- * 当结果为 [UiEvent.Result.Empty] 时执行 [block]，支持链式调用。
+ * 当事件为 [UiEvent.Empty] 时执行 [block]，支持链式调用。
  */
-fun <T> UiEvent.Result<T>.onEmpty(block: (UiEvent.Result.Empty) -> Unit): UiEvent.Result<T> {
-    if (this is UiEvent.Result.Empty) block(this)
+fun <T> UiEvent<T>.onEmpty(block: (UiEvent.Empty) -> Unit): UiEvent<T> {
+    if (this is UiEvent.Empty) block(this)
     return this
 }
 
 /**
- * 当结果为 [UiEvent.Result.Failure] 时执行 [block]，支持链式调用。
+ * 当事件为 [UiEvent.Failure] 时执行 [block]，支持链式调用。
  */
-fun <T> UiEvent.Result<T>.onFailure(block: (UiEvent.Result.Failure) -> Unit): UiEvent.Result<T> {
-    if (this is UiEvent.Result.Failure) block(this)
+fun <T> UiEvent<T>.onFailure(block: (UiEvent.Failure) -> Unit): UiEvent<T> {
+    if (this is UiEvent.Failure) block(this)
     return this
 }
 
-/** 当前是否为成功结果 */
-val <T> UiEvent.Result<T>.isSuccess: Boolean get() = this is UiEvent.Result.Success
+/** 当前是否为成功事件 */
+val <T> UiEvent<T>.isSuccess: Boolean get() = this is UiEvent.Success
 
-/** 当前是否为空结果 */
-val <T> UiEvent.Result<T>.isEmpty: Boolean get() = this is UiEvent.Result.Empty
+/** 当前是否为空事件 */
+val <T> UiEvent<T>.isEmpty: Boolean get() = this is UiEvent.Empty
 
-/** 当前是否为失败结果 */
-val <T> UiEvent.Result<T>.isFailure: Boolean get() = this is UiEvent.Result.Failure
+/** 当前是否为失败事件 */
+val <T> UiEvent<T>.isFailure: Boolean get() = this is UiEvent.Failure
 
 /**
- * 安全获取成功数据，非 [UiEvent.Result.Success] 时返回 null。
+ * 安全获取成功数据，非 [UiEvent.Success] 时返回 null。
  */
-fun <T> UiEvent.Result<T>.dataOrNull(): T? = (this as? UiEvent.Result.Success)?.data
+fun <T> UiEvent<T>.dataOrNull(): T? = (this as? UiEvent.Success)?.data
 
 /**
- * 用于 when 表达式的穷举辅助属性，确保所有分支都被处理。
+ * 用于 when 表达式的穷举辅助属性，强制处理所有分支。
  *
  * 用法：
- * ```
+ * ```kotlin
  * when (event.exhaustive) {
- *     is UiEvent.Result.Success -> ...
- *     is UiEvent.Result.Empty   -> ...
- *     is UiEvent.Result.Failure -> ...
+ *     is UiEvent.Success -> showList(event.data)
+ *     is UiEvent.Empty   -> showEmpty(event.message)
+ *     is UiEvent.Failure -> showError(event.message)
  * }
  * ```
  */
-val <T> UiEvent.Result<T>.exhaustive get() = this
+val <T> UiEvent<T>.exhaustive get() = this
 
-// ==================== Channel 发送扩展 ====================
+// ==================== Channel<UiEvent<T>> 发送扩展 ====================
 
 /**
- * 发送 [UiEvent.Result.Success] 事件。
+ * 向 [Channel] 发送 [UiEvent.Success] 事件。
  *
  * @param data 成功数据
- * @param tag  操作来源标识，用于区分同一页面多个操作
+ * @param tag  操作来源标识
  */
-suspend fun <T> Channel<UiEvent>.sendSuccess(data: T, tag: String = "") {
-    send(UiEvent.Result.Success(data = data, tag = tag))
+suspend fun <T> Channel<UiEvent<T>>.sendSuccess(data: T, tag: String = "") {
+    send(UiEvent.Success(data, tag))
 }
 
 /**
- * 发送 [UiEvent.Result.Empty] 事件。
+ * 向 [Channel] 发送 [UiEvent.Empty] 事件。
  *
- * @param message 空状态提示文案
+ * @param message 空态提示文案
  * @param tag     操作来源标识
  */
-suspend fun Channel<UiEvent>.sendEmpty(message: String? = null, tag: String = "") {
-    send(UiEvent.Result.Empty(message = message, tag = tag))
+suspend fun <T> Channel<UiEvent<T>>.sendEmpty(message: String? = null, tag: String = "") {
+    send(UiEvent.Empty(message, tag))
 }
 
 /**
- * 发送 [UiEvent.Result.Failure] 事件。
+ * 向 [Channel] 发送 [UiEvent.Failure] 事件。
  *
  * @param message 错误描述
  * @param code    错误码
  * @param cause   原始异常
  * @param tag     操作来源标识
  */
-suspend fun Channel<UiEvent>.sendFailure(
+suspend fun <T> Channel<UiEvent<T>>.sendFailure(
     message: String? = null,
     code: Int? = null,
     cause: Throwable? = null,
     tag: String = "",
 ) {
-    send(UiEvent.Result.Failure(message = message, code = code, cause = cause, tag = tag))
+    send(UiEvent.Failure(message, code, tag, cause))
 }
 
 /**
- * 根据 [Result] 自动分发为对应的 [UiEvent.Result]。
+ * 将 Kotlin [Result] 自动分发为对应的 [UiEvent] 并发送到 [Channel]。
+ *
+ * 判断逻辑：
+ * - [emptyChecker] 返回 true  → [UiEvent.Empty]
+ * - [emptyChecker] 返回 false → [UiEvent.Success]
+ * - 异常                      → [UiEvent.Failure]
  *
  * 用法：
- * ```
- * runCatching { repository.submit(form) }
- *     .sendTo(_eventChannel, tag = "submit") { it.isEmpty() }
+ * ```kotlin
+ * viewModelScope.launch {
+ *     runCatching { repository.fetchList() }
+ *         .sendTo(_eventChannel, tag = "fetch", emptyMessage = "暂无数据")
+ * }
  * ```
  *
  * @param channel      目标 Channel
  * @param tag          操作来源标识
- * @param emptyChecker 自定义空判断，返回 true 则发送 Empty，否则发送 Success
+ * @param emptyMessage 空态提示文案
+ * @param emptyChecker 自定义空判断，true → Empty；默认见 [isConsideredEmpty]
  */
 suspend fun <T> Result<T>.sendTo(
-    channel: Channel<UiEvent>,
+    channel: Channel<UiEvent<T>>,
     tag: String = "",
     emptyMessage: String? = null,
     emptyChecker: (T) -> Boolean = { it.isConsideredEmpty() },
@@ -238,82 +212,71 @@ suspend fun <T> Result<T>.sendTo(
     }
 }
 
-/**
- * 内置空判断逻辑，覆盖常见集合与字符串类型。
- *
- * - [Collection]、[Array] → [Collection.isEmpty] / [Array.isEmpty]
- * - [Map]                 → [Map.isEmpty]
- * - [String]              → [String.isBlank]（空字符串或纯空白均视为空）
- * - 其他类型              → false（视为非空，交由业务层自定义判断）
- */
-internal fun <T> T.isConsideredEmpty(): Boolean = when (this) {
-    is Collection<*> -> isEmpty()
-    is Map<*, *>     -> isEmpty()
-    is String        -> isBlank()
-    is Array<*>      -> isEmpty()
-    else             -> false
-}
-
-// ==================== SharedFlow<UiEvent> 广播发送扩展 ====================
+// ==================== SharedFlow<UiEvent<T>> 广播发送扩展 ====================
 
 /**
- * 向 [MutableSharedFlow]<[UiEvent]> 广播 [UiEvent.Result.Success] 事件。
+ * 向 [MutableSharedFlow] 广播 [UiEvent.Success] 事件。
  *
- * 在协程上下文中通过 `emit` 发送，遵循 SharedFlow 的缓冲溢出策略（默认 DROP_OLDEST）。
+ * 遵循 SharedFlow 的缓冲溢出策略（默认 DROP_OLDEST），发送方不会挂起。
  *
  * @param data 成功数据
- * @param tag  操作来源标识，用于区分同一广播流中的多个操作
+ * @param tag  操作来源标识
  */
-suspend fun <T> MutableSharedFlow<UiEvent>.broadcastSuccess(data: T, tag: String = "") {
-    emit(UiEvent.Result.Success(data = data, tag = tag))
+suspend fun <T> MutableSharedFlow<UiEvent<T>>.broadcastSuccess(data: T, tag: String = "") {
+    emit(UiEvent.Success(data = data, tag = tag))
 }
 
 /**
- * 向 [MutableSharedFlow]<[UiEvent]> 广播 [UiEvent.Result.Empty] 事件。
+ * 向 [MutableSharedFlow] 广播 [UiEvent.Empty] 事件。
  *
- * @param message 空状态提示文案
+ * @param message 空态提示文案
  * @param tag     操作来源标识
  */
-suspend fun MutableSharedFlow<UiEvent>.broadcastEmpty(message: String? = null, tag: String = "") {
-    emit(UiEvent.Result.Empty(message = message, tag = tag))
+suspend fun <T> MutableSharedFlow<UiEvent<T>>.broadcastEmpty(
+    message: String? = null,
+    tag: String = "",
+) {
+    emit(UiEvent.Empty(message = message, tag = tag))
 }
 
 /**
- * 向 [MutableSharedFlow]<[UiEvent]> 广播 [UiEvent.Result.Failure] 事件。
+ * 向 [MutableSharedFlow] 广播 [UiEvent.Failure] 事件。
  *
  * @param message 错误描述
  * @param code    错误码
  * @param cause   原始异常
  * @param tag     操作来源标识
  */
-suspend fun MutableSharedFlow<UiEvent>.broadcastFailure(
+suspend fun <T> MutableSharedFlow<UiEvent<T>>.broadcastFailure(
     message: String? = null,
     code: Int? = null,
     cause: Throwable? = null,
     tag: String = "",
 ) {
-    emit(UiEvent.Result.Failure(message = message, code = code, cause = cause, tag = tag))
+    emit(UiEvent.Failure(message = message, code = code, cause = cause, tag = tag))
 }
 
 /**
- * 根据 [Result] 自动分发为对应的 [UiEvent.Result] 并广播至 [MutableSharedFlow]。
+ * 将 Kotlin [Result] 自动分发为对应的 [UiEvent] 并广播至 [MutableSharedFlow]。
  *
  * 对应 Channel 版本的 [Result.sendTo]，语义相同，目标载体为 SharedFlow。
  *
  * 用法：
  * ```kotlin
- * runCatching { repository.follow(userId) }
- *     .broadcastTo(_followBroadcast, tag = "follow") { false }
- * // 关注操作结果类型为 Unit，永远视为非空，故 emptyChecker 直接返回 false
+ * viewModelScope.launch {
+ *     runCatching { repository.follow(userId) }
+ *         .broadcastTo(_followBroadcast, tag = "follow") { false }
+ *     // Unit 类型永远非空，故 emptyChecker 直接返回 false
+ * }
  * ```
  *
  * @param flow         目标 SharedFlow
  * @param tag          操作来源标识
- * @param emptyMessage 空状态提示文案
- * @param emptyChecker 自定义空判断，返回 true 则广播 Empty，否则广播 Success
+ * @param emptyMessage 空态提示文案
+ * @param emptyChecker 自定义空判断，true → Empty；默认见 [isConsideredEmpty]
  */
 suspend fun <T> Result<T>.broadcastTo(
-    flow: MutableSharedFlow<UiEvent>,
+    flow: MutableSharedFlow<UiEvent<T>>,
     tag: String = "",
     emptyMessage: String? = null,
     emptyChecker: (T) -> Boolean = { it.isConsideredEmpty() },
@@ -324,4 +287,26 @@ suspend fun <T> Result<T>.broadcastTo(
     }.onFailure { e ->
         flow.broadcastFailure(message = e.message, cause = e, tag = tag)
     }
+}
+
+// ==================== 内置空判断 ====================
+
+/**
+ * 内置空判断逻辑，覆盖常见集合与字符串类型。
+ *
+ * | 类型                        | 空条件             |
+ * |-----------------------------|--------------------|
+ * | [Collection] / [Array]      | isEmpty()          |
+ * | [Map]                       | isEmpty()          |
+ * | [String]                    | isBlank()          |
+ * | 其他类型（含 Unit / 对象）  | 永远视为非空       |
+ *
+ * ⚠️ 业务对象（如 data class）永远返回 false，需传入自定义 emptyChecker。
+ */
+internal fun <T> T.isConsideredEmpty(): Boolean = when (this) {
+    is Collection<*> -> isEmpty()
+    is Map<*, *>     -> isEmpty()
+    is String        -> isBlank()
+    is Array<*>      -> isEmpty()
+    else             -> false
 }
