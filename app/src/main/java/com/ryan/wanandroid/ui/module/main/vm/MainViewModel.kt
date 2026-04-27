@@ -60,9 +60,6 @@ class MainViewModel : BaseViewModel() {
     
     
     fun update() {
-        viewModelScope.launch {
-        
-        }
         request{ MainRequest.update(rxLife, it) }.onSuccess {
             viewModelScope.launch {
                 _appUpdateEvent.emit(AppUpdateResult(Result.success(it.toModel()), false))

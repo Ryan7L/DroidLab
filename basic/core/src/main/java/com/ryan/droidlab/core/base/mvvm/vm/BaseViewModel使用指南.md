@@ -1,7 +1,7 @@
 # BaseViewModel / UiState / UiEvent 使用指南
 
 > 适用版本：`com.ryan.droidlab.core.base.mvvm.vm`  
-> 阅读时间：约 20 分钟
+> 阅读时间：约 25 分钟
 
 ---
 
@@ -23,17 +23,19 @@
 ## 1. 架构概览
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                      BaseViewModel                       │
-│                                                          │
-│  createUiStateFlow()  →  StateFlow   →  UI 持久渲染状态  │
-│  createEventChannel() →  Channel     →  一次性 UI 事件   │
-│  createBroadcastFlow()→  SharedFlow  →  多订阅者广播     │
-│                                                          │
-│  requestAsState()     →  结果写入 StateFlow              │
-│  requestWithLoading() →  Loading 用 State，结果用 Event  │
-│  requestAsEvent()     →  纯事件，无 Loading 遮罩         │
-└─────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│                         BaseViewModel                             │
+│                                                                   │
+│  createUiStateFlow()   →  StateFlow    →  UI 持久渲染状态         │
+│  createEventChannel()  →  Channel      →  单消费者一次性 UI 事件  │
+│  createBroadcastFlow() →  SharedFlow   →  多订阅者广播            │
+│                                                                   │
+│  requestAsState()          →  结果写入 StateFlow（持久展示）      │
+│  requestWithLoading()      →  Loading 用 State，结果用 Channel    │
+│  requestAsEvent()          →  纯 Channel 事件，无 Loading 遮罩    │
+│  requestWithBroadcast()    →  Loading 用 State，结果用 SharedFlow │
+│  requestAsBroadcast()      →  纯 SharedFlow 广播，无 Loading 遮罩 │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 三种载体职责一句话总结：
@@ -41,8 +43,8 @@
 | 载体 | 问的问题 | 典型场景 |
 |------|----------|----------|
 | `StateFlow` | **页面现在是什么状态？** | Loading / 列表数据 / 错误页 |
-| `Channel` | **刚才发生了什么事？** | 导航、Toast、弹窗 |
-| `SharedFlow` | **所有人都需要知道这件事** | 主题切换、全局登出 |
+| `Channel` | **刚才发生了什么事？（只有我需要知道）** | 导航、Toast、弹窗（单页面） |
+| `SharedFlow` | **所有人都需要知道这件事** | 主题切换、全局登出、跨页面结果同步 |
 
 ---
 
@@ -347,10 +349,10 @@ viewLifecycleOwner.lifecycleScope.launch {
 
 ## 6. 网络请求封装 — request 系列
 
-框架提供三个 `ViewModel` 扩展函数，覆盖最常见的请求场景，免去重复书写
+框架提供五个 `ViewModel` 扩展函数，覆盖所有常见请求场景，免去重复书写
 `emitLoading / runCatching / emitSuccess` 的模板代码。
 
-### 6.1 三种模式一览
+### 6.1 五种模式一览
 
 ```
 我要做这个请求时……
@@ -358,18 +360,22 @@ viewLifecycleOwner.lifecycleScope.launch {
 ├─ 结果需要持久展示在页面上（列表、详情）
 │   └─→  requestAsState()
 │
-├─ 需要 Loading 遮罩，但结果是一次性的（表单提交、编辑保存）
-│   └─→  requestWithLoading()
+├─ 需要 Loading 遮罩，结果是一次性的
+│   ├─ 只有当前页面关心结果  →  requestWithLoading()   （Channel）
+│   └─ 多个页面都关心结果    →  requestWithBroadcast()  （SharedFlow）
 │
-└─ 静默操作，无 Loading 遮罩（点赞、删除、收藏）
-    └─→  requestAsEvent()
+└─ 静默操作，无 Loading 遮罩
+    ├─ 只有当前页面关心结果  →  requestAsEvent()        （Channel）
+    └─ 多个页面都关心结果    →  requestAsBroadcast()    （SharedFlow）
 ```
 
-| 方法 | Loading | 结果去向 | 典型场景 |
-|------|---------|----------|----------|
-| `requestAsState` | `UiState.Loading` | 写入 `StateFlow`，页面持久展示 | 列表加载、详情拉取 |
-| `requestWithLoading` | `UiState.Loading` | 发送 `UiEvent.Result`，一次性消费 | 表单提交、编辑保存 |
-| `requestAsEvent` | 无 | 发送 `UiEvent.Result`，一次性消费 | 删除、点赞、收藏 |
+| 方法 | Loading | 结果载体 | 消费者数量 | 典型场景 |
+|------|---------|----------|------------|----------|
+| `requestAsState` | `UiState.Loading` | `StateFlow`（持久） | 单页面 | 列表加载、详情拉取 |
+| `requestWithLoading` | `UiState.Loading` | `Channel`（一次性） | **单一** | 表单提交、编辑保存 |
+| `requestAsEvent` | 无 | `Channel`（一次性） | **单一** | 删除、点赞、收藏 |
+| `requestWithBroadcast` | `UiState.Loading` | `SharedFlow`（广播） | **多个** | 编辑保存后同步多页面 |
+| `requestAsBroadcast` | 无 | `SharedFlow`（广播） | **多个** | 关注/取关状态跨页同步 |
 
 ---
 
@@ -422,11 +428,11 @@ fun loadDetail(id: String) {
 
 ---
 
-### 6.3 requestWithLoading — 状态 + 事件模式
+### 6.3 requestWithLoading — 状态 + Channel 事件模式
 
 **状态流转**：`Idle → Loading → Idle`（Loading 结束后自动重置，结果通过 `UiEvent.Result` 通知）
 
-适合"有全屏遮罩、但完成后需要导航离开或弹 Toast"的操作型请求。
+适合"有全屏遮罩、但完成后需要导航离开或弹 Toast"的操作型请求，且**只有当前页面关心结果**。
 
 ```kotlin
 fun submitForm(form: Form) {
@@ -483,9 +489,9 @@ viewModel.events.collect { event ->
 
 ---
 
-### 6.4 requestAsEvent — 纯事件模式
+### 6.4 requestAsEvent — 纯 Channel 事件模式
 
-无 Loading 遮罩，结果直接以 `UiEvent.Result` 发送。适合静默的后台操作。
+无 Loading 遮罩，结果直接以 `UiEvent.Result` 发送到 Channel。适合**只有当前页面关心结果**的静默操作。
 
 ```kotlin
 fun deleteItem(id: String) {
@@ -525,17 +531,152 @@ viewModel.events.collect { event ->
 
 ---
 
-### 6.5 公共参数说明
+### 6.5 requestWithBroadcast — 状态 + SharedFlow 广播模式
 
-所有三个方法共享以下参数，含义一致：
+**状态流转**：`Idle → Loading → Idle`（Loading 结束后自动重置，结果广播至 SharedFlow）
+
+适合"有全屏遮罩，且**多个页面需要同时响应**操作结果"的场景。
+
+```kotlin
+class EditProfileViewModel : BaseViewModel() {
+
+    // 专用 Loading 状态
+    private val _loadingState = createUiStateFlow<Unit>()
+    val loadingState = _loadingState.asStateFlow()
+
+    // 广播流：编辑完成后通知所有展示用户信息的页面刷新
+    // capacity=1 对于低频操作足够，若担心丢失可适当调大
+    private val _profileUpdateBroadcast = createBroadcastFlow<UiEvent>(capacity = 1)
+    val profileUpdateBroadcast = _profileUpdateBroadcast.asSharedFlow()
+
+    fun saveProfile(profile: Profile) {
+        requestWithBroadcast(
+            state          = _loadingState,
+            broadcastFlow  = _profileUpdateBroadcast,
+            tag            = "save_profile",
+            onError        = { e -> logger.report(e) },
+            block          = { repository.updateProfile(profile) }
+        )
+    }
+}
+```
+
+**UI 层**：`loadingState` 控制遮罩，`profileUpdateBroadcast` 由多个订阅者各自处理：
+
+```kotlin
+// Fragment A（编辑页）：保存成功后关闭页面
+viewLifecycleOwner.lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch {
+            viewModel.loadingState.collect { state ->
+                when (state) {
+                    is UiState.Loading -> showLoadingDialog()
+                    is UiState.Idle    -> hideLoadingDialog()
+                    else               -> Unit
+                }
+            }
+        }
+        launch {
+            viewModel.profileUpdateBroadcast.collect { event ->
+                if (event is UiEvent.Result.Success<*> && event.tag == "save_profile") {
+                    showToast("保存成功")
+                    findNavController().navigateUp()
+                }
+            }
+        }
+    }
+}
+
+// Fragment B（个人主页）：感知更新后刷新展示
+viewLifecycleOwner.lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.profileUpdateBroadcast.collect { event ->
+            if (event is UiEvent.Result.Success<*> && event.tag == "save_profile") {
+                refreshUserInfo(event.data as Profile)
+            }
+        }
+    }
+}
+```
+
+---
+
+### 6.6 requestAsBroadcast — 纯 SharedFlow 广播模式
+
+无 Loading 遮罩，结果直接广播至 SharedFlow。适合**多个页面需要同时感知**的静默操作。
+
+```kotlin
+class SocialViewModel : BaseViewModel() {
+
+    // 关注状态广播：所有展示该用户的页面均需同步
+    private val _followBroadcast = createBroadcastFlow<UiEvent>(capacity = 16)
+    val followBroadcast = _followBroadcast.asSharedFlow()
+
+    fun toggleFollow(userId: String) {
+        requestAsBroadcast(
+            broadcastFlow = _followBroadcast,
+            tag           = "follow_$userId",
+            block         = { repository.toggleFollow(userId) }
+        )
+    }
+
+    // 也可以用 broadcastTo 扩展手动发送
+    fun likePost(postId: String) {
+        viewModelScope.launch {
+            runCatching { repository.likePost(postId) }
+                .broadcastTo(_followBroadcast, tag = "like_$postId") { false }
+        }
+    }
+}
+```
+
+**UI 层**：各页面独立订阅，各自处理自身逻辑：
+
+```kotlin
+// 用户列表页：更新关注按钮状态
+viewLifecycleOwner.lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.followBroadcast.collect { event ->
+            when (event) {
+                is UiEvent.Result.Success<*> -> {
+                    val isFollowing = event.data as Boolean
+                    // tag 格式：follow_{userId}，从中解析 userId
+                    val userId = event.tag.removePrefix("follow_")
+                    adapter.updateFollowState(userId, isFollowing)
+                }
+                is UiEvent.Result.Failure -> showToast(event.message ?: "操作失败")
+                else -> Unit
+            }
+        }
+    }
+}
+
+// 用户详情页：同步更新自身的关注按钮
+viewLifecycleOwner.lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.followBroadcast.collect { event ->
+            if (event is UiEvent.Result.Success<*> &&
+                event.tag == "follow_${viewModel.currentUserId}") {
+                updateFollowButton(event.data as Boolean)
+            }
+        }
+    }
+}
+```
+
+---
+
+### 6.7 公共参数说明
+
+所有五个方法共享以下参数，含义一致：
 
 | 参数 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
 | `emptyMessage` | `String?` | `null` | 触发 Empty 时的提示文案 |
 | `emptyChecker` | `(T) -> Boolean` | 见下方 | 自定义空判断，返回 `true` 触发 Empty |
 | `dispatcher` | `CoroutineDispatcher` | `Dispatchers.IO` | 请求执行的协程调度器 |
-| `onSuccess` | `((T) -> Unit)?` | `null` | 成功副作用（埋点/日志），在状态写入前执行 |
-| `onError` | `((Throwable) -> Unit)?` | `null` | 失败副作用（错误上报），在状态写入前执行 |
+| `onSuccess` | `((T) -> Unit)?` | `null` | 成功副作用（埋点/日志），在结果写入前执行 |
+| `onError` | `((Throwable) -> Unit)?` | `null` | 失败副作用（错误上报），在结果写入前执行 |
 | `block` | `suspend () -> T` | 必填 | 实际的挂起请求函数 |
 
 **默认 `emptyChecker` 规则**（与 `emitSuccessOrEmpty` 一致）：
@@ -549,7 +690,7 @@ viewModel.events.collect { event ->
 
 ---
 
-### 6.6 注意事项
+### 6.8 注意事项
 
 **① 非集合类型务必传 emptyChecker**
 
@@ -566,29 +707,28 @@ requestAsState(
 )
 ```
 
-**② requestWithLoading 的 state 可以是专用的 loadingState**
+**② requestWithLoading / requestWithBroadcast 的 state 建议使用专用 loadingState**
 
-不一定要复用列表/详情的 state，可以单独定义一个仅用于控制 Loading 遮罩的 state，
-语义更清晰，也避免旋转屏幕后重放无关的旧状态：
+不要复用列表/详情的业务 state，用独立的 `UiState<Unit>` 控制 Loading 遮罩，
+旋转屏幕后不会重放旧的业务数据状态：
 
 ```kotlin
-// 专用 Loading 状态，不携带业务数据
+// ✅ 专用 Loading 状态，不携带业务数据
 private val _loadingState = createUiStateFlow<Unit>()
 val loadingState = _loadingState.asStateFlow()
 
 fun submitForm(form: Form) {
-    requestWithLoading(
-        state        = _loadingState,
-        eventChannel = _eventChannel,
-        tag          = "submit",
-        block        = { repository.submit(form) }
-    )
+    requestWithLoading(state = _loadingState, eventChannel = _eventChannel, ...)
+}
+
+fun saveAndNotify(data: EditData) {
+    requestWithBroadcast(state = _loadingState, broadcastFlow = _resultBroadcast, ...)
 }
 ```
 
 **③ 并发请求需注意 state 的竞争**
 
-同一个 `state` 被多个请求共享时，后发出的 Loading 可能被先完成的请求覆盖为 Success/Error：
+同一个 `state` 被多个请求共享时，后发出的 Loading 可能被先完成的请求覆盖为 Idle：
 
 ```kotlin
 // ❌ 危险：两个请求共享同一个 state，结果相互覆盖
@@ -600,16 +740,27 @@ private val _stateA = createUiStateFlow<A>()
 private val _stateB = createUiStateFlow<B>()
 ```
 
-**④ dispatcher 仅用于执行 block，回调在主线程**
+**④ requestWithBroadcast / requestAsBroadcast 的 SharedFlow 溢出策略**
 
-`onSuccess`、`onError` 以及所有 `emitXxx` 调用均在 `viewModelScope`（主线程）中执行，
+广播流默认 `onBufferOverflow = DROP_OLDEST`，短时间内高频触发同一操作时，
+旧的未消费结果会被**静默丢弃**。对于低频的用户操作（提交、保存、关注）这是可接受的；
+若需要保证不丢失，请在 `createBroadcastFlow` 中调大 `capacity`：
+
+```kotlin
+// 高频广播（如实时点赞计数同步）：适当增大缓冲
+private val _likeBroadcast = createBroadcastFlow<UiEvent>(capacity = 64)
+```
+
+**⑤ dispatcher 仅用于执行 block，回调在主线程**
+
+`onSuccess`、`onError` 以及所有 `emitXxx` / 广播调用均在 `viewModelScope`（主线程）中执行，
 `block` 内的挂起函数才在 `dispatcher`（默认 IO）上运行：
 
 ```kotlin
-requestAsState(
-    state     = _state,
+requestAsBroadcast(
+    broadcastFlow = _resultBroadcast,
     onSuccess = { data ->
-        // ✅ 此处在主线程，可以直接操作 UI 相关对象
+        // ✅ 此处在主线程，可以直接操作状态
         Log.d("TAG", "success on ${Thread.currentThread().name}")
     },
     block = {
@@ -619,15 +770,15 @@ requestAsState(
 )
 ```
 
-**⑤ block 内抛出的异常会被自动捕获**
+**⑥ block 内抛出的异常会被自动捕获**
 
 `runCatching` 包裹了整个 `block`，无需在 `block` 内部 try-catch，
 直接 throw 或让异常自然传播即可：
 
 ```kotlin
-// ✅ 异常会被自动捕获，转为 UiState.Error 或 UiEvent.Result.Failure
-requestAsState(
-    state = _state,
+// ✅ 异常会自动转为 UiEvent.Result.Failure 广播出去
+requestAsBroadcast(
+    broadcastFlow = _resultBroadcast,
     block = {
         val result = repository.fetch()
         if (result.code != 200) throw ApiException(result.message)
@@ -665,7 +816,7 @@ class LegacyViewModel : BaseViewModel() {
 
 ## 8. 完整使用示例
 
-以"文章列表页"为例，展示三种载体与 request 系列方法的协同使用：
+以"文章列表页"为例，展示五种模式的协同使用：
 
 ### 8.1 ViewModel
 
@@ -676,30 +827,30 @@ class ArticleViewModel : BaseViewModel() {
     private val _listState = createUiStateFlow<List<Article>>()
     val listState = _listState.asStateFlow()
 
-    // ② 专用 Loading 状态（用于 requestWithLoading）
+    // ② 专用 Loading 状态（用于 requestWithLoading / requestWithBroadcast）
     private val _loadingState = createUiStateFlow<Unit>()
     val loadingState = _loadingState.asStateFlow()
 
-    // ③ 一次性事件：导航、Toast、操作结果
+    // ③ 当前页面一次性事件：导航、Toast、操作结果（单消费者）
     private val _eventChannel = createEventChannel()
     val events = _eventChannel.asEventFlow()
 
-    // ④ 广播（通知其他页面刷新）
-    private val _refreshBroadcast = createBroadcastFlow<Unit>()
-    val refreshBroadcast = _refreshBroadcast.asSharedFlow()
+    // ④ 跨页面广播（通知其他页面同步操作结果）
+    private val _articleBroadcast = createBroadcastFlow<UiEvent>(capacity = 16)
+    val articleBroadcast = _articleBroadcast.asSharedFlow()
 
     // 列表加载（纯状态模式）
     fun loadArticles(page: Int = 1) {
         requestAsState(
-            state       = _listState,
-            loadingType = if (page == 1) UiState.Loading.Type.DIALOG
-                          else UiState.Loading.Type.BAR,
+            state        = _listState,
+            loadingType  = if (page == 1) UiState.Loading.Type.DIALOG
+                           else UiState.Loading.Type.BAR,
             emptyMessage = "暂无文章",
             block        = { repository.getArticles(page) }
         )
     }
 
-    // 提交评论（状态 + 事件模式：有 Loading 遮罩，结果一次性通知）
+    // 提交评论（状态 + Channel 事件：有 Loading 遮罩，只有当前页需要响应结果）
     fun submitComment(content: String) {
         requestWithLoading(
             state        = _loadingState,
@@ -710,14 +861,32 @@ class ArticleViewModel : BaseViewModel() {
         )
     }
 
-    // 删除文章（纯事件模式：静默操作，无 Loading 遮罩）
+    // 删除文章（纯 Channel 事件：当前页静默操作）
     fun deleteArticle(id: String) {
         requestAsEvent(
             eventChannel = _eventChannel,
             tag          = "delete",
             block        = { repository.delete(id) }
         )
-        _refreshBroadcast.broadcast(Unit)   // 通知其他页面刷新
+    }
+
+    // 置顶文章（状态 + SharedFlow 广播：有 Loading 遮罩，列表页和详情页都需要感知结果）
+    fun pinArticle(id: String) {
+        requestWithBroadcast(
+            state         = _loadingState,
+            broadcastFlow = _articleBroadcast,
+            tag           = "pin",
+            block         = { repository.pinArticle(id) }
+        )
+    }
+
+    // 点赞（纯 SharedFlow 广播：无遮罩，多处展示同一文章需要同步点赞状态）
+    fun likeArticle(id: String) {
+        requestAsBroadcast(
+            broadcastFlow = _articleBroadcast,
+            tag           = "like_$id",
+            block         = { repository.likeArticle(id) }
+        )
     }
 
     // 手动导航（无需请求，直接发事件）
@@ -755,7 +924,7 @@ class ArticleFragment : Fragment() {
                     }
                 }
 
-                // 收集 Loading 状态（用于提交评论的遮罩）
+                // 收集 Loading 状态（提交评论 / 置顶的遮罩）
                 launch {
                     viewModel.loadingState.collect { state ->
                         when (state) {
@@ -766,7 +935,7 @@ class ArticleFragment : Fragment() {
                     }
                 }
 
-                // 收集一次性事件
+                // 收集当前页面一次性事件（Channel）
                 launch {
                     viewModel.events.collect { event ->
                         when (event) {
@@ -782,9 +951,29 @@ class ArticleFragment : Fragment() {
                                     showToast("删除成功")
                                 }
                             }
-                            is UiEvent.Result.Failure    ->
+                            is UiEvent.Result.Failure ->
                                 showSnackbar(event.message ?: "操作失败")
                             else -> Unit
+                        }
+                    }
+                }
+
+                // 收集跨页面广播（SharedFlow）
+                launch {
+                    viewModel.articleBroadcast.collect { event ->
+                        when {
+                            event is UiEvent.Result.Success<*> && event.tag == "pin" -> {
+                                showToast("置顶成功")
+                                viewModel.loadArticles() // 刷新列表
+                            }
+                            event is UiEvent.Result.Success<*>
+                                && event.tag.startsWith("like_") -> {
+                                val articleId = event.tag.removePrefix("like_")
+                                adapter.updateLikeState(articleId, event.data as Boolean)
+                            }
+                            event is UiEvent.Result.Failure -> {
+                                showSnackbar(event.message ?: "操作失败")
+                            }
                         }
                     }
                 }
@@ -812,16 +1001,28 @@ class ArticleFragment : Fragment() {
 │   └─→  UiState + StateFlow
 │       └─ 请求封装 → requestAsState()
 │
-├─ 操作后触发一次性 UI 响应
-│   ├─ 需要 Loading 遮罩 → requestWithLoading()
-│   │   └─ State 控制 Loading，Event 接收结果
-│   ├─ 不需要 Loading 遮罩 → requestAsEvent()
-│   │   └─ 直接发 UiEvent.Result
+├─ 操作后触发一次性 UI 响应（只有当前页面关心）
+│   ├─ 需要 Loading 遮罩 → requestWithLoading()        （Channel）
+│   ├─ 不需要 Loading 遮罩 → requestAsEvent()          （Channel）
 │   └─ 非请求触发（点击导航等）→ channel.sendEvent(UiEvent.xxx)
 │
-└─ 多个页面需要同时响应
+├─ 操作后触发多页面同步响应
+│   ├─ 需要 Loading 遮罩 → requestWithBroadcast()      （SharedFlow）
+│   ├─ 不需要 Loading 遮罩 → requestAsBroadcast()      （SharedFlow）
+│   └─ 非请求触发（全局状态广播）→ broadcastFlow.broadcast(value)
+│
+└─ 多个页面需要同时响应（非请求触发）
     └─→  SharedFlow（createBroadcastFlow）
 ```
+
+**Channel vs SharedFlow 事件对比**：
+
+| 维度 | Channel（`requestWithLoading` / `requestAsEvent`） | SharedFlow（`requestWithBroadcast` / `requestAsBroadcast`） |
+|------|----------------------------------------------------|-------------------------------------------------------------|
+| 消费者数量 | 单一 | 多个 |
+| 屏幕旋转后事件 | 缓冲保留，重新收集仍可收到 | `replay=0` 时不重放（默认）|
+| 事件丢失风险 | 无（UNLIMITED 缓冲） | 缓冲满时 DROP_OLDEST |
+| 典型场景 | 当前页导航、Toast、提交反馈 | 跨页数据同步、全局操作通知 |
 
 ---
 
@@ -864,6 +1065,8 @@ lifecycleScope.launch {
 }
 ```
 
+> 此规则同样适用于收集 `articleBroadcast` 等 SharedFlow 广播流。
+
 ### 10.3 ⚠️ 非集合类型不要依赖默认 emptyChecker
 
 ```kotlin
@@ -873,23 +1076,25 @@ _userState.emitSuccessOrEmpty(user)
 // ✅ 正确：业务对象必须传入自定义 emptyChecker
 _userState.emitSuccessOrEmpty(user) { it.id == null }
 
-// request 系列同理
-requestAsState(
-    state        = _userState,
-    emptyChecker = { it.id.isBlank() },
-    block        = { repository.getUser(id) }
+// request 系列同理（包括 requestWithBroadcast / requestAsBroadcast）
+requestAsBroadcast(
+    broadcastFlow = _resultBroadcast,
+    emptyChecker  = { it.id.isBlank() },
+    block         = { repository.getUser(id) }
 )
 ```
 
-### 10.4 不要在 UI 层直接操作 MutableStateFlow / Channel
+### 10.4 不要在 UI 层直接操作 MutableStateFlow / Channel / SharedFlow
 
 ```kotlin
 // ❌ 错误：UI 层不应持有可写引用
 viewModel._listState.value = UiState.Idle
+viewModel._articleBroadcast.tryEmit(event)
 
 // ✅ 正确：ViewModel 只暴露只读的 StateFlow 和 Flow
 val listState: StateFlow<UiState<List<Article>>>   // ViewModel 暴露
 val events: Flow<UiEvent>                          // ViewModel 暴露
+val articleBroadcast: SharedFlow<UiEvent>          // ViewModel 暴露
 ```
 
 ### 10.5 SharedFlow 的 DROP_OLDEST 可能静默丢弃事件
@@ -904,7 +1109,21 @@ repeat(20) { _broadcastFlow.broadcast(event) }
 
 解决方案：调大 `capacity`，或对于不允许丢失的事件改用 `Channel`。
 
-### 10.6 Navigate 的 args 避免传入不可序列化对象
+### 10.6 requestWithBroadcast / requestAsBroadcast 的 broadcastFlow 类型
+
+两个方法要求传入 `MutableSharedFlow<UiEvent>`，即通过 `createBroadcastFlow<UiEvent>()` 创建。
+不要传入业务数据类型的 SharedFlow（如 `MutableSharedFlow<Profile>`），
+以保持事件封装的一致性，便于在 UI 层统一分发处理：
+
+```kotlin
+// ❌ 不推荐：直接广播裸数据，无法携带 tag / 错误信息
+private val _profileBroadcast = createBroadcastFlow<Profile>()
+
+// ✅ 推荐：广播 UiEvent，统一 Success / Empty / Failure 语义
+private val _profileBroadcast = createBroadcastFlow<UiEvent>()
+```
+
+### 10.7 Navigate 的 args 避免传入不可序列化对象
 
 ```kotlin
 // ❌ 错误：复杂对象可能在进程恢复时崩溃
@@ -914,26 +1133,26 @@ UiEvent.Navigate(route = "detail", args = mapOf("user" to userObject))
 UiEvent.Navigate(route = "detail/${user.id}")
 ```
 
-### 10.7 requestWithLoading 的 state 避免与列表 state 混用
+### 10.8 requestWithLoading / requestWithBroadcast 的 state 避免与列表 state 混用
 
 ```kotlin
-// ❌ 容易造成混乱：提交完成后列表 state 被重置为 Idle
-fun submitForm(form: Form) {
-    requestWithLoading(
-        state        = _listState,   // ← 列表 state 不应用于控制提交 Loading
-        eventChannel = _eventChannel,
-        block        = { repository.submit(form) }
+// ❌ 容易造成混乱：操作完成后列表 state 被重置为 Idle
+fun saveAndBroadcast(data: EditData) {
+    requestWithBroadcast(
+        state         = _listState,        // ← 列表 state 不应用于控制提交 Loading
+        broadcastFlow = _resultBroadcast,
+        block         = { repository.save(data) }
     )
 }
 
 // ✅ 使用独立的 loadingState 控制遮罩
 private val _loadingState = createUiStateFlow<Unit>()
 
-fun submitForm(form: Form) {
-    requestWithLoading(
-        state        = _loadingState,
-        eventChannel = _eventChannel,
-        block        = { repository.submit(form) }
+fun saveAndBroadcast(data: EditData) {
+    requestWithBroadcast(
+        state         = _loadingState,
+        broadcastFlow = _resultBroadcast,
+        block         = { repository.save(data) }
     )
 }
 ```

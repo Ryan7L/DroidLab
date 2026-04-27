@@ -1,6 +1,7 @@
 package com.ryan.droidlab.core.base.mvvm.vm
 
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 /**
  * UI 事件封装类，用于 ViewModel → UI 的一次性通信。
@@ -251,4 +252,76 @@ internal fun <T> T.isConsideredEmpty(): Boolean = when (this) {
     is String        -> isBlank()
     is Array<*>      -> isEmpty()
     else             -> false
+}
+
+// ==================== SharedFlow<UiEvent> 广播发送扩展 ====================
+
+/**
+ * 向 [MutableSharedFlow]<[UiEvent]> 广播 [UiEvent.Result.Success] 事件。
+ *
+ * 在协程上下文中通过 `emit` 发送，遵循 SharedFlow 的缓冲溢出策略（默认 DROP_OLDEST）。
+ *
+ * @param data 成功数据
+ * @param tag  操作来源标识，用于区分同一广播流中的多个操作
+ */
+suspend fun <T> MutableSharedFlow<UiEvent>.broadcastSuccess(data: T, tag: String = "") {
+    emit(UiEvent.Result.Success(data = data, tag = tag))
+}
+
+/**
+ * 向 [MutableSharedFlow]<[UiEvent]> 广播 [UiEvent.Result.Empty] 事件。
+ *
+ * @param message 空状态提示文案
+ * @param tag     操作来源标识
+ */
+suspend fun MutableSharedFlow<UiEvent>.broadcastEmpty(message: String? = null, tag: String = "") {
+    emit(UiEvent.Result.Empty(message = message, tag = tag))
+}
+
+/**
+ * 向 [MutableSharedFlow]<[UiEvent]> 广播 [UiEvent.Result.Failure] 事件。
+ *
+ * @param message 错误描述
+ * @param code    错误码
+ * @param cause   原始异常
+ * @param tag     操作来源标识
+ */
+suspend fun MutableSharedFlow<UiEvent>.broadcastFailure(
+    message: String? = null,
+    code: Int? = null,
+    cause: Throwable? = null,
+    tag: String = "",
+) {
+    emit(UiEvent.Result.Failure(message = message, code = code, cause = cause, tag = tag))
+}
+
+/**
+ * 根据 [Result] 自动分发为对应的 [UiEvent.Result] 并广播至 [MutableSharedFlow]。
+ *
+ * 对应 Channel 版本的 [Result.sendTo]，语义相同，目标载体为 SharedFlow。
+ *
+ * 用法：
+ * ```kotlin
+ * runCatching { repository.follow(userId) }
+ *     .broadcastTo(_followBroadcast, tag = "follow") { false }
+ * // 关注操作结果类型为 Unit，永远视为非空，故 emptyChecker 直接返回 false
+ * ```
+ *
+ * @param flow         目标 SharedFlow
+ * @param tag          操作来源标识
+ * @param emptyMessage 空状态提示文案
+ * @param emptyChecker 自定义空判断，返回 true 则广播 Empty，否则广播 Success
+ */
+suspend fun <T> Result<T>.broadcastTo(
+    flow: MutableSharedFlow<UiEvent>,
+    tag: String = "",
+    emptyMessage: String? = null,
+    emptyChecker: (T) -> Boolean = { it.isConsideredEmpty() },
+) {
+    onSuccess { data ->
+        if (emptyChecker(data)) flow.broadcastEmpty(emptyMessage, tag)
+        else flow.broadcastSuccess(data, tag)
+    }.onFailure { e ->
+        flow.broadcastFailure(message = e.message, cause = e, tag = tag)
+    }
 }
