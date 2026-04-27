@@ -236,18 +236,4 @@ fun <T> MutableStateFlow<UiState<T>>.emitSuccessOrEmpty(
     else UiState.Success(data)
 }
 
-/**
- * 内置空判断逻辑，覆盖常见集合与字符串类型。
- *
- * - [Collection]、[Array] → [Collection.isEmpty] / [Array.isEmpty]
- * - [Map]                 → [Map.isEmpty]
- * - [String]              → [String.isBlank]（空字符串或纯空白均视为空）
- * - 其他类型              → false（视为非空，交由业务层自定义判断）
- */
-private fun <T> T.isConsideredEmpty(): Boolean = when (this) {
-    is Collection<*> -> isEmpty()
-    is Map<*, *> -> isEmpty()
-    is String -> isBlank()
-    is Array<*> -> isEmpty()
-    else -> false
-}
+
