@@ -8,6 +8,7 @@ import com.ryan.wanandroid.model.dto.AppUpdateDto
 import com.ryan.wanandroid.model.mapper.toModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.http.request.MainRequest
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
@@ -15,11 +16,11 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 class AboutViewModel : BaseViewModel() {
 
     // App 更新
-    private val _appVersionEvent = createEvent<UiState<AppVersionResult>>()
+    private val _appVersionEvent = MutableSharedFlow<Result<AppVersionResult>>()//createEvent<UiState<AppVersionResult>>()
     val appVersionEvent = _appVersionEvent.asSharedFlow()
 
     // Beta 更新
-    private val _batesVersionEvent = createEvent<UiState<AppVersionResult>>()
+    private val _batesVersionEvent = MutableSharedFlow<Result<AppVersionResult>>()//createEvent<UiState<AppVersionResult>>()
     val batesVersionEvent = _batesVersionEvent.asSharedFlow()
 
     /**
@@ -30,28 +31,39 @@ class AboutViewModel : BaseViewModel() {
 
             override fun onStart() {
 //                showLoadingBar()
-                viewModelScope.launch {
-                    _appVersionEvent.emit(
-                        UiState.Loading(UiState.Loading.Type.BAR))
-                }
+//                viewModelScope.launch {
+//                    _appVersionEvent.emit(
+//                        UiState.Loading(UiState.Loading.Type.BAR))
+//                }
             }
 
             override fun onSuccess(code: Int, data: AppUpdateDto) {
                 viewModelScope.launch {
-                    _appVersionEvent.emit(
-                        UiState.Success(
-                        AppVersionResult(
-                            updateType = updateType,
-                            result = Result.success(data.toModel())
-                        )
-                    ))
+//                    _appVersionEvent.emit(
+//                        UiState.Success(
+//                        AppVersionResult(
+//                            updateType = updateType,
+//                            result = Result.success(data.toModel())
+//                        )
+//                    ))
+                    _appVersionEvent.emit(Result.success(AppVersionResult(
+                        updateType = updateType,
+                        result = Result.success(data.toModel())
+                    )))
                 }
             }
 
             override fun onFailed(code: Int, msg: String) {
                 viewModelScope.launch {
+//                    _appVersionEvent.emit(
+//                        UiState.Success(
+//                            AppVersionResult(
+//                                updateType = updateType,
+//                                result = Result.failure(Exception(msg))
+//                            )
+//                        ))
                     _appVersionEvent.emit(
-                        UiState.Success(
+                        Result.success(
                             AppVersionResult(
                                 updateType = updateType,
                                 result = Result.failure(Exception(msg))
@@ -63,8 +75,15 @@ class AboutViewModel : BaseViewModel() {
 
             override fun onError(handle: ExceptionHandle) {
                 viewModelScope.launch {
+//                    _appVersionEvent.emit(
+//                        UiState.Success(
+//                            AppVersionResult(
+//                                updateType = updateType,
+//                                result = Result.failure( Exception("Unknown Error"))
+//                            )
+//                        ))
                     _appVersionEvent.emit(
-                        UiState.Success(
+                        Result.success(
                             AppVersionResult(
                                 updateType = updateType,
                                 result = Result.failure( Exception("Unknown Error"))
@@ -86,16 +105,24 @@ class AboutViewModel : BaseViewModel() {
         MainRequest.betaUpdate(rxLife, object : RequestListener<AppUpdateDto> {
 
             override fun onStart() {
-                viewModelScope.launch {
-                    _appVersionEvent.emit(
-                        UiState.Loading(UiState.Loading.Type.BAR))
-                }
+//                viewModelScope.launch {
+//                    _appVersionEvent.emit(
+//                        UiState.Loading(UiState.Loading.Type.BAR))
+//                }
             }
 
             override fun onSuccess(code: Int, data: AppUpdateDto) {
                 viewModelScope.launch {
+//                    _batesVersionEvent.emit(
+//                        UiState.Success(
+//                            AppVersionResult(
+//                                updateType = updateType,
+//                                result = Result.success(data.toModel())
+//                            )
+//                        )
+//                    )
                     _batesVersionEvent.emit(
-                        UiState.Success(
+                        Result.success(
                             AppVersionResult(
                                 updateType = updateType,
                                 result = Result.success(data.toModel())
@@ -107,27 +134,27 @@ class AboutViewModel : BaseViewModel() {
 
             override fun onFailed(code: Int, msg: String) {
                 viewModelScope.launch {
-                    _batesVersionEvent.emit(
-                        UiState.Success(
-                            AppVersionResult(
-                                updateType = updateType,
-                                result = Result.failure(Exception(msg))
-                            )
-                        )
-                    )
+//                    _batesVersionEvent.emit(
+//                        UiState.Success(
+//                            AppVersionResult(
+//                                updateType = updateType,
+//                                result = Result.failure(Exception(msg))
+//                            )
+//                        )
+//                    )
                 }
             }
 
             override fun onError(handle: ExceptionHandle) {
                 viewModelScope.launch {
-                    _batesVersionEvent.emit(
-                        UiState.Success(
-                            AppVersionResult(
-                                updateType = updateType,
-                                result = Result.failure(Exception("Unknown Error"))
-                            )
-                        )
-                    )
+//                    _batesVersionEvent.emit(
+//                        UiState.Success(
+//                            AppVersionResult(
+//                                updateType = updateType,
+//                                result = Result.failure(Exception("Unknown Error"))
+//                            )
+//                        )
+//                    )
                 }
             }
 

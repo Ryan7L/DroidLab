@@ -8,6 +8,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.core.RxLife
@@ -20,6 +22,7 @@ import per.goweii.rxhttp.core.RxLife
  * 2. 封装事件发送（避免 UI 层误用内部可写引用）
  * 3. 管理 Channel / SharedFlow 生命周期（防止泄漏）
  * 4. 管理 RxLife 生命周期（兼容历史 RxJava 代码）
+ * 5. 统一拦截 [AuthException]，暴露 [needLoginEvent] 供 UI 层跳转登录
  *
  * ─────────────────────────────────────────────────────────────────────
  * ★ 三种通信载体对比
@@ -44,8 +47,52 @@ import per.goweii.rxhttp.core.RxLife
  *   requestAsEvent()       → 纯 Channel，无 Loading 遮罩（单消费者）
  *   requestWithBroadcast() → Loading 用 State，结果用 SharedFlow（多消费者）
  *   requestAsBroadcast()   → 纯 SharedFlow，无 Loading 遮罩（多消费者）
+ *
+ * ─────────────────────────────────────────────────────────────────────
+ * ★ 登录态失效处理
+ * ─────────────────────────────────────────────────────────────────────
+ *
+ *  Repository          BaseViewModel                BaseActivity
+ *  code == -1001  →   handleException()        →   needLoginEvent.collect
+ *  throw              emit(_needLoginEvent)         navigateToLogin()
+ *  NeedLoginException  return true（终止错误流程）
+ *
+ *  子类无需处理 [NeedLoginException]，BaseActivity 中统一观察：
+ *  ```kotlin
+ *  viewModel.needLoginEvent
+ *      .flowWithLifecycle(lifecycle)
+ *      .onEach { navigateToLogin() }
+ *      .launchIn(lifecycleScope)
+ *  ```
  */
 open class BaseViewModel : ViewModel() {
+    
+    // ==================== 登录态失效 ====================
+    
+    private val _needLoginEvent = createBroadcastFlow<Unit>(
+        replay = 0,
+        capacity = 1
+    )
+    
+    /**
+     * 登录态失效事件，服务端返回 -1001 时由 [handleException] 触发。
+     * 在 BaseActivity / BaseFragment 中统一观察并跳转登录页。
+     */
+    val needLoginEvent: SharedFlow<Unit> = _needLoginEvent.asSharedFlow()
+    
+    /**
+     * 统一异常拦截入口，由 requestAsState 等请求函数在 onFailure 中调用。
+     *
+     * - [NeedLoginException] → 触发 [needLoginEvent]，返回 true（调用方终止后续错误流程）
+     * - 其他异常             → 返回 false（调用方继续写入 Error 状态或 Failure 事件）
+     */
+    internal fun handleException(e: Throwable): Boolean {
+        if (e is AuthException) {
+            viewModelScope.launch { _needLoginEvent.emit(Unit) }
+            return true
+        }
+        return false
+    }
     
     // ==================== Rx 生命周期 ====================
     
@@ -73,7 +120,7 @@ open class BaseViewModel : ViewModel() {
      * @param initial 初始状态，默认为 [UiState.Idle]
      */
     protected fun <T> createUiStateFlow(
-        initial: UiState<T> = UiState.Idle
+        initial: UiState<T> = UiState.Idle,
     ): MutableStateFlow<UiState<T>> = MutableStateFlow(initial)
     
     // ==================== Channel（单消费者一次性事件） ====================
@@ -100,7 +147,7 @@ open class BaseViewModel : ViewModel() {
      * 在 [viewModelScope] 中将事件发送到 Channel。
      *
      * ⚠️ 此扩展在协程外调用时会启动新协程发送，避免 trySend 静默失败。
-     *    在协程内部请使用 [sendSuccess] / [sendEmpty] / [sendFailure] 扩展，
+     *    在协程内部请使用 [sendSuccess] / [sendFailure] 扩展，
      *    直接调用此方法会因扩展优先级导致递归调用自身（栈溢出）。
      */
     protected fun <T> Channel<UiEvent<T>>.send(event: UiEvent<T>) {

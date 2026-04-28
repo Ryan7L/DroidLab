@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.ui.module.mine.vm
 
+import android.media.MediaSyncEvent.createEvent
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.UiState
@@ -21,41 +22,41 @@ import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class SettingViewModel: BaseViewModel() {
 
-    private val _logoutEvent = createEvent<UiState<Int>>()//MutableSharedFlow<Result<Int>>()
+//    private val _logoutEvent = createEvent<UiState<Int>>()//MutableSharedFlow<Result<Int>>()
 
     private val _cacheSizeState = MutableStateFlow("0kb")
 
-    val logoutEvent = _logoutEvent.asSharedFlow()
+//    val logoutEvent = _logoutEvent.asSharedFlow()
 
     val cacheSizeState = _cacheSizeState.asStateFlow()
 
     fun logout() {
-        addToRxLife(MineRequest.logout(object : RequestListener<BaseBean> {
-            override fun onStart() {
-                viewModelScope.launch {
-                    _logoutEvent.emit(
-                        UiState.Loading(UiState.Loading.Type.BAR))
-                }
-            }
-
-            override fun onSuccess(code: Int, data: BaseBean?) {
-                viewModelScope.launch {
-                    _logoutEvent.emit(UiState.Success(0))
-                }
-            }
-
-            override fun onFailed(code: Int, msg: String) {
-                viewModelScope.launch {
-                    _logoutEvent.emit(UiState.Error(msg,code))
-                }
-            }
-
-            override fun onError(handle: ExceptionHandle) {}
-
-            override fun onFinish() {
-//                dismissLoadingBar()
-            }
-        }))
+//        addToRxLife(MineRequest.logout(object : RequestListener<BaseBean> {
+//            override fun onStart() {
+//                viewModelScope.launch {
+//                    _logoutEvent.emit(
+//                        UiState.Loading(UiState.Loading.Type.BAR))
+//                }
+//            }
+//
+//            override fun onSuccess(code: Int, data: BaseBean?) {
+//                viewModelScope.launch {
+//                    _logoutEvent.emit(UiState.Success(0))
+//                }
+//            }
+//
+//            override fun onFailed(code: Int, msg: String) {
+//                viewModelScope.launch {
+//                    _logoutEvent.emit(UiState.Error(msg,code))
+//                }
+//            }
+//
+//            override fun onError(handle: ExceptionHandle) {}
+//
+//            override fun onFinish() {
+////                dismissLoadingBar()
+//            }
+//        }))
     }
 
     fun getCacheSize() {

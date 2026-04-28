@@ -31,8 +31,8 @@
 │  createEventChannel()  →  Channel<UiEvent<T>>                    │
 │                            单消费者一次性结果事件                   │
 │                                                                   │
-│  createBroadcastFlow() →  SharedFlow<UiEvent<T>>                 │
-│                            多消费者广播结果事件                     │
+│  createBroadcastFlow() →  SharedFlow<T>                          │
+│                            多消费者广播（请求结果或任意事件）        │
 │                                                                   │
 │  requestAsState()          →  结果写入 StateFlow                  │
 │  requestWithLoading()      →  Loading 用 State，结果用 Channel    │
@@ -52,7 +52,7 @@
 
 ### UiEvent 的设计定位
 
-`UiEvent` 现在是**纯粹的请求结果载体**，只有三个子类：`Success / Empty / Failure`。
+`UiEvent` 是**纯粹的请求结果载体**，只有两个子类：`Success / Failure`。
 
 导航、Toast、Dialog 等 UI 指令**不通过 UiEvent 传递**，由业务层在收到结果后自行决策：
 
@@ -61,7 +61,7 @@
 eventChannel.sendSuccess(data = result, tag = "submit")
 
 // UI 层根据结果决定做什么
-is UiEvent.Success<*> -> {
+event.onSuccess {
     showToast("提交成功")
     findNavController().navigateUp()   // 导航是 UI 层的决策，不是 ViewModel 的职责
 }
@@ -74,11 +74,13 @@ is UiEvent.Success<*> -> {
 ### 2.1 状态流转
 
 ```
-Idle → Loading → Success
-                └→ Empty
-                └→ Error
-     ↑__________________________|  （可选，请求完成后重置）
+Idle → Loading → Success(data != null)  →  onData  { 渲染数据 }
+                └→ Success(data == null) →  onEmpty { 渲染空态 }
+                └→ Error                →  onError { 渲染错误 }
+     ↑___________________________|  （可选，请求完成后重置）
 ```
+
+"数据为空"不是一个独立的状态子类，而是 `Success(data = null)`。**"是否为空"由 ViewModel 在发送前决定**，UI 通过 `onEmpty` 扩展响应。
 
 ### 2.2 在 ViewModel 中定义
 
@@ -89,20 +91,13 @@ class UserViewModel : BaseViewModel() {
     val userState = _userState.asStateFlow()   // 只暴露只读引用
 
     fun loadUser(id: String) {
-        viewModelScope.launch {
-            _userState.emitLoading()
-            runCatching { repository.getUser(id) }
-                .onSuccess { user ->
-                    _userState.emitSuccessOrEmpty(
-                        data         = user,
-                        emptyMessage = "用户不存在",
-                        emptyChecker = { it.id.isBlank() }   // 对象类型必须自定义
-                    )
-                }
-                .onFailure { e ->
-                    _userState.emitError(message = e.message, cause = e)
-                }
-        }
+        requestAsState(
+            state       = _userState,
+            // 用 transformer 决定"空"：id 为空则传 null，UI 侧 onEmpty 触发
+            transformer = { user -> user.takeIf { it.id.isNotBlank() } },
+            onSuccess   = { user -> analytics.track(user.id) },
+            block       = { repository.getUser(id) }
+        )
     }
 }
 ```
@@ -116,8 +111,9 @@ viewLifecycleOwner.lifecycleScope.launch {
             when (state.exhaustive) {
                 is UiState.Idle    -> Unit
                 is UiState.Loading -> showLoadingDialog(state.type)
-                is UiState.Success -> showUser(state.data)
-                is UiState.Empty   -> showEmpty(state.message)
+                is UiState.Success -> state
+                    .onData  { user -> showUser(user) }   // data != null
+                    .onEmpty { showEmpty() }              // data == null
                 is UiState.Error   -> showError(state.message)
             }
         }
@@ -127,7 +123,8 @@ viewLifecycleOwner.lifecycleScope.launch {
 // 或链式写法（只关心部分状态时）
 viewModel.userState.collect { state ->
     state.onLoading { showProgress() }
-         .onSuccess { user -> bindUser(user) }
+         .onData    { user -> bindUser(user) }
+         .onEmpty   { showEmptyView() }
          .onError   { err  -> showToast(err.message) }
 }
 ```
@@ -148,29 +145,32 @@ is UiState.Loading -> when (state.type) {
 }
 ```
 
-### 2.5 emitSuccessOrEmpty 空判断规则
+### 2.5 发送空数据的正确姿势
 
-默认规则：
-
-| 类型 | 空条件 |
-|------|--------|
-| `Collection` / `Array` | `isEmpty()` |
-| `Map` | `isEmpty()` |
-| `String` | `isBlank()` |
-| 其他类型（对象、Unit 等） | **永远非空**，需传自定义 checker |
+"数据是否为空"是业务逻辑，统一在 ViewModel 侧用 `takeIf` 决定，向 `emitSuccess` 传 `null`：
 
 ```kotlin
-// ✅ 集合：默认规则生效
-_listState.emitSuccessOrEmpty(items, emptyMessage = "暂无数据")
+// ✅ 集合：isEmpty 时传 null
+_listState.emitSuccess(items.takeIf { it.isNotEmpty() })
 
-// ✅ 对象：必须传自定义 checker
-_detailState.emitSuccessOrEmpty(detail, emptyChecker = { it.id == null })
+// ✅ 在 requestAsState 中用 transformer 参数
+requestAsState(
+    state       = _listState,
+    transformer = { list -> list.takeIf { it.isNotEmpty() } },
+    block       = { repository.fetchList() }
+)
 
-// ✅ 自定义分页：以 items 字段为准
-_pageState.emitSuccessOrEmpty(
-    data         = pageResult,
-    emptyMessage = "没有更多了",
-    emptyChecker = { it.items.isEmpty() }
+// ✅ 对象：自定义条件
+requestAsState(
+    state       = _detailState,
+    transformer = { detail -> detail.takeIf { it.id.isNotBlank() } },
+    block       = { repository.getDetail(id) }
+)
+
+// ✅ 无返回值操作（如 DELETE 接口）：Unit 永远非空，直接透传默认 transformer
+requestAsEvent(
+    eventChannel = _channel,
+    block        = { repository.delete(id) }
 )
 ```
 
@@ -178,31 +178,49 @@ _pageState.emitSuccessOrEmpty(
 
 ## 3. UiEvent — 请求结果事件
 
-`UiEvent<T>` 是一个泛型密封类，专门承载"一次请求的三种结果"：
+`UiEvent<T>` 是一个泛型密封类，承载"一次请求的两种结果"：
 
 ```
 UiEvent<T>
-  ├─ Success<T>(data: T, tag: String)
-  ├─ Empty(message: String?, tag: String)
+  ├─ Success<T>(data: T?, tag: String)   // data == null 表示业务上的"空"
   └─ Failure(message: String?, code: Int?, tag: String, cause: Throwable?)
 ```
 
-### 3.1 Channel（单消费者）
+### 3.1 四种解包扩展
+
+| 扩展函数 | 触发条件 |
+|----------|----------|
+| `onSuccess` | 请求成功（不区分 data 是否为空） |
+| `onData` | 请求成功 且 data **!= null** |
+| `onEmpty` | 请求成功 且 data **== null** |
+| `onFailure` | 请求失败或发生异常 |
+
+```kotlin
+event.onSuccess { dismissDialog() }          // 成功后统一关闭 loading，不管有没有数据
+     .onData    { result -> showData(result) } // 有数据：it 类型编译器保证非 null
+     .onEmpty   { showEmptyView() }           // 无数据：ViewModel 侧传了 null
+     .onFailure { showError(it.message) }
+```
+
+### 3.2 Channel（单消费者）
 
 只有当前页面需要消费结果时使用：
 
 ```kotlin
 class FormViewModel : BaseViewModel() {
 
-    // Channel 是泛型的，明确指定返回数据类型
     private val _submitChannel = createEventChannel<SubmitResult>()
     val submitEvents = _submitChannel.asEventFlow()
 
     fun submit(data: FormData) {
-        viewModelScope.launch {
-            runCatching { repository.submit(data) }
-                .sendTo(_submitChannel, tag = "submit", emptyMessage = "提交内容为空")
-        }
+        requestWithLoading(
+            state        = _loadingState,
+            eventChannel = _submitChannel,
+            tag          = "submit",
+            // transformer 返回 null → UI 侧 onEmpty 触发
+            transformer  = { result -> result.takeIf { it.isValid() } },
+            block        = { repository.submit(data) }
+        )
     }
 }
 ```
@@ -211,25 +229,14 @@ UI 层收集：
 
 ```kotlin
 viewModel.submitEvents.collect { event ->
-    when (event.exhaustive) {
-        is UiEvent.Success -> {
-            showToast("提交成功")
-            findNavController().navigateUp()
-        }
-        is UiEvent.Empty   -> showToast(event.message ?: "内容为空")
-        is UiEvent.Failure -> showSnackbar(event.message ?: "提交失败")
-    }
-}
-
-// 或链式写法
-viewModel.submitEvents.collect { event ->
-    event.onSuccess { showToast("提交成功"); navigateUp() }
-         .onEmpty   { showToast(it.message) }
-         .onFailure { showSnackbar(it.message) }
+    event.onSuccess { dismissDialog() }
+         .onData    { result -> showToast("提交成功：${result.id}"); navigateUp() }
+         .onEmpty   { showToast("提交内容无效") }
+         .onFailure { showSnackbar(it.message ?: "提交失败") }
 }
 ```
 
-### 3.2 SharedFlow（多消费者）
+### 3.3 SharedFlow（多消费者）
 
 多个页面需要同时感知结果时使用：
 
@@ -241,25 +248,38 @@ class PostViewModel : BaseViewModel() {
     val likeEvents = _likeFlow.asSharedFlow()
 
     fun likePost(postId: String) {
-        viewModelScope.launch {
-            runCatching { repository.like(postId) }
-                .broadcastTo(_likeFlow, tag = "like_$postId")
-        }
+        requestAsBroadcast(
+            broadcastFlow = _likeFlow,
+            tag           = "like_$postId",
+            block         = { repository.like(postId) }
+        )
     }
 }
 ```
 
-### 3.3 tag 的使用
+### 3.3.1 Channel 还是 SharedFlow？
+
+除消费者数量外，两者还有以下关键区别：
+
+- **Channel 绝不丢事件**——`UNLIMITED` 缓冲，UI 在后台时事件排队等待，回到前台按序消费。
+- **SharedFlow 可能丢事件**——缓冲满（默认 16 条）时 `DROP_OLDEST`，极端情况下会静默丢弃旧事件。
+- **Channel 是管道**——每条事件只被一个消费者取走一次；SharedFlow 是广播，每个订阅者各自独立收到同一条事件。
+- **SharedFlow 支持 replay**——新订阅者可立即收到历史 N 条（如 `replay=1` 用于主题、网络状态）；Channel 不支持。
+
+**一句话原则**：结果只有一个地方处理 → Channel；结果需要多个地方同时感知 → SharedFlow。
+当结果绝对不能丢失且消费者超过 1 个时，优先考虑加大 SharedFlow 的 `capacity`，或拆分为多个 Channel。
+
+### 3.4 tag 的使用
 
 同一个 Channel / SharedFlow 中有多种请求时，用 `tag` 区分来源：
 
 ```kotlin
 // ViewModel：同一个 Channel 发送不同操作的结果
 fun deleteItem(id: String) {
-    requestAsEvent(eventChannel = _eventChannel, tag = "delete_$id", block = { ... })
+    requestAsEvent(eventChannel = _eventChannel, tag = "delete_$id") { ... }
 }
 fun archiveItem(id: String) {
-    requestAsEvent(eventChannel = _eventChannel, tag = "archive_$id", block = { ... })
+    requestAsEvent(eventChannel = _eventChannel, tag = "archive_$id") { ... }
 }
 
 // UI 层：根据 tag 分发
@@ -307,12 +327,12 @@ viewModel.events.collect { event ->
 ### 4.2 requestAsState — 纯状态模式
 
 ```kotlin
-// 基础用法
+// 基础用法：集合类型，空列表时 UI 侧 onEmpty 触发
 fun loadList() {
     requestAsState(
-        state        = _listState,
-        emptyMessage = "暂无数据",
-        block        = { repository.fetchList() }
+        state       = _listState,
+        transformer = { list -> list.takeIf { it.isNotEmpty() } },
+        block       = { repository.fetchList() }
     )
 }
 
@@ -325,14 +345,13 @@ fun refresh() {
     )
 }
 
-// 对象类型：自定义 emptyChecker
+// 对象类型：用 transformer 自定义"空"条件
 fun loadDetail(id: String) {
     requestAsState(
-        state        = _detailState,
-        emptyChecker = { it.id.isBlank() },
-        emptyMessage = "内容不存在",
-        onSuccess    = { detail -> analytics.track(detail.id) },
-        block        = { repository.getDetail(id) }
+        state       = _detailState,
+        transformer = { detail -> detail.takeIf { it.id.isNotBlank() } },
+        onSuccess   = { detail -> analytics.track(detail.id) },
+        block       = { repository.getDetail(id) }
     )
 }
 ```
@@ -385,7 +404,7 @@ viewModel.saveEvents.collect { event ->
 fun deleteItem(id: String) {
     requestAsEvent(
         eventChannel = _eventChannel,
-        tag          = "delete",
+        tag          = "delete_$id",
         block        = { repository.delete(id) }
     )
 }
@@ -394,15 +413,15 @@ fun toggleLike(postId: String) {
     requestAsEvent(
         eventChannel = _eventChannel,
         tag          = "like_$postId",
-        block        = { repository.toggleLike(postId) }    // 返回 Boolean
+        block        = { repository.toggleLike(postId) }   // 返回 Boolean
     )
 }
 
 // UI 层
 viewModel.events.collect { event ->
     when {
-        event.tag == "delete" && event is UiEvent.Success<*> -> {
-            adapter.removeItem()
+        event.tag.startsWith("delete_") && event is UiEvent.Success<*> -> {
+            adapter.removeItem(event.tag.removePrefix("delete_"))
             showToast("删除成功")
         }
         event.tag.startsWith("like_") && event is UiEvent.Success<*> ->
@@ -453,7 +472,6 @@ fun followUser(userId: String) {
     requestAsBroadcast(
         broadcastFlow = _followFlow,
         tag           = "follow_$userId",
-        emptyChecker  = { false },   // Unit 类型永远非空
         block         = { repository.follow(userId) }
     )
 }
@@ -467,21 +485,31 @@ fun followUser(userId: String) {
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
-| `emptyMessage` | `null` | 触发 Empty 时的提示文案 |
-| `emptyChecker` | 见下表 | 自定义空判断，true → Empty |
+| `transformer` | `{ it }` | 发送前转换成功数据；返回 `null` 则 UI 侧 `onEmpty` / `onData` 触发空态 |
 | `dispatcher` | `Dispatchers.IO` | `block` 执行的协程调度器 |
 | `onSuccess` | `null` | 成功副作用（埋点），在结果写入前执行，主线程 |
 | `onError` | `null` | 失败副作用（日志），在结果写入前执行，主线程 |
 | `block` | 必填 | 实际挂起请求，在 `dispatcher` 上执行 |
 
-**emptyChecker 默认规则**与 `emitSuccessOrEmpty` 一致，对象类型必须自定义。
+`requestAsState` 额外有：
+
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| `showLoading` | `true` | 是否展示 Loading |
+| `loadingType` | `DIALOG` | Loading 样式 |
+
+`requestWithLoading` / `requestWithBroadcast` 额外有：
+
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| `loadingType` | `DIALOG` | Loading 样式；请求结束后 state 自动重置为 `Idle` |
 
 ---
 
 ## 5. 广播事件 SharedFlow
 
 除了用于请求结果的 `createBroadcastFlow<UiEvent<T>>()`，
-`createBroadcastFlow` 也可用于广播任意类型的非请求事件：
+`createBroadcastFlow` 也可直接广播任意类型的非请求事件：
 
 ```kotlin
 class AppViewModel : BaseViewModel() {
@@ -503,13 +531,17 @@ viewLifecycleOwner.lifecycleScope.launch {
 }
 ```
 
-### replay 参数说明
+### replay / capacity 参数说明
 
-| replay | 行为 | 适用场景 |
-|--------|------|----------|
-| `0`（默认） | 新订阅者不接收历史事件 | 操作结果、点击事件 |
-| `1` | 新订阅者立即收到最近一条 | 主题、语言、网络状态 |
-| `N` | 新订阅者收到最近 N 条 | 消息列表 |
+| 场景 | replay | capacity |
+|------|--------|----------|
+| 操作结果跨页同步 | 0 | 16（默认） |
+| 全局登录失效 | 0 | 1 |
+| 主题 / 语言切换 | 1 | 1 |
+| 网络状态变化 | 1 | 1 |
+| 埋点 / 日志批量上报 | 0 | 64+ |
+
+> `replay > 0` 时屏幕旋转后重订阅会重放历史事件，需自行做幂等处理。
 
 ---
 
@@ -558,11 +590,11 @@ class ArticleViewModel : BaseViewModel() {
     // 模式一：纯状态，列表加载
     fun loadArticles(page: Int = 1) {
         requestAsState(
-            state        = _listState,
-            loadingType  = if (page == 1) UiState.Loading.Type.DIALOG
-                           else UiState.Loading.Type.BAR,
-            emptyMessage = "暂无文章",
-            block        = { repository.getArticles(page) }
+            state       = _listState,
+            loadingType = if (page == 1) UiState.Loading.Type.DIALOG
+                          else UiState.Loading.Type.BAR,
+            transformer = { list -> list.takeIf { it.isNotEmpty() } },
+            block       = { repository.getArticles(page) }
         )
     }
 
@@ -591,7 +623,6 @@ class ArticleViewModel : BaseViewModel() {
         requestAsBroadcast(
             broadcastFlow = _likeFlow,
             tag           = "like_$articleId",
-            emptyChecker  = { false },
             block         = { repository.toggleLike(articleId) }
         )
     }
@@ -617,8 +648,9 @@ class ArticleFragment : Fragment() {
                         when (state.exhaustive) {
                             is UiState.Idle    -> Unit
                             is UiState.Loading -> handleLoading(state)
-                            is UiState.Success -> adapter.submitList(state.data)
-                            is UiState.Empty   -> showEmptyView(state.message)
+                            is UiState.Success -> state
+                                .onData  { adapter.submitList(it) }
+                                .onEmpty { showEmptyView() }
                             is UiState.Error   -> showErrorView(state.message)
                         }
                     }
@@ -657,9 +689,9 @@ class ArticleFragment : Fragment() {
                 // 跨页面广播
                 launch {
                     viewModel.likeEvents.collect { event ->
-                        event.onSuccess { result ->
-                            val articleId = result.tag.removePrefix("like_")
-                            adapter.updateLikeState(articleId, result.data)
+                        event.onData { liked ->
+                            val articleId = event.tag.removePrefix("like_")
+                            adapter.updateLikeState(articleId, liked)
                         }.onFailure {
                             showSnackbar(it.message ?: "点赞失败")
                         }
@@ -701,14 +733,58 @@ class ArticleFragment : Fragment() {
   多页面 → broadcastFlow.broadcast(value)
 ```
 
-**Channel vs SharedFlow 对比**：
+**Channel vs SharedFlow 全面对比**：
 
-| 维度 | Channel | SharedFlow |
-|------|---------|------------|
-| 消费者数量 | 单一 | 多个 |
-| 屏幕旋转后 | 缓冲保留，重订阅仍可收到 | `replay=0` 时不重放 |
-| 事件丢失 | 无（UNLIMITED 缓冲） | 缓冲满时 DROP_OLDEST |
-| 典型场景 | 表单提交、删除回调 | 跨页同步、全局通知 |
+| 维度 | Channel (`createEventChannel`) | SharedFlow (`createBroadcastFlow`) |
+|------|-------------------------------|-------------------------------------|
+| **消费者数量** | 单一——同一条事件只会被一个收集者取走 | 多个——每个订阅者都独立收到同一条事件 |
+| **消费语义** | 管道：事件被取走后从队列移除，不可重复消费 | 广播：事件发出后所有当前订阅者均收到，互不影响 |
+| **缓冲策略** | `UNLIMITED`——无上限队列，发送方永不挂起、永不丢弃 | `DROP_OLDEST`，默认容量 16——缓冲满时静默丢弃最旧事件 |
+| **无订阅者时发送** | 事件进入无限队列，等待订阅者上线后按序消费 | 事件进入有限缓冲，缓冲满后新事件会覆盖最旧的 |
+| **屏幕旋转 / 后台** | 订阅断开期间事件全部排队，回到前台后按序消费，**零丢失** | `replay=0` 时订阅断开期间的事件不重放；`replay=1` 时仅能收到最后一条 |
+| **事件丢失风险** | 无 | 有（短时间内高频发送超过 capacity 时） |
+| **是否可以重放** | 不支持 | 支持（`replay` 参数），新订阅者可立即收到历史 N 条 |
+| **事件有序性** | 严格 FIFO，不丢不重 | 有序，但可能因 DROP_OLDEST 丢弃 |
+
+---
+
+**选型决策树**：
+
+```
+这个事件……
+│
+├─ 只有一个地方消费（当前页面）？
+│   └─→  Channel
+│         原因：UNLIMITED 缓冲保证零丢失，后台时自动排队
+│
+├─ 多个地方同时消费（多 Fragment / 跨 Activity）？
+│   │
+│   ├─ 事件不能丢失（如用户操作反馈，每条都必须处理）？
+│   │   └─→  SharedFlow + 调大 capacity（或考虑改 Channel 架构）
+│   │
+│   └─ 可以接受极低概率丢失（如全局状态同步）？
+│       └─→  SharedFlow（默认 capacity=16）
+│
+└─ 新订阅者需要立即收到"当前值"（主题、网络状态）？
+    └─→  SharedFlow(replay=1)
+         注意：屏幕旋转后会重放，需做幂等处理
+```
+
+---
+
+**常用场景速查**：
+
+| 场景 | 推荐载体 | 原因 |
+|------|----------|------|
+| 表单提交结果（成功跳页 / 失败提示） | Channel | 只有当前页消费；后台提交完成后回到前台再处理，不丢失 |
+| 删除 / 收藏 / 点赞（仅当前列表响应） | Channel | 单消费者，操作结果精确对应当前页 |
+| 登录成功后关闭多层页面 | Channel | 只需最终目标页消费一次，不需要广播 |
+| 编辑文章后通知列表页 + 详情页同步刷新 | SharedFlow | 两个页面同时在栈上，均需响应 |
+| 点赞后列表页与详情页同步点赞状态 | SharedFlow | 多个消费者，结果需同步到所有页面 |
+| 主题 / 语言切换全局生效 | SharedFlow(replay=1) | 多消费者；新页面打开时需立即收到当前主题 |
+| 网络状态变化通知 | SharedFlow(replay=1) | 多消费者；新订阅者需知道当前网络是否可用 |
+| 全局登录失效跳转 | SharedFlow(capacity=1) | 极低频，只需触达一次；BaseViewModel 内置实现 |
+| 购物车数量角标更新（多 Tab 共享） | SharedFlow | 多个 Tab Fragment 同时响应同一个数量变化 |
 
 ---
 
@@ -771,24 +847,25 @@ lifecycleScope.launch {
 
 > 此规则同样适用于收集 SharedFlow 广播流。
 
-### 9.4 ⚠️ 对象类型不要依赖默认 emptyChecker
+### 9.4 ⚠️ 对象类型不要忘记传 transformer
+
+集合、String 可直接用 `takeIf { isNotEmpty() }` 判空；
+对象类型**没有通用的空判断**，必须在 `transformer` 中明确指定：
 
 ```kotlin
-// ❌ 错误：User 对象永远不会触发 Empty
+// ❌ 错误：User 对象 data 永远不为 null，UI 侧 onEmpty 永远不触发
 requestAsState(state = _userState, block = { repository.getUser(id) })
 
-// ✅ 正确：明确告知何为"空"
+// ✅ 正确：通过 transformer 告知何为"空"
 requestAsState(
-    state        = _userState,
-    emptyChecker = { it.id.isBlank() },
-    emptyMessage = "用户不存在",
-    block        = { repository.getUser(id) }
+    state       = _userState,
+    transformer = { user -> user.takeIf { it.id.isNotBlank() } },
+    block       = { repository.getUser(id) }
 )
 
-// Unit 类型（无返回值操作）传 { false } 明确跳过空判断
+// ✅ 无返回值操作（Unit 类型）：无需判空，使用默认 transformer 透传即可
 requestAsEvent(
     eventChannel = _channel,
-    emptyChecker = { false },
     block        = { repository.delete(id) }
 )
 ```
@@ -842,4 +919,4 @@ val likeEvents: SharedFlow<UiEvent<Boolean>>
 
 ---
 
-*最后更新：2026-04-27*
+*最后更新：2026-04-28*

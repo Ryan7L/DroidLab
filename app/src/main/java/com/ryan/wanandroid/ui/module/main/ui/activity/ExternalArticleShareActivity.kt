@@ -168,13 +168,21 @@ class ExternalArticleShareActivity : BaseMvvmActivity() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
+//        vm.event.collectIn(scope) {
+//            it.onLoading {
+//                showLoadingDialog()
+//            }.onSuccess {
+//                dismissLoadingDialog()
+//                finish()
+//            }.onError {e->
+//                ToastMaker.showShort(e.message ?: "未知错误")
+//            }
+//        }
         vm.event.collectIn(scope) {
-            it.onLoading {
-                showLoadingDialog()
-            }.onSuccess {
+            it.onSuccess {
                 dismissLoadingDialog()
                 finish()
-            }.onError {e->
+            }.onFailure {e->
                 ToastMaker.showShort(e.message ?: "未知错误")
             }
         }

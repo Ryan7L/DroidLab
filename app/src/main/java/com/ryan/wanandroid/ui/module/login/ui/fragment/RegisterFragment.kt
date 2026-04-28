@@ -102,12 +102,12 @@ class RegisterFragment : BaseMvvmFragment() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.registerState.collectIn(scope) {
-            it.onLoading {
+        vm.registerState.collectIn(scope) {state->
+            state.onLoading {
                 showLoadingDialog()
-            }.onSuccess { data ->
+            }.onSuccess {
                 dismissLoadingDialog()
-                registerSuccess(data)
+                registerSuccess(it.data!!)
             }.onError { error ->
                 dismissLoadingDialog()
                 registerFailed(error.message ?: "未知错误")

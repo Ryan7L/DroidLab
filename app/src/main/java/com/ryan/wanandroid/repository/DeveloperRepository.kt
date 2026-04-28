@@ -7,9 +7,9 @@ import com.ryan.wanandroid.model.model.AppUpdateModel
 
 class DeveloperRepository (private val api: DeveloperApi = ApiManager.developerApi): BaseRepository() {
     
-    suspend fun getAppUpdateInfo(): AppUpdateModel? = apiCall({
-        api.getAppVersionInfo()
-    }){
-        it?.toModel()
-    }
+//    suspend fun getAppUpdateInfo(): AppUpdateModel? = apiCall({
+//        api.getAppVersionInfo()
+//    }){
+//        it?.toModel()
+//    }
 }

@@ -4,6 +4,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.chad.library.adapter4.util.setOnDebouncedItemClick
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.base.mvvm.vm.handle
 import com.ryan.droidlab.core.base.mvvm.vm.onEmpty
 import com.ryan.droidlab.core.base.mvvm.vm.onError
 import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
@@ -63,14 +64,18 @@ class BookShelfFragment : BaseMvvmFragment() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.bookState.collectIn(scope) {
-            it.onSuccess {data->
-                adapter.submitList(data)
-                vb.msv.toContent()
-            }.onEmpty {
-                vb.msv.toEmpty(true)
-            }.onError {
-                vb.msv.toError()
+        vm.bookState.collectIn(scope) {state->
+            state.handle(emptyChecker = {it.isEmpty()}){
+                onData {
+                    adapter.submitList(it)
+                    vb.msv.toContent()
+                }
+                onEmpty {
+                    vb.msv.toEmpty(true)
+                }
+                onError {
+                    vb.msv.toError()
+                }
             }
         }
     }

@@ -10,23 +10,39 @@ import kotlinx.coroutines.flow.MutableSharedFlow
  * ★ 设计定位
  * ─────────────────────────────────────────────────────────────────────
  *
- * [UiEvent] 只承载"一次请求的三种结果"，不负责导航、Toast、弹窗等 UI 指令。
+ * [UiEvent] 只承载"一次请求的两种结果"，不负责导航、Toast、弹窗等 UI 指令。
  * 与 [UiState] 的区别：
  *   - [UiState]  描述"页面当前处于什么状态"，持久存在，重订阅可重放
  *   - [UiEvent]  描述"这次操作的结果是什么"，消费一次即失效
  *
- * 典型用途：
- *   - 表单提交 / 编辑保存的结果回调
- *   - 点赞、收藏、删除等操作的成功 / 失败通知
- *   - 任何"操作完成后触发一次性 UI 响应"的场景
- *
  * ─────────────────────────────────────────────────────────────────────
- * ★ 与 UiState 的配合关系
+ * ★ 四种解包模式
  * ─────────────────────────────────────────────────────────────────────
  *
- *   操作结束后，页面是否需要持续展示新状态？
- *     ├─ 是（如列表刷新后展示新数据）→ 用 UiState
- *     └─ 否（如点赞后弹 Toast）       → 用 UiEvent
+ * | 扩展函数  | 触发条件                        |
+ * |-----------|---------------------------------|
+ * | onSuccess | 请求成功（不区分 data 是否为空）|
+ * | onData    | 请求成功 且 data != null        |
+ * | onEmpty   | 请求成功 且 data == null        |
+ * | onFailure | 请求失败或发生异常              |
+ *
+ * ─────────────────────────────────────────────────────────────────────
+ * ★ 空的判断职责在 ViewModel
+ * ─────────────────────────────────────────────────────────────────────
+ *
+ * "数据是否为空"属于业务逻辑，由 ViewModel 在发送前决定，UI 只负责渲染：
+ *
+ * ```kotlin
+ * // ViewModel
+ * val list = repository.fetchList()
+ * channel.sendSuccess(list.takeIf { it.isNotEmpty() })
+ *
+ * // UI
+ * event.onSuccess { dismissDialog() }
+ *      .onData    { showList(it) }   // it: T，编译器保证非 null
+ *      .onEmpty   { showEmpty() }
+ *      .onFailure { showError(it.message) }
+ * ```
  *
  * ─────────────────────────────────────────────────────────────────────
  * ★ 传输载体选择
@@ -40,26 +56,18 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 sealed class UiEvent<out T> {
     
     /**
-     * 请求成功，携带业务数据。
+     * 请求成功。
      *
-     * @param data 业务数据
+     * [data] 为 null 表示业务上的"空"（如空列表、无结果），
+     * 由 ViewModel 在发送前通过 `takeIf` 等方式决定，UI 无需关心判断逻辑。
+     *
+     * @param data 业务数据，null 表示空
      * @param tag  操作来源标识，用于区分同一通道中多个不同请求的结果
      */
     data class Success<T>(
-        val data: T,
+        val data: T?,
         val tag: String = "",
     ) : UiEvent<T>()
-    
-    /**
-     * 请求成功，但数据为空（如列表为空、搜索无结果）。
-     *
-     * @param message 空态提示文案，如"暂无数据"
-     * @param tag     操作来源标识
-     */
-    data class Empty(
-        val message: String? = null,
-        val tag: String = "",
-    ) : UiEvent<Nothing>()
     
     /**
      * 请求失败或发生异常。
@@ -77,17 +85,13 @@ sealed class UiEvent<out T> {
     ) : UiEvent<Nothing>()
 }
 
-// ==================== 链式扩展 ====================
+// ==================== 链式解包扩展 ====================
 
 /**
- * 当事件为 [UiEvent.Success] 时执行 [block]，支持链式调用。
+ * 当事件为 [UiEvent.Success] 时执行 [block]，**不区分 data 是否为 null**，支持链式调用。
  *
- * 用法：
- * ```kotlin
- * event.onSuccess { showList(it.data) }
- *      .onEmpty   { showEmpty(it.message) }
- *      .onFailure { showError(it.message) }
- * ```
+ * 典型用途：在拿到成功结果后统一做一次性操作（如关闭 Dialog），
+ * 再交由 [onData] / [onEmpty] 处理数据。
  */
 fun <T> UiEvent<T>.onSuccess(block: (UiEvent.Success<T>) -> Unit): UiEvent<T> {
     if (this is UiEvent.Success) block(this)
@@ -95,10 +99,23 @@ fun <T> UiEvent<T>.onSuccess(block: (UiEvent.Success<T>) -> Unit): UiEvent<T> {
 }
 
 /**
- * 当事件为 [UiEvent.Empty] 时执行 [block]，支持链式调用。
+ * 当事件为 [UiEvent.Success] 且 **data != null** 时执行 [block]，支持链式调用。
+ *
+ * block 参数类型为 `T & Any`，编译器保证非 null，无需在 block 内部再判空。
  */
-fun <T> UiEvent<T>.onEmpty(block: (UiEvent.Empty) -> Unit): UiEvent<T> {
-    if (this is UiEvent.Empty) block(this)
+fun <T> UiEvent<T>.onData(block: (T & Any) -> Unit): UiEvent<T> {
+    if (this is UiEvent.Success) {
+        val data = this.data
+        if (data != null) block(data)
+    }
+    return this
+}
+
+/**
+ * 当事件为 [UiEvent.Success] 且 **data == null** 时执行 [block]，支持链式调用。
+ */
+fun <T> UiEvent<T>.onEmpty(block: (UiEvent.Success<T>) -> Unit): UiEvent<T> {
+    if (this is UiEvent.Success && this.data == null) block(this)
     return this
 }
 
@@ -110,17 +127,16 @@ fun <T> UiEvent<T>.onFailure(block: (UiEvent.Failure) -> Unit): UiEvent<T> {
     return this
 }
 
+// ==================== 状态判断属性 ====================
+
 /** 当前是否为成功事件 */
 val <T> UiEvent<T>.isSuccess: Boolean get() = this is UiEvent.Success
-
-/** 当前是否为空事件 */
-val <T> UiEvent<T>.isEmpty: Boolean get() = this is UiEvent.Empty
 
 /** 当前是否为失败事件 */
 val <T> UiEvent<T>.isFailure: Boolean get() = this is UiEvent.Failure
 
 /**
- * 安全获取成功数据，非 [UiEvent.Success] 时返回 null。
+ * 安全获取成功数据，非 [UiEvent.Success] 或 data 为 null 时返回 null。
  */
 fun <T> UiEvent<T>.dataOrNull(): T? = (this as? UiEvent.Success)?.data
 
@@ -130,8 +146,7 @@ fun <T> UiEvent<T>.dataOrNull(): T? = (this as? UiEvent.Success)?.data
  * 用法：
  * ```kotlin
  * when (event.exhaustive) {
- *     is UiEvent.Success -> showList(event.data)
- *     is UiEvent.Empty   -> showEmpty(event.message)
+ *     is UiEvent.Success -> { }
  *     is UiEvent.Failure -> showError(event.message)
  * }
  * ```
@@ -143,21 +158,17 @@ val <T> UiEvent<T>.exhaustive get() = this
 /**
  * 向 [Channel] 发送 [UiEvent.Success] 事件。
  *
- * @param data 成功数据
+ * 发送空数据示例：
+ * ```kotlin
+ * // 列表为空时发 null，UI 侧 onEmpty 接收
+ * channel.sendSuccess(list.takeIf { it.isNotEmpty() })
+ * ```
+ *
+ * @param data 业务数据，null 表示空
  * @param tag  操作来源标识
  */
-suspend fun <T> Channel<UiEvent<T>>.sendSuccess(data: T, tag: String = "") {
+suspend fun <T> Channel<UiEvent<T>>.sendSuccess(data: T?, tag: String = "") {
     send(UiEvent.Success(data, tag))
-}
-
-/**
- * 向 [Channel] 发送 [UiEvent.Empty] 事件。
- *
- * @param message 空态提示文案
- * @param tag     操作来源标识
- */
-suspend fun <T> Channel<UiEvent<T>>.sendEmpty(message: String? = null, tag: String = "") {
-    send(UiEvent.Empty(message, tag))
 }
 
 /**
@@ -180,36 +191,26 @@ suspend fun <T> Channel<UiEvent<T>>.sendFailure(
 /**
  * 将 Kotlin [Result] 自动分发为对应的 [UiEvent] 并发送到 [Channel]。
  *
- * 判断逻辑：
- * - [emptyChecker] 返回 true  → [UiEvent.Empty]
- * - [emptyChecker] 返回 false → [UiEvent.Success]
- * - 异常                      → [UiEvent.Failure]
- *
  * 用法：
  * ```kotlin
  * viewModelScope.launch {
  *     runCatching { repository.fetchList() }
- *         .sendTo(_eventChannel, tag = "fetch", emptyMessage = "暂无数据")
+ *         .sendTo(_eventChannel, tag = "fetch") { it.takeIf(List<*>::isNotEmpty) }
  * }
  * ```
  *
- * @param channel      目标 Channel
- * @param tag          操作来源标识
- * @param emptyMessage 空态提示文案
- * @param emptyChecker 自定义空判断，true → Empty；默认见 [isConsideredEmpty]
+ * @param channel     目标 Channel
+ * @param tag         操作来源标识
+ * @param transformer 在发送前对成功数据做转换，返回 null 则 UI 侧触发 [onEmpty]；
+ *                    默认直接透传原始数据
  */
 suspend fun <T> Result<T>.sendTo(
     channel: Channel<UiEvent<T>>,
     tag: String = "",
-    emptyMessage: String? = null,
-    emptyChecker: (T) -> Boolean = { it.isConsideredEmpty() },
+    transformer: (T) -> T? = { it },
 ) {
-    onSuccess { data ->
-        if (emptyChecker(data)) channel.sendEmpty(emptyMessage, tag)
-        else channel.sendSuccess(data, tag)
-    }.onFailure { e ->
-        channel.sendFailure(message = e.message, cause = e, tag = tag)
-    }
+    onSuccess { data -> channel.sendSuccess(transformer(data), tag) }
+        .onFailure { e -> channel.sendFailure(message = e.message, cause = e, tag = tag) }
 }
 
 // ==================== SharedFlow<UiEvent<T>> 广播发送扩展 ====================
@@ -217,26 +218,11 @@ suspend fun <T> Result<T>.sendTo(
 /**
  * 向 [MutableSharedFlow] 广播 [UiEvent.Success] 事件。
  *
- * 遵循 SharedFlow 的缓冲溢出策略（默认 DROP_OLDEST），发送方不会挂起。
- *
- * @param data 成功数据
+ * @param data 业务数据，null 表示空
  * @param tag  操作来源标识
  */
-suspend fun <T> MutableSharedFlow<UiEvent<T>>.broadcastSuccess(data: T, tag: String = "") {
+suspend fun <T> MutableSharedFlow<UiEvent<T>>.broadcastSuccess(data: T?, tag: String = "") {
     emit(UiEvent.Success(data = data, tag = tag))
-}
-
-/**
- * 向 [MutableSharedFlow] 广播 [UiEvent.Empty] 事件。
- *
- * @param message 空态提示文案
- * @param tag     操作来源标识
- */
-suspend fun <T> MutableSharedFlow<UiEvent<T>>.broadcastEmpty(
-    message: String? = null,
-    tag: String = "",
-) {
-    emit(UiEvent.Empty(message = message, tag = tag))
 }
 
 /**
@@ -259,54 +245,16 @@ suspend fun <T> MutableSharedFlow<UiEvent<T>>.broadcastFailure(
 /**
  * 将 Kotlin [Result] 自动分发为对应的 [UiEvent] 并广播至 [MutableSharedFlow]。
  *
- * 对应 Channel 版本的 [Result.sendTo]，语义相同，目标载体为 SharedFlow。
- *
- * 用法：
- * ```kotlin
- * viewModelScope.launch {
- *     runCatching { repository.follow(userId) }
- *         .broadcastTo(_followBroadcast, tag = "follow") { false }
- *     // Unit 类型永远非空，故 emptyChecker 直接返回 false
- * }
- * ```
- *
- * @param flow         目标 SharedFlow
- * @param tag          操作来源标识
- * @param emptyMessage 空态提示文案
- * @param emptyChecker 自定义空判断，true → Empty；默认见 [isConsideredEmpty]
+ * @param flow        目标 SharedFlow
+ * @param tag         操作来源标识
+ * @param transformer 在发送前对成功数据做转换，返回 null 则 UI 侧触发 [onEmpty]；
+ *                    默认直接透传原始数据
  */
 suspend fun <T> Result<T>.broadcastTo(
     flow: MutableSharedFlow<UiEvent<T>>,
     tag: String = "",
-    emptyMessage: String? = null,
-    emptyChecker: (T) -> Boolean = { it.isConsideredEmpty() },
+    transformer: (T) -> T? = { it },
 ) {
-    onSuccess { data ->
-        if (emptyChecker(data)) flow.broadcastEmpty(emptyMessage, tag)
-        else flow.broadcastSuccess(data, tag)
-    }.onFailure { e ->
-        flow.broadcastFailure(message = e.message, cause = e, tag = tag)
-    }
-}
-
-// ==================== 内置空判断 ====================
-
-/**
- * 内置空判断逻辑，覆盖常见集合与字符串类型。
- *
- * | 类型                        | 空条件             |
- * |-----------------------------|--------------------|
- * | [Collection] / [Array]      | isEmpty()          |
- * | [Map]                       | isEmpty()          |
- * | [String]                    | isBlank()          |
- * | 其他类型（含 Unit / 对象）  | 永远视为非空       |
- *
- * ⚠️ 业务对象（如 data class）永远返回 false，需传入自定义 emptyChecker。
- */
-internal fun <T> T.isConsideredEmpty(): Boolean = when (this) {
-    is Collection<*> -> isEmpty()
-    is Map<*, *>     -> isEmpty()
-    is String        -> isBlank()
-    is Array<*>      -> isEmpty()
-    else             -> false
+    onSuccess { data -> flow.broadcastSuccess(transformer(data), tag) }
+        .onFailure { e -> flow.broadcastFailure(message = e.message, cause = e, tag = tag) }
 }

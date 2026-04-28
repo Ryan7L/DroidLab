@@ -6,8 +6,8 @@ import android.os.Parcelable
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.onData
 import com.ryan.droidlab.core.base.mvvm.vm.onError
-import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.ResUtils
@@ -37,26 +37,26 @@ import kotlin.math.abs
 class BookActivity : BaseMvvmActivity() {
     override val vb: ActivityBookDetailsBinding by viewBinding(ActivityBookDetailsBinding::inflate)
     override val vm: BookViewModel by viewModels()
-
+    
     companion object {
         private const val PAGE_START = 0
         private const val PARAM_BOOK = "book"
-
+        
         fun start(context: Context, bookBean: BookModel) {
             context.startActivity(Intent(context, BookActivity::class.java).apply {
                 putExtra(PARAM_BOOK, bookBean as Parcelable)
             })
         }
     }
-
+    
     private lateinit var bookBean: BookModel
     private lateinit var adapter: BookChapterAdapter
-
+    
     private var currPage = PAGE_START
-
+    
     override fun initViews() {
         bookBean = intent.getParcelableExtra(PARAM_BOOK)!!
-
+        
         ImageLoader.userIcon(vb.rivBookImg, bookBean.cover)
         vb.abc.titleTextView.text = bookBean.name
         vb.tvBookName.text = bookBean.name
@@ -66,7 +66,7 @@ class BookActivity : BaseMvvmActivity() {
         vb.tvBookCopyright.setOnClickListener {
             UrlOpenUtils.with(bookBean.licenseLink).open(this)
         }
-
+        
         vb.rv.layoutManager = LinearLayoutManager(this)
         adapter = BookChapterAdapter()
         adapter.setEnableLoadMore(false)
@@ -100,15 +100,15 @@ class BookActivity : BaseMvvmActivity() {
             vb.ctbl.scrimVisibleHeightTrigger = vb.abc.actionBar.height
         }
     }
-
+    
     override fun loadData() {
         MultiStateUtils.toLoading(vb.msv)
         vm.getChapters(bookBean.id, currPage)
     }
-
+    
     override val isRegisterEventBus: Boolean
         get() = true
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
         run {
@@ -122,7 +122,7 @@ class BookActivity : BaseMvvmActivity() {
             }
         }
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onReadRecordUpdateEvent(event: ReadRecordUpdateEvent) {
         run {
@@ -140,19 +140,19 @@ class BookActivity : BaseMvvmActivity() {
             }
         }
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.bookDetailState.collectIn(scope) {
-            it.onSuccess { d->
-                getBookChaptersSuccess(d.data, d.currPage, d.isOver)
+        vm.bookDetailState.collectIn(scope) { state ->
+            state.onData {
+                getBookChaptersSuccess(it.data, it.currPage, it.isOver)
             }.onError {
                 getBookChaptersFailed()
             }
-
+            
         }
     }
-
+    
     private fun getBookChaptersSuccess(
         list: List<BookChapterModel>, curPage: Int, isOver: Boolean
     ) {
@@ -173,7 +173,7 @@ class BookActivity : BaseMvvmActivity() {
             adapter.loadMoreEnd()
         }
     }
-
+    
     private fun getBookChaptersFailed() {
         adapter.loadMoreFail()
         if (currPage == PAGE_START) {

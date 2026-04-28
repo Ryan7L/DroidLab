@@ -10,11 +10,5 @@ data class WanResponse<T>(
     val data: T?,
     @SerialName("errorMsg") val msg: String
 ){
-//    val isSuccess get() = code == 0
-//
-//    fun toResult(): Result<T> = when {
-//        isSuccess && data != null -> Result.success(data)
-//        isSuccess && data == null -> Result.failure(NullPointerException("data is null"))
-//        else -> Result.failure(ApiException(code, msg))
-//    }
+
 }

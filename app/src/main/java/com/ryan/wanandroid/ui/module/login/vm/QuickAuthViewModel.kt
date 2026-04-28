@@ -15,6 +15,8 @@ import com.ryan.wanandroid.model.model.UserEntity
 import com.ryan.wanandroid.model.model.LoginInfoEntity
 import com.ryan.wanandroid.http.request.LoginRequest
 import com.ryan.wanandroid.utils.UserUtils
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
@@ -22,7 +24,8 @@ import javax.crypto.Cipher
 
 class QuickAuthViewModel: BaseViewModel() {
 
-    private val _loginEvent = createEvent<UiState<UserEntity>>(1)//MutableSharedFlow<Result<UserEntity>>()
+    private val _loginEvent =
+        MutableSharedFlow<Result<UserEntity>>()//createEvent<UiState<UserEntity>>(1)//MutableSharedFlow<Result<UserEntity>>()
 
     val loginEvent = _loginEvent.asSharedFlow()
     private val spUtils = SPUtils.newInstance("authInfo")
@@ -68,21 +71,23 @@ class QuickAuthViewModel: BaseViewModel() {
             override fun onStart() {
 //                showLoadingDialog()
                 viewModelScope.launch {
-                    _loginEvent.emit(UiState.Loading(UiState.Loading.Type.DIALOG))
+//                    _loginEvent.emit(UiState.Loading(UiState.Loading.Type.DIALOG))
                 }
             }
 
             override fun onSuccess(code: Int, data: AuthDto) {
                 UserUtils.getInstance().login(data.toModel())
                 viewModelScope.launch {
-                    _loginEvent.emit(UiState.Success(UserUtils.getInstance().loginUser))
+//                    _loginEvent.emit(UiState.Success(UserUtils.getInstance().loginUser))
+                    _loginEvent.emit(Result.success(UserUtils.getInstance().loginUser))
                 }
             }
 
             override fun onFailed(code: Int, msg: String) {
                 UserUtils.getInstance().logout()
                 viewModelScope.launch {
-                    _loginEvent.emit(UiState.Error(msg, code))
+//                    _loginEvent.emit(UiState.Error(msg, code))
+                    _loginEvent.emit(Result.failure(Exception(msg)))
                 }
 
             }

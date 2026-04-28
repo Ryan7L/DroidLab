@@ -160,14 +160,22 @@ class QuickLoginActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
+//        vm.loginEvent.collectIn(scope){
+//            it.onSuccess {data->
+//                dismissLoadingDialog()
+//                loginSuccess(data)
+//            }.onLoading {
+//                showLoadingDialog()
+//            }.onError {
+//                dismissLoadingDialog()
+//                loginFailed()
+//            }
+//        }
         vm.loginEvent.collectIn(scope){
             it.onSuccess {data->
                 dismissLoadingDialog()
                 loginSuccess(data)
-            }.onLoading {
-                showLoadingDialog()
-            }.onError {
-                dismissLoadingDialog()
+            }.onFailure {
                 loginFailed()
             }
         }

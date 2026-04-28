@@ -123,7 +123,7 @@ open class MainActivity : BaseMvvmActivity() {
             orchestrator.onReadLaterResult(result)
         }
         vm.dynamicThemeConfigUiState.collectIn(scope) {
-            it.onSuccess { data -> applyActionBarConfig(data) }
+            it.onSuccess { data -> applyActionBarConfig(data.data!!) }
         }
         vm.themeChangeEvent.collectIn(scope) {
             WanApp.recreate()

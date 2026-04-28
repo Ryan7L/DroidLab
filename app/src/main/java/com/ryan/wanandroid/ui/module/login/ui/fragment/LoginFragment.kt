@@ -79,15 +79,15 @@ class LoginFragment : BaseMvvmFragment() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.loginState.collectIn(scope){
-            it.onLoading {
+        vm.loginState.collectIn(scope){state->
+            state.onLoading {
                 showLoadingDialog()
-            }.onSuccess { data->
+            }.onSuccess {
                 dismissLoadingDialog()
-                loginSuccess(data)
-            }.onError { error ->
+                loginSuccess(it.data!!)
+            }.onError { e->
                 dismissLoadingDialog()
-                loginFailed(error.message ?: "未知错误")
+                loginFailed(e.message ?: "未知错误")
             }
         }
     }

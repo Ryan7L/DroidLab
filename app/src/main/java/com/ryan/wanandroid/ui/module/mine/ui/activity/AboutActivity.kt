@@ -136,30 +136,30 @@ class AboutActivity : BaseMvvmActivity() {
         super.addObserver(scope)
         vm.appVersionEvent.collectIn(scope) {
 
-            it.onSuccess { data->
-                dismissLoadingBar()
-                data.result.onSuccess { d->
-                    updateSuccess(d,data.updateType)
-                }.onFailure {
-                    updateFailed()
-                }
-            }.onLoading {
-                showLoadingBar()
-            }
-
-        }
-        vm.batesVersionEvent.collectIn(scope) {
-
-            it.onSuccess { data->
-                dismissLoadingBar()
-                data.result.onSuccess { d->
-                    betaUpdateSuccess(d,data.updateType)
-                }.onFailure {
-                    betaUpdateFailed(data.updateType)
-                }
-            }.onLoading {
-                showLoadingBar()
-            }
+//            it.onSuccess { data->
+//                dismissLoadingBar()
+//                data.result.onSuccess { d->
+//                    updateSuccess(d,data.updateType)
+//                }.onFailure {
+//                    updateFailed()
+//                }
+//            }.onLoading {
+//                showLoadingBar()
+//            }
+//
+//        }
+//        vm.batesVersionEvent.collectIn(scope) {
+//
+//            it.onSuccess { data->
+//                dismissLoadingBar()
+//                data.result.onSuccess { d->
+//                    betaUpdateSuccess(d,data.updateType)
+//                }.onFailure {
+//                    betaUpdateFailed(data.updateType)
+//                }
+//            }.onLoading {
+//                showLoadingBar()
+//            }
         }
     }
 

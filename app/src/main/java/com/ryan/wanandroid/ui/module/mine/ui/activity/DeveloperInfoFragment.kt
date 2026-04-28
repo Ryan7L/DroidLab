@@ -244,8 +244,8 @@ class DeveloperInfoFragment : BaseMvvmActivity() {
         super.addObserver(scope)
         vm.aboutMeState.collectIn(scope) {
             it.onSuccess { data ->
-                developerInfoModel = data
-                getAboutMeSuccess(data)
+                developerInfoModel = data.data!!
+                getAboutMeSuccess(data.data!!)
             }.onError { e ->
                 getAboutMeFailed(e.message ?: " 未知错误")
             }

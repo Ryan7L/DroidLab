@@ -3,7 +3,7 @@ package com.ryan.wanandroid.ui.module.book.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
-import com.ryan.droidlab.core.base.mvvm.vm.emitSuccessOrEmpty
+import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.BookDto
 import com.ryan.wanandroid.model.mapper.toModel
@@ -24,9 +24,8 @@ class BookShelfViewModel : BaseViewModel() {
 
             override fun onSuccess(code: Int, data: List<BookDto>) {
                 viewModelScope.launch {
-                    _bookState.emitSuccessOrEmpty(data.map { it.toModel() },"没有数据"){
-                        data.isEmpty()
-                    }
+                    _bookState.emitSuccess(data.map { it.toModel() })
+                    
                 }
             }
 

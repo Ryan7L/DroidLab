@@ -237,17 +237,17 @@ class SettingActivity : BaseMvvmActivity() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.logoutEvent.collectIn(scope){
-            it.onLoading {
-                showLoadingBar()
-            }.onSuccess {
-                dismissLoadingBar()
-                logoutSuccess()
-            }.onError {e->
-                dismissLoadingBar()
-                logoutFailed(e.message?:"")
-            }
-        }
+//        vm.logoutEvent.collectIn(scope){
+//            it.onLoading {
+//                showLoadingBar()
+//            }.onSuccess {
+//                dismissLoadingBar()
+//                logoutSuccess()
+//            }.onError {e->
+//                dismissLoadingBar()
+//                logoutFailed(e.message?:"")
+//            }
+//        }
         vm.cacheSizeState.collectIn(scope){
             getCacheSizeSuccess(it)
         }
