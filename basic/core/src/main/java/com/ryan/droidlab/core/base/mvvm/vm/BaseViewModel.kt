@@ -15,49 +15,69 @@ import kotlinx.coroutines.launch
 import per.goweii.rxhttp.core.RxLife
 
 /**
- * BaseViewModel
+ * ViewModel 基类。
  *
- * 职责：
- * 1. 提供统一的 Flow 创建方法（State / Event / Broadcast）
- * 2. 封装事件发送（避免 UI 层误用内部可写引用）
- * 3. 管理 Channel / SharedFlow 生命周期（防止泄漏）
- * 4. 管理 RxLife 生命周期（兼容历史 RxJava 代码）
- * 5. 统一拦截 [AuthException]，暴露 [needLoginEvent] 供 UI 层跳转登录
+ * ═════════════════════════════════════════════════════════════════════
+ * ★ 载体选型指南
+ * ═════════════════════════════════════════════════════════════════════
+ *
+ * 遇到一个新的数据/结果，按以下流程判断使用哪种载体：
+ *
+ *   ┌─ 这个结果需要页面持续展示吗？
+ *   │
+ *   ├─ 是 ──► StateFlow + UiState        [createUiStateFlow]
+ *   │          旋转屏幕不丢失，新订阅立即恢复最新状态
+ *   │          示例：列表数据、详情内容、分页状态
+ *   │
+ *   └─ 否（一次性事件）──► UiEvent
+ *                │
+ *                ├─ 只有当前页面关心？
+ *                │   └─ 是 ──► Channel   [createEventChannel]
+ *                │              零丢失，UI 离开前台时自动排队
+ *                │              示例：表单提交、删除、支付结果
+ *                │
+ *                └─ 多个页面都需要感知？
+ *                    │
+ *                    ├─ 事件丢失用户无感知（通知类）
+ *                    │   └─ SharedFlow    [createEventBroadcast]
+ *                    │      示例：关注状态同步、Badge 更新
+ *                    │
+ *                    └─ 事件丢失用户能感知（结果类）
+ *                        └─ ⚠️ 重新考虑设计
+ *                           多消费者 + 不可丢失 = 本质是持久状态
+ *                           应改用 StateFlow + UiState
  *
  * ─────────────────────────────────────────────────────────────────────
- * ★ 三种通信载体对比
+ * ★ 三种载体对比
  * ─────────────────────────────────────────────────────────────────────
  *
- * ┌──────────────┬──────────────────┬────────────────────────────────┐
- * │              │  StateFlow        │ Channel / SharedFlow           │
- * ├──────────────┼──────────────────┼────────────────────────────────┤
- * │ 典型场景      │ UI 持久状态       │ 一次性结果事件 / 广播           │
- * │ 是否有初始值  │ 是               │ 否                             │
- * │ 重放行为      │ 最新值（永远）    │ Channel:无 / SharedFlow:可配置 │
- * │ 事件丢失风险  │ 无（覆盖写入）    │ 需要缓冲策略                   │
- * │ 消费者数量    │ 多订阅者均可      │ Channel:单 / SharedFlow:多     │
- * └──────────────┴──────────────────┴────────────────────────────────┘
+ *  载体          搭配       消费者   丢失风险   重放     典型场景
+ *  ──────────────────────────────────────────────────────────────────
+ *  StateFlow     UiState    多       无        最新值   持久 UI 状态
+ *  Channel       UiEvent    单       无        无       一次性操作结果
+ *  SharedFlow    UiEvent    多       有 *      无       跨页通知
+ *
+ *  * SharedFlow 在无订阅者时发送，事件会丢失。
+ *    如不可接受，说明这是持久状态，应改用 StateFlow。
  *
  * ─────────────────────────────────────────────────────────────────────
- * ★ 五种请求封装方法速查
+ * ★ 五种请求模式速查（详见 ViewModelRequest.kt）
  * ─────────────────────────────────────────────────────────────────────
  *
- *   requestAsState()       → 结果写入 StateFlow，页面持久展示
- *   requestWithLoading()   → Loading 用 State，结果用 Channel（单消费者）
- *   requestAsEvent()       → 纯 Channel，无 Loading 遮罩（单消费者）
- *   requestWithBroadcast() → Loading 用 State，结果用 SharedFlow（多消费者）
- *   requestAsBroadcast()   → 纯 SharedFlow，无 Loading 遮罩（多消费者）
+ *  requestAsState()       UiState    单页面   有 Loading   持久展示
+ *  requestWithLoading()   UiEvent    单页面   有 Loading   一次性结果
+ *  requestAsEvent()       UiEvent    单页面   无 Loading   一次性结果
+ *  requestWithBroadcast() UiEvent    多页面   有 Loading   跨页通知
+ *  requestAsBroadcast()   UiEvent    多页面   无 Loading   跨页通知
  *
  * ─────────────────────────────────────────────────────────────────────
- * ★ 登录态失效处理
+ * ★ 登录态失效
  * ─────────────────────────────────────────────────────────────────────
  *
- *  Repository          BaseViewModel                BaseActivity
- *  code == -1001  →   handleException()        →   needLoginEvent.collect
- *  throw              emit(_needLoginEvent)         navigateToLogin()
- *  NeedLoginException  return true（终止错误流程）
+ *  所有请求函数在 onFailure 中自动调用 [handleException]，
+ *  遇到 [NeedLoginException] 时触发 [needLoginEvent]，子类无需处理。
+ *  在 BaseActivity 中统一监听：
  *
- *  子类无需处理 [NeedLoginException]，BaseActivity 中统一观察：
  *  ```kotlin
  *  viewModel.needLoginEvent
  *      .flowWithLifecycle(lifecycle)
@@ -68,164 +88,181 @@ import per.goweii.rxhttp.core.RxLife
 open class BaseViewModel : ViewModel() {
     
     // ==================== 登录态失效 ====================
+    // 选型说明：
+    // - 跳转登录是一次性指令，不需要持续展示         → 不用 StateFlow
+    // - 只有当前 Activity 监听，单消费者             → 用 Channel 而非 SharedFlow
+    // - Activity 不在前台时丢失可以接受               → 可以丢失 ✓
+    // - 多个请求同时返回 -1001 时只需跳转一次         → capacity=1 + DROP_OLDEST 去重
     
-    private val _needLoginEvent = createBroadcastFlow<Unit>(
-        replay = 0,
-        capacity = 1
+    private val _needLoginEvent = Channel<Unit>(
+        capacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     
     /**
-     * 登录态失效事件，服务端返回 -1001 时由 [handleException] 触发。
-     * 在 BaseActivity / BaseFragment 中统一观察并跳转登录页。
+     * 登录态失效事件，服务端返回 -1001 时自动触发。
+     * 在 BaseActivity 中统一监听并跳转登录页，子类无需关心。
      */
-    val needLoginEvent: SharedFlow<Unit> = _needLoginEvent.asSharedFlow()
+    val needLoginEvent: Flow<Unit> = _needLoginEvent.receiveAsFlow()
     
     /**
-     * 统一异常拦截入口，由 requestAsState 等请求函数在 onFailure 中调用。
-     *
-     * - [NeedLoginException] → 触发 [needLoginEvent]，返回 true（调用方终止后续错误流程）
-     * - 其他异常             → 返回 false（调用方继续写入 Error 状态或 Failure 事件）
+     * 统一异常拦截，由请求函数在 onFailure 中调用。
+     * @return true 表示已拦截，调用方应终止后续错误写入
      */
     internal fun handleException(e: Throwable): Boolean {
         if (e is AuthException) {
-            viewModelScope.launch { _needLoginEvent.emit(Unit) }
+            viewModelScope.launch { _needLoginEvent.send(Unit) }
             return true
         }
         return false
     }
     
-    // ==================== Rx 生命周期 ====================
+    // ==================== RxJava 生命周期（兼容历史代码） ====================
     
-    /**
-     * RxJava 订阅生命周期管理，懒加载——仅在实际使用 RxJava 时才初始化。
-     * [onCleared] 时自动销毁，无需手动清理。
-     */
     protected val rxLife: RxLife by lazy { RxLife.create() }
     
-    /**
-     * 将 RxJava [Disposable] 注册到 [rxLife]，ViewModel 销毁时自动取消订阅。
-     */
-    protected fun addToRxLife(disposable: Disposable) {
-        rxLife.add(disposable)
-    }
+    protected fun addToRxLife(disposable: Disposable) = rxLife.add(disposable)
     
-    // ==================== StateFlow（UI 持久状态） ====================
+    // ══════════════════════════════════════════════════════════════════
+    // StateFlow：持久状态
+    // 用途：需要在页面上持续渲染的数据
+    // 特点：始终有值，新订阅立即收到最新状态，旋转屏幕自动恢复
+    // ══════════════════════════════════════════════════════════════════
     
     /**
-     * 创建 UI 持久状态流。
+     * 创建持久状态流，搭配 [UiState] 使用。
      *
-     * 适用场景：列表数据、Loading / Success / Error 等需要在页面上持续渲染的状态。
-     * 特点：始终有初始值；新订阅者立即收到最新状态；旋转屏幕后自动恢复。
+     * 选型场景：
+     * - ✅ 列表/详情页数据加载（Idle → Loading → Success/Error）
+     * - ✅ 分页数据（每次加载更多后持续展示累计结果）
+     * - ✅ 表单校验状态（实时反馈，页面持续展示）
+     * - ❌ 表单提交结果（提交完就走，不需要持续展示 → 用 Channel）
      *
-     * @param initial 初始状态，默认为 [UiState.Idle]
+     * ```kotlin
+     * private val _listState = createUiStateFlow<List<Article>>()
+     * val listState = _listState.asStateFlow()
+     *
+     * fun loadList() = requestAsState(_listState) {
+     *     repository.getList()
+     * }
+     * ```
      */
     protected fun <T> createUiStateFlow(
         initial: UiState<T> = UiState.Idle,
     ): MutableStateFlow<UiState<T>> = MutableStateFlow(initial)
     
-    // ==================== Channel（单消费者一次性事件） ====================
+    // ══════════════════════════════════════════════════════════════════
+    // Channel：单消费者一次性事件
+    // 用途：只有当前页面关心的操作结果
+    // 特点：零丢失（UNLIMITED 缓冲），UI 离开前台时排队，回来再消费
+    // ══════════════════════════════════════════════════════════════════
     
     /**
-     * 创建单消费者一次性事件通道。
+     * 创建单消费者事件通道，搭配 [UiEvent] 使用。
      *
-     * 适用场景：操作结果回调（表单提交、删除、点赞），仅当前页面关心结果。
+     * 选型场景：
+     * - ✅ 表单提交结果（用户在等，必须送达）
+     * - ✅ 删除/编辑操作结果（完成后关闭页面）
+     * - ✅ 支付/下单结果（涉及关键操作，不能丢失）
+     * - ✅ 点赞/收藏（只有当前页面需要知道结果）
+     * - ❌ 关注后需要通知其他页面 → 用 SharedFlow
      *
-     * ★ 防丢失策略：
-     *   capacity = UNLIMITED，事件无限缓冲。UI 在后台时事件入队等待，
-     *   回到前台（STARTED）后按序消费，不会丢失，也不会在后台触发 UI 操作。
+     * UI 收集时必须在 STARTED 状态，避免后台触发 UI 操作：
+     * ```kotlin
+     * private val _submitEvent = createEventChannel<Unit>()
+     * val submitEvent = _submitEvent.asEventFlow()
      *
-     * ★ 与 SharedFlow 的选择：
-     *   - 只有当前页面消费结果   → Channel（此方法）
-     *   - 多个页面需同时感知结果 → SharedFlow（[createBroadcastFlow]）
+     * fun submit() = requestAsEvent(_submitEvent) { repository.submit(form) }
      *
-     * @param T 事件携带的业务数据类型，对应 [UiEvent] 的泛型参数
+     * // UI
+     * viewModel.submitEvent
+     *     .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED) // ← 必须
+     *     .collect { event ->
+     *         event.onSuccess { navigateBack() }
+     *              .onFailure { showError(it.message) }
+     *     }
+     * ```
      */
     protected fun <T> createEventChannel(): Channel<UiEvent<T>> =
         Channel(capacity = Channel.UNLIMITED)
     
     /**
-     * 在 [viewModelScope] 中将事件发送到 Channel。
-     *
-     * ⚠️ 此扩展在协程外调用时会启动新协程发送，避免 trySend 静默失败。
-     *    在协程内部请使用 [sendSuccess] / [sendFailure] 扩展，
-     *    直接调用此方法会因扩展优先级导致递归调用自身（栈溢出）。
+     * 将 Channel 暴露为只读 Flow，防止外部绕过 ViewModel 直接发送事件。
+     */
+    protected fun <T> Channel<UiEvent<T>>.asEventFlow(): Flow<UiEvent<T>> =
+        receiveAsFlow()
+    
+    /**
+     * 在协程外向 Channel 发送事件（内部自动启动协程）。
+     * 协程内请直接使用 suspend 版本的 send。
      */
     protected fun <T> Channel<UiEvent<T>>.send(event: UiEvent<T>) {
         viewModelScope.launch { send(event) }
     }
     
+    // ══════════════════════════════════════════════════════════════════
+    // SharedFlow：多消费者一次性事件
+    // 用途：多个页面需要感知、且事件丢失用户无感知的通知类场景
+    // 特点：广播给所有当前订阅者，无订阅者时事件丢失
+    // ══════════════════════════════════════════════════════════════════
+    
     /**
-     * 将 Channel 暴露为只读 Flow，供 UI 层收集，防止外部直接发送事件。
+     * 创建多消费者广播流，搭配 [UiEvent] 使用。
      *
-     * 推荐在子类中封装：
+     * 选型场景：
+     * - ✅ 关注/取关后，通知所有持有该用户数据的页面更新状态
+     * - ✅ 全局 Badge 数量变化通知
+     * - ✅ 内容发布后通知列表页刷新
+     * - ❌ 表单提交结果（不能丢失 → 用 Channel）
+     * - ❌ 多页面都必须收到且不能丢 → 本质是持久状态，用 StateFlow
+     *
+     * ⚠️ 丢失场景：发送时所有订阅者均不在前台，事件会直接丢弃。
+     *    如果这不可接受，说明这个结果是"持久状态"，应改用 [createUiStateFlow]。
+     *
      * ```kotlin
-     * private val _eventChannel = createEventChannel<List<Item>>()
-     * val events: Flow<UiEvent<List<Item>>> = _eventChannel.asEventFlow()
+     * // SharedViewModel，被多个 Fragment 共享
+     * private val _followEvent = createEventBroadcast<Boolean>()
+     * val followEvent = _followEvent.asEventFlow()
+     *
+     * fun follow(userId: Int) = requestAsBroadcast(_followEvent) {
+     *     repository.follow(userId)
+     * }
+     *
+     * // 所有持有该用户数据的页面订阅
+     * viewModel.followEvent.collect { event ->
+     *     event.onData { isFollowing -> updateUI(isFollowing) }
+     *          .onFailure { showError(it.message) }
+     * }
      * ```
+     *
+     * @param capacity 缓冲大小。通知类事件低频，默认 16 已够用；
+     *                 极低频（全局唯一通知）可设为 1。
      */
-    protected fun <T> Channel<UiEvent<T>>.asEventFlow(): Flow<UiEvent<T>> = receiveAsFlow()
-    
-    // ==================== SharedFlow（多消费者广播事件） ====================
-    
-    /**
-     * 创建多消费者广播事件流。
-     *
-     * 适用场景：多个 Fragment / Activity 需要同时感知同一操作结果，
-     * 如跨页面数据同步、全局状态变更通知。
-     *
-     * ─────────────────────────────────────────────────────────────
-     * ★ 参数说明
-     * ─────────────────────────────────────────────────────────────
-     *
-     * @param replay
-     *   新订阅者加入时能立即收到的历史事件条数。
-     *   - 0（默认）：新订阅者不接收历史事件，适合一次性结果广播
-     *   - 1：新订阅者立即收到最近一条，适合状态类广播（主题、网络状态）
-     *   ⚠️ replay > 0 时，屏幕旋转后重订阅会重放历史事件，需自行幂等处理。
-     *
-     * @param capacity
-     *   在订阅者处理慢或无订阅者时的缓冲队列大小（extraBufferCapacity）。
-     *   缓冲满后触发 DROP_OLDEST，丢弃最旧事件，发送方永不挂起。
-     *   - 1  ：低频事件，可接受丢弃（如全局登录失效、单次弹窗）
-     *   - 16 ：默认值，适合中等频率事件（如用户操作反馈）
-     *   - 64+：高频批量事件（如埋点上报、传感器数据）
-     *
-     * ─────────────────────────────────────────────────────────────
-     * ★ 常见场景推荐参数
-     * ─────────────────────────────────────────────────────────────
-     *
-     *   │ 场景                      │ replay │ capacity │
-     *   │ 操作结果跨页同步           │   0    │    16    │
-     *   │ 全局登录失效               │   0    │     1    │
-     *   │ 主题 / 语言切换            │   1    │     1    │
-     *   │ 网络状态变化               │   1    │     1    │
-     *   │ 埋点 / 日志批量上报         │   0    │    64    │
-     */
-    protected fun <T> createBroadcastFlow(
-        replay: Int = 0,
+    protected fun <T> createEventBroadcast(
         capacity: Int = 16,
-    ): MutableSharedFlow<T> = MutableSharedFlow(
-        replay = replay,
+    ): MutableSharedFlow<UiEvent<T>> = MutableSharedFlow(
+        replay = 0,
         extraBufferCapacity = capacity,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     
     /**
-     * 在 [viewModelScope] 中向 SharedFlow 广播事件。
-     *
-     * 由于 onBufferOverflow = DROP_OLDEST，emit 不会挂起，
-     * 但缓冲满时会静默丢弃最旧的事件。
-     * 如不允许丢失，请增大 [createBroadcastFlow] 的 capacity。
+     * 将 SharedFlow 暴露为只读 SharedFlow，防止外部直接发送事件。
      */
-    protected fun <T> MutableSharedFlow<T>.broadcast(value: T) {
-        viewModelScope.launch { emit(value) }
+    protected fun <T> MutableSharedFlow<UiEvent<T>>.asEventFlow(): SharedFlow<UiEvent<T>> =
+        asSharedFlow()
+    
+    /**
+     * 在协程外向 SharedFlow 广播事件（内部自动启动协程）。
+     */
+    protected fun <T> MutableSharedFlow<UiEvent<T>>.broadcast(event: UiEvent<T>) {
+        viewModelScope.launch { emit(event) }
     }
     
     // ==================== 生命周期释放 ====================
     
     override fun onCleared() {
         super.onCleared()
-        // rxLife 是懒加载，未使用时不会初始化，直接调用不会有副作用
         rxLife.destroy()
     }
 }

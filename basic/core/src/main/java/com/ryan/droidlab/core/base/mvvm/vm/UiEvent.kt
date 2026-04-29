@@ -140,6 +140,8 @@ val <T> UiEvent<T>.isFailure: Boolean get() = this is UiEvent.Failure
  */
 fun <T> UiEvent<T>.dataOrNull(): T? = (this as? UiEvent.Success)?.data
 
+fun <T> UiEvent<T>.tag(): String = (this as? UiEvent.Success)?.tag ?: ""
+
 /**
  * 用于 when 表达式的穷举辅助属性，强制处理所有分支。
  *
@@ -152,6 +154,11 @@ fun <T> UiEvent<T>.dataOrNull(): T? = (this as? UiEvent.Success)?.data
  * ```
  */
 val <T> UiEvent<T>.exhaustive get() = this
+
+val <T> UiEvent<T>.result get() = when(exhaustive){
+    is UiEvent.Success<*> -> Result.success(dataOrNull())
+    is UiEvent.Failure -> Result.failure(Exception())
+}
 
 // ==================== Channel<UiEvent<T>> 发送扩展 ====================
 

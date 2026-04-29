@@ -24,6 +24,7 @@ import com.ryan.wanandroid.model.dto.NaviDto
 import com.ryan.wanandroid.model.dto.OfficialBannerDto
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.model.dto.ShowMode
+import com.ryan.wanandroid.model.dto.TestUserDto
 import com.ryan.wanandroid.model.dto.UserProfileDto
 import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
@@ -43,6 +44,7 @@ import com.ryan.wanandroid.model.model.DeveloperInfoModel
 import com.ryan.wanandroid.model.model.MessageModel
 import com.ryan.wanandroid.model.model.NaviModel
 import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.wanandroid.model.model.TestUserModel
 import com.ryan.wanandroid.model.model.UserProfileModel
 import com.ryan.wanandroid.utils.DateRangeParser
 import com.ryan.wanandroid.utils.containsNow
@@ -240,4 +242,9 @@ fun DailyNewsDto.toModel() = DailyNewsModel(
     title = title,
     url = url,
     publishTime = publish_time
+)
+
+fun TestUserDto.toModel() = TestUserModel(
+    userId =  userId,
+    userName = userName
 )

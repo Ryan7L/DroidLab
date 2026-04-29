@@ -13,7 +13,11 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.viewpager.widget.ViewPager
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.dataOrNull
+import com.ryan.droidlab.core.base.mvvm.vm.onFailure
 import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
+import com.ryan.droidlab.core.base.mvvm.vm.result
+import com.ryan.droidlab.core.base.mvvm.vm.tag
 import com.ryan.droidlab.core.permission.PermissionUtils
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
@@ -26,6 +30,7 @@ import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
+import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
 import com.ryan.wanandroid.ui.dialog.AdvertDialog
 import com.ryan.wanandroid.ui.dialog.CopiedLinkDialog
@@ -112,15 +117,17 @@ open class MainActivity : BaseMvvmActivity() {
             }
         }
         
+        
         // ② 各 ViewModel 事件转交给 Orchestrator 处理
-        vm.appUpdateEvent.collectIn(scope) { result ->
-            orchestrator.onAppVersionResult(result.isBeta, result.data)
+        vm.appUpdateEvent.collectIn(scope){
+            val isBeta = it.tag() == "true"
+            orchestrator.onAppVersionResult(isBeta,it.result)
         }
-        vm.splashAdEvent.collectIn(scope) { result ->
-            orchestrator.onAdResult(result)
+        vm.splashAdEvent.collectIn(scope) {
+            orchestrator.onAdResult(it.result)
         }
-        vm.bookmarkEvent.collectIn(scope) { result ->
-            orchestrator.onReadLaterResult(result)
+        vm.bookmarkEvent.collectIn(scope) {
+            orchestrator.onReadLaterResult(it.result)
         }
         vm.dynamicThemeConfigUiState.collectIn(scope) {
             it.onSuccess { data -> applyActionBarConfig(data.data!!) }
