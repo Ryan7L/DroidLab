@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
+import kotlinx.serialization.Serializable
+
 /**
  *      {
  *          "icon": "https://avatar.gitee.com/uploads/64/1696564_goweii.png",
@@ -16,6 +18,7 @@ package com.ryan.wanandroid.model.dto
  *   }
  *
  */
+@Serializable
 data class DeveloperInfoDto(
     val icon: String,
     val name: String,

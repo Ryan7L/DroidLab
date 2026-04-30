@@ -72,13 +72,13 @@ fun DeveloperInfoDto.toModel() = DeveloperInfoModel(
     zfbQrCode = zfb_qrcode
 )
 
-fun SplashAdDto.toModel() = SplashAdModel(
-    showMode = ShowMode.from(showMode), shouldShowNow = if (image.isBlank()) false else {
+fun SplashAdDto.toModel(shouldShowNow: Boolean?) = SplashAdModel(
+    showMode = ShowMode.from(showMode), shouldShowNow = shouldShowNow ?: if (image.isBlank()) false else {
         DateRangeParser.parse(showAtDate)?.containsNow() ?: false
     }, duration = duration.toLong(), img = image, route = route
 )
 
-fun DynamicThemeConfigDto.toModel() = DynamicThemeConfigModel(
+fun DynamicThemeConfigDto.toModel(enableNow: Boolean?) = DynamicThemeConfigModel(
     gray = grayFilter,
     theme = theme,
     homeTitle = homeTitle,
@@ -86,7 +86,7 @@ fun DynamicThemeConfigDto.toModel() = DynamicThemeConfigModel(
     actionBarBgImageUrl = actionBarBgImageUrl,
     secondFloorBgImageUrl = secondFloorBgImageUrl,
     secondFloorBgImageBlurPercent = secondFloorBgImageBlurPercent,
-    enableNow = DateRangeParser.parse(enableAtDate)?.containsNow() ?: true
+    enableNow = enableNow ?: (DateRangeParser.parse(enableAtDate)?.containsNow() ?: true)
 )
 
 fun AppUpdateDto.toModel() = AppUpdateModel(

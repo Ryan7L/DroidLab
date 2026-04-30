@@ -57,5 +57,5 @@ dependencies {
     implementation (libs.kotlinx.coroutines.android)
 
     api (libs.ponyo.log)
-    api (libs.ponyo.crash)
+//    api (libs.ponyo.crash)
 }

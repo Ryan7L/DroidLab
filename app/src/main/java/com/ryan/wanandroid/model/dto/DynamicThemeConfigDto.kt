@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
+import kotlinx.serialization.Serializable
+
 
 /**
  *      {
@@ -18,6 +20,7 @@ package com.ryan.wanandroid.model.dto
  *     }
  *
  */
+@Serializable
 data class DynamicThemeConfigDto(
     val grayFilter: Boolean,
     val theme: String,

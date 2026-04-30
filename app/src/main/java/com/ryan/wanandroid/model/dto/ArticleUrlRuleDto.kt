@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
+import kotlinx.serialization.Serializable
+
 /**
  *      {
  *             "name": "csdn",
@@ -10,6 +12,7 @@ package com.ryan.wanandroid.model.dto
  *         }
  *
  */
+@Serializable
 data class ArticleUrlRuleDto(
     val name: String,
     val host: String,

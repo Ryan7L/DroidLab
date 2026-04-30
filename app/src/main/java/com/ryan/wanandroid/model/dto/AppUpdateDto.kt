@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
+import kotlinx.serialization.Serializable
+
 /**
  *      {
  *          "url": "https://wanandroid.com/blogimgs/336d7db9-88b1-45e0-a18f-0531a61690ca.apk",
@@ -14,6 +16,7 @@ package com.ryan.wanandroid.model.dto
  *   }
  *
  */
+@Serializable
 data class AppUpdateDto(
     /**
      * 主下载地址（APK 下载链接）

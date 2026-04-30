@@ -12,6 +12,7 @@ import com.ryan.droidlab.utils.AsyncInitTask
 import com.ryan.droidlab.utils.SyncInitTask
 import com.ryan.droidlab.utils.listener.SimpleCallback
 import com.ryan.wanandroid.datasource.local.room.DroidLabDb
+import com.ryan.wanandroid.http.DomainReplaceInterceptor
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
 import com.ryan.wanandroid.utils.ConfigUtils
@@ -23,7 +24,7 @@ import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
 import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
-import per.goweii.ponyo.crash.Crash
+import okhttp3.logging.HttpLoggingInterceptor
 import per.goweii.rxhttp.core.RxHttp
 import per.goweii.swipeback.SwipeBack
 import per.goweii.swipeback.SwipeBackDirection
@@ -56,6 +57,8 @@ class NetworkInitTask : SyncInitTask() {
                     SetCookieCache(), SharedPrefsCookiePersistor(application)
                 )
             )
+            logLevel(HttpLoggingInterceptor.Level.BASIC)
+            addInterceptor(DomainReplaceInterceptor())
         }
     }
 }
@@ -220,8 +223,8 @@ class CoreInitTask : SyncInitTask() {
 
 class CrashInitTask : SyncInitTask() {
     override fun init(application: Application) {
-        Crash.initialize(application)
-        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.ui.module.main.ui.activity.CrashActivity::class.java)
+//        Crash.initialize(application)
+//        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.ui.module.main.ui.activity.CrashActivity::class.java)
     }
 
     override fun onlyMainProcess(): Boolean {

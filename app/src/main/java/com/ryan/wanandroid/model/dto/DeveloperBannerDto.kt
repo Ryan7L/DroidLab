@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
+import kotlinx.serialization.Serializable
+
 /**
  *      {
  *          "bannerList": [
@@ -17,9 +19,11 @@ package com.ryan.wanandroid.model.dto
  *
  *
  */
+@Serializable
 data class DeveloperBannerDto(
     val bannerList: List<BannerDto>, val articleFooter: BannerDto
 ) {
+    @Serializable
     data class BannerDto(
         val title: String, val url: String, val route: String
     )

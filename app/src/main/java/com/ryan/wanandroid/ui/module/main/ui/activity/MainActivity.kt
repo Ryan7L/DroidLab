@@ -10,11 +10,14 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.graphics.drawable.toDrawable
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewModelScope
 import androidx.viewpager.widget.ViewPager
 import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.UiEvent
 import com.ryan.droidlab.core.base.mvvm.vm.dataOrNull
-import com.ryan.droidlab.core.base.mvvm.vm.onFailure
+import com.ryan.droidlab.core.base.mvvm.vm.onData
 import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.base.mvvm.vm.result
 import com.ryan.droidlab.core.base.mvvm.vm.tag
@@ -29,9 +32,7 @@ import com.ryan.wanandroid.common.WanApp
 import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
-import com.ryan.wanandroid.event.HomeActionBarEvent
-import com.ryan.wanandroid.model.model.AppUpdateModel
-import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
+import com.ryan.wanandroid.floweventBus.publishSticky
 import com.ryan.wanandroid.ui.dialog.AdvertDialog
 import com.ryan.wanandroid.ui.dialog.CopiedLinkDialog
 import com.ryan.wanandroid.ui.dialog.DownloadDialog
@@ -49,7 +50,12 @@ import com.ryan.wanandroid.utils.StartupCommand
 import com.ryan.wanandroid.utils.StartupTaskOrchestrator
 import com.ryan.wanandroid.utils.ThemeUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.notification.NotificationLayer
 import per.goweii.anypermission.RequestListener
@@ -73,8 +79,8 @@ open class MainActivity : BaseMvvmActivity() {
     }
     
     override fun loadData() {
-        vm.getConfig()
-        vm.getAdvert()
+        vm.getConfig(true)
+        vm.getAdvert(true)
         vm.update()
         window.decorView.postDelayed({ vm.getReadLaterArticle() }, 500L)
         RecommendManager.getInstance().load()
@@ -119,9 +125,9 @@ open class MainActivity : BaseMvvmActivity() {
         
         
         // ② 各 ViewModel 事件转交给 Orchestrator 处理
-        vm.appUpdateEvent.collectIn(scope){
+        vm.appUpdateEvent.collectIn(scope) {
             val isBeta = it.tag() == "true"
-            orchestrator.onAppVersionResult(isBeta,it.result)
+            orchestrator.onAppVersionResult(isBeta, it.result)
         }
         vm.splashAdEvent.collectIn(scope) {
             orchestrator.onAdResult(it.result)
@@ -129,13 +135,23 @@ open class MainActivity : BaseMvvmActivity() {
         vm.bookmarkEvent.collectIn(scope) {
             orchestrator.onReadLaterResult(it.result)
         }
-        vm.dynamicThemeConfigUiState.collectIn(scope) {
-            it.onSuccess { data -> applyActionBarConfig(data.data!!) }
+        vm.dynamicThemeConfigEvent.collectIn(scope) {
+            val data = it.dataOrNull()
+            data?.let { d->
+                d.publishSticky()
+                val oldTheme = ConfigUtils.getInstance().theme
+                ConfigUtils.getInstance().setConfig(d)
+                val newTheme = ConfigUtils.getInstance().theme
+                if(oldTheme != newTheme){
+                    withContext(Dispatchers.Main){
+                        WanApp.recreate()
+                    }
+                }
+            }
         }
-        vm.themeChangeEvent.collectIn(scope) {
-            WanApp.recreate()
-        }
+      
     }
+
     
     // ── UI 方法：每个只做一件事 ───────────────────────────────────────────────
     
@@ -256,16 +272,6 @@ open class MainActivity : BaseMvvmActivity() {
             }).show()
     }
     
-    private fun applyActionBarConfig(configBean: DynamicThemeConfigModel) {
-        val event = if (configBean.enableNow) {
-            HomeActionBarEvent(
-                configBean.homeTitle, configBean.actionBarBgColor,
-                configBean.actionBarBgImageUrl, configBean.secondFloorBgImageUrl,
-                configBean.secondFloorBgImageBlurPercent,
-            )
-        } else HomeActionBarEvent()
-        event.postSticky()
-    }
     
     // ── 其余不变 ───────────────────────────────────────────────────────────────
     
@@ -325,8 +331,7 @@ open class MainActivity : BaseMvvmActivity() {
     override fun onDestroy() {
         super.onDestroy()
         if (isFinishing && !ThemeUtils.isWillInstall()) ThemeUtils.updateLauncher(
-            applicationContext,
-            ConfigUtils.getInstance().getThemeName()
+            applicationContext, ConfigUtils.getInstance().getThemeName()
         )
     }
     

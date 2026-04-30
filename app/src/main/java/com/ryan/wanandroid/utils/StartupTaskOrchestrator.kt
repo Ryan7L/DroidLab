@@ -93,25 +93,48 @@ class StartupTaskOrchestrator(private val scope: CoroutineScope) {
     
     // ── ViewModel 事件回调 ─────────────────────────────────────────────────────
     
-    fun onAppVersionResult(isBeta: Boolean, result: Result<AppUpdateModel?>) {
+    fun onAppVersionResult(
+        isBeta: Boolean,
+        result: Result<AppUpdateModel?>
+    ) {
+        fun failure() {
+            if (isBeta) {
+                completeTasks(TASK_UPDATE_BETA, TASK_DOWNLOAD)
+            } else {
+                completeTasks(TASK_UPDATE, TASK_UPDATE_BETA, TASK_DOWNLOAD)
+            }
+        }
+        
         result
-            .onSuccess { data -> if (isBeta) startBetaUpdate(data!!) else startReleaseUpdate(data!!) }
+            .mapCatching { it ?: throw NullPointerException("AppUpdateModel is null") }
+            .onSuccess { data ->
+                if (isBeta) startBetaUpdate(data)
+                else startReleaseUpdate(data)
+            }
             .onFailure {
-                if (isBeta) completeTasks(TASK_UPDATE_BETA, TASK_DOWNLOAD)
-                else        completeTasks(TASK_UPDATE, TASK_UPDATE_BETA, TASK_DOWNLOAD)
+                failure()
             }
     }
     
     fun onAdResult(result: Result<SplashAdModel?>) {
         result
-            .onSuccess { data -> showAdTask(data!!) }
-            .onFailure { completeTasks(TASK_POP_UP_AD) }
+            .mapCatching { it ?: throw NullPointerException("SplashAdModel is null") }
+            .onSuccess { data ->
+                showAdTask(data)
+            }
+            .onFailure {
+                completeTasks(TASK_POP_UP_AD)
+            }
     }
-    
     fun onReadLaterResult(result: Result<BookmarkEntity?>) {
         result
-            .onSuccess { entity -> showBookmarkTask(entity!!) }
-            .onFailure { completeTasks(TASK_BOOKMARK) }
+            .mapCatching { it ?: throw NullPointerException("BookmarkEntity is null") }
+            .onSuccess { entity ->
+                showBookmarkTask(entity)
+            }
+            .onFailure {
+                completeTasks(TASK_BOOKMARK)
+            }
     }
     
     // ── 私有：更新流程 ─────────────────────────────────────────────────────────

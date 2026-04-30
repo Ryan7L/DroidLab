@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
 import android.text.TextUtils
+import kotlinx.serialization.Serializable
 import java.util.Locale
 
 /**
@@ -18,6 +19,7 @@ import java.util.Locale
  *   }
  *
  */
+@Serializable
 data class SplashAdDto(
     val _showMode_: String,
     val showMode: String,

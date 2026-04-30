@@ -113,6 +113,8 @@ open class BaseViewModel : ViewModel() {
         if (e is AuthException) {
             viewModelScope.launch { _needLoginEvent.send(Unit) }
             return true
+        }else {
+            e.printStackTrace()
         }
         return false
     }
