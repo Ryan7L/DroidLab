@@ -14,6 +14,7 @@ import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.HomeRequest
 import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
+import com.youth.banner.Banner
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -30,6 +31,14 @@ class HomeViewModel: BaseViewModel() {
     private val _articleState = MutableStateFlow<Result<PageModel<ArticleModel>>?>(null)
 
     private val _topArticleState = MutableStateFlow<Result<List<ArticleModel>>?>(null)
+    
+    private val _bannerUiState = createUiStateFlow<List<BannerModel>?>()
+    
+    private val _articleUiState = createUiStateFlow<PageModel<ArticleModel>?>()
+    
+    private val _topArticleUiState = createUiStateFlow<List<ArticleModel>?>()
+    
+    private val _allRequestFailEvent = createEventChannel<Unit>()
 
 
     val allFail = _allFail.asSharedFlow()
@@ -84,8 +93,6 @@ class HomeViewModel: BaseViewModel() {
                 override fun onSuccess(code: Int, data: PageDto<ArticleDto>) {
                     isGetArticleListSuccess = true
                     viewModelScope.launch {
-//                        _articleState.value = Result.success(data.toModel({it.toModel()}))
-                       
                         _articleState.value = Result.success( data.toModel { it.toModel() })
                     }
                 }

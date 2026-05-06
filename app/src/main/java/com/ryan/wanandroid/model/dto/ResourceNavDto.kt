@@ -8,7 +8,7 @@ package com.ryan.wanandroid.model.dto
  *      }
  *
  */
-data class NaviDto(
+data class ResourceNavDto(
     val articles: List<ArticleDto>,
     val cid: Int,
     val name: String

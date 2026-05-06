@@ -64,7 +64,7 @@ import per.goweii.anypermission.RuntimeRequester
 open class MainActivity : BaseMvvmActivity() {
     
     override val vb: ActivityMainBinding by viewBinding(ActivityMainBinding::inflate)
-    override val vm: MainViewModel by viewModels()
+    override val vm: MainViewModel by viewModels{ MainViewModel.Factory }
     
     private lateinit var pageAdapter: FixedFragmentPagerAdapter
     private var runtimeRequester: RuntimeRequester? = null
@@ -136,16 +136,14 @@ open class MainActivity : BaseMvvmActivity() {
             orchestrator.onReadLaterResult(it.result)
         }
         vm.dynamicThemeConfigEvent.collectIn(scope) {
-            val data = it.dataOrNull()
-            data?.let { d->
-                d.publishSticky()
-                val oldTheme = ConfigUtils.getInstance().theme
-                ConfigUtils.getInstance().setConfig(d)
-                val newTheme = ConfigUtils.getInstance().theme
-                if(oldTheme != newTheme){
-                    withContext(Dispatchers.Main){
-                        WanApp.recreate()
-                    }
+            val data = it.dataOrNull() ?: return@collectIn
+            data.publishSticky()
+            val oldTheme = ConfigUtils.getInstance().theme
+            ConfigUtils.getInstance().setConfig(data)
+            val newTheme = ConfigUtils.getInstance().theme
+            if(oldTheme != newTheme){
+                withContext(Dispatchers.Main){
+                    WanApp.recreate()
                 }
             }
         }

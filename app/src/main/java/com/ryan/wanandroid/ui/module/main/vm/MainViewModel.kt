@@ -2,26 +2,32 @@ package com.ryan.wanandroid.ui.module.main.vm
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.UiEvent
-import com.ryan.droidlab.core.base.mvvm.vm.emitError
-import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
 import com.ryan.droidlab.core.base.mvvm.vm.requestAsEvent
-import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.model.mapper.toModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
 import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.repository.BookmarkRepo
-import com.ryan.wanandroid.repository.DeveloperRepository
-import com.ryan.wanandroid.utils.ConfigUtils
-import com.ryan.wanandroid.utils.ext.request
+import com.ryan.wanandroid.repository.DeveloperRepo
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
-class MainViewModel() : BaseViewModel() {
+class MainViewModel(
+    private val devRepo: DeveloperRepo,
+    private val bookmarkRepo: BookmarkRepo
+) : BaseViewModel() {
     
+    companion object{
+        val Factory = viewModelFactory {
+            initializer {
+                MainViewModel(DeveloperRepo(), BookmarkRepo())
+            }
+        }
+    }
     
     /**
      * 动态主题配置状态
@@ -52,7 +58,6 @@ class MainViewModel() : BaseViewModel() {
     val appUpdateEvent = _appUpdateEvent.asEventFlow()
     
     
-    private val bookmarkRepo = BookmarkRepo()
     
     
     fun update() {
@@ -61,7 +66,7 @@ class MainViewModel() : BaseViewModel() {
         }, onError = {
             Log.d("TAG", "update: ${it.message}")
         }) {
-            DeveloperRepository().getAppUpdateInfo()
+            devRepo.getAppUpdateInfo()
         }
     }
     
@@ -71,22 +76,21 @@ class MainViewModel() : BaseViewModel() {
         }, onError = {
             Log.d("TAG", "update: ${it.message}")
         }) {
-            DeveloperRepository().getBetaAppVersionInfo()
+            devRepo.getBetaAppVersionInfo()
         }
         
     }
     
     fun getConfig(isDebug: Boolean?) {
-
         requestAsEvent(_dynamicThemeConfigEvent){
-            DeveloperRepository().getConfig(isDebug)
+            devRepo.getConfig(isDebug)
         }
         
     }
     
     fun getAdvert(isDebug: Boolean?) {
         requestAsEvent(_splashAdEvent) {
-            DeveloperRepository().getSplashAd(isDebug)
+            devRepo.getSplashAd(isDebug)
         }
     }
     

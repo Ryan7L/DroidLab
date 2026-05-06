@@ -16,7 +16,7 @@ import com.ryan.wanandroid.model.dto.DeveloperInfoDto;
 import com.ryan.wanandroid.model.dto.DynamicThemeConfigDto;
 import com.ryan.wanandroid.model.dto.HotKeyDto;
 import com.ryan.wanandroid.model.dto.MessageDto;
-import com.ryan.wanandroid.model.dto.NaviDto;
+import com.ryan.wanandroid.model.dto.ResourceNavDto;
 import com.ryan.wanandroid.model.dto.OfficialBannerDto;
 import com.ryan.wanandroid.model.dto.PageDto;
 import com.ryan.wanandroid.model.dto.PoetryDto;
@@ -181,7 +181,7 @@ public class WanApi extends Api {
          * 搜索热词
          */
         @GET("navi/json")
-        Observable<WanResponse<List<NaviDto>>> getNaviList();
+        Observable<WanResponse<List<ResourceNavDto>>> getNaviList();
 
         /**
          * 体系数据

@@ -20,7 +20,7 @@ import com.ryan.wanandroid.model.dto.DailyNewsDto
 import com.ryan.wanandroid.model.dto.DeveloperBannerDto
 import com.ryan.wanandroid.model.dto.DeveloperInfoDto
 import com.ryan.wanandroid.model.dto.MessageDto
-import com.ryan.wanandroid.model.dto.NaviDto
+import com.ryan.wanandroid.model.dto.ResourceNavDto
 import com.ryan.wanandroid.model.dto.OfficialBannerDto
 import com.ryan.wanandroid.model.dto.PageDto
 import com.ryan.wanandroid.model.dto.ShowMode
@@ -42,7 +42,7 @@ import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
 import com.ryan.wanandroid.model.model.DailyNewsModel
 import com.ryan.wanandroid.model.model.DeveloperInfoModel
 import com.ryan.wanandroid.model.model.MessageModel
-import com.ryan.wanandroid.model.model.NaviModel
+import com.ryan.wanandroid.model.model.ResourceNavModel
 import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.model.model.TestUserModel
 import com.ryan.wanandroid.model.model.UserProfileModel
@@ -184,7 +184,7 @@ fun CollectedLinkDto.toModel() = CollectedLinkModel(
     name = name
 )
 
-fun NaviDto.toModel() = NaviModel(
+fun ResourceNavDto.toModel() = ResourceNavModel(
     articles = articles.map { it.toModel() },
     name = name
 )
