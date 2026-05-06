@@ -1,6 +1,8 @@
 package com.ryan.wanandroid.ui.module.book.vm
 
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
@@ -11,11 +13,20 @@ import com.ryan.wanandroid.model.model.BookChapterModel
 import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.BookRequest
 import com.ryan.wanandroid.repository.ReadHistoryRepo
+import com.ryan.wanandroid.repository.ReadingRecordRepo
 import com.ryan.wanandroid.utils.ext.request
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class BookViewModel : BaseViewModel() {
+class BookViewModel(private val readingRecordRepo: ReadingRecordRepo) : BaseViewModel() {
+    
+    companion object{
+        val Factory = viewModelFactory {
+            initializer {
+                BookViewModel(ReadingRecordRepo())
+            }
+        }
+    }
     private val _bookDetailState = createUiStateFlow<BookDetailResult>()//MutableStateFlow<Result<BookDetailResult>?>(null)
 
     val bookDetailState = _bookDetailState.asStateFlow()

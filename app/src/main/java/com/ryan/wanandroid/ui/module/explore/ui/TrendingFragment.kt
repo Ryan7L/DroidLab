@@ -48,7 +48,7 @@ class TrendingFragment : BaseMvvmFragment() {
         mAdapter!!.setOnItemClickListener { adapter, view, position ->
             val bean = mAdapter?.getItem(position)
             if (bean != null) {
-                ArticleActivity.Companion.start(
+                ArticleActivity.start(
                     requireContext(), bean.url, bean.title, -1, false, "", -1
                 )
 //                UrlOpenUtils.with(bean.url).open(requireContext())

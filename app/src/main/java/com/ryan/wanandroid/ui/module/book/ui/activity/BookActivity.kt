@@ -15,6 +15,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
+import com.ryan.wanandroid.model.entity.ReadingType
 import com.ryan.wanandroid.model.model.BookChapterModel
 import com.ryan.wanandroid.model.model.BookModel
 import com.ryan.wanandroid.ui.adapter.BookChapterAdapter
@@ -36,7 +37,9 @@ import kotlin.math.abs
  */
 class BookActivity : BaseMvvmActivity() {
     override val vb: ActivityBookDetailsBinding by viewBinding(ActivityBookDetailsBinding::inflate)
-    override val vm: BookViewModel by viewModels()
+    override val vm: BookViewModel by viewModels{
+        BookViewModel.Factory
+    }
     
     companion object {
         private const val PAGE_START = 0
@@ -75,7 +78,7 @@ class BookActivity : BaseMvvmActivity() {
         }, vb.rv)
         adapter.setOnItemClickListener { _, _, position ->
             val item: BookChapterModel = adapter.getItem(position) ?: return@setOnItemClickListener
-            UrlOpenUtils.with(item.articleModel).open(this)
+            UrlOpenUtils.with(item.articleModel).open(this, ReadingType.BOOK_CHAPTER)
         }
         vb.rv.adapter = adapter
         MultiStateUtils.setEmptyAndErrorClick(vb.msv) {

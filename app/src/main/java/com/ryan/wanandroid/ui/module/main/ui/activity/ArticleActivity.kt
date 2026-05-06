@@ -34,6 +34,7 @@ import com.ryan.droidlab.utils.ext.invisible
 import com.ryan.droidlab.utils.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
+import com.ryan.wanandroid.model.entity.ReadingType
 import com.ryan.wanandroid.ui.dialog.ArticleShareDialog
 import com.ryan.wanandroid.ui.module.main.vm.ArticleViewModel
 import com.ryan.wanandroid.utils.DarkModeUtils
@@ -63,8 +64,11 @@ import per.goweii.swipeback.SwipeBackDirection
 class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAbility.ForceEdge {
     
     override val vb: ActivityArticleBinding by viewBinding(ActivityArticleBinding::inflate)
-    override val vm: ArticleViewModel by viewModels()
+    override val vm: ArticleViewModel by viewModels{
+        ArticleViewModel.Factory
+    }
     
+    private var isArticleType = true
     // ────────────────────────────────────────────
     // 常量
     // ────────────────────────────────────────────
@@ -80,7 +84,8 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
             articleId: Int,
             collected: Boolean,
             userName: String,
-            userId: Int
+            userId: Int,
+            readingType: ReadingType = ReadingType.ARTICLE
         ) {
             context.startActivity(Intent(context, ArticleActivity::class.java).apply {
                 putExtra("url", url)
@@ -89,6 +94,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                 putExtra("collected", collected)
                 putExtra("user_name", userName)
                 putExtra("user_id", userId)
+                putExtra("readingType",readingType.code)
             })
         }
     }
@@ -152,6 +158,8 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
             vm.collected    = it.getBooleanExtra("collected", false)
             vm.userName     = it.getStringExtra("user_name") ?: ""
             vm.userId       = it.getIntExtra("user_id", 0)
+            vm.readingType  = ReadingType.fromCode(it.getIntExtra("readingType", 1)) ?: ReadingType.ARTICLE
+            
         }
         
         ViewCompat.setOnApplyWindowInsetsListener(vb.root) { _, insets ->

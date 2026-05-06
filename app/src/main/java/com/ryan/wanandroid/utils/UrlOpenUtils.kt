@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.utils
 
 import android.content.Context
+import com.ryan.wanandroid.model.entity.ReadingType
 import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.WebModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity
@@ -66,10 +67,10 @@ class UrlOpenUtils(
         this.forceWeb = true
     }
 
-    fun open(context: Context?) {
+    fun open(context: Context?,readingType: ReadingType = ReadingType.ARTICLE) {
         context ?: return
         if (!forceWeb && articleId > 0) {
-            ArticleActivity.start(context, url, title, articleId, collected, author, userId)
+            ArticleActivity.start(context, url, title, articleId, collected, author, userId,readingType)
         } else {
             WebActivity.start(context, WebModel(url, title, articleId, collectId, collected))
         }

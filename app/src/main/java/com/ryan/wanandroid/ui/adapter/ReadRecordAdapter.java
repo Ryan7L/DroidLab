@@ -12,6 +12,7 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.entity.ReadHistoryEntity;
+import com.ryan.wanandroid.model.entity.ReadingRecordEntity;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ import java.util.List;
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class ReadRecordAdapter extends BaseQuickAdapter<ReadHistoryEntity, BaseViewHolder> {
+public class ReadRecordAdapter extends BaseQuickAdapter<ReadingRecordEntity, BaseViewHolder> {
 
     private final SimpleDateFormat mSimpleDateFormat;
 
@@ -67,7 +68,7 @@ public class ReadRecordAdapter extends BaseQuickAdapter<ReadHistoryEntity, BaseV
     }
 
     @Override
-    protected void convert(BaseViewHolder helper, ReadHistoryEntity item) {
+    protected void convert(BaseViewHolder helper, ReadingRecordEntity item) {
         SwipeLayout sl = helper.getView(R.id.sl);
         sl.addSwipeListener(new SwipeLayout.SwipeListener() {
             @Override
@@ -102,7 +103,7 @@ public class ReadRecordAdapter extends BaseQuickAdapter<ReadHistoryEntity, BaseV
         } else {
             helper.setText(R.id.tv_title, Html.fromHtml(item.getTitle()));
         }
-        String time = mSimpleDateFormat.format(new Date(item.getLastTime()));
+        String time = mSimpleDateFormat.format(new Date(item.getLastReadTime()));
         helper.setText(R.id.tv_time, time);
         helper.addOnClickListener(R.id.rl_top, R.id.tv_delete, R.id.tv_open, R.id.tv_copy);
     }
