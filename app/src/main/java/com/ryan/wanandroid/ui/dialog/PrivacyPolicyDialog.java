@@ -16,6 +16,7 @@ import com.ryan.droidlab.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Constant;
 import com.ryan.wanandroid.common.WanApp;
+import com.ryan.wanandroid.model.entity.ReadingType;
 import com.ryan.wanandroid.utils.GuideSPUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 
@@ -86,7 +87,7 @@ public class PrivacyPolicyDialog extends DialogLayer {
             public void onClick(View v) {
                 UrlOpenUtils.Companion
                         .with(Constant.PRIVACY_POLICY_URL)
-                        .open(getActivity());
+                        .open(getActivity(), ReadingType.ARTICLE);
             }
         }), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         content.setText(new SpannableStringBuilder().append(spannableString));

@@ -20,32 +20,58 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-
 class ReadRecordViewModel(
     private val readingRecordRepo: ReadingRecordRepo
 ) : BaseViewModel() {
     
     companion object {
         val Factory = viewModelFactory {
-            initializer {
-                ReadRecordViewModel(ReadingRecordRepo())
-            }
+            initializer { ReadRecordViewModel(ReadingRecordRepo()) }
         }
         private const val PAGE_SIZE = 20
     }
     
     // region 分页
     
-    private val _loadCount = MutableStateFlow(PAGE_SIZE)
+    /**
+     * count  : 本次请求的总条数
+     * version: 值变化时强制触发 flatMapLatest 重新订阅（用于相同 count 下的重试）
+     */
+    private data class PageRequest(val count: Int, val version: Int = 0)
     
-    /** 下拉刷新：重置为第一页 */
+    private val _pageRequest = MutableStateFlow(PageRequest(PAGE_SIZE))
+    
+    val currentLoadCount get() = _pageRequest.value.count
+    
+    var isRefreshing = true
+        private set
+    
+    /** 下拉刷新：重置为第一页，版本号自增保证一定触发 */
     fun refresh() {
-        _loadCount.value = PAGE_SIZE
+        isRefreshing = true
+        val current = _pageRequest.value
+        _pageRequest.value = if (current.count == PAGE_SIZE) {
+            // count 不变，靠 version 强制触发
+            current.copy(version = current.version + 1)
+        } else {
+            PageRequest(PAGE_SIZE)
+        }
     }
     
-    /** 上拉加载更多：累加一页数量 */
+    /** 上拉加载更多：累加一页 */
     fun loadMore() {
-        _loadCount.value += PAGE_SIZE
+        isRefreshing = false
+        _pageRequest.value = _pageRequest.value.let {
+            it.copy(count = it.count + PAGE_SIZE)
+        }
+    }
+    
+    /** 重试加载更多：count 不变，version 自增强制重新请求 */
+    fun retryLoadMore() {
+        isRefreshing = false
+        _pageRequest.value = _pageRequest.value.copy(
+            version = _pageRequest.value.version + 1
+        )
     }
     
     // endregion
@@ -53,12 +79,12 @@ class ReadRecordViewModel(
     
     // region 列表状态
     
-    private val _readRecordUiState = createUiStateFlow<List<ReadingRecordEntity>?>()
+    private val _readRecordUiState = createUiStateFlow<List<ReadingRecordEntity>>()
     val readRecordUiState = _readRecordUiState.asStateFlow()
     
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val readRecord = _loadCount.flatMapLatest { count ->
-        readingRecordRepo.observeReadRecord(0, count).map { _readRecordUiState.emitSuccess(it) }
+    private val readRecord = _pageRequest.flatMapLatest { req ->
+        readingRecordRepo.observeReadRecord(0, req.count).map { _readRecordUiState.emitSuccess(it) }
             .catch { _readRecordUiState.emitError() }
     }.stateIn(
         scope = viewModelScope, started = SharingStarted.Eagerly, initialValue = null
@@ -75,34 +101,26 @@ class ReadRecordViewModel(
     private val _removeAllEvent = MutableSharedFlow<Result<Unit>>()
     val removeAllEvent = _removeAllEvent.asSharedFlow()
     
-    /**
-     * 删除单条阅读历史
-     *
-     * @param link 文章链接（主键）
-     */
     fun remove(link: String) {
         viewModelScope.launch {
             runCatching { readingRecordRepo.remove(link) }.onSuccess {
-                _removeEvent.emit(
-                    Result.success(
-                        link
+                    _removeEvent.emit(
+                        Result.success(
+                            link
+                        )
                     )
-                )
-            }.onFailure { _removeEvent.emit(Result.failure(it)) }
+                }.onFailure { _removeEvent.emit(Result.failure(it)) }
         }
     }
     
-    /**
-     * 清空所有阅读历史
-     *
-     * 清空后重置分页，Room 变化自动触发列表刷新
-     */
     fun removeAll() {
         viewModelScope.launch {
             runCatching { readingRecordRepo.removeAll() }.onSuccess {
-                _loadCount.value = PAGE_SIZE
-                _removeAllEvent.emit(Result.success(Unit))
-            }.onFailure { _removeAllEvent.emit(Result.failure(it)) }
+                    isRefreshing = true
+                    // 清空后重置，version 自增保证触发
+                    _pageRequest.value = PageRequest(PAGE_SIZE)
+                    _removeAllEvent.emit(Result.success(Unit))
+                }.onFailure { _removeAllEvent.emit(Result.failure(it)) }
         }
     }
     

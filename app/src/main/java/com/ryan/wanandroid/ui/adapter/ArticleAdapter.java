@@ -21,6 +21,7 @@ import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
+import com.ryan.wanandroid.model.entity.ReadingType;
 import com.ryan.wanandroid.model.model.ArticleModel;
 import com.ryan.wanandroid.model.model.NativeAdModel;
 import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity;
@@ -387,7 +388,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         view.setOnClickListener(new OnClickListener2() {
             @Override
             public void onClick2(View v) {
-                UrlOpenUtils.Companion.with(item).open(v.getContext());
+                UrlOpenUtils.Companion.with(item).open(v.getContext(), ReadingType.ARTICLE);
             }
         });
     }

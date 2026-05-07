@@ -4,7 +4,7 @@
     android:layout_height="@dimen/button_height">
 
     <LinearLayout
-        android:id="@+id/load_more_loading_view"
+        android:id="@+id/loadingView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
@@ -15,7 +15,7 @@
             style="?android:attr/progressBarStyleSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/margin_thin" />
+            android:layout_marginRight="@dimen/margin_thin" />
 
         <TextView
             android:id="@+id/loading_text"
@@ -28,7 +28,7 @@
     </LinearLayout>
 
     <FrameLayout
-        android:id="@+id/load_more_load_fail_view"
+        android:id="@+id/loadFailView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone">
@@ -45,7 +45,24 @@
     </FrameLayout>
 
     <FrameLayout
-        android:id="@+id/load_more_load_end_view"
+        android:id="@+id/loadCompleteView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/brvah_load_complete"
+            android:textColor="?attr/colorTextThird"
+            android:textSize="@dimen/text_auxiliary" />
+
+    </FrameLayout>
+
+
+    <FrameLayout
+        android:id="@+id/loadEndView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone">

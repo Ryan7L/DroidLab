@@ -112,19 +112,19 @@ class BookActivity : BaseMvvmActivity() {
     override val isRegisterEventBus: Boolean
         get() = true
     
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
-        run {
-            adapter.data.forEachIndexed { index, bookChapterBean ->
-                if (bookChapterBean.articleModel.link == event.readRecordModel.link) {
-                    bookChapterBean.time = event.readRecordModel.time
-                    bookChapterBean.percent = event.readRecordModel.percentFloat
-                    adapter.notifyItemChanged(index)
-                    return@run
-                }
-            }
-        }
-    }
+//    @Subscribe(threadMode = ThreadMode.MAIN)
+//    fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
+//        run {
+//            adapter.data.forEachIndexed { index, bookChapterBean ->
+//                if (bookChapterBean.articleModel.link == event.readRecordModel.link) {
+//                    bookChapterBean.time = event.readRecordModel.time
+//                    bookChapterBean.percent = event.readRecordModel.percentFloat
+//                    adapter.notifyItemChanged(index)
+//                    return@run
+//                }
+//            }
+//        }
+//    }
     
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onReadRecordUpdateEvent(event: ReadRecordUpdateEvent) {

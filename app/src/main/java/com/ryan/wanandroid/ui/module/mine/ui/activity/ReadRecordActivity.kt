@@ -19,11 +19,13 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityReadRecordBinding
 import com.ryan.wanandroid.model.entity.ReadingRecordEntity
 import com.ryan.wanandroid.ui.adapter.ReadRecordAdapter
+import com.ryan.wanandroid.ui.adapter.ReadingRecordAdapter
 import com.ryan.wanandroid.ui.module.mine.vm.ReadRecordViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.ext.toContent
 import com.ryan.wanandroid.utils.ext.toEmpty
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.wanandroid.widget.loadmore.LoadMoreHelper
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -43,62 +45,51 @@ class ReadRecordActivity : BaseMvvmActivity() {
     }
     
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
-    private lateinit var mAdapter: ReadRecordAdapter
-    
-    private var offset = 0
-    private val perPageCount = 20
-    private var loading = false
-
-    override val isRegisterEventBus: Boolean
-        get() = true
+    private lateinit var adapter: ReadingRecordAdapter
+    private lateinit var loadMoreHelper: LoadMoreHelper
     
     override fun initViews() {
-        // 清空所有记录
         vb.abc.setOnRightTextClickListener {
             TipDialog.with(this)
                 .message(getString(R.string.are_you_sure_you_want_to_delete_them_all))
                 .onYes { vm.removeAll() }.show()
         }
         
-        // 下拉刷新
         mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener { vm.refresh() }
         }
         
         vb.rv.layoutManager = LinearLayoutManager(this)
-        
-        mAdapter = ReadRecordAdapter().apply {
-            setLoadMoreView(BravhLoadMoreView())
-            setEnableLoadMore(true)
-            setOnLoadMoreListener({ vm.loadMore() }, vb.rv)
-            setOnItemChildClickListener { _, view, position ->
-                closeAll(null)
-                val item = getItem(position) ?: return@setOnItemChildClickListener
-                when (view.id) {
-                    R.id.rl_top -> {
-                        UrlOpenUtils.with(item.link).title(item.title).open(this@ReadRecordActivity)
-                    }
-                    
-                    R.id.tv_copy -> {
-                        CopyUtils.copyText(item.link)
-                        ToastMaker.showShort(getString(R.string.copied))
-                    }
-                    
-                    R.id.tv_open -> {
-                        if (TextUtils.isEmpty(item.link)) {
-                            ToastMaker.showShort(getString(R.string.the_link_is_empty))
-                        } else {
-                            IntentUtils.openBrowser(this@ReadRecordActivity, item.link)
-                        }
-                    }
-                    
-                    R.id.tv_delete -> vm.remove(item.link)
+        adapter = ReadingRecordAdapter().apply {
+            addOnItemChildClickListener(R.id.rl_top) { adapter, _, pos ->
+                val item = adapter.getItem(pos)
+                UrlOpenUtils.with(item.link).title(item.title).open(this@ReadRecordActivity)
+            }
+            addOnItemChildClickListener(R.id.tv_copy) { adapter, _, pos ->
+                val item = adapter.getItem(pos)
+                CopyUtils.copyText(item.link)
+                ToastMaker.showShort(getString(R.string.copied))
+            }
+            addOnItemChildClickListener(R.id.tv_open) { adapter, _, pos ->
+                val item = adapter.getItem(pos)
+                if (TextUtils.isEmpty(item.link)) {
+                    ToastMaker.showShort(getString(R.string.the_link_is_empty))
+                } else {
+                    IntentUtils.openBrowser(this@ReadRecordActivity, item.link)
                 }
             }
+            addOnItemChildClickListener(R.id.tv_delete) { adapter, _, pos ->
+                val item = adapter.getItem(pos)
+                vm.remove(item.link)
+            }
         }
+        vb.rv.adapter = adapter
         
-        vb.rv.adapter = mAdapter
+        loadMoreHelper = LoadMoreHelper.Builder(adapter)
+            .onLoadMore { vm.loadMore() }
+            .onFailRetry { vm.loadMore() }
+            .attachTo(vb.rv)
         
         MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
             MultiStateUtils.toLoading(vb.msv)
@@ -107,27 +98,26 @@ class ReadRecordActivity : BaseMvvmActivity() {
     }
     
     override fun loadData() {
-        // Room Flow 在 ViewModel 创建时已开始监听，无需主动拉取
         MultiStateUtils.toLoading(vb.msv)
     }
     
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
+        
         vm.readRecordUiState.collectIn(scope) {
             it.onSuccess { data ->
-                getReadRecordListSuccess(data.data)
+                onListSuccess(data.data!!)
             }.onError {
-                getReadRecordListFailed()
+                onListFailed()
             }
         }
-        // 单条删除结果（成功时列表由 Flow 自动刷新，只处理失败提示）
+        
         vm.removeEvent.collectIn(scope) { result ->
             result.onFailure {
                 ToastMaker.showShort(getString(R.string.deletion_failed))
             }
         }
         
-        // 清空结果（成功时列表由 Flow 自动刷新，只处理失败提示）
         vm.removeAllEvent.collectIn(scope) { result ->
             result.onFailure {
                 ToastMaker.showShort(getString(R.string.deletion_failed))
@@ -135,38 +125,30 @@ class ReadRecordActivity : BaseMvvmActivity() {
         }
     }
     
-    private fun getReadRecordListSuccess(list: List<ReadingRecordEntity>?) {
-        
-        mSmartRefreshUtils.success()
-        if (list == null) {
-            vb.msv.toEmpty(true)
-            return
-        }
-        if (offset == 0) {
-            mAdapter.setNewData(list)
+    private fun onListSuccess(list: List<ReadingRecordEntity>) {
+        val isOver = list.size < vm.currentLoadCount.value
+        if (vm.isRefreshing) {
+            mSmartRefreshUtils.success()
+            adapter.submitList(list)
             if (list.isEmpty()) {
-                MultiStateUtils.toEmpty(vb.msv, true)
+                vb.msv.toEmpty(true)
             } else {
-                MultiStateUtils.toContent(vb.msv)
+                vb.msv.toContent()
             }
         } else {
-            mAdapter.addData(list)
-            mAdapter.loadMoreComplete()
+            adapter.submitList(list)
+            loadMoreHelper.loadFinish(isOver)
         }
-        offset = mAdapter.data.size
-        if (list.size < perPageCount) {
-            mAdapter.loadMoreEnd()
-        }
-        loading = false
     }
     
-    private fun getReadRecordListFailed() {
-        mSmartRefreshUtils.fail()
-        if (offset == 0) {
-            MultiStateUtils.toError(vb.msv)
+    private fun onListFailed() {
+        if (vm.isRefreshing) {
+            mSmartRefreshUtils.fail()
+            if (adapter.itemCount == 0) {
+                MultiStateUtils.toError(vb.msv)
+            }
         } else {
-            mAdapter.loadMoreFail()
+            loadMoreHelper.loadError("")
         }
-        loading = false
     }
 }
