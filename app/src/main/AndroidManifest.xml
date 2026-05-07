@@ -186,7 +186,7 @@
             android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.BookmarkActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.ReadRecordActivity"
+            android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.ReadingRecordActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.wanandroid.ui.module.mine.ui.activity.OpenSourceActivity"

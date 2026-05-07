@@ -43,7 +43,7 @@ photoview = "2.1.3"
 playServicesAds = "25.2.0"
 ponyo = "1.0.0"
 recyclerview = "1.4.0"
-smartRefreshLayout = "2.0.3"
+smartRefreshLayout = "3.0.0-alpha"
 room = "2.8.4"
 roundedimageview = "2.3.0"
 retrofit = "3.0.0"
@@ -115,14 +115,11 @@ palette = { module = "androidx.palette:palette", version.ref = "palette" }
 percentimageview = { module = "com.github.goweii:PercentImageView", version.ref = "percentimageview" }
 photoview = { module = "com.github.chrisbanes:PhotoView", version.ref = "photoview" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
-ponyo-crash = { module = "per.goweii.ponyo:ponyo-crash", version.ref = "ponyo" }
 ponyo-log = { module = "per.goweii.ponyo:ponyo-log", version.ref = "ponyo" }
 codex-processor-zxing = { module = "per.goweii.codex:processor-zxing", version.ref = "codex" }
 recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
-refresh-footer-classics = { module = "com.scwang.smart:refresh-footer-classics", version.ref = "smartRefreshLayout" }
-refresh-header-classics = { module = "com.scwang.smart:refresh-header-classics", version.ref = "smartRefreshLayout" }
-refresh-header-two-level = { module = "com.scwang.smart:refresh-header-two-level", version.ref = "smartRefreshLayout" }
-refresh-layout-kernel = { module = "com.scwang.smart:refresh-layout-kernel", version.ref = "smartRefreshLayout" }
+refresh-header-classics = { module = "io.github.scwang90:refresh-header-classics", version.ref = "smartRefreshLayout" }
+refresh-layout-kernel = { module = "io.github.scwang90:refresh-layout-kernel", version.ref = "smartRefreshLayout" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

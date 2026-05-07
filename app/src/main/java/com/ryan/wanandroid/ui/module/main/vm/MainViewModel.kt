@@ -8,11 +8,13 @@ import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.UiEvent
 import com.ryan.droidlab.core.base.mvvm.vm.requestAsEvent
 import com.ryan.wanandroid.model.entity.BookmarkEntity
+import com.ryan.wanandroid.model.entity.ReadingType
 import com.ryan.wanandroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
 import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.repository.DeveloperRepo
+import com.ryan.wanandroid.repository.ReadingRecordRepo
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
@@ -58,6 +60,14 @@ class MainViewModel(
     val appUpdateEvent = _appUpdateEvent.asEventFlow()
     
     
+    init {
+        val readingRecordRepo = ReadingRecordRepo()
+        viewModelScope.launch {
+            repeat(200){
+                readingRecordRepo.addOrUpdateHistory("$it","$it",0f, ReadingType.ARTICLE)
+            }
+        }
+    }
     
     
     fun update() {

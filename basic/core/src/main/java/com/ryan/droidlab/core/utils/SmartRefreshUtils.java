@@ -18,7 +18,6 @@ import com.ryan.droidlab.core.common.Config;
 public class SmartRefreshUtils {
     private final RefreshLayout mRefreshLayout;
     private RefreshListener mRefreshListener = null;
-    private LoadMoreListener mLoadMoreListener = null;
 
     public static SmartRefreshUtils with(RefreshLayout layout) {
         return new SmartRefreshUtils(layout);
@@ -57,47 +56,18 @@ public class SmartRefreshUtils {
         return this;
     }
 
-    public SmartRefreshUtils setLoadMoreListener(LoadMoreListener loadMoreListener) {
-        this.mLoadMoreListener = loadMoreListener;
-        if (loadMoreListener == null) {
-            mRefreshLayout.setEnableLoadMore(false);
-        } else {
-            mRefreshLayout.setEnablePureScrollMode(false);
-            mRefreshLayout.setEnableLoadMore(true);
-            mRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
-                @Override
-                public void onLoadMore(@NonNull RefreshLayout refreshLayout) {
-                    refreshLayout.finishLoadMore((int) Config.HTTP_TIMEOUT);
-                    mLoadMoreListener.onLoadMore();
-                }
-            });
-        }
-        return this;
-    }
 
-    public void autoRefresh() {
-        mRefreshLayout.autoRefresh();
-    }
-
-    public void autoLoadMore() {
-        mRefreshLayout.autoLoadMore();
-    }
 
     public void success() {
         mRefreshLayout.finishRefresh(true);
-        mRefreshLayout.finishLoadMore(true);
     }
 
     public void fail() {
         mRefreshLayout.finishRefresh(false);
-        mRefreshLayout.finishLoadMore(false);
     }
 
     public interface RefreshListener {
         void onRefresh();
     }
 
-    public interface LoadMoreListener {
-        void onLoadMore();
-    }
 }

@@ -263,4 +263,6 @@ class ReadingRecordRepo(
         (this.toFloat() / ReadingRecordEntity.MAX_PERCENT).coerceIn(0f, 1f)
 
     // endregion
+    
+    suspend fun getCount(): Int = dao.getCount()
 }

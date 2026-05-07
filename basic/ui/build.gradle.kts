@@ -64,8 +64,8 @@ dependencies {
 
     api (libs.refresh.layout.kernel)
     api (libs.refresh.header.classics)
-    api (libs.refresh.header.two.level)
-    api (libs.refresh.footer.classics)
+//    api (libs.refresh.header.two.level)
+//    api (libs.refresh.footer.classics)
 
     api (libs.brvah2)
     implementation(libs.brvah4)

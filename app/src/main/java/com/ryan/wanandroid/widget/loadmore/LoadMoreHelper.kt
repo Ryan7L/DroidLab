@@ -43,15 +43,11 @@ class LoadMoreHelper private constructor(
         fun onFailRetry(onFailRetry: () -> Unit) = apply {
             this.onFailRetry = onFailRetry
         }
-
         fun onLoadMore(onLoadMore: () -> Unit) = apply {
             this.onLoadMore = onLoadMore
         }
-
-
         fun attachTo(rv: RecyclerView): LoadMoreHelper =
             LoadMoreHelper(adapter, onFailRetry, onLoadMore).apply {
-
                 rv.adapter = helper.adapter
             }
     }

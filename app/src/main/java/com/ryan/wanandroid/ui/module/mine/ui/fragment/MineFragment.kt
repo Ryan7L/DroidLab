@@ -27,7 +27,7 @@ import com.ryan.wanandroid.ui.module.mine.ui.activity.DeveloperInfoFragment
 import com.ryan.wanandroid.ui.module.mine.ui.activity.MessageActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.MineShareActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.OpenSourceActivity
-import com.ryan.wanandroid.ui.module.mine.ui.activity.ReadRecordActivity
+import com.ryan.wanandroid.ui.module.mine.ui.activity.ReadingRecordActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.UserInfoActivity
 import com.ryan.wanandroid.ui.module.mine.vm.MineViewModel
@@ -64,7 +64,7 @@ class MineFragment : BaseMvvmFragment() {
 
         if (!UserUtils.getInstance().isLogin()) {
             vm.logout()
-            coinInfo = null   // ⭐ 必须清本地缓存
+            coinInfo = null   // 必须清本地缓存
             refreshUserInfo()
             setRefresh()
             return
@@ -229,7 +229,7 @@ class MineFragment : BaseMvvmFragment() {
             ) CollectionActivity.Companion.start(requireContext())
 
             R.id.ll_read_later -> BookmarkActivity.Companion.start(requireContext())
-            R.id.ll_read_record -> ReadRecordActivity.Companion.start(requireContext())
+            R.id.ll_read_record -> ReadingRecordActivity.start(requireContext())
             R.id.ll_about_me -> DeveloperInfoFragment.Companion.start(requireContext())
             R.id.ll_open -> OpenSourceActivity.Companion.start(requireContext())
             R.id.ll_setting -> SettingActivity.Companion.start(requireContext())

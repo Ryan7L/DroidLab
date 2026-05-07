@@ -22,7 +22,6 @@ import com.ryan.wanandroid.utils.GrayFilterHelper
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
 import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader
-import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import okhttp3.logging.HttpLoggingInterceptor
 import per.goweii.rxhttp.core.RxHttp
@@ -37,7 +36,7 @@ import per.goweii.swipeback.SwipeBackDirection
 class SmartRefreshInitTask : SyncInitTask() {
     override fun init(application: Application) {
         SmartRefreshLayout.setDefaultRefreshHeaderCreator { context, _ -> ShiciRefreshHeader(context) }
-        SmartRefreshLayout.setDefaultRefreshFooterCreator { context, _ -> ClassicsFooter(context) }
+//        SmartRefreshLayout.setDefaultRefreshFooterCreator { context, _ -> ClassicsFooter(context) }
     }
 
     override fun onlyMainProcess(): Boolean {

@@ -368,4 +368,7 @@ interface ReadingRecordDao {
     
     ): Int
     // endregion
+    
+    @Query("SELECT COUNT(*) FROM reading_record")
+    suspend fun getCount(): Int
 }
