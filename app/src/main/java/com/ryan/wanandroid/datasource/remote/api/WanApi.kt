@@ -554,7 +554,7 @@ interface WanApi : ApiService {
      * @return
      */
     @GET("article/list/{page}/json")
-    suspend fun getBookDetails(
+    suspend fun getBookChapters(
         @Path("page") page: Int, @Query("cid") cid: Int, @Query("order_type") orderType: Int
     ): WanResponse<PageDto<ArticleDto>>
     

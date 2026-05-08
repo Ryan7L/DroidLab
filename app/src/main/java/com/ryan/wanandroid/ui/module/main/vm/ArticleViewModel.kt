@@ -53,7 +53,6 @@ class ArticleViewModel(private val readingRecordRepo: ReadingRecordRepo) : BaseV
     var userName: String = ""
     var userId: Int = -1
     private val bookmarkRepo = BookmarkRepo()
-//    private val readHistoryRepo = ReadHistoryRepo()
     
     var readingType = ReadingType.ARTICLE
     
@@ -187,17 +186,6 @@ class ArticleViewModel(private val readingRecordRepo: ReadingRecordRepo) : BaseV
                 }
             }
         }
-//        viewModelScope.launch {
-//            readHistoryRepo.addOrUpdateHistory(link, title, percent).onSuccess {
-//                if (it.time == it.lastTime) {
-//                    ReadRecordAddedEvent(it).post()
-//                } else {
-//                    val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-//                    readRecordUpdateEvent.time = it.lastTime
-//                    readRecordUpdateEvent.post()
-//                }
-//            }
-//        }
     }
     
     fun updateReadRecordTitle(link: String, title: String?) {
@@ -211,13 +199,6 @@ class ArticleViewModel(private val readingRecordRepo: ReadingRecordRepo) : BaseV
             }
         }
 
-//        viewModelScope.launch {
-//            readHistoryRepo.updateArticleTitle(link, title).onSuccess {
-//                val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-//                readRecordUpdateEvent.title = it.title
-//                readRecordUpdateEvent.post()
-//            }
-//        }
     }
     
     fun updateReadRecordPercent(link: String, percent: Float) {
@@ -231,14 +212,6 @@ class ArticleViewModel(private val readingRecordRepo: ReadingRecordRepo) : BaseV
                 readRecordUpdateEvent.post()
             }
         }
-//        viewModelScope.launch {
-//            readHistoryRepo.updateReadProgress(link, percent, lastTime).onSuccess {
-//                val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-//                readRecordUpdateEvent.time = it.lastTime
-//                readRecordUpdateEvent.percent = it.percent
-//                readRecordUpdateEvent.post()
-//            }
-//        }
     }
     
     fun addReadLater() {
@@ -268,7 +241,7 @@ class ArticleViewModel(private val readingRecordRepo: ReadingRecordRepo) : BaseV
         viewModelScope.launch {
             bookmarkRepo.isBookmarked(articleUrl).onSuccess { isBookmarked ->
                     readLater = isBookmarked
-                    callback(isBookmarked)      // ← 修复：传真实值而非硬编码 false
+                    callback(isBookmarked)
                 }.onFailure {
                     readLater = false
                     callback(false)

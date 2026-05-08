@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
+import kotlinx.serialization.Serializable
+
 /**
  *          {
  *                 "adminAdd": false,
@@ -40,6 +42,7 @@ package com.ryan.wanandroid.model.dto
  *               }
  *
  */
+@Serializable
 data class ArticleDto(
     val adminAdd: Boolean,
     val apkLink: String,

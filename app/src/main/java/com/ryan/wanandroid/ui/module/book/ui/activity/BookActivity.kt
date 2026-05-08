@@ -6,15 +6,13 @@ import android.os.Parcelable
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.onData
 import com.ryan.droidlab.core.base.mvvm.vm.onError
+import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
 import com.ryan.droidlab.core.utils.ext.collectIn
 import com.ryan.droidlab.core.utils.ext.viewBinding
 import com.ryan.droidlab.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
-import com.ryan.wanandroid.event.ReadRecordAddedEvent
-import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.model.entity.ReadingType
 import com.ryan.wanandroid.model.model.BookChapterModel
 import com.ryan.wanandroid.model.model.BookModel
@@ -22,13 +20,12 @@ import com.ryan.wanandroid.ui.adapter.BookChapterAdapter
 import com.ryan.wanandroid.ui.module.book.vm.BookViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toContent
-import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty
-import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toError
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.ext.loadMoreCompleted
+import com.ryan.wanandroid.utils.ext.toContent
+import com.ryan.wanandroid.utils.ext.toEmpty
+import com.ryan.wanandroid.utils.ext.toError
 import kotlinx.coroutines.CoroutineScope
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 import kotlin.math.abs
 
 /**
@@ -37,7 +34,7 @@ import kotlin.math.abs
  */
 class BookActivity : BaseMvvmActivity() {
     override val vb: ActivityBookDetailsBinding by viewBinding(ActivityBookDetailsBinding::inflate)
-    override val vm: BookViewModel by viewModels{
+    override val vm: BookViewModel by viewModels {
         BookViewModel.Factory
     }
     
@@ -59,7 +56,6 @@ class BookActivity : BaseMvvmActivity() {
     
     override fun initViews() {
         bookBean = intent.getParcelableExtra(PARAM_BOOK)!!
-        
         ImageLoader.userIcon(vb.rivBookImg, bookBean.cover)
         vb.abc.titleTextView.text = bookBean.name
         vb.tvBookName.text = bookBean.name
@@ -72,18 +68,17 @@ class BookActivity : BaseMvvmActivity() {
         
         vb.rv.layoutManager = LinearLayoutManager(this)
         adapter = BookChapterAdapter()
-        adapter.setEnableLoadMore(false)
-        adapter.setOnLoadMoreListener({
-            vm.getChapters(bookBean.id, currPage)
-        }, vb.rv)
+        vb.srl.setOnLoadMoreListener {
+            vm.loadMore()
+        }
         adapter.setOnItemClickListener { _, _, position ->
-            val item: BookChapterModel = adapter.getItem(position) ?: return@setOnItemClickListener
+            val item: BookChapterModel = adapter.getItem(position)
             UrlOpenUtils.with(item.articleModel).open(this, ReadingType.BOOK_CHAPTER)
         }
         vb.rv.adapter = adapter
         MultiStateUtils.setEmptyAndErrorClick(vb.msv) {
             MultiStateUtils.toLoading(vb.msv)
-            vm.getChapters(bookBean.id, currPage)
+            vm.refresh(bookBean.id)
         }
         vb.abl.addOnOffsetChangedListener { abl, offset ->
             if (abs(offset) == abl.totalScrollRange) {
@@ -106,12 +101,12 @@ class BookActivity : BaseMvvmActivity() {
     
     override fun loadData() {
         MultiStateUtils.toLoading(vb.msv)
-        vm.getChapters(bookBean.id, currPage)
+        vm.refresh(bookBean.id)
     }
     
     override val isRegisterEventBus: Boolean
         get() = true
-    
+
 //    @Subscribe(threadMode = ThreadMode.MAIN)
 //    fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
 //        run {
@@ -125,62 +120,49 @@ class BookActivity : BaseMvvmActivity() {
 //            }
 //        }
 //    }
-    
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onReadRecordUpdateEvent(event: ReadRecordUpdateEvent) {
-        run {
-            adapter.data.forEachIndexed { index, bookChapterBean ->
-                if (bookChapterBean.articleModel.link == event.link) {
-                    if (event.time != null) {
-                        bookChapterBean.time = event.time
-                    }
-                    if (event.percent != null) {
-                        bookChapterBean.percent = (event.percent.toFloat() / 10000).coerceIn(0f, 1f)
-                    }
-                    adapter.notifyItemChanged(index)
-                    return@run
-                }
-            }
-        }
-    }
+
+//    @Subscribe(threadMode = ThreadMode.MAIN)
+//    fun onReadRecordUpdateEvent(event: ReadRecordUpdateEvent) {
+//        run {
+//            adapter.data.forEachIndexed { index, bookChapterBean ->
+//                if (bookChapterBean.articleModel.link == event.link) {
+//                    if (event.time != null) {
+//                        bookChapterBean.time = event.time
+//                    }
+//                    if (event.percent != null) {
+//                        bookChapterBean.percent = (event.percent.toFloat() / 10000).coerceIn(0f, 1f)
+//                    }
+//                    adapter.notifyItemChanged(index)
+//                    return@run
+//                }
+//            }
+//        }
+//    }
     
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.bookDetailState.collectIn(scope) { state ->
-            state.onData {
-                getBookChaptersSuccess(it.data, it.currPage, it.isOver)
-            }.onError {
-                getBookChaptersFailed()
-            }
-            
-        }
+       vm.bookChapterUiState.collectIn(scope){
+           it.onSuccess { (data, isFromCache) ->
+               if (vm.isRefresh){
+                   adapter.submitList(data)
+                   if (data.isNullOrEmpty()){
+                       vb.msv.toEmpty(true)
+                   }else{
+                       vb.msv.toContent()
+                   }
+               }else{
+                   adapter.addAll(data?:emptyList())
+                   vb.srl.loadMoreCompleted(true,vm.isOver)
+               }
+           }.onError {
+               if (vm.curPage == 0){
+                   vb.msv.toError()
+               }
+               if (!vm.isRefresh){
+                   vb.srl.loadMoreCompleted(false)
+               }
+           }
+       }
     }
-    
-    private fun getBookChaptersSuccess(
-        list: List<BookChapterModel>, curPage: Int, isOver: Boolean
-    ) {
-        currPage = curPage + PAGE_START
-        if (curPage == 1) {
-            adapter.setNewData(list)
-            adapter.setEnableLoadMore(true)
-            if (list.isEmpty()) {
-                toEmpty(vb.msv)
-            } else {
-                toContent(vb.msv)
-            }
-        } else {
-            adapter.addData(list)
-            adapter.loadMoreComplete()
-        }
-        if (isOver) {
-            adapter.loadMoreEnd()
-        }
-    }
-    
-    private fun getBookChaptersFailed() {
-        adapter.loadMoreFail()
-        if (currPage == PAGE_START) {
-            toError(vb.msv)
-        }
-    }
+
 }

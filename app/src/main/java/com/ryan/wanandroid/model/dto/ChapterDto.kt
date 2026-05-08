@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.model.dto
 
+import kotlinx.serialization.Serializable
+
 /**
  *      {
  *          "articleList": [],
@@ -20,6 +22,7 @@ package com.ryan.wanandroid.model.dto
  *     }
  *
  */
+@Serializable
 data class ChapterDto(
     val articleList: List<ArticleDto>,
     val author:String,

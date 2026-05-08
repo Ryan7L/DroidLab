@@ -178,6 +178,16 @@ fun ChapterDto.toModel(): ChapterModel {
     return ChapterModel(
         id = id, name = name, children = children.map { it.toModel() })
 }
+
+fun ChapterDto.toBookModel(): BookModel = BookModel(
+    author = author,
+    cover = cover,
+    desc = desc,
+    id = id,
+    license = lisense,
+    licenseLink = lisenseLink,
+    name = name
+)
 fun CollectedLinkDto.toModel() = CollectedLinkModel(
     id = id,
     link = link,

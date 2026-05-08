@@ -5,76 +5,93 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
 import com.ryan.droidlab.core.base.mvvm.vm.emitError
+import com.ryan.droidlab.core.base.mvvm.vm.emitLoading
 import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.model.mapper.toModel
 import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.BookChapterModel
 import com.ryan.wanandroid.model.model.PageModel
-import com.ryan.wanandroid.http.request.BookRequest
-import com.ryan.wanandroid.repository.ReadHistoryRepo
 import com.ryan.wanandroid.repository.ReadingRecordRepo
-import com.ryan.wanandroid.utils.ext.request
+import com.ryan.wanandroid.repository.WanRepo
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class BookViewModel(private val readingRecordRepo: ReadingRecordRepo) : BaseViewModel() {
+class BookViewModel(
+    private val wanRepo: WanRepo, private val readingRecordRepo: ReadingRecordRepo
+) : BaseViewModel() {
     
-    companion object{
+    companion object {
         val Factory = viewModelFactory {
-            initializer {
-                BookViewModel(ReadingRecordRepo())
+            initializer { BookViewModel(WanRepo(), ReadingRecordRepo()) }
+        }
+    }
+    
+    private var bookId: Int = -1
+    var curPage = 0
+        private set
+    var isOver: Boolean = false
+        private set
+    
+    private val _bookChapterUiState = createUiStateFlow<List<BookChapterModel>>()
+    val bookChapterUiState = _bookChapterUiState.asStateFlow()
+    
+    var isRefresh: Boolean = false
+        private set
+    
+    fun refresh(id: Int) {
+        isRefresh = true
+        bookId = id
+        loadChapter(page = 0)
+    }
+    
+    fun loadMore() {
+        isRefresh = true
+        if (isOver) return
+        loadChapter(page = curPage + 1)
+    }
+    
+    private fun loadChapter(page: Int) {
+        if (bookId == -1) return
+        viewModelScope.launch {
+            _bookChapterUiState.emitLoading()
+            runCatching {
+                wanRepo.getBookChapters(page, bookId)
+            }.onSuccess { data ->
+                curPage = page
+                handleResponse(data)
+            }.onFailure {
+                _bookChapterUiState.emitError()
             }
         }
     }
-    private val _bookDetailState = createUiStateFlow<BookDetailResult>()//MutableStateFlow<Result<BookDetailResult>?>(null)
-
-    val bookDetailState = _bookDetailState.asStateFlow()
-    private var readHistoryRepo = ReadHistoryRepo()
-    fun getChapters(id: Int, page: Int) {
-        request{ BookRequest.getBookChapterList(rxLife, id, page, it) }.onSuccess {
-                fillReadHistory(it.toModel { d->d.toModel() })
-            }.onFailed {
-                viewModelScope.launch {
-//                    _bookDetailState.value = Result.failure(Exception(it))
-                    _bookDetailState.emitError()
+    
+    private suspend fun handleResponse(data: PageModel<ArticleModel>?) {
+        if (data == null) {
+            _bookChapterUiState.emitSuccess(null)
+            return
+        }
+        isOver = data.over
+        val chapters = mergeReadingRecord(data.data)
+        _bookChapterUiState.emitSuccess(chapters)
+    }
+    
+    /**
+     * 合并网络数据与本地阅读记录
+     */
+    private suspend fun mergeReadingRecord(
+        netArticles: List<ArticleModel>
+    ): List<BookChapterModel> {
+        if (netArticles.isEmpty()) return emptyList()
+        
+        val recordMap = readingRecordRepo.getReadRecordByLinks(netArticles.map { it.link })
+            .associateBy { it.link }
+        
+        return netArticles.map { article ->
+            BookChapterModel(article).apply {
+                recordMap[article.link]?.let { record ->
+                    time = record.lastReadTime
+                    percent = record.progress
                 }
             }
-    }
-
-    /**
-     * 将阅读历史注入章节列表并推送结果。
-     *
-     * 流程：
-     * 1. 将网络数据映射为 [BookChapterModel] 列表
-     * 2. 批量查询本地阅读历史，以 link 为 key 建立索引
-     * 3. 将阅读时间和进度注入对应的章节，无历史记录的章节保持默认值
-     * 4. 封装为 [PageDto] 推送给 UI 层
-     *
-     * @param data 网络返回的文章列表数据，为 null 时直接返回
-     */
-    private fun fillReadHistory(data: PageModel<ArticleModel>?) = viewModelScope.launch {
-        data ?: return@launch
-
-        val chapterList = data.data.map { BookChapterModel(it) }
-        val links = chapterList.map { it.articleModel.link }
-
-        // 批量查询阅读历史，查询失败时降级为空列表，不阻断章节列表展示
-        val historyMap = readHistoryRepo.getHistoryByLinks(links).getOrDefault(emptyList())
-            .associateBy { it.link }
-
-        chapterList.forEach { chapter ->
-            historyMap[chapter.articleModel.link]?.let { history ->
-                chapter.time = history.lastTime
-                chapter.percent = history.percentFloat
-            }
         }
-
-        _bookDetailState.emitSuccess(BookDetailResult(
-            chapterList, data.curPage, data.over
-        ))
-
     }
 }
-
-data class BookDetailResult(val data: List<BookChapterModel>, val currPage: Int, val isOver: Boolean)

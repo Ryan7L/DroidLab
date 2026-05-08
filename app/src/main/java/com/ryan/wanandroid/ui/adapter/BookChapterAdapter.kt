@@ -1,65 +1,83 @@
-package com.ryan.wanandroid.ui.adapter;
+package com.ryan.wanandroid.ui.adapter
 
-import android.annotation.SuppressLint;
-import android.text.Html;
-import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.content.Context
+import android.text.Html
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import com.chad.library.adapter4.BaseQuickAdapter
+import com.chad.library.adapter4.viewholder.QuickViewHolder
+import com.ryan.droidlab.utils.ResUtils
+import com.ryan.droidlab.utils.ext.invisible
+import com.ryan.droidlab.utils.ext.visible
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.databinding.RvItemBookChapterBinding
+import com.ryan.wanandroid.model.model.BookChapterModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-import androidx.annotation.NonNull;
-
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.BaseViewHolder;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.model.BookChapterModel;
-
-import java.text.SimpleDateFormat;
-import java.util.Date;
-
-import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
-
-public class BookChapterAdapter extends BaseQuickAdapter<BookChapterModel, BaseViewHolder> {
-    @SuppressLint("SimpleDateFormat")
-    private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-
-    public BookChapterAdapter() {
-        super(R.layout.rv_item_book_chapter);
+class BookChapterAdapter :
+    BaseQuickAdapter<BookChapterModel, BookChapterAdapter.BookChapterViewModel>() {
+    private val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    override fun onCreateViewHolder(
+        context: Context, parent: ViewGroup, viewType: Int
+    ): BookChapterViewModel {
+        return BookChapterViewModel(RvItemBookChapterBinding.inflate(LayoutInflater.from(context)))
     }
-
-    @SuppressLint("SetTextI18n")
-    @Override
-    protected void convert(@NonNull BaseViewHolder helper, @NonNull BookChapterModel item) {
-        TextView tv_title = helper.getView(R.id.tv_title);
-        TextView tv_state = helper.getView(R.id.tv_state);
-        TextView tv_time = helper.getView(R.id.tv_time);
-        LinearLayout ll_state = helper.getView(R.id.ll_state);
-        MaterialProgressBar pb_percent = helper.getView(R.id.pb_percent);
-
-        tv_title.setText((helper.getAdapterPosition() + 1) + ". " + Html.fromHtml(item.getArticleModel().getTitle()));
-        if (item.getTime() == 0) {
-            ll_state.setVisibility(View.VISIBLE);
-            tv_state.setText(R.string.not_learned);
-            tv_state.setTextColor(ResUtils.getThemeColor(tv_state, R.attr.colorTextThird));
-            pb_percent.setVisibility(View.INVISIBLE);
-            tv_time.setVisibility(View.INVISIBLE);
-        } else {
-            ll_state.setVisibility(View.VISIBLE);
-            tv_time.setVisibility(View.VISIBLE);
-            tv_time.setText(sdf.format(new Date(item.getTime())));
-            if (item.getPercent() >= 0.98) {
-                tv_state.setText(R.string.already_learned);
-                tv_state.setTextColor(ResUtils.getThemeColor(tv_state, R.attr.colorTextAccent));
-                pb_percent.setVisibility(View.INVISIBLE);
+    
+    override fun onBindViewHolder(
+        holder: BookChapterViewModel, position: Int, item: BookChapterModel?
+    ) {
+        item ?: return
+        holder.bindItem(item)
+    }
+    
+    inner class BookChapterViewModel(val binding: RvItemBookChapterBinding) :
+        QuickViewHolder(binding.root) {
+        fun bindItem(item: BookChapterModel) {
+            binding.title.text = "${bindingAdapterPosition + 1}. ${
+                Html.fromHtml(
+                    item.articleModel.title, Html.FROM_HTML_MODE_LEGACY
+                )
+            }"
+            if (item.time == 0L) {
+                binding.state.apply {
+                    visible()
+                    setText(R.string.not_learned)
+                    setTextColor(ResUtils.getThemeColor(binding.state, R.attr.colorTextThird))
+                }
+                binding.progress.progress = 0
+                binding.progress.invisible()
+                binding.time.invisible()
             } else {
-                ll_state.setVisibility(View.VISIBLE);
-                int p = (int) (item.getPercent() * 100);
-                tv_state.setText(mContext.getString(R.string.learned_n_percent, p));
-                tv_state.setTextColor(ResUtils.getThemeColor(tv_state, R.attr.colorTextMain));
-                pb_percent.setVisibility(View.VISIBLE);
+                binding.state.visible()
+                binding.time.visible()
+                binding.time.text = sdf.format(Date(item.time))
+                if (item.percent >= 0.98) {
+                    binding.state.setText(R.string.already_learned)
+                    binding.state.setTextColor(
+                        ResUtils.getThemeColor(
+                            binding.state,
+                            R.attr.colorTextAccent
+                        )
+                    )
+                    binding.progress.invisible()
+                } else {
+                    binding.state.visible()
+                    val progress = (item.percent * 100).toInt()
+                    binding.state.text =
+                        binding.root.context.getString(R.string.learned_n_percent, progress)
+                    binding.state.setTextColor(
+                        ResUtils.getThemeColor(
+                            binding.state,
+                            R.attr.colorTextMain
+                        )
+                    )
+                    binding.progress.visible()
+                }
+                binding.progress.max = 10000
+                binding.progress.progress = (item.percent * binding.progress.max).toInt()
             }
         }
-        pb_percent.setMax(10000);
-        pb_percent.setProgress((int) (item.getPercent() * pb_percent.getMax()));
     }
 }

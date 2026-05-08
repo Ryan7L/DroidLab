@@ -1,79 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/selector_press_color_surface"
-    android:orientation="horizontal"
     android:padding="@dimen/margin_def">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <!-- 标题 -->
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:textColor="?attr/colorTextSurface"
+        android:textSize="@dimen/text_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="lafjjlafjasfsffagafsd" />
 
-        <TextView
-            android:id="@+id/tv_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="?attr/colorTextSurface"
-            android:textSize="@dimen/text_content"
-            tools:text="@tools:sample/lorem/random" />
+    <!-- 状态文字 -->
+    <TextView
+        android:id="@+id/state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_small"
+        android:minWidth="50dp"
+        android:textColor="?attr/colorTextMain"
+        android:textSize="@dimen/text_notes"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        tools:text="@string/learned_n_percent" />
 
-        <LinearLayout
-            android:id="@+id/ll_state"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_small"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+    <!-- 进度条（用 background shape 代替 CardView 裁圆角） -->
+    <me.zhanghai.android.materialprogressbar.MaterialProgressBar
+        android:id="@+id/progress"
+        style="@style/basic_ui_LoadingBarH"
+        android:layout_width="0dp"
+        android:layout_height="5dp"
+        android:layout_marginStart="@dimen/margin_small"
+        android:layout_marginEnd="@dimen/margin_def"
+        android:layout_marginTop="@dimen/margin_small"
+        android:background="@drawable/bg_progress_track"
+        android:indeterminate="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/time"
+        app:layout_constraintStart_toEndOf="@id/state"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        app:mpb_progressStyle="horizontal"
+        app:mpb_progressTint="?attr/colorPrimary"
+        app:mpb_showProgressBackground="true"
+        app:mpb_useIntrinsicPadding="false"
+        tools:progress="50" />
 
-            <TextView
-                android:id="@+id/tv_state"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/margin_small"
-                android:minWidth="50dp"
-                android:textColor="?attr/colorTextMain"
-                android:textSize="@dimen/text_notes"
-                tools:text="@string/learned_n_percent" />
+    <!-- 时间 -->
+    <TextView
+        android:id="@+id/time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_small"
+        android:textColor="?attr/colorTextThird"
+        android:textSize="@dimen/text_time"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        tools:text="2022-03-27 14:39" />
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="0dp"
-                android:layout_height="5dp"
-                android:layout_weight="1"
-                app:cardBackgroundColor="?attr/colorTransparent"
-                app:cardCornerRadius="2.5dp"
-                app:cardElevation="0dp"
-                app:cardUseCompatPadding="false">
-
-                <me.zhanghai.android.materialprogressbar.MaterialProgressBar
-                    android:id="@+id/pb_percent"
-                    style="@style/basic_ui_LoadingBarH"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:indeterminate="false"
-                    app:mpb_progressStyle="horizontal"
-                    app:mpb_progressTint="?attr/colorPrimary"
-                    app:mpb_showProgressBackground="true"
-                    app:mpb_useIntrinsicPadding="false"
-                    tools:progress="50" />
-
-            </androidx.cardview.widget.CardView>
-
-            <TextView
-                android:id="@+id/tv_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margin_def"
-                android:textColor="?attr/colorTextThird"
-                android:textSize="@dimen/text_time"
-                android:gravity="end"
-                tools:text="2022-03-27 14:39" />
-
-        </LinearLayout>
-
-    </LinearLayout>
-
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

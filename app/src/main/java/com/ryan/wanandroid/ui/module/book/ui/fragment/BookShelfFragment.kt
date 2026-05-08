@@ -4,6 +4,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.chad.library.adapter4.util.setOnDebouncedItemClick
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.droidlab.core.base.mvvm.vm.onData
 import com.ryan.droidlab.core.base.mvvm.vm.onEmpty
 import com.ryan.droidlab.core.base.mvvm.vm.onError
 import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
@@ -29,7 +30,9 @@ import kotlinx.coroutines.CoroutineScope
  */
 class BookShelfFragment : BaseMvvmFragment() {
     override val vb: FragmentBookBinding by viewBinding(FragmentBookBinding::inflate)
-    override val vm: BookShelfViewModel by viewModels()
+    override val vm: BookShelfViewModel by viewModels{
+        BookShelfViewModel.Factory
+    }
     private lateinit var adapter: BookAdapter
 
 
@@ -43,9 +46,10 @@ class BookShelfFragment : BaseMvvmFragment() {
             
         })
         vb.rv.layoutManager = GridLayoutManager(context, 3)
-        adapter = BookAdapter()
-        adapter.setOnDebouncedItemClick { adapter, _, i ->
-            BookActivity.start(requireContext(),adapter.getItem(i))
+        adapter = BookAdapter().apply {
+            setOnDebouncedItemClick { adapter, view, i ->
+                BookActivity.start(requireContext(),adapter.getItem(i))
+            }
         }
         vb.rv.adapter = adapter
         vb.msv.setEmptyAndErrorClick {
@@ -63,19 +67,15 @@ class BookShelfFragment : BaseMvvmFragment() {
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.bookState.collectIn(scope) {state->
-//            state.handle(emptyChecker = {it.isEmpty()}){
-//                onData {
-//                    adapter.submitList(it)
-//                    vb.msv.toContent()
-//                }
-//                onEmpty {
-//                    vb.msv.toEmpty(true)
-//                }
-//                onError {
-//                    vb.msv.toError()
-//                }
-//            }
+        vm.bookState.collectIn(scope) {
+            it.onData { data->
+                adapter.submitList(data)
+                vb.msv.toContent()
+            }.onEmpty {
+                vb.msv.toEmpty(true)
+            }.onError {
+                vb.msv.toError()
+            }
         }
     }
 }

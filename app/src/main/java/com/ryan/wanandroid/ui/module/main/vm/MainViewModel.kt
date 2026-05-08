@@ -60,14 +60,14 @@ class MainViewModel(
     val appUpdateEvent = _appUpdateEvent.asEventFlow()
     
     
-    init {
-        val readingRecordRepo = ReadingRecordRepo()
-        viewModelScope.launch {
-            repeat(200){
-                readingRecordRepo.addOrUpdateHistory("$it","$it",0f, ReadingType.ARTICLE)
-            }
-        }
-    }
+//    init {
+//        val readingRecordRepo = ReadingRecordRepo()
+//        viewModelScope.launch {
+//            repeat(200){
+//                readingRecordRepo.addOrUpdateHistory("$it","$it",0f, ReadingType.ARTICLE)
+//            }
+//        }
+//    }
     
     
     fun update() {

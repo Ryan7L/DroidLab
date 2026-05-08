@@ -1,12 +1,9 @@
 package com.ryan.wanandroid.utils.ext
 
-import com.chad.library.adapter4.BaseQuickAdapter
-import com.ryan.wanandroid.widget.loadmore.LoadMoreHelper
 import java.util.WeakHashMap
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-var  BaseQuickAdapter<*,*>.loadMoreHelper: LoadMoreHelper? by ExtraProperty()
 
 
 
