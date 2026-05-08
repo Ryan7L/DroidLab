@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.utils.ext
 
+import com.ryan.wanandroid.widget.refresh.LoadMoreFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader
@@ -118,31 +119,28 @@ inline fun SmartRefreshLayout.setMultiListener(
     })
 }
 
-/**
- * 设置为纯滚动模式，不触发刷新和加载逻辑，同时开始 嵌套滚动和回弹效果
- *
- */
-fun SmartRefreshLayout.pureScrollMode() {
-    setEnablePureScrollMode(true)
-    setEnableNestedScroll(true)
-    setEnableOverScrollDrag(true)
-}
-
-fun SmartRefreshLayout.setRefreshListener(onRefresh: () -> Unit) {
-    setEnableAutoLoadMore(false)//设置是否监听列表在滚动到底部时触发加载事件（默认true）
-    setEnableOverScrollBounce(true)//设置是否启用越界回弹
-    setEnableRefresh(true)//是否启用下拉刷新（默认启用）
-    setEnableLoadMore(false)//设置是否启用上拉加载更多（默认启用）
-    setEnablePureScrollMode(false)//设置是否开启纯滚动模式
-    setEnableNestedScroll(true)//设置是会否启用嵌套滚动功能（默认关闭+智能开启）
-    setEnableOverScrollDrag(false)//设置是否启用越界拖动（仿苹果效果）
+fun RefreshLayout.setRefreshListener(onRefresh:()-> Unit){
+    setEnableRefresh(true)
     setOnRefreshListener {
-        //当超时5000时，完成刷新，但结果为刷新失败
-        it.finishRefresh(5000, false, false)
+        it.finishRefresh(5000,false,false)
         onRefresh.invoke()
     }
 }
-
-fun SmartRefreshLayout.refreshCompleted(success: Boolean){
+fun RefreshLayout.setLoadMoreListener(onLoadMore:()-> Unit){
+    setEnableLoadMore(true)
+    setOnLoadMoreListener {
+        it.finishLoadMore(5000,false,false)
+        onLoadMore.invoke()
+    }
+}
+fun RefreshLayout.refreshCompleted(success: Boolean) {
     finishRefresh(success)
+}
+
+fun RefreshLayout.loadMoreCompleted(success: Boolean,noMoreData: Boolean = false){
+    if (success && noMoreData){
+       finishLoadMoreWithNoMoreData()
+    }else{
+        finishLoadMore(success)
+    }
 }

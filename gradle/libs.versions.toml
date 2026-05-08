@@ -120,6 +120,7 @@ codex-processor-zxing = { module = "per.goweii.codex:processor-zxing", version.r
 recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
 refresh-header-classics = { module = "io.github.scwang90:refresh-header-classics", version.ref = "smartRefreshLayout" }
 refresh-layout-kernel = { module = "io.github.scwang90:refresh-layout-kernel", version.ref = "smartRefreshLayout" }
+refresh_footer-classics = {module = "io.github.scwang90:refresh-footer-classics",version.ref = "smartRefreshLayout"}
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

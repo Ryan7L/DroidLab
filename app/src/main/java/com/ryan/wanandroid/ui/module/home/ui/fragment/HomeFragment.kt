@@ -57,7 +57,7 @@ import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.router.Router
 import com.ryan.wanandroid.widget.CollectView
-import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader
+import com.ryan.wanandroid.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.api.RefreshLayout
@@ -226,8 +226,8 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     
     private fun initSecondFloor() {
         val activity = activity ?: return
-        val shiciRefreshHeader = vb.srl.refreshHeader as? ShiciRefreshHeader
-        shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
+        val poetryRefreshHeader = vb.srl.refreshHeader as? PoetryRefreshHeader
+        poetryRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
         
         val existingFragment =
             childFragmentManager.findFragmentByTag(BookShelfFragment::class.java.name)
@@ -351,7 +351,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                         abcAnim = ObjectAnimator.ofFloat(
                             vb.abc, "translationY", vb.abc.translationY, -vb.abc.height.toFloat()
                         ).also { it.start() }
-                        shiciRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
+                        poetryRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
                     }
                 } else {
                     if (isSecondFloor) {
@@ -360,7 +360,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                         abcAnim = ObjectAnimator.ofFloat(
                             vb.abc, "translationY", vb.abc.translationY, 0f
                         ).also { it.start() }
-                        shiciRefreshHeader?.restoreToCurrState()
+                        poetryRefreshHeader?.restoreToCurrState()
                     }
                 }
             }

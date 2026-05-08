@@ -6,6 +6,8 @@ import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.droidlab.core.base.mvvm.vm.dataOrNull
+import com.ryan.droidlab.core.base.mvvm.vm.isSuccess
 import com.ryan.droidlab.core.base.mvvm.vm.onError
 import com.ryan.droidlab.core.base.mvvm.vm.onFailure
 import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
@@ -20,13 +22,15 @@ import com.ryan.wanandroid.databinding.ActivityReadRecordBinding
 import com.ryan.wanandroid.ui.adapter.ReadingRecordAdapter
 import com.ryan.wanandroid.ui.module.mine.vm.ReadingRecordViewModel
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.ext.loadMoreHelper
+import com.ryan.wanandroid.utils.ext.loadMoreCompleted
+import com.ryan.wanandroid.utils.ext.refreshCompleted
 import com.ryan.wanandroid.utils.ext.setEmptyAndErrorClick
+import com.ryan.wanandroid.utils.ext.setLoadMoreListener
+import com.ryan.wanandroid.utils.ext.setRefreshListener
 import com.ryan.wanandroid.utils.ext.toContent
 import com.ryan.wanandroid.utils.ext.toEmpty
 import com.ryan.wanandroid.utils.ext.toError
 import com.ryan.wanandroid.utils.ext.toLoading
-import com.ryan.wanandroid.widget.loadmore.LoadMoreHelper
 import kotlinx.coroutines.CoroutineScope
 
 class ReadingRecordActivity : BaseMvvmActivity() {
@@ -50,10 +54,12 @@ class ReadingRecordActivity : BaseMvvmActivity() {
                 .message(getString(R.string.are_you_sure_you_want_to_delete_them_all))
                 .onYes { vm.remove(null) }.show()
         }
-
-//        vb.srl.setRefreshListener {
-//            vm.refresh()
-//        }
+        vb.srl.setRefreshListener {
+            vm.refresh()
+        }
+        vb.srl.setLoadMoreListener {
+            vm.loadMore()
+        }
         vb.rv.layoutManager = LinearLayoutManager(this)
         adapter = ReadingRecordAdapter().apply {
             addOnItemChildClickListener(R.id.rl_top) { adapter, _, pos ->
@@ -79,11 +85,7 @@ class ReadingRecordActivity : BaseMvvmActivity() {
             }
             
         }
-        adapter.loadMoreHelper = LoadMoreHelper.Builder(adapter).onLoadMore {
-            vm.loadMore()
-        }.onFailRetry {
-            vm.loadMore()
-        }.attachTo(vb.rv)
+        vb.rv.adapter = adapter
         vb.msv.setEmptyAndErrorClick {
             vb.msv.toLoading()
             vm.refresh()
@@ -99,10 +101,25 @@ class ReadingRecordActivity : BaseMvvmActivity() {
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.readingRecordUiState.collectIn(scope) {
+            val data = it.dataOrNull()
+            
+            if (vm.isRefreshing) {
+                vb.srl.refreshCompleted(it.isSuccess)
+                when {
+                    it.isSuccess && data!!.isEmpty() -> vb.msv.toEmpty(true).also { adapter.submitList(emptyList()) }
+                    it.isSuccess -> vb.msv.toContent().also { adapter.submitList(data) }
+                    adapter.itemCount == 0 -> vb.msv.toError()
+                }
+            } else {
+                vb.srl.loadMoreCompleted(it.isSuccess, it.isSuccess && vm.isOver)
+                if (it.isSuccess) adapter.addAll(data!!)
+            }
+        }
+        vm.readingRecordUiState.collectIn(scope) {
             it.onSuccess { (data, _) ->
                 data!!
                 if (vm.isRefreshing) {
-//                    vb.srl.refreshCompleted(true)
+                    vb.srl.refreshCompleted(true)
                     adapter.submitList(data)
                     if (data.isEmpty()) {
                         vb.msv.toEmpty(true)
@@ -110,15 +127,16 @@ class ReadingRecordActivity : BaseMvvmActivity() {
                         vb.msv.toContent()
                     }
                 } else {
+                    vb.srl.loadMoreCompleted(true, vm.isOver)
                     adapter.addAll(data)
-                    adapter.loadMoreHelper?.loadFinish(vm.isOver)
                 }
+                
             }.onError { (msg, _) ->
                 if (vm.isRefreshing) {
-//                    vb.srl.refreshCompleted(false)
+                    vb.srl.refreshCompleted(false)
                     if (adapter.itemCount == 0) vb.msv.toError()
                 } else {
-                    adapter.loadMoreHelper?.loadError(msg ?: "加载失败")
+                    vb.srl.loadMoreCompleted(false)
                 }
             }
         }

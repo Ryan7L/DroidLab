@@ -59,12 +59,11 @@ class ReadingRecordViewModel(private val readingRecordRepo: ReadingRecordRepo) :
         viewModelScope.launch {
             runCatching {
                 _readingRecordUiState.emitLoading()
-                readingRecordRepo.getReadRecord(offset, PAGE_SIZE)
+                readingRecordRepo.getReadRecord(offset, PAGE_SIZE + 1)
             }.onSuccess { list ->
-                val over = list.size <= PAGE_SIZE
-                val displayList = list.take(PAGE_SIZE)
+                isOver = list.size <= PAGE_SIZE          // 没有多余的那条 = 到底了
+                val displayList = list.take(PAGE_SIZE)   // 只展示 PAGE_SIZE 条
                 offset += displayList.size
-                isOver = over
                 _readingRecordUiState.emitSuccess(displayList)
             }.onFailure {
                 _readingRecordUiState.emitError(it.message)
