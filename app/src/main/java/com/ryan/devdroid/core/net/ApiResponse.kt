@@ -1,4 +1,4 @@
-package com.crayon.ryan.net
+package com.ryan.devdroid.core.net
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

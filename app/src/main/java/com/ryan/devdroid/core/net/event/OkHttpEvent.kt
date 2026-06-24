@@ -1,4 +1,4 @@
-package com.crayon.ryan.net.event
+package com.ryan.devdroid.core.net.event
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

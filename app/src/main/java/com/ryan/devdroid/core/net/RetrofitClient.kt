@@ -1,8 +1,8 @@
-package com.crayon.ryan.net
+package com.ryan.devdroid.core.net
 
 import android.content.Context
-import com.crayon.ryan.net.event.OkHttpEventListener
-import com.crayon.ryan.net.interceptor.NoNetworkInterceptor
+import com.ryan.devdroid.core.net.event.OkHttpEventListener
+import com.ryan.devdroid.core.net.interceptor.NoNetworkInterceptor
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
 import okhttp3.ConnectionPool
@@ -119,7 +119,7 @@ class RetrofitClient private constructor(private val context: Context) {
             }
             // ---- 性能监控 ----
             // 每个请求独立创建监听器实例，记录 DNS/TCP/TLS/响应各阶段耗时
-            eventListenerFactory(OkHttpEventListener.Companion.FACTORY)
+            eventListenerFactory(OkHttpEventListener.FACTORY)
 
             // ---- Cookie 管理 ----
             config.cookieJar?.let { cookieJar(it) }

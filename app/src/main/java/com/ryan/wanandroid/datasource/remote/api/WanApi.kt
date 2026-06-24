@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.datasource.remote.api
 
 import androidx.annotation.IntRange
-import com.crayon.ryan.net.ApiService
+import com.ryan.devdroid.core.net.ApiService
 import com.ryan.wanandroid.datasource.remote.response.WanResponse
 import com.ryan.wanandroid.model.dto.ArticleDto
 import com.ryan.wanandroid.model.dto.AuthDto

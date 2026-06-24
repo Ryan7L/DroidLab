@@ -3,7 +3,7 @@ package com.ryan.wanandroid.common
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import com.crayon.ryan.net.NetworkConfig
+import com.ryan.devdroid.core.net.NetworkConfig
 import com.franmontiel.persistentcookiejar.PersistentCookieJar
 import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor

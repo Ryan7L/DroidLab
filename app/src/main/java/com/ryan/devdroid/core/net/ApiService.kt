@@ -1,4 +1,4 @@
-package com.crayon.ryan.net
+package com.ryan.devdroid.core.net
 
 /**
  * API 服务基础接口

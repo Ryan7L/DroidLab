@@ -1,7 +1,7 @@
-package com.crayon.ryan.net.event
+package com.ryan.devdroid.core.net.event
 
 import android.util.Log
-import com.crayon.ryan.net.event.OkHttpEventListener.Companion.FACTORY
+import com.ryan.devdroid.core.net.event.OkHttpEventListener.Companion.FACTORY
 import okhttp3.Call
 import okhttp3.Connection
 import okhttp3.EventListener

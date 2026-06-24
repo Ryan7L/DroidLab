@@ -79,11 +79,7 @@ public class PermissionUtils {
                         Manifest.permission.USE_SIP,
                         Manifest.permission.PROCESS_OUTGOING_CALLS};
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
-                SENSORS = new String[]{Manifest.permission.BODY_SENSORS};
-            } else {
-                SENSORS = new String[0];
-            }
+            SENSORS = new String[]{Manifest.permission.BODY_SENSORS};
         }
     }
 

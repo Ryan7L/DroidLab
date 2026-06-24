@@ -1,4 +1,4 @@
-package com.crayon.ryan.net
+package com.ryan.devdroid.core.net
 
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull

@@ -1,8 +1,8 @@
-package com.crayon.ryan.net
+package com.ryan.devdroid.core.net
 
 import com.franmontiel.persistentcookiejar.PersistentCookieJar
-import com.crayon.ryan.net.NetworkConfig.Companion.getInstance
-import com.crayon.ryan.net.NetworkConfig.Companion.init
+import com.ryan.devdroid.core.net.NetworkConfig.Companion.getInstance
+import com.ryan.devdroid.core.net.NetworkConfig.Companion.init
 import okhttp3.Interceptor
 import okhttp3.logging.HttpLoggingInterceptor
 import java.util.concurrent.ConcurrentHashMap

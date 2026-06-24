@@ -304,7 +304,7 @@ dependencies {
     // ---- 项目内模块 ----
 //    implementation(project(":basic:core"))
 //    implementation(project(":basic:ad"))
-    implementation(project(":basic:net"))
+//    implementation(project(":basic:net"))
 
     // ---- AndroidX 组件 ----
     implementation(libs.startup.runtime)         // App Startup 初始化框架
@@ -379,7 +379,7 @@ dependencies {
     implementation (libs.kotlinx.coroutines.core)
     implementation (libs.kotlinx.coroutines.android)
 
-    api (project(":basic:res"))
+//    api (project(":basic:res"))
     
 //    implementation (libs.multidex)
     
@@ -420,4 +420,13 @@ dependencies {
     api (libs.refresh.header.classics)
 //    api (libs.refresh.header.two.level)
     api (libs.refresh.footer.classics)
+    
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.alicloud.android.httpdns)
+    implementation(libs.persistentcookiejar)
 }

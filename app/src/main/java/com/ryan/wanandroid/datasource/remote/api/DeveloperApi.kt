@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.datasource.remote.api
 
-import com.crayon.ryan.net.ApiService
+import com.ryan.devdroid.core.net.ApiService
 import com.ryan.wanandroid.datasource.remote.response.WanResponse
 import com.ryan.wanandroid.model.dto.AppUpdateDto
 import com.ryan.wanandroid.model.dto.ArticleUrlRuleDto

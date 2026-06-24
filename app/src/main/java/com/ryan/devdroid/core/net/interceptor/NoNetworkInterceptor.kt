@@ -1,4 +1,4 @@
-package com.crayon.ryan.net.interceptor
+package com.ryan.devdroid.core.net.interceptor
 
 import android.content.Context
 import android.net.ConnectivityManager

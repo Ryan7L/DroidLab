@@ -1,6 +1,5 @@
 package com.ryan.wanandroid.datasource.remote.response
 
-import com.crayon.ryan.net.ApiException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
