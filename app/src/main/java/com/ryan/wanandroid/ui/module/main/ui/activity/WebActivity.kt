@@ -14,27 +14,27 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityWebBinding
 import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.model.model.CollectArticleEntity
 import com.ryan.wanandroid.model.model.WebModel
-import com.ryan.wanandroid.ui.dialog.ArticleShareDialog
-import com.ryan.wanandroid.ui.dialog.WebGuideDialog
-import com.ryan.wanandroid.ui.dialog.WebMenuDialog
-import com.ryan.wanandroid.ui.dialog.WebQuickDialog
+import com.ryan.devdroid.common.ui.dialog.ArticleShareDialog
+import com.ryan.devdroid.common.ui.dialog.WebGuideDialog
+import com.ryan.devdroid.common.ui.dialog.WebMenuDialog
+import com.ryan.devdroid.common.ui.dialog.WebQuickDialog
 import com.ryan.wanandroid.ui.module.main.vm.WebViewModel
 import com.ryan.wanandroid.utils.GuideSPUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.core.router.Router
 import com.ryan.wanandroid.utils.utils.CopyUtils
 import com.ryan.wanandroid.utils.utils.InputMethodUtils
 import com.ryan.wanandroid.utils.utils.IntentUtils
 import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
-import com.ryan.wanandroid.utils.web.WebHolder
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.core.web.WebHolder
+import com.ryan.devdroid.common.ui.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.anylayer.Layer
 import per.goweii.swipeback.SwipeBackAbility
@@ -252,7 +252,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 IntentUtils.openBrowser(this@WebActivity, webModel.url)
             }.onWanPwd {
                 val url = URLEncoder.encode(webHolder.url)
-                val key = String.Companion.format(
+                val key = String.format(
                     BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_WEB, url
                 )
                 val text = getString(R.string.your_friend_shared_a_link_with_you, key)

@@ -8,8 +8,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.kennyc.view.MultiStateView
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
 import com.ryan.wanandroid.model.model.CoinInfoModel
 import com.ryan.wanandroid.model.model.PageModel
@@ -18,7 +18,7 @@ import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity
 import com.ryan.wanandroid.ui.module.mine.vm.CoinRankViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.utils.LogUtils
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.ui.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 

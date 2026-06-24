@@ -7,16 +7,16 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentHostInterruptBinding
 import com.ryan.wanandroid.model.model.HostModel
 import com.ryan.wanandroid.ui.adapter.HostInterruptAdapter
-import com.ryan.wanandroid.ui.dialog.AddHostDialog
+import com.ryan.devdroid.common.ui.dialog.AddHostDialog
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.ui.widget.BravhLoadMoreView
 
 /**
  * 网址黑/白名单页面

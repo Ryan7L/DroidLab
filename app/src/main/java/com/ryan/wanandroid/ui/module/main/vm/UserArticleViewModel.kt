@@ -10,7 +10,7 @@ import com.ryan.wanandroid.model.mapper.toModel
 import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.MainRequest
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.ui.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

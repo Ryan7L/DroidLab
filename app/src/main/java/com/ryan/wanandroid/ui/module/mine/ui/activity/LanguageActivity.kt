@@ -7,10 +7,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.devdroid.common.manager.L10nManager
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityLanguageBinding
 import com.ryan.wanandroid.ui.adapter.LanguageAdapter
-import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
+import com.ryan.devdroid.core.recreate_anim.RecreateAnimation
 import com.ryan.wanandroid.utils.utils.LogUtils
 import java.util.Locale
 import kotlin.getValue

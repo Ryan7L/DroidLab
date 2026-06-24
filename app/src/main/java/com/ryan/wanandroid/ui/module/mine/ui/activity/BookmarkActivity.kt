@@ -10,8 +10,8 @@ import com.ryan.devdroid.common.ui.dialog.TipDialog
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityReadLaterBinding
 import com.ryan.wanandroid.event.ReadLaterEvent
@@ -24,7 +24,7 @@ import com.ryan.wanandroid.utils.utils.CopyUtils
 import com.ryan.wanandroid.utils.utils.IntentUtils
 import com.ryan.wanandroid.utils.utils.listener.SimpleCallback
 import com.ryan.wanandroid.utils.utils.listener.SimpleListener
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.ui.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

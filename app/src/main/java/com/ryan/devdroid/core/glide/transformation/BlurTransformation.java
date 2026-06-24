@@ -9,7 +9,7 @@ import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
 
 import java.security.MessageDigest;
 
-import com.ryan.wanandroid.common.utils.FastBlur;
+import com.ryan.devdroid.core.glide.FastBlur;
 
 /**
  * 描述：高斯模糊
@@ -24,10 +24,6 @@ public class BlurTransformation extends BitmapTransformation {
     private static float PERCENT = 0.1F;
 
     private float percent;
-
-    public BlurTransformation() {
-        this(PERCENT);
-    }
 
     public BlurTransformation(float percent) {
         this.percent = percent;

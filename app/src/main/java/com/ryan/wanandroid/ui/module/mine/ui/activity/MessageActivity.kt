@@ -6,7 +6,7 @@ import android.view.View
 import androidx.activity.viewModels
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityMessageBinding
 import com.ryan.wanandroid.ui.module.mine.ui.fragment.MessageFragment

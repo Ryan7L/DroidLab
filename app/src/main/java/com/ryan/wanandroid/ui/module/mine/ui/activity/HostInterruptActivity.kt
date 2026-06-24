@@ -10,7 +10,7 @@ import androidx.viewpager.widget.ViewPager
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.ActivityHostInterruptBinding

@@ -10,8 +10,8 @@ import androidx.annotation.NonNull
 import androidx.core.net.toUri
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityShareArticleBinding
 import com.ryan.wanandroid.ui.module.main.vm.ShareArticleViewModel
@@ -21,7 +21,7 @@ import com.ryan.wanandroid.utils.utils.InputMethodUtils
 import com.ryan.wanandroid.utils.utils.LogUtils
 import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
 import com.ryan.wanandroid.utils.utils.listener.SimpleTextWatcher
-import com.ryan.wanandroid.utils.web.WebHolder
+import com.ryan.devdroid.core.web.WebHolder
 import kotlinx.coroutines.CoroutineScope
 
 /**

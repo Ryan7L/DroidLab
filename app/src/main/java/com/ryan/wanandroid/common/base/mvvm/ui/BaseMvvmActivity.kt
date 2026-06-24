@@ -14,7 +14,7 @@ import com.ryan.wanandroid.common.CoreInit
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.common.receiver.LoginReceiver
 import com.ryan.wanandroid.common.utils.LoadingBarManager
-import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.wanandroid.utils.utils.ClickHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

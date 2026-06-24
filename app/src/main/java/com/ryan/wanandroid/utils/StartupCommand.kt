@@ -3,7 +3,7 @@ package com.ryan.wanandroid.utils
 import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.model.model.SplashAdModel
 import com.ryan.wanandroid.model.model.AppUpdateModel
-import com.ryan.wanandroid.utils.wanpwd.WanPwdParser
+import com.ryan.devdroid.core.wanpwd.WanPwdParser
 
 /**
  * 启动流程命令。

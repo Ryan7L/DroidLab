@@ -9,8 +9,8 @@ import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.common.base.mvvm.vm.onError
 import com.ryan.wanandroid.common.base.mvvm.vm.onLoading
 import com.ryan.wanandroid.common.base.mvvm.vm.onSuccess
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentRegisterBinding

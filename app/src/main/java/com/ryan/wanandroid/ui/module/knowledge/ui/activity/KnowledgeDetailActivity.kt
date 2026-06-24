@@ -7,8 +7,8 @@ import androidx.activity.viewModels
 import androidx.core.net.toUri
 import com.ryan.wanandroid.common.adapter.MultiFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import com.ryan.wanandroid.event.ScrollTopEvent
@@ -18,7 +18,7 @@ import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.KnowledgeTopicFragmen
 import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeViewModel
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.core.router.Router
 import com.ryan.wanandroid.utils.utils.listener.SimpleCallback
 import kotlinx.coroutines.CoroutineScope
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator

@@ -5,7 +5,7 @@ import android.content.Context
 import android.net.Uri
 import com.ryan.devdroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.utils.utils.LogUtils
-import com.ryan.wanandroid.utils.wanpwd.WanPwdParser
+import com.ryan.devdroid.core.wanpwd.WanPwdParser
 
 /**
  * 剪贴板文本处理器

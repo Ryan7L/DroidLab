@@ -11,7 +11,7 @@ import com.daimajia.swipe.SwipeLayout
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.model.entity.ReadingRecordEntity
 import com.ryan.wanandroid.ui.adapter.diffcallback.ReadingRecordDiffCallback
-import com.ryan.wanandroid.utils.ext.registerSwipeListener
+import com.ryan.devdroid.common.ext.registerSwipeListener
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

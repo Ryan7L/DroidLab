@@ -8,8 +8,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.common.base.mvvm.vm.onError
 import com.ryan.wanandroid.common.base.mvvm.vm.onSuccess
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
@@ -21,10 +21,10 @@ import com.ryan.wanandroid.ui.module.book.vm.BookViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.ext.loadMoreCompleted
-import com.ryan.wanandroid.utils.ext.toContent
-import com.ryan.wanandroid.utils.ext.toEmpty
-import com.ryan.wanandroid.utils.ext.toError
+import com.ryan.devdroid.common.ext.loadMoreCompleted
+import com.ryan.devdroid.common.ext.toContent
+import com.ryan.devdroid.common.ext.toEmpty
+import com.ryan.devdroid.common.ext.toError
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
 

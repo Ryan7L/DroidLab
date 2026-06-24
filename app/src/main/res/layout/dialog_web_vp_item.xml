@@ -18,7 +18,7 @@
         app:cardElevation="0dp"
         tools:context="com.ryan.wanandroid.ui.module.main.ui.activity.MainActivity">
 
-        <com.ryan.wanandroid.utils.web.view.WebContainer
+        <com.ryan.devdroid.core.web.view.WebContainer
             android:id="@+id/dialog_web_wc"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

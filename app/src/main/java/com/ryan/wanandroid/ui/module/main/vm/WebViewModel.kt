@@ -12,7 +12,7 @@ import com.ryan.wanandroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.model.model.CollectArticleEntity
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.repository.ReadingRecordRepo
-import com.ryan.wanandroid.utils.ext.request
+import com.ryan.devdroid.common.ext.request
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch

@@ -10,19 +10,19 @@ import androidx.recyclerview.widget.RecyclerView
 import com.kennyc.view.MultiStateView
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityCoinBinding
 import com.ryan.wanandroid.model.model.CoinRecordModel
 import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.CoinRecordAdapter
-import com.ryan.wanandroid.ui.dialog.WebDialog
+import com.ryan.devdroid.common.ui.dialog.WebDialog
 import com.ryan.wanandroid.ui.module.mine.vm.CoinViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.utils.AnimatorUtils
 import com.ryan.wanandroid.utils.utils.LogUtils
 import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.ui.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarSuper
 

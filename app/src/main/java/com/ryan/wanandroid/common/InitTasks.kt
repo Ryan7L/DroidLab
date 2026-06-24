@@ -20,9 +20,9 @@ import com.ryan.wanandroid.utils.GrayFilterHelper
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.utils.AsyncInitTask
 import com.ryan.wanandroid.utils.utils.SyncInitTask
-import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
-import com.ryan.wanandroid.widget.refresh.LoadMoreFooter
-import com.ryan.wanandroid.widget.refresh.PoetryRefreshHeader
+import com.ryan.devdroid.core.web.cache.ReadingModeManager
+import com.ryan.devdroid.common.ui.widget.refresh.LoadMoreFooter
+import com.ryan.devdroid.common.ui.widget.refresh.PoetryRefreshHeader
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import okhttp3.logging.HttpLoggingInterceptor
 import per.goweii.rxhttp.core.RxHttp

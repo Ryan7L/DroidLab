@@ -31,13 +31,13 @@ abstract class BaseActivity : AppCompatActivity() {
     
     // ─── Binding ─────────────────────────────────────────────────────────────
     
-    protected abstract var _binding: ViewBinding?
+    private  var _binding: ViewBinding? = null
     protected val binding: ViewBinding get() = requireNotNull(_binding) { "Binding accessed before onCreate or after onDestroy" }
     
     /** 子类提供 ViewBinding inflate 方式，例如：`ActivityMainBinding::inflate` */
     abstract fun inflateViewBinding(inflater: LayoutInflater): ViewBinding
     
-    protected abstract val _vm: ViewModel?
+    private  var _vm: ViewModel? = null
     
     protected val vm: ViewModel get() = requireNotNull(_vm) { "ViewModel accessed before onCreate or after onDestroy" }
     

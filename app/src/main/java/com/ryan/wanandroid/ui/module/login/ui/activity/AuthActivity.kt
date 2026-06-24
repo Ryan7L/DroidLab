@@ -7,7 +7,7 @@ import androidx.activity.viewModels
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
 import com.ryan.wanandroid.model.model.LoginInfoEntity

@@ -8,7 +8,7 @@ import androidx.viewpager.widget.ViewPager
 import com.ryan.wanandroid.common.adapter.TabFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentMainBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent

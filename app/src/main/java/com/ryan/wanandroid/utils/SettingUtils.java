@@ -6,7 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.ryan.wanandroid.model.model.HostModel;
 import com.ryan.wanandroid.utils.utils.SPUtils;
-import com.ryan.wanandroid.utils.web.HostInterceptUtils;
+import com.ryan.devdroid.core.web.HostInterceptUtils;
 
 import java.util.ArrayList;
 import java.util.List;

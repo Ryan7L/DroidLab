@@ -13,7 +13,7 @@ import com.ryan.wanandroid.model.model.BannerModel
 import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.HomeRequest
 import com.ryan.wanandroid.http.request.MainRequest
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.ui.widget.CollectView
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow

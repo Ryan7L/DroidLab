@@ -21,8 +21,8 @@ import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.common.base.mvvm.vm.onError
 import com.ryan.wanandroid.common.base.mvvm.vm.onSuccess
 import com.ryan.wanandroid.common.permission.PermissionUtils
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
@@ -31,7 +31,7 @@ import com.ryan.wanandroid.model.model.DeveloperInfoModel
 import com.ryan.wanandroid.ui.module.mine.vm.DeveloperInfoViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.core.router.Router
 import com.ryan.wanandroid.utils.utils.AppInfoUtils
 import com.ryan.wanandroid.utils.utils.AppOpenUtils
 import com.ryan.wanandroid.utils.utils.CopyUtils

@@ -8,19 +8,19 @@ import com.ryan.wanandroid.common.base.mvvm.vm.onData
 import com.ryan.wanandroid.common.base.mvvm.vm.onEmpty
 import com.ryan.wanandroid.common.base.mvvm.vm.onError
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentBookBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.ui.adapter.BookAdapter
 import com.ryan.wanandroid.ui.module.book.ui.activity.BookActivity
 import com.ryan.wanandroid.ui.module.book.vm.BookShelfViewModel
-import com.ryan.wanandroid.utils.ext.setEmptyAndErrorClick
-import com.ryan.wanandroid.utils.ext.setMultiListener
-import com.ryan.wanandroid.utils.ext.toContent
-import com.ryan.wanandroid.utils.ext.toEmpty
-import com.ryan.wanandroid.utils.ext.toError
-import com.ryan.wanandroid.utils.ext.toLoading
+import com.ryan.devdroid.common.ext.setEmptyAndErrorClick
+import com.ryan.devdroid.common.ext.setMultiListener
+import com.ryan.devdroid.common.ext.toContent
+import com.ryan.devdroid.common.ext.toEmpty
+import com.ryan.devdroid.common.ext.toError
+import com.ryan.devdroid.common.ext.toLoading
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import kotlinx.coroutines.CoroutineScope
 

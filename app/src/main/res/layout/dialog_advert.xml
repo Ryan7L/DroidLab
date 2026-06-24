@@ -7,7 +7,7 @@
     android:clipToPadding="false"
     android:orientation="vertical">
 
-    <com.ryan.wanandroid.widget.ParallaxStackLayout
+    <com.ryan.devdroid.common.ui.widget.ParallaxStackLayout
         android:id="@+id/dialog_advert_psl"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

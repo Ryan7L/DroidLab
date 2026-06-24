@@ -1,0 +1,34 @@
+package com.ryan.devdroid.common.ext
+
+import java.util.WeakHashMap
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+
+
+
+
+class ExtraProperty<T> : ReadWriteProperty<Any, T?> {
+    
+    private val valuesMap = WeakHashMap<Any, T>()
+    
+    @Suppress("UNCHECKED_CAST")
+    override fun getValue(
+        thisRef: Any,
+        property: KProperty<*>
+    ): T? {
+        return valuesMap[thisRef]
+    }
+    
+    override fun setValue(
+        thisRef: Any,
+        property: KProperty<*>,
+        value: T?
+    ) {
+        if (value == null) {
+            valuesMap.remove(thisRef)
+        } else {
+            valuesMap[thisRef] = value
+        }
+    }
+}

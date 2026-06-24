@@ -13,8 +13,8 @@ import com.google.android.material.appbar.AppBarLayout
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
@@ -27,12 +27,12 @@ import com.ryan.wanandroid.ui.module.home.vm.ProfileViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.core.router.Router
 import com.ryan.wanandroid.utils.utils.CopyUtils
 import com.ryan.wanandroid.utils.utils.LogUtils
 import com.ryan.wanandroid.utils.utils.RandomUtils
 import com.ryan.wanandroid.utils.utils.listener.SimpleListener
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.ui.widget.CollectView
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.api.RefreshLayout

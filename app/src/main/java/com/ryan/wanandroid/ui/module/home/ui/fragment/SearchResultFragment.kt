@@ -7,8 +7,8 @@ import com.chad.library.adapter.base.BaseViewHolder
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentSearchResultBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.model.model.ArticleModel
@@ -18,7 +18,7 @@ import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.utils.listener.SimpleListener
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.ui.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

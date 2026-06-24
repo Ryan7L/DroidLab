@@ -10,8 +10,8 @@ import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.ryan.devdroid.common.ui.dialog.TipDialog
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
 import com.ryan.wanandroid.ui.module.home.ui.activity.SearchActivity

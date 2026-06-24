@@ -11,8 +11,8 @@ import androidx.viewpager.widget.PagerAdapter;
 
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.model.ArticleModel;
-import com.ryan.wanandroid.utils.web.WebHolder;
-import com.ryan.wanandroid.utils.web.view.WebContainer;
+import com.ryan.devdroid.core.web.WebHolder;
+import com.ryan.devdroid.core.web.view.WebContainer;
 
 import java.util.List;
 

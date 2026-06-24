@@ -9,8 +9,8 @@ import com.ryan.devdroid.common.ui.dialog.ListDialog
 import com.ryan.devdroid.common.ui.dialog.TipDialog
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.ext.collectIn
-import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Constant
 import com.ryan.wanandroid.databinding.ActivitySettingBinding
@@ -21,9 +21,9 @@ import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
-import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
+import com.ryan.devdroid.core.recreate_anim.RecreateAnimation
 import com.ryan.wanandroid.utils.utils.listener.SimpleCallback
-import com.ryan.wanandroid.utils.web.HostInterceptUtils
+import com.ryan.devdroid.core.web.HostInterceptUtils
 import kotlinx.coroutines.CoroutineScope
 import java.util.Objects
 
