@@ -8,9 +8,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
-import com.ryan.droidlab.utils.ResUtils
-import com.ryan.droidlab.utils.display.DisplayInfoUtils
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils
 import com.scwang.smart.drawable.ProgressDrawable
 import com.scwang.smart.refresh.classics.ArrowDrawable
 import com.scwang.smart.refresh.layout.api.RefreshHeader
@@ -48,10 +48,10 @@ class PoetryRefreshHeader @JvmOverloads constructor(
     private val progressDrawable: ProgressDrawable
 
     /** 刷新成功后显示的图标 */
-    private val successDrawable: Drawable
+    private val successDrawable: Drawable?
 
     /** 刷新失败后显示的图标 */
-    private val failureDrawable: Drawable
+    private val failureDrawable: Drawable?
 
     /** 记录当前的刷新状态，用于 restoreToCurrState() 恢复视图 */
     private var curState: RefreshState = RefreshState.None
@@ -80,8 +80,8 @@ class PoetryRefreshHeader @JvmOverloads constructor(
         // 初始化各状态图标并统一设置颜色
         arrowDrawable = ArrowDrawable().apply { setColor(color) }
         progressDrawable = ProgressDrawable().apply { setColor(color) }
-        successDrawable = ResUtils.getDrawable(R.drawable.ic_success).apply { setTint(color) }
-        failureDrawable = ResUtils.getDrawable(R.drawable.ic_failure).apply { setTint(color) }
+        successDrawable = ResUtils.getDrawable(R.drawable.ic_success)?.apply { setTint(color) }
+        failureDrawable = ResUtils.getDrawable(R.drawable.ic_failure)?.apply { setTint(color) }
 
         // 同步设置所有子元素颜色
         setColor(color)
@@ -119,8 +119,8 @@ class PoetryRefreshHeader @JvmOverloads constructor(
         imageView.setColorFilter(color)
         arrowDrawable.setColor(color)
         progressDrawable.setColor(color)
-        successDrawable.setTint(color)
-        failureDrawable.setTint(color)
+        successDrawable?.setTint(color)
+        failureDrawable?.setTint(color)
     }
 
     /**

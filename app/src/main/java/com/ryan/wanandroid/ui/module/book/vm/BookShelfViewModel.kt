@@ -1,21 +1,12 @@
 package com.ryan.wanandroid.ui.module.book.vm
 
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.base.mvvm.vm.emitError
-import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
-import com.ryan.droidlab.core.base.mvvm.vm.requestAsState
-import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.BookDto
-import com.ryan.wanandroid.model.mapper.toModel
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.base.mvvm.vm.requestAsState
 import com.ryan.wanandroid.model.model.BookModel
-import com.ryan.wanandroid.http.request.BookRequest
 import com.ryan.wanandroid.repository.WanRepo
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class BookShelfViewModel(private val wanRepo: WanRepo) : BaseViewModel() {
     companion object{

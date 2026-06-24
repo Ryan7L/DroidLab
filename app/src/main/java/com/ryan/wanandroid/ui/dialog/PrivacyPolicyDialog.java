@@ -12,10 +12,10 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.manager.AppManager;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Constant;
-import com.ryan.wanandroid.common.WanApp;
 import com.ryan.wanandroid.model.entity.ReadingType;
 import com.ryan.wanandroid.utils.GuideSPUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
@@ -68,7 +68,7 @@ public class PrivacyPolicyDialog extends DialogLayer {
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                WanApp.exitApp();
+                AppManager.INSTANCE.exit();
             }
         }, R.id.dialog_privacy_policy_tv_no);
     }
@@ -85,9 +85,7 @@ public class PrivacyPolicyDialog extends DialogLayer {
         spannableString.setSpan(new Clickable(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                UrlOpenUtils.Companion
-                        .with(Constant.PRIVACY_POLICY_URL)
-                        .open(getActivity(), ReadingType.ARTICLE);
+                UrlOpenUtils.Companion.with(Constant.PRIVACY_POLICY_URL).open(getActivity(), ReadingType.ARTICLE);
             }
         }), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         content.setText(new SpannableStringBuilder().append(spannableString));
@@ -108,7 +106,7 @@ public class PrivacyPolicyDialog extends DialogLayer {
 
         @Override
         public void updateDrawState(TextPaint ds) {
-            ds.setColor(ResUtils.getThemeColor(getActivity(), R.attr.colorMain));
+            ds.setColor(ResUtils.INSTANCE.getThemeColor(getActivity(), R.attr.colorMain));
             ds.setUnderlineText(false);
         }
     }

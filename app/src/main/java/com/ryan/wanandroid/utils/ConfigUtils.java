@@ -7,8 +7,8 @@ import androidx.annotation.Nullable;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
-import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.model.model.DynamicThemeConfigModel;
+import com.ryan.wanandroid.utils.utils.SPUtils;
 
 /**
  * @author CuiZhen

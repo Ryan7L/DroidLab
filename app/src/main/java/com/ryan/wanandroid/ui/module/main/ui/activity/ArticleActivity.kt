@@ -24,14 +24,12 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.gms.ads.AdSize
-import com.ryan.droidlab.ad.BannerAdProvider
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.ResUtils
-import com.ryan.droidlab.utils.ext.invisible
-import com.ryan.droidlab.utils.ext.visible
+import com.ryan.devdroid.common.ui.widget.ToastMaker
+import com.ryan.devdroid.core.ad.BannerAdProvider
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
 import com.ryan.wanandroid.model.entity.ReadingType
@@ -46,6 +44,8 @@ import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.cdkey.CDKeyUtils
 import com.ryan.wanandroid.utils.router.Router
+import com.ryan.wanandroid.utils.utils.ext.invisible
+import com.ryan.wanandroid.utils.utils.ext.visible
 import com.ryan.wanandroid.utils.web.WebHolder
 import com.ryan.wanandroid.utils.web.WebHolder.with
 import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
@@ -511,7 +511,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                         targetView         = vb.activityArticleFloatBtn.ivClose,
                         tipHorizontalAlign = GuideLayer.Align.Horizontal.TO_RIGHT,
                         tipVerticalAlign   = GuideLayer.Align.Vertical.CENTER,
-                        tipMarginLeft      = ResUtils.getDimens(R.dimen.margin_def).toInt()
+                        tipMarginLeft      = ResUtils.getDimenPx(R.dimen.margin_def)
                     ),
                     GuideStep(
                         tipText = getString(R.string.double_click_anywhere_to_quickly_bookmark),
@@ -595,7 +595,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                 guideView  = inflate(R.layout.dialog_guide_btn).apply {
                     findViewById<TextView>(R.id.dialog_guide_tv_btn).text = step.btnText
                 }
-                marginBottom    = ResUtils.getDimens(R.dimen.margin_big).toInt()
+                marginBottom    = ResUtils.getDimenPx(R.dimen.margin_big)
                 horizontalAlign = GuideLayer.Align.Horizontal.CENTER
                 verticalAlign   = if (step.targetView != null)
                     GuideLayer.Align.Vertical.CENTER

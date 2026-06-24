@@ -9,11 +9,11 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
-import com.ryan.droidlab.core.adapter.MultiFragmentPagerAdapter;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.droidlab.utils.display.DisplayInfoUtils;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.common.adapter.MultiFragmentPagerAdapter;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils;
+import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
 
 import net.lucode.hackware.magicindicator.MagicIndicator;
 import net.lucode.hackware.magicindicator.ViewPagerHelper;
@@ -48,9 +48,9 @@ public class MagicIndicatorUtils {
             public IPagerTitleView getTitleView(Context context, final int index) {
                 SimplePagerTitleView simplePagerTitleView = new SimplePagerTitleView(context);
                 simplePagerTitleView.setText(Html.fromHtml(adapter.getPageTitle(index).toString()));
-                simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.getDimens(R.dimen.actionbarex_common_title_bar_text_size_def));
-                simplePagerTitleView.setSelectedColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurface));
-                simplePagerTitleView.setNormalColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurfaceAlpha));
+                simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.INSTANCE.getDimen(R.dimen.actionbarex_common_title_bar_text_size_def));
+                simplePagerTitleView.setSelectedColor(ResUtils.INSTANCE.getThemeColor(context, R.attr.colorOnMainOrSurface));
+                simplePagerTitleView.setNormalColor(ResUtils.INSTANCE.getThemeColor(context, R.attr.colorOnMainOrSurfaceAlpha));
                 int paddingH = (int) DisplayInfoUtils.getInstance().dp2px(8);
                 int paddingV = (int) DisplayInfoUtils.getInstance().dp2px(5);
                 simplePagerTitleView.setPadding(paddingH, paddingV, paddingH, paddingV);
@@ -94,9 +94,9 @@ public class MagicIndicatorUtils {
             public IPagerTitleView getTitleView(Context context, final int index) {
                 SimplePagerTitleView simplePagerTitleView = new SimplePagerTitleView(context);
                 simplePagerTitleView.setText(Html.fromHtml(adapter.getPageTitle(index).toString()));
-                simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.getDimens(R.dimen.actionbarex_common_title_bar_title_text_size_def));
-                simplePagerTitleView.setSelectedColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurface));
-                simplePagerTitleView.setNormalColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurfaceAlpha));
+                simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.INSTANCE.getDimen(R.dimen.actionbarex_common_title_bar_title_text_size_def));
+                simplePagerTitleView.setSelectedColor(ResUtils.INSTANCE.getThemeColor(context, R.attr.colorOnMainOrSurface));
+                simplePagerTitleView.setNormalColor(ResUtils.INSTANCE.getThemeColor(context, R.attr.colorOnMainOrSurfaceAlpha));
                 int paddingH = (int) DisplayInfoUtils.getInstance().dp2px(8);
                 int paddingV = (int) DisplayInfoUtils.getInstance().dp2px(5);
                 simplePagerTitleView.setPadding(paddingH, paddingV, paddingH, paddingV);

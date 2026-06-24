@@ -7,9 +7,9 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityOpenBinding
 import com.ryan.wanandroid.model.model.OpenSourceModel

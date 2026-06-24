@@ -11,8 +11,8 @@ import android.widget.EditText;
 
 import androidx.appcompat.widget.AppCompatTextView;
 
-import com.ryan.droidlab.utils.EditTextUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.utils.utils.EditTextUtils;
 
 /**
  * @author CuiZhen

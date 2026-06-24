@@ -1,8 +1,7 @@
 package com.ryan.wanandroid.ui.module.main.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.base.mvvm.vm.UiState
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.request.MainRequest

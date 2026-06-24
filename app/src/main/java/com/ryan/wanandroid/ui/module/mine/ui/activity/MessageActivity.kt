@@ -4,9 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import androidx.activity.viewModels
-import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityMessageBinding
 import com.ryan.wanandroid.ui.module.mine.ui.fragment.MessageFragment

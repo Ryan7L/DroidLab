@@ -16,7 +16,7 @@ import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.model.SplashAdModel;
 import com.ryan.wanandroid.utils.ImageLoader;
@@ -126,10 +126,10 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         ImageView imageView = new ImageView(getActivity());
         imageView.setAdjustViewBounds(true);
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int p32 = (int) ResUtils.getDimens(R.dimen.margin_middle);
-        int p16 = (int) ResUtils.getDimens(R.dimen.margin_def);
+        int p32 = (int) ResUtils.INSTANCE.getDimen(R.dimen.margin_middle);
+        int p16 = (int) ResUtils.INSTANCE.getDimen(R.dimen.margin_def);
         imageView.setPadding(p32, p32, p32, p16);
-        ImageLoader.roundImage(imageView, url, (int) ResUtils.getDimens(R.dimen.round_radius));
+        ImageLoader.roundImage(imageView, url, (int) ResUtils.INSTANCE.getDimen(R.dimen.round_radius));
         psl.addView(imageView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         imageView.setOnClickListener(new View.OnClickListener() {

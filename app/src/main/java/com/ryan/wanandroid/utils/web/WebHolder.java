@@ -37,13 +37,13 @@ import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewFeature;
 
-import com.ryan.droidlab.utils.LogUtils;
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.ui.dialog.ImagePreviewDialog;
 import com.ryan.wanandroid.utils.CookieUtils;
 import com.ryan.wanandroid.utils.DarkModeUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
+import com.ryan.wanandroid.utils.utils.LogUtils;
 import com.ryan.wanandroid.utils.web.js.JsInjector;
 import com.ryan.wanandroid.utils.web.view.ResuableWebView;
 import com.ryan.wanandroid.utils.web.view.WebContainer;
@@ -130,7 +130,7 @@ public class WebHolder {
         activity.getWindow().setFormat(PixelFormat.TRANSLUCENT);
         mActivity = activity;
         mWebContainer = container;
-        int color = ResUtils.getThemeColor(mWebContainer, R.attr.colorSurface);
+        int color = ResUtils.INSTANCE.getThemeColor(mWebContainer, R.attr.colorSurface);
         mWebContainer.setBackgroundColor(color);
         Resources.Theme theme = mActivity.getTheme();
         ContextThemeWrapper contextThemeWrapper = new ContextThemeWrapper(mActivity, theme);

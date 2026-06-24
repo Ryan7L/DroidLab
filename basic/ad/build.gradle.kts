@@ -57,5 +57,5 @@ dependencies {
 
     api (project(":basic:utils"))
 
-    api (libs.play.services.ads)
+    
 }

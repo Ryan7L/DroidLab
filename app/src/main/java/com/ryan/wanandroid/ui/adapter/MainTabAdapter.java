@@ -8,8 +8,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
-import com.ryan.droidlab.core.adapter.TabFragmentPagerAdapter;
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.common.adapter.TabFragmentPagerAdapter;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Config;
 import com.ryan.wanandroid.model.model.TabItemModel;
@@ -29,11 +29,11 @@ public class MainTabAdapter implements TabFragmentPagerAdapter.Page.TabAdapter<T
         iv_tab_icon.setImageResource(data.getIconResId());
         tv_tab_name.setText(data.getName());
         if (selected) {
-            iv_tab_icon.setColorFilter(ResUtils.getThemeColor(iv_tab_icon, R.attr.colorIconMain));
-            tv_tab_name.setTextColor(ResUtils.getThemeColor(tv_tab_name, R.attr.colorTextMain));
+            iv_tab_icon.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_tab_icon, R.attr.colorIconMain));
+            tv_tab_name.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_tab_name, R.attr.colorTextMain));
         } else {
-            iv_tab_icon.setColorFilter(ResUtils.getThemeColor(iv_tab_icon, R.attr.colorIconThird));
-            tv_tab_name.setTextColor(ResUtils.getThemeColor(tv_tab_name, R.attr.colorTextThird));
+            iv_tab_icon.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_tab_icon, R.attr.colorIconThird));
+            tv_tab_name.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_tab_name, R.attr.colorTextThird));
         }
         if (data.getMsgCount() > 0) {
             tv_tab_msg.setVisibility(View.VISIBLE);

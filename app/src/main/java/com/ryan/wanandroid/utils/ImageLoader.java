@@ -8,9 +8,9 @@ import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
 
-import com.ryan.droidlab.core.glide.GlideHelper;
-import com.ryan.droidlab.core.glide.transformation.BlurTransformation;
-import com.ryan.droidlab.core.glide.transformation.RoundTransformation;
+import com.ryan.devdroid.core.glide.GlideHelper;
+import com.ryan.devdroid.core.glide.transformation.BlurTransformation;
+import com.ryan.devdroid.core.glide.transformation.RoundTransformation;
 import com.ryan.wanandroid.R;
 
 /**

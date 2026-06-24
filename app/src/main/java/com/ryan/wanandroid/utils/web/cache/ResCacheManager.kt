@@ -4,8 +4,8 @@ import android.net.Uri
 import android.util.LruCache
 import android.webkit.WebResourceResponse
 import com.jakewharton.disklrucache.DiskLruCache
-import com.ryan.droidlab.utils.coder.MD5Coder
-import com.ryan.droidlab.utils.file.CacheUtils
+import com.ryan.wanandroid.utils.utils.coder.MD5Coder
+import com.ryan.wanandroid.utils.utils.file.CacheUtils
 import com.ryan.wanandroid.utils.web.interceptor.WebHttpClient
 import com.ryan.wanandroid.utils.web.interceptor.WebResUrlInterceptor.resp
 import java.io.File

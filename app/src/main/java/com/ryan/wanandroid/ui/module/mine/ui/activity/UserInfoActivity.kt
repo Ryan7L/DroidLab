@@ -3,9 +3,9 @@ package com.ryan.wanandroid.ui.module.mine.ui.activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.viewModels
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityUserInfoBinding
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
 import com.ryan.wanandroid.model.model.UserEntity

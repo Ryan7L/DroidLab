@@ -7,10 +7,8 @@ import com.crayon.ryan.net.NetworkConfig
 import com.franmontiel.persistentcookiejar.PersistentCookieJar
 import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
-import com.ryan.droidlab.core.CoreInit
-import com.ryan.droidlab.utils.AsyncInitTask
-import com.ryan.droidlab.utils.SyncInitTask
-import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.wanandroid.utils.utils.listener.SimpleCallback
+
 import com.ryan.wanandroid.datasource.local.room.DroidLabDb
 import com.ryan.wanandroid.http.DomainReplaceInterceptor
 import com.ryan.wanandroid.http.RxHttpRequestSetting
@@ -20,10 +18,11 @@ import com.ryan.wanandroid.utils.CookieUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.GrayFilterHelper
 import com.ryan.wanandroid.utils.UserUtils
+import com.ryan.wanandroid.utils.utils.AsyncInitTask
+import com.ryan.wanandroid.utils.utils.SyncInitTask
 import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
 import com.ryan.wanandroid.widget.refresh.LoadMoreFooter
 import com.ryan.wanandroid.widget.refresh.PoetryRefreshHeader
-import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import okhttp3.logging.HttpLoggingInterceptor
 import per.goweii.rxhttp.core.RxHttp

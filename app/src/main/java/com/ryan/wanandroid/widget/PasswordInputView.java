@@ -9,9 +9,9 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
-import com.ryan.droidlab.utils.EditTextUtils;
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.utils.utils.EditTextUtils;
 
 /**
  * @author CuiZhen
@@ -66,7 +66,7 @@ public class PasswordInputView extends InputView {
         mIvDeleteIcon.setVisibility(INVISIBLE);
         mIvDeleteIcon.setPadding(paddingDelete, paddingDelete, paddingDelete, paddingDelete);
         mIvDeleteIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        mIvDeleteIcon.setColorFilter(ResUtils.getThemeColor(getContext(), R.attr.colorIconThird));
+        mIvDeleteIcon.setColorFilter(ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorIconThird));
         mIvDeleteIcon.setImageResource(R.drawable.ic_delete);
         mIvDeleteIcon.setOnClickListener(new OnClickListener() {
             @Override
@@ -79,14 +79,9 @@ public class PasswordInputView extends InputView {
         mIcEyeIcon.setVisibility(INVISIBLE);
         mIcEyeIcon.setPadding(paddingEye, paddingEye, paddingEye, paddingEye);
         mIcEyeIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        mIcEyeIcon.setColorFilter(ResUtils.getThemeColor(getContext(), R.attr.colorIconThird));
+        mIcEyeIcon.setColorFilter(ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorIconThird));
         mIcEyeIcon.setImageResource(R.drawable.ic_eye_normal);
-        mIcEyeIcon.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                changePwdHideMode(!isHidePwdMode);
-            }
-        });
+        mIcEyeIcon.setOnClickListener(v -> changePwdHideMode(!isHidePwdMode));
         return new ImageView[]{mIcEyeIcon, mIvDeleteIcon};
     }
 

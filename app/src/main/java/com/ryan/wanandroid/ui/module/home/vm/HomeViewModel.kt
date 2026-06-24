@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.ui.module.home.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.ArticleDto
@@ -14,7 +14,6 @@ import com.ryan.wanandroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.HomeRequest
 import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.widget.CollectView
-import com.youth.banner.Banner
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow

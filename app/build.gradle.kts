@@ -302,8 +302,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     // ---- 项目内模块 ----
-    implementation(project(":basic:core"))
-    implementation(project(":basic:ad"))
+//    implementation(project(":basic:core"))
+//    implementation(project(":basic:ad"))
     implementation(project(":basic:net"))
 
     // ---- AndroidX 组件 ----
@@ -317,6 +317,7 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     kapt(libs.androidx.lifecycle.compiler)
+    api (libs.materialprogressbar)
 
     // ---- UI 组件 ----
     implementation(libs.banner)                  // 轮播图
@@ -327,7 +328,7 @@ dependencies {
     implementation(libs.heartview)               // 点赞动画
     implementation(libs.consecutivescroller)     // 嵌套滚动容器
     implementation(libs.cropimageview)           // 图片裁剪
-
+    api (libs.material)
     // ---- 网络 & 数据 ----
     implementation(libs.persistentcookiejar)     // 持久化 Cookie
     implementation(libs.kotlinx.serialization.json)
@@ -337,14 +338,18 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     kapt(libs.room.compiler)
+    api (libs.roundedimageview)
+    api (libs.circleimageview)
 
     // ---- 图片 ----
     implementation(libs.photoview)               // 手势缩放图片
-
+    api (libs.anypermission)
     // ---- 工具 ----
     implementation(libs.jsoup)                   // HTML 解析
     implementation(libs.mars.xlog)               // 腾讯 Mars 日志库（含 .so）
     implementation(libs.brvah4)                  // BaseRecyclerViewAdapterHelper
+    api (libs.shadowlayout)
+    api (libs.percentimageview)
 
     // ---- 二维码扫描（Codex）----
     implementation(libs.codex.core)
@@ -354,4 +359,65 @@ dependencies {
     implementation(libs.codex.decorator.frozen)
     implementation(libs.codex.decorator.vibrate)
     implementation(libs.codex.processor.zxing)
+    
+    implementation(libs.androidx.lifecycle.process)
+    
+    api(libs.glide.okhttp3.integration) {
+        isTransitive = false
+    }
+    
+    api (libs.glide)
+    kapt(libs.glide.compiler)
+    api (libs.play.services.ads)
+    api (libs.appcompat)
+    implementation (libs.mars.xlog)
+    implementation (libs.androidx.core)
+    implementation (libs.androidx.core.ktx)
+    
+    implementation (libs.kotlin.reflect)
+    
+    implementation (libs.kotlinx.coroutines.core)
+    implementation (libs.kotlinx.coroutines.android)
+
+    api (project(":basic:res"))
+    
+//    implementation (libs.multidex)
+    
+    api (libs.localbroadcastmanager)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    kapt(libs.androidx.lifecycle.compiler)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.androidx.lifecycle.lifecycle.viewmodel.savedstate)
+    implementation(libs.androidx.lifecycle.service)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.lifecycle.reactivestreams.ktx)
+    
+    api (libs.eventbus)
+    
+    api (libs.gson)
+    
+    api(libs.rxhttp) {
+        exclude(group = "com.google.code.gson")
+    }
+    api (libs.swipeback)
+    implementation (libs.mars.xlog)
+    implementation (libs.androidx.core)
+    implementation (libs.androidx.core.ktx)
+    
+    implementation (libs.kotlin.reflect)
+    
+    implementation (libs.kotlinx.coroutines.core)
+    implementation (libs.kotlinx.coroutines.android)
+    
+    api (libs.ponyo.log)
+    api (libs.anylayer)
+    api (libs.actionbarex)
+    api (libs.magicindicator)
+    api (libs.brvah2)
+    implementation(libs.brvah4)
+    api (libs.refresh.layout.kernel)
+    api (libs.refresh.header.classics)
+//    api (libs.refresh.header.two.level)
+    api (libs.refresh.footer.classics)
 }

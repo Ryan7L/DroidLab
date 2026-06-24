@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.model.mapper
 
 import androidx.core.net.toUri
-import com.ryan.droidlab.utils.ResUtils
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.model.dto.SplashAdDto
 import com.ryan.wanandroid.model.dto.AppUpdateDto

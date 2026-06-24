@@ -3,10 +3,10 @@ package com.ryan.wanandroid.ui.module.book.vm
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.base.mvvm.vm.emitError
-import com.ryan.droidlab.core.base.mvvm.vm.emitLoading
-import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.base.mvvm.vm.emitError
+import com.ryan.wanandroid.common.base.mvvm.vm.emitLoading
+import com.ryan.wanandroid.common.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.model.model.ArticleModel
 import com.ryan.wanandroid.model.model.BookChapterModel
 import com.ryan.wanandroid.model.model.PageModel

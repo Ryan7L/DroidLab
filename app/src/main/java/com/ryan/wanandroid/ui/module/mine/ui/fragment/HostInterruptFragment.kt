@@ -5,10 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.utils.listener.OnClickListener2
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentHostInterruptBinding
 import com.ryan.wanandroid.model.model.HostModel
@@ -16,6 +15,7 @@ import com.ryan.wanandroid.ui.adapter.HostInterruptAdapter
 import com.ryan.wanandroid.ui.dialog.AddHostDialog
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
+import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
 import com.ryan.wanandroid.widget.BravhLoadMoreView
 
 /**

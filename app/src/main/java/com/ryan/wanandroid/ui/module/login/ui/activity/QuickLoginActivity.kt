@@ -6,13 +6,9 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.text.TextUtils
 import androidx.activity.viewModels
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.onError
-import com.ryan.droidlab.core.base.mvvm.vm.onLoading
-import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.utils.Base64Utils.decodeToBytes
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
@@ -20,6 +16,7 @@ import com.ryan.wanandroid.model.model.UserEntity
 import com.ryan.wanandroid.model.model.LoginInfoEntity
 import com.ryan.wanandroid.ui.module.login.vm.QuickAuthViewModel
 import com.ryan.wanandroid.utils.biometric.BiometricHelper
+import com.ryan.wanandroid.utils.utils.Base64Utils.decodeToBytes
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection

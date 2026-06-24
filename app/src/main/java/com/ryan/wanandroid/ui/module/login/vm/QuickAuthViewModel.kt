@@ -1,13 +1,7 @@
 package com.ryan.wanandroid.ui.module.login.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.base.mvvm.vm.UiState
-import com.ryan.droidlab.utils.Base64Utils.decodeToBytes
-import com.ryan.droidlab.utils.Base64Utils.decodeToString
-import com.ryan.droidlab.utils.Base64Utils.encodeToBytes
-import com.ryan.droidlab.utils.Base64Utils.encodeToString
-import com.ryan.droidlab.utils.SPUtils
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.AuthDto
 import com.ryan.wanandroid.model.mapper.toModel
@@ -15,8 +9,12 @@ import com.ryan.wanandroid.model.model.UserEntity
 import com.ryan.wanandroid.model.model.LoginInfoEntity
 import com.ryan.wanandroid.http.request.LoginRequest
 import com.ryan.wanandroid.utils.UserUtils
+import com.ryan.wanandroid.utils.utils.Base64Utils.decodeToBytes
+import com.ryan.wanandroid.utils.utils.Base64Utils.decodeToString
+import com.ryan.wanandroid.utils.utils.Base64Utils.encodeToBytes
+import com.ryan.wanandroid.utils.utils.Base64Utils.encodeToString
+import com.ryan.wanandroid.utils.utils.SPUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle

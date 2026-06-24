@@ -48,47 +48,19 @@ android{
 }
 
 dependencies {
-    implementation (libs.mars.xlog)
-    implementation (libs.androidx.core)
-    implementation (libs.androidx.core.ktx)
-
-    implementation (libs.kotlin.reflect)
-
-    implementation (libs.kotlinx.coroutines.core)
-    implementation (libs.kotlinx.coroutines.android)
-
-    api (project(":basic:ui"))
-
-    implementation (libs.multidex)
-
-    api (libs.localbroadcastmanager)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    kapt(libs.androidx.lifecycle.compiler)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
-    implementation(libs.androidx.lifecycle.lifecycle.viewmodel.savedstate)
-    implementation(libs.androidx.lifecycle.service)
-    implementation(libs.androidx.lifecycle.process)
-    implementation(libs.androidx.lifecycle.reactivestreams.ktx)
-
-    api (libs.eventbus)
-
-    api (libs.gson)
-
-    api (libs.glide)
-    kapt(libs.glide.compiler)
-
-    api(libs.rxhttp) {
-        exclude(group = "com.google.code.gson")
-    }
-
+   
+    api (libs.appcompat)
     api(libs.glide.okhttp3.integration) {
         isTransitive = false
     }
-
+    
+    api (libs.glide)
+    kapt(libs.glide.compiler)
+    
+    
     api (libs.anypermission)
 
-    api (libs.swipeback)
+    
 
 //    api (libs.lazyfragment)
 }

@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.ui.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.devdroid.common.ui.widget.ToastMaker
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener

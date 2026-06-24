@@ -4,13 +4,13 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.CopyUtils;
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.ui.widget.ToastMaker;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.UserUtils;
 import com.ryan.wanandroid.utils.cdkey.CDKeyUtils;
+import com.ryan.wanandroid.utils.utils.CopyUtils;
 
 /**
  * @author CuiZhen
@@ -27,21 +27,21 @@ public class CreateCDKeyWanPwd implements IWanPwd {
             @Override
             public void run() {
                 if (!UserUtils.getInstance().isLogin()) {
-                    ToastMaker.showShort(ResUtils.getString(R.string.please_sign_in_to_use_this_feature));
+                    ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.please_sign_in_to_use_this_feature));
                     return;
                 }
                 int id = UserUtils.getInstance().getWanId();
                 if (!TextUtils.equals(String.valueOf(id), BuildConfig.DEVELOPER_ID)) {
-                    ToastMaker.showShort(ResUtils.getString(R.string.this_feature_is_only_available_to_developer_accounts));
+                    ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.this_feature_is_only_available_to_developer_accounts));
                     return;
                 }
                 String cdkey = CDKeyUtils.getInstance().create(content);
                 StringBuilder s = new StringBuilder();
-                s.append(ResUtils.getString(R.string.this_is_an_activation_code_passcode));
+                s.append(ResUtils.INSTANCE.getString(R.string.this_is_an_activation_code_passcode));
                 s.append(String.format(BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_CDKEY, cdkey));
-                s.append(ResUtils.getString(R.string.open_the_most_beautiful_android_client_to_activate));
+                s.append(ResUtils.INSTANCE.getString(R.string.open_the_most_beautiful_android_client_to_activate));
                 CopyUtils.copyText(s.toString());
-                ToastMaker.showShort(ResUtils.getString(R.string.copied));
+                ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.copied));
             }
         };
     }
@@ -54,11 +54,11 @@ public class CreateCDKeyWanPwd implements IWanPwd {
 
     @Override
     public String getShowText() {
-        return ResUtils.getString(R.string.activation_code_generation_warning);
+        return ResUtils.INSTANCE.getString(R.string.activation_code_generation_warning);
     }
 
     @Override
     public String getBtnText() {
-        return ResUtils.getString(R.string.copy);
+        return ResUtils.INSTANCE.getString(R.string.copy);
     }
 }

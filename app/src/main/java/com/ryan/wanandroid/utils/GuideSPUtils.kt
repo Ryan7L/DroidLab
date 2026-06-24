@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.utils
 
-import com.ryan.droidlab.utils.SPUtils
+import com.ryan.wanandroid.utils.utils.SPUtils
+
 
 object GuideSPUtils {
 

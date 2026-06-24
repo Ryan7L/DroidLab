@@ -8,9 +8,9 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.droidlab.utils.LogUtils
-import com.ryan.wanandroid.common.WanApp
+import com.ryan.devdroid.common.manager.ActivityStackManager
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.utils.LogUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 
@@ -19,20 +19,21 @@ import per.goweii.swipeback.SwipeBackDirection
  *
  */
 class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable {
-
+    
     companion object {
         private val TAG = RouterActivity::class.java.simpleName
     }
-
+    
     private var mHandler: Handler? = null
-
+    
     @SwipeBackDirection
     override fun swipeBackDirection() = 0
-
-
+    
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val ma: Activity? = WanApp.findActivity(MainActivity::class.java)
+        val ma: Activity? =
+            ActivityStackManager.findActivity<MainActivity>()//WanApp.findActivity(MainActivity::class.java)
         LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
             LogUtils.i(TAG, "start MainActivity")
@@ -43,19 +44,19 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
             finish()
         }
     }
-
+    
     override fun onDestroy() {
         mHandler?.removeCallbacks(this)
         super.onDestroy()
     }
-
+    
     private fun afterMainActivityStarted() {
         mHandler = Handler(Looper.getMainLooper())
         mHandler?.postDelayed(this, 100)
     }
-
+    
     override fun run() {
-        val ma: Activity? = WanApp.findActivity(MainActivity::class.java)
+        val ma: Activity? = ActivityStackManager.findActivity<MainActivity>()
         LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
             mHandler?.postDelayed(this, 100)
@@ -64,7 +65,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
             finish()
         }
     }
-
+    
     private fun parseIntent(intent: Intent) {
         val action = intent.action
         LogUtils.d(TAG, "action=${intent.action}")
@@ -74,7 +75,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
             Intent.ACTION_SEND -> handleShareText(intent.getStringExtra(Intent.EXTRA_TEXT))
         }
     }
-
+    
     private fun handleOpenUrl(data: Uri?) {
         LogUtils.d(TAG, "data=$data")
         if (data == null) return
@@ -82,7 +83,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
         if (!TextUtils.equals(scheme, "http") && !TextUtils.equals(scheme, "https")) return
         UrlOpenUtils.with(data.toString()).open(this)
     }
-
+    
     private fun handleShareText(sharedText: String?) {
         try {
             LogUtils.d(TAG, "sharedText=$sharedText")

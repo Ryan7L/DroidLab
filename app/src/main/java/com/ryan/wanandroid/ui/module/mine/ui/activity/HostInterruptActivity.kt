@@ -7,10 +7,10 @@ import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.viewpager.widget.ViewPager
-import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.ActivityHostInterruptBinding

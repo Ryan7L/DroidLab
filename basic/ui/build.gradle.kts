@@ -58,7 +58,7 @@ dependencies {
 
     api (project(":basic:utils"))
     api (project(":basic:res"))
-    api (project(":basic:l10n"))
+//    api (project(":basic:l10n"))
 
     api (libs.material)
 

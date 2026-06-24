@@ -4,15 +4,16 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.l10n.L10nManager
-import com.ryan.droidlab.utils.LogUtils
+import com.ryan.devdroid.common.manager.L10nManager
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityLanguageBinding
 import com.ryan.wanandroid.ui.adapter.LanguageAdapter
 import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
+import com.ryan.wanandroid.utils.utils.LogUtils
 import java.util.Locale
+import kotlin.getValue
 
 /**
  * 语言页面

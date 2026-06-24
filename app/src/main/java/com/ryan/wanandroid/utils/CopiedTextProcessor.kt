@@ -3,8 +3,8 @@ package com.ryan.wanandroid.utils
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
-import com.ryan.droidlab.utils.LogUtils
-import com.ryan.droidlab.utils.Utils
+import com.ryan.devdroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.utils.utils.LogUtils
 import com.ryan.wanandroid.utils.wanpwd.WanPwdParser
 
 /**
@@ -53,7 +53,7 @@ class CopiedTextProcessor private constructor() {
      * 系统剪贴板服务，使用 lazy 延迟获取，避免在构造时过早访问系统服务。
      */
     private val clipboardManager: ClipboardManager by lazy {
-        Utils.getAppContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        AppContextHolder.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     }
 
     /**

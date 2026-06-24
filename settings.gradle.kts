@@ -36,9 +36,9 @@ dependencyResolutionManagement {
     }
 }
 include (":app")
-include (":basic:core")
-include (":basic:utils")
-include (":basic:ui")
+//include (":basic:core")
+//include (":basic:utils")
+//include (":basic:ui")
 include (":basic:res")
-include (":basic:l10n")
-include (":basic:ad")
+//include (":basic:l10n")
+//include (":basic:ad")

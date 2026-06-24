@@ -6,9 +6,9 @@ import android.os.Bundle
 import android.os.PersistableBundle
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.droidlab.utils.LogUtils
-import com.ryan.wanandroid.common.WanApp
+import com.ryan.devdroid.common.manager.ActivityStackManager
 import com.ryan.wanandroid.utils.ThemeUtils
+import com.ryan.wanandroid.utils.utils.LogUtils
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener
 import java.io.File
@@ -18,9 +18,10 @@ import java.io.File
  *
  */
 class ApkInstallActivity : AppCompatActivity() {
-
+    
     companion object {
         private const val APK_PATH = "apk_path"
+        
         @JvmStatic
         fun start(context: Context, apk: File) {
             val intent = Intent(context, ApkInstallActivity::class.java).apply {
@@ -29,9 +30,9 @@ class ApkInstallActivity : AppCompatActivity() {
             context.startActivity(intent)
         }
     }
-
+    
     private lateinit var apkFile: File
-
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val apkPath = intent.getStringExtra(APK_PATH)
@@ -44,6 +45,7 @@ class ApkInstallActivity : AppCompatActivity() {
             finish()
         }
     }
+    
     override fun onCreate(savedInstanceState: Bundle?, persistentState: PersistableBundle?) {
         super.onCreate(savedInstanceState, persistentState)
         val apkPath = intent.getStringExtra(APK_PATH)
@@ -56,26 +58,24 @@ class ApkInstallActivity : AppCompatActivity() {
             finish()
         }
     }
-
+    
     override fun onResume() {
         super.onResume()
         if (!apkFile.exists()) {
             finish()
             return
         }
-        AnyPermission.with(this)
-            .install(apkFile)
-            .request(object : RequestListener {
+        AnyPermission.with(this).install(apkFile).request(object : RequestListener {
                 override fun onSuccess() {
                     LogUtils.d("ThemeUtils", "installApk")
                     ThemeUtils.setWillInstall()
                     if (!ThemeUtils.isDefLauncher(applicationContext)) {
-                        WanApp.finishAllActivity()
+                        ActivityStackManager.finishAll()
                         ThemeUtils.resetLauncher(applicationContext)
                         start(this@ApkInstallActivity, apkFile)
                     }
                 }
-
+                
                 override fun onFailed() {
                     ThemeUtils.setNotInstall()
                     finish()

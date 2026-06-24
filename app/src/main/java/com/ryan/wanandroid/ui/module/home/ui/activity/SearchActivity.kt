@@ -9,15 +9,15 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.utils.EditTextUtils
-import com.ryan.droidlab.utils.InputMethodUtils
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivitySearchBinding
 import com.ryan.wanandroid.ui.module.home.ui.fragment.SearchHistoryFragment
 import com.ryan.wanandroid.ui.module.home.ui.fragment.SearchResultFragment
 import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
+import com.ryan.wanandroid.utils.utils.EditTextUtils
+import com.ryan.wanandroid.utils.utils.InputMethodUtils
 import per.goweii.actionbarex.common.ActionIconView
 
 /**

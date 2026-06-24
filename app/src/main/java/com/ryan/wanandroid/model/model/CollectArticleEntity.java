@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.model.model;
 
-import com.ryan.droidlab.core.base.BaseEntity;
+import com.ryan.wanandroid.common.base.BaseEntity;
 
 import java.util.Objects;
 

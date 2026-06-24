@@ -5,20 +5,20 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.view.View
 import androidx.fragment.app.activityViewModels
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.base.mvvm.vm.onError
-import com.ryan.droidlab.core.base.mvvm.vm.onLoading
-import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.InputMethodUtils
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.common.base.mvvm.vm.onError
+import com.ryan.wanandroid.common.base.mvvm.vm.onLoading
+import com.ryan.wanandroid.common.base.mvvm.vm.onSuccess
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentRegisterBinding
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.ui.module.login.ui.activity.AuthActivity
 import com.ryan.wanandroid.ui.module.login.vm.AuthResult
 import com.ryan.wanandroid.ui.module.login.vm.AuthViewModel
+import com.ryan.wanandroid.utils.utils.InputMethodUtils
 import kotlinx.coroutines.CoroutineScope
 
 /**

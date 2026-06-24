@@ -2,10 +2,10 @@ package com.ryan.wanandroid.ui.module.explore.ui
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.utils.SmartRefreshUtils
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.FragmentExploreBinding
 import com.ryan.wanandroid.model.model.DailyNewsModel

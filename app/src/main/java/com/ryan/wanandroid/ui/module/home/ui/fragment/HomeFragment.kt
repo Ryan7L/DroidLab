@@ -17,17 +17,14 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseViewHolder
 import com.chad.library.adapter.base.entity.MultiItemEntity
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.glide.GlideHelper
-import com.ryan.droidlab.core.glide.transformation.BlurTransformation
-import com.ryan.droidlab.core.utils.SmartRefreshUtils
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.ColorUtils
-import com.ryan.droidlab.utils.ResUtils
-import com.ryan.droidlab.utils.display.DisplayInfoUtils
-import com.ryan.droidlab.utils.listener.OnClickListener2
+import com.ryan.devdroid.common.ui.widget.ToastMaker
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.devdroid.core.glide.GlideHelper
+import com.ryan.devdroid.core.glide.transformation.BlurTransformation
+import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentHomeBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
@@ -56,6 +53,9 @@ import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.router.Router
+import com.ryan.wanandroid.utils.utils.ColorUtils
+import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils
+import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
 import com.ryan.wanandroid.widget.CollectView
 import com.ryan.wanandroid.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
@@ -291,7 +291,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
         
         secondFloorOutlineProvider = BottomDrawerViewOutlineProvider(
-            ResUtils.getDimens(R.dimen.round_radius)
+            ResUtils.getDimen(R.dimen.round_radius)
         ).also { it.setToView(vb.flDlContent) }
         
         vb.dl.onDragging { f ->

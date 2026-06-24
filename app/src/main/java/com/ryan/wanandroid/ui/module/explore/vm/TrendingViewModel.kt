@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.ui.module.explore.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.DailyNewsDto
 import com.ryan.wanandroid.model.mapper.toModel

@@ -4,7 +4,7 @@ import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
 import com.google.gson.reflect.TypeToken;
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestCallback;
@@ -99,7 +99,7 @@ public class MainRequest extends BaseRequest {
                         }
                     }));
                 } else {
-                    listener.onFailed(WanApi.ApiCode.ERROR, ResUtils.getString(R.string.not_the_beta_user));
+                    listener.onFailed(WanApi.ApiCode.ERROR, ResUtils.INSTANCE.getString(R.string.not_the_beta_user));
                     listener.onFinish();
                 }
             }

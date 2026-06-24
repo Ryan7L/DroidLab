@@ -5,8 +5,8 @@ import android.util.AttributeSet
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
-import com.ryan.droidlab.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshLayout
 import com.scwang.smart.refresh.layout.constant.RefreshState

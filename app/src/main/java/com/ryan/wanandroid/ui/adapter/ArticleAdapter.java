@@ -16,8 +16,6 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
-import com.ryan.droidlab.utils.StringUtils;
-import com.ryan.droidlab.utils.listener.OnClickListener2;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
@@ -29,6 +27,8 @@ import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeDetailActivi
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
+import com.ryan.wanandroid.utils.utils.StringUtils;
+import com.ryan.wanandroid.utils.utils.listener.OnClickListener2;
 import com.ryan.wanandroid.utils.web.cache.HtmlCacheManager;
 import com.ryan.wanandroid.widget.BravhLoadMoreView;
 import com.ryan.wanandroid.widget.CollectView;

@@ -7,7 +7,7 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 
 /**
@@ -54,7 +54,7 @@ public class AccountInputView extends InputView {
         mIvDeleteIcon.setVisibility(INVISIBLE);
         mIvDeleteIcon.setPadding(padding, padding, padding, padding);
         mIvDeleteIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        mIvDeleteIcon.setColorFilter(ResUtils.getThemeColor(getContext(), R.attr.colorIconThird));
+        mIvDeleteIcon.setColorFilter(ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorIconThird));
         mIvDeleteIcon.setImageResource(R.drawable.ic_delete);
         mIvDeleteIcon.setOnClickListener(new OnClickListener() {
             @Override

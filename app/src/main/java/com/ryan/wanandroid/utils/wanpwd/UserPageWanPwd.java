@@ -2,7 +2,7 @@ package com.ryan.wanandroid.utils.wanpwd;
 
 import androidx.annotation.Nullable;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.router.Param;
 import com.ryan.wanandroid.utils.router.RouterMap;
@@ -53,8 +53,8 @@ public class UserPageWanPwd implements IWanPwd {
             userId = Integer.parseInt(stringBuilder.toString());
         } catch (Exception ignore) {
         }
-        mShowText = ResUtils.getString(R.string.you_ve_discovered_a_mystery_user);
-        mBtnText = ResUtils.getString(R.string.go_to_the_homepage);
+        mShowText = ResUtils.INSTANCE.getString(R.string.you_ve_discovered_a_mystery_user);
+        mBtnText = ResUtils.INSTANCE.getString(R.string.go_to_the_homepage);
         int finalUserId = userId;
         mRunnable = new Runnable() {
             @Override

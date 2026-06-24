@@ -5,12 +5,11 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.utils.SmartRefreshUtils
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.devdroid.common.ui.widget.ToastMaker
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentKnowledgeArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
@@ -23,6 +22,7 @@ import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeTopicViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.utils.listener.SimpleListener
 import com.ryan.wanandroid.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe

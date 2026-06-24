@@ -7,11 +7,11 @@ import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.droidlab.utils.EditTextUtils;
-import com.ryan.droidlab.utils.InputMethodUtils;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.model.CollectedLinkModel;
+import com.ryan.wanandroid.utils.utils.EditTextUtils;
+import com.ryan.wanandroid.utils.utils.InputMethodUtils;
+import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;

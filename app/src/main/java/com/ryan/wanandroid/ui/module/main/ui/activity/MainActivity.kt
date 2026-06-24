@@ -10,25 +10,19 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.graphics.drawable.toDrawable
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewModelScope
 import androidx.viewpager.widget.ViewPager
-import com.ryan.droidlab.core.adapter.FixedFragmentPagerAdapter
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.UiEvent
-import com.ryan.droidlab.core.base.mvvm.vm.dataOrNull
-import com.ryan.droidlab.core.base.mvvm.vm.onData
-import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
-import com.ryan.droidlab.core.base.mvvm.vm.result
-import com.ryan.droidlab.core.base.mvvm.vm.tag
-import com.ryan.droidlab.core.permission.PermissionUtils
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.dialog.UpdateDialog
-import com.ryan.droidlab.utils.ResUtils
-import com.ryan.droidlab.utils.display.DisplayInfoUtils
+import com.ryan.devdroid.common.manager.ActivityStackManager
+import com.ryan.devdroid.common.ui.dialog.UpdateDialog
+import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.base.mvvm.vm.dataOrNull
+import com.ryan.wanandroid.common.base.mvvm.vm.result
+import com.ryan.wanandroid.common.base.mvvm.vm.tag
+import com.ryan.wanandroid.common.permission.PermissionUtils
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.WanApp
 import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
@@ -50,11 +44,9 @@ import com.ryan.wanandroid.utils.StartupCommand
 import com.ryan.wanandroid.utils.StartupTaskOrchestrator
 import com.ryan.wanandroid.utils.ThemeUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
+import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.notification.NotificationLayer
@@ -64,7 +56,7 @@ import per.goweii.anypermission.RuntimeRequester
 open class MainActivity : BaseMvvmActivity() {
     
     override val vb: ActivityMainBinding by viewBinding(ActivityMainBinding::inflate)
-    override val vm: MainViewModel by viewModels{ MainViewModel.Factory }
+    override val vm: MainViewModel by viewModels { MainViewModel.Factory }
     
     private lateinit var pageAdapter: FixedFragmentPagerAdapter
     private var runtimeRequester: RuntimeRequester? = null
@@ -141,15 +133,15 @@ open class MainActivity : BaseMvvmActivity() {
             val oldTheme = ConfigUtils.getInstance().theme
             ConfigUtils.getInstance().setConfig(data)
             val newTheme = ConfigUtils.getInstance().theme
-            if(oldTheme != newTheme){
-                withContext(Dispatchers.Main){
-                    WanApp.recreate()
+            if (oldTheme != newTheme) {
+                withContext(Dispatchers.Main) {
+                    ActivityStackManager.recreateAll()
                 }
             }
         }
-      
+        
     }
-
+    
     
     // ── UI 方法：每个只做一件事 ───────────────────────────────────────────────
     

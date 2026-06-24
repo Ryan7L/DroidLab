@@ -2,7 +2,7 @@ package com.ryan.wanandroid.utils.web;
 
 import android.text.TextUtils;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.model.HostModel;
 import com.ryan.wanandroid.utils.SettingUtils;
@@ -26,13 +26,13 @@ public class HostInterceptUtils {
             default:
                 break;
             case TYPE_NOTHING:
-                name = ResUtils.getString(R.string.do_not_intercept);
+                name = ResUtils.INSTANCE.getString(R.string.do_not_intercept);
                 break;
             case TYPE_ONLY_WHITE:
-                name = ResUtils.getString(R.string.whitelist_only);
+                name = ResUtils.INSTANCE.getString(R.string.whitelist_only);
                 break;
             case TYPE_INTERCEPT_BLACK:
-                name = ResUtils.getString(R.string.block_blacklists);
+                name = ResUtils.INSTANCE.getString(R.string.block_blacklists);
                 break;
         }
         return name;

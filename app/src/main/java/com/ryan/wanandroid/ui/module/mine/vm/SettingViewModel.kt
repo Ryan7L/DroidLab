@@ -1,24 +1,17 @@
 package com.ryan.wanandroid.ui.module.mine.vm
 
-import android.media.MediaSyncEvent.createEvent
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.base.mvvm.vm.UiState
-import com.ryan.droidlab.utils.file.CacheUtils
-import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.http.request.MineRequest
+import com.ryan.wanandroid.utils.utils.file.CacheUtils
 import io.reactivex.Observable
 import io.reactivex.Observer
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import per.goweii.rxhttp.request.base.BaseBean
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class SettingViewModel: BaseViewModel() {
 

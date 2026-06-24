@@ -13,7 +13,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 
 /**
@@ -90,8 +90,8 @@ public class InputView extends FrameLayout implements View.OnFocusChangeListener
         etParams.rightMargin = icIconSize * ivIconRightCount + icIconMargin * (ivIconRightCount - 1) + etMargin;
         mEditText.setLayoutParams(etParams);
         mEditText.setBackgroundColor(Color.TRANSPARENT);
-        mEditText.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextSurface));
-        mEditText.setHintTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextThird));
+        mEditText.setTextColor(ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorTextSurface));
+        mEditText.setHintTextColor(ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorTextThird));
         mEditText.setTextSize(TypedValue.COMPLEX_UNIT_PX, getContext().getResources().getDimension(R.dimen.text_content));
         mEditText.setSingleLine();
         mEditText.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
@@ -99,9 +99,9 @@ public class InputView extends FrameLayout implements View.OnFocusChangeListener
         mEditText.addTextChangedListener(this);
         addView(mEditText);
 
-        mViewColorNormal = ResUtils.getThemeColor(getContext(), R.attr.colorIconThird);
+        mViewColorNormal = ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorIconThird);
         mViewHeightNormal = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, getContext().getResources().getDisplayMetrics());
-        mViewColorFocus = ResUtils.getThemeColor(getContext(), R.attr.colorIconMain);
+        mViewColorFocus = ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorIconMain);
         mViewHeightFocus = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 2, getContext().getResources().getDisplayMetrics());
 
         mBottomLine = new View(getContext());

@@ -1,11 +1,11 @@
 package com.ryan.wanandroid.ui.module.login.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.base.mvvm.vm.UiState
-import com.ryan.droidlab.core.base.mvvm.vm.emitError
-import com.ryan.droidlab.core.base.mvvm.vm.emitLoading
-import com.ryan.droidlab.core.base.mvvm.vm.emitSuccess
+import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.common.base.mvvm.vm.UiState
+import com.ryan.wanandroid.common.base.mvvm.vm.emitError
+import com.ryan.wanandroid.common.base.mvvm.vm.emitLoading
+import com.ryan.wanandroid.common.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.dto.AuthDto
 import com.ryan.wanandroid.model.mapper.toModel

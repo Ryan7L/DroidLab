@@ -20,7 +20,7 @@ import androidx.annotation.Nullable;
 import androidx.core.view.ScrollingView;
 
 import com.donkingliang.consecutivescroller.IConsecutiveScroller;
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 
 import java.lang.reflect.Method;
@@ -255,8 +255,8 @@ public class WebContainer extends FrameLayout implements IConsecutiveScroller {
         HeartView heartView = new HeartView(getContext());
         heartView.setCenter(-0.5f, -0.5f);
         heartView.setRadiusPercent(0.6F);
-        heartView.setColor(ResUtils.getThemeColor(getContext(), R.attr.colorHeartCenter));
-        heartView.setEdgeColor(ResUtils.getThemeColor(getContext(), R.attr.colorHeartOuter));
+        heartView.setColor(ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorHeartCenter));
+        heartView.setEdgeColor(ResUtils.INSTANCE.getThemeColor(getContext(), R.attr.colorHeartOuter));
         heartView.setStrokeWidthDp(0);
         int size = (int) (getWidth() * 0.27F);
         heartView.setLayoutParams(new LayoutParams(size, size));

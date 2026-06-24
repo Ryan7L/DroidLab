@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.utils
 
-import com.ryan.droidlab.utils.AppInfoUtils
-import com.ryan.droidlab.utils.SPUtils
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.model.model.AppUpdateModel
+import com.ryan.wanandroid.utils.utils.AppInfoUtils
+import com.ryan.wanandroid.utils.utils.SPUtils
 import java.util.Calendar
 
 /**

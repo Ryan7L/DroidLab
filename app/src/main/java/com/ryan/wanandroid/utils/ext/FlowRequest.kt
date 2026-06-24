@@ -2,7 +2,7 @@ package com.ryan.wanandroid.utils.ext
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.UiState
+import com.ryan.wanandroid.common.base.mvvm.vm.UiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow

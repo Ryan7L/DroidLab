@@ -7,7 +7,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.droidlab.utils.Utils;
+import com.ryan.devdroid.common.utils.AppContextHolder;
 import com.ryan.wanandroid.ui.module.home.ui.activity.ProfileActivity;
 import com.ryan.wanandroid.ui.module.main.ui.activity.WebActivity;
 import com.ryan.wanandroid.ui.module.mine.ui.activity.DeveloperInfoFragment;
@@ -83,10 +83,10 @@ public enum RouterMap {
     void navigation(String url) {
         if (clazz == null) return;
         try {
-            Intent intent = new Intent(Utils.getAppContext(), clazz);
+            Intent intent = new Intent(AppContextHolder.INSTANCE.getApplicationContext(), clazz);
             intent.putExtra(Router.PARAM_URL, url);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            Utils.getAppContext().startActivity(intent);
+            AppContextHolder.INSTANCE.getApplicationContext().startActivity(intent);
         } catch (Exception ignore) {
         }
     }

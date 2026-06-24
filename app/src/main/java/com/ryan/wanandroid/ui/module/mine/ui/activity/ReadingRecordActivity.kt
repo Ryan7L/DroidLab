@@ -5,18 +5,16 @@ import android.content.Intent
 import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.dataOrNull
-import com.ryan.droidlab.core.base.mvvm.vm.isSuccess
-import com.ryan.droidlab.core.base.mvvm.vm.onError
-import com.ryan.droidlab.core.base.mvvm.vm.onFailure
-import com.ryan.droidlab.core.base.mvvm.vm.onSuccess
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.dialog.TipDialog
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.CopyUtils
-import com.ryan.droidlab.utils.IntentUtils
+import com.ryan.devdroid.common.ui.dialog.TipDialog
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.base.mvvm.vm.dataOrNull
+import com.ryan.wanandroid.common.base.mvvm.vm.isSuccess
+import com.ryan.wanandroid.common.base.mvvm.vm.onError
+import com.ryan.wanandroid.common.base.mvvm.vm.onFailure
+import com.ryan.wanandroid.common.base.mvvm.vm.onSuccess
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
+import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityReadRecordBinding
 import com.ryan.wanandroid.ui.adapter.ReadingRecordAdapter
@@ -31,6 +29,8 @@ import com.ryan.wanandroid.utils.ext.toContent
 import com.ryan.wanandroid.utils.ext.toEmpty
 import com.ryan.wanandroid.utils.ext.toError
 import com.ryan.wanandroid.utils.ext.toLoading
+import com.ryan.wanandroid.utils.utils.CopyUtils
+import com.ryan.wanandroid.utils.utils.IntentUtils
 import kotlinx.coroutines.CoroutineScope
 
 class ReadingRecordActivity : BaseMvvmActivity() {

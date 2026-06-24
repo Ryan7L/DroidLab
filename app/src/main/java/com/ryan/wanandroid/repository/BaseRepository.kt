@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.repository
 
 import com.crayon.ryan.net.ApiException
-import com.ryan.droidlab.core.base.mvvm.vm.AuthException
+import com.ryan.wanandroid.common.base.mvvm.vm.AuthException
 import com.ryan.wanandroid.datasource.remote.response.WanResponse
 
 /**

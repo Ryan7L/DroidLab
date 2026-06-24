@@ -2,10 +2,10 @@ package com.ryan.wanandroid.ui.module.navigation.ui
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.toast.ToastMaker
+import com.ryan.devdroid.common.ui.widget.ToastMaker
+import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.common.utils.ext.collectIn
+import com.ryan.wanandroid.common.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
 import com.ryan.wanandroid.model.model.ResourceNavModel
 import com.ryan.wanandroid.ui.adapter.NaviAdapter
