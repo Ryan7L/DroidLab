@@ -7,7 +7,7 @@ import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
-import com.ryan.wanandroid.model.model.ResourceNavModel
+import com.ryan.devdroid.model.model.ResourceNavModel
 import com.ryan.wanandroid.ui.adapter.NaviAdapter
 import com.ryan.wanandroid.ui.module.navigation.vm.ResourceViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils

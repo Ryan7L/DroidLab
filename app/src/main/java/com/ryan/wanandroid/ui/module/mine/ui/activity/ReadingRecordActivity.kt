@@ -29,8 +29,8 @@ import com.ryan.devdroid.common.ext.toContent
 import com.ryan.devdroid.common.ext.toEmpty
 import com.ryan.devdroid.common.ext.toError
 import com.ryan.devdroid.common.ext.toLoading
-import com.ryan.wanandroid.utils.utils.CopyUtils
-import com.ryan.wanandroid.utils.utils.IntentUtils
+import com.ryan.wanandroid.utils.CopyUtils
+import com.ryan.wanandroid.utils.IntentUtils
 import kotlinx.coroutines.CoroutineScope
 
 class ReadingRecordActivity : BaseMvvmActivity() {

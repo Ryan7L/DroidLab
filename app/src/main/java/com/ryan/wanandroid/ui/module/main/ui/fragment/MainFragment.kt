@@ -5,7 +5,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import androidx.viewpager.widget.ViewPager
-import com.ryan.wanandroid.common.adapter.TabFragmentPagerAdapter
+import com.ryan.devdroid.common.ui.adapter.TabFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.devdroid.common.ext.viewBinding
@@ -14,7 +14,7 @@ import com.ryan.wanandroid.databinding.FragmentMainBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
-import com.ryan.wanandroid.model.model.TabItemModel
+import com.ryan.devdroid.model.model.TabItemModel
 import com.ryan.wanandroid.ui.adapter.MainTabAdapter
 import com.ryan.wanandroid.ui.module.home.ui.fragment.HomeFragment
 import com.ryan.wanandroid.ui.module.knowledge.ui.fragment.DiscoverFragment

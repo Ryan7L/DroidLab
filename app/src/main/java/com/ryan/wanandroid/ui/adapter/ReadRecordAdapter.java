@@ -11,8 +11,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.entity.ReadHistoryEntity;
-import com.ryan.wanandroid.model.entity.ReadingRecordEntity;
+import com.ryan.devdroid.model.entity.ReadingRecordEntity;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;

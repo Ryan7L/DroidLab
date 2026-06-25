@@ -4,10 +4,10 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.UserProfileDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.UserProfileModel
+import com.ryan.devdroid.model.dto.UserProfileDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.UserProfileModel
 import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.devdroid.common.ui.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow

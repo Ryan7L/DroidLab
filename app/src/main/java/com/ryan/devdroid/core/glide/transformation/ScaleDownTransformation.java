@@ -11,7 +11,7 @@ import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
 
 import java.security.MessageDigest;
 
-import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils;
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
 
 /**
  * 描述：高斯模糊

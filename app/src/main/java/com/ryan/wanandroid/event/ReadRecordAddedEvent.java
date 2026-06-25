@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.event;
 
-import com.ryan.wanandroid.model.entity.ReadHistoryEntity;
-import com.ryan.wanandroid.model.entity.ReadingRecordEntity;
+import com.ryan.devdroid.model.entity.ReadingRecordEntity;
 
 import io.reactivex.annotations.NonNull;
 

@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.utils
 
 import android.content.Context
-import com.ryan.wanandroid.model.entity.ReadingType
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.WebModel
+import com.ryan.devdroid.model.entity.ReadingType
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.WebModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.ui.module.main.ui.activity.WebActivity
 

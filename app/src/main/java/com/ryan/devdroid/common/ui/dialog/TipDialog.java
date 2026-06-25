@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;

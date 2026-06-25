@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.ui.adapter.diffcallback
 
 import androidx.recyclerview.widget.DiffUtil
-import com.ryan.wanandroid.model.entity.ReadingRecordEntity
+import com.ryan.devdroid.model.entity.ReadingRecordEntity
 
 class ReadingRecordDiffCallback : DiffUtil.ItemCallback<ReadingRecordEntity>() {
 

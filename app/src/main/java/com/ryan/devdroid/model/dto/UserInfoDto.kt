@@ -1,0 +1,37 @@
+package com.ryan.devdroid.model.dto
+
+/**
+ *      {
+ *             "admin": false,
+ *             "chapterTops": [],
+ *             "coinCount": 1665,
+ *             "collectIds": [
+ *                 31307
+ *             ],
+ *             "email": "",
+ *             "icon": "",
+ *             "id": 164173,
+ *             "nickname": "2931378099",
+ *             "password": "",
+ *             "publicName": "2931378099",
+ *             "token": "",
+ *             "type": 0,
+ *             "username": "2931378099"
+ *         }
+ *
+ */
+data class UserInfoDto(
+    val admin: Boolean,
+    val chapterTops: List<ArticleDto>,
+    val coinCount: Int,
+    val collectIds: List<Int>,
+    val email: String,
+    val icon: String,
+    val id: Int,
+    val nickname: String,
+    val password: String,
+    val publicName: String,
+    val token: String,
+    val type: Int,
+    val username: String
+)

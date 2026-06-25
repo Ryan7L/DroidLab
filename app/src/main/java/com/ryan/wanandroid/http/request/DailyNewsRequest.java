@@ -5,14 +5,14 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.wanandroid.common.utils.JsonFormatUtils;
-import com.ryan.wanandroid.utils.utils.LogUtils;
+import com.ryan.wanandroid.utils.JsonFormatUtils;
+import com.ryan.wanandroid.utils.LogUtils;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.CacheListener;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.model.dto.DailyNewsDto;
+import com.ryan.devdroid.model.dto.DailyNewsDto;
 import com.ryan.wanandroid.http.DailyNewsResponse;
 import com.ryan.wanandroid.ui.adapter.DailyNewsPlatform;
 

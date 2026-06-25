@@ -20,11 +20,11 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityScanBinding
 import com.ryan.wanandroid.utils.PictureSelector
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.utils.LogUtils
-import com.ryan.wanandroid.utils.utils.bitmap.BitmapUtils
-import com.ryan.wanandroid.utils.utils.ext.gone
-import com.ryan.wanandroid.utils.utils.ext.invisible
-import com.ryan.wanandroid.utils.utils.ext.visible
+import com.ryan.wanandroid.utils.LogUtils
+import com.ryan.wanandroid.utils.bitmap.BitmapUtils
+import com.ryan.devdroid.common.ext.gone
+import com.ryan.devdroid.common.ext.invisible
+import com.ryan.devdroid.common.ext.visible
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester

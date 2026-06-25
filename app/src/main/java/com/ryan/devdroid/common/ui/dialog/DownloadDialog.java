@@ -14,9 +14,9 @@ import com.ryan.devdroid.common.ui.widget.ToastMaker;
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.ui.module.main.ui.activity.ApkInstallActivity;
-import com.ryan.wanandroid.utils.utils.coder.MD5Coder;
-import com.ryan.wanandroid.utils.utils.file.CacheUtils;
-import com.ryan.wanandroid.utils.utils.file.FileUtils;
+import com.ryan.wanandroid.utils.coder.MD5Coder;
+import com.ryan.wanandroid.utils.file.CacheUtils;
+import com.ryan.wanandroid.utils.file.FileUtils;
 
 import java.io.File;
 

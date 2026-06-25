@@ -16,7 +16,7 @@ import com.ryan.devdroid.common.manager.AppManager;
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Constant;
-import com.ryan.wanandroid.model.entity.ReadingType;
+import com.ryan.devdroid.model.entity.ReadingType;
 import com.ryan.wanandroid.utils.GuideSPUtils;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 

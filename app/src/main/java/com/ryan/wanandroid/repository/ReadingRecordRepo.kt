@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.repository
 
-import com.ryan.wanandroid.datasource.local.room.DroidLabDb
-import com.ryan.wanandroid.datasource.local.room.dao.ReadingRecordDao
-import com.ryan.wanandroid.model.entity.ReadingRecordEntity
-import com.ryan.wanandroid.model.entity.ReadingType
+import com.ryan.devdroid.data.datasource.local.room.DroidLabDb
+import com.ryan.devdroid.data.datasource.local.room.dao.ReadingRecordDao
+import com.ryan.devdroid.model.entity.ReadingRecordEntity
+import com.ryan.devdroid.model.entity.ReadingType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 

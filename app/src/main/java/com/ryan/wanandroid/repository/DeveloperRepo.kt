@@ -1,15 +1,15 @@
 package com.ryan.wanandroid.repository
 
-import com.ryan.wanandroid.datasource.remote.api.ApiManager
-import com.ryan.wanandroid.datasource.remote.api.DeveloperApi
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.mapper.toModels
-import com.ryan.wanandroid.model.model.AppUpdateModel
-import com.ryan.wanandroid.model.model.ArticleUrlRuleModel
-import com.ryan.wanandroid.model.model.BannerModel
-import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
-import com.ryan.wanandroid.model.model.SplashAdModel
-import com.ryan.wanandroid.model.model.TestUserModel
+import com.ryan.devdroid.data.datasource.remote.api.ApiManager
+import com.ryan.devdroid.data.datasource.remote.api.DeveloperApi
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.mapper.toModels
+import com.ryan.devdroid.model.model.AppUpdateModel
+import com.ryan.devdroid.model.model.ArticleUrlRuleModel
+import com.ryan.devdroid.model.model.BannerModel
+import com.ryan.devdroid.model.model.DynamicThemeConfigModel
+import com.ryan.devdroid.model.model.SplashAdModel
+import com.ryan.devdroid.model.model.TestUserModel
 
 class DeveloperRepo (private val api: DeveloperApi = ApiManager.developerApi): BaseRepository() {
     

@@ -9,8 +9,8 @@ import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.request.MainRequest
-import com.ryan.wanandroid.model.dto.CollectedLinkDto
-import com.ryan.wanandroid.model.entity.ReadingType
+import com.ryan.devdroid.model.dto.CollectedLinkDto
+import com.ryan.devdroid.model.entity.ReadingType
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.repository.ReadingRecordRepo
 import kotlinx.coroutines.flow.MutableSharedFlow

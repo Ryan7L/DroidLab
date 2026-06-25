@@ -11,7 +11,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.admanager.AdManagerAdRequest
-import com.ryan.wanandroid.utils.utils.LogUtils
+import com.ryan.wanandroid.utils.LogUtils
 
 
 class BannerAdProvider(

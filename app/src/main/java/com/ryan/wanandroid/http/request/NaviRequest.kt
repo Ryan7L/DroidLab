@@ -4,7 +4,7 @@ import com.ryan.wanandroid.http.BaseRequest
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.model.dto.ResourceNavDto
+import com.ryan.devdroid.model.dto.ResourceNavDto
 import per.goweii.rxhttp.core.RxLife
 
 object NaviRequest : BaseRequest() {

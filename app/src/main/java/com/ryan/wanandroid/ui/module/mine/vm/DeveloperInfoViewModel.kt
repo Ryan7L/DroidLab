@@ -5,9 +5,9 @@ import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.common.base.mvvm.vm.emitError
 import com.ryan.wanandroid.common.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.http.RequestCallback
-import com.ryan.wanandroid.model.dto.DeveloperInfoDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.DeveloperInfoModel
+import com.ryan.devdroid.model.dto.DeveloperInfoDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.DeveloperInfoModel
 import com.ryan.wanandroid.http.request.MineRequest
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

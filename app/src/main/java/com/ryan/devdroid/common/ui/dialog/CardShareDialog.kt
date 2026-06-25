@@ -16,8 +16,8 @@ import androidx.fragment.app.Fragment
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.permission.PermissionUtils
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.utils.utils.ShareUtils
-import com.ryan.wanandroid.utils.utils.bitmap.BitmapUtils
+import com.ryan.wanandroid.utils.ShareUtils
+import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper

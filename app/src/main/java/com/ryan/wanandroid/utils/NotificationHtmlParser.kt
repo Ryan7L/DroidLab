@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.utils
 
-import com.ryan.wanandroid.model.model.NotificationModel
+import com.ryan.devdroid.model.model.NotificationModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup

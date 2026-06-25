@@ -10,8 +10,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.utils.InputMethodUtils;
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.InputMethodUtils;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;

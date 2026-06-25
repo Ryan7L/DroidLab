@@ -19,9 +19,9 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityWebBinding
-import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.model.model.CollectArticleEntity
-import com.ryan.wanandroid.model.model.WebModel
+import com.ryan.devdroid.model.entity.BookmarkEntity
+import com.ryan.devdroid.model.model.CollectArticleEntity
+import com.ryan.devdroid.model.model.WebModel
 import com.ryan.devdroid.common.ui.dialog.ArticleShareDialog
 import com.ryan.devdroid.common.ui.dialog.WebGuideDialog
 import com.ryan.devdroid.common.ui.dialog.WebMenuDialog
@@ -29,10 +29,10 @@ import com.ryan.devdroid.common.ui.dialog.WebQuickDialog
 import com.ryan.wanandroid.ui.module.main.vm.WebViewModel
 import com.ryan.wanandroid.utils.GuideSPUtils
 import com.ryan.devdroid.core.router.Router
-import com.ryan.wanandroid.utils.utils.CopyUtils
-import com.ryan.wanandroid.utils.utils.InputMethodUtils
-import com.ryan.wanandroid.utils.utils.IntentUtils
-import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
+import com.ryan.wanandroid.utils.CopyUtils
+import com.ryan.wanandroid.utils.InputMethodUtils
+import com.ryan.wanandroid.utils.IntentUtils
+import com.ryan.wanandroid.utils.listener.OnClickListener2
 import com.ryan.devdroid.core.web.WebHolder
 import com.ryan.devdroid.common.ui.widget.CollectView
 import kotlinx.coroutines.CoroutineScope

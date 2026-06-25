@@ -12,11 +12,11 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
-import com.ryan.wanandroid.model.model.UserEntity
-import com.ryan.wanandroid.model.model.LoginInfoEntity
+import com.ryan.devdroid.model.model.UserEntity
+import com.ryan.devdroid.model.model.LoginInfoEntity
 import com.ryan.wanandroid.ui.module.login.vm.QuickAuthViewModel
 import com.ryan.wanandroid.utils.biometric.BiometricHelper
-import com.ryan.wanandroid.utils.utils.Base64Utils.decodeToBytes
+import com.ryan.wanandroid.utils.Base64Utils.decodeToBytes
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
@@ -49,15 +49,12 @@ class QuickLoginActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
         }
 
         fun startForUse(context: Context, startPasswordLoginOnFail: Boolean) {
-            val activity: Activity? = if (context is Activity) {
-                context
-            } else {
-                if (context is ContextWrapper && context.baseContext is Activity) {
+            val activity: Activity? = context as? Activity
+                ?: if (context is ContextWrapper && context.baseContext is Activity) {
                     context.baseContext as Activity
                 } else {
                     null
                 }
-            }
             context.startActivity(Intent(context, QuickLoginActivity::class.java).apply {
                 putExtra(PARAMS_OPEN_OR_USE, false)
                 putExtra(PARAMS_START_PASSWORD_LOGIN_ON_FAIL, startPasswordLoginOnFail)

@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.ui.adapter
 
 import com.chad.library.adapter.base.diff.BaseQuickDiffCallback
-import com.ryan.wanandroid.model.model.DailyNewsModel
+import com.ryan.devdroid.model.model.DailyNewsModel
 
 /**
  * @author CuiZhen

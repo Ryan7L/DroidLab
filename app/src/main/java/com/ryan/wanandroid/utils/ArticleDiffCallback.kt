@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.utils
 
 import com.chad.library.adapter.base.entity.MultiItemEntity
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.NativeAdModel
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.NativeAdModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 
 /**

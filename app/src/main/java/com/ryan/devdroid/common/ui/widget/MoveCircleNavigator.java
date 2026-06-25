@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.utils.ResUtils;
+import com.ryan.wanandroid.utils.ResUtils;
 
 /**
  * ViewPager指示器 圆点

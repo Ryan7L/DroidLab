@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.entity.BookmarkEntity;
+import com.ryan.devdroid.model.entity.BookmarkEntity;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

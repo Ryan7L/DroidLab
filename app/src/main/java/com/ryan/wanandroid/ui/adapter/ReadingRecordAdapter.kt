@@ -9,7 +9,7 @@ import com.chad.library.adapter4.BaseQuickAdapter
 import com.chad.library.adapter4.viewholder.QuickViewHolder
 import com.daimajia.swipe.SwipeLayout
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.model.entity.ReadingRecordEntity
+import com.ryan.devdroid.model.entity.ReadingRecordEntity
 import com.ryan.wanandroid.ui.adapter.diffcallback.ReadingRecordDiffCallback
 import com.ryan.devdroid.common.ext.registerSwipeListener
 import java.text.SimpleDateFormat

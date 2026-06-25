@@ -16,8 +16,8 @@ import com.ryan.wanandroid.databinding.ActivitySearchBinding
 import com.ryan.wanandroid.ui.module.home.ui.fragment.SearchHistoryFragment
 import com.ryan.wanandroid.ui.module.home.ui.fragment.SearchResultFragment
 import com.ryan.wanandroid.ui.module.home.vm.SearchViewModel
-import com.ryan.wanandroid.utils.utils.EditTextUtils
-import com.ryan.wanandroid.utils.utils.InputMethodUtils
+import com.ryan.wanandroid.utils.EditTextUtils
+import com.ryan.wanandroid.utils.InputMethodUtils
 import per.goweii.actionbarex.common.ActionIconView
 
 /**

@@ -2,21 +2,21 @@ package com.ryan.devdroid
 
 import android.app.Application
 import com.ryan.devdroid.common.manager.AppManager
-import com.ryan.wanandroid.common.CookieManagerInitTask
-import com.ryan.wanandroid.common.CoreInitTask
-import com.ryan.wanandroid.common.CrashInitTask
-import com.ryan.wanandroid.common.GrayFilterInitTask
-import com.ryan.wanandroid.common.NetworkInitTask
-import com.ryan.wanandroid.common.NightModeInitTask
-import com.ryan.wanandroid.common.ReadingModeTask
-import com.ryan.wanandroid.common.RxHttpInitTask
-import com.ryan.wanandroid.common.SmartRefreshInitTask
-import com.ryan.wanandroid.common.SwipeBackInitTask
-import com.ryan.wanandroid.common.ThemeInitTask
-import com.ryan.wanandroid.common.WanCacheInitTask
-import com.ryan.wanandroid.common.WanDbInitTask
-import com.ryan.wanandroid.utils.utils.InitTaskRunner
-import com.ryan.wanandroid.utils.utils.Utils
+import com.ryan.devdroid.common.utils.CookieManagerInitTask
+import com.ryan.devdroid.common.utils.CoreInitTask
+import com.ryan.devdroid.common.utils.CrashInitTask
+import com.ryan.devdroid.common.utils.GrayFilterInitTask
+import com.ryan.devdroid.common.utils.NetworkInitTask
+import com.ryan.devdroid.common.utils.NightModeInitTask
+import com.ryan.devdroid.common.utils.ReadingModeTask
+import com.ryan.devdroid.common.utils.RxHttpInitTask
+import com.ryan.devdroid.common.utils.SmartRefreshInitTask
+import com.ryan.devdroid.common.utils.SwipeBackInitTask
+import com.ryan.devdroid.common.utils.ThemeInitTask
+import com.ryan.devdroid.common.utils.WanCacheInitTask
+import com.ryan.devdroid.common.utils.WanDbInitTask
+import com.ryan.wanandroid.utils.InitTaskRunner
+import com.ryan.wanandroid.utils.Utils
 import io.reactivex.functions.Consumer
 import io.reactivex.plugins.RxJavaPlugins
 

@@ -13,6 +13,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
+import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.utils.ResUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,8 +23,6 @@ import java.util.List;
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.widget.SwipeLayout;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.utils.ResUtils;
 
 /**
  * @author CuiZhen
@@ -122,117 +122,107 @@ public class ListDialog {
     }
 
     public void show() {
-        AnyLayer.dialog(context)
-                .setContentView(R.layout.basic_ui_dialog_list)
-                .setGravity(Gravity.BOTTOM)
-                .setBackgroundDimDefault()
-                .setSwipeDismiss(SwipeLayout.Direction.BOTTOM)
-                .setCancelableOnTouchOutside(cancelable)
-                .setCancelableOnClickKeyBack(cancelable)
-                .addOnBindDataListener(new Layer.OnBindDataListener() {
-                    @Override
-                    public void onBindData(@NonNull Layer layer) {
-                        LinearLayout llYesNo = layer.requireView(R.id.basic_ui_ll_dialog_list_yes_no);
-                        View vLineH = layer.requireView(R.id.basic_ui_v_dialog_list_line_h);
+        AnyLayer.dialog(context).setContentView(R.layout.basic_ui_dialog_list).setGravity(Gravity.BOTTOM).setBackgroundDimDefault().setSwipeDismiss(SwipeLayout.Direction.BOTTOM).setCancelableOnTouchOutside(cancelable).setCancelableOnClickKeyBack(cancelable).addOnBindDataListener(new Layer.OnBindDataListener() {
+            @Override
+            public void onBindData(@NonNull Layer layer) {
+                LinearLayout llYesNo = layer.requireView(R.id.basic_ui_ll_dialog_list_yes_no);
+                View vLineH = layer.requireView(R.id.basic_ui_v_dialog_list_line_h);
 
+                if (noBtn) {
+                    vLineH.setVisibility(View.GONE);
+                    llYesNo.setVisibility(View.GONE);
+                } else {
+                    vLineH.setVisibility(View.VISIBLE);
+                    llYesNo.setVisibility(View.VISIBLE);
+                    TextView tvYes = layer.requireView(R.id.basic_ui_tv_dialog_list_yes);
+                    TextView tvNo = layer.requireView(R.id.basic_ui_tv_dialog_list_no);
+                    View vLine = layer.requireView(R.id.basic_ui_v_dialog_list_line);
+                    if (yesText != null) {
+                        tvYes.setText(yesText);
+                    } else {
+                        tvYes.setText(R.string.dialog_btn_yes);
+                    }
+                    if (singleBtnYes) {
+                        tvNo.setVisibility(View.GONE);
+                        vLine.setVisibility(View.GONE);
+                    } else {
+                        tvNo.setVisibility(View.VISIBLE);
+                        vLine.setVisibility(View.VISIBLE);
+                        if (noText != null) {
+                            tvNo.setText(noText);
+                        } else {
+                            tvNo.setText(R.string.dialog_btn_no);
+                        }
+                    }
+                }
+
+                TextView tvTitle = layer.requireView(R.id.basic_ui_tv_dialog_list_title);
+                View vTitleLineH = layer.requireView(R.id.basic_ui_v_dialog_title_line_h);
+                if (title == null) {
+                    tvTitle.setVisibility(View.GONE);
+                    vTitleLineH.setVisibility(View.GONE);
+                } else {
+                    tvTitle.setText(title);
+                    vTitleLineH.setVisibility(View.VISIBLE);
+                }
+
+                RecyclerView rv = layer.requireView(R.id.basic_ui_rv_dialog_list);
+                rv.setLayoutManager(new LinearLayoutManager(rv.getContext()));
+                mAdapter = new BaseQuickAdapter<String, BaseViewHolder>(R.layout.basic_ui_rv_item_dialog_list) {
+                    @Override
+                    protected void convert(BaseViewHolder helper, String item) {
+                        TextView tvName = helper.getView(R.id.basic_ui_tv_dialog_list_name);
+                        if (helper.getAdapterPosition() == currSelectPos) {
+                            tvName.setTextColor(ResUtils.getThemeColor(tvName.getContext(), R.attr.colorTextMain));
+                        } else {
+                            tvName.setTextColor(ResUtils.getThemeColor(tvName.getContext(), R.attr.colorTextSurface));
+                        }
+                        tvName.setText(item);
+                    }
+                };
+                mAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
+                    @Override
+                    public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
+                        currSelectPos = position;
+                        adapter.notifyDataSetChanged();
                         if (noBtn) {
-                            vLineH.setVisibility(View.GONE);
-                            llYesNo.setVisibility(View.GONE);
-                        } else {
-                            vLineH.setVisibility(View.VISIBLE);
-                            llYesNo.setVisibility(View.VISIBLE);
-                            TextView tvYes = layer.requireView(R.id.basic_ui_tv_dialog_list_yes);
-                            TextView tvNo = layer.requireView(R.id.basic_ui_tv_dialog_list_no);
-                            View vLine = layer.requireView(R.id.basic_ui_v_dialog_list_line);
-                            if (yesText != null) {
-                                tvYes.setText(yesText);
-                            } else {
-                                tvYes.setText(R.string.dialog_btn_yes);
+                            if (onItemSelectedListener != null) {
+                                onItemSelectedListener.onSelect(datas.get(currSelectPos), currSelectPos);
                             }
-                            if (singleBtnYes) {
-                                tvNo.setVisibility(View.GONE);
-                                vLine.setVisibility(View.GONE);
-                            } else {
-                                tvNo.setVisibility(View.VISIBLE);
-                                vLine.setVisibility(View.VISIBLE);
-                                if (noText != null) {
-                                    tvNo.setText(noText);
-                                } else {
-                                    tvNo.setText(R.string.dialog_btn_no);
-                                }
-                            }
+                            layer.dismiss();
                         }
+                    }
+                });
+                rv.setAdapter(mAdapter);
+                mAdapter.setNewData(datas);
+            }
+        }).addOnClickToDismissListener(new Layer.OnClickListener() {
+            @Override
+            public void onClick(@NonNull Layer layer, @NonNull View v) {
+                if (onItemSelectedListener != null) {
+                    onItemSelectedListener.onSelect(datas.get(currSelectPos), currSelectPos);
+                }
+            }
+        }, R.id.basic_ui_tv_dialog_list_yes).addOnClickToDismissListener(R.id.basic_ui_tv_dialog_list_no).addOnDismissListener(new Layer.OnDismissListener() {
+            @Override
+            public void onPreDismiss(@NonNull Layer layer) {
+                if (onDismissListener != null) {
+                    onDismissListener.onPreDismiss(datas.get(currSelectPos), currSelectPos);
+                }
+            }
 
-                        TextView tvTitle = layer.requireView(R.id.basic_ui_tv_dialog_list_title);
-                        View vTitleLineH = layer.requireView(R.id.basic_ui_v_dialog_title_line_h);
-                        if (title == null) {
-                            tvTitle.setVisibility(View.GONE);
-                            vTitleLineH.setVisibility(View.GONE);
-                        } else {
-                            tvTitle.setText(title);
-                            vTitleLineH.setVisibility(View.VISIBLE);
-                        }
-
-                        RecyclerView rv = layer.requireView(R.id.basic_ui_rv_dialog_list);
-                        rv.setLayoutManager(new LinearLayoutManager(rv.getContext()));
-                        mAdapter = new BaseQuickAdapter<String, BaseViewHolder>(R.layout.basic_ui_rv_item_dialog_list) {
-                            @Override
-                            protected void convert(BaseViewHolder helper, String item) {
-                                TextView tvName = helper.getView(R.id.basic_ui_tv_dialog_list_name);
-                                if (helper.getAdapterPosition() == currSelectPos) {
-                                    tvName.setTextColor(ResUtils.getThemeColor(tvName.getContext(), R.attr.colorTextMain));
-                                } else {
-                                    tvName.setTextColor(ResUtils.getThemeColor(tvName.getContext(), R.attr.colorTextSurface));
-                                }
-                                tvName.setText(item);
-                            }
-                        };
-                        mAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-                            @Override
-                            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                                currSelectPos = position;
-                                adapter.notifyDataSetChanged();
-                                if (noBtn) {
-                                    if (onItemSelectedListener != null) {
-                                        onItemSelectedListener.onSelect(datas.get(currSelectPos), currSelectPos);
-                                    }
-                                    layer.dismiss();
-                                }
-                            }
-                        });
-                        rv.setAdapter(mAdapter);
-                        mAdapter.setNewData(datas);
-                    }
-                })
-                .addOnClickToDismissListener(new Layer.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull Layer layer, @NonNull View v) {
-                        if (onItemSelectedListener != null) {
-                            onItemSelectedListener.onSelect(datas.get(currSelectPos), currSelectPos);
-                        }
-                    }
-                }, R.id.basic_ui_tv_dialog_list_yes)
-                .addOnClickToDismissListener(R.id.basic_ui_tv_dialog_list_no)
-                .addOnDismissListener(new Layer.OnDismissListener() {
-                    @Override
-                    public void onPreDismiss(@NonNull Layer layer) {
-                        if (onDismissListener != null) {
-                            onDismissListener.onPreDismiss(datas.get(currSelectPos), currSelectPos);
-                        }
-                    }
-
-                    @Override
-                    public void onPostDismiss(@NonNull Layer layer) {
-                        if (onDismissListener != null) {
-                            onDismissListener.onPostDismiss(datas.get(currSelectPos), currSelectPos);
-                        }
-                    }
-                })
-                .show();
+            @Override
+            public void onPostDismiss(@NonNull Layer layer) {
+                if (onDismissListener != null) {
+                    onDismissListener.onPostDismiss(datas.get(currSelectPos), currSelectPos);
+                }
+            }
+        }).show();
     }
 
     public interface OnDismissListener {
         void onPreDismiss(String data, int pos);
+
         void onPostDismiss(String data, int pos);
     }
 

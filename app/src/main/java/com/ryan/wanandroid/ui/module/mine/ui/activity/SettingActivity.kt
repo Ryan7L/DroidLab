@@ -22,7 +22,7 @@ import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.devdroid.core.recreate_anim.RecreateAnimation
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback
+import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.ryan.devdroid.core.web.HostInterceptUtils
 import kotlinx.coroutines.CoroutineScope
 import java.util.Objects

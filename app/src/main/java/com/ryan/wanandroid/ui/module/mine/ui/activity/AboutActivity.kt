@@ -21,14 +21,14 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
-import com.ryan.wanandroid.model.model.AppUpdateModel
+import com.ryan.devdroid.model.model.AppUpdateModel
 import com.ryan.devdroid.common.ui.dialog.CardShareDialog
 import com.ryan.devdroid.common.ui.dialog.DownloadDialog
 import com.ryan.wanandroid.ui.module.mine.vm.AboutViewModel
 import com.ryan.wanandroid.utils.AppVersionUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.utils.AppInfoUtils
-import com.ryan.wanandroid.utils.utils.LogUtils
+import com.ryan.wanandroid.utils.AppInfoUtils
+import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.devdroid.common.ui.widget.LogoAnimView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon

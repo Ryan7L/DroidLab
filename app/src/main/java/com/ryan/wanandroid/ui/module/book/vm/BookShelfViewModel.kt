@@ -4,7 +4,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.common.base.mvvm.vm.requestAsState
-import com.ryan.wanandroid.model.model.BookModel
+import com.ryan.devdroid.model.model.BookModel
 import com.ryan.wanandroid.repository.WanRepo
 import kotlinx.coroutines.flow.asStateFlow
 

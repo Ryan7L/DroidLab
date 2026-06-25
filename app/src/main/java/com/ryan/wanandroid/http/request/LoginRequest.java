@@ -5,7 +5,7 @@ import androidx.annotation.NonNull;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
-import com.ryan.wanandroid.model.dto.AuthDto;
+import com.ryan.devdroid.model.dto.AuthDto;
 
 import io.reactivex.disposables.Disposable;
 

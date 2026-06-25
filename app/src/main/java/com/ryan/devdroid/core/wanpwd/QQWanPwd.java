@@ -5,8 +5,8 @@ import androidx.annotation.Nullable;
 import com.ryan.devdroid.common.utils.AppContextHolder;
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.utils.AppInfoUtils;
-import com.ryan.wanandroid.utils.utils.AppOpenUtils;
+import com.ryan.wanandroid.utils.AppInfoUtils;
+import com.ryan.wanandroid.utils.AppOpenUtils;
 
 /**
  * @author CuiZhen

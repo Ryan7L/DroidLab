@@ -14,6 +14,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
+import com.ryan.devdroid.common.manager.LoadingManager
+import com.ryan.devdroid.common.manager.LoadingType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -31,17 +33,21 @@ abstract class BaseActivity : AppCompatActivity() {
     
     // ─── Binding ─────────────────────────────────────────────────────────────
     
-    private  var _binding: ViewBinding? = null
+    private var _binding: ViewBinding? = null
     protected val binding: ViewBinding get() = requireNotNull(_binding) { "Binding accessed before onCreate or after onDestroy" }
     
     /** 子类提供 ViewBinding inflate 方式，例如：`ActivityMainBinding::inflate` */
     abstract fun inflateViewBinding(inflater: LayoutInflater): ViewBinding
     
-    private  var _vm: ViewModel? = null
+    
+    private var _vm: ViewModel? = null
     
     protected val vm: ViewModel get() = requireNotNull(_vm) { "ViewModel accessed before onCreate or after onDestroy" }
     
     protected open fun injectViewModel() = Unit
+    
+    
+    private var loadingManager: LoadingManager? = null
     // ─── 配置项（子类 override 以修改行为）──────────────────────────────────
     
     /**
@@ -145,7 +151,7 @@ abstract class BaseActivity : AppCompatActivity() {
         initView(savedInstanceState)
         observeData()
         loadData()
-       
+        
     }
     
     private fun observeData() {
@@ -175,7 +181,23 @@ abstract class BaseActivity : AppCompatActivity() {
     protected open fun addObserver(scope: CoroutineScope) {}
     override fun onDestroy() {
         super.onDestroy()
+        clearLoading()
         _binding = null
+    }
+    
+    protected fun showLoading(type: LoadingType) {
+        if (loadingManager == null) {
+            loadingManager = LoadingManager(this, binding.root)
+        }
+        loadingManager?.show(type)
+    }
+    
+    protected fun dismissLoading(type: LoadingType) {
+        loadingManager?.dismiss(type)
+    }
+    
+    protected fun clearLoading() {
+        loadingManager?.clear()
     }
     
     // ─── 边到边设置 ───────────────────────────────────────────────────────────

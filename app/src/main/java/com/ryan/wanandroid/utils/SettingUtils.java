@@ -4,8 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.ryan.wanandroid.model.model.HostModel;
-import com.ryan.wanandroid.utils.utils.SPUtils;
+import com.ryan.devdroid.model.model.HostModel;
 import com.ryan.devdroid.core.web.HostInterceptUtils;
 
 import java.util.ArrayList;

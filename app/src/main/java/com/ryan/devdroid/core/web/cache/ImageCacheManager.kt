@@ -5,7 +5,7 @@ import android.webkit.WebResourceResponse
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
-import com.ryan.wanandroid.utils.utils.Utils
+import com.ryan.wanandroid.utils.Utils
 import java.io.InputStream
 
 object ImageCacheManager {

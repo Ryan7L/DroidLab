@@ -7,7 +7,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.utils.SmartRefreshUtils
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
@@ -16,15 +16,15 @@ import com.ryan.wanandroid.databinding.ActivityMineShareBinding
 import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.adapter.MineShareArticleAdapter
 import com.ryan.wanandroid.ui.module.main.ui.activity.ExternalArticleShareActivity
 import com.ryan.wanandroid.ui.module.mine.vm.MineShareViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
-import com.ryan.wanandroid.utils.utils.listener.SimpleListener
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import com.ryan.devdroid.common.ui.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe

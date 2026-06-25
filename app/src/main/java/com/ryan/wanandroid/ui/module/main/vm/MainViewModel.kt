@@ -7,10 +7,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.common.base.mvvm.vm.UiEvent
 import com.ryan.wanandroid.common.base.mvvm.vm.requestAsEvent
-import com.ryan.wanandroid.model.entity.BookmarkEntity
-import com.ryan.wanandroid.model.model.AppUpdateModel
-import com.ryan.wanandroid.model.model.DynamicThemeConfigModel
-import com.ryan.wanandroid.model.model.SplashAdModel
+import com.ryan.devdroid.model.entity.BookmarkEntity
+import com.ryan.devdroid.model.model.AppUpdateModel
+import com.ryan.devdroid.model.model.DynamicThemeConfigModel
+import com.ryan.devdroid.model.model.SplashAdModel
 import com.ryan.wanandroid.repository.BookmarkRepo
 import com.ryan.wanandroid.repository.DeveloperRepo
 import kotlinx.coroutines.flow.receiveAsFlow

@@ -1,9 +1,9 @@
 package com.ryan.devdroid.core.web.cache
 
 import com.ryan.wanandroid.http.WanApi
-import com.ryan.wanandroid.model.dto.ArticleUrlRuleDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.ArticleUrlRuleModel
+import com.ryan.devdroid.model.dto.ArticleUrlRuleDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.ArticleUrlRuleModel
 import per.goweii.rxhttp.request.RxRequest
 
 object ReadingModeManager {

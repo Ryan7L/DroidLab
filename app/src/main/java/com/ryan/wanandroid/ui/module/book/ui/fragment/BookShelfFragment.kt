@@ -7,7 +7,7 @@ import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.common.base.mvvm.vm.onData
 import com.ryan.wanandroid.common.base.mvvm.vm.onEmpty
 import com.ryan.wanandroid.common.base.mvvm.vm.onError
-import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.utils.SmartRefreshUtils
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentBookBinding

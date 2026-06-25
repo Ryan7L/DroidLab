@@ -3,7 +3,7 @@ package com.ryan.wanandroid.common;
 import android.app.Activity;
 import android.content.Context;
 
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 
 /**

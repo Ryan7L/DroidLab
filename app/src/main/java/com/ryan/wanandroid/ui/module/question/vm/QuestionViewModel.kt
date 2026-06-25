@@ -4,11 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.ArticleDto
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.devdroid.model.dto.ArticleDto
+import com.ryan.devdroid.model.dto.PageDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.MainRequest
 import com.ryan.wanandroid.http.request.QuestionRequest
 import com.ryan.devdroid.common.ui.widget.CollectView

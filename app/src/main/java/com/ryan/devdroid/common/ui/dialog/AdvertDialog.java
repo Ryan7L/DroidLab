@@ -18,7 +18,7 @@ import androidx.annotation.Nullable;
 
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.model.SplashAdModel;
+import com.ryan.devdroid.model.model.SplashAdModel;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.devdroid.core.router.Router;
 import com.ryan.devdroid.common.ui.widget.ParallaxStackLayout;

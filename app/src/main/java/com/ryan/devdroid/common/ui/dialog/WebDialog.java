@@ -13,7 +13,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.ui.adapter.WebDialogPagerAdapter;
-import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils;
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
 
 import java.util.ArrayList;
 import java.util.List;

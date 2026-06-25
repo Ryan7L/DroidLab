@@ -12,8 +12,8 @@ import androidx.core.content.ContextCompat
 import com.ryan.devdroid.core.glide.GlideHelper
 import com.ryan.devdroid.core.glide.transformation.ScaleDownTransformation
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.utils.utils.ext.gone
-import com.ryan.wanandroid.utils.utils.ext.visible
+import com.ryan.devdroid.common.ext.gone
+import com.ryan.devdroid.common.ext.visible
 import com.ryan.devdroid.common.ui.widget.ImagePreviewView
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper

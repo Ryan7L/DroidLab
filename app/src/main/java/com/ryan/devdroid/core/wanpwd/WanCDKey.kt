@@ -1,7 +1,7 @@
 package com.ryan.devdroid.core.wanpwd
 
 import android.text.TextUtils
-import com.ryan.wanandroid.utils.utils.coder.MD5Coder
+import com.ryan.wanandroid.utils.coder.MD5Coder
 
 /**
  * WanAndroid CDKey 实现

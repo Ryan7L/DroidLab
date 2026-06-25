@@ -9,7 +9,7 @@ import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.UserUtils;
-import com.ryan.wanandroid.utils.utils.CopyUtils;
+import com.ryan.wanandroid.utils.CopyUtils;
 
 /**
  * @author CuiZhen

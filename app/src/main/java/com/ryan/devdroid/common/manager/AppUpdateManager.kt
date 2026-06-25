@@ -3,7 +3,7 @@ package com.ryan.devdroid.common.manager//package com.crayon.devdroid.commom.man
 //import com.ryan.droidlab.utils.AppInfoUtils
 //import com.ryan.droidlab.utils.SPUtils
 //import com.ryan.wanandroid.BuildConfig
-//import com.ryan.wanandroid.model.model.AppUpdateModel
+//import com.ryan.devdroid.model.model.AppUpdateModel
 //import java.util.Calendar
 //
 ///**

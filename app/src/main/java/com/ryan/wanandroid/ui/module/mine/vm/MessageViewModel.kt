@@ -4,11 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.stream.MalformedJsonException
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.MessageDto
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.MessageModel
-import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.devdroid.model.dto.MessageDto
+import com.ryan.devdroid.model.dto.PageDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.MessageModel
+import com.ryan.devdroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.MineRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

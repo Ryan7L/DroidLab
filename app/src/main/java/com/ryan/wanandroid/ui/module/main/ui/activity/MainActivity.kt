@@ -13,7 +13,7 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.viewpager.widget.ViewPager
 import com.ryan.devdroid.common.manager.ActivityStackManager
 import com.ryan.devdroid.common.ui.dialog.UpdateDialog
-import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.devdroid.common.ui.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.common.base.mvvm.vm.dataOrNull
 import com.ryan.wanandroid.common.base.mvvm.vm.result
@@ -44,7 +44,7 @@ import com.ryan.wanandroid.utils.StartupCommand
 import com.ryan.wanandroid.utils.StartupTaskOrchestrator
 import com.ryan.wanandroid.utils.ThemeUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

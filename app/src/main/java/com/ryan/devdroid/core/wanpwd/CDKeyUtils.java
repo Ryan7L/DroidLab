@@ -7,7 +7,7 @@ import androidx.annotation.Nullable;
 
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.utils.UserUtils;
-import com.ryan.wanandroid.utils.utils.SPUtils;
+import com.ryan.wanandroid.utils.SPUtils;
 
 /**
  * @author CuiZhen

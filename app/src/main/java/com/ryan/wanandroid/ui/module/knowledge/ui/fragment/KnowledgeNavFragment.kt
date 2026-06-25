@@ -7,13 +7,13 @@ import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
-import com.ryan.wanandroid.model.model.ChapterModel
+import com.ryan.devdroid.model.model.ChapterModel
 import com.ryan.wanandroid.ui.adapter.KnowledgeAdapter
 import com.ryan.wanandroid.ui.module.knowledge.ui.activity.KnowledgeDetailActivity
 import com.ryan.wanandroid.ui.module.knowledge.vm.KnowledgeViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
-import com.ryan.wanandroid.utils.utils.listener.SimpleListener
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.CoroutineScope
 
 /**

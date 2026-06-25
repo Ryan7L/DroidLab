@@ -11,7 +11,7 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityLanguageBinding
 import com.ryan.wanandroid.ui.adapter.LanguageAdapter
 import com.ryan.devdroid.core.recreate_anim.RecreateAnimation
-import com.ryan.wanandroid.utils.utils.LogUtils
+import com.ryan.wanandroid.utils.LogUtils
 import java.util.Locale
 import kotlin.getValue
 

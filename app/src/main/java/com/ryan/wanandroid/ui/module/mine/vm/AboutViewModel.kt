@@ -3,9 +3,9 @@ package com.ryan.wanandroid.ui.module.mine.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.AppUpdateDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.AppUpdateModel
+import com.ryan.devdroid.model.dto.AppUpdateDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.AppUpdateModel
 import com.ryan.wanandroid.http.request.MainRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

@@ -1,7 +1,7 @@
 package com.ryan.devdroid.common.ui.widget.refresh;
 
 import com.ryan.wanandroid.http.RequestCallback;
-import com.ryan.wanandroid.model.dto.PoetryDto;
+import com.ryan.devdroid.model.dto.PoetryDto;
 import com.ryan.wanandroid.http.request.MainRequest;
 
 import java.util.ArrayList;

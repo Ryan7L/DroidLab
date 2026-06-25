@@ -17,7 +17,7 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.ui.module.login.ui.activity.AuthActivity
 import com.ryan.wanandroid.ui.module.login.vm.AuthResult
 import com.ryan.wanandroid.ui.module.login.vm.AuthViewModel
-import com.ryan.wanandroid.utils.utils.InputMethodUtils
+import com.ryan.wanandroid.utils.InputMethodUtils
 import kotlinx.coroutines.CoroutineScope
 
 /**

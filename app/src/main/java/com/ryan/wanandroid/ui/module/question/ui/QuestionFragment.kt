@@ -3,7 +3,7 @@ package com.ryan.wanandroid.ui.module.question.ui
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.utils.SmartRefreshUtils
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ui.widget.ToastMaker
@@ -11,8 +11,8 @@ import com.ryan.wanandroid.databinding.FragmentQuestionBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.PageModel
 import com.ryan.wanandroid.ui.adapter.ArticleAdapter
 import com.ryan.wanandroid.ui.module.question.vm.QuestionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils

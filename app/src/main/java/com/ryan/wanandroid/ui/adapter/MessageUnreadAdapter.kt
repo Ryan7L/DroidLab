@@ -5,8 +5,8 @@ import android.text.TextUtils
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.model.model.MessageModel
-import com.ryan.wanandroid.utils.utils.StringUtils
+import com.ryan.devdroid.model.model.MessageModel
+import com.ryan.wanandroid.utils.StringUtils
 
 /**
  * @author CuiZhen

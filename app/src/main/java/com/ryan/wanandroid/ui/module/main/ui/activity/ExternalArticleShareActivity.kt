@@ -17,10 +17,10 @@ import com.ryan.wanandroid.databinding.ActivityShareArticleBinding
 import com.ryan.wanandroid.ui.module.main.vm.ShareArticleViewModel
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
-import com.ryan.wanandroid.utils.utils.InputMethodUtils
-import com.ryan.wanandroid.utils.utils.LogUtils
-import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
-import com.ryan.wanandroid.utils.utils.listener.SimpleTextWatcher
+import com.ryan.wanandroid.utils.InputMethodUtils
+import com.ryan.wanandroid.utils.LogUtils
+import com.ryan.wanandroid.utils.listener.OnClickListener2
+import com.ryan.wanandroid.utils.listener.SimpleTextWatcher
 import com.ryan.devdroid.core.web.WebHolder
 import kotlinx.coroutines.CoroutineScope
 

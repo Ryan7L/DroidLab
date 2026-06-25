@@ -9,7 +9,7 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.viewModels
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.utils.SmartRefreshUtils
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
@@ -19,7 +19,7 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
-import com.ryan.wanandroid.model.model.CoinInfoModel
+import com.ryan.devdroid.model.model.CoinInfoModel
 import com.ryan.wanandroid.ui.module.mine.ui.activity.BookmarkActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.CoinActivity
 import com.ryan.wanandroid.ui.module.mine.ui.activity.CollectionActivity

@@ -7,7 +7,7 @@ import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.viewpager.widget.ViewPager
-import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.devdroid.common.ui.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R

@@ -8,7 +8,7 @@ import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
 import com.ryan.devdroid.common.manager.ActivityStackManager
 import com.ryan.wanandroid.utils.ThemeUtils
-import com.ryan.wanandroid.utils.utils.LogUtils
+import com.ryan.wanandroid.utils.LogUtils
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener
 import java.io.File

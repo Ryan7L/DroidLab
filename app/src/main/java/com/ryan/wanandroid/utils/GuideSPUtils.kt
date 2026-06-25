@@ -1,7 +1,5 @@
 package com.ryan.wanandroid.utils
 
-import com.ryan.wanandroid.utils.utils.SPUtils
-
 
 object GuideSPUtils {
 

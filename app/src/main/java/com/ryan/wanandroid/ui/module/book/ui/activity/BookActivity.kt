@@ -13,9 +13,9 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
-import com.ryan.wanandroid.model.entity.ReadingType
-import com.ryan.wanandroid.model.model.BookChapterModel
-import com.ryan.wanandroid.model.model.BookModel
+import com.ryan.devdroid.model.entity.ReadingType
+import com.ryan.devdroid.model.model.BookChapterModel
+import com.ryan.devdroid.model.model.BookModel
 import com.ryan.wanandroid.ui.adapter.BookChapterAdapter
 import com.ryan.wanandroid.ui.module.book.vm.BookViewModel
 import com.ryan.wanandroid.utils.ImageLoader

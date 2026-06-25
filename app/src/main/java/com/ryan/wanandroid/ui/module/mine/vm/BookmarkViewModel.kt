@@ -2,7 +2,7 @@ package com.ryan.wanandroid.ui.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.model.entity.BookmarkEntity
+import com.ryan.devdroid.model.entity.BookmarkEntity
 import com.ryan.wanandroid.repository.BookmarkRepo
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

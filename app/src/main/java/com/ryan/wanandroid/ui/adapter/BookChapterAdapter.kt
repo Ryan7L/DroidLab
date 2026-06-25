@@ -9,9 +9,9 @@ import com.chad.library.adapter4.viewholder.QuickViewHolder
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.RvItemBookChapterBinding
-import com.ryan.wanandroid.model.model.BookChapterModel
-import com.ryan.wanandroid.utils.utils.ext.invisible
-import com.ryan.wanandroid.utils.utils.ext.visible
+import com.ryan.devdroid.model.model.BookChapterModel
+import com.ryan.devdroid.common.ext.invisible
+import com.ryan.devdroid.common.ext.visible
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

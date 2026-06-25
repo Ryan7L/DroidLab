@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.repository
 
-import com.ryan.wanandroid.datasource.local.room.DroidLabDb
-import com.ryan.wanandroid.datasource.local.room.dao.BookmarkDao
-import com.ryan.wanandroid.model.entity.BookmarkEntity
+import com.ryan.devdroid.data.datasource.local.room.DroidLabDb
+import com.ryan.devdroid.data.datasource.local.room.dao.BookmarkDao
+import com.ryan.devdroid.model.entity.BookmarkEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch

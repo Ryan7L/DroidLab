@@ -7,9 +7,9 @@ import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.common.base.mvvm.vm.emitError
 import com.ryan.wanandroid.common.base.mvvm.vm.emitLoading
 import com.ryan.wanandroid.common.base.mvvm.vm.emitSuccess
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.BookChapterModel
-import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.BookChapterModel
+import com.ryan.devdroid.model.model.PageModel
 import com.ryan.wanandroid.repository.ReadingRecordRepo
 import com.ryan.wanandroid.repository.WanRepo
 import kotlinx.coroutines.flow.asStateFlow

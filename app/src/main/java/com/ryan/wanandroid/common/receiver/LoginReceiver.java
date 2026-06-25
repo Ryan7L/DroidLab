@@ -8,8 +8,8 @@ import android.content.IntentFilter;
 
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
-import com.ryan.wanandroid.utils.utils.Utils;
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.Utils;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 
 /**

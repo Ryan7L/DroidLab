@@ -13,7 +13,6 @@ import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityGold;
 import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityGreen;
 import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityPink;
 import com.ryan.wanandroid.ui.module.main.ui.activity.theme.MainActivityRed;
-import com.ryan.wanandroid.utils.utils.SPUtils;
 
 import java.util.ArrayList;
 import java.util.List;

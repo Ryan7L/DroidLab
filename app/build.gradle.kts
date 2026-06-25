@@ -1,5 +1,8 @@
 import java.util.Properties
-
+// Kotlin DSL
+configurations.all {
+    exclude(group = "com.github.goweii.VisualEffect")
+}
 // ===================== 插件声明 =====================
 plugins {
     alias(libs.plugins.android.application)
@@ -411,14 +414,13 @@ dependencies {
     implementation (libs.kotlinx.coroutines.android)
     
     api (libs.ponyo.log)
-    api (libs.anylayer)
+    api(libs.anylayer)
     api (libs.actionbarex)
     api (libs.magicindicator)
     api (libs.brvah2)
     implementation(libs.brvah4)
     api (libs.refresh.layout.kernel)
     api (libs.refresh.header.classics)
-//    api (libs.refresh.header.two.level)
     api (libs.refresh.footer.classics)
     
     implementation(libs.okhttp)
@@ -429,4 +431,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.alicloud.android.httpdns)
     implementation(libs.persistentcookiejar)
+//    implementation(libs.titlebar)
+    
+    implementation(libs.layer)
 }

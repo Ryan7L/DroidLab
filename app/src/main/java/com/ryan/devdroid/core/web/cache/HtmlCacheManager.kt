@@ -1,8 +1,8 @@
 package com.ryan.devdroid.core.web.cache
 
 import com.jakewharton.disklrucache.DiskLruCache
-import com.ryan.wanandroid.utils.utils.coder.MD5Coder
-import com.ryan.wanandroid.utils.utils.file.CacheUtils
+import com.ryan.wanandroid.utils.coder.MD5Coder
+import com.ryan.wanandroid.utils.file.CacheUtils
 import com.ryan.devdroid.core.web.interceptor.WebHttpClient
 import com.ryan.devdroid.core.web.interceptor.WebHttpClient.stringRespBody
 import kotlinx.coroutines.CoroutineScope

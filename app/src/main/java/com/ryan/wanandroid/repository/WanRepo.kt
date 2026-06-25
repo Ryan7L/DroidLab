@@ -1,12 +1,12 @@
 package com.ryan.wanandroid.repository
 
-import com.ryan.wanandroid.datasource.remote.api.ApiManager
-import com.ryan.wanandroid.datasource.remote.api.WanApi
-import com.ryan.wanandroid.model.mapper.toBookModel
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.ArticleModel
-import com.ryan.wanandroid.model.model.BookModel
-import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.devdroid.data.datasource.remote.api.ApiManager
+import com.ryan.devdroid.data.datasource.remote.api.WanApi
+import com.ryan.devdroid.model.mapper.toBookModel
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.ArticleModel
+import com.ryan.devdroid.model.model.BookModel
+import com.ryan.devdroid.model.model.PageModel
 
 class WanRepo(private val api: WanApi = ApiManager.wanApi) : BaseRepository() {
     

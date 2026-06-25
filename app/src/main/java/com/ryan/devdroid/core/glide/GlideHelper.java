@@ -28,9 +28,9 @@ import com.bumptech.glide.request.transition.Transition;
 
 import com.ryan.devdroid.core.glide.progress.OnProgressListener;
 import com.ryan.devdroid.core.glide.progress.ProgressInterceptor;
-import com.ryan.wanandroid.utils.utils.Utils;
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.utils.utils.listener.SimpleListener;
+import com.ryan.wanandroid.utils.Utils;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.listener.SimpleListener;
 
 /**
  * Glide图片加载框架的帮助类

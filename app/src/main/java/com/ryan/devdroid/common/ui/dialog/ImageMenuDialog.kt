@@ -12,9 +12,9 @@ import com.ryan.devdroid.common.ui.widget.ToastMaker
 import com.ryan.wanandroid.common.permission.PermissionUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.utils.bitmap.BitmapUtils
-import com.ryan.wanandroid.utils.utils.ext.gone
-import com.ryan.wanandroid.utils.utils.ext.visible
+import com.ryan.wanandroid.utils.bitmap.BitmapUtils
+import com.ryan.devdroid.common.ext.gone
+import com.ryan.devdroid.common.ext.visible
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.widget.SwipeLayout
 import per.goweii.anypermission.RequestListener

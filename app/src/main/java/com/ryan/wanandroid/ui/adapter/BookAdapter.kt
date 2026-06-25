@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import com.chad.library.adapter4.BaseQuickAdapter
 import com.chad.library.adapter4.viewholder.QuickViewHolder
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.model.model.BookModel
+import com.ryan.devdroid.model.model.BookModel
 import com.ryan.wanandroid.utils.ImageLoader
 
 class BookAdapter : BaseQuickAdapter<BookModel, QuickViewHolder>() {

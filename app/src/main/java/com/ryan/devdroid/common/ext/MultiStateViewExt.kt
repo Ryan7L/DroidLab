@@ -7,9 +7,7 @@ import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import com.kennyc.view.MultiStateView
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.utils.utils.ext.gone
-import com.ryan.wanandroid.utils.utils.ext.visible
-import com.ryan.wanandroid.utils.utils.listener.OnClickListener2
+import com.ryan.wanandroid.utils.listener.OnClickListener2
 
 // ========== 状态判断 ==========
 

@@ -7,9 +7,9 @@ import com.ryan.wanandroid.common.base.mvvm.vm.emitError
 import com.ryan.wanandroid.common.base.mvvm.vm.emitLoading
 import com.ryan.wanandroid.common.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.AuthDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.UserEntity
+import com.ryan.devdroid.model.dto.AuthDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.UserEntity
 import com.ryan.wanandroid.http.request.LoginRequest
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.asStateFlow

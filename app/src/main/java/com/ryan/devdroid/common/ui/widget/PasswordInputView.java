@@ -11,7 +11,7 @@ import android.widget.ImageView;
 
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.utils.EditTextUtils;
+import com.ryan.wanandroid.utils.EditTextUtils;
 
 /**
  * @author CuiZhen

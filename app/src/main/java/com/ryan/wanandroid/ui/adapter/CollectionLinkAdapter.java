@@ -10,7 +10,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.model.CollectedLinkModel;
+import com.ryan.devdroid.model.model.CollectedLinkModel;
 
 import java.util.ArrayList;
 import java.util.List;

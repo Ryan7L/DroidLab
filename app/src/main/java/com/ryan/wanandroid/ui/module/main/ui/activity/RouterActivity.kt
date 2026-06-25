@@ -10,7 +10,7 @@ import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
 import com.ryan.devdroid.common.manager.ActivityStackManager
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.utils.LogUtils
+import com.ryan.wanandroid.utils.LogUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 

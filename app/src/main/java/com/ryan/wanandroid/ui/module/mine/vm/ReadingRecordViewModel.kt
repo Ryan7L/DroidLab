@@ -9,7 +9,7 @@ import com.ryan.wanandroid.common.base.mvvm.vm.emitLoading
 import com.ryan.wanandroid.common.base.mvvm.vm.emitSuccess
 import com.ryan.wanandroid.common.base.mvvm.vm.sendFailure
 import com.ryan.wanandroid.common.base.mvvm.vm.sendSuccess
-import com.ryan.wanandroid.model.entity.ReadingRecordEntity
+import com.ryan.devdroid.model.entity.ReadingRecordEntity
 import com.ryan.wanandroid.repository.ReadingRecordRepo
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow

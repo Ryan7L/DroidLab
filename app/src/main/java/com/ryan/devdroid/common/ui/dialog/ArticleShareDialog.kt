@@ -28,8 +28,8 @@ import com.ryan.wanandroid.common.permission.PermissionUtils
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.utils.ImageLoader
-import com.ryan.wanandroid.utils.utils.ShareUtils
-import com.ryan.wanandroid.utils.utils.bitmap.BitmapUtils
+import com.ryan.wanandroid.utils.ShareUtils
+import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper

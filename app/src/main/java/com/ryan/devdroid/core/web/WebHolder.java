@@ -43,7 +43,7 @@ import com.ryan.devdroid.common.ui.dialog.ImagePreviewDialog;
 import com.ryan.wanandroid.utils.CookieUtils;
 import com.ryan.wanandroid.utils.DarkModeUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
-import com.ryan.wanandroid.utils.utils.LogUtils;
+import com.ryan.wanandroid.utils.LogUtils;
 import com.ryan.devdroid.core.web.js.JsInjector;
 import com.ryan.devdroid.core.web.view.ResuableWebView;
 import com.ryan.devdroid.core.web.view.WebContainer;

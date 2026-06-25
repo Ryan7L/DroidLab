@@ -4,7 +4,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import com.ryan.devdroid.common.utils.AppContextHolder
-import com.ryan.wanandroid.utils.utils.LogUtils
 import com.ryan.devdroid.core.wanpwd.WanPwdParser
 
 /**

@@ -3,9 +3,9 @@ package com.ryan.wanandroid.ui.module.knowledge.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.ChapterDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.ChapterModel
+import com.ryan.devdroid.model.dto.ChapterDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.ChapterModel
 import com.ryan.wanandroid.http.request.KnowledgeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

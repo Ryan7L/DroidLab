@@ -14,7 +14,7 @@ import per.goweii.anypermission.RequestListener;
 import per.goweii.anypermission.RuntimeRequester;
 
 import com.ryan.devdroid.common.ui.dialog.PermissionDialog;
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 /**
  * @author CuiZhen

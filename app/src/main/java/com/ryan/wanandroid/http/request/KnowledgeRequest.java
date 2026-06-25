@@ -8,9 +8,9 @@ import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.model.dto.ArticleDto;
-import com.ryan.wanandroid.model.dto.ChapterDto;
-import com.ryan.wanandroid.model.dto.PageDto;
+import com.ryan.devdroid.model.dto.ArticleDto;
+import com.ryan.devdroid.model.dto.ChapterDto;
+import com.ryan.devdroid.model.dto.PageDto;
 
 import java.util.List;
 

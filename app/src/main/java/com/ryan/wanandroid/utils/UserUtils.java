@@ -4,10 +4,9 @@ import android.content.Context;
 import android.text.TextUtils;
 
 import com.google.gson.Gson;
-import com.ryan.wanandroid.model.model.AuthModel;
-import com.ryan.wanandroid.model.model.UserEntity;
+import com.ryan.devdroid.model.model.AuthModel;
+import com.ryan.devdroid.model.model.UserEntity;
 import com.ryan.wanandroid.ui.module.login.ui.activity.AuthActivity;
-import com.ryan.wanandroid.utils.utils.SPUtils;
 
 /**
  * @author CuiZhen

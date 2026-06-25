@@ -3,12 +3,12 @@ package com.ryan.wanandroid.ui.module.explore.ui
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.utils.SmartRefreshUtils
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.FragmentExploreBinding
-import com.ryan.wanandroid.model.model.DailyNewsModel
+import com.ryan.devdroid.model.model.DailyNewsModel
 import com.ryan.wanandroid.ui.adapter.DailyNewsAdapter
 import com.ryan.wanandroid.ui.module.explore.vm.TrendingViewModel
 import com.ryan.wanandroid.ui.module.main.ui.activity.ArticleActivity

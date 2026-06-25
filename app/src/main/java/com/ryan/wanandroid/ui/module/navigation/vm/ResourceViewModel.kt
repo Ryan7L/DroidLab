@@ -3,9 +3,9 @@ package com.ryan.wanandroid.ui.module.navigation.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.ResourceNavDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.ResourceNavModel
+import com.ryan.devdroid.model.dto.ResourceNavDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.ResourceNavModel
 import com.ryan.wanandroid.http.request.NaviRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

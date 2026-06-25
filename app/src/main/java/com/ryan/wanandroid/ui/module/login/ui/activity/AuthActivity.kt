@@ -5,17 +5,17 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.viewModels
 import com.ryan.devdroid.common.ui.widget.ToastMaker
-import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.devdroid.common.ui.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
-import com.ryan.wanandroid.model.model.LoginInfoEntity
+import com.ryan.devdroid.model.model.LoginInfoEntity
 import com.ryan.wanandroid.ui.module.login.ui.fragment.LoginFragment
 import com.ryan.wanandroid.ui.module.login.ui.fragment.RegisterFragment
 import com.ryan.wanandroid.ui.module.login.vm.AuthViewModel
-import com.ryan.wanandroid.utils.utils.SoftInputHelper
-import com.ryan.wanandroid.utils.utils.display.DisplayInfoUtils
+import com.ryan.wanandroid.utils.SoftInputHelper
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 

@@ -11,8 +11,8 @@ import androidx.annotation.NonNull;
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.utils.ResUtils;
-import com.ryan.wanandroid.utils.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.ResUtils;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 /**
  * 描述：

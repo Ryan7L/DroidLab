@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.ui.module.knowledge.ui.fragment
 
 import androidx.fragment.app.viewModels
-import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.devdroid.common.ui.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.devdroid.common.ext.viewBinding

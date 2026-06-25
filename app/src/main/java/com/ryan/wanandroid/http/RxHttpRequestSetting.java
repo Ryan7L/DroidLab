@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 
 import com.franmontiel.persistentcookiejar.PersistentCookieJar;
 import com.ryan.wanandroid.common.common.Config;
-import com.ryan.wanandroid.utils.utils.DebugUtils;
+import com.ryan.wanandroid.utils.DebugUtils;
 
 import java.util.HashMap;
 import java.util.Map;

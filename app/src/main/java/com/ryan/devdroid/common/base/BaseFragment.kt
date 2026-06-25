@@ -7,15 +7,17 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.CallSuper
-import androidx.fragment.app.Fragment
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
+import com.ryan.devdroid.common.manager.LoadingManager
+import com.ryan.devdroid.common.manager.LoadingType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -76,6 +78,7 @@ abstract class BaseFragment : Fragment() {
         }
     
     protected open fun injectViewModel() = Unit
+    protected var loadingManager: LoadingManager? = null
     
     /**
      * 子类提供 ViewBinding inflate 方式。
@@ -146,9 +149,7 @@ abstract class BaseFragment : Fragment() {
     
     @CallSuper
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = inflateViewBinding(inflater, container)
         return binding.root
@@ -169,14 +170,16 @@ abstract class BaseFragment : Fragment() {
         observeData()
         loadData()
     }
+    
     private fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-
+                
                 addObserver(this)
             }
         }
     }
+    
     /**
      * 在此处添加业务数据观察。
      *
@@ -196,6 +199,7 @@ abstract class BaseFragment : Fragment() {
     protected open fun addObserver(scope: CoroutineScope) {
     
     }
+    
     @CallSuper
     override fun onResume() {
         super.onResume()
@@ -209,7 +213,23 @@ abstract class BaseFragment : Fragment() {
     @CallSuper
     override fun onDestroyView() {
         super.onDestroyView()
+        clearLoading()
         _binding = null
+    }
+    
+    protected fun showLoading(type: LoadingType) {
+        if (loadingManager == null) {
+            loadingManager = LoadingManager(requireContext(), binding.root)
+        }
+        loadingManager?.show(type)
+    }
+    
+    protected fun dismissLoading(type: LoadingType) {
+        loadingManager?.dismiss(type)
+    }
+    
+    protected fun clearLoading() {
+        loadingManager?.clear()
     }
     
     // ─── Insets 监听 ──────────────────────────────────────────────────────────
@@ -220,27 +240,27 @@ abstract class BaseFragment : Fragment() {
             // 系统栏 + 刘海屏 Insets
             if (handleSystemBarInsets) {
                 val insets = windowInsets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() or
-                            WindowInsetsCompat.Type.displayCutout()
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
                 )
                 onApplySystemBarInsets(
-                    left   = insets.left,
-                    top    = insets.top,
-                    right  = insets.right,
+                    left = insets.left,
+                    top = insets.top,
+                    right = insets.right,
                     bottom = insets.bottom
                 )
                 
                 // 系统栏可见性变化通知
                 val systemBarsVisible =
-                    windowInsets.isVisible(WindowInsetsCompat.Type.statusBars()) ||
-                            windowInsets.isVisible(WindowInsetsCompat.Type.navigationBars())
+                    windowInsets.isVisible(WindowInsetsCompat.Type.statusBars()) || windowInsets.isVisible(
+                        WindowInsetsCompat.Type.navigationBars()
+                    )
                 onSystemBarsVisibilityChanged(systemBarsVisible)
             }
             
             // IME（软键盘）Insets
             if (handleImeInsets) {
-                val imeVisible  = windowInsets.isVisible(WindowInsetsCompat.Type.ime())
-                val imeBottom   = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                val imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime())
+                val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
                 onApplyImeInsets(imeVisible, imeBottom)
             }
             
@@ -253,10 +273,8 @@ abstract class BaseFragment : Fragment() {
     private fun applyImmersiveMode() {
         val controller = windowInsetsController ?: return
         controller.systemBarsBehavior = when (immersiveBehavior) {
-            BaseActivity.ImmersiveBehavior.SHOW_BY_SWIPE ->
-                WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
-            BaseActivity.ImmersiveBehavior.SHOW_TRANSIENT_BY_SWIPE ->
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            BaseActivity.ImmersiveBehavior.SHOW_BY_SWIPE -> WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+            BaseActivity.ImmersiveBehavior.SHOW_TRANSIENT_BY_SWIPE -> WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         controller.hide(WindowInsetsCompat.Type.systemBars())
     }
@@ -281,7 +299,7 @@ abstract class BaseFragment : Fragment() {
      */
     fun setStatusBarVisible(visible: Boolean) {
         if (visible) windowInsetsController?.show(WindowInsetsCompat.Type.statusBars())
-        else         windowInsetsController?.hide(WindowInsetsCompat.Type.statusBars())
+        else windowInsetsController?.hide(WindowInsetsCompat.Type.statusBars())
     }
     
     /**
@@ -289,7 +307,7 @@ abstract class BaseFragment : Fragment() {
      */
     fun setNavigationBarVisible(visible: Boolean) {
         if (visible) windowInsetsController?.show(WindowInsetsCompat.Type.navigationBars())
-        else         windowInsetsController?.hide(WindowInsetsCompat.Type.navigationBars())
+        else windowInsetsController?.hide(WindowInsetsCompat.Type.navigationBars())
     }
     
     // ─── 子类可覆盖的回调 ─────────────────────────────────────────────────────
@@ -365,8 +383,7 @@ abstract class BaseFragment : Fragment() {
                         requireActivity().onBackPressedDispatcher.onBackPressed()
                     }
                 }
-            }
-        )
+            })
     }
     
     /**

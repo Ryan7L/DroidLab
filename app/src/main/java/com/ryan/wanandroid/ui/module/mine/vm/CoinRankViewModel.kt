@@ -3,11 +3,11 @@ package com.ryan.wanandroid.ui.module.mine.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.dto.CoinInfoDto
-import com.ryan.wanandroid.model.dto.PageDto
-import com.ryan.wanandroid.model.mapper.toModel
-import com.ryan.wanandroid.model.model.CoinInfoModel
-import com.ryan.wanandroid.model.model.PageModel
+import com.ryan.devdroid.model.dto.CoinInfoDto
+import com.ryan.devdroid.model.dto.PageDto
+import com.ryan.devdroid.model.mapper.toModel
+import com.ryan.devdroid.model.model.CoinInfoModel
+import com.ryan.devdroid.model.model.PageModel
 import com.ryan.wanandroid.http.request.MineRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

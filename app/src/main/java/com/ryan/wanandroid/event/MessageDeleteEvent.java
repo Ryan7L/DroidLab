@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.event;
 
-import com.ryan.wanandroid.model.model.MessageModel;
+import com.ryan.devdroid.model.model.MessageModel;
 
 /**
  * @author CuiZhen

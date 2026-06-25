@@ -13,8 +13,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
 import com.ryan.devdroid.common.ui.dialog.LoadingDialog
 import com.ryan.wanandroid.common.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.common.utils.LoadingBarManager
-import com.ryan.wanandroid.utils.utils.ClickHelper
+import com.ryan.wanandroid.utils.LoadingBarManager
+import com.ryan.wanandroid.utils.ClickHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus

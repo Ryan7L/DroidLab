@@ -2,7 +2,7 @@ package com.ryan.devdroid.core.web.js
 
 import android.webkit.WebView
 import com.ryan.devdroid.common.utils.AppContextHolder
-import com.ryan.wanandroid.utils.utils.DebugUtils
+import com.ryan.wanandroid.utils.DebugUtils
 
 /**
  * @author CuiZhen

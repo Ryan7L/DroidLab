@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.utils;
 
-import com.ryan.wanandroid.model.model.SplashAdModel;
-import com.ryan.wanandroid.utils.utils.SPUtils;
+import com.ryan.devdroid.model.model.SplashAdModel;
 
 import java.util.Date;
 

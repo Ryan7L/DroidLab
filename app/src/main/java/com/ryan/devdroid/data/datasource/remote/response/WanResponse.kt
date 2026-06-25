@@ -1,0 +1,13 @@
+package com.ryan.devdroid.data.datasource.remote.response
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class WanResponse<T>(
+    @SerialName("errorCode") val code: Int,
+    val data: T?,
+    @SerialName("errorMsg") val msg: String
+){
+
+}

@@ -11,7 +11,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.google.android.flexbox.FlexboxLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.model.ChapterModel;
+import com.ryan.devdroid.model.model.ChapterModel;
 
 import java.util.LinkedList;
 import java.util.Queue;

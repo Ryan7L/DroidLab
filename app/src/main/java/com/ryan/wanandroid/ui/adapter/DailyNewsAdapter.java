@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.model.DailyNewsModel;
+import com.ryan.devdroid.model.model.DailyNewsModel;
 import com.ryan.devdroid.core.web.cache.HtmlCacheManager;
 import com.ryan.devdroid.common.ui.widget.BravhLoadMoreView;
 import com.ryan.devdroid.common.ui.widget.CollectView;

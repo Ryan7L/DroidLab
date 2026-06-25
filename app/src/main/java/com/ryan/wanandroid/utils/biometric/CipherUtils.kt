@@ -10,7 +10,6 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.spec.IvParameterSpec
 
-@RequiresApi(Build.VERSION_CODES.M)
 object CipherUtils {
     private const val ANDROID_KEYSTORE = "AndroidKeyStore"
     private const val ENCRYPTION_BLOCK_MODE = KeyProperties.BLOCK_MODE_CBC

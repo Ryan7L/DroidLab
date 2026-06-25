@@ -1,9 +1,7 @@
 package com.ryan.wanandroid.http;
 
-import com.ryan.wanandroid.model.dto.DailyNewsDto;
-import com.ryan.wanandroid.model.model.DailyNewsModel;
+import com.ryan.devdroid.model.dto.DailyNewsDto;
 
-import java.util.Collections;
 import java.util.List;
 
 import per.goweii.rxhttp.request.base.BaseResponse;
