@@ -9,11 +9,12 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.droidlab.ui.R;
+
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
 import per.goweii.anylayer.utils.AnimatorHelper;
-import com.ryan.droidlab.ui.R;
 
 /**
  * loading弹窗

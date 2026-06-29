@@ -21,13 +21,13 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
-import com.ryan.wanandroid.core.glide.GlideHelper
-import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.wanandroid.utils.ResUtils
-import com.ryan.wanandroid.utils.ShareUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.core.glide.GlideHelper
+import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.wanandroid.utils.ResUtils
+import com.ryan.wanandroid.utils.ShareUtils
 import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper

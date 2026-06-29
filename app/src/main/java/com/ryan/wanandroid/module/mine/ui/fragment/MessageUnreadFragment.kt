@@ -7,7 +7,6 @@ import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.core.utils.ext.collectIn
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.utils.listener.SimpleListener
 import com.ryan.wanandroid.databinding.FragmentMessageUnreadBinding
 import com.ryan.wanandroid.event.MessageDeleteEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
@@ -17,6 +16,7 @@ import com.ryan.wanandroid.module.mine.model.MessageBean
 import com.ryan.wanandroid.module.mine.vm.MessageViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

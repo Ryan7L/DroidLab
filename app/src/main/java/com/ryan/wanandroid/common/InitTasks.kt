@@ -3,9 +3,11 @@ package com.ryan.wanandroid.common
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
 import com.ryan.devdroid.common.utils.AsyncInitTask
 import com.ryan.devdroid.common.utils.SyncInitTask
-import com.ryan.wanandroid.utils.listener.SimpleCallback
+import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
+import com.ryan.wanandroid.core.CoreInit
 import com.ryan.wanandroid.db.WanDb
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
@@ -14,9 +16,7 @@ import com.ryan.wanandroid.utils.CookieUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.GrayFilterHelper
 import com.ryan.wanandroid.utils.UserUtils
-import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
-import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
-import com.ryan.wanandroid.core.CoreInit
+import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import per.goweii.ponyo.crash.Crash

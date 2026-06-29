@@ -3,13 +3,14 @@ package com.ryan.wanandroid.core.base;
 import android.content.Context;
 import android.content.res.Configuration;
 
+import com.ryan.wanandroid.utils.LogUtils;
+import com.ryan.wanandroid.utils.Utils;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import io.reactivex.functions.Consumer;
 import io.reactivex.plugins.RxJavaPlugins;
-import com.ryan.wanandroid.utils.LogUtils;
-import com.ryan.wanandroid.utils.Utils;
 
 /**
  * 描述：

@@ -12,9 +12,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.CopiedTextProcessor;
-import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
 
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;

@@ -14,10 +14,10 @@ import com.ryan.devdroid.common.ext.ContextExtKt;
 import com.ryan.devdroid.common.ext.EncodingExtKt;
 import com.ryan.devdroid.common.ext.FileExtKt;
 import com.ryan.devdroid.common.ext.FormatExtKt;
-import com.ryan.wanandroid.common.toast.ToastMaker;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.toast.ToastMaker;
 import com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity;
+import com.ryan.wanandroid.utils.ResUtils;
 
 import java.io.File;
 

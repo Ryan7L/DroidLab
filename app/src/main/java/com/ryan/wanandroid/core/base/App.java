@@ -13,10 +13,10 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.wanandroid.utils.ProcessUtils;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import com.ryan.wanandroid.utils.ProcessUtils;
 
 /**
  * @author Cuizhen

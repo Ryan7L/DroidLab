@@ -5,24 +5,24 @@ import android.content.Intent
 import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.devdroid.common.ext.copy
+import com.ryan.devdroid.common.widget.BravhLoadMoreView
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.dialog.TipDialog
+import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.core.utils.ext.collectIn
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.utils.CopyUtils
-import com.ryan.wanandroid.utils.IntentUtils
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityReadRecordBinding
 import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.module.mine.adapter.ReadRecordAdapter
 import com.ryan.wanandroid.module.mine.vm.ReadRecordViewModel
+import com.ryan.wanandroid.utils.IntentUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.devdroid.common.widget.BravhLoadMoreView
-import com.ryan.wanandroid.common.dialog.TipDialog
-import com.ryan.wanandroid.common.toast.ToastMaker
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -118,7 +118,7 @@ class ReadRecordActivity : BaseMvvmActivity() {
                             .open(this@ReadRecordActivity)
                     }
                     R.id.tv_copy -> {
-                        CopyUtils.copyText(item.link)
+                        item.link.copy()
                         ToastMaker.showShort(getString(R.string.copied))
                     }
                     R.id.tv_open -> {

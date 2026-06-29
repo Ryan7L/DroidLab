@@ -6,15 +6,15 @@ import android.os.Build;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.wanandroid.common.dialog.PermissionDialog;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
+
 import java.util.Arrays;
 
 import per.goweii.anypermission.AnyPermission;
 import per.goweii.anypermission.RequestInterceptor;
 import per.goweii.anypermission.RequestListener;
 import per.goweii.anypermission.RuntimeRequester;
-
-import com.ryan.wanandroid.common.dialog.PermissionDialog;
-import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 /**
  * @author CuiZhen

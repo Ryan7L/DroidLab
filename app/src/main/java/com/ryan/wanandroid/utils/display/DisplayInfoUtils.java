@@ -8,9 +8,9 @@ import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.WindowManager;
 
-import java.lang.reflect.Method;
-
 import com.ryan.wanandroid.utils.Utils;
+
+import java.lang.reflect.Method;
 
 /**
  * 显示相关帮助类

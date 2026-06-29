@@ -5,12 +5,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.OnPageChangeListener
 import com.chad.library.adapter.base.BaseQuickAdapter
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.core.utils.ext.collectIn
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.utils.listener.SimpleListener
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentMessageReadedBinding
 import com.ryan.wanandroid.event.MessageDeleteEvent
 import com.ryan.wanandroid.module.main.model.ListBean
@@ -19,6 +18,7 @@ import com.ryan.wanandroid.module.mine.model.MessageBean
 import com.ryan.wanandroid.module.mine.vm.MessageViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

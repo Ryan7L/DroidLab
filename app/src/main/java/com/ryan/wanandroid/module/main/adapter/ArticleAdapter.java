@@ -16,8 +16,10 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
-import com.ryan.wanandroid.utils.StringUtils;
-import com.ryan.wanandroid.utils.listener.OnClickListener2;
+import com.ryan.devdroid.common.core.web.cache.HtmlCacheManager;
+import com.ryan.devdroid.common.ext.StringExtKt;
+import com.ryan.devdroid.common.widget.BravhLoadMoreView;
+import com.ryan.devdroid.common.widget.CollectView;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
 import com.ryan.wanandroid.event.CollectionEvent;
@@ -28,9 +30,7 @@ import com.ryan.wanandroid.module.main.model.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
-import com.ryan.devdroid.common.core.web.cache.HtmlCacheManager;
-import com.ryan.devdroid.common.widget.BravhLoadMoreView;
-import com.ryan.devdroid.common.widget.CollectView;
+import com.ryan.wanandroid.utils.listener.OnClickListener2;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -350,7 +350,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
             tv_desc.setVisibility(View.VISIBLE);
             tv_title.setSingleLine(true);
             String desc = Html.fromHtml(item.getDesc()).toString();
-            desc = StringUtils.removeAllBank(desc, 2);
+            desc = StringExtKt.removeAllBlank(desc, 2);
             tv_desc.setText(desc);
         }
         tv_chapter_name.setText(Html.fromHtml(formatChapterName(item.getSuperChapterName(), item.getChapterName())));
@@ -362,9 +362,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         tv_chapter_name.setOnClickListener(new OnClickListener2() {
             @Override
             public void onClick2(View v) {
-                KnowledgeArticleActivity.start(v.getContext(),
-                        item.getSuperChapterId(), item.getSuperChapterName(),
-                        item.getChapterId());
+                KnowledgeArticleActivity.start(v.getContext(), item.getSuperChapterId(), item.getSuperChapterName(), item.getChapterId());
             }
         });
         tv_author.setOnClickListener(new OnClickListener2() {

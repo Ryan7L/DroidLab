@@ -15,11 +15,12 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
+import com.ryan.droidlab.ui.R;
+
 import java.lang.reflect.Field;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
-import com.ryan.droidlab.ui.R;
 
 /**
  * Toast的工具类

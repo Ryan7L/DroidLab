@@ -15,16 +15,16 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
+import com.ryan.devdroid.common.ext.ContextExtKt;
+import com.ryan.wanandroid.utils.UriUtils;
+import com.ryan.wanandroid.utils.Utils;
+
 import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-
-import com.ryan.devdroid.common.ext.ContextExtKt;
-import com.ryan.wanandroid.utils.UriUtils;
-import com.ryan.wanandroid.utils.Utils;
 
 /**
  * @author CuiZhen

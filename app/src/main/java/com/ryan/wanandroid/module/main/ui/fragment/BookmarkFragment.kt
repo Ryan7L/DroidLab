@@ -2,6 +2,8 @@ package com.ryan.wanandroid.module.main.ui.fragment
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.devdroid.common.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.core.utils.ext.collectIn
@@ -18,8 +20,6 @@ import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toError
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toLoading
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.devdroid.common.widget.BravhLoadMoreView
-import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import kotlinx.coroutines.CoroutineScope

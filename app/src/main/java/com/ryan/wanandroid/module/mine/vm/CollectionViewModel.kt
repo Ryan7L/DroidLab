@@ -1,8 +1,9 @@
 package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.ArticleBean
@@ -10,7 +11,6 @@ import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.mine.model.MineRequest
-import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

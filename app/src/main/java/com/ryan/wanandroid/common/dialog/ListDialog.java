@@ -13,6 +13,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
+import com.ryan.droidlab.ui.R;
+import com.ryan.wanandroid.utils.ResUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,8 +23,6 @@ import java.util.List;
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.widget.SwipeLayout;
-import com.ryan.droidlab.ui.R;
-import com.ryan.wanandroid.utils.ResUtils;
 
 /**
  * @author CuiZhen

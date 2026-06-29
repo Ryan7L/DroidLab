@@ -9,15 +9,15 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.activity.viewModels
+import com.ryan.devdroid.common.ext.setTextWithSelection
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.utils.EditTextUtils
-import com.ryan.wanandroid.utils.InputMethodUtils
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivitySearchBinding
 import com.ryan.wanandroid.module.home.ui.fragment.SearchHistoryFragment
 import com.ryan.wanandroid.module.home.ui.fragment.SearchResultFragment
 import com.ryan.wanandroid.module.home.vm.SearchViewModel
+import com.ryan.wanandroid.utils.InputMethodUtils
 import per.goweii.actionbarex.common.ActionIconView
 
 /**
@@ -28,40 +28,40 @@ import per.goweii.actionbarex.common.ActionIconView
 class SearchActivity : BaseMvvmActivity() {
     override val vb: ActivitySearchBinding by viewBinding(ActivitySearchBinding::inflate)
     override val vm: SearchViewModel by viewModels()
-
+    
     companion object {
         @JvmStatic
         fun start(context: Context) {
             context.startActivity(Intent(context, SearchActivity::class.java))
         }
     }
-
+    
     private lateinit var mSearchHistoryFragment: SearchHistoryFragment
     private lateinit var mSearchResultFragment: SearchResultFragment
-
+    
     private var mIsResultPage = false
-
-
+    
+    
     override fun initViews() {
         val aivBack = vb.ab.getView<ActionIconView>(R.id.aiv_back)
         val aivClear = vb.ab.getView<ActionIconView>(R.id.aiv_clear)
         val aivSearch = vb.ab.getView<ActionIconView>(R.id.aiv_search)
         val etSearch = vb.ab.getView<EditText>(R.id.et_search)
-
+        
         aivBack.setOnClickListener {
             if (mIsResultPage) showHistoryFragment() else finish()
         }
-
+        
         aivSearch.setOnClickListener {
             search(etSearch.text.toString())
         }
-
+        
         aivClear.setOnClickListener {
             etSearch.setText("")
             InputMethodUtils.hide(etSearch)
             etSearch.clearFocus()
         }
-
+        
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
@@ -76,7 +76,7 @@ class SearchActivity : BaseMvvmActivity() {
                 }
             }
         })
-
+        
         etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 search(etSearch.text.toString())
@@ -85,10 +85,10 @@ class SearchActivity : BaseMvvmActivity() {
                 false
             }
         }
-
+        
         val fm = supportFragmentManager
         val transaction = fm.beginTransaction()
-
+        
         val existingHistory = fm.findFragmentByTag(SearchHistoryFragment::class.java.name)
         mSearchHistoryFragment = if (existingHistory == null) {
             SearchHistoryFragment.create().also {
@@ -97,7 +97,7 @@ class SearchActivity : BaseMvvmActivity() {
         } else {
             existingHistory as SearchHistoryFragment
         }
-
+        
         val existingResult = fm.findFragmentByTag(SearchResultFragment::class.java.name)
         mSearchResultFragment = if (existingResult == null) {
             SearchResultFragment.create().also {
@@ -106,14 +106,14 @@ class SearchActivity : BaseMvvmActivity() {
         } else {
             existingResult as SearchResultFragment
         }
-
+        
         transaction.show(mSearchHistoryFragment)
         transaction.hide(mSearchResultFragment)
         transaction.commit()
     }
-
+    
     override fun loadData() {}
-
+    
     override fun onBackPressed() {
         if (mIsResultPage) {
             showHistoryFragment()
@@ -121,7 +121,7 @@ class SearchActivity : BaseMvvmActivity() {
             super.onBackPressed()
         }
     }
-
+    
     fun search(key: String) {
         val etSearch = vb.ab.getView<EditText>(R.id.et_search)
         InputMethodUtils.hide(etSearch)
@@ -130,28 +130,25 @@ class SearchActivity : BaseMvvmActivity() {
             showHistoryFragment()
             mSearchResultFragment.clear()
         } else {
-            EditTextUtils.setTextWithSelection(etSearch, key)
+            etSearch.setTextWithSelection(key)
             showResultFragment()
+            
             mSearchHistoryFragment.addHistory(key)
             mSearchResultFragment.search(key)
         }
     }
-
+    
     private fun showHistoryFragment() {
         if (!mIsResultPage) return
         mIsResultPage = false
-        supportFragmentManager.beginTransaction()
-            .hide(mSearchResultFragment)
-            .show(mSearchHistoryFragment)
-            .commit()
+        supportFragmentManager.beginTransaction().hide(mSearchResultFragment)
+            .show(mSearchHistoryFragment).commit()
     }
-
+    
     private fun showResultFragment() {
         if (mIsResultPage) return
         mIsResultPage = true
-        supportFragmentManager.beginTransaction()
-            .hide(mSearchHistoryFragment)
-            .show(mSearchResultFragment)
-            .commit()
+        supportFragmentManager.beginTransaction().hide(mSearchHistoryFragment)
+            .show(mSearchResultFragment).commit()
     }
 }

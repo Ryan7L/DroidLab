@@ -9,8 +9,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
+import com.ryan.devdroid.common.ext.EditTextExtKt;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.EditTextUtils;
 import com.ryan.wanandroid.utils.ResUtils;
 
 /**
@@ -126,7 +126,7 @@ public class PasswordInputView extends InputView {
             getEditText().setTransformationMethod(HideReturnsTransformationMethod.getInstance());
             mIcEyeIcon.setColorFilter(mViewColorFocus);
         }
-        EditTextUtils.setTextWithSelection(getEditText(), getEditText().getText().toString());
+        EditTextExtKt.setTextWithSelection(getEditText(), getEditText().getText().toString());
     }
 
     @Override

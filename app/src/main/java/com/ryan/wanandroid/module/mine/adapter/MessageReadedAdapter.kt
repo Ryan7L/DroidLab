@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter.base.BaseViewHolder
 import com.daimajia.swipe.SwipeLayout
 import com.daimajia.swipe.SwipeLayout.SwipeListener
-import com.ryan.wanandroid.utils.StringUtils
+import com.ryan.devdroid.common.ext.removeAllBlank
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.module.mine.model.MessageBean
 
@@ -14,12 +14,13 @@ import com.ryan.wanandroid.module.mine.model.MessageBean
  * @author CuiZhen
  * @date 2020/5/16
  */
-class MessageReadedAdapter : com.chad.library.adapter.base.BaseQuickAdapter<MessageBean, BaseViewHolder>(
+class MessageReadedAdapter :
+    com.chad.library.adapter.base.BaseQuickAdapter<MessageBean, BaseViewHolder>(
         R.layout.rv_item_message_readed
-) {
-
+    ) {
+    
     private val mUnCloseList: ArrayList<SwipeLayout> = ArrayList()
-
+    
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -31,7 +32,7 @@ class MessageReadedAdapter : com.chad.library.adapter.base.BaseQuickAdapter<Mess
             }
         })
     }
-
+    
     fun closeAll(layout: SwipeLayout?) {
         for (swipeLayout in mUnCloseList) {
             if (layout === swipeLayout) {
@@ -43,28 +44,28 @@ class MessageReadedAdapter : com.chad.library.adapter.base.BaseQuickAdapter<Mess
             swipeLayout.close()
         }
     }
-
+    
     override fun convert(helper: BaseViewHolder, item: MessageBean) {
         val sl = helper.getView<SwipeLayout>(R.id.sl)
         sl.addSwipeListener(object : SwipeListener {
             override fun onStartOpen(layout: SwipeLayout) {
                 closeAll(layout)
             }
-
+            
             override fun onOpen(layout: SwipeLayout) {
                 mUnCloseList.add(layout)
             }
-
+            
             override fun onStartClose(layout: SwipeLayout) {}
             override fun onClose(layout: SwipeLayout) {
                 mUnCloseList.remove(layout)
             }
-
+            
             override fun onUpdate(layout: SwipeLayout, leftOffset: Int, topOffset: Int) {}
             override fun onHandRelease(layout: SwipeLayout, xvel: Float, yvel: Float) {}
         })
         helper.addOnClickListener(R.id.rl_message, R.id.tv_delete)
-
+        
         if (TextUtils.isEmpty(item.tag)) {
             helper.setGone(R.id.tv_tag, false)
         } else {
@@ -75,7 +76,7 @@ class MessageReadedAdapter : com.chad.library.adapter.base.BaseQuickAdapter<Mess
         helper.setText(R.id.tv_data, item.niceDate)
         helper.setText(R.id.tv_detail, item.title)
         var content: String = Html.fromHtml(item.message).toString()
-        content = StringUtils.removeAllBank(content, 2)
+        content = content.removeAllBlank(2)
         helper.setGone(R.id.tv_content, content.isNotEmpty())
         helper.setText(R.id.tv_content, content)
     }

@@ -3,11 +3,10 @@ package com.ryan.wanandroid.core.utils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.wanandroid.core.common.Config;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.listener.OnLoadMoreListener;
 import com.scwang.smart.refresh.layout.listener.OnRefreshListener;
-
-import com.ryan.wanandroid.core.common.Config;
 
 /**
  * 刷新的辅助类

@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.module.knowledge.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestCallback
@@ -9,7 +10,6 @@ import com.ryan.wanandroid.module.knowledge.model.KnowledgeRequest
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
-import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

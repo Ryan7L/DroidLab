@@ -11,8 +11,8 @@ import android.widget.EditText;
 
 import androidx.appcompat.widget.AppCompatTextView;
 
+import com.ryan.devdroid.common.ext.EditTextExtKt;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.EditTextUtils;
 
 /**
  * @author CuiZhen
@@ -40,11 +40,7 @@ public class SubmitView extends AppCompatTextView implements TextWatcher {
 
     private void initAttrs(AttributeSet attrs) {
         TypedArray typedArray = getContext().obtainStyledAttributes(attrs, R.styleable.SubmitView);
-        mBindIds = new int[]{
-                typedArray.getResourceId(R.styleable.SubmitView_sv_bindEditText1, NO_ID),
-                typedArray.getResourceId(R.styleable.SubmitView_sv_bindEditText2, NO_ID),
-                typedArray.getResourceId(R.styleable.SubmitView_sv_bindEditText3, NO_ID)
-        };
+        mBindIds = new int[]{typedArray.getResourceId(R.styleable.SubmitView_sv_bindEditText1, NO_ID), typedArray.getResourceId(R.styleable.SubmitView_sv_bindEditText2, NO_ID), typedArray.getResourceId(R.styleable.SubmitView_sv_bindEditText3, NO_ID)};
         typedArray.recycle();
     }
 
@@ -76,7 +72,7 @@ public class SubmitView extends AppCompatTextView implements TextWatcher {
         }
         for (EditText et : mEditTexts) {
             if (et != null) {
-                EditTextUtils.setTextWithSelection(et, et.getText().toString());
+                EditTextExtKt.setTextWithSelection(et, et.getText().toString());
             }
         }
     }

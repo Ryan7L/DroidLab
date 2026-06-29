@@ -5,10 +5,10 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 
 import com.ryan.devdroid.common.core.cdkey.CDKeyUtils;
+import com.ryan.devdroid.common.ext.StringExtKt;
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.toast.ToastMaker;
-import com.ryan.wanandroid.utils.CopyUtils;
 import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 
@@ -40,7 +40,7 @@ public class CreateCDKeyWanPwd implements IWanPwd {
                 s.append(ResUtils.getString(R.string.this_is_an_activation_code_passcode));
                 s.append(String.format(BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_CDKEY, cdkey));
                 s.append(ResUtils.getString(R.string.open_the_most_beautiful_android_client_to_activate));
-                CopyUtils.copyText(s.toString());
+                StringExtKt.copy(s.toString());
                 ToastMaker.showShort(ResUtils.getString(R.string.copied));
             }
         };

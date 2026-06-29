@@ -1,14 +1,14 @@
 package com.ryan.wanandroid.utils;
 
-import com.ryan.wanandroid.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.utils.listener.SimpleListener;
+import com.ryan.devdroid.common.widget.CollectView;
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
 import com.ryan.wanandroid.db.model.ReadLaterModel;
 import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.devdroid.common.widget.CollectView;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.listener.SimpleListener;
 
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.base.BaseBean;

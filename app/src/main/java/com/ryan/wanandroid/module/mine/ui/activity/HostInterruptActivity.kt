@@ -7,12 +7,12 @@ import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.viewpager.widget.ViewPager
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.databinding.ActivityHostInterruptBinding
 import com.ryan.wanandroid.module.mine.ui.fragment.HostBlackFragment
 import com.ryan.wanandroid.module.mine.ui.fragment.HostWhiteFragment

@@ -8,8 +8,8 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.common.WanApp
+import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection

@@ -3,8 +3,6 @@ package com.ryan.wanandroid.module.main.vm
 import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.utils.listener.SimpleCallback
-import com.ryan.wanandroid.utils.listener.SimpleListener
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.db.model.ReadLaterModel
@@ -17,6 +15,8 @@ import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.CollectArticleEntity
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean
 import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.utils.listener.SimpleCallback
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch

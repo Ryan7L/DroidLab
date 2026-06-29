@@ -10,16 +10,17 @@ import androidx.activity.viewModels
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.core.web.WebHolder
+import com.ryan.devdroid.common.core.web.view.WebContainer
+import com.ryan.devdroid.common.ext.copy
+import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.utils.ext.collectIn
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.utils.CopyUtils
-import com.ryan.wanandroid.utils.InputMethodUtils
-import com.ryan.wanandroid.utils.IntentUtils
-import com.ryan.wanandroid.utils.LogUtils
-import com.ryan.wanandroid.utils.listener.OnClickListener2
-import com.ryan.wanandroid.BuildConfig
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityWebBinding
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
@@ -29,11 +30,10 @@ import com.ryan.wanandroid.module.main.dialog.WebQuickDialog
 import com.ryan.wanandroid.module.main.model.CollectArticleEntity
 import com.ryan.wanandroid.module.main.vm.WebViewModel
 import com.ryan.wanandroid.utils.GuideSPUtils
-import com.ryan.devdroid.common.core.router.Router
-import com.ryan.devdroid.common.core.web.WebHolder
-import com.ryan.devdroid.common.core.web.view.WebContainer
-import com.ryan.devdroid.common.widget.CollectView
-import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.utils.InputMethodUtils
+import com.ryan.wanandroid.utils.IntentUtils
+import com.ryan.wanandroid.utils.LogUtils
+import com.ryan.wanandroid.utils.listener.OnClickListener2
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.anylayer.Layer
 import per.goweii.swipeback.SwipeBackAbility
@@ -276,7 +276,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             mWebQuickDialog =
                 WebQuickDialog(vb.ab, object : WebQuickDialog.OnQuickClickListener {
                     override fun onCopyLink() {
-                        CopyUtils.copyText(mWebHolder.url)
+                        mWebHolder.url.copy()
                         ToastMaker.showShort(getString(R.string.copied))
                     }
 
@@ -294,7 +294,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                         )
                         val s = StringBuilder().append(String.format(content, key))
                         LogUtils.d("UserPageActivity", s)
-                        CopyUtils.copyText(s.toString())
+                        s.toString().copy()
                         ToastMaker.showShort(getString(R.string.copied))
                     }
                 }).apply {

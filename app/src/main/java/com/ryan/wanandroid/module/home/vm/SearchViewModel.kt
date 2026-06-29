@@ -2,6 +2,7 @@ package com.ryan.wanandroid.module.home.vm
 
 import androidx.annotation.IntRange
 import androidx.lifecycle.viewModelScope
+import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
@@ -12,7 +13,6 @@ import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.utils.SearchHistoryUtils
 import com.ryan.wanandroid.utils.SettingUtils
-import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

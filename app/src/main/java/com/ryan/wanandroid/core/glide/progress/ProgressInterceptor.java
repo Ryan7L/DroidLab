@@ -4,6 +4,8 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.wanandroid.utils.LogUtils;
+
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -14,7 +16,6 @@ import java.util.Map;
 import okhttp3.Interceptor;
 import okhttp3.Request;
 import okhttp3.Response;
-import com.ryan.wanandroid.utils.LogUtils;
 
 /**
  * 描述：加载进度拦截器替换ProgressResponseBody

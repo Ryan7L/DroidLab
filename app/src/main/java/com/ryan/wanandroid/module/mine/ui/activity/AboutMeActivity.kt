@@ -16,25 +16,25 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.activity.viewModels
 import com.daimajia.swipe.SwipeLayout
+import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.ext.copy
+import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.glide.GlideHelper
 import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.core.utils.ext.collectIn
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.utils.AppInfoUtils
-import com.ryan.wanandroid.utils.AppOpenUtils
-import com.ryan.wanandroid.utils.CopyUtils
-import com.ryan.wanandroid.utils.LogUtils
-import com.ryan.wanandroid.utils.RandomUtils
-import com.ryan.wanandroid.BuildConfig
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
 import com.ryan.wanandroid.module.mine.model.AboutMeBean
 import com.ryan.wanandroid.module.mine.vm.AboutMeViewModel
+import com.ryan.wanandroid.utils.AppInfoUtils
+import com.ryan.wanandroid.utils.AppOpenUtils
 import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.wanandroid.utils.LogUtils
+import com.ryan.wanandroid.utils.RandomUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.devdroid.common.core.router.Router
-import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
@@ -117,7 +117,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             )
             val s = String.format(content, key)
             LogUtils.d("UserPageActivity", s)
-            CopyUtils.copyText(s)
+            s.copy()
             ToastMaker.showShort(getString(R.string.copied))
         }
 
@@ -304,7 +304,7 @@ class AboutMeActivity : BaseMvvmActivity() {
         if (AppInfoUtils.isAppInstalled(this, AppInfoUtils.PackageName.QQ)) {
             if (AppOpenUtils.openQQChat(this, bean.qq)) return
         }
-        CopyUtils.copyText(bean.qq)
+        bean.qq.copy()
         ToastMaker.showShort(getString(R.string.copied))
     }
 
@@ -315,7 +315,7 @@ class AboutMeActivity : BaseMvvmActivity() {
                 if (AppOpenUtils.joinQQGroup(this, bean.qq_group_key)) return
             }
         }
-        CopyUtils.copyText(bean.qq_group)
+        bean.qq_group.copy()
         ToastMaker.showShort(getString(R.string.copied))
     }
 

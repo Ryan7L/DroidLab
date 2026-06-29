@@ -5,9 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 
-import java.io.File;
-
 import com.ryan.wanandroid.utils.bitmap.BitmapUtils;
+
+import java.io.File;
 
 /**
  * @author CuiZhen

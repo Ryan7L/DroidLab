@@ -8,11 +8,12 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import per.goweii.anylayer.AnyLayer;
-import per.goweii.anylayer.Layer;
 import com.ryan.droidlab.ui.R;
 import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
+
+import per.goweii.anylayer.AnyLayer;
+import per.goweii.anylayer.Layer;
 
 /**
  * 描述：

@@ -1,9 +1,14 @@
 package com.ryan.devdroid.common.ext
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Environment
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import java.io.File
-
 
 
 /**
@@ -88,3 +93,131 @@ fun Context.getCacheDirSize(): String {
 fun Context.clearCacheDir() {
     cacheDirectory.deleteRecursively()
 }
+
+
+
+fun Context.openBrowser(url: String) {
+    runCatching {
+        Intent(Intent.ACTION_VIEW, url.toUri()).run {
+            startActivity(this)
+        }
+        
+    }
+}
+
+
+// ----------------------------------------------------------------
+// QQ
+// ----------------------------------------------------------------
+
+/** 打开指定 QQ 单聊页面 */
+fun Context.openQQChat(qq: String): Boolean = runCatching {
+    val uri = Uri.parse("mqqwpa://im/chat?chat_type=wpa&uin=$qq")
+    startActivity(Intent(Intent.ACTION_VIEW, uri).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    })
+    true
+}.getOrDefault(false)
+
+/** 打开指定 QQ 群聊页面 */
+fun Context.openQQGroup(group: String): Boolean = runCatching {
+    val uri = Uri.parse("mqqwpa://im/chat?chat_type=group&uin=$group")
+    startActivity(Intent(Intent.ACTION_VIEW, uri))
+    true
+}.getOrDefault(false)
+
+/**
+ * 通过官网生成的 Key 加入 QQ 群
+ * @param key 由 QQ 官网生成的 Key
+ */
+fun Context.joinQQGroup(key: String): Boolean = runCatching {
+    val uri =
+        Uri.parse("mqqopensdkapi://bizAgent/qm/qr?url=http%3A%2F%2Fqm.qq.com%2Fcgi-bin%2Fqm%2Fqr%3Ffrom%3Dapp%26p%3Dandroid%26k%3D$key")
+    startActivity(Intent().apply { data = uri })
+    true
+}.getOrDefault(false)
+
+/** 打开 QQ 首页 */
+fun Context.openQQ(): Boolean = openApp("com.tencent.mobileqq")
+
+// ----------------------------------------------------------------
+// 微信
+// ----------------------------------------------------------------
+
+/** 打开微信首页 */
+fun Context.openWechat(): Boolean = openApp("com.tencent.mm")
+
+/** 打开微信扫一扫 */
+fun Context.openWechatQRCode(): Boolean = openApp("com.tencent.mm") {
+    putExtra("LauncherUI.From.Scaner.Shortcut", true)
+}
+
+// ----------------------------------------------------------------
+// 支付宝
+// ----------------------------------------------------------------
+
+/** 打开支付宝首页 */
+fun Context.openAlipay(): Boolean = runCatching {
+    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("alipayqr://platformapi/startapp")))
+    true
+}.getOrDefault(false)
+
+/** 打开支付宝扫一扫 */
+fun Context.openAlipayScan(): Boolean = runCatching {
+    startActivity(
+        Intent(
+            Intent.ACTION_VIEW, Uri.parse("alipayqr://platformapi/startapp?saId=10000007")
+        )
+    )
+    true
+}.getOrDefault(false)
+
+// ----------------------------------------------------------------
+// 内部公共方法
+// ----------------------------------------------------------------
+
+/**
+ * 通过包名启动 App，启动前可通过 [block] 对 Intent 追加额外参数
+ * @param packageName 目标 App 包名
+ * @param block 对 Intent 的额外配置，可选
+ */
+private fun Context.openApp(packageName: String, block: Intent.() -> Unit = {}): Boolean =
+    runCatching {
+        val intent = packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        intent.apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            action = Intent.ACTION_VIEW
+            block()
+        }
+        startActivity(intent)
+        true
+    }.getOrDefault(false)
+
+/**
+ * 获取系统服务的 Context 扩展函数。
+ *
+ * 利用 reified 泛型在编译期推断服务类型，省去手动传入 serviceClass 或强转的样板代码。
+ *
+ *
+ * @return 对应的系统服务实例，服务不存在时返回 null
+ */
+inline fun <reified T> Context.systemService(): T? =
+    ContextCompat.getSystemService(this, T::class.java)
+/**
+ * 获取Application级系统服务的 Context 扩展函数。
+ *
+ * 利用 reified 泛型在编译期推断服务类型，省去手动传入 serviceClass 或强转的样板代码。
+ *
+ *
+ * @return 对应的系统服务实例，服务不存在时返回 null
+ */
+inline fun <reified T> Context.appSystemService(): T? {
+    return applicationContext.systemService<T>()
+}
+
+/**
+ * 复制文本到剪贴板
+ *
+ * @param text 复制到剪贴板的文本
+ */
+fun Context.copy(text: String) = systemService<ClipboardManager>()?.setPrimaryClip(ClipData.newPlainText(null, text))
