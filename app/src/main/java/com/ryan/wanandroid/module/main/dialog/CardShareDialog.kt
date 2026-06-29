@@ -12,10 +12,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.droidlab.core.permission.PermissionUtils
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.ShareUtils
-import com.ryan.droidlab.utils.bitmap.BitmapUtils
+import com.ryan.wanandroid.core.permission.PermissionUtils
+import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.utils.ShareUtils
+import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import com.ryan.wanandroid.R
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper

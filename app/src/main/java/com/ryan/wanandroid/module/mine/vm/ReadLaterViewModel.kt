@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import kotlinx.coroutines.flow.MutableSharedFlow

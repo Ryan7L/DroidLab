@@ -1,7 +1,7 @@
 package com.ryan.devdroid.common.core.web
 
 import android.webkit.ValueCallback
-import com.ryan.droidlab.utils.LogUtils
+import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.devdroid.common.core.web.view.ResuableWebView
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock

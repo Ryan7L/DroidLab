@@ -5,7 +5,7 @@ import android.annotation.SuppressLint;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.droidlab.core.base.BaseEntity;
+import com.ryan.wanandroid.core.base.BaseEntity;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;

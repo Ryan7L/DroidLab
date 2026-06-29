@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.module.main.ui.activity
 
 import androidx.activity.viewModels
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityArticleListBinding
 import com.ryan.wanandroid.module.main.model.ChapterBean
 

@@ -13,7 +13,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.R;
 
 /**

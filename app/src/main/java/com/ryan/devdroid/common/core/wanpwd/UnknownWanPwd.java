@@ -2,7 +2,7 @@ package com.ryan.devdroid.common.core.wanpwd;
 
 import androidx.annotation.Nullable;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.devdroid.common.core.router.RouterMap;
 

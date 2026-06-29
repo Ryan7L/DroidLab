@@ -8,11 +8,11 @@ import androidx.fragment.app.activityViewModels
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.flexbox.FlexboxLayoutManager
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.dialog.TipDialog
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.core.utils.ext.collectIn
+import com.ryan.wanandroid.core.utils.ext.viewBinding
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
 import com.ryan.wanandroid.module.home.model.HotKeyBean
 import com.ryan.wanandroid.module.home.ui.activity.SearchActivity

@@ -7,10 +7,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.kennyc.view.MultiStateView
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.utils.LogUtils
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.core.utils.ext.collectIn
+import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
 import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.module.main.model.CoinInfoBean

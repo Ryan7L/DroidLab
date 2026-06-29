@@ -10,11 +10,12 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.droidlab.ui.toast.ToastMaker;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.droidlab.utils.coder.MD5Coder;
-import com.ryan.droidlab.utils.file.CacheUtils;
-import com.ryan.droidlab.utils.file.FileUtils;
+import com.ryan.devdroid.common.ext.FormatExtKt;
+import com.ryan.wanandroid.common.toast.ToastMaker;
+import com.ryan.wanandroid.utils.ResUtils;
+import com.ryan.wanandroid.utils.coder.MD5Coder;
+import com.ryan.wanandroid.utils.file.CacheUtils;
+import com.ryan.wanandroid.utils.file.FileUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity;
 
@@ -54,19 +55,11 @@ public class DownloadDialog {
 
     private OnDismissListener mOnDismissListener;
 
-    public static DownloadDialog with(Activity activity,
-                                      boolean isForce,
-                                      String url,
-                                      String urlBackup,
-                                      OnDismissListener onDismissListener) {
+    public static DownloadDialog with(Activity activity, boolean isForce, String url, String urlBackup, OnDismissListener onDismissListener) {
         return new DownloadDialog(activity, isForce, url, urlBackup, onDismissListener);
     }
 
-    private DownloadDialog(Activity activity,
-                           boolean isForce,
-                           String url,
-                           String urlBackup,
-                           OnDismissListener onDismissListener) {
+    private DownloadDialog(Activity activity, boolean isForce, String url, String urlBackup, OnDismissListener onDismissListener) {
         this.mActivity = activity;
         this.url = url;
         this.urlBackup = urlBackup;
@@ -83,126 +76,114 @@ public class DownloadDialog {
 
     private void startDownload(String url) {
         DownloadInfo info = DownloadInfo.create(url, CacheUtils.getCacheDir(), MD5Coder.encode(url) + ".apk");
-        mRxDownload = RxDownload.create(info)
-                .setProgressListener(new RxDownload.ProgressListener() {
-                    @Override
-                    public void onProgress(float progress, long downloadLength, long contentLength) {
-                        setProgress((int) (progress * 100));
-                    }
-                })
-                .setDownloadListener(new RxDownload.DownloadListener() {
-                    @Override
-                    public void onStarting(DownloadInfo info) {
-                        preDownload();
-                    }
+        mRxDownload = RxDownload.create(info).setProgressListener(new RxDownload.ProgressListener() {
+            @Override
+            public void onProgress(float progress, long downloadLength, long contentLength) {
+                setProgress((int) (progress * 100));
+            }
+        }).setDownloadListener(new RxDownload.DownloadListener() {
+            @Override
+            public void onStarting(DownloadInfo info) {
+                preDownload();
+            }
 
-                    @Override
-                    public void onDownloading(DownloadInfo info) {
-                        if (tvApkSize != null) {
-                            tvApkSize.setText(FileUtils.formatSize(info.contentLength));
-                        }
-                        if (tvLine != null) {
-                            tvLine.setVisibility(View.VISIBLE);
-                        }
-                    }
+            @Override
+            public void onDownloading(DownloadInfo info) {
+                if (tvApkSize != null) {
+                    tvApkSize.setText(FormatExtKt.formatFileSize(info.contentLength));
+                }
+                if (tvLine != null) {
+                    tvLine.setVisibility(View.VISIBLE);
+                }
+            }
 
-                    @Override
-                    public void onStopped(DownloadInfo info) {
-                    }
+            @Override
+            public void onStopped(DownloadInfo info) {
+            }
 
-                    @Override
-                    public void onCanceled(DownloadInfo info) {
-                    }
+            @Override
+            public void onCanceled(DownloadInfo info) {
+            }
 
-                    @Override
-                    public void onCompletion(DownloadInfo info) {
-                        mApk = new File(info.saveDirPath, info.saveFileName);
-                        if (isAutoInstall && tvState != null) {
-                            tvState.performClick();
-                        }
-                    }
+            @Override
+            public void onCompletion(DownloadInfo info) {
+                mApk = new File(info.saveDirPath, info.saveFileName);
+                if (isAutoInstall && tvState != null) {
+                    tvState.performClick();
+                }
+            }
 
-                    @Override
-                    public void onError(DownloadInfo info, Throwable e) {
-                        FileUtils.delete(new File(info.saveDirPath, info.saveFileName));
-                        retryCount++;
-                        if (retryCount <= 3) {
-                            startDownload(DownloadDialog.this.url);
-                        } else if (retryCount <= 6) {
-                            startDownload(DownloadDialog.this.urlBackup);
-                        } else {
-                            ToastMaker.showShort(mActivity.getString(R.string.download_update_failed_tips));
-                            dismiss();
-                        }
-                    }
-                })
-                .setSpeedListener(new RxDownload.SpeedListener() {
-                    @Override
-                    public void onSpeedChange(float bytesPerSecond, String speedFormat) {
-                        if (tvSpeed != null) {
-                            tvSpeed.setText(speedFormat);
-                        }
-                    }
-                });
+            @Override
+            public void onError(DownloadInfo info, Throwable e) {
+                FileUtils.delete(new File(info.saveDirPath, info.saveFileName));
+                retryCount++;
+                if (retryCount <= 3) {
+                    startDownload(DownloadDialog.this.url);
+                } else if (retryCount <= 6) {
+                    startDownload(DownloadDialog.this.urlBackup);
+                } else {
+                    ToastMaker.showShort(mActivity.getString(R.string.download_update_failed_tips));
+                    dismiss();
+                }
+            }
+        }).setSpeedListener(new RxDownload.SpeedListener() {
+            @Override
+            public void onSpeedChange(float bytesPerSecond, String speedFormat) {
+                if (tvSpeed != null) {
+                    tvSpeed.setText(speedFormat);
+                }
+            }
+        });
         mRxDownload.start();
     }
 
     private void showDialog() {
-        mAnyLayer = AnyLayer.dialog(mActivity)
-                .setContentView(R.layout.dialog_download)
-                .setBackgroundDimDefault()
-                .setGravity(Gravity.CENTER)
-                .setCancelableOnTouchOutside(false)
-                .setCancelableOnClickKeyBack(false)
-                .addOnBindDataListener(new Layer.OnBindDataListener() {
-                    @Override
-                    public void onBindData(@NonNull Layer layer) {
-                        ImageView ivClose = layer.requireView(R.id.iv_dialog_download_close);
-                        if (isForce) {
-                            ivClose.setVisibility(View.GONE);
-                        } else {
-                            ivClose.setVisibility(View.VISIBLE);
-                        }
-                        progressBar = layer.requireView(R.id.pb_dialog_download);
-                        tvProgress = layer.requireView(R.id.tv_dialog_download_progress);
-                        tvApkSize = layer.requireView(R.id.tv_dialog_download_apk_size);
-                        tvState = layer.requireView(R.id.tv_dialog_download_state);
-                        tvSpeed = layer.requireView(R.id.tv_dialog_download_speed);
-                        tvLine = layer.requireView(R.id.tv_dialog_download_line);
-                    }
-                })
-                .addOnClickListener(new Layer.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull Layer layer, @NonNull View v) {
-                        if (mApk == null) {
-                            return;
-                        }
-                        if (!isForce) {
-                            dismiss();
-                        }
-                        installApk();
-                    }
-                }, R.id.tv_dialog_download_state)
-                .addOnClickListener(new Layer.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull Layer layer, @NonNull View v) {
-                        if (!isForce) {
-                            dismiss();
-                        }
-                    }
-                }, R.id.iv_dialog_download_close)
-                .addOnDismissListener(new Layer.OnDismissListener() {
-                    @Override
-                    public void onPreDismiss(@NonNull Layer layer) {
-                    }
+        mAnyLayer = AnyLayer.dialog(mActivity).setContentView(R.layout.dialog_download).setBackgroundDimDefault().setGravity(Gravity.CENTER).setCancelableOnTouchOutside(false).setCancelableOnClickKeyBack(false).addOnBindDataListener(new Layer.OnBindDataListener() {
+            @Override
+            public void onBindData(@NonNull Layer layer) {
+                ImageView ivClose = layer.requireView(R.id.iv_dialog_download_close);
+                if (isForce) {
+                    ivClose.setVisibility(View.GONE);
+                } else {
+                    ivClose.setVisibility(View.VISIBLE);
+                }
+                progressBar = layer.requireView(R.id.pb_dialog_download);
+                tvProgress = layer.requireView(R.id.tv_dialog_download_progress);
+                tvApkSize = layer.requireView(R.id.tv_dialog_download_apk_size);
+                tvState = layer.requireView(R.id.tv_dialog_download_state);
+                tvSpeed = layer.requireView(R.id.tv_dialog_download_speed);
+                tvLine = layer.requireView(R.id.tv_dialog_download_line);
+            }
+        }).addOnClickListener(new Layer.OnClickListener() {
+            @Override
+            public void onClick(@NonNull Layer layer, @NonNull View v) {
+                if (mApk == null) {
+                    return;
+                }
+                if (!isForce) {
+                    dismiss();
+                }
+                installApk();
+            }
+        }, R.id.tv_dialog_download_state).addOnClickListener(new Layer.OnClickListener() {
+            @Override
+            public void onClick(@NonNull Layer layer, @NonNull View v) {
+                if (!isForce) {
+                    dismiss();
+                }
+            }
+        }, R.id.iv_dialog_download_close).addOnDismissListener(new Layer.OnDismissListener() {
+            @Override
+            public void onPreDismiss(@NonNull Layer layer) {
+            }
 
-                    @Override
-                    public void onPostDismiss(@NonNull Layer layer) {
-                        if (mOnDismissListener != null) {
-                            mOnDismissListener.onDismiss();
-                        }
-                    }
-                });
+            @Override
+            public void onPostDismiss(@NonNull Layer layer) {
+                if (mOnDismissListener != null) {
+                    mOnDismissListener.onDismiss();
+                }
+            }
+        });
         mAnyLayer.show();
     }
 

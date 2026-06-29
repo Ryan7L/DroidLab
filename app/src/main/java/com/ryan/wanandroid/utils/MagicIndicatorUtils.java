@@ -9,10 +9,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
-import com.ryan.droidlab.core.adapter.MultiFragmentPagerAdapter;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.droidlab.utils.display.DisplayInfoUtils;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.core.adapter.MultiFragmentPagerAdapter;
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
 
 import net.lucode.hackware.magicindicator.MagicIndicator;

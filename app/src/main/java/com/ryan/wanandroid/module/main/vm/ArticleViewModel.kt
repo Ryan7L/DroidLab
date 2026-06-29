@@ -2,7 +2,7 @@ package com.ryan.wanandroid.module.main.vm
 
 import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.event.CollectionEvent

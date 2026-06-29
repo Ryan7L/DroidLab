@@ -7,8 +7,8 @@ import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.droidlab.utils.InputMethodUtils;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.InputMethodUtils;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
 
 import per.goweii.anylayer.AnyLayer;

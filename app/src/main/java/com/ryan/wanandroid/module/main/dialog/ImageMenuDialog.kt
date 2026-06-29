@@ -8,11 +8,11 @@ import android.graphics.drawable.BitmapDrawable
 import android.view.Gravity
 import android.widget.TextView
 import com.github.chrisbanes.photoview.PhotoView
-import com.ryan.droidlab.core.permission.PermissionUtils
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.bitmap.BitmapUtils
-import com.ryan.droidlab.utils.ext.gone
-import com.ryan.droidlab.utils.ext.visible
+import com.ryan.wanandroid.core.permission.PermissionUtils
+import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.utils.bitmap.BitmapUtils
+import com.ryan.wanandroid.utils.ext.gone
+import com.ryan.wanandroid.utils.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.anylayer.dialog.DialogLayer

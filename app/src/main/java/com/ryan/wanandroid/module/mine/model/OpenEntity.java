@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.module.mine.model;
 
-import com.ryan.droidlab.core.base.BaseEntity;
+import com.ryan.wanandroid.core.base.BaseEntity;
 
 /**
  * @author CuiZhen

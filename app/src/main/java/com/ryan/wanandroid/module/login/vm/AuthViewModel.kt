@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.module.login.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.login.model.LoginBean
 import com.ryan.wanandroid.module.login.model.LoginRequest

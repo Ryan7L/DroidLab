@@ -2,7 +2,7 @@ package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
 import com.google.gson.stream.MalformedJsonException
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.ListBean
 import com.ryan.wanandroid.module.mine.model.MessageBean

@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.os.PersistableBundle
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.droidlab.utils.LogUtils
+import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.common.WanApp
 import com.ryan.wanandroid.utils.ThemeUtils
 import per.goweii.anypermission.AnyPermission

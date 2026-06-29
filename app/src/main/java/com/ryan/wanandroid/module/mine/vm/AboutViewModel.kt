@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.main.model.MainRequest
 import com.ryan.wanandroid.module.main.model.UpdateBean

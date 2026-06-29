@@ -12,10 +12,10 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.ViewPager;
 
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.droidlab.utils.display.DisplayInfoUtils;
-import com.ryan.droidlab.utils.listener.OnClickListener2;
-import com.ryan.droidlab.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.ResUtils;
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
+import com.ryan.wanandroid.utils.listener.OnClickListener2;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.adapter.WebDialogPagerAdapter;
 import com.ryan.wanandroid.module.main.model.ArticleBean;

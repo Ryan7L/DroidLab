@@ -38,8 +38,8 @@ import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewFeature;
 
-import com.ryan.droidlab.utils.LogUtils;
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.utils.LogUtils;
+import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.WanApp;
 import com.ryan.wanandroid.module.main.dialog.ImagePreviewDialog;

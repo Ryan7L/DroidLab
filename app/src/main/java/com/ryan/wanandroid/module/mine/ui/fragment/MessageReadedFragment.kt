@@ -5,11 +5,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.OnPageChangeListener
 import com.chad.library.adapter.base.BaseQuickAdapter
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.utils.SmartRefreshUtils
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.core.utils.SmartRefreshUtils
+import com.ryan.wanandroid.core.utils.ext.collectIn
+import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentMessageReadedBinding
 import com.ryan.wanandroid.event.MessageDeleteEvent

@@ -1,8 +1,8 @@
 package com.ryan.devdroid.common.core.web.js
 
 import android.webkit.WebView
-import com.ryan.droidlab.utils.DebugUtils
-import com.ryan.droidlab.utils.Utils
+import com.ryan.wanandroid.utils.DebugUtils
+import com.ryan.wanandroid.utils.Utils
 
 /**
  * @author CuiZhen

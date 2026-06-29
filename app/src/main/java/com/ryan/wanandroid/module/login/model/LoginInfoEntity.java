@@ -2,7 +2,7 @@ package com.ryan.wanandroid.module.login.model;
 
 import android.text.TextUtils;
 
-import com.ryan.droidlab.core.base.BaseEntity;
+import com.ryan.wanandroid.core.base.BaseEntity;
 
 import org.json.JSONException;
 import org.json.JSONObject;

@@ -2,10 +2,9 @@ package com.ryan.wanandroid.module.book.ui.fragment
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.utils.SmartRefreshUtils
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.core.utils.ext.collectIn
+import com.ryan.wanandroid.core.utils.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentBookBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.module.book.adapter.BookAdapter
@@ -15,6 +14,7 @@ import com.ryan.wanandroid.module.book.vm.BookViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.devdroid.common.widget.BravhLoadMoreView
 import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
+import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import kotlinx.coroutines.CoroutineScope

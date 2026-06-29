@@ -5,13 +5,10 @@ import android.content.Intent
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.utils.ext.collectIn
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.ui.dialog.ListDialog
-import com.ryan.droidlab.ui.dialog.TipDialog
-import com.ryan.droidlab.ui.toast.ToastMaker
-import com.ryan.droidlab.utils.listener.SimpleCallback
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.core.utils.ext.collectIn
+import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Constant
 import com.ryan.wanandroid.databinding.ActivitySettingBinding
@@ -24,6 +21,9 @@ import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.devdroid.ui.common.recreate_anim.RecreateAnimation
 import com.ryan.devdroid.common.core.web.HostInterceptUtils
+import com.ryan.wanandroid.common.dialog.ListDialog
+import com.ryan.wanandroid.common.dialog.TipDialog
+import com.ryan.wanandroid.common.toast.ToastMaker
 import kotlinx.coroutines.CoroutineScope
 import java.util.Objects
 

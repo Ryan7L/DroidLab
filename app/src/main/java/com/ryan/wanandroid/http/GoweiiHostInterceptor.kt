@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.http
 
 import android.net.Uri
-import com.ryan.droidlab.utils.LogUtils
+import com.ryan.wanandroid.utils.LogUtils
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response

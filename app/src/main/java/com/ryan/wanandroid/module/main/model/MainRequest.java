@@ -3,7 +3,7 @@ package com.ryan.wanandroid.module.main.model;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
-import com.ryan.droidlab.utils.ResUtils;
+import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestCallback;

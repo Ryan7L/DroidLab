@@ -9,10 +9,10 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.activity.viewModels
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.droidlab.core.utils.ext.viewBinding
-import com.ryan.droidlab.utils.EditTextUtils
-import com.ryan.droidlab.utils.InputMethodUtils
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.wanandroid.utils.EditTextUtils
+import com.ryan.wanandroid.utils.InputMethodUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivitySearchBinding
 import com.ryan.wanandroid.module.home.ui.fragment.SearchHistoryFragment

@@ -3,7 +3,7 @@ package com.ryan.wanandroid.module.mine.adapter
 import android.text.Html
 import android.text.TextUtils
 import com.chad.library.adapter.base.BaseViewHolder
-import com.ryan.droidlab.utils.StringUtils
+import com.ryan.wanandroid.utils.StringUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.module.mine.model.MessageBean
 

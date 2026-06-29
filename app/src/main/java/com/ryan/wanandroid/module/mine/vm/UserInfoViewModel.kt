@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.module.login.model.UserEntity
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.MutableSharedFlow

@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.db.executor
 
 import androidx.room.withTransaction
-import com.ryan.droidlab.utils.listener.SimpleCallback
-import com.ryan.droidlab.utils.listener.SimpleListener
+import com.ryan.wanandroid.utils.listener.SimpleCallback
+import com.ryan.wanandroid.utils.listener.SimpleListener
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.db.WanDb.db
 import com.ryan.wanandroid.db.model.ReadRecordModel

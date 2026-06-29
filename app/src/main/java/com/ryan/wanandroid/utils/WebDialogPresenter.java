@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils;
 
-import com.ryan.droidlab.utils.listener.SimpleCallback;
-import com.ryan.droidlab.utils.listener.SimpleListener;
+import com.ryan.wanandroid.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.utils.listener.SimpleListener;
 import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
 import com.ryan.wanandroid.db.model.ReadLaterModel;
 import com.ryan.wanandroid.event.CollectionEvent;

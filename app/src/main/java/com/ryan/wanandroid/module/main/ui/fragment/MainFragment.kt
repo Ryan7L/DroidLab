@@ -5,10 +5,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import androidx.viewpager.widget.ViewPager
-import com.ryan.droidlab.core.adapter.TabFragmentPagerAdapter
-import com.ryan.droidlab.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
-import com.ryan.droidlab.core.utils.ext.viewBinding
+import com.ryan.wanandroid.core.adapter.TabFragmentPagerAdapter
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.utils.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.FragmentMainBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent

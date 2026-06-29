@@ -8,8 +8,6 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.droidlab.utils.LogUtils;
-import com.ryan.droidlab.utils.Utils;
 import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
 
 /**

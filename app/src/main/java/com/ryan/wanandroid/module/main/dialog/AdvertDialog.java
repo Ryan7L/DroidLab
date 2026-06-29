@@ -17,9 +17,9 @@ import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.droidlab.core.glide.GlideHelper;
-import com.ryan.droidlab.utils.ResUtils;
-import com.ryan.droidlab.utils.display.DisplayInfoUtils;
+import com.ryan.wanandroid.core.glide.GlideHelper;
+import com.ryan.wanandroid.utils.ResUtils;
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.home.model.ImageBean;
 import com.ryan.wanandroid.module.main.model.AdvertBean;

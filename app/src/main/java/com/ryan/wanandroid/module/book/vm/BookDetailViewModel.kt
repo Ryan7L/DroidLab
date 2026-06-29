@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.module.book.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.droidlab.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.http.RequestListener
