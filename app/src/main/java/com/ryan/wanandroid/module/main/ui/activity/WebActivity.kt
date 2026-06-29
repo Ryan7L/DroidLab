@@ -30,9 +30,9 @@ import com.ryan.wanandroid.module.main.dialog.WebQuickDialog
 import com.ryan.wanandroid.module.main.model.CollectArticleEntity
 import com.ryan.wanandroid.module.main.vm.WebViewModel
 import com.ryan.wanandroid.utils.GuideSPUtils
-import com.ryan.wanandroid.utils.router.Router
-import com.ryan.wanandroid.utils.web.WebHolder
-import com.ryan.wanandroid.utils.web.view.WebContainer
+import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.core.web.WebHolder
+import com.ryan.devdroid.common.core.web.view.WebContainer
 import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.anylayer.Layer

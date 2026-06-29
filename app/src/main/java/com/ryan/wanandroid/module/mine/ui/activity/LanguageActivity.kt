@@ -11,7 +11,7 @@ import com.ryan.droidlab.l10n.L10nManager
 import com.ryan.droidlab.utils.LogUtils
 import com.ryan.wanandroid.databinding.ActivityLanguageBinding
 import com.ryan.wanandroid.module.mine.adapter.LanguageAdapter
-import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
+import com.ryan.devdroid.ui.common.recreate_anim.RecreateAnimation
 import java.util.Locale
 
 class LanguageActivity : BaseMvvmActivity() {

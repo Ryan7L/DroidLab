@@ -56,7 +56,7 @@ import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
 import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener

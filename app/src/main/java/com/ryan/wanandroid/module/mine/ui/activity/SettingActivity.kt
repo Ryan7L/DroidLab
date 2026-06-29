@@ -22,8 +22,8 @@ import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
-import com.ryan.wanandroid.utils.recreate_anim.RecreateAnimation
-import com.ryan.wanandroid.utils.web.HostInterceptUtils
+import com.ryan.devdroid.ui.common.recreate_anim.RecreateAnimation
+import com.ryan.devdroid.common.core.web.HostInterceptUtils
 import kotlinx.coroutines.CoroutineScope
 import java.util.Objects
 

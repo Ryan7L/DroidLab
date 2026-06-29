@@ -21,7 +21,7 @@ import com.ryan.wanandroid.databinding.ActivityShareArticleBinding
 import com.ryan.wanandroid.module.main.vm.ShareArticleViewModel
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
-import com.ryan.wanandroid.utils.web.WebHolder
+import com.ryan.devdroid.common.core.web.WebHolder
 import kotlinx.coroutines.CoroutineScope
 
 /**

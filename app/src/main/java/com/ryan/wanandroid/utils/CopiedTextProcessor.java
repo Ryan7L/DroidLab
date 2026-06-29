@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 
 import com.ryan.droidlab.utils.LogUtils;
 import com.ryan.droidlab.utils.Utils;
-import com.ryan.wanandroid.utils.wanpwd.WanPwdParser;
+import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
 
 /**
  * @author CuiZhen

@@ -16,7 +16,7 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity
 import com.ryan.wanandroid.module.login.model.UserEntity
 import com.ryan.wanandroid.module.login.vm.QuickAuthViewModel
-import com.ryan.wanandroid.utils.biometric.BiometricHelper
+import com.ryan.devdroid.common.utils.biometric.BiometricHelper
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection

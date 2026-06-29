@@ -31,7 +31,7 @@ import com.ryan.wanandroid.module.main.model.UserPageBean
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.widget.CollectView
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader

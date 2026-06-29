@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.common;
 
 import com.ryan.droidlab.core.base.BaseApp;
-import com.ryan.droidlab.utils.InitTaskRunner;
+import com.ryan.devdroid.common.utils.InitTaskRunner;
 
 /**
  * @author CuiZhen

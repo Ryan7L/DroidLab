@@ -23,7 +23,7 @@ import com.ryan.droidlab.utils.ext.invisible
 import com.ryan.droidlab.utils.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityScanBinding
-import com.ryan.wanandroid.utils.PictureSelector
+import com.ryan.devdroid.common.utils.PictureSelector
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener

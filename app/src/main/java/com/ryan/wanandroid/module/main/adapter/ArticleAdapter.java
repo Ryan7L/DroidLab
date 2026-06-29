@@ -28,7 +28,7 @@ import com.ryan.wanandroid.module.main.model.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
-import com.ryan.wanandroid.utils.web.cache.HtmlCacheManager;
+import com.ryan.devdroid.common.core.web.cache.HtmlCacheManager;
 import com.ryan.devdroid.common.widget.BravhLoadMoreView;
 import com.ryan.devdroid.common.widget.CollectView;
 

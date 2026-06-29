@@ -19,7 +19,7 @@ import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ChapterBean
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.common.core.router.Router
 import kotlinx.coroutines.CoroutineScope
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
 

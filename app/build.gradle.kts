@@ -51,7 +51,7 @@ android {
 
     defaultConfig {
         applicationId = "com.ryan.wanandroid"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = 91
         versionName = "2.3.5"

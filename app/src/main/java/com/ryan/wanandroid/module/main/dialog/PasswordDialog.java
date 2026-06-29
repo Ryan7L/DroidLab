@@ -14,7 +14,7 @@ import androidx.annotation.NonNull;
 
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.CopiedTextProcessor;
-import com.ryan.wanandroid.utils.wanpwd.WanPwdParser;
+import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
 
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;

@@ -10,6 +10,8 @@ import com.google.gson.JsonSyntaxException;
 import com.ryan.droidlab.utils.SPUtils;
 import com.ryan.wanandroid.module.main.model.ConfigBean;
 
+import java.util.Objects;
+
 /**
  * @author CuiZhen
  * @date 2019/5/18
@@ -53,11 +55,7 @@ public class ConfigUtils {
     }
 
     public void setConfig(@Nullable ConfigBean configBean) {
-        if (configBean == null) {
-            mConfigBean = new ConfigBean();
-        } else {
-            mConfigBean = configBean;
-        }
+        mConfigBean = Objects.requireNonNullElseGet(configBean, ConfigBean::new);
         mSPUtils.save(KEY_CONFIG, mGson.toJson(mConfigBean));
         GrayFilterHelper.INSTANCE.refresh();
     }

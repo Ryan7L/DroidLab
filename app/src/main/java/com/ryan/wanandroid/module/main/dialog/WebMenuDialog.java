@@ -16,7 +16,7 @@ import com.ryan.wanandroid.module.mine.ui.activity.HostInterruptActivity;
 import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity;
 import com.ryan.wanandroid.utils.SettingUtils;
 import com.ryan.wanandroid.utils.UserUtils;
-import com.ryan.wanandroid.utils.web.HostInterceptUtils;
+import com.ryan.devdroid.common.core.web.HostInterceptUtils;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;

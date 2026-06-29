@@ -35,7 +35,7 @@ import com.ryan.wanandroid.module.mine.model.AboutMeBean
 import com.ryan.wanandroid.module.mine.vm.AboutMeViewModel
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.router.Router
+import com.ryan.devdroid.common.core.router.Router
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.anypermission.RequestListener

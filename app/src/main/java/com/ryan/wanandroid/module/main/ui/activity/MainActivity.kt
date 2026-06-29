@@ -42,14 +42,14 @@ import com.ryan.wanandroid.module.main.vm.MainViewModel
 import com.ryan.wanandroid.utils.ADUtils
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.CopiedTextProcessor
-import com.ryan.wanandroid.utils.PredefinedTaskQueen
+import com.ryan.devdroid.common.utils.PredefinedTaskQueen
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.ThemeUtils
 import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
-import com.ryan.wanandroid.utils.wanpwd.WanPwdParser
+import com.ryan.devdroid.common.core.wanpwd.WanPwdParser
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.notification.NotificationLayer
