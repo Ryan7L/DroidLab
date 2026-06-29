@@ -10,8 +10,8 @@ import com.ryan.devdroid.common.ext.decodeBase64ToBytes
 import com.ryan.devdroid.common.utils.biometric.BiometricHelper
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.utils.ext.collectIn
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity

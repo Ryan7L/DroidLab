@@ -23,7 +23,7 @@ import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.glide.GlideHelper
+import com.ryan.devdroid.common.core.glide.GlideHelper
 import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.ResUtils

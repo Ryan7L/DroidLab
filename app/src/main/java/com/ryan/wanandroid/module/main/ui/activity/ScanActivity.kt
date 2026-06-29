@@ -20,7 +20,7 @@ import com.ryan.devdroid.common.utils.PictureSelector
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityScanBinding
 import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils

@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.core.glide.progress;
+package com.ryan.devdroid.common.core.glide.progress;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;

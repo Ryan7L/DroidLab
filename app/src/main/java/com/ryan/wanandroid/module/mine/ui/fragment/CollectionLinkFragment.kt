@@ -10,8 +10,8 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
-import com.ryan.wanandroid.core.utils.ext.collectIn
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentCollectionLinkBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean

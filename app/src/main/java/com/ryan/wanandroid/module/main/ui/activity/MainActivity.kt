@@ -20,8 +20,8 @@ import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.wanandroid.core.utils.ext.collectIn
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent

@@ -9,8 +9,8 @@ import com.ryan.devdroid.common.core.router.Router
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.MultiFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.utils.ext.collectIn
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.module.knowledge.ui.fragment.KnowledgeArticleFragment

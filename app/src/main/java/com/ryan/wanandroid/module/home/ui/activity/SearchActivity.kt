@@ -12,7 +12,7 @@ import androidx.activity.viewModels
 import com.ryan.devdroid.common.ext.setTextWithSelection
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivitySearchBinding
 import com.ryan.wanandroid.module.home.ui.fragment.SearchHistoryFragment
 import com.ryan.wanandroid.module.home.ui.fragment.SearchResultFragment

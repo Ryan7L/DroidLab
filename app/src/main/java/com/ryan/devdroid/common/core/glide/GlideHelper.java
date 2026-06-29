@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.core.glide;
+package com.ryan.devdroid.common.core.glide;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -26,8 +26,8 @@ import com.bumptech.glide.request.target.ImageViewTarget;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 
-import com.ryan.wanandroid.core.glide.progress.OnProgressListener;
-import com.ryan.wanandroid.core.glide.progress.ProgressInterceptor;
+import com.ryan.devdroid.common.core.glide.progress.OnProgressListener;
+import com.ryan.devdroid.common.core.glide.progress.ProgressInterceptor;
 import com.ryan.wanandroid.utils.Utils;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.utils.listener.SimpleListener;

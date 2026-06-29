@@ -8,7 +8,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity
 import com.ryan.wanandroid.module.login.ui.fragment.LoginFragment
@@ -68,10 +68,7 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
         registerFragment = RegisterFragment.create()
         adapter.setFragmentList(loginFragment, registerFragment)
     }
-
-    override fun loadData() {
-        // tryUseLoginByBiometric()
-    }
+    
 
     override fun finish() {
         super.finish()

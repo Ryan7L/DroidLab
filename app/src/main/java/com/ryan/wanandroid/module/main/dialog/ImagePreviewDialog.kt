@@ -13,8 +13,8 @@ import com.ryan.devdroid.common.ext.gone
 import com.ryan.devdroid.common.ext.visible
 import com.ryan.devdroid.common.layout.imgPreview.ImagePreviewView
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.core.glide.GlideHelper
-import com.ryan.wanandroid.core.glide.transformation.ScaleDownTransformation
+import com.ryan.devdroid.common.core.glide.GlideHelper
+import com.ryan.devdroid.common.core.glide.transformation.ScaleDownTransformation
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.widget.SwipeLayout

@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.core.glide.transformation;
+package com.ryan.devdroid.common.core.glide.transformation;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;

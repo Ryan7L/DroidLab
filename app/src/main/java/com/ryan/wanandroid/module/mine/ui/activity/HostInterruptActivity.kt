@@ -12,7 +12,7 @@ import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityHostInterruptBinding
 import com.ryan.wanandroid.module.mine.ui.fragment.HostBlackFragment
 import com.ryan.wanandroid.module.mine.ui.fragment.HostWhiteFragment

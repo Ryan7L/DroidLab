@@ -11,7 +11,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityCollectionBinding
 import com.ryan.wanandroid.module.mine.ui.fragment.CollectionArticleFragment
 import com.ryan.wanandroid.module.mine.ui.fragment.CollectionLinkFragment

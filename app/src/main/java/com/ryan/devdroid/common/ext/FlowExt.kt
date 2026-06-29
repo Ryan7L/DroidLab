@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.core.utils.ext
+package com.ryan.devdroid.common.ext
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow

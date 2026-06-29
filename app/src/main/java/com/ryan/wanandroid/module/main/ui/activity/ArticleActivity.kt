@@ -34,8 +34,8 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.ad.BannerAdProvider
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.utils.ext.collectIn
-import com.ryan.wanandroid.core.utils.ext.viewBinding
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
 import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
 import com.ryan.wanandroid.module.main.utils.FloatIconTouchListener

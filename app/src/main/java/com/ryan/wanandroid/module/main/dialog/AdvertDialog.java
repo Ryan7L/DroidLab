@@ -20,7 +20,7 @@ import androidx.annotation.Nullable;
 import com.ryan.devdroid.common.core.router.Router;
 import com.ryan.devdroid.common.layout.ParallaxStackLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.core.glide.GlideHelper;
+import com.ryan.devdroid.common.core.glide.GlideHelper;
 import com.ryan.wanandroid.module.home.model.ImageBean;
 import com.ryan.wanandroid.module.main.model.AdvertBean;
 import com.ryan.wanandroid.utils.ImageLoader;
