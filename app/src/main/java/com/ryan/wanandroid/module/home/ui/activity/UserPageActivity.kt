@@ -32,7 +32,7 @@ import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.router.Router
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.widget.CollectView
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.api.RefreshLayout

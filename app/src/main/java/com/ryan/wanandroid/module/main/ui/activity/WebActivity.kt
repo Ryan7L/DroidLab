@@ -33,7 +33,7 @@ import com.ryan.wanandroid.utils.GuideSPUtils
 import com.ryan.wanandroid.utils.router.Router
 import com.ryan.wanandroid.utils.web.WebHolder
 import com.ryan.wanandroid.utils.web.view.WebContainer
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.anylayer.Layer
 import per.goweii.swipeback.SwipeBackAbility

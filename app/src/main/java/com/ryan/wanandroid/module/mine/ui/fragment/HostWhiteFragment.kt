@@ -15,7 +15,7 @@ import com.ryan.wanandroid.module.mine.dialog.AddHostDialog
 import com.ryan.wanandroid.module.mine.model.HostEntity
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.widget.BravhLoadMoreView
 
 /**
  * @author CuiZhen

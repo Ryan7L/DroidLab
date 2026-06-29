@@ -16,7 +16,7 @@
         android:background="@drawable/action_search_bg"
         android:gravity="center_vertical">
 
-        <com.ryan.wanandroid.widget.CollectView
+        <com.ryan.devdroid.common.widget.CollectView
             android:id="@+id/cv_collect"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"

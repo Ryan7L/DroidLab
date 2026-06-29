@@ -20,7 +20,7 @@
             android:layout_height="match_parent"
             app:srlEnablePureScrollMode="true">
 
-            <com.ryan.wanandroid.widget.ListenableNestedScrollView
+            <com.ryan.devdroid.common.layout.ListenableNestedScrollView
                 android:id="@+id/dialog_card_share_nsv_card"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -38,7 +38,7 @@
                     android:orientation="vertical"
                     tools:ignore="UselessLeaf" />
 
-            </com.ryan.wanandroid.widget.ListenableNestedScrollView>
+            </com.ryan.devdroid.common.layout.ListenableNestedScrollView>
 
         </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 

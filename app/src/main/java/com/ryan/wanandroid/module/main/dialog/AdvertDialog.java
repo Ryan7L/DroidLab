@@ -25,7 +25,7 @@ import com.ryan.wanandroid.module.home.model.ImageBean;
 import com.ryan.wanandroid.module.main.model.AdvertBean;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.router.Router;
-import com.ryan.wanandroid.widget.ParallaxStackLayout;
+import com.ryan.devdroid.common.layout.ParallaxStackLayout;
 
 import java.util.List;
 

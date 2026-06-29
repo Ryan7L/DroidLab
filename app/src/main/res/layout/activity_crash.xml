@@ -6,7 +6,7 @@
     android:background="?colorForeground"
     android:orientation="vertical">
 
-    <com.ryan.droidlab.ui.widget.StatusBarView
+    <com.ryan.devdroid.common.widget.StatusBarView
         android:id="@+id/sbv"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />

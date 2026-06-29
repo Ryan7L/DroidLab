@@ -25,7 +25,7 @@ import com.ryan.wanandroid.module.mine.adapter.MineShareArticleAdapter
 import com.ryan.wanandroid.module.mine.vm.MineShareViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

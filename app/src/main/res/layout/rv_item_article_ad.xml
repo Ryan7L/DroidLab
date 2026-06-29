@@ -188,7 +188,7 @@
                 android:src="@drawable/ic_download"
                 android:tint="?attr/colorTextAccent" />
 
-            <!--        <com.ryan.wanandroid.widget.SubmitView-->
+            <!--        <com.ryan.devdroid.common.widget.SubmitView-->
             <!--            android:id="@+id/ad_call_to_action"-->
             <!--            style="@style/ButtonMain"-->
             <!--            android:layout_width="wrap_content"-->

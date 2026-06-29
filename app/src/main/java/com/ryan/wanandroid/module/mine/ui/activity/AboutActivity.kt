@@ -29,7 +29,7 @@ import com.ryan.wanandroid.module.main.model.UpdateBean
 import com.ryan.wanandroid.module.mine.vm.AboutViewModel
 import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.widget.LogoAnimView
+import com.ryan.devdroid.common.widget.LogoAnimView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.anypermission.RequestListener

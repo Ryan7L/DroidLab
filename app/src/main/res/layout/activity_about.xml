@@ -28,7 +28,7 @@
             app:riv_corner_radius="16dp"
             app:riv_mutate_background="true" />
 
-        <com.ryan.wanandroid.widget.LogoAnimView
+        <com.ryan.devdroid.common.widget.LogoAnimView
             android:id="@+id/lav"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

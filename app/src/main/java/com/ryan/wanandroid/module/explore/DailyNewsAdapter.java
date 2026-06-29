@@ -13,8 +13,8 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.web.cache.HtmlCacheManager;
-import com.ryan.wanandroid.widget.BravhLoadMoreView;
-import com.ryan.wanandroid.widget.CollectView;
+import com.ryan.devdroid.common.widget.BravhLoadMoreView;
+import com.ryan.devdroid.common.widget.CollectView;
 
 import java.util.List;
 

@@ -9,7 +9,7 @@ import com.ryan.wanandroid.module.home.model.HomeRequest
 import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.main.model.MainRequest
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow

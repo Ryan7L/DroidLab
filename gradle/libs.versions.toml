@@ -1,6 +1,6 @@
 [versions]
 activityKtx = "1.13.0"
-agp = "9.1.0"
+agp = "9.2.1"
 actionbarex = "3.3.0"
 anylayer = "5.0.0-alpha02"
 anypermission = "1.1.2"

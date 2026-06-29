@@ -29,8 +29,8 @@ import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
 import com.ryan.wanandroid.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.web.cache.HtmlCacheManager;
-import com.ryan.wanandroid.widget.BravhLoadMoreView;
-import com.ryan.wanandroid.widget.CollectView;
+import com.ryan.devdroid.common.widget.BravhLoadMoreView;
+import com.ryan.devdroid.common.widget.CollectView;
 
 import java.util.ArrayList;
 import java.util.Collection;

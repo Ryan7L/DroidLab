@@ -57,9 +57,9 @@ import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.router.Router
-import com.ryan.wanandroid.widget.CollectView
-import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader
-import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
+import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
+import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.api.RefreshLayout
 import com.scwang.smart.refresh.layout.constant.RefreshState

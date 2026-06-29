@@ -8,7 +8,7 @@ import com.ryan.wanandroid.event.CollectionEvent;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.module.main.model.MainRequest;
-import com.ryan.wanandroid.widget.CollectView;
+import com.ryan.devdroid.common.widget.CollectView;
 
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.base.BaseBean;

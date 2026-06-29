@@ -14,7 +14,7 @@ import com.ryan.droidlab.core.glide.transformation.ScaleDownTransformation
 import com.ryan.droidlab.utils.ext.gone
 import com.ryan.droidlab.utils.ext.visible
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.widget.ImagePreviewView
+import com.ryan.devdroid.common.layout.imgPreview.ImagePreviewView
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.widget.SwipeLayout

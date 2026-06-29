@@ -13,8 +13,8 @@ import com.ryan.wanandroid.module.book.model.BookBean
 import com.ryan.wanandroid.module.book.ui.activity.BookDetailsActivity
 import com.ryan.wanandroid.module.book.vm.BookViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.widget.BravhLoadMoreView
-import com.ryan.wanandroid.widget.refresh.SimpleOnMultiListener
+import com.ryan.devdroid.common.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import kotlinx.coroutines.CoroutineScope

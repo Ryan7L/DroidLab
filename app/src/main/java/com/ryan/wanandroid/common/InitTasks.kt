@@ -16,7 +16,7 @@ import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.GrayFilterHelper
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.web.cache.ReadingModeManager
-import com.ryan.wanandroid.widget.refresh.ShiciRefreshHeader
+import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import per.goweii.ponyo.crash.Crash

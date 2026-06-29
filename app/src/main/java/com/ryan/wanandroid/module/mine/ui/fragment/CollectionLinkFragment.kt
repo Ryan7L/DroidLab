@@ -22,7 +22,7 @@ import com.ryan.wanandroid.module.mine.vm.CollectionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

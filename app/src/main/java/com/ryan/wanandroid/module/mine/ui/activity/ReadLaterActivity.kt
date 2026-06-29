@@ -24,7 +24,7 @@ import com.ryan.wanandroid.module.mine.adapter.ReadLaterAdapter
 import com.ryan.wanandroid.module.mine.vm.ReadLaterViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

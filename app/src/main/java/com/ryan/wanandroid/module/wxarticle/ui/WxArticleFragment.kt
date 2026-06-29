@@ -18,7 +18,7 @@ import com.ryan.wanandroid.module.main.model.ChapterBean
 import com.ryan.wanandroid.module.wxarticle.vm.WxArticleViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RvScrollTopUtils
-import com.ryan.wanandroid.widget.CollectView
+import com.ryan.devdroid.common.widget.CollectView
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

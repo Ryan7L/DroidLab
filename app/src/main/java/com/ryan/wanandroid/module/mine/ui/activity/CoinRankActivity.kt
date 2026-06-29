@@ -18,7 +18,7 @@ import com.ryan.wanandroid.module.mine.adapter.CoinRankAdapter
 import com.ryan.wanandroid.module.mine.model.CoinRankBean
 import com.ryan.wanandroid.module.mine.vm.CoinRankViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.widget.BravhLoadMoreView
+import com.ryan.devdroid.common.widget.BravhLoadMoreView
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 

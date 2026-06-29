@@ -218,8 +218,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
 
-//    kapt(libs.butterknife.compiler)
-
     implementation(project(":basic:core"))
 
     implementation(libs.startup.runtime)

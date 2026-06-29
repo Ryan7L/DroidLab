@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="?colorLoginBg">
 
-    <com.ryan.wanandroid.widget.ParallaxStackLayout
+    <com.ryan.devdroid.common.layout.ParallaxStackLayout
         android:id="@+id/rl_input"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -40,7 +40,7 @@
             app:piv_basics="width"
             app:piv_percent="1" />
 
-        <com.ryan.wanandroid.widget.LogoAnimView
+        <com.ryan.devdroid.common.widget.LogoAnimView
             android:id="@+id/lav"
             android:layout_width="100dp"
             android:layout_height="100dp"
@@ -80,7 +80,7 @@
             android:overScrollMode="never"
             android:scrollbars="none" />
 
-    </com.ryan.wanandroid.widget.ParallaxStackLayout>
+    </com.ryan.devdroid.common.layout.ParallaxStackLayout>
 
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
