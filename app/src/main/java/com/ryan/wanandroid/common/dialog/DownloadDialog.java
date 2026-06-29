@@ -8,7 +8,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.ext.FormatExtKt;
+import com.ryan.devdroid.common.ext.DimensionExtKt;
 import com.ryan.droidlab.ui.R;
 import com.ryan.wanandroid.utils.DownloadUtils;
 import com.ryan.wanandroid.utils.ResUtils;
@@ -67,7 +67,7 @@ public class DownloadDialog {
                     mActivity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            tvApkSize.setText(FormatExtKt.formatFileSize(length));
+                            tvApkSize.setText(DimensionExtKt.formatFileSize(length));
                         }
                     });
                 }

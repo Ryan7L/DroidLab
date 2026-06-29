@@ -10,6 +10,4 @@
         <item name="mpb_useIntrinsicPadding">false</item>
     </style>
 
-    <style name="basic_ui_LoadingBarC" parent="Widget.AppCompat.ProgressBar">
-    </style>
 </resources>

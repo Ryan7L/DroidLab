@@ -2,12 +2,8 @@
 <resources>
     <string name="app_label">وان أندرويد</string>
 
-    <string name="http_no_net">فشل الاتصال بالشبكة، يرجى التحقق من إعدادات الشبكة</string>
-    <string name="http_error">حدث خطأ في الوصول، يرجى المحاولة لاحقًا</string>
-
     <string name="dialog_btn_yes">تأكيد</string>
     <string name="dialog_btn_no">إلغاء</string>
-    <string name="dialog_btn_close">إغلاق</string>
 
     <!-- 版本更新 -->
     <string name="dialog_update_title">تم العثور على إصدار جديد</string>
@@ -229,12 +225,6 @@
     <string name="failed_to_add_my_bookmarks">فشل الإضافة إلى إشاراتي المرجعية</string>
     <string name="moved_out_of_my_bookmarks">تمت الإزالة من إشاراتي المرجعية</string>
     <string name="failed_to_move_out_of_my_bookmarks">فشل الإزالة من إشاراتي المرجعية</string>
-    <string name="rv_anim_none">بدون</string>
-    <string name="rv_anim_alpha_in">تلاشي</string>
-    <string name="rv_anim_zoom">تكبير</string>
-    <string name="rv_anim_slide_in_bottom">انزلاق من الأسفل</string>
-    <string name="rv_anim_slide_in_left">انزلاق من اليسار</string>
-    <string name="rv_anim_slide_in_right">انزلاق من اليمين</string>
     <string name="long_press_the_back_button_to_have_more_shortcut_menus">اضغط مطولًا على زر الرجوع لمزيد من القوائم المختصرة~</string>
     <string name="next">التالي</string>
     <string name="double_click_anywhere_to_quickly_bookmark">انقر مرتين في أي مكان للإضافة السريعة للمفضلة~</string>

@@ -2,12 +2,8 @@
 <resources>
     <string name="app_label">WanAndroid</string>
 
-    <string name="http_no_net">Network connection failed, please check your network settings</string>
-    <string name="http_error">An error occurred, please try again later</string>
-
     <string name="dialog_btn_yes">OK</string>
     <string name="dialog_btn_no">Cancel</string>
-    <string name="dialog_btn_close">Close</string>
 
     <!-- Version update -->
     <string name="dialog_update_title">New version found</string>
@@ -229,12 +225,6 @@
     <string name="failed_to_add_my_bookmarks">Failed to add to my bookmarks</string>
     <string name="moved_out_of_my_bookmarks">Removed from my bookmarks</string>
     <string name="failed_to_move_out_of_my_bookmarks">Failed to remove from my bookmarks</string>
-    <string name="rv_anim_none">None</string>
-    <string name="rv_anim_alpha_in">Fade in</string>
-    <string name="rv_anim_zoom">Zoom</string>
-    <string name="rv_anim_slide_in_bottom">Slide in from bottom</string>
-    <string name="rv_anim_slide_in_left">Slide in from left</string>
-    <string name="rv_anim_slide_in_right">Slide in from right</string>
     <string name="long_press_the_back_button_to_have_more_shortcut_menus">Long press the back button for more shortcut menus~</string>
     <string name="next">Next</string>
     <string name="double_click_anywhere_to_quickly_bookmark">Double click anywhere to quickly bookmark~</string>

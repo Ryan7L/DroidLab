@@ -13,7 +13,7 @@ import androidx.annotation.NonNull;
 import com.ryan.devdroid.common.ext.ContextExtKt;
 import com.ryan.devdroid.common.ext.EncodingExtKt;
 import com.ryan.devdroid.common.ext.FileExtKt;
-import com.ryan.devdroid.common.ext.FormatExtKt;
+import com.ryan.devdroid.common.ext.DimensionExtKt;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.toast.ToastMaker;
 import com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity;
@@ -90,7 +90,7 @@ public class DownloadDialog {
             @Override
             public void onDownloading(DownloadInfo info) {
                 if (tvApkSize != null) {
-                    tvApkSize.setText(FormatExtKt.formatFileSize(info.contentLength));
+                    tvApkSize.setText(DimensionExtKt.formatFileSize(info.contentLength));
                 }
                 if (tvLine != null) {
                     tvLine.setVisibility(View.VISIBLE);

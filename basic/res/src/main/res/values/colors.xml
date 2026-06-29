@@ -4,7 +4,6 @@
 
     <color name="color_blue">#4282f4</color>
     <color name="color_blue_a60">#994282f4</color>
-    <color name="color_blue_dark">#3365BD</color>
     <color name="color_blue_dark_a60">#993365BD</color>
     <color name="color_blue_light">#73a3f5</color>
     <color name="color_blue_light_a05">#1173a3f5</color>
@@ -16,7 +15,6 @@
     <color name="color_orange">#f86734</color>
     <color name="color_orange_light">#f78c65</color>
 
-    <color name="color_black">#000000</color>
     <color name="color_black_a05">#11000000</color>
     <color name="color_black_a08">#14000000</color>
     <color name="color_black_a10">#1A000000</color>
@@ -29,12 +27,10 @@
 
     <color name="color_black_dark1">#111111</color>
     <color name="color_black_dark1_a86">#dd111111</color>
-    <color name="color_black_dark2">#131313</color>
     <color name="color_black_dark3">#181818</color>
     <color name="color_black_dark3_a80">#cc181818</color>
     <color name="color_black_dark4">#222425</color>
     <color name="color_black_dark4_a93">#EE222425</color>
-    <color name="color_black_dark5">#363839</color>
     <color name="color_black_dark5_a93">#EE363839</color>
 
     <color name="color_gray">#eaeaea</color>

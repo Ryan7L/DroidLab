@@ -2,12 +2,8 @@
 <resources>
     <string name="app_label">WanAndroid</string>
 
-    <string name="http_no_net">Conexión de red fallida, por favor verifica la configuración de red</string>
-    <string name="http_error">Error de acceso, inténtalo de nuevo más tarde</string>
-
     <string name="dialog_btn_yes">Aceptar</string>
     <string name="dialog_btn_no">Cancelar</string>
-    <string name="dialog_btn_close">Cerrar</string>
 
     <!-- 版本更新 -->
     <string name="dialog_update_title">Nueva versión encontrada</string>
@@ -229,12 +225,6 @@
     <string name="failed_to_add_my_bookmarks">Error al añadir a mis marcadores</string>
     <string name="moved_out_of_my_bookmarks">Eliminado de mis marcadores</string>
     <string name="failed_to_move_out_of_my_bookmarks">Error al eliminar de mis marcadores</string>
-    <string name="rv_anim_none">Ninguno</string>
-    <string name="rv_anim_alpha_in">Aparecer</string>
-    <string name="rv_anim_zoom">Zoom</string>
-    <string name="rv_anim_slide_in_bottom">Deslizar desde abajo</string>
-    <string name="rv_anim_slide_in_left">Deslizar desde la izquierda</string>
-    <string name="rv_anim_slide_in_right">Deslizar desde la derecha</string>
     <string name="long_press_the_back_button_to_have_more_shortcut_menus">Mantén presionado el botón de retroceso para más accesos directos～</string>
     <string name="next">Siguiente</string>
     <string name="double_click_anywhere_to_quickly_bookmark">Haz doble clic en cualquier lugar para marcar rápidamente～</string>
