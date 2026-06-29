@@ -6,7 +6,6 @@ import android.os.Process
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileReader
-import kotlin.collections.iterator
 
 /**
  * @author CuiZhen

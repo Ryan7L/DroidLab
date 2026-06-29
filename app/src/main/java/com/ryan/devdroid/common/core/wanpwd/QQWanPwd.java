@@ -2,11 +2,11 @@ package com.ryan.devdroid.common.core.wanpwd;
 
 import androidx.annotation.Nullable;
 
+import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.AppInfoUtils;
 import com.ryan.wanandroid.utils.AppOpenUtils;
 import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.Utils;
-import com.ryan.wanandroid.R;
 
 /**
  * @author CuiZhen

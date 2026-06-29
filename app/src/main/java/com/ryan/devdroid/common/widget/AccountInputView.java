@@ -7,8 +7,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.utils.ResUtils;
 
 /**
  * @author CuiZhen

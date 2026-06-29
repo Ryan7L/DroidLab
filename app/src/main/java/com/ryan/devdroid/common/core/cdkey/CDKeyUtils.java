@@ -5,8 +5,8 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.wanandroid.utils.SPUtils;
 import com.ryan.wanandroid.BuildConfig;
+import com.ryan.wanandroid.utils.SPUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 
 /**

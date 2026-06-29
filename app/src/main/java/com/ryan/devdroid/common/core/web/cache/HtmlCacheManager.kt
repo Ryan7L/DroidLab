@@ -1,10 +1,11 @@
 package com.ryan.devdroid.common.core.web.cache
 
 import com.jakewharton.disklrucache.DiskLruCache
-import com.ryan.wanandroid.utils.coder.MD5Coder
 import com.ryan.devdroid.common.core.web.interceptor.WebHttpClient
 import com.ryan.devdroid.common.core.web.interceptor.WebHttpClient.stringRespBody
-import com.ryan.wanandroid.utils.file.CacheUtils
+import com.ryan.devdroid.common.ext.cacheDirectory
+import com.ryan.devdroid.common.ext.md5
+import com.ryan.wanandroid.utils.Utils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -25,7 +26,8 @@ object HtmlCacheManager : CoroutineScope by GlobalScope {
             }
         }
         if (diskLruCache == null) {
-            val file = File(CacheUtils.getCacheDir(), "web/html")
+            
+            val file = File(Utils.getAppContext().cacheDirectory, "web/html")
             if (!file.exists()) {
                 file.mkdirs()
             }
@@ -63,7 +65,7 @@ object HtmlCacheManager : CoroutineScope by GlobalScope {
             submitJobs[url]?.cancel()
             openDiskLruCache()
             val diskLruCache = diskLruCache ?: return@synchronized
-            val key = MD5Coder.encode(url)
+            val key = url.md5()
             try {
                 diskLruCache.get(key)?.let {
                     val html = it.getString(0)
@@ -81,7 +83,7 @@ object HtmlCacheManager : CoroutineScope by GlobalScope {
         synchronized(this) {
             openDiskLruCache()
             val diskLruCache = diskLruCache ?: return@synchronized
-            val key = MD5Coder.encode(url)
+            val key = url.md5()
             try {
                 val editor: DiskLruCache.Editor = diskLruCache.edit(key)
                 editor[0] = html
@@ -94,7 +96,7 @@ object HtmlCacheManager : CoroutineScope by GlobalScope {
 
     private fun hasSaved(url: String): Boolean {
         openDiskLruCache()
-        val key = MD5Coder.encode(url)
+        val key = url.md5()
         try {
             diskLruCache?.get(key)?.let {
                 return true

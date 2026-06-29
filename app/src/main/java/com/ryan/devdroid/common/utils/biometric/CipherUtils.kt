@@ -1,9 +1,7 @@
 package com.ryan.devdroid.common.utils.biometric
 
-import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import androidx.annotation.RequiresApi
 import java.security.Key
 import java.security.KeyStore
 import javax.crypto.Cipher

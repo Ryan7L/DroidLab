@@ -4,10 +4,11 @@ import android.net.Uri
 import android.util.LruCache
 import android.webkit.WebResourceResponse
 import com.jakewharton.disklrucache.DiskLruCache
-import com.ryan.wanandroid.utils.coder.MD5Coder
 import com.ryan.devdroid.common.core.web.interceptor.WebHttpClient
 import com.ryan.devdroid.common.core.web.interceptor.WebResUrlInterceptor.resp
-import com.ryan.wanandroid.utils.file.CacheUtils
+import com.ryan.devdroid.common.ext.cacheDirectory
+import com.ryan.devdroid.common.ext.md5
+import com.ryan.wanandroid.utils.Utils
 import java.io.File
 import java.io.IOException
 
@@ -29,7 +30,7 @@ object ResCacheManager {
             }
         }
         if (diskLruCache == null) {
-            val file = File(CacheUtils.getCacheDir(), "web/res")
+            val file = File(Utils.getAppContext().cacheDirectory, "web/res")
             if (!file.exists()) {
                 file.mkdirs()
             }
@@ -82,7 +83,7 @@ object ResCacheManager {
         synchronized(this) {
             openDiskLruCache()
             val diskLruCache = diskLruCache ?: return@synchronized
-            val key = MD5Coder.encode(url)
+            val key = url.md5()
             try {
                 diskLruCache.get(key)?.let {
                     val res = it.getString(0)
@@ -102,7 +103,7 @@ object ResCacheManager {
         synchronized(this) {
             openDiskLruCache()
             val diskLruCache = diskLruCache ?: return@synchronized
-            val key = MD5Coder.encode(url)
+            val key = url.md5()
             try {
                 val editor: DiskLruCache.Editor = diskLruCache.edit(key)
                 editor[0] = res

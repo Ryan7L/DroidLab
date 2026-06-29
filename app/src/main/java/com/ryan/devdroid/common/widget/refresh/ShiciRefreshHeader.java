@@ -12,9 +12,9 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
-import com.ryan.wanandroid.R;
 import com.scwang.smart.drawable.ProgressDrawable;
 import com.scwang.smart.refresh.classics.ArrowDrawable;
 import com.scwang.smart.refresh.layout.api.RefreshHeader;

@@ -8,8 +8,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.jakewharton.disklrucache.DiskLruCache;
-import com.ryan.wanandroid.utils.coder.MD5Coder;
-import com.ryan.wanandroid.utils.file.CacheUtils;
+import com.ryan.devdroid.common.ext.ContextExtKt;
+import com.ryan.devdroid.common.ext.EncodingExtKt;
+import com.ryan.devdroid.common.ext.EncodingExtKt;
+import com.ryan.wanandroid.utils.Utils;
 import com.ryan.wanandroid.utils.listener.SimpleListener;
 import com.ryan.wanandroid.utils.UserUtils;
 
@@ -73,7 +75,7 @@ public class WanCache {
                 e.printStackTrace();
             }
         }
-        File file = new File(CacheUtils.getCacheDir(), DIR_NAME);
+        File file = new File(ContextExtKt.getCacheDirectory(Utils.getAppContext()), DIR_NAME);
         if (!file.exists()) {
             file.mkdirs();
         }
@@ -160,13 +162,13 @@ public class WanCache {
 
     private void removeSync(String key) throws IOException {
         synchronized (getDiskLruCache()) {
-            getDiskLruCache().remove(MD5Coder.encode(key));
+            getDiskLruCache().remove(EncodingExtKt.md5(key));
         }
     }
 
     private void saveSync(String key, Object bean) throws IOException {
         synchronized (getDiskLruCache()) {
-            DiskLruCache.Editor editor = getDiskLruCache().edit(MD5Coder.encode(key));
+            DiskLruCache.Editor editor = getDiskLruCache().edit(EncodingExtKt.md5(key));
             editor.set(0, mGson.toJson(bean));
             editor.commit();
             getDiskLruCache().flush();
@@ -175,7 +177,7 @@ public class WanCache {
 
     private <T> T getBeanSync(String key, Class<T> clazz) throws IOException {
         synchronized (getDiskLruCache()) {
-            DiskLruCache.Snapshot snapshot = getDiskLruCache().get(MD5Coder.encode(key));
+            DiskLruCache.Snapshot snapshot = getDiskLruCache().get(EncodingExtKt.md5(key));
             String json = snapshot.getString(0);
             T bean = mGson.fromJson(json, clazz);
             snapshot.close();
@@ -185,7 +187,7 @@ public class WanCache {
 
     private <T> List<T> getListSync(String key, Class<T> clazz) throws IOException {
         synchronized (getDiskLruCache()) {
-            DiskLruCache.Snapshot snapshot = getDiskLruCache().get(MD5Coder.encode(key));
+            DiskLruCache.Snapshot snapshot = getDiskLruCache().get(EncodingExtKt.md5(key));
             String json = snapshot.getString(0);
             List<T> list = jsonToBeanList(json, clazz);
             snapshot.close();

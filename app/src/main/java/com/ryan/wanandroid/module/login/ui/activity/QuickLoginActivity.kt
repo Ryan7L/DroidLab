@@ -6,10 +6,10 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.text.TextUtils
 import androidx.activity.viewModels
+import com.ryan.devdroid.common.ext.decodeBase64ToBytes
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.utils.ext.collectIn
 import com.ryan.wanandroid.core.utils.ext.viewBinding
-import com.ryan.wanandroid.utils.Base64Utils.decodeToBytes
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
@@ -132,7 +132,7 @@ class QuickLoginActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
         biometricHelper.onAuthError = { _, _ ->
             finishWithFailed()
         }
-        val ivBytes = decodeToBytes(ivStr)
+        val ivBytes = ivStr.decodeBase64ToBytes()
         biometricHelper.authForDecode(
             ivBytes,
             getString(R.string.quick_sign_in),

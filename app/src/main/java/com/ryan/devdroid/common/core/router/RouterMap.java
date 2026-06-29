@@ -7,12 +7,12 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.wanandroid.utils.Utils;
 import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity;
 import com.ryan.wanandroid.module.main.ui.activity.ArticleListActivity;
 import com.ryan.wanandroid.module.main.ui.activity.WebActivity;
 import com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity;
 import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity;
+import com.ryan.wanandroid.utils.Utils;
 
 /**
  * @author CuiZhen

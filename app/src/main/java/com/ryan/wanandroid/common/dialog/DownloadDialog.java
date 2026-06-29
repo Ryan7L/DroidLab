@@ -8,15 +8,15 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.ext.FormatExtKt;
+import com.ryan.droidlab.ui.R;
+import com.ryan.wanandroid.utils.DownloadUtils;
+import com.ryan.wanandroid.utils.ResUtils;
+
 import java.io.File;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
-
-import com.ryan.droidlab.ui.R;
-import com.ryan.wanandroid.utils.DownloadUtils;
-import com.ryan.wanandroid.utils.ResUtils;
-import com.ryan.wanandroid.utils.file.FileUtils;
 
 
 /**
@@ -67,7 +67,7 @@ public class DownloadDialog {
                     mActivity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            tvApkSize.setText(FileUtils.formatSize(length));
+                            tvApkSize.setText(FormatExtKt.formatFileSize(length));
                         }
                     });
                 }
@@ -89,33 +89,26 @@ public class DownloadDialog {
     }
 
     private void showDialog() {
-        mAnyLayer = AnyLayer.dialog(mActivity)
-                .setContentView(R.layout.basic_ui_dialog_download)
-                .setGravity(Gravity.CENTER)
-                .setBackgroundDimDefault()
-                .setCancelableOnTouchOutside(false)
-                .setCancelableOnClickKeyBack(false)
-                .addOnBindDataListener(new Layer.OnBindDataListener() {
-                    @Override
-                    public void onBindData(@NonNull Layer layer) {
-                        progressBar = layer.requireView(R.id.basic_ui_pb_dialog_download);
-                        tvProgress = layer.requireView(R.id.basic_ui_tv_dialog_download_progress);
-                        tvApkSize = layer.requireView(R.id.basic_ui_tv_dialog_download_apk_size);
-                        tvState = layer.requireView(R.id.basic_ui_tv_dialog_download_state);
-                    }
-                })
-                .addOnClickListener(new Layer.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull Layer layer, @NonNull View v) {
-                        if (mApk == null) {
-                            return;
-                        }
-                        if (!isForce) {
-                            dismiss();
-                        }
-                        DownloadUtils.installApk(mActivity, mApk);
-                    }
-                }, R.id.basic_ui_tv_dialog_download_state);
+        mAnyLayer = AnyLayer.dialog(mActivity).setContentView(R.layout.basic_ui_dialog_download).setGravity(Gravity.CENTER).setBackgroundDimDefault().setCancelableOnTouchOutside(false).setCancelableOnClickKeyBack(false).addOnBindDataListener(new Layer.OnBindDataListener() {
+            @Override
+            public void onBindData(@NonNull Layer layer) {
+                progressBar = layer.requireView(R.id.basic_ui_pb_dialog_download);
+                tvProgress = layer.requireView(R.id.basic_ui_tv_dialog_download_progress);
+                tvApkSize = layer.requireView(R.id.basic_ui_tv_dialog_download_apk_size);
+                tvState = layer.requireView(R.id.basic_ui_tv_dialog_download_state);
+            }
+        }).addOnClickListener(new Layer.OnClickListener() {
+            @Override
+            public void onClick(@NonNull Layer layer, @NonNull View v) {
+                if (mApk == null) {
+                    return;
+                }
+                if (!isForce) {
+                    dismiss();
+                }
+                DownloadUtils.installApk(mActivity, mApk);
+            }
+        }, R.id.basic_ui_tv_dialog_download_state);
         mAnyLayer.show();
     }
 

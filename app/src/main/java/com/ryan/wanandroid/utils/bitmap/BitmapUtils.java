@@ -22,9 +22,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
+import com.ryan.devdroid.common.ext.ContextExtKt;
 import com.ryan.wanandroid.utils.UriUtils;
 import com.ryan.wanandroid.utils.Utils;
-import com.ryan.wanandroid.utils.file.CacheUtils;
 
 /**
  * @author CuiZhen
@@ -112,7 +112,7 @@ public class BitmapUtils {
     public static File saveBitmapToCache(Bitmap bm, String name) {
         FileOutputStream outStream = null;
         try {
-            String dir = CacheUtils.getCacheDir();
+            String dir = ContextExtKt.getCacheDirectory(Utils.getAppContext()).getAbsolutePath();
             String fileName;
             if (TextUtils.isEmpty(name)) {
                 fileName = System.currentTimeMillis() + ".jpg";

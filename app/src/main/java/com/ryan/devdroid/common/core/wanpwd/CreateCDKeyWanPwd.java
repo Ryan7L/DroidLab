@@ -4,13 +4,13 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
+import com.ryan.devdroid.common.core.cdkey.CDKeyUtils;
+import com.ryan.wanandroid.BuildConfig;
+import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.toast.ToastMaker;
 import com.ryan.wanandroid.utils.CopyUtils;
 import com.ryan.wanandroid.utils.ResUtils;
-import com.ryan.wanandroid.BuildConfig;
-import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.UserUtils;
-import com.ryan.devdroid.common.core.cdkey.CDKeyUtils;
 
 /**
  * @author CuiZhen

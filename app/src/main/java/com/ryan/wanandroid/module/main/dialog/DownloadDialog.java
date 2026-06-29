@@ -10,12 +10,12 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.ext.ContextExtKt;
+import com.ryan.devdroid.common.ext.EncodingExtKt;
+import com.ryan.devdroid.common.ext.FileExtKt;
 import com.ryan.devdroid.common.ext.FormatExtKt;
 import com.ryan.wanandroid.common.toast.ToastMaker;
 import com.ryan.wanandroid.utils.ResUtils;
-import com.ryan.wanandroid.utils.coder.MD5Coder;
-import com.ryan.wanandroid.utils.file.CacheUtils;
-import com.ryan.wanandroid.utils.file.FileUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity;
 
@@ -75,7 +75,7 @@ public class DownloadDialog {
     }
 
     private void startDownload(String url) {
-        DownloadInfo info = DownloadInfo.create(url, CacheUtils.getCacheDir(), MD5Coder.encode(url) + ".apk");
+        DownloadInfo info = DownloadInfo.create(url, ContextExtKt.getCacheDirectory(mActivity).getAbsolutePath(),  EncodingExtKt.md5(url) + ".apk");
         mRxDownload = RxDownload.create(info).setProgressListener(new RxDownload.ProgressListener() {
             @Override
             public void onProgress(float progress, long downloadLength, long contentLength) {
@@ -115,7 +115,7 @@ public class DownloadDialog {
 
             @Override
             public void onError(DownloadInfo info, Throwable e) {
-                FileUtils.delete(new File(info.saveDirPath, info.saveFileName));
+                FileExtKt.deleteRecursivelySafely(new File(info.saveDirPath, info.saveFileName));
                 retryCount++;
                 if (retryCount <= 3) {
                     startDownload(DownloadDialog.this.url);

@@ -17,9 +17,9 @@ import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.core.utils.ext.viewBinding
 import com.ryan.wanandroid.utils.LogUtils
-import com.ryan.wanandroid.utils.ext.gone
-import com.ryan.wanandroid.utils.ext.invisible
-import com.ryan.wanandroid.utils.ext.visible
+import com.ryan.devdroid.common.ext.gone
+import com.ryan.devdroid.common.ext.invisible
+import com.ryan.devdroid.common.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityScanBinding
 import com.ryan.devdroid.common.utils.PictureSelector

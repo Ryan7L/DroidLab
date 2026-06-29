@@ -11,8 +11,8 @@ import com.github.chrisbanes.photoview.PhotoView
 import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.utils.bitmap.BitmapUtils
-import com.ryan.wanandroid.utils.ext.gone
-import com.ryan.wanandroid.utils.ext.visible
+import com.ryan.devdroid.common.ext.gone
+import com.ryan.devdroid.common.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.anylayer.dialog.DialogLayer

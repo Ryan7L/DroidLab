@@ -20,8 +20,8 @@ import androidx.annotation.Nullable;
 import androidx.core.view.ScrollingView;
 
 import com.donkingliang.consecutivescroller.IConsecutiveScroller;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.utils.ResUtils;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
