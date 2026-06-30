@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?colorLoginBg">
@@ -72,13 +73,107 @@
             app:layout_parallaxDeviationX="10dp"
             app:layout_parallaxDeviationY="5dp" />
 
-        <androidx.viewpager.widget.ViewPager
-            android:id="@+id/vp"
+        <!--
+            原 ViewPager 所在位置：现替换为一个 RelativeLayout，
+            直接承载登录/注册合并表单（原 layout_auth_form.xml 内容内联于此）。
+            子 view 使用 layout_below / layout_centerHorizontal 等属性，
+            因此父容器须为 RelativeLayout。
+        -->
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/rl_form"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginTop="170dp"
-            android:overScrollMode="never"
-            android:scrollbars="none" />
+            android:layout_marginTop="170dp">
+
+            <LinearLayout
+                android:id="@+id/ll_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="40dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:id="@+id/iv_switch_arrow_left"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:rotation="180"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_next"
+                    android:tint="?colorIconMain"
+                    tools:ignore="UseAppTint" />
+
+                <TextView
+                    android:id="@+id/tv_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margin_small"
+                    android:layout_marginEnd="@dimen/margin_small"
+                    android:textColor="?colorTextMain"
+                    android:textSize="@dimen/text_content" />
+
+                <ImageView
+                    android:id="@+id/iv_switch_arrow_right"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_next"
+                    android:tint="?colorIconMain"
+                    tools:ignore="UseAppTint" />
+
+            </LinearLayout>
+
+            <com.ryan.devdroid.common.widget.AccountInputView
+                android:id="@+id/piv_account"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginStart="60dp"
+                android:layout_marginTop="100dp"
+                android:layout_marginEnd="60dp"
+
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.ryan.devdroid.common.widget.PasswordInputView
+                android:id="@+id/piv_password"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginStart="60dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="60dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/piv_account" />
+
+            <!-- 仅注册态显示，登录态 GONE -->
+            <com.ryan.devdroid.common.widget.PasswordInputView
+                android:id="@+id/piv_password_again"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginStart="60dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="60dp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/piv_password" />
+
+            <com.ryan.devdroid.common.widget.SubmitView
+                android:id="@+id/sv_submit"
+                style="@style/ButtonMain"
+                android:layout_marginStart="60dp"
+                android:layout_marginTop="30dp"
+                android:layout_marginEnd="60dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/piv_password_again"
+                app:sv_bindEditText1="@+id/piv_account"
+                app:sv_bindEditText2="@+id/piv_password" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </com.ryan.devdroid.common.layout.ParallaxStackLayout>
 
