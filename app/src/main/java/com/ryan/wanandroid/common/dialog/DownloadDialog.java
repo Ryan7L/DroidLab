@@ -9,7 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.ext.DimensionExtKt;
-import com.ryan.droidlab.ui.R;
+import com.ryan.wanandroid.res.R;
 import com.ryan.wanandroid.utils.DownloadUtils;
 import com.ryan.wanandroid.utils.ResUtils;
 

@@ -23,7 +23,6 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven("https://maven.aliyun.com/repository/google")
-        maven("https://maven.aliyun.com/repository/jcenter")
         maven("https://jitpack.io")
         maven("https://maven.aliyun.com/repository/jcenter")
         maven {
@@ -35,9 +34,4 @@ dependencyResolutionManagement {
     }
 }
 include (":app")
-include (":basic:core")
-include (":basic:utils")
-include (":basic:ui")
 include (":basic:res")
-include (":basic:l10n")
-include (":component:ad")

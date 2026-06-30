@@ -15,7 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
-import com.ryan.droidlab.ui.R;
+import com.ryan.wanandroid.res.R;
 
 import java.lang.reflect.Field;
 

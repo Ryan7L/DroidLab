@@ -2,7 +2,8 @@ package com.ryan.wanandroid.utils;
 
 import android.util.Log;
 
-import com.ryan.droidlab.utils.BuildConfig;
+
+import com.ryan.wanandroid.BuildConfig;
 
 import per.goweii.ponyo.log.LogBody;
 import per.goweii.ponyo.log.Ponlog;

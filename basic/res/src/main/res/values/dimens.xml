@@ -31,5 +31,8 @@
     <dimen name="text_auxiliary">13sp</dimen>
     <dimen name="text_notes">12sp</dimen>
     <dimen name="text_time">11sp</dimen>
+    <dimen name="basic_ui_action_bar_loading_bar_height">2dp</dimen>
+    <dimen name="basic_ui_action_bar_icon_padding">13dp</dimen>
+    <dimen name="basic_ui_action_bar_icon_margin">3dp</dimen>
 
 </resources>

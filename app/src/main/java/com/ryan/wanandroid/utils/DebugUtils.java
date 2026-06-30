@@ -2,7 +2,8 @@ package com.ryan.wanandroid.utils;
 
 import android.text.TextUtils;
 
-import com.ryan.droidlab.utils.BuildConfig;
+import com.ryan.wanandroid.BuildConfig;
+
 
 /**
  * @author CuiZhen

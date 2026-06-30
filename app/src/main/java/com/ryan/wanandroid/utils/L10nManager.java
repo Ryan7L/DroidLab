@@ -9,7 +9,8 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.app.LocaleManagerCompat;
 import androidx.core.os.LocaleListCompat;
 
-import com.ryan.droidlab.l10n.R;
+
+import com.ryan.wanandroid.R;
 
 import java.util.ArrayList;
 import java.util.Collections;

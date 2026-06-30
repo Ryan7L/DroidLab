@@ -3,7 +3,7 @@ package com.ryan.devdroid.common.widget
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
-import com.ryan.droidlab.ui.R
+import com.ryan.wanandroid.res.R
 import per.goweii.statusbarcompat.StatusBarCompat
 
 /**

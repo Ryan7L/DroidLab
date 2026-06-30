@@ -210,6 +210,7 @@ configurations.all {
 }
 // ===================== 依赖 =====================
 dependencies {
+    implementation(project(":basic:res"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.core.ktx)
 
@@ -218,7 +219,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
 
-    implementation(project(":basic:core"))
 
     implementation(libs.startup.runtime)
     implementation(libs.cardview)
@@ -260,7 +260,11 @@ dependencies {
 
     implementation(libs.consecutivescroller)
 
-    implementation(project(":component:ad"))
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
+    implementation (libs.glide)
+    kapt(libs.glide.compiler)
+    implementation(libs.glide.okhttp3.integration) {
+        isTransitive = false
+    }
 }
