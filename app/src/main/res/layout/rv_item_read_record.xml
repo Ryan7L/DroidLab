@@ -55,7 +55,7 @@
         android:id="@+id/rl_top"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_press_color_surface"
+        android:background="@drawable/selector_color_surface_state"
         android:paddingTop="16dp"
         android:paddingBottom="16dp">
 

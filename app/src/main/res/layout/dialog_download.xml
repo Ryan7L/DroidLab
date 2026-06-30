@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:layout_margin="46dp"
     android:layout_gravity="center"
-    android:background="@drawable/bg_solid_round_color_surface_radius_def"
+    android:background="@drawable/shape_corner_12_solid_color_surface"
     android:orientation="vertical">
 
     <ImageView
@@ -40,7 +40,7 @@
         android:layout_marginEnd="16dp"
         android:max="100"
         android:progress="0"
-        android:progressDrawable="@drawable/basic_ui_dialog_download_progress_bg"
+        android:progressDrawable="@drawable/layer_progressbar"
         tools:progress="50" />
 
     <RelativeLayout

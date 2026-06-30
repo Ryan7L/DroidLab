@@ -182,10 +182,10 @@ public class WebMenuDialog {
     private static void setIconChecked(ImageView iv, boolean checked) {
         if (checked) {
             iv.setColorFilter(ResUtils.getThemeColor(iv, R.attr.colorIconOnMain));
-            iv.setBackgroundResource(R.drawable.bg_press_color_main_radius_max);
+            iv.setBackgroundResource(R.drawable.selector_circle_solid_color_main_state);
         } else {
             iv.setColorFilter(ResUtils.getThemeColor(iv, R.attr.colorIconSurface));
-            iv.setBackgroundResource(R.drawable.bg_press_color_surface_top_radius_max);
+            iv.setBackgroundResource(R.drawable.selector_circle_solid_color_surface_top_state);
         }
     }
 

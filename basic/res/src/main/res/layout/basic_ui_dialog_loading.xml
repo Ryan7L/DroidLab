@@ -3,7 +3,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_gravity="center"
-    android:background="@drawable/basic_ui_dialog_loading_bg">
+    android:background="@drawable/shape_corner_12_solid_transparent">
 
     <ProgressBar
         android:id="@+id/basic_ui_progress_bar"

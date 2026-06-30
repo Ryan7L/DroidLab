@@ -4,7 +4,7 @@
     android:id="@+id/rl_message"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_press_color_surface"
+    android:background="@drawable/selector_color_surface_state"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -77,7 +77,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
-            android:background="@drawable/bg_solid_round_color_surface_top_radius_small"
+            android:background="@drawable/shape_corner_3_solid_color_surface_top"
             android:padding="@dimen/margin_small"
             android:textColor="?colorTextSecond"
             android:textSize="@dimen/text_auxiliary"

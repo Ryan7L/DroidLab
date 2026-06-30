@@ -56,7 +56,7 @@
                 android:id="@+id/dialog_advert_iv_close"
                 android:layout_width="@dimen/button_height"
                 android:layout_height="@dimen/button_height"
-                android:background="@drawable/bg_solid_round_color_surface_radius_max"
+                android:background="@drawable/shape_circle_solid_color_surface"
                 android:padding="13dp"
                 android:src="@drawable/ic_close"
                 android:tint="?colorIconSurface"

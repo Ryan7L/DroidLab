@@ -57,7 +57,7 @@
                 android:padding="@dimen/margin_very_thin"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="@dimen/margin_def"
-                android:background="@drawable/bg_solid_round_color_surface_top_alpha_radius_max"
+                android:background="@drawable/shape_circle_solid_color_surface_top_alpha"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_close"
                 android:tint="?attr/colorIconSurface"

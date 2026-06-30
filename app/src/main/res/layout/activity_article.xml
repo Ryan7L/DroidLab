@@ -83,7 +83,7 @@
                     android:layout_marginBottom="@dimen/margin_small"
                     android:adjustViewBounds="true"
                     android:background="?colorSurfaceMask"
-                    android:foreground="@drawable/bg_press_color_transparent_radius_def"
+                    android:foreground="@drawable/selector_corner_12_surface_mask"
                     android:scaleType="fitXY"
                     app:shapeAppearance="@style/ShapeAppearanceRoundDef" />
 

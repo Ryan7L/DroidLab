@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/margin_big"
-    android:background="@drawable/bg_solid_round_color_surface_radius_def"
+    android:background="@drawable/shape_corner_12_solid_color_surface"
     android:orientation="vertical"
     android:paddingStart="@dimen/margin_def"
     android:paddingTop="@dimen/margin_def"
@@ -27,7 +27,7 @@
         android:layout_marginTop="@dimen/margin_def"
         android:max="100"
         android:progress="0"
-        android:progressDrawable="@drawable/basic_ui_dialog_download_progress_bg"
+        android:progressDrawable="@drawable/layer_progressbar"
         tools:progress="50" />
 
     <RelativeLayout

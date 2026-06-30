@@ -198,7 +198,7 @@ class ArticleShareDialog(
                 holder.iv_cover.setImageBitmap(null)
             }
             if (TextUtils.equals(url, curCover)) {
-                holder.rl_cover.setBackgroundResource(R.drawable.bg_solid_round_color_main_radius_def)
+                holder.rl_cover.setBackgroundResource(R.drawable.shape_corner_12_solid_color_main)
             } else {
                 holder.rl_cover.setBackgroundResource(R.color.color_transparent)
             }

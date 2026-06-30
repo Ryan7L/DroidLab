@@ -9,7 +9,7 @@
         android:id="@+id/dialog_guide_tv_tip"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_solid_round_color_surface_radius_max"
+        android:background="@drawable/shape_circle_solid_color_surface"
         android:padding="@dimen/margin_common"
         tools:text="@string/long_press_the_back_button_to_have_a_surprise"
         android:textColor="?colorTextSurface"

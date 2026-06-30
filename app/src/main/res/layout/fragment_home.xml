@@ -100,7 +100,7 @@
                             android:layout_gravity="center"
                             android:layout_marginStart="16dp"
                             android:layout_marginEnd="16dp"
-                            android:background="@drawable/bg_solid_round_color_foreground_top_radius_max"
+                            android:background="@drawable/shape_circle_solid_color_foreground_top"
                             android:backgroundTint="?colorIconThird"
                             android:padding="15dp" />
 

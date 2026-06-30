@@ -6,7 +6,7 @@
     android:gravity="center_horizontal"
     android:layout_margin="@dimen/margin_big"
     android:padding="@dimen/margin_def"
-    android:background="@drawable/bg_solid_round_color_surface_radius_def"
+    android:background="@drawable/shape_corner_12_solid_color_surface"
     android:orientation="vertical">
 
     <TextView

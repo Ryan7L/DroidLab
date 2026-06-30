@@ -56,7 +56,7 @@
             android:paddingStart="3dp"
             android:minWidth="15dp"
             android:paddingEnd="3dp"
-            android:background="@drawable/bg_solid_round_color_accent_radius_max"
+            android:background="@drawable/shape_circle_solid_color_striking"
             android:textColor="?colorTextOnMain"
             android:textSize="10dp"
             android:visibility="gone"

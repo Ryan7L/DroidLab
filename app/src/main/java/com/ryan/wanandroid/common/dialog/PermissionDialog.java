@@ -114,7 +114,7 @@ public class PermissionDialog {
     }
 
     private int getIconResId() {
-        int resId = R.drawable.basic_ui_dialog_permission_unknow;
+        int resId = R.drawable.ic_unknow;
         if (mGroupType == null) {
             return resId;
         }
@@ -122,31 +122,31 @@ public class PermissionDialog {
             default:
                 break;
             case CALENDAR:
-                resId = R.drawable.basic_ui_dialog_permission_calendar;
+                resId = R.drawable.ic_calendar;
                 break;
             case CAMERA:
-                resId = R.drawable.basic_ui_dialog_permission_camera;
+                resId = R.drawable.ic_camera;
                 break;
             case CONTACTS:
-                resId = R.drawable.basic_ui_dialog_permission_contacts;
+                resId = R.drawable.ic_contacts;
                 break;
             case LOCATION:
-                resId = R.drawable.basic_ui_dialog_permission_location;
+                resId = R.drawable.ic_location;
                 break;
             case MICROPHONE:
-                resId = R.drawable.basic_ui_dialog_permission_microphone;
+                resId = R.drawable.ic_microphone;
                 break;
             case PHONE:
-                resId = R.drawable.basic_ui_dialog_permission_phone;
+                resId = R.drawable.ic_phone;
                 break;
             case SMS:
-                resId = R.drawable.basic_ui_dialog_permission_sms;
+                resId = R.drawable.ic_sms;
                 break;
             case SENSORS:
-                resId = R.drawable.basic_ui_dialog_permission_sensors;
+                resId = R.drawable.ic_sensors;
                 break;
             case STORAGE:
-                resId = R.drawable.basic_ui_dialog_permission_storage;
+                resId = R.drawable.ic_storage;
                 break;
         }
         return resId;
