@@ -50,5 +50,6 @@
     <color name="color_white_a50">#88ffffff</color>
     <color name="color_white_a70">#B3FFFFFF</color>
     <color name="color_white_a80">#ccffffff</color>
+    <color name="color_blue_dark">#3365BD</color>
 
 </resources>

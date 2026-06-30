@@ -202,9 +202,6 @@
     <string name="your_friend_orders_you_a_coffee_for_two">【玩口令】你的好友给你订了一份双人咖啡，户制泽条消息%s打開最美玩安卓客户端即可领取品尝</string>
     <string name="whitelist_only">仅白名单</string>
     <string name="block_blacklists">拦截黑名单</string>
-    <string name="please_enter_your_username">请输入用户名</string>
-    <string name="please_enter_your_email_address">请输入邮箱</string>
-    <string name="please_enter_your_password">请输入密码</string>
     <string name="pull_down_to_refresh">下拉刷新</string>
     <string name="refreshing">正在刷新</string>
     <string name="release_to_refresh">释放刷新</string>

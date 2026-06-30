@@ -202,9 +202,6 @@
     <string name="your_friend_orders_you_a_coffee_for_two">[كلمة مرور وان] صديقك طلب لك قهوة لشخصين، يرجى تجاهل هذه الرسالة %s وافتح أجمل تطبيق وان أندرويد للاستلام</string>
     <string name="whitelist_only">القائمة البيضاء فقط</string>
     <string name="block_blacklists">حظر القائمة السوداء</string>
-    <string name="please_enter_your_username">يرجى إدخال اسم المستخدم</string>
-    <string name="please_enter_your_email_address">يرجى إدخال البريد الإلكتروني</string>
-    <string name="please_enter_your_password">يرجى إدخال كلمة المرور</string>
     <string name="pull_down_to_refresh">اسحب للأسفل للتحديث</string>
     <string name="refreshing">جارٍ التحديث</string>
     <string name="release_to_refresh">حرر للتحديث</string>

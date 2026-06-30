@@ -1,17 +1,18 @@
 package com.ryan.wanandroid.module.login.ui.activity
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.text.TextUtils
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.view.View
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.InputTextManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
@@ -42,7 +43,7 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
             if (context is Activity) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     context.overrideActivityTransition(
-                        Activity.OVERRIDE_TRANSITION_OPEN,
+                        OVERRIDE_TRANSITION_OPEN,
                         R.anim.swipeback_activity_open_bottom_in,
                         R.anim.swipeback_activity_open_alpha_out
                     )
@@ -67,6 +68,7 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
     private lateinit var mSoftInputHelper: SoftInputHelper
     
     private var mode: Mode = Mode.LOGIN
+    private var inputTextManager: InputTextManager? = null
     
     @SwipeBackDirection
     override fun swipeBackDirection() = SwipeBackDirection.BOTTOM
@@ -78,16 +80,20 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
         
         mSoftInputHelper = SoftInputHelper.attach(this).moveBy(vb.rlInput).moveWithScroll()
         mSoftInputHelper.moveWith(
-            vb.svSubmit,
-            vb.pivAccount.editText,
-            vb.pivPassword.editText,
-            vb.pivPasswordAgain.editText
+            vb.svSubmit, vb.pivAccount, vb.pivPassword, vb.pivPasswordAgain
         )
         
+        inputTextManager =
+            InputTextManager.with(this).addView(vb.pivAccount).addView(vb.pivPassword)
+                .setMain(vb.svSubmit).build()
         vb.llSwitch.setOnClickListener(this)
         vb.svSubmit.setOnClickListener(this)
-        vb.pivPassword.setOnPwdFocusChangedListener { focus -> doEyeAnim(focus) }
-        vb.pivPasswordAgain.setOnPwdFocusChangedListener { focus -> doEyeAnim(focus) }
+        vb.pivPassword.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+            doEyeAnim(hasFocus)
+        }
+        vb.pivPasswordAgain.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+            doEyeAnim(hasFocus)
+        }
         
         applyMode(Mode.LOGIN, animate = false)
     }
@@ -100,13 +106,16 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
             it?.onSuccess { data ->
                 loginSuccess(data)
             }?.onFailure { e ->
+                vb.svSubmit.showError()
                 ToastMaker.showShort(e.message ?: "未知错误")
             }
+            
         }
         vm.registerState.collectIn(scope) {
             it?.onSuccess { data ->
                 registerSuccess(data)
             }?.onFailure { e ->
+                vb.svSubmit.showError()
                 ToastMaker.showShort(e.message ?: "未知错误")
             }
         }
@@ -120,6 +129,7 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
             
             R.id.sv_submit -> {
                 InputMethodUtils.hide(vb.svSubmit)
+                vb.svSubmit.showProgress()
                 if (mode == Mode.LOGIN) doLogin() else doRegister()
             }
         }
@@ -129,16 +139,21 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
     private fun applyMode(target: Mode, animate: Boolean) {
         mode = target
         
+        if (animate) {
+            TransitionManager.beginDelayedTransition(
+                vb.rlForm, AutoTransition().apply { duration = FADE_DURATION })
+        }
+        
         when (target) {
             Mode.LOGIN -> {
                 vb.tvSwitch.text = getString(R.string.go_to_sign_up)
                 vb.ivSwitchArrowLeft.visibility = View.INVISIBLE
                 vb.ivSwitchArrowRight.visibility = View.VISIBLE
                 vb.svSubmit.text = getString(R.string.sign_in)
-                vb.svSubmit.unbindEditText(vb.pivPasswordAgain)
+                inputTextManager?.removeViews(vb.pivPasswordAgain)
                 (vb.svSubmit.layoutParams as ConstraintLayout.LayoutParams).topToBottom =
                     R.id.piv_password
-                setPasswordAgainVisible(false, animate)
+                vb.pivPasswordAgain.visibility = View.GONE
             }
             
             Mode.REGISTER -> {
@@ -146,8 +161,8 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
                 vb.ivSwitchArrowLeft.visibility = View.VISIBLE
                 vb.ivSwitchArrowRight.visibility = View.INVISIBLE
                 vb.svSubmit.text = getString(R.string.sign_up)
-                vb.svSubmit.bindEditText(vb.pivPasswordAgain)
-                setPasswordAgainVisible(true, animate)
+                inputTextManager?.addViews(vb.pivPasswordAgain)
+                vb.pivPasswordAgain.visibility = View.VISIBLE
                 // 确认密码框可见后，提交按钮需要排到它下面，避免重叠
                 (vb.svSubmit.layoutParams as ConstraintLayout.LayoutParams).topToBottom =
                     R.id.piv_password_again
@@ -156,45 +171,25 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
         vb.svSubmit.requestLayout()
     }
     
-    private fun setPasswordAgainVisible(visible: Boolean, animate: Boolean) {
-        val target = vb.pivPasswordAgain
-        if (!animate) {
-            target.visibility = if (visible) View.VISIBLE else View.GONE
-            target.alpha = 1f
-            return
-        }
-        if (visible) {
-            target.alpha = 0f
-            target.visibility = View.VISIBLE
-            target.animate().alpha(1f).setDuration(FADE_DURATION).setListener(null).start()
-        } else {
-            target.animate().alpha(0f).setDuration(FADE_DURATION)
-                .setListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) {
-                        target.visibility = View.GONE
-                    }
-                }).start()
-        }
-    }
-    
     private fun doLogin() {
-        val username = vb.pivAccount.text
-        val password = vb.pivPassword.text
+        val username = vb.pivAccount.text.toString()
+        val password = vb.pivPassword.text.toString()
         vm.login(username, password, false)
     }
     
     private fun doRegister() {
-        val password = vb.pivPassword.text
-        val repassword = vb.pivPasswordAgain.text
+        val password = vb.pivPassword.text.toString()
+        val repassword = vb.pivPasswordAgain.text.toString()
         if (!TextUtils.equals(password, repassword)) {
             ToastMaker.showShort(getString(R.string.make_sure_that_the_password_is_the_same_for_the_two_times))
             return
         }
-        val username = vb.pivAccount.text
+        val username = vb.pivAccount.text.toString()
         vm.register(username, password, repassword)
     }
     
     private fun loginSuccess(data: AuthResult) {
+        vb.svSubmit.showSucceed()
         LoginEvent(true).post()
         if (data.isBiometric) {
             finish()
@@ -204,6 +199,7 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
     }
     
     private fun registerSuccess(data: AuthResult) {
+        vb.svSubmit.showSucceed()
         LoginEvent(true).post()
         tryOpenLoginByBiometric(data.userName, data.pwd)
     }
@@ -216,7 +212,7 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, View.OnClic
         super.finish()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(
-                Activity.OVERRIDE_TRANSITION_CLOSE,
+                OVERRIDE_TRANSITION_CLOSE,
                 R.anim.swipeback_activity_close_alpha_in,
                 R.anim.swipeback_activity_close_bottom_out
             )

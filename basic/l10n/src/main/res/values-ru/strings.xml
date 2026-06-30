@@ -202,9 +202,6 @@
     <string name="your_friend_orders_you_a_coffee_for_two">[Кодовое слово Wan] Ваш друг заказал двойной кофе, откройте лучший клиент WanAndroid для получения</string>
     <string name="whitelist_only">Только белый список</string>
     <string name="block_blacklists">Блокировать черный список</string>
-    <string name="please_enter_your_username">Пожалуйста, введите имя пользователя</string>
-    <string name="please_enter_your_email_address">Пожалуйста, введите email</string>
-    <string name="please_enter_your_password">Пожалуйста, введите пароль</string>
     <string name="pull_down_to_refresh">Потяните вниз для обновления</string>
     <string name="refreshing">Обновление...</string>
     <string name="release_to_refresh">Отпустите для обновления</string>

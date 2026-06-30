@@ -202,9 +202,6 @@
     <string name="your_friend_orders_you_a_coffee_for_two">[Wan Watchword] Votre ami vous a commandé un café pour deux, ouvrez le client WanAndroid pour le recevoir&#160;: %s</string>
     <string name="whitelist_only">Liste blanche uniquement</string>
     <string name="block_blacklists">Bloquer la liste noire</string>
-    <string name="please_enter_your_username">Veuillez saisir votre nom d\'utilisateur</string>
-    <string name="please_enter_your_email_address">Veuillez saisir votre e-mail</string>
-    <string name="please_enter_your_password">Veuillez saisir votre mot de passe</string>
     <string name="pull_down_to_refresh">Tirer pour rafraîchir</string>
     <string name="refreshing">Rafraîchissement</string>
     <string name="release_to_refresh">Relâcher pour rafraîchir</string>

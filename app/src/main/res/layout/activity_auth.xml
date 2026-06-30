@@ -125,47 +125,59 @@
 
             </LinearLayout>
 
-            <com.ryan.devdroid.common.widget.AccountInputView
+            <com.ryan.devdroid.common.widget.ClearEditText
                 android:id="@+id/piv_account"
+                style="@style/EditTextStyle"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:layout_marginStart="60dp"
                 android:layout_marginTop="100dp"
                 android:layout_marginEnd="60dp"
-
+                android:drawableStart="@drawable/ic_account"
+                android:drawablePadding="10dp"
+                android:hint="请输入账号"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <com.ryan.devdroid.common.widget.PasswordInputView
+            <com.ryan.devdroid.common.widget.PasswordEditText
                 android:id="@+id/piv_password"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
+                style="@style/EditTextStyle"
                 android:layout_marginStart="60dp"
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="60dp"
+                android:drawableStart="@drawable/ic_password"
+                android:drawablePadding="10dp"
+                android:hint="请输入密码"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/piv_account" />
 
             <!-- 仅注册态显示，登录态 GONE -->
-            <com.ryan.devdroid.common.widget.PasswordInputView
+            <com.ryan.devdroid.common.widget.PasswordEditText
                 android:id="@+id/piv_password_again"
+                style="@style/EditTextStyle"
+                android:drawableStart="@drawable/ic_password"
+                android:drawablePadding="10dp"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:layout_marginStart="60dp"
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="60dp"
-                android:visibility="gone"
+                android:visibility="visible"
+                android:hint="请再次输入密码"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/piv_password" />
 
-            <com.ryan.devdroid.common.widget.SubmitView
+            <com.crayon.devdroid.commom.widget.SubmitButton
                 android:id="@+id/sv_submit"
                 style="@style/ButtonMain"
                 android:layout_marginStart="60dp"
                 android:layout_marginTop="30dp"
+                android:background="@drawable/bg_selector_submit_btn"
                 android:layout_marginEnd="60dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
