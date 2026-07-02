@@ -269,6 +269,7 @@
     <string name="language">语言</string>
 
     <string name="ad">广告</string>
-
+    <string name="account_or_password_empty">账号或密码不能为空</string>
+    <string name="unknown_error">未知错误</string>
     <string name="today_trending">今日热点</string>
 </resources>

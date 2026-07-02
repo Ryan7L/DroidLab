@@ -7,6 +7,8 @@ import androidx.annotation.Nullable;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
+import com.ryan.devdroid.common.utils.GrayFilterHelper;
+import com.ryan.devdroid.common.utils.SPUtils;
 import com.ryan.wanandroid.module.main.model.ConfigBean;
 
 import java.util.Objects;

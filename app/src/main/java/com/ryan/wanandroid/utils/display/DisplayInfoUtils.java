@@ -8,7 +8,7 @@ import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.WindowManager;
 
-import com.ryan.wanandroid.utils.Utils;
+import com.ryan.devdroid.common.utils.AppContextHolder;
 
 import java.lang.reflect.Method;
 
@@ -35,7 +35,7 @@ public final class DisplayInfoUtils {
     }
 
     private DisplayInfoUtils() {
-        mContext = Utils.getAppContext();
+        mContext = AppContextHolder.INSTANCE.getApplicationContext();
         mDisplayMetrics = mContext.getResources().getDisplayMetrics();
     }
 

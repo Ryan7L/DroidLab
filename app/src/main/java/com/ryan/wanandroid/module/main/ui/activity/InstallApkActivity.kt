@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.os.PersistableBundle
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.wanandroid.common.WanApp
+import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.ThemeUtils
 import per.goweii.anypermission.AnyPermission
@@ -54,7 +54,7 @@ class InstallApkActivity : AppCompatActivity() {
                     LogUtils.d("ThemeUtils", "installApk")
                     ThemeUtils.setWillInstall()
                     if (!ThemeUtils.isDefLauncher(applicationContext)) {
-                        WanApp.finishAllActivity()
+                        ActivityStackManager.finishAll()
                         ThemeUtils.resetLauncher(applicationContext)
                         start(this@InstallApkActivity, apkFile)
                     }

@@ -8,9 +8,9 @@ import android.widget.EditText;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.ext.EditTextExtKt;
+import com.ryan.devdroid.common.ext.ViewExtKt;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
-import com.ryan.wanandroid.utils.InputMethodUtils;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;
@@ -42,8 +42,8 @@ public class EditCollectLinkDialog {
                     @Override
                     public void onFocusChange(View v, boolean hasFocus) {
                         if (!et_title.isFocused() && !et_link.isFocused()) {
-                            InputMethodUtils.hide(et_title);
-                            InputMethodUtils.hide(et_link);
+                            ViewExtKt.hideKeyboard(et_title);
+                            ViewExtKt.hideKeyboard(et_link);
                         }
                     }
                 };
@@ -55,8 +55,8 @@ public class EditCollectLinkDialog {
             public void onDismiss(@NonNull Layer layer) {
                 EditText et_title = layer.requireView(R.id.dialog_edit_collect_link_et_title);
                 EditText et_link = layer.requireView(R.id.dialog_edit_collect_link_et_link);
-                InputMethodUtils.hide(et_title);
-                InputMethodUtils.hide(et_link);
+                ViewExtKt.hideKeyboard(et_title);
+                ViewExtKt.hideKeyboard(et_link);
             }
         }).addOnClickToDismissListener(R.id.dialog_edit_collect_link_tv_no).addOnClickToDismissListener(new Layer.OnClickListener() {
             @Override

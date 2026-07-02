@@ -67,7 +67,7 @@ public class AppOpenUtils {
 
     public static boolean openWechat(Context context) {
         try {
-            Intent intent = context.getPackageManager().getLaunchIntentForPackage(AppInfoUtils.PackageName.WECHAT);
+            Intent intent = context.getPackageManager().getLaunchIntentForPackage("com.tencent.mm");
             if (intent == null) return false;
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setAction("android.intent.action.VIEW");
@@ -80,7 +80,7 @@ public class AppOpenUtils {
 
     public static boolean openWechatQRCode(Context context) {
         try {
-            Intent intent = context.getPackageManager().getLaunchIntentForPackage(AppInfoUtils.PackageName.WECHAT);
+            Intent intent = context.getPackageManager().getLaunchIntentForPackage("com.tencent.mm");
             if (intent == null) return false;
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setAction("android.intent.action.VIEW");
@@ -94,7 +94,7 @@ public class AppOpenUtils {
 
     public static boolean openQQ(Context context) {
         try {
-            Intent intent = context.getPackageManager().getLaunchIntentForPackage(AppInfoUtils.PackageName.QQ);
+            Intent intent = context.getPackageManager().getLaunchIntentForPackage("com.tencent.mobileqq");
             if (intent == null) return false;
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setAction("android.intent.action.VIEW");

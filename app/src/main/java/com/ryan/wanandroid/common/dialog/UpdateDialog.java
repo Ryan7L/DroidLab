@@ -8,8 +8,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.res.R;
-import com.ryan.wanandroid.utils.ResUtils;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
@@ -111,10 +111,10 @@ public class UpdateDialog {
                         final TextView tvTime = layer.requireView(R.id.basic_ui_tv_dialog_update_time);
                         final TextView tvDescription = layer.requireView(R.id.basic_ui_tv_dialog_update_description);
                         if (mTest) {
-                            tvTitle.setTextColor(ResUtils.getThemeColor(tvTitle.getContext(), R.attr.colorTextAccent));
+                            tvTitle.setTextColor(ResUtils.INSTANCE.getThemeColor(tvTitle.getContext(), R.attr.colorTextAccent));
                             tvTitle.setText(R.string.dialog_update_test_title);
                         } else {
-                            tvTitle.setTextColor(ResUtils.getThemeColor(tvTitle.getContext(), R.attr.colorTextMain));
+                            tvTitle.setTextColor(ResUtils.INSTANCE.getThemeColor(tvTitle.getContext(), R.attr.colorTextMain));
                             tvTitle.setText(R.string.dialog_update_title);
                         }
                         if (TextUtils.isEmpty(mVersionName)) {

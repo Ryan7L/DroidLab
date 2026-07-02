@@ -8,7 +8,7 @@ import com.ryan.devdroid.common.core.web.interceptor.WebHttpClient
 import com.ryan.devdroid.common.core.web.interceptor.WebResUrlInterceptor.resp
 import com.ryan.devdroid.common.ext.cacheDirectory
 import com.ryan.devdroid.common.ext.md5
-import com.ryan.wanandroid.utils.Utils
+import com.ryan.devdroid.common.utils.AppContextHolder
 import java.io.File
 import java.io.IOException
 
@@ -30,7 +30,7 @@ object ResCacheManager {
             }
         }
         if (diskLruCache == null) {
-            val file = File(Utils.getAppContext().cacheDirectory, "web/res")
+            val file = File(AppContextHolder.applicationContext.cacheDirectory, "web/res")
             if (!file.exists()) {
                 file.mkdirs()
             }

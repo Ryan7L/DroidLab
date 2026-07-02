@@ -4,13 +4,13 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.L10nManager
 import com.ryan.devdroid.ui.common.recreate_anim.RecreateAnimation
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityLanguageBinding
 import com.ryan.wanandroid.module.mine.adapter.LanguageAdapter
-import com.ryan.wanandroid.utils.L10nManager
 import com.ryan.wanandroid.utils.LogUtils
 import java.util.Locale
 

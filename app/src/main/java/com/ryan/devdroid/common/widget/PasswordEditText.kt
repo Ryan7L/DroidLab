@@ -13,6 +13,7 @@ import android.view.View.OnFocusChangeListener
 import android.view.View.OnTouchListener
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
+import com.ryan.devdroid.common.widget.RegexEditText.Companion.REGEX_PASSWORD
 import com.ryan.wanandroid.R
 
 /**

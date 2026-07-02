@@ -12,11 +12,11 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.ViewPager;
 
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.devdroid.common.widget.CollectView;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.adapter.WebDialogPagerAdapter;
 import com.ryan.wanandroid.module.main.model.ArticleBean;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.WebDialogPresenter;
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
 import com.ryan.wanandroid.utils.listener.OnClickListener2;
@@ -262,9 +262,9 @@ public class WebDialog extends DialogLayer  {
     private void switchIvReadLaterState(boolean checked) {
         final ImageView iv_read_later = requireView(R.id.dialog_web_iv_read_later);
         if (checked) {
-            iv_read_later.setColorFilter(ResUtils.getThemeColor(iv_read_later, R.attr.colorIconMain));
+            iv_read_later.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_read_later, R.attr.colorIconMain));
         } else {
-            iv_read_later.setColorFilter(ResUtils.getThemeColor(iv_read_later, R.attr.colorOnMainOrSurface));
+            iv_read_later.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_read_later, R.attr.colorOnMainOrSurface));
         }
     }
 

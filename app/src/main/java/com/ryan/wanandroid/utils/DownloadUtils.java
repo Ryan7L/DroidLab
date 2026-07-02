@@ -9,6 +9,8 @@ import android.os.Environment;
 
 import androidx.core.content.FileProvider;
 
+import com.ryan.devdroid.common.utils.AppManager;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -48,7 +50,7 @@ public class DownloadUtils {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            Uri apkUri = FileProvider.getUriForFile(context, Utils.getAppContext().getPackageName() + ".fileprovider", file);
+            Uri apkUri = FileProvider.getUriForFile(context, AppManager.INSTANCE.getPackageName()+ ".fileprovider", file);
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
         } else {
@@ -84,7 +86,7 @@ public class DownloadUtils {
             try {
                 URL url = new URL(params[0]);
                 try {
-                    final String fileName = Utils.getAppContext().getPackageName() + ".apk";
+                    final String fileName = AppManager.INSTANCE.getPackageName() + ".apk";
                     String parentPath;
                     if (Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED)) {
                         parentPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath();

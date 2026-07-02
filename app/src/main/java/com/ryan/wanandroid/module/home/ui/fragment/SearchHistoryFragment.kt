@@ -8,16 +8,16 @@ import androidx.fragment.app.activityViewModels
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.flexbox.FlexboxLayoutManager
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
 import com.ryan.wanandroid.module.home.model.HotKeyBean
 import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.module.home.vm.SearchViewModel
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import kotlinx.coroutines.CoroutineScope
 
@@ -28,28 +28,28 @@ import kotlinx.coroutines.CoroutineScope
  */
 class SearchHistoryFragment : BaseMvvmFragment() {
     override val vb: FragmentSearchHistoryBinding by viewBinding(FragmentSearchHistoryBinding::inflate)
-
+    
     override val vm: SearchViewModel by activityViewModels()
-
+    
     companion object {
         fun create() = SearchHistoryFragment()
     }
-
+    
     private lateinit var mHotAdapter: BaseQuickAdapter<HotKeyBean, BaseViewHolder>
     private lateinit var mHistoryAdapter: BaseQuickAdapter<String, BaseViewHolder>
-
+    
     private var mRemoveMode = false
     private var mRemoveModeChanging = false
-
-
+    
+    
     override fun initViews() {
         vb.tvClean.setOnClickListener(this)
         vb.tvDown.setOnClickListener(this)
-
+        
         vb.rvHot.setNestedScrollingEnabled(false)
         vb.rvHot.setHasFixedSize(true)
         vb.rvHot.layoutManager = FlexboxLayoutManager(context)
-
+        
         mHotAdapter =
             object : BaseQuickAdapter<HotKeyBean, BaseViewHolder>(R.layout.rv_item_search_hot) {
                 override fun convert(helper: BaseViewHolder, item: HotKeyBean) {
@@ -61,9 +61,9 @@ class SearchHistoryFragment : BaseMvvmFragment() {
             search(item.name)
         }
         vb.rvHot.adapter = mHotAdapter
-
+        
         vb.rvHistory.layoutManager = FlexboxLayoutManager(context)
-
+        
         mHistoryAdapter =
             object : BaseQuickAdapter<String, BaseViewHolder>(R.layout.rv_item_search_history) {
                 override fun convert(helper: BaseViewHolder, item: String) {
@@ -89,11 +89,11 @@ class SearchHistoryFragment : BaseMvvmFragment() {
                                     override fun onAnimationStart(animation: Animation) {
                                         ivRemove.visibility = View.VISIBLE
                                     }
-
+                                    
                                     override fun onAnimationEnd(animation: Animation) {
                                         mRemoveModeChanging = false
                                     }
-
+                                    
                                     override fun onAnimationRepeat(animation: Animation) {}
                                 })
                             }
@@ -116,7 +116,7 @@ class SearchHistoryFragment : BaseMvvmFragment() {
                                         mRemoveModeChanging = false
                                         ivRemove.visibility = View.INVISIBLE
                                     }
-
+                                    
                                     override fun onAnimationRepeat(animation: Animation) {}
                                 })
                             }
@@ -125,7 +125,7 @@ class SearchHistoryFragment : BaseMvvmFragment() {
                     }
                 }
             }
-
+        
         mHistoryAdapter.setOnItemLongClickListener { _, _, _ ->
             changeRemoveMode(!mRemoveMode)
             true
@@ -140,20 +140,20 @@ class SearchHistoryFragment : BaseMvvmFragment() {
             mHistoryAdapter.remove(position)
             vm.saveHistory(mHistoryAdapter.data)
         }
-
+        
         vb.rvHistory.adapter = mHistoryAdapter
     }
-
+    
     override fun loadData() {
         vm.getHotKeyList()
         val data = vm.getHistory()
-        if (data.isNotEmpty()){
+        if (data.isNotEmpty()) {
             mHistoryAdapter.setNewData(data)
         }
-
+        
         changeHistoryVisible()
     }
-
+    
     private fun changeHistoryVisible() {
         vb.llHistory.visibility = if (mHistoryAdapter.data.isEmpty()) {
             View.GONE
@@ -161,7 +161,7 @@ class SearchHistoryFragment : BaseMvvmFragment() {
             View.VISIBLE
         }
     }
-
+    
     private fun changeRemoveMode(removeMode: Boolean) {
         if (mRemoveMode == removeMode) return
         mRemoveModeChanging = true
@@ -175,11 +175,11 @@ class SearchHistoryFragment : BaseMvvmFragment() {
             vb.tvClean.visibility = View.VISIBLE
         }
     }
-
+    
     private fun search(key: String) {
         (activity as? SearchActivity)?.search(key)
     }
-
+    
     override fun onSingleClick(v: View?) {
         super.onSingleClick(v)
         when (v?.id) {
@@ -191,11 +191,11 @@ class SearchHistoryFragment : BaseMvvmFragment() {
                         vm.saveHistory(null)
                     }.show()
             }
-
+            
             R.id.tv_down -> changeRemoveMode(false)
         }
     }
-
+    
     fun addHistory(key: String) {
         val datas = mHistoryAdapter.data
         val index = datas.indexOf(key)
@@ -207,13 +207,14 @@ class SearchHistoryFragment : BaseMvvmFragment() {
         if (list.size > max) {
             mHistoryAdapter.remove(list.size - 1)
         }
-        RvScrollTopUtils.smoothScrollTop(vb.rvHistory)
+        vb.rvHistory.smoothScrollTop()
         vm.saveHistory(mHistoryAdapter.data)
         changeHistoryVisible()
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
+        
         vm.hotkeyState.collectIn(scope) {
             it?.onSuccess { data ->
                 getHotKeyListSuccess(data)
@@ -222,10 +223,10 @@ class SearchHistoryFragment : BaseMvvmFragment() {
             }
         }
     }
-
+    
     private fun getHotKeyListSuccess(data: List<HotKeyBean>) {
         mHotAdapter.setNewData(data)
     }
-
+    
     private fun getHotKeyListFail(msg: String) {}
 }

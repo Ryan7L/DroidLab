@@ -4,23 +4,24 @@ import android.text.TextUtils
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager.widget.ViewPager
+import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
+import com.ryan.devdroid.common.ext.openBrowser
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.BravhLoadMoreView
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentCollectionLinkBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.module.main.model.CollectionLinkBean
 import com.ryan.wanandroid.module.mine.adapter.CollectionLinkAdapter
 import com.ryan.wanandroid.module.mine.dialog.EditCollectLinkDialog
 import com.ryan.wanandroid.module.mine.vm.CollectionViewModel
-import com.ryan.wanandroid.utils.IntentUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.CoroutineScope
@@ -30,19 +31,19 @@ import org.greenrobot.eventbus.ThreadMode
 /**
  * TODO:数据调用有问题
  */
-class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+class CollectionLinkFragment : BaseMvvmFragment(), ScrollTop {
     override val vb: FragmentCollectionLinkBinding by viewBinding(FragmentCollectionLinkBinding::inflate)
-
+    
     override val vm: CollectionViewModel by activityViewModels()
-
-
+    
+    
     companion object {
         fun create() = CollectionLinkFragment()
     }
-
+    
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
     private lateinit var mAdapter: CollectionLinkAdapter
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onCollectionEvent(event: CollectionEvent) {
         if (isDetached) return
@@ -57,18 +58,18 @@ class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
         }
     }
-
+    
     override val isRegisterEventBus: Boolean
         get() = true
-
+    
     override fun initViews() {
         mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl).apply {
             pureScrollMode()
             setRefreshListener { vm.getCollectLinkList(true) }
         }
-
+        
         vb.rv.layoutManager = LinearLayoutManager(context)
-
+        
         mAdapter = CollectionLinkAdapter().apply {
             setLoadMoreView(BravhLoadMoreView())
             setOnItemChildClickListener { _, view, position ->
@@ -79,43 +80,42 @@ class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                         UrlOpenUtils.with(item.link).collectId(item.id).title(item.name)
                             .collected(true).open(context)
                     }
-
+                    
                     R.id.tv_copy -> {
                         item.link.copy()
                         ToastMaker.showShort(getString(R.string.copied))
                     }
-
+                    
                     R.id.tv_open -> {
                         if (TextUtils.isEmpty(item.link)) {
                             ToastMaker.showShort(getString(R.string.the_link_is_empty))
                         } else {
-                            IntentUtils.openBrowser(context, item.link)
+                            context?.openBrowser(item.link)
                         }
                     }
-
+                    
                     R.id.tv_edit -> {
                         EditCollectLinkDialog.show(
-                            context,
-                            item
+                            context, item
                         ) { data -> vm.updateCollectLink(data) }
                     }
-
+                    
                     R.id.tv_delete -> {
                         vm.uncollectLink(item)
                     }
                 }
             }
         }
-
+        
         vb.rv.adapter = mAdapter
-
+        
         MultiStateUtils.setEmptyAndErrorClick(vb.msv, object : SimpleListener {
             override fun onResult() {
                 MultiStateUtils.toLoading(vb.msv)
                 vm.getCollectLinkList(true)
             }
         })
-
+        
         vb.root.parent?.let { parent ->
             if (parent is ViewPager) {
                 parent.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
@@ -130,13 +130,13 @@ class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
         }
     }
-
+    
     override fun loadData() {
         MultiStateUtils.toLoading(vb.msv)
         vm.getCollectLinkList(true)
     }
-
-
+    
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.getCollectLinkList(true)
@@ -147,9 +147,9 @@ class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                 getCollectLinkListFailed(e.message ?: "未知错误")
             }
         }
-
+        
     }
-
+    
     private fun getCollectLinkListSuccess(data: List<CollectionLinkBean>) {
         val copyList = ArrayList(data)
         copyList.reverse()
@@ -162,17 +162,17 @@ class CollectionLinkFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             MultiStateUtils.toContent(vb.msv)
         }
     }
-
+    
     private fun getCollectLinkListFailed(msg: String) {
         ToastMaker.showShort(msg)
         mSmartRefreshUtils.fail()
         MultiStateUtils.toError(vb.msv)
     }
-
-
+    
+    
     override fun scrollTop() {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(vb.rv)
+            vb.rv.smoothScrollTop()
         }
     }
 }

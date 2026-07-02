@@ -12,8 +12,8 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
 import com.scwang.smart.drawable.ProgressDrawable;
 import com.scwang.smart.refresh.classics.ArrowDrawable;
@@ -76,7 +76,7 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
         int padding = (int) DisplayInfoUtils.getInstance().dp2px(20);
         setPadding(0, padding, 0, padding);
         View.inflate(context, R.layout.layout_shici_refresh_header, this);
-        color = ResUtils.getThemeColor(context, R.attr.colorTextSecond);
+        color = ResUtils.INSTANCE.getThemeColor(context, R.attr.colorTextSecond);
         imageView = findViewById(R.id.iv_shici_refresh_header_state);
         textView = findViewById(R.id.tv_shici_refresh_header_content);
         imageView.animate().setInterpolator(null);
@@ -85,9 +85,9 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
         arrowDrawable.setColor(color);
         progressDrawable = new ProgressDrawable();
         progressDrawable.setColor(color);
-        successDrawable = ResUtils.getDrawable(R.drawable.ic_success);
+        successDrawable = ResUtils.INSTANCE.getDrawable(R.drawable.ic_success);
         successDrawable.setTint(color);
-        failureDrawable = ResUtils.getDrawable(R.drawable.ic_failure);
+        failureDrawable = ResUtils.INSTANCE.getDrawable(R.drawable.ic_failure);
         failureDrawable.setTint(color);
         setColor(color);
         setAlpha(0.4F);

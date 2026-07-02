@@ -1,17 +1,17 @@
 package com.ryan.wanandroid.module.main.ui.fragment
 
 import androidx.fragment.app.viewModels
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ScrollTop
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationBinding
 import com.ryan.wanandroid.module.knowledge.ui.fragment.KnowledgeFragment
 import com.ryan.wanandroid.module.navigation.ui.NaviFragment
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.listener.SimpleCallback
 
 /**
@@ -20,7 +20,7 @@ import com.ryan.wanandroid.utils.listener.SimpleCallback
  * GitHub: https://github.com/goweii
  */
 class KnowledgeNavigationFragment : BaseMvvmFragment(),
-    RvScrollTopUtils.ScrollTop {
+    ScrollTop {
 
     override val vb: FragmentKnowledgeNavigationBinding by viewBinding(FragmentKnowledgeNavigationBinding::inflate)
     override val vm: BaseViewModel by viewModels()
@@ -56,7 +56,7 @@ class KnowledgeNavigationFragment : BaseMvvmFragment(),
     override fun scrollTop() {
         if (isAdded && !isDetached) {
             val fragment = mAdapter.getItem(vb.vp.currentItem)
-            (fragment as? RvScrollTopUtils.ScrollTop)?.scrollTop()
+            (fragment as? ScrollTop)?.scrollTop()
         }
     }
 
@@ -64,7 +64,7 @@ class KnowledgeNavigationFragment : BaseMvvmFragment(),
         val currClickTime = System.currentTimeMillis()
         if (lastClickPos == pos && currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
             val fragment = mAdapter.getItem(vb.vp.currentItem)
-            (fragment as? RvScrollTopUtils.ScrollTop)?.scrollTop()
+            (fragment as? ScrollTop)?.scrollTop()
         }
         lastClickPos = pos
         lastClickTime = currClickTime

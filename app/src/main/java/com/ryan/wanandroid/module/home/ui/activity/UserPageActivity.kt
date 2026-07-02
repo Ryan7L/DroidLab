@@ -11,15 +11,17 @@ import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.material.appbar.AppBarLayout
 import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
+import com.ryan.devdroid.common.ext.randomLetter
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityUserPageBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
@@ -29,8 +31,6 @@ import com.ryan.wanandroid.module.main.model.UserPageBean
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RandomUtils
-import com.ryan.wanandroid.utils.ResUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener
 import com.scwang.smart.refresh.layout.api.RefreshFooter
@@ -95,7 +95,7 @@ class UserPageActivity : BaseMvvmActivity() {
         
         vb.abc.setOnRightTextClickListener {
             val userId = mUserId.toString()
-            val salt = RandomUtils.randomLetter(10 - userId.length)
+            val salt = (10 - userId.length).randomLetter()
             val id = StringBuilder()
             val random = Random()
             var remainSalt = salt
@@ -112,9 +112,7 @@ class UserPageActivity : BaseMvvmActivity() {
             val content =
                 ResUtils.getString(R.string.your_friend_has_shared_a_mystery_user_with_you)
             val key = String.format(
-                BuildConfig.WANPWD_FORMAT,
-                BuildConfig.WANPWD_TYPE_USERPAGE,
-                id.toString()
+                BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_USERPAGE, id.toString()
             )
             val s = StringBuilder().append(String.format(content, key))
             LogUtils.d("UserPageActivity", s)
@@ -179,16 +177,12 @@ class UserPageActivity : BaseMvvmActivity() {
             }
             
             override fun onHeaderReleased(
-                header: RefreshHeader,
-                headerHeight: Int,
-                maxDragHeight: Int
+                header: RefreshHeader, headerHeight: Int, maxDragHeight: Int
             ) {
             }
             
             override fun onHeaderStartAnimator(
-                header: RefreshHeader,
-                headerHeight: Int,
-                maxDragHeight: Int
+                header: RefreshHeader, headerHeight: Int, maxDragHeight: Int
             ) {
             }
             
@@ -207,16 +201,12 @@ class UserPageActivity : BaseMvvmActivity() {
             }
             
             override fun onFooterReleased(
-                footer: RefreshFooter,
-                footerHeight: Int,
-                maxDragHeight: Int
+                footer: RefreshFooter, footerHeight: Int, maxDragHeight: Int
             ) {
             }
             
             override fun onFooterStartAnimator(
-                footer: RefreshFooter,
-                footerHeight: Int,
-                maxDragHeight: Int
+                footer: RefreshFooter, footerHeight: Int, maxDragHeight: Int
             ) {
             }
             

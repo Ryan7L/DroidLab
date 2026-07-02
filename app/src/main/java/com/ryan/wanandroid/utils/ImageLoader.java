@@ -8,10 +8,10 @@ import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
 
-import com.ryan.wanandroid.R;
 import com.ryan.devdroid.common.core.glide.GlideHelper;
 import com.ryan.devdroid.common.core.glide.transformation.BlurTransformation;
 import com.ryan.devdroid.common.core.glide.transformation.RoundTransformation;
+import com.ryan.wanandroid.R;
 
 /**
  * @author CuiZhen

@@ -2,20 +2,21 @@ package com.ryan.wanandroid.module.navigation.ui
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.devdroid.common.utils.smoothScrollTop
+import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
 import com.ryan.wanandroid.module.navigation.adapter.NaviAdapter
 import com.ryan.wanandroid.module.navigation.model.NaviBean
 import com.ryan.wanandroid.module.navigation.vm.NaviViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 
-class NaviFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+class NaviFragment : BaseMvvmFragment(), ScrollTop {
     override val vb: FragmentKnowledgeNavigationChildBinding by viewBinding(
         FragmentKnowledgeNavigationChildBinding::inflate
     )
@@ -52,7 +53,7 @@ class NaviFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
     override fun scrollTop() {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(vb.rv)
+            vb.rv.smoothScrollTop()
         }
     }
 

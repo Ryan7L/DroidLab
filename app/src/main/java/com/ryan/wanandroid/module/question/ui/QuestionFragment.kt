@@ -2,11 +2,13 @@ package com.ryan.wanandroid.module.question.ui
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentQuestionBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
@@ -15,7 +17,6 @@ import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.question.vm.QuestionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -24,7 +25,7 @@ import org.greenrobot.eventbus.ThreadMode
  * @author CuiZhen
  * @date 2020/3/25
  */
-class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+class QuestionFragment : BaseMvvmFragment(), ScrollTop {
     override val vb: FragmentQuestionBinding by viewBinding(FragmentQuestionBinding::inflate)
     override val vm: QuestionViewModel by viewModels()
 
@@ -69,7 +70,7 @@ class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onScrollTopEvent(event: ScrollTopEvent) {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(vb.rv)
+            vb.rv.smoothScrollTop()
         }
     }
 
@@ -115,7 +116,7 @@ class QuestionFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
 
     override fun scrollTop() {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(vb.rv)
+            vb.rv.smoothScrollTop()
         }
     }
 

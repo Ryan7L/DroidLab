@@ -13,15 +13,16 @@ import androidx.activity.viewModels
 import androidx.core.graphics.drawable.toDrawable
 import androidx.viewpager.widget.ViewPager
 import com.ryan.devdroid.common.core.wanpwd.WanPwdParser
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.PredefinedTaskQueen
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.WanApp
 import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
@@ -43,7 +44,6 @@ import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.CopiedTextProcessor
 import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.RecommendManager
-import com.ryan.wanandroid.utils.ResUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.ThemeUtils
 import com.ryan.wanandroid.utils.UpdateUtils
@@ -456,7 +456,7 @@ open class MainActivity : BaseMvvmActivity() {
     private fun getConfigFailed(msg: String) {}
 
     private fun newThemeFounded() {
-        WanApp.recreate()
+        ActivityStackManager.recreateAll()
     }
 
     private fun getAdvertSuccess(advertBean: AdvertBean) {

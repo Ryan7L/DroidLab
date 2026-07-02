@@ -17,14 +17,14 @@ import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ryan.devdroid.common.core.glide.GlideHelper;
 import com.ryan.devdroid.common.core.router.Router;
 import com.ryan.devdroid.common.layout.ParallaxStackLayout;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.devdroid.common.core.glide.GlideHelper;
 import com.ryan.wanandroid.module.home.model.ImageBean;
 import com.ryan.wanandroid.module.main.model.AdvertBean;
 import com.ryan.wanandroid.utils.ImageLoader;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
 
 import java.util.List;
@@ -141,10 +141,10 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         ImageView imageView = new ImageView(getActivity());
         imageView.setAdjustViewBounds(true);
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int p32 = (int) ResUtils.getDimens(R.dimen.margin_middle);
-        int p16 = (int) ResUtils.getDimens(R.dimen.margin_def);
+        int p32 = (int) ResUtils.INSTANCE.getDimen(R.dimen.margin_middle);
+        int p16 = (int) ResUtils.INSTANCE.getDimen(R.dimen.margin_def);
         imageView.setPadding(p32, p32, p32, p16);
-        ImageLoader.roundImage(imageView, url, (int) ResUtils.getDimens(R.dimen.round_radius));
+        ImageLoader.roundImage(imageView, url, (int) ResUtils.INSTANCE.getDimen(R.dimen.round_radius));
         psl.addView(imageView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         imageView.setOnClickListener(new View.OnClickListener() {

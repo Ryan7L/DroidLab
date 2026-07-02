@@ -1,5 +1,13 @@
 package com.ryan.devdroid.common.ext
 
+import android.content.ContentValues
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import com.ryan.devdroid.common.utils.AppContextHolder
 import java.io.File
 
 /**
@@ -93,6 +101,58 @@ fun File.getSize(): Long {
     }
 }
 
+fun File.toCompatUri(context: Context = AppContextHolder.applicationContext): Uri{
+    return FileProvider.getUriForFile(context,"${context.packageName}.fileprovider",this)
+}
 
 
 
+/**
+ * 从 Uri 读取 Bitmap
+ */
+fun getBitmapFromUri(context: Context, uri: Uri): Bitmap? {
+    return try {
+        context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+            BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor)
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    }
+}
+
+/**
+ * 从文件路径读取 Bitmap
+ */
+fun getBitmapFromPath(context: Context, path: String): Bitmap? {
+    val uri = getImageContentUri(context, path) ?: return null
+    return getBitmapFromUri(context, uri)
+}
+/**
+ * 根据文件路径获取图片的 content Uri
+ * 优先查询 MediaStore 已有记录，找不到则尝试插入一条新记录
+ */
+fun getImageContentUri(context: Context, path: String): Uri? {
+    context.contentResolver.query(
+        MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+        arrayOf(MediaStore.Images.Media._ID),
+        "${MediaStore.Images.Media.DATA}=? ",
+        arrayOf(path),
+        null
+    )?.use { cursor ->
+        if (cursor.moveToFirst()) {
+            val id = cursor.getInt(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID))
+            val baseUri = Uri.parse("content://media/external/images/media")
+            return Uri.withAppendedPath(baseUri, id.toString())
+        }
+    }
+    
+    return if (File(path).exists()) {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DATA, path)
+        }
+        context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+    } else {
+        null
+    }
+}

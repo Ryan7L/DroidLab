@@ -8,8 +8,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.res.R;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;
@@ -195,15 +195,15 @@ public class PermissionDialog {
         String description;
         String descriptionRes;
         if (isGoSetting) {
-            descriptionRes = ResUtils.getString(R.string.dialog_permission_description_go_setting);
+            descriptionRes = ResUtils.INSTANCE.getString(R.string.dialog_permission_description_go_setting);
         } else {
-            descriptionRes = ResUtils.getString(R.string.dialog_permission_description);
+            descriptionRes = ResUtils.INSTANCE.getString(R.string.dialog_permission_description);
         }
         int titleResId = getTitleResId();
         if (titleResId <= 0) {
-            description = String.format(descriptionRes, ResUtils.getString(R.string.dialog_permission_description_title_holder));
+            description = String.format(descriptionRes, ResUtils.INSTANCE.getString(R.string.dialog_permission_description_title_holder));
         } else {
-            description = String.format(descriptionRes, ResUtils.getString(titleResId));
+            description = String.format(descriptionRes, ResUtils.INSTANCE.getString(titleResId));
         }
         return description;
     }

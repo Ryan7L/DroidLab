@@ -5,14 +5,15 @@ import android.content.Intent
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityMineShareBinding
 import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.ArticleShareEvent
@@ -24,7 +25,6 @@ import com.ryan.wanandroid.module.main.ui.activity.ShareArticleActivity
 import com.ryan.wanandroid.module.mine.adapter.MineShareArticleAdapter
 import com.ryan.wanandroid.module.mine.vm.MineShareViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
@@ -93,7 +93,7 @@ class MineShareActivity : BaseMvvmActivity() {
         vb.abc.titleTextView.setOnClickListener {
             val currClickTime = System.currentTimeMillis()
             if (currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-                RvScrollTopUtils.smoothScrollTop(vb.rv)
+                vb.rv.smoothScrollTop()
             }
             lastClickTime = currClickTime
         }

@@ -7,6 +7,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.utils.SPUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.ui.activity.MainActivity;
 import com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGold;

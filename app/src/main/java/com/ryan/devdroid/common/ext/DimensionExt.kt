@@ -3,6 +3,8 @@ package com.ryan.devdroid.common.ext
 import android.content.res.Resources
 import android.os.Build
 import android.util.TypedValue
+import kotlin.random.Random
+
 
 // -----------------------------------------------------------------------
 // dp 转 px
@@ -149,3 +151,22 @@ fun Long.formatFileSize(): String = when {
  * 内部转为 [Long] 后委托给 [Long.formatFileSize]。
  */
 fun Int.formatFileSize(): String = toLong().formatFileSize()
+
+
+
+
+/**
+ * 生成指定长度的随机字母字符串（大小写混合）
+ *
+ * 用法：
+ *   val s = 8.randomLetter()   // 生成 8 位随机字母
+ */
+fun Int.randomLetter(): String {
+    val builder = StringBuilder(this)
+    repeat(this) {
+        val base = if (Random.nextBoolean()) 'a' else 'A'
+        val offset = Random.nextInt(26)
+        builder.append(base + offset)
+    }
+    return builder.toString()
+}

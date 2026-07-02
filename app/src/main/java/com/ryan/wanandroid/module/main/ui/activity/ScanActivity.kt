@@ -15,16 +15,15 @@ import android.view.animation.DecelerateInterpolator
 import androidx.activity.viewModels
 import com.ryan.devdroid.common.ext.gone
 import com.ryan.devdroid.common.ext.invisible
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ext.visible
 import com.ryan.devdroid.common.utils.PictureSelector
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityScanBinding
 import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester
@@ -49,12 +48,12 @@ import kotlin.math.min
 class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAbility.Transformer {
     override val vb: ActivityScanBinding by viewBinding(ActivityScanBinding::inflate)
     override val vm: BaseViewModel by viewModels()
-
+    
     companion object {
         private const val REQ_CODE_PERMISSION_CAMERA = 1
         private const val REQ_CODE_PERMISSION_ALBUM = 2
         private const val REQ_CODE_SELECT_PIC = 3
-
+        
         @JvmStatic
         fun start(activity: Activity) {
             val intent = Intent(activity, ScanActivity::class.java)
@@ -63,7 +62,7 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
                 R.anim.swipeback_activity_open_bottom_in, R.anim.swipeback_activity_open_alpha_out
             )
         }
-
+        
         @JvmStatic
         fun startForResult(activity: Activity, requestCode: Int) {
             val intent = Intent(activity, ScanActivity::class.java)
@@ -73,18 +72,18 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             )
         }
     }
-
+    
     private var mRuntimeRequester: RuntimeRequester? = null
     private var tvTipAnim: Animator? = null
-
+    
     private var codeScanner: CodeScanner? = null
-
+    
     @SwipeBackDirection
     override fun swipeBackDirection(): Int = SwipeBackDirection.BOTTOM
-
+    
     override fun swipeBackTransformer(): SwipeBackTransformer? = null
-
-
+    
+    
     override fun initViews() {
         StatusBarCompat.transparent(this)
         vb.ivClose.setOnClickListener {
@@ -121,22 +120,22 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
         }
         startScan()
     }
-
+    
     override fun loadData() {
     }
-
+    
     override fun onDestroy() {
         super.onDestroy()
         cancelTipAnim()
     }
-
+    
     override fun finish() {
         super.finish()
         overridePendingTransition(
             R.anim.swipeback_activity_close_alpha_in, R.anim.swipeback_activity_close_bottom_out
         )
     }
-
+    
     private fun startScan() {
         mRuntimeRequester = AnyPermission.with(this).runtime(REQ_CODE_PERMISSION_CAMERA)
             .permissions(Manifest.permission.CAMERA).onBeforeRequest { _, executor ->
@@ -170,7 +169,7 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
                     vb.finderView.visible()
                     codeScanner?.startScan()
                 }
-
+                
                 override fun onFailed() {
                     showTip(
                         getString(R.string.unable_to_get_camera_permissions),
@@ -182,13 +181,13 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
                 }
             })
     }
-
+    
     private fun stopScan() {
         vb.ivTorch.invisible()
         vb.finderView.invisible()
         codeScanner?.stopScan()
     }
-
+    
     private fun startAlbum() {
         stopScan()
         mRuntimeRequester = AnyPermission.with(this).runtime(REQ_CODE_PERMISSION_ALBUM)
@@ -236,27 +235,28 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
                 override fun onSuccess() {
                     PictureSelector.select(this@ScanActivity, REQ_CODE_SELECT_PIC)
                 }
-
+                
                 override fun onFailed() {
                     startScan()
                 }
             })
     }
-
+    
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
             REQ_CODE_PERMISSION_CAMERA -> {
                 mRuntimeRequester?.onActivityResult(requestCode)
             }
-
+            
             REQ_CODE_PERMISSION_ALBUM -> {
                 mRuntimeRequester?.onActivityResult(requestCode)
             }
-
+            
             REQ_CODE_SELECT_PIC -> {
                 PictureSelector.result(resultCode, data)?.let {
-                    BitmapUtils.getBitmapFromUri(this, it)?.let { bitmap ->
+                    
+                    getBitmapFromUri(this, it)?.let { bitmap ->
                         val decoder = CodeDecoder(ZXingMultiDecodeQRCodeProcessor())
                         decoder.decode(bitmap, onSuccess = { results ->
                             onAlbumQRCodeSuccess(results.first().text)
@@ -280,7 +280,7 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             }
         }
     }
-
+    
     private fun onScanQRCodeSuccess(result: String) {
         LogUtils.d("ScanActivity", "result=$result")
         window.decorView.postDelayed({
@@ -288,7 +288,7 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             finish()
         }, 300L)
     }
-
+    
     private fun onAlbumQRCodeSuccess(result: String) {
         LogUtils.d("ScanActivity", "result=$result")
         window.decorView.postDelayed({
@@ -296,12 +296,12 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             finish()
         }, 300L)
     }
-
+    
     private fun cancelTipAnim() {
         tvTipAnim?.cancel()
         tvTipAnim = null
     }
-
+    
     private fun showTip(
         text: String,
         btnSure: String,
@@ -327,13 +327,13 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             addListener(object : Animator.AnimatorListener {
                 override fun onAnimationRepeat(animation: Animator) {
                 }
-
+                
                 override fun onAnimationEnd(animation: Animator) {
                 }
-
+                
                 override fun onAnimationCancel(animation: Animator) {
                 }
-
+                
                 override fun onAnimationStart(animation: Animator) {
                     vb.llTip.visible()
                 }
@@ -341,7 +341,7 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             start()
         }
     }
-
+    
     private fun hideTip() {
         cancelTipAnim()
         if (vb.llTip.visibility != View.VISIBLE) {
@@ -359,14 +359,14 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             addListener(object : Animator.AnimatorListener {
                 override fun onAnimationRepeat(animation: Animator) {
                 }
-
+                
                 override fun onAnimationEnd(animation: Animator) {
                     vb.llTip.gone()
                 }
-
+                
                 override fun onAnimationCancel(animation: Animator) {
                 }
-
+                
                 override fun onAnimationStart(animation: Animator) {
                     vb.llTip.visible()
                 }
@@ -374,15 +374,8 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
             start()
         }
     }
-
-    fun getBitmapFromPath(path: String): Bitmap? {
-        val uri = BitmapUtils.getImageContentUri(this, path)
-        uri ?: return null
-        val bm = getBitmapFromUri(this, uri)
-        bm ?: return null
-        return bm
-    }
-
+    
+    
     private fun getBitmapFromUri(context: Context, uri: Uri): Bitmap? {
         try {
             val parcelFileDescriptor = context.contentResolver.openFileDescriptor(uri, "r")

@@ -4,12 +4,14 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
@@ -17,7 +19,6 @@ import com.ryan.wanandroid.module.main.model.ArticleBean
 import com.ryan.wanandroid.module.main.model.ArticleListBean
 import com.ryan.wanandroid.module.mine.vm.CollectionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +30,7 @@ import org.greenrobot.eventbus.ThreadMode
  * @date 2019/5/17
  * GitHub: https://github.com/goweii
  */
-class CollectionArticleFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+class CollectionArticleFragment : BaseMvvmFragment(), ScrollTop {
     override val vb: FragmentCollectionArticleBinding by viewBinding(
         FragmentCollectionArticleBinding::inflate
     )
@@ -170,7 +171,7 @@ class CollectionArticleFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop
 
     override fun scrollTop() {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(vb.rv)
+            vb.rv.smoothScrollTop()
         }
     }
 }

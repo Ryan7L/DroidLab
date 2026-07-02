@@ -7,17 +7,17 @@ import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.viewpager.widget.ViewPager
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ScrollTop
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityCollectionBinding
 import com.ryan.wanandroid.module.mine.ui.fragment.CollectionArticleFragment
 import com.ryan.wanandroid.module.mine.ui.fragment.CollectionLinkFragment
 import com.ryan.wanandroid.module.mine.vm.CollectionViewModel
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import per.goweii.actionbarex.ActionBarEx
 
 class CollectionActivity : BaseMvvmActivity() {
@@ -64,8 +64,8 @@ class CollectionActivity : BaseMvvmActivity() {
     private fun notifyScrollTop(pos: Int) {
         val currClickTime = System.currentTimeMillis()
         if (lastClickPos == pos && currClickTime - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
-            val fragment: Fragment? = mAdapter.getItem(pos)
-            if (fragment is RvScrollTopUtils.ScrollTop) {
+            val fragment: Fragment = mAdapter.getItem(pos)
+            if (fragment is ScrollTop) {
                 fragment.scrollTop()
             }
         }

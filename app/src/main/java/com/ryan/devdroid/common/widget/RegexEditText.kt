@@ -3,9 +3,11 @@ package com.ryan.devdroid.common.widget
 import android.content.Context
 import android.content.res.TypedArray
 import android.text.InputFilter
+import android.text.InputFilter.LengthFilter
 import android.text.Spanned
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatEditText
+import com.ryan.devdroid.common.widget.RegexEditText.Companion.REGEX_MOBILE
 import com.ryan.wanandroid.R
 import java.util.regex.Pattern
 

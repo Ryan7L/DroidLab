@@ -41,13 +41,13 @@ import androidx.webkit.WebViewFeature;
 import com.ryan.devdroid.common.core.web.js.JsInjector;
 import com.ryan.devdroid.common.core.web.view.ResuableWebView;
 import com.ryan.devdroid.common.core.web.view.WebContainer;
+import com.ryan.devdroid.common.utils.AppContextHolder;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.common.WanApp;
 import com.ryan.wanandroid.module.main.dialog.ImagePreviewDialog;
 import com.ryan.wanandroid.utils.CookieUtils;
 import com.ryan.wanandroid.utils.DarkModeUtils;
 import com.ryan.wanandroid.utils.LogUtils;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
 
 import org.json.JSONArray;
@@ -130,7 +130,7 @@ public class WebHolder {
             for (Cookie cookie : cookies) {
                 cookieManager.setCookie(url, cookie.name() + "=" + cookie.value());
             }
-            CookieSyncManager.createInstance(WanApp.getAppContext());
+            CookieSyncManager.createInstance(AppContextHolder.INSTANCE.getApplicationContext());
             CookieSyncManager.getInstance().sync();
         } else {
             for (Cookie cookie : cookies) {
@@ -145,7 +145,7 @@ public class WebHolder {
         activity.getWindow().setFormat(PixelFormat.TRANSLUCENT);
         mActivity = activity;
         mWebContainer = container;
-        int color = ResUtils.getThemeColor(mWebContainer, R.attr.colorSurface);
+        int color = ResUtils.INSTANCE.getThemeColor(mWebContainer, R.attr.colorSurface);
         mWebContainer.setBackgroundColor(color);
         Resources.Theme theme = mActivity.getTheme();
         ContextThemeWrapper contextThemeWrapper = new ContextThemeWrapper(mActivity, theme);

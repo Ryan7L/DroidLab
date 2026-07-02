@@ -2,11 +2,11 @@ package com.ryan.devdroid.common.core.wanpwd;
 
 import androidx.annotation.Nullable;
 
+import com.ryan.devdroid.common.utils.AppContextHolder;
+import com.ryan.devdroid.common.utils.AppManager;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.AppInfoUtils;
 import com.ryan.wanandroid.utils.AppOpenUtils;
-import com.ryan.wanandroid.utils.ResUtils;
-import com.ryan.wanandroid.utils.Utils;
 
 /**
  * @author CuiZhen
@@ -27,8 +27,8 @@ public class QQWanPwd implements IWanPwd {
         return new Runnable() {
             @Override
             public void run() {
-                if (AppInfoUtils.isAppInstalled(Utils.getAppContext(), AppInfoUtils.PackageName.QQ)) {
-                    AppOpenUtils.openQQChat(Utils.getAppContext(), getQQ());
+                if (AppManager.INSTANCE.isInstall("com.tencent.mobileqq")){
+                    AppOpenUtils.openQQChat(AppContextHolder.INSTANCE.getApplicationContext(), getQQ());
                 }
             }
         };
@@ -36,12 +36,12 @@ public class QQWanPwd implements IWanPwd {
 
     @Override
     public String getShowText() {
-        return String.format(ResUtils.getString(R.string.you_have_found_a_qq_number), getQQ());
+        return String.format(ResUtils.INSTANCE.getString(R.string.you_have_found_a_qq_number), getQQ());
     }
 
     @Override
     public String getBtnText() {
-        return ResUtils.getString(R.string.add_friends);
+        return ResUtils.INSTANCE.getString(R.string.add_friends);
     }
 
     private String getQQ() {

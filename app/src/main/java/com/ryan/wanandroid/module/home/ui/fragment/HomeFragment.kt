@@ -17,18 +17,21 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseViewHolder
 import com.chad.library.adapter.base.entity.MultiItemEntity
+import com.ryan.devdroid.common.core.glide.GlideHelper
+import com.ryan.devdroid.common.core.glide.transformation.BlurTransformation
 import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
 import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.devdroid.common.core.glide.GlideHelper
-import com.ryan.devdroid.common.core.glide.transformation.BlurTransformation
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.FragmentHomeBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
@@ -48,14 +51,11 @@ import com.ryan.wanandroid.module.main.model.ConfigBean
 import com.ryan.wanandroid.module.main.model.RecommendBean
 import com.ryan.wanandroid.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider
-import com.ryan.wanandroid.utils.ColorUtils
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RecommendManager
-import com.ryan.wanandroid.utils.ResUtils
-import com.ryan.wanandroid.utils.RvScrollTopUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils
@@ -74,30 +74,30 @@ import per.goweii.anylayer.Layer
 import per.goweii.cropimageview.CropImageView
 import per.goweii.statusbarcompat.utils.LuminanceUtils
 
-class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
+class HomeFragment : BaseMvvmFragment(), ScrollTop {
     override val vb: FragmentHomeBinding by viewBinding(FragmentHomeBinding::inflate)
     override val vm: HomeViewModel by viewModels()
-
+    
     companion object {
         private const val PAGE_START = 0
-
+        
         @JvmStatic
         fun create() = HomeFragment()
     }
-
+    
     private var mBanner: Banner? = null
     private lateinit var mAdapter: ArticleAdapter
-
+    
     private var currPage = PAGE_START
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
     private var mBannerDatas: MutableList<Any> = mutableListOf()
     private var mWebDialog: WebDialog? = null
-
+    
     private var bookFragment: BookFragment? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private var secondFloorOutlineProvider: BottomDrawerViewOutlineProvider? = null
     private var abcAnim: Animator? = null
-
+    
     // region EventBus
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onCollectionEvent(event: CollectionEvent) {
@@ -119,7 +119,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
         })
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onSettingChangeEvent(event: SettingChangeEvent) {
         if (isDetached) return
@@ -137,7 +137,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
         }
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onLoginEvent(event: LoginEvent) {
         if (isDetached) return
@@ -151,18 +151,18 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             mAdapter.notifyAllUnCollect()
         }
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     fun onHomeActionBarEvent(event: HomeActionBarEvent) {
         event.removeSticky()
         updateActionBarByConfig(event)
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onCloseSecondFloorEvent(event: CloseSecondFloorEvent) {
         vb.dl.open(300)
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onBannerAutoSwitchEnableEvent(event: BannerAutoSwitchEnableEvent) {
         val banner = mBanner ?: return
@@ -176,12 +176,12 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             banner.stopAutoPlay()
         }
     }
-
+    
     // endregion
-
+    
     override val isRegisterEventBus: Boolean
         get() = true
-
+    
     override fun initViews() {
         vb.abc.setOnRightIconClickListener { _ ->
             SearchActivity.start(requireContext())
@@ -199,9 +199,9 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                 vm.getArticleList(currPage, true)
             }
         }
-
+        
         initSecondFloor()
-
+        
         vb.rv.layoutManager = LinearLayoutManager(context)
         mAdapter = ArticleAdapter().apply {
             setEnableLoadMore(false)
@@ -219,18 +219,18 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                 }
             })
         }
-
+        
         createHeaderBanner()
         vb.rv.adapter = mAdapter
-
+        
         MultiStateUtils.setEmptyAndErrorClick(vb.msv) { loadData() }
     }
-
+    
     private fun initSecondFloor() {
         val activity = activity ?: return
         val shiciRefreshHeader = vb.srl.refreshHeader as? ShiciRefreshHeader
         shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
-
+        
         val existingFragment = childFragmentManager.findFragmentByTag(BookFragment::class.java.name)
         bookFragment = if (existingFragment == null) {
             BookFragment().also { bf ->
@@ -241,16 +241,16 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         } else {
             existingFragment as BookFragment
         }
-
+        
         onBackPressedCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 vb.dl.open(300)
             }
         }
         activity.onBackPressedDispatcher.addCallback(onBackPressedCallback!!)
-
+        
         val bottomBar = activity.window.decorView.findViewById<View>(R.id.fl_bottom_bar)
-
+        
         vb.flDlSecondFloor.setPadding(0, 0, 0, vb.dl.getCloseHeight())
         vb.ivSecondFloorBackground.apply {
             autoMoveDuration = 20_000
@@ -258,13 +258,13 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             cropScale = 1.3f
             cropType = CropImageView.CropType.CENTER
         }
-
+        
         vb.vDlContentMask.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
                 vb.dl.open(300)
             }
         })
-
+        
         vb.dl.apply {
             setEnable(true)
             setDraggable(false)
@@ -290,11 +290,11 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
             onDragEnd { }
         }
-
+        
         secondFloorOutlineProvider = BottomDrawerViewOutlineProvider(
-            ResUtils.getDimens(R.dimen.round_radius)
+            ResUtils.getDimen(R.dimen.round_radius)
         ).also { it.setToView(vb.flDlContent) }
-
+        
         vb.dl.onDragging { f ->
             bottomBar.translationY = bottomBar.height * f
             vb.flDlSecondFloor.alpha = f
@@ -323,10 +323,10 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
             vb.srl.visibility = if (f == 1f) View.INVISIBLE else View.VISIBLE
         }
-
+        
         vb.srl.setOnMultiListener(object : SimpleOnMultiListener() {
             private var isSecondFloor = false
-
+            
             override fun onHeaderMoving(
                 header: RefreshHeader,
                 isDragging: Boolean,
@@ -350,10 +350,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                         }
                         abcAnim?.cancel()
                         abcAnim = ObjectAnimator.ofFloat(
-                            vb.abc,
-                            "translationY",
-                            vb.abc.translationY,
-                            -vb.abc.height.toFloat()
+                            vb.abc, "translationY", vb.abc.translationY, -vb.abc.height.toFloat()
                         ).also { it.start() }
                         shiciRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
                     }
@@ -368,7 +365,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                     }
                 }
             }
-
+            
             override fun onHeaderReleased(
                 header: RefreshHeader, headerHeight: Int, maxDragHeight: Int
             ) {
@@ -377,10 +374,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                 isSecondFloor = false
                 abcAnim?.cancel()
                 abcAnim = ObjectAnimator.ofFloat(
-                    vb.abc,
-                    "translationY",
-                    vb.abc.translationY,
-                    -vb.abc.height.toFloat()
+                    vb.abc, "translationY", vb.abc.translationY, -vb.abc.height.toFloat()
                 ).apply {
                     duration = 300
                     start()
@@ -394,14 +388,14 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                     childFragmentManager.beginTransaction().show(it).commitAllowingStateLoss()
                 }
             }
-
+            
             override fun onStateChanged(
                 refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState
             ) {
             }
         })
     }
-
+    
     private fun showWebDialog(position: Int) {
         mWebDialog = WebDialog.create(context, null, mAdapter.articleData, position).apply {
             setOnPageChangedListener(object : WebDialog.OnPageChangedListener {
@@ -423,7 +417,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             show()
         }
     }
-
+    
     override fun loadData() {
         val configBean: ConfigBean = ConfigUtils.getInstance().config
         val event = if (configBean.isEnableAtNow) {
@@ -447,23 +441,23 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             mBanner?.apply { isAutoPlay(true); startAutoPlay() }
         }
     }
-
+    
     override fun onStop() {
         super.onStop()
         vb.dl.open(0)
     }
-
+    
     override fun onPause() {
         super.onPause()
         mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
     }
-
+    
     override fun scrollTop() {
         if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(vb.rv)
+            vb.rv.smoothScrollTop()
         }
     }
-
+    
     private fun createHeaderBanner() {
         if (mBanner == null && context != null) {
             mBanner = Banner(context).apply {
@@ -477,7 +471,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
                             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
                         )
                     }
-
+                    
                     override fun displayImage(context: Context, data: Any, imageView: ImageView) {
                         imageView.scaleType = ImageView.ScaleType.FIT_XY
                         when (data) {
@@ -503,7 +497,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         mBanner?.visibility =
             if (SettingUtils.getInstance().isShowBanner) View.VISIBLE else View.GONE
     }
-
+    
     private fun removeTopItems() {
         val list = mAdapter.articleData
         var from = -1
@@ -522,37 +516,37 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             repeat(count) { mAdapter.remove(from) }
         }
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.allFail.collectIn(scope){
+        vm.allFail.collectIn(scope) {
             allFail()
         }
-        vm.bannerState.collectIn(scope){
-            it?.onSuccess { data->
+        vm.bannerState.collectIn(scope) {
+            it?.onSuccess { data ->
                 getBannerSuccess(data)
-            }?.onFailure { e->
-                getBannerFail(e.message?:"未知错误")
+            }?.onFailure { e ->
+                getBannerFail(e.message ?: "未知错误")
             }
         }
-        vm.articleState.collectIn(scope){
-            it?.onSuccess { data->
+        vm.articleState.collectIn(scope) {
+            it?.onSuccess { data ->
                 getArticleListSuccess(data)
-            }?.onFailure { e->
-                getArticleListFailed(e.message?:"未知错误")
+            }?.onFailure { e ->
+                getArticleListFailed(e.message ?: "未知错误")
             }
         }
-        vm.topArticleState.collectIn(scope){
-            it?.onSuccess { data->
+        vm.topArticleState.collectIn(scope) {
+            it?.onSuccess { data ->
                 getTopArticleListSuccess(data)
-            }?.onFailure {e->
-                getTopArticleListFailed(e.message?:"未知错误")
+            }?.onFailure { e ->
+                getTopArticleListFailed(e.message ?: "未知错误")
             }
         }
     }
-
+    
     // region HomeView callbacks
-
+    
     private fun getBannerSuccess(data: List<BannerBean>) {
         mBannerDatas.clear()
         val recommendBean = RecommendManager.getInstance().bean
@@ -562,7 +556,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         refreshBannerTitles()
         mBanner?.start()
         MultiStateUtils.toContent(vb.msv)
-
+        
         if (recommendBean == null) {
             RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
                 override fun onResult(bean: RecommendBean?) {
@@ -577,8 +571,8 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             })
         }
     }
-
-    private fun getBannerFail( msg: String) {
+    
+    private fun getBannerFail(msg: String) {
         RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
             override fun onResult(bean: RecommendBean?) {
                 mBannerDatas.clear()
@@ -590,7 +584,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             }
         })
     }
-
+    
     private fun refreshBannerTitles() {
         val titles = mBannerDatas.map { bean ->
             when (bean) {
@@ -601,7 +595,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
         mBanner?.setBannerTitles(titles)
     }
-
+    
     private fun getArticleListSuccess(data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
@@ -626,14 +620,14 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
         mSmartRefreshUtils.success()
     }
-
+    
     private fun getArticleListFailed(msg: String) {
         ToastMaker.showShort(msg)
         mSmartRefreshUtils.fail()
         mAdapter.loadMoreFail()
     }
-
-    private fun getTopArticleListSuccess( data: List<ArticleBean>) {
+    
+    private fun getTopArticleListSuccess(data: List<ArticleBean>) {
         MultiStateUtils.toContent(vb.msv)
         data.forEach { it.isTop = true }
         val oldNonTop = mAdapter.data.filter {
@@ -642,17 +636,17 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         val newList = (data + oldNonTop).toMutableList<MultiItemEntity>()
         mAdapter.setNewData(newList)
     }
-
-    private fun getTopArticleListFailed( msg: String) {}
-
+    
+    private fun getTopArticleListFailed(msg: String) {}
+    
     private fun allFail() {
         MultiStateUtils.toError(vb.msv)
     }
-
+    
     // endregion
-
+    
     // region ActionBar helpers
-
+    
     private fun updateActionBarByConfig(event: HomeActionBarEvent) {
         if (event.homeTitle == null) {
             vb.abc.titleTextView.setText(R.string.homepage)
@@ -674,7 +668,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             setSecondFloorDefBgColor()
         }
     }
-
+    
     private fun changeActionBarBgColor(colorStr: String?) {
         if (!colorStr.isNullOrEmpty()) {
             try {
@@ -688,13 +682,13 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         val color = ResUtils.getThemeColor(vb.abc, R.attr.colorMainOrSurface)
         vb.abc.setBackgroundColor(color)
     }
-
+    
     private fun setSecondFloorDefBgColor() {
         var color = ResUtils.getThemeColor(vb.ivSecondFloorBackground, R.attr.colorMain)
-        color = ColorUtils.changingColor(color, Color.BLACK, 0.5f)
+        color = ResUtils.changingColor(color, Color.BLACK, 0.5f)
         vb.ivSecondFloorBackground.setImageDrawable(color.toDrawable())
     }
-
+    
     private fun isColorLight(color: Int): Boolean {
         val lumi = LuminanceUtils.calcLuminance(color)
         val ctx = context
@@ -703,7 +697,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
         }
         return LuminanceUtils.isLight(lumi)
     }
-
+    
     private fun clearActionBarIconMode() {
         val color = ResUtils.getThemeColor(vb.abc, R.attr.colorOnMainOrSurface)
         vb.abc.apply {
@@ -714,7 +708,7 @@ class HomeFragment : BaseMvvmFragment(), RvScrollTopUtils.ScrollTop {
             leftIconView.setColorFilter(color)
         }
     }
-
+    
     private fun changeActionBarMode(darkIcon: Boolean) {
         val color = if (darkIcon) {
             ResUtils.getThemeColor(vb.abc, R.attr.colorIconDark)

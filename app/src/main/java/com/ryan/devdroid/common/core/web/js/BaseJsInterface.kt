@@ -1,8 +1,8 @@
 package com.ryan.devdroid.common.core.web.js
 
 import android.webkit.WebView
+import com.ryan.devdroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.utils.DebugUtils
-import com.ryan.wanandroid.utils.Utils
 
 /**
  * @author CuiZhen
@@ -21,7 +21,7 @@ abstract class BaseJsInterface(val jsName: String) {
             return@lazy null
         }
         try {
-            Utils.getAppContext().resources.assets.open(assetsName).use {
+            AppContextHolder.applicationContext.resources.assets.open(assetsName).use {
                 try {
                     val buffer = ByteArray(it.available())
                     it.read(buffer)

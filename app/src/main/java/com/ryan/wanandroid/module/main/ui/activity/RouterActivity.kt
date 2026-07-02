@@ -1,6 +1,5 @@
 package com.ryan.wanandroid.module.main.ui.activity
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.wanandroid.common.WanApp
+import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.swipeback.SwipeBackAbility
@@ -33,7 +32,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val ma: Activity? = WanApp.findActivity(MainActivity::class.java)
+        val ma: MainActivity? = ActivityStackManager.findActivity<MainActivity>()
         LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
             LogUtils.i(TAG, "start MainActivity")
@@ -56,7 +55,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
     }
 
     override fun run() {
-        val ma: Activity? = WanApp.findActivity(MainActivity::class.java)
+        val ma: MainActivity? = ActivityStackManager.findActivity<MainActivity>()
         LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
             mHandler?.postDelayed(this, 100)

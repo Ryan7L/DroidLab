@@ -10,8 +10,8 @@ import com.google.gson.JsonParser;
 import com.jakewharton.disklrucache.DiskLruCache;
 import com.ryan.devdroid.common.ext.ContextExtKt;
 import com.ryan.devdroid.common.ext.EncodingExtKt;
+import com.ryan.devdroid.common.utils.AppContextHolder;
 import com.ryan.wanandroid.utils.UserUtils;
-import com.ryan.wanandroid.utils.Utils;
 import com.ryan.wanandroid.utils.listener.SimpleListener;
 
 import java.io.File;
@@ -74,7 +74,7 @@ public class WanCache {
                 e.printStackTrace();
             }
         }
-        File file = new File(ContextExtKt.getCacheDirectory(Utils.getAppContext()), DIR_NAME);
+        File file = new File(ContextExtKt.getCacheDirectory(AppContextHolder.INSTANCE.getApplicationContext()), DIR_NAME);
         if (!file.exists()) {
             file.mkdirs();
         }

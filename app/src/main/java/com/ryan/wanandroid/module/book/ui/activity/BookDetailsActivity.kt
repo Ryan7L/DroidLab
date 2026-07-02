@@ -6,10 +6,11 @@ import android.os.Parcelable
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
 import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
@@ -23,7 +24,6 @@ import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toContent
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toError
-import com.ryan.wanandroid.utils.ResUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe

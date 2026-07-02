@@ -1,199 +1,193 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorLoginBg">
-
-    <com.ryan.devdroid.common.layout.ParallaxStackLayout
-        android:id="@+id/rl_input"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingTop="@dimen/action_bar_height">
-
-        <per.goweii.percentimageview.percentimageview.PercentImageView
-            android:id="@+id/iv_circle_1"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginStart="-170dp"
-            android:layout_marginTop="170dp"
-            android:layout_marginEnd="-170dp"
-            android:alpha="0.8"
-            android:background="@drawable/shape_circle_solid_color_surface"
-            app:layout_parallaxDeviationX="-40dp"
-            app:layout_parallaxDeviationY="-20dp"
-            app:piv_basics="width"
-            app:piv_percent="1" />
-
-        <per.goweii.percentimageview.percentimageview.PercentImageView
-            android:id="@+id/iv_circle_2"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginStart="-170dp"
-            android:layout_marginTop="170dp"
-            android:layout_marginEnd="-170dp"
-            android:alpha="0.8"
-            android:background="@drawable/shape_circle_solid_color_surface"
-            app:layout_parallaxDeviationX="40dp"
-            app:layout_parallaxDeviationY="-20dp"
-            app:piv_basics="width"
-            app:piv_percent="1" />
-
-        <com.ryan.devdroid.common.widget.LogoAnimView
-            android:id="@+id/lav"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:layout_gravity="center_horizontal"
-            app:layout_parallaxDeviationX="30dp"
-            app:layout_parallaxDeviationY="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="100dp"
-            android:text="@string/welcome"
-            android:textColor="?colorOnMainOrSurface"
-            android:textSize="@dimen/text_headline"
-            android:textStyle="bold"
-            app:layout_parallaxDeviationX="20dp"
-            app:layout_parallaxDeviationY="10dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="135dp"
-            android:alpha="0.8"
-            android:text="@string/this_app_is_independently_developed_by_goweii"
-            android:textColor="?colorOnMainOrSurface"
-            android:textSize="@dimen/text_notes"
-            app:layout_parallaxDeviationX="10dp"
-            app:layout_parallaxDeviationY="5dp" />
-
-        <!--
-            原 ViewPager 所在位置：现替换为一个 RelativeLayout，
-            直接承载登录/注册合并表单（原 layout_auth_form.xml 内容内联于此）。
-            子 view 使用 layout_below / layout_centerHorizontal 等属性，
-            因此父容器须为 RelativeLayout。
-        -->
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/rl_form"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="170dp">
-
-            <LinearLayout
-                android:id="@+id/ll_switch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:id="@+id/iv_switch_arrow_left"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:rotation="180"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_next"
-                    android:tint="?colorIconMain"
-                    tools:ignore="UseAppTint" />
-
-                <TextView
-                    android:id="@+id/tv_switch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/margin_small"
-                    android:layout_marginEnd="@dimen/margin_small"
-                    android:textColor="?colorTextMain"
-                    android:textSize="@dimen/text_content" />
-
-                <ImageView
-                    android:id="@+id/iv_switch_arrow_right"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_next"
-                    android:tint="?colorIconMain"
-                    tools:ignore="UseAppTint" />
-
-            </LinearLayout>
-
-            <com.ryan.devdroid.common.widget.ClearEditText
-                android:id="@+id/piv_account"
-                style="@style/EditTextStyle"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginStart="60dp"
-                android:layout_marginTop="100dp"
-                android:layout_marginEnd="60dp"
-                android:drawableStart="@drawable/ic_account"
-                android:drawablePadding="10dp"
-                android:hint="请输入账号"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <com.ryan.devdroid.common.widget.PasswordEditText
-                android:id="@+id/piv_password"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                style="@style/EditTextStyle"
-                android:layout_marginStart="60dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="60dp"
-                android:drawableStart="@drawable/ic_password"
-                android:drawablePadding="10dp"
-                android:hint="请输入密码"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/piv_account" />
-
-            <!-- 仅注册态显示，登录态 GONE -->
-            <com.ryan.devdroid.common.widget.PasswordEditText
-                android:id="@+id/piv_password_again"
-                style="@style/EditTextStyle"
-                android:drawableStart="@drawable/ic_password"
-                android:drawablePadding="10dp"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginStart="60dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="60dp"
-                android:visibility="visible"
-                android:hint="请再次输入密码"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/piv_password" />
-
-            <com.crayon.devdroid.commom.widget.SubmitButton
-                android:id="@+id/sv_submit"
-                style="@style/ButtonMain"
-                android:layout_marginStart="60dp"
-                android:layout_marginTop="30dp"
-                android:background="@drawable/bg_selector_submit_btn"
-                android:layout_marginEnd="60dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/piv_password_again"
-                app:sv_bindEditText1="@+id/piv_account"
-                app:sv_bindEditText2="@+id/piv_password" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </com.ryan.devdroid.common.layout.ParallaxStackLayout>
+    android:background="?attr/colorLoginBg">
 
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common"
-        android:background="?colorTransparent"
+        android:background="?attr/colorTransparent"
         app:abc_leftIconClickToFinish="true"
-        app:abc_leftIconRes="@drawable/ic_close" />
+        app:abc_leftIconRes="@drawable/ic_close"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-</RelativeLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/abc"
+        >
+
+        <com.ryan.devdroid.common.widget.LogoAnimView
+            android:id="@+id/logo"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/welcomeTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/welcome"
+            android:textColor="?attr/colorOnMainOrSurface"
+            android:textSize="@dimen/text_headline"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="@+id/logo"
+            app:layout_constraintStart_toStartOf="@+id/logo"
+            app:layout_constraintTop_toBottomOf="@+id/logo" />
+
+        <TextView
+            android:id="@+id/developBy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:alpha="0.8"
+            android:text="@string/this_app_is_independently_developed_by_goweii"
+            android:textColor="?attr/colorOnMainOrSurface"
+            android:textSize="@dimen/text_notes"
+            app:layout_constraintEnd_toEndOf="@+id/welcomeTv"
+            app:layout_constraintStart_toStartOf="@+id/welcomeTv"
+            app:layout_constraintTop_toBottomOf="@id/welcomeTv" />
+
+        <com.ryan.devdroid.common.widget.PercentImageView
+            android:id="@+id/bg1"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="-170dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="-170dp"
+            android:alpha="0.8"
+            android:background="@drawable/shape_circle_solid_color_surface"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/developBy"
+            app:piv_basics="width"
+            app:piv_percent="1" />
+
+        <com.ryan.devdroid.common.widget.PercentImageView
+            android:id="@+id/bg2"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="-170dp"
+            android:layout_marginEnd="-170dp"
+            android:alpha="0.8"
+            android:background="@drawable/shape_circle_solid_color_surface"
+            app:layout_constraintEnd_toEndOf="@id/bg1"
+            app:layout_constraintStart_toStartOf="@id/bg1"
+            app:layout_constraintTop_toTopOf="@id/bg1"
+            app:piv_basics="width"
+            app:piv_percent="1" />
+
+        <LinearLayout
+            android:id="@+id/switchBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:gravity="center_vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/bg1">
+
+            <ImageView
+                android:id="@+id/leftBtn"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:rotation="180"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_next"
+                android:tint="?attr/colorIconMain"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:id="@+id/switchTv"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/margin_small"
+                android:layout_marginEnd="@dimen/margin_small"
+                android:gravity="center"
+                android:text="去登陆"
+                android:textColor="?attr/colorTextMain"
+                android:textSize="@dimen/text_content" />
+
+            <ImageView
+                android:id="@+id/rightBtn"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_next"
+                android:tint="?attr/colorIconMain"
+                tools:ignore="UseAppTint" />
+
+        </LinearLayout>
+
+        <com.ryan.devdroid.common.widget.ClearEditText
+            android:id="@+id/accountEt"
+            style="@style/EditTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="100dp"
+            android:layout_marginEnd="60dp"
+            android:drawableStart="@drawable/ic_account"
+            android:drawablePadding="10dp"
+            android:hint="请输入账号"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/bg1" />
+
+        <com.ryan.devdroid.common.widget.PasswordEditText
+            android:id="@+id/pwdEt"
+            style="@style/EditTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="60dp"
+            android:drawableStart="@drawable/ic_password"
+            android:drawablePadding="10dp"
+            android:hint="请输入密码"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/accountEt" />
+
+        <!-- 仅注册态显示，登录态 GONE -->
+        <com.ryan.devdroid.common.widget.PasswordEditText
+            android:id="@+id/pwdAgainEt"
+            style="@style/EditTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="60dp"
+            android:drawableStart="@drawable/ic_password"
+            android:drawablePadding="10dp"
+            android:hint="请再次输入密码"
+            android:visibility="visible"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pwdEt" />
+
+        <com.ryan.devdroid.common.widget.SubmitButton
+            android:id="@+id/submit"
+            style="@style/ButtonMain"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="30dp"
+            android:layout_marginEnd="60dp"
+            android:background="@drawable/bg_selector_submit_btn"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pwdAgainEt" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

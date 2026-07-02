@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--通用颜色-->
 
     <!-- 透明色，用于占位/无背景场景 -->
     <attr name="colorTransparent" format="reference" />

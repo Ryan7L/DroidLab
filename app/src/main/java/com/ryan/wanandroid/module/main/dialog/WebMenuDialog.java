@@ -11,10 +11,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.core.web.HostInterceptUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.mine.ui.activity.HostInterruptActivity;
 import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 
@@ -181,10 +181,10 @@ public class WebMenuDialog {
 
     private static void setIconChecked(ImageView iv, boolean checked) {
         if (checked) {
-            iv.setColorFilter(ResUtils.getThemeColor(iv, R.attr.colorIconOnMain));
+            iv.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv, R.attr.colorIconOnMain));
             iv.setBackgroundResource(R.drawable.selector_circle_solid_color_main_state);
         } else {
-            iv.setColorFilter(ResUtils.getThemeColor(iv, R.attr.colorIconSurface));
+            iv.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv, R.attr.colorIconSurface));
             iv.setBackgroundResource(R.drawable.selector_circle_solid_color_surface_top_state);
         }
     }

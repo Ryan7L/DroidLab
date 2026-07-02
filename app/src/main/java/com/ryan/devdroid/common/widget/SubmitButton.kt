@@ -1,4 +1,4 @@
-package com.crayon.devdroid.commom.widget
+package com.ryan.devdroid.common.widget
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -18,6 +18,8 @@ import android.view.animation.AccelerateInterpolator
 import androidx.annotation.FloatRange
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.graphics.toColorInt
+import com.ryan.devdroid.common.widget.SubmitButton.Companion.STYLE_LOADING
+import com.ryan.devdroid.common.widget.SubmitButton.Companion.STYLE_PROGRESS
 import com.ryan.wanandroid.R
 import kotlin.math.sqrt
 

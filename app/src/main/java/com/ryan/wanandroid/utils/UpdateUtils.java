@@ -2,6 +2,8 @@ package com.ryan.wanandroid.utils;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.utils.AppManager;
+import com.ryan.devdroid.common.utils.SPUtils;
 import com.ryan.wanandroid.BuildConfig;
 import com.ryan.wanandroid.module.main.model.UpdateBean;
 
@@ -116,14 +118,14 @@ public class UpdateUtils {
     }
 
     public boolean isNewest(UpdateBean updateBean) {
-        int localCode = AppInfoUtils.getVersionCode();
-        String localName = AppInfoUtils.getVersionName();
+        int localCode = Math.toIntExact(AppManager.INSTANCE.getVersionCode());
+        String localName = AppManager.INSTANCE.getVersionName();
         return isNewest(localCode, localName, updateBean.getVersion_code(), updateBean.getVersion_name());
     }
 
     public boolean isNewest(int netCode, String netName) {
-        int localCode = AppInfoUtils.getVersionCode();
-        String localName = AppInfoUtils.getVersionName();
+        int localCode = Math.toIntExact(AppManager.INSTANCE.getVersionCode());
+        String localName = AppManager.INSTANCE.getVersionName();
         return isNewest(localCode, localName, netCode, netName);
     }
 

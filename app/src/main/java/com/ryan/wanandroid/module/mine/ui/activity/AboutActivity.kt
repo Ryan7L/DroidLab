@@ -11,6 +11,10 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.AppManager
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.widget.LogoAnimView
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
@@ -18,16 +22,12 @@ import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
 import com.ryan.wanandroid.module.main.dialog.CardShareDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
 import com.ryan.wanandroid.module.main.model.UpdateBean
 import com.ryan.wanandroid.module.mine.vm.AboutViewModel
-import com.ryan.wanandroid.utils.AppInfoUtils
 import com.ryan.wanandroid.utils.LogUtils
-import com.ryan.wanandroid.utils.ResUtils
 import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
@@ -90,7 +90,7 @@ class AboutActivity : BaseMvvmActivity() {
     }
 
     override fun loadData() {
-        tv_version_name.text = "${AppInfoUtils.getVersionName()}(${AppInfoUtils.getVersionCode()})"
+        tv_version_name.text = "${AppManager.versionName}(${AppManager.versionCode})"
         vm.update(UPDATE_TYPE_REFRESH)
     }
 
@@ -233,7 +233,7 @@ class AboutActivity : BaseMvvmActivity() {
             val tv_name = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_name)
             val tv_version = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_version)
             val iv_qrcode = view.findViewById<ImageView>(R.id.layout_app_qrcode_share_iv_qrcode)
-            tv_name.text = AppInfoUtils.getAppName()
+            tv_name.text = AppManager.appName
             tv_version.text =
                 getString(R.string.app_version_name_code, data.version_name, data.version_code)
             CodeEncoder(ZXingEncodeQRCodeProcessor()).encode(

@@ -28,14 +28,15 @@ import com.ryan.devdroid.common.core.web.WebHolder.with
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
 import com.ryan.devdroid.common.core.web.interceptor.WebReadingModeInterceptor
 import com.ryan.devdroid.common.core.web.interceptor.WebResUrlInterceptor
+import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.invisible
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ext.visible
+import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.ad.BannerAdProvider
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
 import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
 import com.ryan.wanandroid.module.main.utils.FloatIconTouchListener
@@ -45,7 +46,6 @@ import com.ryan.wanandroid.utils.GoogleAdUnitIds
 import com.ryan.wanandroid.utils.GuideSPUtils
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.RecommendManager
-import com.ryan.wanandroid.utils.ResUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.anylayer.Layer
@@ -670,7 +670,7 @@ class ArticleActivity : BaseMvvmActivity(),
                                 getString(R.string.long_press_the_back_button_to_have_more_shortcut_menus)
                         }
                     }
-                marginLeft = ResUtils.getDimens(R.dimen.margin_def).toInt()
+                marginLeft = ResUtils.getDimen(R.dimen.margin_def).toInt()
                 setHorizontalAlign(GuideLayer.Align.Horizontal.TO_RIGHT)
                 setVerticalAlign(GuideLayer.Align.Vertical.CENTER)
             })
@@ -684,7 +684,7 @@ class ArticleActivity : BaseMvvmActivity(),
                             text = getString(R.string.next)
                         }
                     }
-                marginBottom = ResUtils.getDimens(R.dimen.margin_big).toInt()
+                marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
                 setHorizontalAlign(GuideLayer.Align.Horizontal.CENTER)
                 setVerticalAlign(GuideLayer.Align.Vertical.CENTER)
                 addOnClickListener(Layer.OnClickListener { layer, _ ->
@@ -736,7 +736,7 @@ class ArticleActivity : BaseMvvmActivity(),
                     }
                 horizontalAlign = GuideLayer.Align.Horizontal.CENTER
                 verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
-                marginBottom = ResUtils.getDimens(R.dimen.margin_big).toInt()
+                marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
                 addOnClickListener(Layer.OnClickListener { layer, _ ->
                     layer.dismiss()
                 }, R.id.dialog_guide_tv_btn)
@@ -786,7 +786,7 @@ class ArticleActivity : BaseMvvmActivity(),
                     }
                 horizontalAlign = GuideLayer.Align.Horizontal.CENTER
                 verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
-                marginBottom = ResUtils.getDimens(R.dimen.margin_big).toInt()
+                marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
                 addOnClickListener(Layer.OnClickListener { layer, _ ->
                     layer.dismiss()
                 }, R.id.dialog_guide_tv_btn)

@@ -2,8 +2,8 @@ package com.ryan.devdroid.common.core.web.css
 
 import com.ryan.devdroid.common.core.web.interceptor.WebHttpClient
 import com.ryan.devdroid.common.ext.filesDirectory
+import com.ryan.devdroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.common.Constant
-import com.ryan.wanandroid.utils.Utils
 import java.io.File
 import java.util.regex.Pattern
 
@@ -179,7 +179,7 @@ document.addEventListener('DOMSubtreeModified', function(e) {
     }
 
     private fun getCacheFile(name: String): File {
-        return File(Utils.getAppContext().filesDirectory, "web/css/${name}.css")
+        return File(AppContextHolder.applicationContext.filesDirectory, "web/css/${name}.css")
     }
 
     private fun getFromNet(name: String): String? {

@@ -1,13 +1,13 @@
 package com.ryan.devdroid.common.ext
 
-import com.ryan.wanandroid.utils.Utils
+import com.ryan.devdroid.common.utils.AppContextHolder
 
 /**
  * 复制字符串到剪贴板
  *
  */
 fun String.copy(){
-    Utils.getAppContext().copy(this)
+    AppContextHolder.applicationContext.copy(this)
 }
 
 /**

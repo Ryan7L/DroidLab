@@ -83,7 +83,7 @@
                     android:layout_marginBottom="@dimen/margin_small"
                     android:adjustViewBounds="true"
                     android:background="?colorSurfaceMask"
-                    android:foreground="@drawable/selector_corner_12_surface_mask"
+                    android:foreground="?attr/selectableItemBackground"
                     android:scaleType="fitXY"
                     app:shapeAppearance="@style/ShapeAppearanceRoundDef" />
 

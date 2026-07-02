@@ -5,7 +5,7 @@ import android.webkit.WebResourceResponse
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
-import com.ryan.wanandroid.utils.Utils
+import com.ryan.devdroid.common.utils.AppContextHolder
 import java.io.InputStream
 
 object ImageCacheManager {
@@ -28,7 +28,7 @@ object ImageCacheManager {
         val ext = lastPathSegment.substring(lastIndexOf + 1)
         if (ext.isBlank()) return null
         supportExts.find { it.equals(ext, true) } ?: return null
-        return Glide.with(Utils.getAppContext()).asFile()
+        return Glide.with(AppContextHolder.applicationContext).asFile()
             .apply(RequestOptions().diskCacheStrategy(DiskCacheStrategy.DATA))
             .load(uri.toString()).submit().get()
             .inputStream()

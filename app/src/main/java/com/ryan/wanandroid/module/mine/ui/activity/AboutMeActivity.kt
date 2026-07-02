@@ -16,26 +16,26 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.activity.viewModels
 import com.daimajia.swipe.SwipeLayout
+import com.ryan.devdroid.common.core.glide.GlideHelper
 import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
+import com.ryan.devdroid.common.ext.randomLetter
+import com.ryan.devdroid.common.ext.saveToGallery
+import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.AppManager
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.devdroid.common.core.glide.GlideHelper
 import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
 import com.ryan.wanandroid.module.mine.model.AboutMeBean
 import com.ryan.wanandroid.module.mine.vm.AboutMeViewModel
-import com.ryan.wanandroid.utils.AppInfoUtils
 import com.ryan.wanandroid.utils.AppOpenUtils
 import com.ryan.wanandroid.utils.ImageLoader
 import com.ryan.wanandroid.utils.LogUtils
-import com.ryan.wanandroid.utils.RandomUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.anypermission.RequestListener
@@ -113,7 +113,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             val key = String.Companion.format(
                 BuildConfig.WANPWD_FORMAT,
                 BuildConfig.WANPWD_TYPE_ABOUTME,
-                RandomUtils.randomLetter(10)
+                10.randomLetter()
             )
             val s = String.format(content, key)
             LogUtils.d("UserPageActivity", s)
@@ -301,7 +301,7 @@ class AboutMeActivity : BaseMvvmActivity() {
     }
     private fun openQQChat() {
         val bean = aboutMeBean ?: return
-        if (AppInfoUtils.isAppInstalled(this, AppInfoUtils.PackageName.QQ)) {
+        if (AppManager.isInstall("com.tencent.mobileqq")) {
             if (AppOpenUtils.openQQChat(this, bean.qq)) return
         }
         bean.qq.copy()
@@ -310,7 +310,7 @@ class AboutMeActivity : BaseMvvmActivity() {
 
     private fun openQQGroup() {
         val bean = aboutMeBean ?: return
-        if (AppInfoUtils.isAppInstalled(this, AppInfoUtils.PackageName.QQ)) {
+        if (AppManager.isInstall("com.tencent.mobileqq")) {
             if (!TextUtils.isEmpty(bean.qq_group_key)) {
                 if (AppOpenUtils.joinQQGroup(this, bean.qq_group_key)) return
             }
@@ -325,11 +325,8 @@ class AboutMeActivity : BaseMvvmActivity() {
             .asBitmap()
             .load(bean.qq_qrcode)
             .getBitmap { data ->
-                if (BitmapUtils.saveGallery(
-                        data,
-                        "${bean.name}_qq_qrcode_${System.currentTimeMillis()}"
-                    )
-                ) {
+               
+                if ( data.saveToGallery(this,"${bean.name}_qq_qrcode_${System.currentTimeMillis()}") != null) {
                     ToastMaker.showShort(getString(R.string.save_successful))
                     AppOpenUtils.openQQ(this)
                 } else {
@@ -344,11 +341,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             .asBitmap()
             .load(bean.zfb_qrcode)
             .getBitmap { data ->
-                if (BitmapUtils.saveGallery(
-                        data,
-                        "${bean.name}_zfb_qrcode_${System.currentTimeMillis()}"
-                    )
-                ) {
+                if (data.saveToGallery(this,"${bean.name}_zfb_qrcode_${System.currentTimeMillis()}") != null) {
                     ToastMaker.showShort(getString(R.string.save_successful))
                     AppOpenUtils.openZFBScan(this)
                 } else {
@@ -363,11 +356,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             .asBitmap()
             .load(bean.wx_qrcode)
             .getBitmap { data ->
-                if (BitmapUtils.saveGallery(
-                        data,
-                        "${bean.name}_wx_qrcode_${System.currentTimeMillis()}"
-                    )
-                ) {
+                if (data.saveToGallery(this,"${bean.name}_wx_qrcode_${System.currentTimeMillis()}") != null) {
                     ToastMaker.showShort(getString(R.string.save_successful))
                     AppOpenUtils.openWechatQRCode(this)
                 } else {

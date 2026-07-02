@@ -14,7 +14,6 @@ import com.ryan.wanandroid.http.WanCache
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.CookieUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
-import com.ryan.wanandroid.utils.GrayFilterHelper
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.scwang.smart.refresh.footer.ClassicsFooter
@@ -111,19 +110,6 @@ class ThemeInitTask : SyncInitTask(), Application.ActivityLifecycleCallbacks {
     }
 }
 
-class GrayFilterInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        GrayFilterHelper.attach(application)
-    }
-
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-
-    override fun level(): Int {
-        return 0
-    }
-}
 
 class SwipeBackInitTask : SyncInitTask() {
     override fun init(application: Application) {

@@ -5,13 +5,13 @@ import com.ryan.devdroid.common.ext.decodeBase64ToBytes
 import com.ryan.devdroid.common.ext.decodeBase64ToString
 import com.ryan.devdroid.common.ext.encodeBase64ToBytes
 import com.ryan.devdroid.common.ext.encodeBase64ToString
+import com.ryan.devdroid.common.utils.SPUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.module.login.model.LoginBean
 import com.ryan.wanandroid.module.login.model.LoginInfoEntity
 import com.ryan.wanandroid.module.login.model.LoginRequest
 import com.ryan.wanandroid.module.login.model.UserEntity
-import com.ryan.wanandroid.utils.SPUtils
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -27,9 +27,9 @@ class QuickAuthViewModel : BaseViewModel() {
     private val spUtils = SPUtils.newInstance("authInfo")
     
     val loginInfo: String
-        get() = spUtils.get("loginInfo", "")
+        get() = spUtils.get(SP_KEY_LOGIN_INFO, "")
     val cipherIV: String
-        get() = spUtils.get("cipherIV", "")
+        get() = spUtils.get(SP_KEY_CIPHER_IV, "")
     
     fun encodeAndSaveLoginInfo(cipher: Cipher, loginInfoEntity: LoginInfoEntity?): Boolean {
         return if (loginInfoEntity == null || loginInfoEntity.isEmpty) {
@@ -49,6 +49,17 @@ class QuickAuthViewModel : BaseViewModel() {
             e.printStackTrace()
             false
         }
+    }
+    
+    /**
+     * 清除本地保存的快捷登录加密信息（登录信息密文 + IV）。
+     *
+     * 调用时机：密钥被系统标记为永久失效（通常因为用户在系统设置中新增/删除了指纹或人脸录入）。此时本地保存的密文已无法
+     * 再被解密，必须清空，否则下次快捷登录会持续尝试用失效密钥解密并失败。
+     */
+    fun clearSavedLoginInfo() {
+        spUtils.remove(SP_KEY_LOGIN_INFO)
+        spUtils.remove(SP_KEY_CIPHER_IV)
     }
     
     fun decodeLoginInfo(cipher: Cipher, loginInfoStr: String?): LoginInfoEntity? {

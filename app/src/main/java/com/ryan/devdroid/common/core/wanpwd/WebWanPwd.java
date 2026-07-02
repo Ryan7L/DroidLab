@@ -3,8 +3,8 @@ package com.ryan.devdroid.common.core.wanpwd;
 import androidx.annotation.Nullable;
 
 import com.ryan.devdroid.common.core.router.Router;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.ResUtils;
 
 import java.net.URLDecoder;
 
@@ -42,8 +42,8 @@ public class WebWanPwd implements IWanPwd {
     }
 
     private void parse() {
-        mShowText = ResUtils.getString(R.string.you_ve_found_a_link_to_a_web_page);
-        mBtnText = ResUtils.getString(R.string.open);
+        mShowText = ResUtils.INSTANCE.getString(R.string.you_ve_found_a_link_to_a_web_page);
+        mBtnText = ResUtils.INSTANCE.getString(R.string.open);
         final String url = URLDecoder.decode(content);
         mRunnable = new Runnable() {
             @Override

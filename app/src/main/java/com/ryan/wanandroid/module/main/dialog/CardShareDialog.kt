@@ -12,11 +12,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import com.ryan.devdroid.common.ext.saveToGallery
+import com.ryan.devdroid.common.ext.share
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.wanandroid.utils.ShareUtils
-import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anypermission.RequestListener
@@ -109,13 +109,13 @@ class CardShareDialog(
     }
 
     private fun shareBitmap(bitmap: Bitmap) {
-        ShareUtils.shareBitmap(activity, bitmap)
+        bitmap.share(activity)
     }
 
     private fun saveBitmap(bitmap: Bitmap) {
         runtimeRequester = PermissionUtils.request(object : RequestListener {
             override fun onSuccess() {
-                if (BitmapUtils.saveGallery(bitmap, "wanandroid_app_" + System.currentTimeMillis())) {
+                if (bitmap.saveToGallery(activity,"wanandroid_app_" + System.currentTimeMillis())!= null) {
                     ToastMaker.showShort(activity.getString(R.string.save_successful))
                 } else {
                     ToastMaker.showShort(activity.getString(R.string.save_failed))

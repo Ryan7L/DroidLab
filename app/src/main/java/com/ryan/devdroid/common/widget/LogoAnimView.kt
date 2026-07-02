@@ -14,8 +14,6 @@ import android.view.animation.Interpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.ryan.wanandroid.R
-import kotlin.math.min
-import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,6 +22,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.min
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
 /**

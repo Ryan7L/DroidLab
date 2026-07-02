@@ -3,9 +3,9 @@ package com.ryan.devdroid.common.core.wanpwd;
 import androidx.annotation.Nullable;
 
 import com.ryan.devdroid.common.core.cdkey.CDKeyUtils;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.toast.ToastMaker;
-import com.ryan.wanandroid.utils.ResUtils;
 import com.ryan.wanandroid.utils.UserUtils;
 
 /**
@@ -22,15 +22,15 @@ public class CDKeyWanPwd implements IWanPwd {
             @Override
             public void run() {
                 if (!UserUtils.getInstance().isLogin()) {
-                    ToastMaker.showShort(ResUtils.getString(R.string.please_sign_in_first));
+                    ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.please_sign_in_first));
                     return;
                 }
                 int id = UserUtils.getInstance().getWanId();
                 if (CDKeyUtils.getInstance().check(String.valueOf(id), content)) {
                     CDKeyUtils.getInstance().set(content);
-                    ToastMaker.showShort(ResUtils.getString(R.string.the_activation_was_successful));
+                    ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.the_activation_was_successful));
                 } else {
-                    ToastMaker.showShort(ResUtils.getString(R.string.the_activation_code_is_invalid));
+                    ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.the_activation_code_is_invalid));
                 }
             }
         };
@@ -44,11 +44,11 @@ public class CDKeyWanPwd implements IWanPwd {
 
     @Override
     public String getShowText() {
-        return ResUtils.getString(R.string.you_ve_found_an_activation_code);
+        return ResUtils.INSTANCE.getString(R.string.you_ve_found_an_activation_code);
     }
 
     @Override
     public String getBtnText() {
-        return ResUtils.getString(R.string.activate);
+        return ResUtils.INSTANCE.getString(R.string.activate);
     }
 }

@@ -9,15 +9,15 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.activity.viewModels
+import com.ryan.devdroid.common.ext.hideKeyboard
 import com.ryan.devdroid.common.ext.setTextWithSelection
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivitySearchBinding
 import com.ryan.wanandroid.module.home.ui.fragment.SearchHistoryFragment
 import com.ryan.wanandroid.module.home.ui.fragment.SearchResultFragment
 import com.ryan.wanandroid.module.home.vm.SearchViewModel
-import com.ryan.wanandroid.utils.InputMethodUtils
 import per.goweii.actionbarex.common.ActionIconView
 
 /**
@@ -58,7 +58,7 @@ class SearchActivity : BaseMvvmActivity() {
         
         aivClear.setOnClickListener {
             etSearch.setText("")
-            InputMethodUtils.hide(etSearch)
+            etSearch.hideKeyboard()
             etSearch.clearFocus()
         }
         
@@ -124,7 +124,7 @@ class SearchActivity : BaseMvvmActivity() {
     
     fun search(key: String) {
         val etSearch = vb.ab.getView<EditText>(R.id.et_search)
-        InputMethodUtils.hide(etSearch)
+        etSearch.hideKeyboard()
         etSearch.clearFocus()
         if (TextUtils.isEmpty(key)) {
             showHistoryFragment()

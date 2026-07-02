@@ -95,7 +95,6 @@ fun Context.clearCacheDir() {
 }
 
 
-
 fun Context.openBrowser(url: String) {
     runCatching {
         Intent(Intent.ACTION_VIEW, url.toUri()).run {
@@ -203,6 +202,7 @@ private fun Context.openApp(packageName: String, block: Intent.() -> Unit = {}):
  */
 inline fun <reified T> Context.systemService(): T? =
     ContextCompat.getSystemService(this, T::class.java)
+
 /**
  * 获取Application级系统服务的 Context 扩展函数。
  *
@@ -220,4 +220,7 @@ inline fun <reified T> Context.appSystemService(): T? {
  *
  * @param text 复制到剪贴板的文本
  */
-fun Context.copy(text: String) = systemService<ClipboardManager>()?.setPrimaryClip(ClipData.newPlainText(null, text))
+fun Context.copy(text: String) =
+    systemService<ClipboardManager>()?.setPrimaryClip(ClipData.newPlainText(null, text))
+
+

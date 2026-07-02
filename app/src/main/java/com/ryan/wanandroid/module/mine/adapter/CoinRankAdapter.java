@@ -14,9 +14,9 @@ import androidx.annotation.Nullable;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.model.CoinInfoBean;
-import com.ryan.wanandroid.utils.ResUtils;
 
 import java.util.List;
 
@@ -74,7 +74,7 @@ public class CoinRankAdapter extends BaseQuickAdapter<CoinInfoBean, BaseViewHold
             tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_auxiliary));
         } else {
             iv_index.setImageDrawable(new ColorDrawable(Color.TRANSPARENT));
-            tv_index.setTextColor(ResUtils.getThemeColor(tv_index.getContext(), R.attr.colorTextSecond));
+            tv_index.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_index.getContext(), R.attr.colorTextSecond));
             tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_content));
         }
     }

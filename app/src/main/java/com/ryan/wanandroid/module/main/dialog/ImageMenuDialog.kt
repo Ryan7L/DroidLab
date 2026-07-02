@@ -9,12 +9,12 @@ import android.view.Gravity
 import android.widget.TextView
 import com.github.chrisbanes.photoview.PhotoView
 import com.ryan.devdroid.common.ext.gone
+import com.ryan.devdroid.common.ext.saveToGallery
 import com.ryan.devdroid.common.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.ryan.wanandroid.utils.bitmap.BitmapUtils
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.widget.SwipeLayout
 import per.goweii.anypermission.RequestListener
@@ -95,7 +95,8 @@ class ImageMenuDialog(
     private fun saveBitmap(bitmap: Bitmap) {
         PermissionUtils.request(object : RequestListener {
             override fun onSuccess() {
-                if (BitmapUtils.saveGallery(bitmap, "wanandroid_article_image_${System.currentTimeMillis()}")) {
+               
+                if ( bitmap.saveToGallery(activity,"wanandroid_article_image_" + System.currentTimeMillis()) != null) {
                     ToastMaker.showShort(activity.getString(R.string.save_successful))
                 } else {
                     ToastMaker.showShort(activity.getString(R.string.save_failed))

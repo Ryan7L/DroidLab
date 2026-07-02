@@ -13,14 +13,17 @@ import androidx.core.view.WindowInsetsCompat
 import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.core.web.WebHolder
 import com.ryan.devdroid.common.core.web.view.WebContainer
+import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
+import com.ryan.devdroid.common.ext.hideKeyboard
+import com.ryan.devdroid.common.ext.openBrowser
+import com.ryan.devdroid.common.ext.showKeyboard
+import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.databinding.ActivityWebBinding
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
@@ -30,8 +33,6 @@ import com.ryan.wanandroid.module.main.dialog.WebQuickDialog
 import com.ryan.wanandroid.module.main.model.CollectArticleEntity
 import com.ryan.wanandroid.module.main.vm.WebViewModel
 import com.ryan.wanandroid.utils.GuideSPUtils
-import com.ryan.wanandroid.utils.InputMethodUtils
-import com.ryan.wanandroid.utils.IntentUtils
 import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2
 import kotlinx.coroutines.CoroutineScope
@@ -45,10 +46,10 @@ import java.net.URLEncoder
  * GitHub: https://github.com/goweii
  */
 class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbility.ForceEdge {
-
+    
     override val vb: ActivityWebBinding by viewBinding(ActivityWebBinding::inflate)
     override val vm: WebViewModel by viewModels()
-
+    
     companion object {
         fun start(
             context: Context,
@@ -68,23 +69,23 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             context.startActivity(intent)
         }
     }
-
+    
     private var mArticleId = -1
     private var mCollectId = -1
     private var mTitle = ""
     private var mAuthor = ""
     private var mUrl = ""
-
+    
     private var mWebGuideDialog: WebGuideDialog? = null
     private lateinit var mWebHolder: WebHolder
     private var mWebQuickDialog: WebQuickDialog? = null
-
+    
     override fun swipeBackOnlyEdge() = true
     override fun swipeBackForceEdge() = true
-
+    
     fun refreshSwipeBackOnlyEdge() {}
-
-
+    
+    
     override fun initViews() {
         val uri = Router.getUriFrom(intent)
         if (uri != null) {
@@ -96,7 +97,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             mAuthor = intent.getStringExtra("author") ?: ""
             mUrl = intent.getStringExtra("url") ?: ""
         }
-
+        
         val collected = intent.getBooleanExtra("collected", false)
         if (collected) {
             val entity = CollectArticleEntity().apply {
@@ -109,13 +110,13 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             }
             vm.addCollected(entity)
         }
-
+        
         vb.ivMenu.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
                 showMenuDialog()
             }
         })
-
+        
         vb.ivBack.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
                 if (mWebHolder.canGoBack()) {
@@ -125,7 +126,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
             }
         })
-
+        
         vb.ivForward.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
                 if (mWebHolder.canGoForward()) {
@@ -133,21 +134,20 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
             }
         })
-
+        
         vb.wc.setOnTouchDownListener {
             vb.ab.getView<android.widget.EditText>(R.id.et_title).clearFocus()
         }
-
+        
         vb.wc.setOnDoubleClickListener(WebContainer.OnDoubleClickListener { x, y -> collect() })
-
+        
         vb.ab.getView<android.widget.EditText>(R.id.et_title).let { etTitle ->
             vb.ab.getView<android.widget.ImageView>(R.id.iv_into).setOnClickListener {
                 val url = etTitle.text.toString()
                 if (!TextUtils.isEmpty(url)) {
                     val parsedUri = url.toUri()
                     if (TextUtils.equals(
-                            parsedUri.scheme,
-                            "http"
+                            parsedUri.scheme, "http"
                         ) || TextUtils.equals(parsedUri.scheme, "https")
                     ) {
                         mWebHolder.loadUrl(url)
@@ -155,7 +155,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
                 etTitle.clearFocus()
             }
-
+            
             etTitle.setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_GO) {
                     vb.ab.getView<android.widget.ImageView>(R.id.iv_into).performClick()
@@ -164,19 +164,19 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                     false
                 }
             }
-
+            
             etTitle.setOnFocusChangeListener { _, hasFocus ->
                 updateTitle()
                 if (hasFocus) {
-                    InputMethodUtils.show(etTitle)
+                    etTitle.showKeyboard()
                     showQuickDialog()
                 } else {
-                    InputMethodUtils.hide(etTitle)
+                    etTitle.hideKeyboard()
                     dismissQuickDialog()
                 }
             }
         }
-
+        
         vb.ab.getView<CollectView>(R.id.cv_collect)
             .setOnClickListener(object : CollectView.OnClickListener {
                 override fun onClick(v: CollectView) {
@@ -187,19 +187,19 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                     }
                 }
             })
-
+        
         ViewCompat.setOnApplyWindowInsetsListener(vb.flBottomBar) { _, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             vb.flBottomBar.setPadding(0, 0, 0, b)
             insets
         }
     }
-
+    
     override fun loadData() {
         val etTitle = vb.ab.getView<android.widget.EditText>(R.id.et_title)
         val ivBack = vb.ivBack
         val ivForward = vb.ivForward
-
+        
         mWebHolder = WebHolder.with(this, vb.wc)
             .setOnPageTitleCallback(object : WebHolder.OnPageTitleCallback {
                 override fun onReceivedTitle(title: String) {
@@ -211,7 +211,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                     etTitle.clearFocus()
                     vm.addReadRecord(mWebHolder.url, mWebHolder.title, mWebHolder.percent)
                 }
-
+                
                 override fun onPageFinished() {
                     vm.updateReadRecordTitle(mWebHolder.url, mWebHolder.title)
                     showWebGuideDialogIfNeeded()
@@ -238,9 +238,9 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                     vm.isAddedReadLater(mWebHolder.url)
                 }
             })
-
+        
         mWebHolder.loadUrl(mUrl)
-
+        
         mWebHolder.setOnPageScrollEndListener(object : WebHolder.OnPageScrollEndListener {
             override fun onPageScrollEnd() {
                 if (isReadLater()) {
@@ -248,14 +248,14 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
             }
         })
-
+        
         mWebHolder.setOnPageScrollChangeListener(object : WebHolder.OnPageScrollChangeListener {
             override fun onPageScrolled(percent: Float) {
                 vm.updateReadRecordPercent(mWebHolder.url, percent)
             }
         })
     }
-
+    
     private fun showWebGuideDialogIfNeeded() {
         if (GuideSPUtils.getInstance().isWebGuideShown()) return
         if (mWebGuideDialog != null) return
@@ -270,49 +270,46 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             show()
         }
     }
-
+    
     private fun showQuickDialog() {
         if (mWebQuickDialog == null) {
-            mWebQuickDialog =
-                WebQuickDialog(vb.ab, object : WebQuickDialog.OnQuickClickListener {
-                    override fun onCopyLink() {
-                        mWebHolder.url.copy()
-                        ToastMaker.showShort(getString(R.string.copied))
-                    }
-
-                    override fun onBrowser() {
-                        IntentUtils.openBrowser(this@WebActivity, mUrl)
-                    }
-
-                    override fun onWanPwd() {
-                        val url = URLEncoder.encode(mWebHolder.url)
-                        val content = getString(R.string.your_friend_shared_a_link_with_you)
-                        val key = String.format(
-                            BuildConfig.WANPWD_FORMAT,
-                            BuildConfig.WANPWD_TYPE_WEB,
-                            url
-                        )
-                        val s = StringBuilder().append(String.format(content, key))
-                        LogUtils.d("UserPageActivity", s)
-                        s.toString().copy()
-                        ToastMaker.showShort(getString(R.string.copied))
-                    }
-                }).apply {
-                    addOnDismissListener(object : Layer.OnDismissListener {
-                        override fun onPreDismiss(layer: Layer) {}
-                        override fun onPostDismiss(layer: Layer) {
-                            vb.ab.getView<android.widget.EditText>(R.id.et_title).clearFocus()
-                        }
-                    })
+            mWebQuickDialog = WebQuickDialog(vb.ab, object : WebQuickDialog.OnQuickClickListener {
+                override fun onCopyLink() {
+                    mWebHolder.url.copy()
+                    ToastMaker.showShort(getString(R.string.copied))
                 }
+                
+                override fun onBrowser() {
+                    this@WebActivity.openBrowser(mUrl)
+                }
+                
+                override fun onWanPwd() {
+                    val url = URLEncoder.encode(mWebHolder.url)
+                    val content = getString(R.string.your_friend_shared_a_link_with_you)
+                    val key = String.format(
+                        BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_WEB, url
+                    )
+                    val s = StringBuilder().append(String.format(content, key))
+                    LogUtils.d("UserPageActivity", s)
+                    s.toString().copy()
+                    ToastMaker.showShort(getString(R.string.copied))
+                }
+            }).apply {
+                addOnDismissListener(object : Layer.OnDismissListener {
+                    override fun onPreDismiss(layer: Layer) {}
+                    override fun onPostDismiss(layer: Layer) {
+                        vb.ab.getView<android.widget.EditText>(R.id.et_title).clearFocus()
+                    }
+                })
+            }
         }
         mWebQuickDialog?.show()
     }
-
+    
     private fun dismissQuickDialog() {
         mWebQuickDialog?.dismiss()
     }
-
+    
     private fun showMenuDialog() {
         WebMenuDialog.show(
             this,
@@ -323,11 +320,11 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 override fun onShareArticle() {
                     ShareArticleActivity.start(this@WebActivity, mWebHolder.title, mWebHolder.url)
                 }
-
+                
                 override fun onCollect() {
                     toggleCollect()
                 }
-
+                
                 override fun onReadLater() {
                     if (isReadLater()) {
                         vm.deleteReadLater(mWebHolder.url)
@@ -335,25 +332,25 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                         vm.addReadLater(mWebHolder.url, mWebHolder.title)
                     }
                 }
-
+                
                 override fun onHome() {
                     var step = 0
                     while (mWebHolder.canGoBackOrForward(step - 1)) step--
                     mWebHolder.goBackOrForward(step)
                 }
-
+                
                 override fun onRefresh() {
                     mWebHolder.reload()
                 }
-
+                
                 override fun onGoTop() {
                     mWebHolder.goTop()
                 }
-
+                
                 override fun onCloseActivity() {
                     finish()
                 }
-
+                
                 override fun onShare() {
                     mWebHolder.getShareInfo { url, covers, title, desc ->
                         ArticleShareDialog(
@@ -363,7 +360,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
             })
     }
-
+    
     private fun updateTitle() {
         val etTitle = vb.ab.getView<android.widget.EditText>(R.id.et_title)
         etTitle.tag = mWebHolder.url
@@ -377,52 +374,52 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             }
         }
     }
-
+    
     private fun resetCollect() {
         vb.ab.getView<CollectView>(R.id.cv_collect).setChecked(isCollect(), true)
     }
-
+    
     private fun switchIconEnable(view: View, enable: Boolean) {
         view.isEnabled = enable
         view.alpha = if (enable) 1.0f else 0.382f
     }
-
+    
     override fun onPause() {
         mWebHolder.onPause()
         super.onPause()
     }
-
+    
     override fun onResume() {
         mWebHolder.onResume()
         super.onResume()
     }
-
+    
     override fun onDestroy() {
         mWebHolder.onDestroy(true)
         super.onDestroy()
     }
-
+    
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (mWebHolder.handleKeyEvent(keyCode, event)) return true
         return super.onKeyDown(keyCode, event)
     }
-
+    
     private fun isCollect(): Boolean {
         return findCollected()?.isCollect ?: false
     }
-
+    
     private fun isReadLater(): Boolean {
         return findReadLater() != null
     }
-
+    
     private fun findCollected(): CollectArticleEntity? {
         return vm.findCollected(mWebHolder.url)
     }
-
+    
     private fun findReadLater(): ReadLaterModel? {
         return vm.findReadLater(mWebHolder.url)
     }
-
+    
     private fun newCollectArticleEntity(): CollectArticleEntity {
         return CollectArticleEntity().apply {
             setCollect(false)
@@ -441,11 +438,11 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             }
         }
     }
-
+    
     private fun toggleCollect() {
         if (isCollect()) uncollect() else collect()
     }
-
+    
     private fun collect() {
         var entity = findCollected()
         if (entity != null) {
@@ -459,7 +456,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         }
         vm.collect(entity)
     }
-
+    
     private fun uncollect() {
         val entity = findCollected()
         if (entity == null) {
@@ -472,64 +469,64 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         }
         vm.uncollect(entity)
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.addReadLaterEvent.collectIn(scope){
+        vm.addReadLaterEvent.collectIn(scope) {
             it.onSuccess {
                 ToastMaker.showShort(getString(R.string.added_to_my_bookmarks))
             }.onFailure {
                 ToastMaker.showShort(getString(R.string.failed_to_add_my_bookmarks))
             }
         }
-        vm.deleteReadLaterEvent.collectIn(scope){
+        vm.deleteReadLaterEvent.collectIn(scope) {
             it.onSuccess {
                 ToastMaker.showShort(getString(R.string.moved_out_of_my_bookmarks))
-
+                
             }.onFailure {
                 ToastMaker.showShort(getString(R.string.failed_to_move_out_of_my_bookmarks))
-
+                
             }
         }
-        vm.isAddReadLaterEvent.collectIn(scope){
+        vm.isAddReadLaterEvent.collectIn(scope) {
             isAddedReadLaterSuccess(it)
         }
-        vm.collectEvent.collectIn(scope){
-            it.onSuccess { data->
+        vm.collectEvent.collectIn(scope) {
+            it.onSuccess { data ->
                 collectSuccess(data)
-            }.onFailure { e->
-                collectFailed(e.message?:"")
-
+            }.onFailure { e ->
+                collectFailed(e.message ?: "")
+                
             }
         }
-        vm.unCollectEvent.collectIn(scope){
-            it.onSuccess { data->
+        vm.unCollectEvent.collectIn(scope) {
+            it.onSuccess { data ->
                 uncollectSuccess(data)
-
-                }.onFailure { e->
-                uncollectFailed(e.message?:"")
+                
+            }.onFailure { e ->
+                uncollectFailed(e.message ?: "")
             }
         }
     }
-
+    
     private fun collectSuccess(entity: CollectArticleEntity) {
         resetCollect()
     }
-
+    
     private fun collectFailed(msg: String) {
         ToastMaker.showShort(msg)
         resetCollect()
     }
-
+    
     private fun uncollectSuccess(entity: CollectArticleEntity) {
         resetCollect()
     }
-
+    
     private fun uncollectFailed(msg: String) {
         ToastMaker.showShort(msg)
         resetCollect()
     }
-
+    
     private fun isAddedReadLaterSuccess(data: ReadLaterModel) {
         if (TextUtils.equals(data.link, mWebHolder.url)) {
             // 原代码此处为空实现

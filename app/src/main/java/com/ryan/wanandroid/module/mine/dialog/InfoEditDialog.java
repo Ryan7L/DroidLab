@@ -9,8 +9,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.ext.ViewExtKt;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.InputMethodUtils;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;
@@ -84,7 +84,7 @@ public class InfoEditDialog {
                             @Override
                             public void onFocusChange(View v, boolean hasFocus) {
                                 if (!et_input.isFocused()) {
-                                    InputMethodUtils.hide(et_input);
+                                    ViewExtKt.hideKeyboard(et_input);
                                 }
                             }
                         };
@@ -94,7 +94,7 @@ public class InfoEditDialog {
                     @Override
                     public void onDismiss(@NonNull Layer layer) {
                         EditText et_input = layer.requireView(R.id.dialog_info_edit_et_input);
-                        InputMethodUtils.hide(et_input);
+                        ViewExtKt.hideKeyboard(et_input);
                     }
                 })
                 .addOnClickToDismissListener(R.id.dialog_info_edit_tv_no)

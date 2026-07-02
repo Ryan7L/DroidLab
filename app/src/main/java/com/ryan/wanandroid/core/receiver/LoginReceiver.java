@@ -8,7 +8,7 @@ import android.content.IntentFilter;
 
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
-import com.ryan.wanandroid.utils.Utils;
+import com.ryan.devdroid.common.utils.AppContextHolder;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 
@@ -30,7 +30,7 @@ public class LoginReceiver extends BroadcastReceiver {
     private SimpleCallback<Integer> mCallback;
 
     public static void send(int type) {
-        LocalBroadcastManager manager = LocalBroadcastManager.getInstance(Utils.getAppContext());
+        LocalBroadcastManager manager = LocalBroadcastManager.getInstance(AppContextHolder.INSTANCE.getApplicationContext());
         Intent intent = new Intent();
         intent.setAction(ACTION);
         intent.putExtra(TYPE, NOT_LOGIN);

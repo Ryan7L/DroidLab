@@ -5,7 +5,7 @@ import com.ryan.devdroid.common.core.web.interceptor.WebHttpClient
 import com.ryan.devdroid.common.core.web.interceptor.WebHttpClient.stringRespBody
 import com.ryan.devdroid.common.ext.cacheDirectory
 import com.ryan.devdroid.common.ext.md5
-import com.ryan.wanandroid.utils.Utils
+import com.ryan.devdroid.common.utils.AppContextHolder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -27,7 +27,7 @@ object HtmlCacheManager : CoroutineScope by GlobalScope {
         }
         if (diskLruCache == null) {
             
-            val file = File(Utils.getAppContext().cacheDirectory, "web/html")
+            val file = File(AppContextHolder.applicationContext.cacheDirectory, "web/html")
             if (!file.exists()) {
                 file.mkdirs()
             }

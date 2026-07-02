@@ -7,8 +7,8 @@ import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.ext.ViewExtKt;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.InputMethodUtils;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;
@@ -39,7 +39,7 @@ public class AddHostDialog {
                             @Override
                             public void onFocusChange(View v, boolean hasFocus) {
                                 if (!et_host.isFocused()) {
-                                    InputMethodUtils.hide(et_host);
+                                    ViewExtKt.hideKeyboard(et_host);
                                 }
                             }
                         });
@@ -48,7 +48,7 @@ public class AddHostDialog {
                     @Override
                     public void onDismiss(@NonNull Layer layer) {
                         EditText et_host = layer.requireView(R.id.dialog_add_host_et_host);
-                        InputMethodUtils.hide(et_host);
+                        ViewExtKt.hideKeyboard(et_host);
                     }
                 })
                 .addOnClickToDismissListener(R.id.dialog_add_host_tv_no)

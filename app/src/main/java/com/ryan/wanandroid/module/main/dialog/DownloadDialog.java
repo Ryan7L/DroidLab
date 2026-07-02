@@ -11,13 +11,13 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.ext.ContextExtKt;
+import com.ryan.devdroid.common.ext.DimensionExtKt;
 import com.ryan.devdroid.common.ext.EncodingExtKt;
 import com.ryan.devdroid.common.ext.FileExtKt;
-import com.ryan.devdroid.common.ext.DimensionExtKt;
+import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.toast.ToastMaker;
 import com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity;
-import com.ryan.wanandroid.utils.ResUtils;
 
 import java.io.File;
 
@@ -218,7 +218,7 @@ public class DownloadDialog {
         if (progress >= 100) {
             if (tvState != null) {
                 tvState.setText(R.string.dialog_download_state_install);
-                tvState.setTextColor(ResUtils.getThemeColor(tvState, R.attr.colorTextMain));
+                tvState.setTextColor(ResUtils.INSTANCE.getThemeColor(tvState, R.attr.colorTextMain));
             }
         }
     }

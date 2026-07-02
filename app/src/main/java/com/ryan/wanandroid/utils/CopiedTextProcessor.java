@@ -9,6 +9,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
+import com.ryan.devdroid.common.utils.AppContextHolder;
 
 /**
  * @author CuiZhen
@@ -29,7 +30,7 @@ public class CopiedTextProcessor {
     }
 
     private CopiedTextProcessor() {
-        mClipboardManager = (ClipboardManager) Utils.getAppContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        mClipboardManager = (ClipboardManager) AppContextHolder.INSTANCE.getApplicationContext().getSystemService(Context.CLIPBOARD_SERVICE);
     }
 
     public static CopiedTextProcessor getInstance() {

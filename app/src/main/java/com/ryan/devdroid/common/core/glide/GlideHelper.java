@@ -25,10 +25,9 @@ import com.bumptech.glide.request.target.BitmapImageViewTarget;
 import com.bumptech.glide.request.target.ImageViewTarget;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
-
 import com.ryan.devdroid.common.core.glide.progress.OnProgressListener;
 import com.ryan.devdroid.common.core.glide.progress.ProgressInterceptor;
-import com.ryan.wanandroid.utils.Utils;
+import com.ryan.devdroid.common.utils.AppContextHolder;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 import com.ryan.wanandroid.utils.listener.SimpleListener;
 
@@ -416,7 +415,7 @@ public class GlideHelper {
         if (context != null) {
             return context;
         }
-        return Utils.getAppContext();
+        return AppContextHolder.INSTANCE.getApplicationContext();
     }
 
     private RequestBuilder<Bitmap> getBmpBuilder() {
