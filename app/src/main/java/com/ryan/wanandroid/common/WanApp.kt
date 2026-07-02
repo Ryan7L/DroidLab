@@ -1,38 +1,24 @@
-package com.ryan.wanandroid.common;
+package com.ryan.wanandroid.common
+import android.app.Application
+import com.ryan.devdroid.common.utils.ActivityStackManager
+import com.ryan.devdroid.common.utils.AppManager
+import com.ryan.devdroid.common.utils.InitTaskRunner
+import com.ryan.devdroid.common.utils.Logger
+import io.reactivex.plugins.RxJavaPlugins
 
-import android.app.Application;
-
-import com.ryan.devdroid.common.utils.ActivityStackManager;
-import com.ryan.devdroid.common.utils.AppManager;
-import com.ryan.devdroid.common.utils.InitTaskRunner;
-
-import io.reactivex.plugins.RxJavaPlugins;
-
-/**
- * @author CuiZhen
- * @date 2019/5/12
- * GitHub: https://github.com/goweii
- */
-public class WanApp extends Application {
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        AppManager.INSTANCE.init(this);
-        ActivityStackManager.INSTANCE.init(this);
-        RxJavaPlugins.setErrorHandler(throwable -> throwable.printStackTrace());
-        new InitTaskRunner(this)
-                .add(new SmartRefreshInitTask())
-                .add(new CookieManagerInitTask())
-                .add(new NightModeInitTask())
-                .add(new ThemeInitTask())
-                .add(new SwipeBackInitTask())
-                .add(new CoreInitTask())
-                .add(new RxHttpInitTask())
-                .add(new WanDbInitTask())
-                .add(new WanCacheInitTask())
-                .add(new CrashInitTask())
-                .add(new ReadingModeTask())
-                .run();
-
+class WanApp : Application() {
+    
+    override fun onCreate() {
+        super.onCreate()
+        Logger.initLog()
+        AppManager.init(this);
+        ActivityStackManager.init(this);
+        RxJavaPlugins.setErrorHandler {
+            it.printStackTrace()
+        }
+        InitTaskRunner(this).add(SmartRefreshInitTask()).add(CookieManagerInitTask())
+            .add(NightModeInitTask()).add(ThemeInitTask()).add(SwipeBackInitTask())
+            .add(CoreInitTask()).add(RxHttpInitTask()).add(WanDbInitTask()).add(WanCacheInitTask())
+            .add(CrashInitTask()).add(ReadingModeTask()).run();
     }
 }

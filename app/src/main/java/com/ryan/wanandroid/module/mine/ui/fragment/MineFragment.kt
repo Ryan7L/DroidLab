@@ -31,7 +31,7 @@ import com.ryan.wanandroid.module.mine.ui.activity.ReadRecordActivity
 import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.module.mine.ui.activity.UserInfoActivity
 import com.ryan.wanandroid.module.mine.vm.MineViewModel
-import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.UserUtils
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader

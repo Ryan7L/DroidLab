@@ -28,6 +28,8 @@ keyboardcompat = "1.0.0"
 kotlin = "2.2.21"
 coroutines = "1.10.2"
 materialprogressbar = "1.6.1"
+xlog = "1.11.1"
+
 lifecycle = "2.10.0"
 localbroadcastmanager = "1.1.0"
 magicindicator = "1.7.0"
@@ -52,6 +54,8 @@ startup = "1.2.0"
 webkit = "1.15.0"
 
 [libraries]
+xlog = { module = "com.elvishew:xlog", version.ref = "xlog" }
+
 actionbarex = { module = "com.github.goweii:ActionBarEx", version.ref = "actionbarex" }
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activityKtx" }
 androidx-core = { module = "androidx.core:core", version.ref = "androidx" }

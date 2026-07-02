@@ -1,70 +1,49 @@
-package com.ryan.devdroid.common.core.glide.transformation;
+package com.ryan.devdroid.common.core.glide.transformation
 
-import android.graphics.Bitmap;
-
-import androidx.annotation.NonNull;
-
-import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool;
-import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
-import com.ryan.wanandroid.core.utils.FastBlur;
-
-import java.security.MessageDigest;
-
+import android.graphics.Bitmap
+import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool
+import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
+import com.ryan.wanandroid.core.utils.FastBlur
+import java.security.MessageDigest
 
 /**
- * 描述：高斯模糊
+ * 高斯模糊变换
  *
+ * @param percent 模糊半径占图片短边的比例，取值范围 (0, 1]，默认 0.1
  * @author Cuizhen
  * @date 2018/9/13
  */
-public class BlurTransformation extends BitmapTransformation {
+class BlurTransformation @JvmOverloads constructor(
+    private val percent: Float = DEFAULT_PERCENT
+) : BitmapTransformation() {
 
-    private static final String ID = BlurTransformation.class.getName();
+    override fun transform(pool: BitmapPool, toTransform: Bitmap, outWidth: Int, outHeight: Int): Bitmap {
+        if (percent <= 0) return toTransform
 
-    private static float PERCENT = 0.1F;
-
-    private float percent;
-
-    public BlurTransformation() {
-        this(PERCENT);
-    }
-
-    public BlurTransformation(float percent) {
-        this.percent = percent;
-    }
-
-    @Override
-    protected Bitmap transform(@NonNull BitmapPool pool, @NonNull Bitmap toTransform, int outWidth, int outHeight) {
-        if (percent <= 0) {
-            return toTransform;
+        var radius = minOf(toTransform.width, toTransform.height) * percent
+        var scale = 1f
+        // 模糊算法的半径上限为 25，超出部分通过等比缩放来弥补模糊效果
+        if (radius > MAX_RADIUS) {
+            scale /= (radius / MAX_RADIUS)
+            radius = MAX_RADIUS
         }
-        float radius = Math.min(toTransform.getWidth(), toTransform.getHeight()) * percent;
-        float scale = 1;
-        if (radius > 25) {
-            scale = scale / (radius / 25);
-            radius = 25;
-        }
-        return FastBlur.get().process(toTransform, radius, scale, false, false);
+        return FastBlur.get().process(toTransform, radius, scale, false, false)
     }
 
-    @NonNull
-    @Override
-    public String toString() {
-        return "BlurTransformation(percent=" + percent + ")";
+    override fun toString(): String = "BlurTransformation(percent=$percent)"
+
+    override fun equals(other: Any?): Boolean =
+        other is BlurTransformation && other.percent == percent
+
+    override fun hashCode(): Int = ID.hashCode() + percent.hashCode()
+
+    override fun updateDiskCacheKey(messageDigest: MessageDigest) {
+        messageDigest.update("$ID$percent".toByteArray(CHARSET))
     }
 
-    @Override
-    public boolean equals(Object o) {
-        return o instanceof BlurTransformation && ((BlurTransformation) o).percent == percent;
-    }
-
-    @Override
-    public int hashCode() {
-        return (ID.hashCode() + Float.valueOf(percent).hashCode());
-    }
-
-    @Override
-    public void updateDiskCacheKey(@NonNull MessageDigest messageDigest) {
-        messageDigest.update((ID + percent).getBytes(CHARSET));
+    companion object {
+        private val ID = BlurTransformation::class.java.name
+        private const val DEFAULT_PERCENT = 0.1f
+        private const val MAX_RADIUS = 25f
     }
 }

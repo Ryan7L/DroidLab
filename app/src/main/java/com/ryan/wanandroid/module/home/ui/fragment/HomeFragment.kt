@@ -53,7 +53,7 @@ import com.ryan.wanandroid.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
-import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.SettingUtils
@@ -656,9 +656,10 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
         clearActionBarIconMode()
         changeActionBarBgColor(event.actionBarBgColor)
         if (!event.actionBarBgImageUrl.isNullOrEmpty()) {
-            GlideHelper.with(context).asBitmap().load(event.actionBarBgImageUrl).getBitmap {
-                vb.abc.background = BitmapDrawable(it)
-            }
+            GlideHelper.with(context).asBitmap().load(event.actionBarBgImageUrl)
+                .getBitmap(onSuccess = {
+                    vb.abc.background = BitmapDrawable(it)
+                })
         }
         if (!event.secondFloorBgImageUrl.isNullOrEmpty()) {
             GlideHelper.with(context).asBitmap().load(event.secondFloorBgImageUrl)

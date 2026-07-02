@@ -27,7 +27,6 @@ import com.ryan.wanandroid.module.main.dialog.CardShareDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
 import com.ryan.wanandroid.module.main.model.UpdateBean
 import com.ryan.wanandroid.module.mine.vm.AboutViewModel
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
@@ -146,7 +145,7 @@ class AboutActivity : BaseMvvmActivity() {
     }
 
     private fun updateSuccess(data: UpdateBean, updateType: Int) {
-        LogUtils.i("AboutActivity", "updateSuccess")
+//        LogUtils.i("AboutActivity", "updateSuccess")
         if (UpdateUtils.getInstance().isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextMain))
             tv_update.text = getString(R.string.discover_the_new_version_tips, data.version_name)
@@ -163,13 +162,13 @@ class AboutActivity : BaseMvvmActivity() {
     }
 
     private fun updateFailed() {
-        LogUtils.i("AboutActivity", "updateFailed")
+//        LogUtils.i("AboutActivity", "updateFailed")
         tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
         tv_update.text = getString(R.string.this_is_the_latest_version)
     }
 
     private fun betaUpdateSuccess(data: UpdateBean, updateType: Int) {
-        LogUtils.i("AboutActivity", "betaUpdateSuccess")
+//        LogUtils.i("AboutActivity", "betaUpdateSuccess")
         if (UpdateUtils.getInstance().isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextAccent))
             tv_update.text =
@@ -187,7 +186,7 @@ class AboutActivity : BaseMvvmActivity() {
     }
 
     private fun betaUpdateFailed(updateType: Int) {
-        LogUtils.i("AboutActivity", "betaUpdateFailed")
+//        LogUtils.i("AboutActivity", "betaUpdateFailed")
         tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
         tv_update.text = getString(R.string.this_is_the_latest_version)
         if (updateType == UPDATE_TYPE_NOTICE) {

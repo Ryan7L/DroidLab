@@ -59,7 +59,7 @@ public class CopiedTextProcessor {
                     }
                     return;
                 }
-                IWanPwd  pwd = WanPwdParser.INSTANCE.match(mCurrProcessText);
+                IWanPwd pwd = WanPwdParser.INSTANCE.match(mCurrProcessText);
                 if (pwd != null) {
                     if (mProcessCallback != null) {
                         mProcessCallback.isWanPwd(pwd);
@@ -71,7 +71,7 @@ public class CopiedTextProcessor {
         if (mProcessCallback != null) {
             mProcessCallback.ignored();
         }
-        LogUtils.d("CopiedTextProcessor", "nothing");
+//        LogUtils.d("CopiedTextProcessor", "nothing");
     }
 
     @NonNull

@@ -17,7 +17,6 @@ import com.ryan.wanandroid.module.main.model.CoinInfoBean
 import com.ryan.wanandroid.module.mine.adapter.CoinRankAdapter
 import com.ryan.wanandroid.module.mine.model.CoinRankBean
 import com.ryan.wanandroid.module.mine.vm.CoinRankViewModel
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
@@ -92,7 +91,7 @@ class CoinRankActivity : BaseMvvmActivity() {
     }
 
     private fun getCoinRankListSuccess(data: CoinRankBean) {
-        LogUtils.i(this::class.java.name, "getCoinRankListSuccess")
+//        LogUtils.i(this::class.java.name, "getCoinRankListSuccess")
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mAdapter?.setNewData(data.datas)
@@ -112,7 +111,7 @@ class CoinRankActivity : BaseMvvmActivity() {
     }
 
     private fun getCoinRankListFail() {
-        LogUtils.i(this::class.java.name, "getCoinRankListFail")
+//        LogUtils.i(this::class.java.name, "getCoinRankListFail")
         mAdapter?.loadMoreFail()
         if (currPage == PAGE_START) {
             MultiStateUtils.Companion.toError(msv)

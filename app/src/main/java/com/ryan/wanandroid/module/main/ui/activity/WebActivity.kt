@@ -33,7 +33,6 @@ import com.ryan.wanandroid.module.main.dialog.WebQuickDialog
 import com.ryan.wanandroid.module.main.model.CollectArticleEntity
 import com.ryan.wanandroid.module.main.vm.WebViewModel
 import com.ryan.wanandroid.utils.GuideSPUtils
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.anylayer.Layer
@@ -290,7 +289,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                         BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_WEB, url
                     )
                     val s = StringBuilder().append(String.format(content, key))
-                    LogUtils.d("UserPageActivity", s)
+//                    LogUtils.d("UserPageActivity", s)
                     s.toString().copy()
                     ToastMaker.showShort(getString(R.string.copied))
                 }

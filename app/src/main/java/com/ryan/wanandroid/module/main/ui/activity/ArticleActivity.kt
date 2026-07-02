@@ -44,7 +44,7 @@ import com.ryan.wanandroid.module.main.vm.ArticleViewModel
 import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.GoogleAdUnitIds
 import com.ryan.wanandroid.utils.GuideSPUtils
-import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope

@@ -33,8 +33,7 @@ import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
 import com.ryan.wanandroid.module.mine.model.AboutMeBean
 import com.ryan.wanandroid.module.mine.vm.AboutMeViewModel
 import com.ryan.wanandroid.utils.AppOpenUtils
-import com.ryan.wanandroid.utils.ImageLoader
-import com.ryan.wanandroid.utils.LogUtils
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
@@ -116,7 +115,7 @@ class AboutMeActivity : BaseMvvmActivity() {
                 10.randomLetter()
             )
             val s = String.format(content, key)
-            LogUtils.d("UserPageActivity", s)
+//            LogUtils.d("UserPageActivity", s)
             s.copy()
             ToastMaker.showShort(getString(R.string.copied))
         }
@@ -238,11 +237,11 @@ class AboutMeActivity : BaseMvvmActivity() {
         super.addObserver(scope)
         vm.aboutMeState.collectIn(scope) {
             it?.onSuccess { data ->
-                LogUtils.i(this::class.java.name,"getAboutMeSuccess")
+//                LogUtils.i(this::class.java.name,"getAboutMeSuccess")
                 aboutMeBean = data
                 getAboutMeSuccess(data)
             }?.onFailure { e ->
-                LogUtils.i(this::class.java.name,"getAboutMeFailed")
+//                LogUtils.i(this::class.java.name,"getAboutMeFailed")
                 getAboutMeFailed(e.message ?:" 未知错误")
             }
         }
@@ -253,7 +252,7 @@ class AboutMeActivity : BaseMvvmActivity() {
         ImageLoader.image(piv_wx_qrcode, data.wx_qrcode)
 
         GlideHelper.with(this).asBitmap().load(data.icon)
-            .getBitmap {
+            .getBitmap (onSuccess = {
                 ImageLoader.userIcon(civ_icon, data.icon)
                 ImageLoader.userBlur(iv_blur, data.icon)
                 iv_blur.alpha = 0f
@@ -261,7 +260,7 @@ class AboutMeActivity : BaseMvvmActivity() {
                     changeViewAlpha(iv_blur, 0f, 1f, 600)
                     changeViewSize(iv_blur, 2f, 1f, 1000)
                 }
-            }
+            })
 
         val targets = mutableListOf<View>()
         targets.add(civ_icon)
@@ -324,15 +323,14 @@ class AboutMeActivity : BaseMvvmActivity() {
         GlideHelper.with(this)
             .asBitmap()
             .load(bean.qq_qrcode)
-            .getBitmap { data ->
-               
-                if ( data.saveToGallery(this,"${bean.name}_qq_qrcode_${System.currentTimeMillis()}") != null) {
+            .getBitmap (onSuccess = {
+                if ( it.saveToGallery(this,"${bean.name}_qq_qrcode_${System.currentTimeMillis()}") != null) {
                     ToastMaker.showShort(getString(R.string.save_successful))
                     AppOpenUtils.openQQ(this)
                 } else {
                     ToastMaker.showShort(getString(R.string.save_failed))
                 }
-            }
+            })
     }
 
     private  fun saveZFBQrcode() {
@@ -340,14 +338,14 @@ class AboutMeActivity : BaseMvvmActivity() {
         GlideHelper.with(this)
             .asBitmap()
             .load(bean.zfb_qrcode)
-            .getBitmap { data ->
-                if (data.saveToGallery(this,"${bean.name}_zfb_qrcode_${System.currentTimeMillis()}") != null) {
+            .getBitmap (onSuccess = {
+                if (it.saveToGallery(this,"${bean.name}_zfb_qrcode_${System.currentTimeMillis()}") != null) {
                     ToastMaker.showShort(getString(R.string.save_successful))
                     AppOpenUtils.openZFBScan(this)
                 } else {
                     ToastMaker.showShort(getString(R.string.save_failed))
                 }
-            }
+            })
     }
 
     private fun saveWXQrcode() {
@@ -355,13 +353,13 @@ class AboutMeActivity : BaseMvvmActivity() {
         GlideHelper.with(this)
             .asBitmap()
             .load(bean.wx_qrcode)
-            .getBitmap { data ->
-                if (data.saveToGallery(this,"${bean.name}_wx_qrcode_${System.currentTimeMillis()}") != null) {
+            .getBitmap(onSuccess = {
+                if (it.saveToGallery(this,"${bean.name}_wx_qrcode_${System.currentTimeMillis()}") != null) {
                     ToastMaker.showShort(getString(R.string.save_successful))
                     AppOpenUtils.openWechatQRCode(this)
                 } else {
                     ToastMaker.showShort(getString(R.string.save_failed))
                 }
-            }
+            })
     }
 }

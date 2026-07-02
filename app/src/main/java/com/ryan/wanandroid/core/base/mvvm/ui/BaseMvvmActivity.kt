@@ -17,7 +17,6 @@ import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.core.receiver.LoginReceiver
 import com.ryan.wanandroid.core.utils.LoadingBarManager
 import com.ryan.wanandroid.utils.ClickHelper
-import com.ryan.wanandroid.utils.LogUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
@@ -70,7 +69,7 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.loadingState
                     .collectIn(this) { state ->
-                        LogUtils.i("Loading",state)
+//                        LogUtils.i("Loading",state)
                         when (state) {
                             is LoadingState.Dialog -> if (state.isVisible) showLoadingDialog() else dismissLoadingDialog()
                             is LoadingState.Bar -> if (state.isVisible) showLoadingBar() else dismissLoadingBar()

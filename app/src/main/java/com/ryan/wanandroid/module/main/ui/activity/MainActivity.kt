@@ -42,7 +42,6 @@ import com.ryan.wanandroid.module.main.vm.MainViewModel
 import com.ryan.wanandroid.utils.ADUtils
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.CopiedTextProcessor
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.ThemeUtils
@@ -90,7 +89,7 @@ open class MainActivity : BaseMvvmActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            LogUtils.d("ThemeUtils", "MainActivity onCreate setNotInstall")
+//            LogUtils.d("ThemeUtils", "MainActivity onCreate setNotInstall")
             ThemeUtils.setNotInstall()
         }
     }

@@ -1,7 +1,7 @@
 package com.ryan.devdroid.common.core.wanpwd
 
+import com.ryan.devdroid.common.core.wanpwd.WanPwdParser.match
 import com.ryan.wanandroid.BuildConfig
-import com.ryan.wanandroid.utils.LogUtils
 
 /**
  * 口令类型枚举。
@@ -91,7 +91,7 @@ object WanPwdParser {
         val split = BuildConfig.WANPWD_FORMAT.format("", "")[1].toString()
         val parts = pwd.substring(1, pwd.length - 1).split(split)
 
-        parts.forEach { LogUtils.d("CopiedTextProcessor", "parsePassword=$it") }
+//        parts.forEach { LogUtils.d("CopiedTextProcessor", "parsePassword=$it") }
 
         if (parts.size != 2) return Pwd()
         return Pwd(WanPwdType.find(parts[0]), parts[1])

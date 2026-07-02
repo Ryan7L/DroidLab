@@ -19,7 +19,7 @@ import com.ryan.wanandroid.module.book.adapter.BookChapterAdapter
 import com.ryan.wanandroid.module.book.model.BookBean
 import com.ryan.wanandroid.module.book.model.BookChapterBean
 import com.ryan.wanandroid.module.book.vm.BookDetailViewModel
-import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toContent
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty

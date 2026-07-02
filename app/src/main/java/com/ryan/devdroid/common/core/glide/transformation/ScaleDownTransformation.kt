@@ -1,68 +1,53 @@
-package com.ryan.devdroid.common.core.glide.transformation;
+package com.ryan.devdroid.common.core.glide.transformation
 
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Rect;
-
-import androidx.annotation.NonNull;
-
-import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool;
-import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
-import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
-
-import java.security.MessageDigest;
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
+import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool
+import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
+import com.ryan.wanandroid.utils.display.DisplayInfoUtils
+import java.security.MessageDigest
 
 /**
- * 描述：高斯模糊
+ * 等比缩小变换：当图片尺寸超过屏幕尺寸时按比例缩小，避免加载过大 Bitmap 导致 OOM
  *
  * @author Cuizhen
  * @date 2018/9/13
  */
-public class ScaleDownTransformation extends BitmapTransformation {
+class ScaleDownTransformation : BitmapTransformation() {
 
-    private static final String ID = ScaleDownTransformation.class.getName();
+    private val maxWidth: Float = DisplayInfoUtils.getInstance().widthPixels.toFloat()
+    private val maxHeight: Float = DisplayInfoUtils.getInstance().heightPixels.toFloat()
 
-    private final float maxWidth;
-    private final float maxHeight;
-
-    public ScaleDownTransformation() {
-        maxWidth = DisplayInfoUtils.getInstance().getWidthPixels();
-        maxHeight = DisplayInfoUtils.getInstance().getHeightPixels();
-    }
-
-    private final Canvas mCanvas = new Canvas();
-
-    @Override
-    protected Bitmap transform(@NonNull BitmapPool pool, @NonNull Bitmap toTransform, int outWidth, int outHeight) {
-        if (toTransform.getWidth() <= maxWidth && toTransform.getHeight() <= maxHeight) {
-            return toTransform;
+    override fun transform(pool: BitmapPool, toTransform: Bitmap, outWidth: Int, outHeight: Int): Bitmap {
+        if (toTransform.width <= maxWidth && toTransform.height <= maxHeight) {
+            return toTransform
         }
-        float sx = maxWidth / toTransform.getWidth();
-        float sy = maxHeight / toTransform.getHeight();
-        float s = Math.min(sx, sy);
-        int sw = (int) (toTransform.getWidth() * s);
-        int sh = (int) (toTransform.getHeight() * s);
-        Bitmap output = pool.get(sw, sh, toTransform.getConfig());
-        mCanvas.setBitmap(output);
-        mCanvas.drawBitmap(toTransform,
-                new Rect(0, 0, toTransform.getWidth(), toTransform.getHeight()),
-                new Rect(0, 0, sw, sh),
-                null);
-        return output;
+        val scale = minOf(maxWidth / toTransform.width, maxHeight / toTransform.height)
+        val scaledWidth = (toTransform.width * scale).toInt()
+        val scaledHeight = (toTransform.height * scale).toInt()
+
+        val output = pool.get(scaledWidth, scaledHeight, toTransform.config)
+        // 注：原 Java 版本使用了一个共享的成员 Canvas，在多线程/并发变换时并不安全，
+        // 这里改为局部变量，Canvas 创建开销很小，安全性优先
+        Canvas(output).drawBitmap(
+            toTransform,
+            Rect(0, 0, toTransform.width, toTransform.height),
+            Rect(0, 0, scaledWidth, scaledHeight),
+            null
+        )
+        return output
     }
 
-    @Override
-    public boolean equals(Object o) {
-        return o instanceof ScaleDownTransformation;
+    override fun equals(other: Any?): Boolean = other is ScaleDownTransformation
+
+    override fun hashCode(): Int = ID.hashCode()
+
+    override fun updateDiskCacheKey(messageDigest: MessageDigest) {
+        messageDigest.update(ID.toByteArray(CHARSET))
     }
 
-    @Override
-    public int hashCode() {
-        return (ID.hashCode());
-    }
-
-    @Override
-    public void updateDiskCacheKey(@NonNull MessageDigest messageDigest) {
-        messageDigest.update((ID).getBytes(CHARSET));
+    companion object {
+        private val ID = ScaleDownTransformation::class.java.name
     }
 }

@@ -28,7 +28,7 @@ import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.devdroid.common.utils.ImageLoader
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.utils.Utils
@@ -138,10 +138,10 @@ class ArticleShareDialog(
         if (curCover.isNullOrBlank()) {
             iv_cover.isVisible = false
         } else {
-            GlideHelper.with(iv_cover.context).asBitmap().load(curCover).getBitmap {
+            GlideHelper.with(iv_cover.context).asBitmap().load(curCover!!).getBitmap (onSuccess = {
                 iv_cover.isVisible = true
                 iv_cover.setImageBitmap(it)
-            }
+            })
         }
     }
 

@@ -28,8 +28,7 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.module.home.vm.UserPageViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.model.UserPageBean
-import com.ryan.wanandroid.utils.ImageLoader
-import com.ryan.wanandroid.utils.LogUtils
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener
@@ -115,7 +114,7 @@ class UserPageActivity : BaseMvvmActivity() {
                 BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_USERPAGE, id.toString()
             )
             val s = StringBuilder().append(String.format(content, key))
-            LogUtils.d("UserPageActivity", s)
+//            LogUtils.d("UserPageActivity", s)
             s.toString().copy()
             ToastMaker.showShort(getString(R.string.copied))
         }

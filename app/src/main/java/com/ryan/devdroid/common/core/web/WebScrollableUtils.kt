@@ -2,7 +2,6 @@ package com.ryan.devdroid.common.core.web
 
 import android.webkit.ValueCallback
 import com.ryan.devdroid.common.core.web.view.ResuableWebView
-import com.ryan.wanandroid.utils.LogUtils
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 
@@ -77,10 +76,10 @@ object WebScrollableUtils {
             l.lock()
             try {
                 directions = Integer.parseInt(s.trim())
-                LogUtils.d("WebScrollableUtils", "Scrollable direction: $directions")
+//                LogUtils.d("WebScrollableUtils", "Scrollable direction: $directions")
                 c.signalAll()
             } catch (e: NumberFormatException) {
-                LogUtils.e("WebScrollableUtils", "Failed to parse directions: $s")
+//                LogUtils.e("WebScrollableUtils", "Failed to parse directions: $s")
             } finally {
                 l.unlock()
             }

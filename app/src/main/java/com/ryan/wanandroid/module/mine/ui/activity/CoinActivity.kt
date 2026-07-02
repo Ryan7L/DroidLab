@@ -21,7 +21,6 @@ import com.ryan.wanandroid.module.main.dialog.WebDialog
 import com.ryan.wanandroid.module.mine.adapter.CoinRecordAdapter
 import com.ryan.wanandroid.module.mine.model.CoinRecordBean
 import com.ryan.wanandroid.module.mine.vm.CoinViewModel
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2
 import kotlinx.coroutines.CoroutineScope
@@ -112,7 +111,7 @@ class CoinActivity : BaseMvvmActivity() {
     }
     
     private fun getCoinSuccess(coin: Int) {
-        LogUtils.i(this::class.java.name, "getCoinSuccess")
+//        LogUtils.i(this::class.java.name, "getCoinSuccess")
         doIntAnim(tv_coin, coin, 1000)
     }
     
@@ -142,12 +141,12 @@ class CoinActivity : BaseMvvmActivity() {
     }
     
     private fun getCoinFail(msg: String) {
-        LogUtils.i(this::class.java.name, "getCoinFail")
+//        LogUtils.i(this::class.java.name, "getCoinFail")
         ToastMaker.showShort(msg)
     }
     
     private fun getCoinRecordListSuccess(data: CoinRecordBean) {
-        LogUtils.i(this::class.java.name, "getCoinRecordListSuccess")
+//        LogUtils.i(this::class.java.name, "getCoinRecordListSuccess")
         currPage = data.curPage + PAGE_START
         if (data.curPage == 1) {
             mCoinRecordAdapter?.setNewData(data.datas)
@@ -167,7 +166,7 @@ class CoinActivity : BaseMvvmActivity() {
     }
     
     private fun getCoinRecordListFail() {
-        LogUtils.i(this::class.java.name, "getCoinRecordListFail")
+//        LogUtils.i(this::class.java.name, "getCoinRecordListFail")
         mCoinRecordAdapter?.loadMoreFail()
         if (currPage == PAGE_START) {
             MultiStateUtils.Companion.toError(msv)

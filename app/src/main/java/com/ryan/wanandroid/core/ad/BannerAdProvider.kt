@@ -11,7 +11,6 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.admanager.AdManagerAdRequest
-import com.ryan.wanandroid.utils.LogUtils
 
 
 class BannerAdProvider(
@@ -46,28 +45,28 @@ class BannerAdProvider(
 
             adView.adListener = object : AdListener() {
                 override fun onAdClicked() {
-                    LogUtils.d(TAG, "onAdClicked")
+//                    LogUtils.d(TAG, "onAdClicked")
                 }
 
                 override fun onAdClosed() {
-                    LogUtils.d(TAG, "onAdClosed")
+//                    LogUtils.d(TAG, "onAdClosed")
                 }
 
                 override fun onAdFailedToLoad(adError: LoadAdError) {
-                    LogUtils.d(TAG, adError)
+//                    LogUtils.d(TAG, adError)
                 }
 
                 override fun onAdImpression() {
-                    LogUtils.d(TAG, "onAdImpression")
+//                    LogUtils.d(TAG, "onAdImpression")
                 }
 
                 override fun onAdLoaded() {
-                    LogUtils.d(TAG, "onAdLoaded: ${adView.responseInfo}")
+//                    LogUtils.d(TAG, "onAdLoaded: ${adView.responseInfo}")
                     onAdLoaded?.invoke()
                 }
 
                 override fun onAdOpened() {
-                    LogUtils.d(TAG, "onAdOpened")
+//                    LogUtils.d(TAG, "onAdOpened")
                 }
             }
 
@@ -75,7 +74,7 @@ class BannerAdProvider(
 
             val adRequest = AdManagerAdRequest.Builder().build()
             adView.loadAd(adRequest)
-            LogUtils.d(TAG, "loadAd")
+//            LogUtils.d(TAG, "loadAd")
         }
 
         lifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {

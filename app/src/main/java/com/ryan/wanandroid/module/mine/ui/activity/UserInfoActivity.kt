@@ -11,7 +11,7 @@ import com.ryan.wanandroid.event.UserInfoUpdateEvent
 import com.ryan.wanandroid.module.login.model.UserEntity
 import com.ryan.wanandroid.module.login.ui.activity.AuthActivity
 import com.ryan.wanandroid.module.mine.vm.UserInfoViewModel
-import com.ryan.wanandroid.utils.ImageLoader
+import com.ryan.devdroid.common.utils.ImageLoader
 import kotlinx.coroutines.CoroutineScope
 
 /**

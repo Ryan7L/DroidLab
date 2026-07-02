@@ -47,7 +47,6 @@ import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.dialog.ImagePreviewDialog;
 import com.ryan.wanandroid.utils.CookieUtils;
 import com.ryan.wanandroid.utils.DarkModeUtils;
-import com.ryan.wanandroid.utils.LogUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
 
 import org.json.JSONArray;
@@ -170,11 +169,11 @@ public class WebHolder {
         mWebView.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
-                LogUtils.i(TAG, "onDownloadStart:url=" + url);
-                LogUtils.i(TAG, "onDownloadStart:userAgent=" + userAgent);
-                LogUtils.i(TAG, "onDownloadStart:contentDisposition=" + contentDisposition);
-                LogUtils.i(TAG, "onDownloadStart:mimeType=" + mimeType);
-                LogUtils.i(TAG, "onDownloadStart:contentLength=" + contentLength);
+//                LogUtils.i(TAG, "onDownloadStart:url=" + url);
+//                LogUtils.i(TAG, "onDownloadStart:userAgent=" + userAgent);
+//                LogUtils.i(TAG, "onDownloadStart:contentDisposition=" + contentDisposition);
+//                LogUtils.i(TAG, "onDownloadStart:mimeType=" + mimeType);
+//                LogUtils.i(TAG, "onDownloadStart:contentLength=" + contentLength);
                 if (!allowOpenDownload) return;
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -680,22 +679,22 @@ public class WebHolder {
                                                            @Nullable Map<String, String> reqHeaders,
                                                            @Nullable String reqMethod) {
             String url = reqUri.toString();
-            LogUtils.d(TAG, "shouldInterceptRequest:url=" + url);
-            LogUtils.d(TAG, "shouldInterceptRequest:headers=" + reqHeaders);
-            LogUtils.d(TAG, "shouldInterceptRequest:method=" + reqMethod);
+//            LogUtils.d(TAG, "shouldInterceptRequest:url=" + url);
+//            LogUtils.d(TAG, "shouldInterceptRequest:headers=" + reqHeaders);
+//            LogUtils.d(TAG, "shouldInterceptRequest:method=" + reqMethod);
             syncCookiesForWanAndroid(url);
             if (mInterceptUrlInterceptor == null) return null;
             return mInterceptUrlInterceptor.onInterceptUrl(reqUri, reqHeaders, reqMethod);
         }
 
         private boolean shouldOverrideUrlLoading(WebView view, Uri uri) {
-            LogUtils.i(TAG, "shouldOverrideUrlLoading=" + uri.toString());
+//            LogUtils.i(TAG, "shouldOverrideUrlLoading=" + uri.toString());
             String url = view.getUrl();
             String originalUrl = view.getOriginalUrl();
             WebView.HitTestResult hit = view.getHitTestResult();
             if (hit.getType() == WebView.HitTestResult.UNKNOWN_TYPE || TextUtils.isEmpty(hit.getExtra())) {
-                LogUtils.i(TAG, "Redirect:url=" + url);
-                LogUtils.i(TAG, "Redirect:originalUrl=" + originalUrl);
+//                LogUtils.i(TAG, "Redirect:url=" + url);
+//                LogUtils.i(TAG, "Redirect:originalUrl=" + originalUrl);
                 if (!allowRedirect) {
                     if (!TextUtils.isEmpty(originalUrl) && (originalUrl.startsWith("http://") || originalUrl.startsWith("https://"))) {
                         return true;

@@ -28,7 +28,7 @@ import com.ryan.wanandroid.module.knowledge.ui.activity.KnowledgeArticleActivity
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.module.main.model.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
-import com.ryan.wanandroid.utils.ImageLoader;
+import com.ryan.devdroid.common.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.listener.OnClickListener2;
 

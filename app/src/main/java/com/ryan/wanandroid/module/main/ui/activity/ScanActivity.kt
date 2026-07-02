@@ -22,7 +22,6 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.ActivityScanBinding
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener
@@ -282,7 +281,7 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
     }
     
     private fun onScanQRCodeSuccess(result: String) {
-        LogUtils.d("ScanActivity", "result=$result")
+//        LogUtils.d("ScanActivity", "result=$result")
         window.decorView.postDelayed({
             UrlOpenUtils.with(result).open(this)
             finish()
@@ -290,7 +289,7 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
     }
     
     private fun onAlbumQRCodeSuccess(result: String) {
-        LogUtils.d("ScanActivity", "result=$result")
+//        LogUtils.d("ScanActivity", "result=$result")
         window.decorView.postDelayed({
             UrlOpenUtils.with(result).open(this)
             finish()

@@ -8,7 +8,6 @@ import android.os.Looper
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
 import com.ryan.devdroid.common.utils.ActivityStackManager
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
@@ -33,9 +32,9 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val ma: MainActivity? = ActivityStackManager.findActivity<MainActivity>()
-        LogUtils.i(TAG, "findActivity=$ma")
+//        LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
-            LogUtils.i(TAG, "start MainActivity")
+//            LogUtils.i(TAG, "start MainActivity")
             MainActivity.start(this)
             afterMainActivityStarted()
         } else {
@@ -56,7 +55,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
 
     override fun run() {
         val ma: MainActivity? = ActivityStackManager.findActivity<MainActivity>()
-        LogUtils.i(TAG, "findActivity=$ma")
+//        LogUtils.i(TAG, "findActivity=$ma")
         if (ma == null) {
             mHandler?.postDelayed(this, 100)
         } else {
@@ -67,7 +66,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
 
     private fun parseIntent(intent: Intent) {
         val action = intent.action
-        LogUtils.d(TAG, "action=${intent.action}")
+//        LogUtils.d(TAG, "action=${intent.action}")
         if (action == null) return
         when (action) {
             Intent.ACTION_VIEW -> handleOpenUrl(intent.data)
@@ -76,7 +75,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
     }
 
     private fun handleOpenUrl(data: Uri?) {
-        LogUtils.d(TAG, "data=$data")
+//        LogUtils.d(TAG, "data=$data")
         if (data == null) return
         val scheme = data.scheme
         if (!TextUtils.equals(scheme, "http") && !TextUtils.equals(scheme, "https")) return
@@ -85,7 +84,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
 
     private fun handleShareText(sharedText: String?) {
         try {
-            LogUtils.d(TAG, "sharedText=$sharedText")
+//            LogUtils.d(TAG, "sharedText=$sharedText")
             if (TextUtils.isEmpty(sharedText)) return
             var urlStartIndex = sharedText!!.indexOf("https://")
             if (urlStartIndex < 0) {
@@ -93,7 +92,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
             }
             if (urlStartIndex < 0) return
             val msg = if (urlStartIndex > 0) sharedText.substring(0, urlStartIndex - 1) else ""
-            LogUtils.d(TAG, "sharedMsg=$msg")
+//            LogUtils.d(TAG, "sharedMsg=$msg")
             val urlBuilder = StringBuilder()
             for (i in urlStartIndex until sharedText.length) {
                 val c = sharedText[i]
@@ -101,7 +100,7 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
                 urlBuilder.append(c)
             }
             val url = urlBuilder.toString()
-            LogUtils.d(TAG, "sharedUrl=$url")
+//            LogUtils.d(TAG, "sharedUrl=$url")
             ShareArticleActivity.start(this, msg, url)
         } catch (e: Exception) {
             e.printStackTrace()

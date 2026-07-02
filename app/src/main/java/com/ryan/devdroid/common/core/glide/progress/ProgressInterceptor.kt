@@ -1,139 +1,97 @@
-package com.ryan.devdroid.common.core.glide.progress;
+package com.ryan.devdroid.common.core.glide.progress
 
-import android.text.TextUtils;
-
-import androidx.annotation.NonNull;
-
-import com.ryan.wanandroid.utils.LogUtils;
-
-import java.io.IOException;
-import java.lang.ref.WeakReference;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-
-import okhttp3.Interceptor;
-import okhttp3.Request;
-import okhttp3.Response;
+import okhttp3.Interceptor
+import okhttp3.Response
+import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 描述：加载进度拦截器替换ProgressResponseBody
+ * 加载进度拦截器：拦截网络响应，将响应体替换为携带进度回调的 [ProgressResponseBody]
  *
  * @author Cuizhen
  * @date 2018/9/17
  */
-public class ProgressInterceptor implements Interceptor {
-    private static final String TAG = ProgressInterceptor.class.getSimpleName();
+class ProgressInterceptor : Interceptor {
 
-    private static final Map<String, WeakReference<OnProgressListener>> LISTENER_MAP = Collections.synchronizedMap(new HashMap<>());
-
-    @Override
-    public Response intercept(Chain chain) throws IOException {
-        LogUtils.d(TAG, "intercept chain");
-        Request request = chain.request();
-        Response response = chain.proceed(request);
-        String url = request.url().toString();
-        OnProgressListener progressListener = getProgressListener(url);
-        OnProgressResponseListener onProgressResponseListener = null;
-        if (progressListener != null) {
-            onProgressResponseListener = new OnProgressResponseListener(progressListener);
-        }
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val response = chain.proceed(request)
+        val url = request.url().toString()
+        val progressListener = getProgressListener(url)
+        val responseListener = progressListener?.let { OnProgressResponseListener(it) }
         return response.newBuilder()
-                .body(new ProgressResponseBody(url, response.body(), onProgressResponseListener))
-                .build();
+            .body(ProgressResponseBody(url, response.body(), responseListener))
+            .build()
     }
 
-    private static final class OnProgressResponseListener implements ProgressResponseBody.OnResponseListener {
+    /**
+     * 将业务层的 [OnProgressListener] 适配为 [ProgressResponseBody.OnResponseListener]，
+     * 并在下载完成 / 关闭 / 超时后自动移除监听，避免内存泄漏
+     */
+    private class OnProgressResponseListener(
+        private val listener: OnProgressListener
+    ) : ProgressResponseBody.OnResponseListener {
 
-        private final OnProgressListener mListener;
-
-        private OnProgressResponseListener(@NonNull OnProgressListener listener) {
-            mListener = listener;
+        override fun onStart(url: String, totalBytes: Long) {
+            listener.onProgress(0f)
         }
 
-        @Override
-        public void onStart(String url, long totalBytes) {
-            mListener.onProgress(0);
-            LogUtils.i(TAG, "onStart totalBytes=" + totalBytes);
+        override fun onRead(url: String, readBytes: Long, totalBytes: Long) {
+            listener.onProgress(readBytes.toFloat() / totalBytes.toFloat())
         }
 
-        @Override
-        public void onRead(String url, long readBytes, long totalBytes) {
-            float progress = (float) readBytes / (float) totalBytes;
-            mListener.onProgress(progress);
-            LogUtils.i(TAG, "onRead readBytes=" + readBytes + ",totalBytes=" + totalBytes);
+        override fun onDone(url: String, totalBytes: Long) {
+            listener.onProgress(1f)
+            removeProgressListener(url)
         }
 
-        @Override
-        public void onDone(String url, long totalBytes) {
-            mListener.onProgress(1);
-            removeProgressListener(url);
-            LogUtils.i(TAG, "onDone totalBytes=" + totalBytes);
+        override fun onClose(url: String, readBytes: Long, totalBytes: Long) {
+            listener.onProgress(if (readBytes == totalBytes) 1f else 0f)
+            removeProgressListener(url)
         }
 
-        @Override
-        public void onClose(String url, long readBytes, long totalBytes) {
-            if (readBytes == totalBytes) {
-                mListener.onProgress(1);
-            } else {
-                mListener.onProgress(0);
-            }
-            removeProgressListener(url);
-        }
-
-        @Override
-        public void onTimeout(String url, long readBytes, long totalBytes) {
-            mListener.onProgress(-1);
-            removeProgressListener(url);
-            LogUtils.i(TAG, "onFail");
+        override fun onTimeout(url: String, readBytes: Long, totalBytes: Long) {
+            listener.onProgress(-1f)
+            removeProgressListener(url)
         }
     }
 
-    public static OnProgressListener getProgressListener(String url) {
-        if (LISTENER_MAP != null && LISTENER_MAP.size() > 0) {
-            Iterator<Map.Entry<String, WeakReference<OnProgressListener>>> iterator = LISTENER_MAP.entrySet().iterator();
+    companion object {
+        // key 为图片 url，value 为监听器的弱引用；ConcurrentHashMap 保证并发读写安全，
+        // 弱引用避免长期持有 Activity/View 造成内存泄漏
+        private val listenerMap = ConcurrentHashMap<String, WeakReference<OnProgressListener>>()
+
+        /**
+         * 根据 url 查找监听器，遍历过程中顺便清理已被 GC 回收的弱引用
+         */
+        fun getProgressListener(url: String): OnProgressListener? {
+            val iterator = listenerMap.entries.iterator()
             while (iterator.hasNext()) {
-                Map.Entry<String, WeakReference<OnProgressListener>> entry = iterator.next();
-                String key = entry.getKey();
-                OnProgressListener progressListener = entry.getValue().get();
-                if (progressListener == null) {
-                    iterator.remove();
-                    continue;
+                val entry = iterator.next()
+                val listener = entry.value.get()
+                if (listener == null) {
+                    iterator.remove()
+                    continue
                 }
-                if (TextUtils.equals(key, url)) {
-                    return progressListener;
+                if (entry.key == url) {
+                    return listener
                 }
             }
+            return null
         }
-        return null;
-    }
 
-    public static void addProgressListener(String url, OnProgressListener progressListener) {
-        if (progressListener == null) {
-            return;
+        fun addProgressListener(url: String, progressListener: OnProgressListener?) {
+            progressListener ?: return
+            listenerMap[url] = WeakReference(progressListener)
         }
-        LISTENER_MAP.put(url, new WeakReference<>(progressListener));
-    }
 
-    public static void removeProgressListener(OnProgressListener listener) {
-        Iterator<Map.Entry<String, WeakReference<OnProgressListener>>> iterator = LISTENER_MAP.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<String, WeakReference<OnProgressListener>> entry = iterator.next();
-            OnProgressListener progressListener = entry.getValue().get();
-            if (progressListener == listener) {
-                iterator.remove();
-            }
+        fun removeProgressListener(listener: OnProgressListener) {
+            listenerMap.entries.removeAll { it.value.get() == listener }
         }
-    }
 
-    public static void removeProgressListener(String url) {
-        Iterator<String> iterator = LISTENER_MAP.keySet().iterator();
-        while (iterator.hasNext()) {
-            String key = iterator.next();
-            if (TextUtils.equals(url, key)) {
-                iterator.remove();
-            }
+        fun removeProgressListener(url: String) {
+            // ConcurrentHashMap 支持直接按 key 删除，无需再手动遍历（相较原 Java 实现更简洁）
+            listenerMap.remove(url)
         }
     }
 }

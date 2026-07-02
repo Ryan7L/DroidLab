@@ -2,7 +2,6 @@ package com.ryan.devdroid.common.core.router
 
 import android.content.Intent
 import android.net.Uri
-import com.ryan.wanandroid.utils.LogUtils
 
 /**
  * 全局路由中枢：负责"自定义 scheme 的路由 URL" 和 "具体页面跳转" 之间的转换。
@@ -39,7 +38,7 @@ object Router {
      * 3. host 完全不匹配（既不是自家 scheme 也不是 http/https），忽略。
      */
     fun routeTo(url: String?) {
-        LogUtils.d("Router", "url=$url")
+//        LogUtils.d("Router", "url=$url")
         if (url == null) return
 
         val uri = Uri.parse(url)

@@ -11,7 +11,6 @@ import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.ActivityLanguageBinding
 import com.ryan.wanandroid.module.mine.adapter.LanguageAdapter
-import com.ryan.wanandroid.utils.LogUtils
 import java.util.Locale
 
 class LanguageActivity : BaseMvvmActivity() {
@@ -37,7 +36,7 @@ class LanguageActivity : BaseMvvmActivity() {
 
         adapter?.setOnItemClickListener { _, _, position ->
             val locale = adapter?.getItem(position)
-            LogUtils.e("LanguageActivity", "old decorView is ${window.decorView}")
+//            LogUtils.e("LanguageActivity", "old decorView is ${window.decorView}")
             RecreateAnimation(
                 activity = this, trigger = { L10nManager.setApplicationLocales(locale) }).start()
         }

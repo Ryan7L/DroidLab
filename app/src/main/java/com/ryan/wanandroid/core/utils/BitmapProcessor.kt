@@ -1,221 +1,193 @@
-package com.ryan.wanandroid.core.utils;
+package com.ryan.wanandroid.core.utils
 
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.PaintFlagsDrawFilter;
-import android.graphics.Rect;
-import android.view.View;
-import android.widget.ImageView;
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PaintFlagsDrawFilter
+import android.graphics.Rect
+import android.view.View
+import android.widget.ImageView
+import kotlin.math.max
 
 /**
+ * Bitmap 处理工具：截图、裁剪、缩放
+ *
+ * 原 Java 版本是包内可见（无修饰符）的单例类，这里用 `internal object` 对应：
+ * - `internal` 对应包内可见性（实际是模块内可见，比包内可见更宽，但语义最接近）
+ * - `object` 单例替代原来的双重检查锁定
+ *
  * @author CuiZhen
  */
-class BitmapProcessor {
-    private static BitmapProcessor INSTANCE = null;
+internal object BitmapProcessor {
 
-    private boolean mRealTimeMode = false;
+    private var realTimeMode = false
 
-    private PaintFlagsDrawFilter mFilter = null;
-    private Paint mPaint = null;
-    private Canvas mCanvas = null;
+    private var filter: PaintFlagsDrawFilter? = null
+    private var paint: Paint? = null
+    private var canvas: Canvas? = null
 
-    static BitmapProcessor get() {
-        if (INSTANCE == null) {
-            synchronized (BitmapProcessor.class) {
-                if (INSTANCE == null) {
-                    INSTANCE = new BitmapProcessor();
-                }
-            }
-        }
-        return INSTANCE;
-    }
-
-    private BitmapProcessor() {
-    }
-
-    void realTimeMode(boolean realTimeMode) {
-        mRealTimeMode = realTimeMode;
-        if (mRealTimeMode) {
-            prepare();
+    /**
+     * 实时模式：开启后复用内部的 Paint/Canvas/Filter，减少高频调用时的对象分配；
+     * 关闭后释放缓存对象
+     */
+    fun realTimeMode(realTimeMode: Boolean) {
+        this.realTimeMode = realTimeMode
+        if (realTimeMode) {
+            prepare()
         } else {
-            recycle();
+            recycle()
         }
     }
 
-    private void prepare() {
-        if (mFilter == null) {
-            mFilter = new PaintFlagsDrawFilter(0, Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private fun prepare() {
+        if (filter == null) {
+            filter = PaintFlagsDrawFilter(0, Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         }
-        if (mPaint == null) {
-            mPaint = new Paint();
+        if (paint == null) {
+            paint = Paint()
         }
-        if (mCanvas == null) {
-            mCanvas = new Canvas();
+        if (canvas == null) {
+            canvas = Canvas()
         }
     }
 
-    private void recycle() {
-        mFilter = null;
-        mPaint = null;
-        mCanvas = null;
+    private fun recycle() {
+        filter = null
+        paint = null
+        canvas = null
     }
 
-    private Canvas reuseOrCreateCanvas() {
-        final Canvas canvas;
-        if (mRealTimeMode) {
-            prepare();
-            canvas = mCanvas;
-        } else {
-            canvas = new Canvas();
+    private fun reuseOrCreateCanvas(): Canvas {
+        if (realTimeMode) {
+            prepare()
+            return canvas!!
         }
-        return canvas;
+        return Canvas()
     }
 
-    private PaintFlagsDrawFilter reuseOrCreateFilter() {
-        final PaintFlagsDrawFilter filter;
-        if (mRealTimeMode) {
-            prepare();
-            filter = mFilter;
-        } else {
-            filter = new PaintFlagsDrawFilter(0, Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private fun reuseOrCreateFilter(): PaintFlagsDrawFilter {
+        if (realTimeMode) {
+            prepare()
+            return filter!!
         }
-        return filter;
+        return PaintFlagsDrawFilter(0, Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     }
 
-    private Paint reuseOrCreatePaint() {
-        final Paint paint;
-        if (mRealTimeMode) {
-            prepare();
-            paint = mPaint;
-        } else {
-            paint = new Paint();
+    private fun reuseOrCreatePaint(): Paint {
+        if (realTimeMode) {
+            prepare()
+            return paint!!
         }
-        return paint;
+        return Paint()
     }
 
-    Bitmap snapshot(View from, int bgColor, int fgColor, float scale, boolean antiAlias) {
-        final float newScale = scale > 0 ? scale : 1;
-        final int w = (int) (from.getWidth() * newScale);
-        final int h = (int) (from.getHeight() * newScale);
-        Bitmap output = Bitmap.createBitmap(w <= 0 ? 1 : w, h <= 0 ? 1 : h, Bitmap.Config.ARGB_8888);
-        final Canvas canvas = reuseOrCreateCanvas();
-        canvas.setBitmap(output);
-        if (antiAlias) {
-            canvas.setDrawFilter(reuseOrCreateFilter());
-        } else {
-            canvas.setDrawFilter(null);
-        }
-        canvas.save();
-        canvas.scale(newScale, newScale);
+    /**
+     * 对 [from] 截图并按 [scale] 缩放，可指定前景/背景填充色
+     */
+    fun snapshot(from: View, bgColor: Int, fgColor: Int, scale: Float, antiAlias: Boolean): Bitmap {
+        val newScale = if (scale > 0) scale else 1f
+        val w = (from.width * newScale).toInt()
+        val h = (from.height * newScale).toInt()
+        val output = Bitmap.createBitmap(if (w <= 0) 1 else w, if (h <= 0) 1 else h, Bitmap.Config.ARGB_8888)
+        val canvas = reuseOrCreateCanvas()
+        canvas.setBitmap(output)
+        canvas.drawFilter = if (antiAlias) reuseOrCreateFilter() else null
+        canvas.save()
+        canvas.scale(newScale, newScale)
         if (bgColor != 0) {
-            canvas.drawColor(bgColor);
+            canvas.drawColor(bgColor)
         }
-        from.draw(canvas);
+        from.draw(canvas)
         if (fgColor != 0) {
-            canvas.drawColor(fgColor);
+            canvas.drawColor(fgColor)
         }
-        canvas.restore();
-        return output;
+        canvas.restore()
+        return output
     }
 
-    Bitmap clip(Bitmap bitmap, View from, ImageView into, boolean fitXY, boolean antiAlias) {
-        int[] lf = new int[2];
-        from.getLocationOnScreen(lf);
-        int[] lt = new int[2];
-        into.getLocationOnScreen(lt);
-        int bw = bitmap.getWidth();
-        int bh = bitmap.getHeight();
-        float sx = (float) bw / (float) from.getWidth();
-        float sh = (float) bh / (float) from.getHeight();
-        Rect rf = new Rect(
-                (int) ((lt[0] - lf[0]) * sx),
-                (int) ((lt[1] - lf[1]) * sh),
-                (int) ((lt[0] - lf[0]) * sx + into.getWidth() * sx),
-                (int) ((lt[1] - lf[1]) * sh + into.getHeight() * sh)
-        );
-        Rect rt = new Rect(0, 0, into.getWidth(), into.getHeight());
+    /**
+     * 从 [bitmap] 中按 [from] 与 [into] 两个 View 的屏幕坐标关系裁剪出对应区域，
+     * 常用于「共享元素」过渡动画中截取局部图像
+     */
+    fun clip(bitmap: Bitmap, from: View, into: ImageView, fitXY: Boolean, antiAlias: Boolean): Bitmap {
+        val lf = IntArray(2)
+        from.getLocationOnScreen(lf)
+        val lt = IntArray(2)
+        into.getLocationOnScreen(lt)
+        val bw = bitmap.width
+        val bh = bitmap.height
+        val sx = bw.toFloat() / from.width.toFloat()
+        val sh = bh.toFloat() / from.height.toFloat()
+        val rf = Rect(
+            ((lt[0] - lf[0]) * sx).toInt(),
+            ((lt[1] - lf[1]) * sh).toInt(),
+            ((lt[0] - lf[0]) * sx + into.width * sx).toInt(),
+            ((lt[1] - lf[1]) * sh + into.height * sh).toInt()
+        )
+        val rt = Rect(0, 0, into.width, into.height)
         if (!fitXY) {
-            float s = Math.max(
-                    (float) into.getWidth() / (float) rf.width(),
-                    (float) into.getHeight() / (float) rf.height()
-            );
+            val s = max(
+                into.width.toFloat() / rf.width().toFloat(),
+                into.height.toFloat() / rf.height().toFloat()
+            )
             if (s > 1) {
-                rt.right = rf.width();
-                rt.bottom = rf.height();
+                rt.right = rf.width()
+                rt.bottom = rf.height()
             }
         }
-        Bitmap output = Bitmap.createBitmap(rt.width(), rt.height(), Bitmap.Config.ARGB_8888);
-        final Canvas canvas = reuseOrCreateCanvas();
-        canvas.setBitmap(output);
-        if (antiAlias) {
-            canvas.setDrawFilter(reuseOrCreateFilter());
+        val output = Bitmap.createBitmap(rt.width(), rt.height(), Bitmap.Config.ARGB_8888)
+        val canvas = reuseOrCreateCanvas()
+        canvas.setBitmap(output)
+        canvas.drawFilter = if (antiAlias) reuseOrCreateFilter() else null
+        val paint = if (antiAlias) {
+            reuseOrCreatePaint().apply {
+                setXfermode(null)
+                isAntiAlias = true
+            }
         } else {
-            canvas.setDrawFilter(null);
+            null
         }
-        Paint paint = null;
-        if (antiAlias) {
-            paint = reuseOrCreatePaint();
-            paint.setXfermode(null);
-            paint.setAntiAlias(true);
+        canvas.drawBitmap(bitmap, rf, rt, paint)
+        return output
+    }
+
+    /**
+     * 按比例缩放（保持宽高比一致的缩放因子），默认开启抗锯齿
+     */
+    fun scaleBitmap(bitmap: Bitmap, scale: Float, antiAlias: Boolean = true): Bitmap {
+        val ow = (bitmap.width * scale).toInt()
+        val oh = (bitmap.height * scale).toInt()
+        return scaleBitmap(bitmap, ow, oh, antiAlias)
+    }
+
+    /**
+     * 缩放到指定宽高，默认开启抗锯齿。
+     * 用 Kotlin 默认参数合并了原 Java 里 4 个重载方法（2 组 x 2 个 antiAlias 重载）
+     */
+    fun scaleBitmap(bitmap: Bitmap, w: Int, h: Int, antiAlias: Boolean = true): Bitmap {
+        val newConfig = when (bitmap.config) {
+            Bitmap.Config.RGB_565 -> Bitmap.Config.RGB_565
+            Bitmap.Config.ALPHA_8 -> Bitmap.Config.ALPHA_8
+            else -> Bitmap.Config.ARGB_8888
         }
-        canvas.drawBitmap(bitmap, rf, rt, paint);
-        return output;
-    }
-
-    private static class StopDrawException extends Exception {
-    }
-
-    Bitmap scaleBitmap(Bitmap bitmap, float scale) {
-        return scaleBitmap(bitmap, scale, true);
-    }
-
-    Bitmap scaleBitmap(Bitmap bitmap, float scale, boolean antiAlias) {
-        final int iw = bitmap.getWidth();
-        final int ih = bitmap.getHeight();
-        final int ow = (int) (iw * scale);
-        final int oh = (int) (ih * scale);
-        return scaleBitmap(bitmap, ow, oh, antiAlias);
-    }
-
-    Bitmap scaleBitmap(Bitmap bitmap, int w, int h) {
-        return scaleBitmap(bitmap, w, h, true);
-    }
-
-    Bitmap scaleBitmap(Bitmap bitmap, int w, int h, boolean antiAlias) {
-        final Bitmap.Config config = bitmap.getConfig();
-        final Bitmap.Config newConfig;
-        switch (config) {
-            case RGB_565:
-                newConfig = Bitmap.Config.RGB_565;
-                break;
-            case ALPHA_8:
-                newConfig = Bitmap.Config.ALPHA_8;
-                break;
-            case ARGB_4444:
-            case ARGB_8888:
-            default:
-                newConfig = Bitmap.Config.ARGB_8888;
-                break;
-        }
-        Bitmap output = Bitmap.createBitmap(w, h, newConfig);
-        final Canvas canvas = reuseOrCreateCanvas();
-        canvas.setBitmap(output);
-        if (antiAlias) {
-            canvas.setDrawFilter(reuseOrCreateFilter());
+        val output = Bitmap.createBitmap(w, h, newConfig)
+        val canvas = reuseOrCreateCanvas()
+        canvas.setBitmap(output)
+        canvas.drawFilter = if (antiAlias) reuseOrCreateFilter() else null
+        val paint = if (antiAlias) {
+            reuseOrCreatePaint().apply {
+                setXfermode(null)
+                isAntiAlias = true
+            }
         } else {
-            canvas.setDrawFilter(null);
+            null
         }
-        Paint paint = null;
-        if (antiAlias) {
-            paint = reuseOrCreatePaint();
-            paint.setXfermode(null);
-            paint.setAntiAlias(true);
-        }
-        canvas.drawBitmap(bitmap,
-                new Rect(0, 0, bitmap.getWidth(), bitmap.getHeight()),
-                new Rect(0, 0, w, h),
-                paint);
-        return output;
+        canvas.drawBitmap(
+            bitmap,
+            Rect(0, 0, bitmap.width, bitmap.height),
+            Rect(0, 0, w, h),
+            paint
+        )
+        return output
     }
 }

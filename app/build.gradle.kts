@@ -265,4 +265,5 @@ dependencies {
     implementation(libs.glide.okhttp3.integration) {
         isTransitive = false
     }
+    implementation(libs.xlog)
 }

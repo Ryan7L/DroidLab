@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.http
 
 import android.net.Uri
-import com.ryan.wanandroid.utils.LogUtils
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -40,7 +39,7 @@ class GoweiiHostInterceptor : Interceptor {
 
     private fun Interceptor.Chain.tryWithBaseUrl(baseUrl: HttpUrl): Response {
         val httpUrl = request().url().replaceWithBaseUrl(baseUrl)
-        LogUtils.d(TAG, "tryWithBaseUrl: $httpUrl")
+//        LogUtils.d(TAG, "tryWithBaseUrl: $httpUrl")
         return proceed(request().newBuilder().url(httpUrl).build())
     }
 

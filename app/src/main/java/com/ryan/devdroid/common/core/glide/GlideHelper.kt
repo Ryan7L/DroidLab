@@ -1,445 +1,302 @@
-package com.ryan.devdroid.common.core.glide;
+package com.ryan.devdroid.common.core.glide
 
-import android.annotation.SuppressLint;
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.drawable.Drawable;
-import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.Message;
-import android.widget.ImageView;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.RequestBuilder;
-import com.bumptech.glide.RequestManager;
-import com.bumptech.glide.load.DecodeFormat;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
-import com.bumptech.glide.load.resource.gif.GifDrawable;
-import com.bumptech.glide.request.RequestOptions;
-import com.bumptech.glide.request.target.BitmapImageViewTarget;
-import com.bumptech.glide.request.target.ImageViewTarget;
-import com.bumptech.glide.request.target.SimpleTarget;
-import com.bumptech.glide.request.transition.Transition;
-import com.ryan.devdroid.common.core.glide.progress.OnProgressListener;
-import com.ryan.devdroid.common.core.glide.progress.ProgressInterceptor;
-import com.ryan.devdroid.common.utils.AppContextHolder;
-import com.ryan.wanandroid.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.utils.listener.SimpleListener;
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.widget.ImageView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.RequestBuilder
+import com.bumptech.glide.RequestManager
+import com.bumptech.glide.load.DecodeFormat
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
+import com.bumptech.glide.load.resource.gif.GifDrawable
+import com.bumptech.glide.request.RequestOptions
+import com.bumptech.glide.request.target.BitmapImageViewTarget
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.target.ImageViewTarget
+import com.bumptech.glide.request.transition.Transition
+import com.ryan.devdroid.common.core.glide.progress.OnProgressListener
+import com.ryan.devdroid.common.core.glide.progress.ProgressInterceptor
+import com.ryan.devdroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.utils.listener.SimpleCallback
+import com.ryan.wanandroid.utils.listener.SimpleListener
 
 /**
- * Glide图片加载框架的帮助类
+ * Glide 图片加载框架的帮助类（Kotlin 版）
+ *
+ * 通过链式调用配置加载参数，支持 Drawable / Gif / Bitmap 三种加载类型，
+ * 并支持加载进度回调（[onProgressListener]）。
  *
  * @author Cuizhen
- * @date 2018/8/29-上午9:51
+ * @date 2018/8/29
  */
-public class GlideHelper {
-
-    private final RequestManager mManager;
-    private RequestBuilder<Drawable> mBuilder;
-    private RequestBuilder<Bitmap> mBuilderBmp;
-    private RequestBuilder<GifDrawable> mBuilderGif;
-    private boolean mCache = true;
-    private Drawable mPlaceHolder = null;
-    private Drawable mErrorHolder = null;
-    private OnGlideProgressListener mOnGlideProgressListener = null;
-    private OnProgressListener mProgressListener = null;
-    private Handler mProgressHandler = null;
-    private String mImageUrl;
-    private BitmapTransformation mBitmapTransformation = null;
-
-    private GlideHelper(Context context) {
-        mManager = Glide.with(checkContext(context));
+class GlideHelper private constructor(context: Context?) {
+    
+    private val manager: RequestManager = Glide.with(checkContext(context))
+    
+    // 三种加载类型各自缓存的 RequestBuilder，按需创建（对应原 Java 的懒加载 getBuilder 系列方法）
+    private var builderDrawable: RequestBuilder<Drawable>? = null
+    private var builderBitmap: RequestBuilder<Bitmap>? = null
+    private var builderGif: RequestBuilder<GifDrawable>? = null
+    
+    private var cache = true
+    private var placeHolder: Drawable? = null
+    private var errorHolder: Drawable? = null
+    private var bitmapTransformation: BitmapTransformation? = null
+    
+    private var onGlideProgressListener: OnGlideProgressListener? = null
+    private var progressListener: OnProgressListener? = null
+    private var progressHandler: Handler? = null
+    private var imageUrl: String? = null
+    
+    private var loadAs: LoadAs = LoadAs.DRAWABLE
+    
+    /** 加载目标类型，用 enum 替代原 Java 中的 As 枚举 + int 常量 */
+    enum class LoadAs { DRAWABLE, GIF, BITMAP }
+    
+    fun pauseRequests() = manager.pauseRequests()
+    
+    fun resumeRequests() = manager.resumeRequests()
+    
+    /** 使用高质量的 ARGB_8888 解码格式 */
+    fun highQuality(): GlideHelper = apply {
+        manager.setDefaultRequestOptions(RequestOptions().format(DecodeFormat.PREFER_ARGB_8888))
     }
-
-    public static GlideHelper with(Context context) {
-        return new GlideHelper(context);
+    
+    fun cache(cache: Boolean): GlideHelper = apply { this.cache = cache }
+    
+    fun placeHolder(placeHolder: Drawable?): GlideHelper = apply { this.placeHolder = placeHolder }
+    
+    fun errorHolder(errorHolder: Drawable?): GlideHelper = apply { this.errorHolder = errorHolder }
+    
+    fun transformation(transformation: BitmapTransformation?): GlideHelper = apply {
+        this.bitmapTransformation = transformation
     }
-
-    public void pauseRequests() {
-        mManager.pauseRequests();
-    }
-
-    public void resumeRequests() {
-        mManager.resumeRequests();
-    }
-
-    public GlideHelper highQuality() {
-        mManager.setDefaultRequestOptions(new RequestOptions().format(DecodeFormat.PREFER_ARGB_8888));
-        return this;
-    }
-
-    public GlideHelper cache(boolean cache) {
-        this.mCache = cache;
-        return this;
-    }
-
-    public GlideHelper placeHolder(Drawable placeHolder) {
-        this.mPlaceHolder = placeHolder;
-        return this;
-    }
-
-    public GlideHelper errorHolder(Drawable errorHolder) {
-        this.mErrorHolder = errorHolder;
-        return this;
-    }
-
-    public GlideHelper transformation(BitmapTransformation transformation) {
-        this.mBitmapTransformation = transformation;
-        return this;
-    }
-
+    
+    /** 设置加载进度监听，内部通过 Handler 将子线程的进度回调切换到主线程 */
     @SuppressLint("HandlerLeak")
-    public GlideHelper onProgressListener(OnGlideProgressListener listener) {
-        mOnGlideProgressListener = listener;
-        mProgressHandler = new Handler(Looper.getMainLooper()) {
-            @Override
-            public void handleMessage(Message msg) {
-                if (mOnGlideProgressListener != null) {
-                    float progress = (float) msg.obj;
-                    mOnGlideProgressListener.onProgress(progress);
-                }
+    fun onProgressListener(listener: OnGlideProgressListener): GlideHelper = apply {
+        onGlideProgressListener = listener
+        progressHandler = Handler(Looper.getMainLooper()) { msg ->
+            onGlideProgressListener?.onProgress(msg.obj as Float)
+            true
+        }
+    }
+    
+    fun asDrawable(): GlideHelper = apply { loadAs = LoadAs.DRAWABLE }
+    
+    fun asGif(): GlideHelper = apply { loadAs = LoadAs.GIF }
+    
+    fun asBitmap(): GlideHelper = apply { loadAs = LoadAs.BITMAP }
+    
+    fun load(url: String): GlideHelper = apply {
+        imageUrl = url
+        when (loadAs) {
+            LoadAs.DRAWABLE -> builderDrawable = drawableBuilder().load(url)
+            LoadAs.GIF -> builderGif = gifBuilder().load(url)
+            LoadAs.BITMAP -> builderBitmap = bitmapBuilder().load(url)
+        }
+    }
+    
+    fun load(uri: Uri): GlideHelper = apply {
+        when (loadAs) {
+            LoadAs.DRAWABLE -> builderDrawable = drawableBuilder().load(uri)
+            LoadAs.GIF -> builderGif = gifBuilder().load(uri)
+            LoadAs.BITMAP -> builderBitmap = bitmapBuilder().load(uri)
+        }
+    }
+    
+    fun load(resId: Int): GlideHelper = apply {
+        when (loadAs) {
+            LoadAs.DRAWABLE -> builderDrawable = drawableBuilder().load(resId)
+            LoadAs.GIF -> builderGif = gifBuilder().load(resId)
+            LoadAs.BITMAP -> builderBitmap = bitmapBuilder().load(resId)
+        }
+    }
+    
+    fun load(bitmap: Bitmap): GlideHelper = apply {
+        when (loadAs) {
+            LoadAs.DRAWABLE -> builderDrawable = drawableBuilder().load(bitmap)
+            LoadAs.GIF -> builderGif = gifBuilder().load(bitmap)
+            LoadAs.BITMAP -> builderBitmap = bitmapBuilder().load(bitmap)
+        }
+    }
+    
+    fun into(imageView: ImageView) {
+        val url = imageUrl
+        if (onGlideProgressListener != null && progressHandler != null && url != null) {
+            progressListener = OnProgressListener { progress -> notifyProgressChanged(progress) }
+            ProgressInterceptor.addProgressListener(url, progressListener)
+        }
+        
+        var options = buildOptions()
+        if (imageView.measuredWidth > 0 && imageView.measuredHeight > 0) {
+            options = options.override(imageView.measuredWidth, imageView.measuredHeight)
+        }
+        
+        when (loadAs) {
+            LoadAs.DRAWABLE -> drawableBuilder().apply(options)
+                .into(object : ImageViewTarget<Drawable>(imageView) {
+                    override fun setResource(resource: Drawable?) {
+                        imageView.setImageDrawable(resource)
+                    }
+                    
+                    override fun onLoadStarted(placeholder: Drawable?) {
+                        super.onLoadStarted(placeholder)
+                        notifyLoadStarted()
+                    }
+                    
+                    override fun onResourceReady(
+                        resource: Drawable,
+                        transition: Transition<in Drawable>?
+                    ) {
+                        super.onResourceReady(resource, transition)
+                        notifyResourceReady()
+                    }
+                    
+                    override fun onLoadFailed(errorDrawable: Drawable?) {
+                        super.onLoadFailed(errorDrawable)
+                        notifyLoadFailed()
+                    }
+                })
+            
+            LoadAs.GIF -> gifBuilder().apply(options)
+                .into(object : ImageViewTarget<GifDrawable>(imageView) {
+                    override fun setResource(resource: GifDrawable?) {
+                        imageView.setImageDrawable(resource)
+                    }
+                    
+                    override fun onLoadStarted(placeholder: Drawable?) {
+                        super.onLoadStarted(placeholder)
+                        notifyLoadStarted()
+                    }
+                    
+                    override fun onResourceReady(
+                        resource: GifDrawable,
+                        transition: Transition<in GifDrawable>?
+                    ) {
+                        super.onResourceReady(resource, transition)
+                        notifyResourceReady()
+                    }
+                    
+                    override fun onLoadFailed(errorDrawable: Drawable?) {
+                        super.onLoadFailed(errorDrawable)
+                        notifyLoadFailed()
+                    }
+                })
+            
+            LoadAs.BITMAP -> bitmapBuilder().apply(options)
+                .into(object : BitmapImageViewTarget(imageView) {
+                    override fun onLoadStarted(placeholder: Drawable?) {
+                        super.onLoadStarted(placeholder)
+                        notifyLoadStarted()
+                    }
+                    
+                    override fun onResourceReady(
+                        resource: Bitmap,
+                        transition: Transition<in Bitmap>?
+                    ) {
+                        super.onResourceReady(resource, transition)
+                        notifyResourceReady()
+                    }
+                    
+                    override fun onLoadFailed(errorDrawable: Drawable?) {
+                        super.onLoadFailed(errorDrawable)
+                        notifyLoadFailed()
+                    }
+                })
+        }
+    }
+    
+    private fun notifyProgressChanged(progress: Float) {
+        progressHandler?.let { handler ->
+            val msg = handler.obtainMessage().apply { obj = progress }
+            handler.sendMessage(msg)
+        }
+    }
+    
+    private fun notifyLoadStarted() = notifyProgressChanged(0f)
+    
+    private fun notifyResourceReady() {
+        notifyProgressChanged(1f)
+        progressListener?.let { ProgressInterceptor.removeProgressListener(it) }
+    }
+    
+    private fun notifyLoadFailed() {
+        notifyProgressChanged(-1f)
+        progressListener?.let { ProgressInterceptor.removeProgressListener(it) }
+    }
+    
+    fun preload() {
+        when (loadAs) {
+            LoadAs.DRAWABLE -> drawableBuilder().apply(buildOptions()).preload()
+            LoadAs.GIF -> gifBuilder().apply(buildOptions()).preload()
+            LoadAs.BITMAP -> bitmapBuilder().apply(buildOptions()).preload()
+        }
+    }
+    
+    
+    fun getBitmap(onSuccess: (bitmap: Bitmap) -> Unit = {},onLoadCleared:(placeholder: Drawable?) -> Unit = {}, onLoadFailed:(errorDrawable: Drawable?) -> Unit = {}) {
+        bitmapBuilder().apply(buildOptions()).into(object : CustomTarget<Bitmap>(){
+            override fun onResourceReady(
+                resource: Bitmap,
+                transition: Transition<in Bitmap>?
+            ) {
+                onSuccess(resource)
             }
-        };
-        return this;
-    }
-
-    public enum As {
-        DRAWABLE, GIF, BITMAP
-    }
-
-    private As as = As.DRAWABLE;
-
-    public GlideHelper asDrawable() {
-        as = As.DRAWABLE;
-        return this;
-    }
-
-    public GlideHelper asGif() {
-        as = As.GIF;
-        return this;
-    }
-
-    public GlideHelper asBitmap() {
-        as = As.BITMAP;
-        return this;
-    }
-
-    public GlideHelper load(String url) {
-        this.mImageUrl = url;
-        switch (as) {
-            case DRAWABLE:
-                mBuilder = getBuilder().load(url);
-                break;
-            case GIF:
-                mBuilderGif = getGifBuilder().load(url);
-                break;
-            case BITMAP:
-                mBuilderBmp = getBmpBuilder().load(url);
-                break;
-        }
-        return this;
-    }
-
-    public GlideHelper load(Uri uri) {
-        switch (as) {
-            case DRAWABLE:
-                mBuilder = getBuilder().load(uri);
-                break;
-            case GIF:
-                mBuilderGif = getGifBuilder().load(uri);
-                break;
-            case BITMAP:
-                mBuilderBmp = getBmpBuilder().load(uri);
-                break;
-        }
-        return this;
-    }
-
-    public GlideHelper load(int resId) {
-        switch (as) {
-            case DRAWABLE:
-                mBuilder = getBuilder().load(resId);
-                break;
-            case GIF:
-                mBuilderGif = getGifBuilder().load(resId);
-                break;
-            case BITMAP:
-                mBuilderBmp = getBmpBuilder().load(resId);
-                break;
-        }
-        return this;
-    }
-
-    public GlideHelper load(Bitmap bitmap) {
-        switch (as) {
-            case DRAWABLE:
-                mBuilder = getBuilder().load(bitmap);
-                break;
-            case GIF:
-                mBuilderGif = getGifBuilder().load(bitmap);
-                break;
-            case BITMAP:
-                mBuilderBmp = getBmpBuilder().load(bitmap);
-                break;
-        }
-        return this;
-    }
-
-    public void into(ImageView imageView) {
-        if (mOnGlideProgressListener != null && mProgressHandler != null && mImageUrl != null) {
-            mProgressListener = new OnProgressListener() {
-                @Override
-                public void onProgress(float progress) {
-                    notifyProgressChanged(progress);
-                }
-            };
-            ProgressInterceptor.addProgressListener(mImageUrl, mProgressListener);
-        }
-        RequestOptions options = getOptions();
-        if (imageView.getMeasuredWidth() > 0 && imageView.getMeasuredHeight() > 0) {
-            options = options.override(imageView.getMeasuredWidth(), imageView.getMeasuredHeight());
-        }
-        switch (as) {
-            case DRAWABLE:
-                getBuilder().apply(options).into(new ImageViewTarget<Drawable>(imageView) {
-                    @Override
-                    protected void setResource(@Nullable Drawable resource) {
-                        imageView.setImageDrawable(resource);
-                    }
-
-                    @Override
-                    public void onLoadStarted(@Nullable Drawable placeholder) {
-                        super.onLoadStarted(placeholder);
-                        notifyLoadStarted();
-                    }
-
-                    @Override
-                    public void onResourceReady(@NonNull Drawable resource, @Nullable Transition<? super Drawable> transition) {
-                        super.onResourceReady(resource, transition);
-                        notifyResourceReady();
-                    }
-
-                    @Override
-                    public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                        super.onLoadFailed(errorDrawable);
-                        notifyLoadFailed();
-                    }
-                });
-                break;
-            case GIF:
-                getGifBuilder().apply(options).into(new ImageViewTarget<GifDrawable>(imageView) {
-                    @Override
-                    protected void setResource(@Nullable GifDrawable resource) {
-                        imageView.setImageDrawable(resource);
-                    }
-
-                    @Override
-                    public void onLoadStarted(@Nullable Drawable placeholder) {
-                        super.onLoadStarted(placeholder);
-                        notifyLoadStarted();
-                    }
-
-                    @Override
-                    public void onResourceReady(@NonNull GifDrawable resource, @Nullable Transition<? super GifDrawable> transition) {
-                        super.onResourceReady(resource, transition);
-                        notifyResourceReady();
-                    }
-
-                    @Override
-                    public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                        super.onLoadFailed(errorDrawable);
-                        notifyLoadFailed();
-                    }
-                });
-                break;
-            case BITMAP:
-                getBmpBuilder().apply(options).into(new BitmapImageViewTarget(imageView) {
-                    @Override
-                    public void onLoadStarted(@Nullable Drawable placeholder) {
-                        super.onLoadStarted(placeholder);
-                        notifyLoadStarted();
-                    }
-
-                    @Override
-                    public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                        super.onResourceReady(resource, transition);
-                        notifyResourceReady();
-                    }
-
-                    @Override
-                    public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                        super.onLoadFailed(errorDrawable);
-                        notifyLoadFailed();
-                    }
-                });
-                break;
-        }
-    }
-
-    private void notifyProgressChanged(float progress) {
-        if (mProgressHandler != null) {
-            Message msg = mProgressHandler.obtainMessage();
-            msg.obj = progress;
-            mProgressHandler.sendMessage(msg);
-        }
-    }
-
-    private void notifyLoadStarted() {
-        notifyProgressChanged(0F);
-    }
-
-    private void notifyResourceReady() {
-        notifyProgressChanged(1F);
-        if (mProgressListener != null) {
-            ProgressInterceptor.removeProgressListener(mProgressListener);
-        }
-    }
-
-    private void notifyLoadFailed() {
-        notifyProgressChanged(-1F);
-        if (mProgressListener != null) {
-            ProgressInterceptor.removeProgressListener(mProgressListener);
-        }
-    }
-
-    public void preload() {
-        switch (as) {
-            case DRAWABLE:
-                getBuilder().apply(getOptions()).preload();
-                break;
-            case GIF:
-                getGifBuilder().apply(getOptions()).preload();
-                break;
-            case BITMAP:
-                getBmpBuilder().apply(getOptions()).preload();
-                break;
-        }
-    }
-
-    public void getGif(final SimpleCallback<GifDrawable> callback) {
-        getGif(callback, null);
-    }
-
-    public void getGif(final SimpleCallback<GifDrawable> callback, final SimpleListener onFail) {
-        getGifBuilder().apply(getOptions()).into(new SimpleTarget<GifDrawable>() {
-            @Override
-            public void onResourceReady(@NonNull GifDrawable resource, @Nullable Transition<? super GifDrawable> transition) {
-                if (callback != null) {
-                    callback.onResult(resource);
-                }
+            
+            override fun onLoadCleared(placeholder: Drawable?) {
+               onLoadCleared(placeholder)
             }
-
-            @Override
-            public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                super.onLoadFailed(errorDrawable);
-                if (onFail != null) {
-                    onFail.onResult();
-                }
+            
+            override fun onLoadFailed(errorDrawable: Drawable?) {
+                super.onLoadFailed(errorDrawable)
+                onLoadFailed(errorDrawable)
             }
-        });
+            
+        })
     }
-
-    public void getDrawable(final SimpleCallback<Drawable> callback) {
-        getDrawable(callback, null);
-    }
-
-    public void getDrawable(final SimpleCallback<Drawable> callback, final SimpleListener onFail) {
-        getBuilder().apply(getOptions()).into(new SimpleTarget<Drawable>() {
-            @Override
-            public void onResourceReady(@NonNull Drawable resource, @Nullable Transition<? super Drawable> transition) {
-                if (callback != null) {
-                    callback.onResult(resource);
-                }
-            }
-
-            @Override
-            public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                super.onLoadFailed(errorDrawable);
-                if (onFail != null) {
-                    onFail.onResult();
-                }
-            }
-        });
-    }
-
-    public void getBitmap(final SimpleCallback<Bitmap> callback) {
-        getBitmap(callback, null);
-    }
-
-    public void getBitmap(final SimpleCallback<Bitmap> onSuccess, final SimpleListener onFail) {
-        getBmpBuilder().apply(getOptions()).into(new SimpleTarget<Bitmap>() {
-            @Override
-            public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                if (onSuccess != null) {
-                    onSuccess.onResult(resource);
-                }
-            }
-
-            @Override
-            public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                super.onLoadFailed(errorDrawable);
-                if (onFail != null) {
-                    onFail.onResult();
-                }
-            }
-        });
-    }
-
+   
+    
     @SuppressLint("CheckResult")
-    private RequestOptions getOptions() {
-        RequestOptions options = new RequestOptions();
-        if (mPlaceHolder != null) {
-            options.placeholder(mPlaceHolder);
-        }
-        if (mErrorHolder != null) {
-            options.error(mErrorHolder);
-        }
-        if (mCache) {
-            options.diskCacheStrategy(DiskCacheStrategy.ALL);
+    private fun buildOptions(): RequestOptions {
+        val options = RequestOptions()
+        placeHolder?.let { options.placeholder(it) }
+        errorHolder?.let { options.error(it) }
+        if (cache) {
+            options.diskCacheStrategy(DiskCacheStrategy.ALL)
         } else {
-            options.skipMemoryCache(true)
-                    .diskCacheStrategy(DiskCacheStrategy.NONE);
+            options.skipMemoryCache(true).diskCacheStrategy(DiskCacheStrategy.NONE)
         }
-        if (mBitmapTransformation != null) {
-            options.transform(mBitmapTransformation);
-        }
-        return options;
+        bitmapTransformation?.let { options.transform(it) }
+        return options
     }
-
-    private Context checkContext(Context context) {
-        if (context != null) {
-            return context;
-        }
-        return AppContextHolder.INSTANCE.getApplicationContext();
+    
+    // 三个 builder 采用惰性初始化，一旦创建即复用，避免重复调用 manager.asXxx()
+    private fun drawableBuilder(): RequestBuilder<Drawable> =
+        builderDrawable ?: manager.asDrawable().also { builderDrawable = it }
+    
+    private fun gifBuilder(): RequestBuilder<GifDrawable> =
+        builderGif ?: manager.asGif().also { builderGif = it }
+    
+    private fun bitmapBuilder(): RequestBuilder<Bitmap> =
+        builderBitmap ?: manager.asBitmap().also { builderBitmap = it }
+    
+    /** 进度回调接口，fun interface 支持 Lambda 写法 */
+    fun interface OnGlideProgressListener {
+        fun onProgress(progress: Float)
     }
-
-    private RequestBuilder<Bitmap> getBmpBuilder() {
-        if (mBuilderBmp == null) {
-            mBuilderBmp = mManager.asBitmap();
-        }
-        return mBuilderBmp;
-    }
-
-    private RequestBuilder<GifDrawable> getGifBuilder() {
-        if (mBuilderGif == null) {
-            mBuilderGif = mManager.asGif();
-        }
-        return mBuilderGif;
-    }
-
-    private RequestBuilder<Drawable> getBuilder() {
-        if (mBuilder == null) {
-            mBuilder = mManager.asDrawable();
-        }
-        return mBuilder;
-    }
-
-    public interface OnGlideProgressListener {
-        void onProgress(float progress);
+    
+    companion object {
+        @JvmStatic
+        fun with(context: Context?): GlideHelper = GlideHelper(context)
+        
+        private fun checkContext(context: Context?): Context =
+            context ?: AppContextHolder.applicationContext
     }
 }

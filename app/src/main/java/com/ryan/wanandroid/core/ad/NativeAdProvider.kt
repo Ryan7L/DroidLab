@@ -10,7 +10,6 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.listener.SimpleCallback
 
 class NativeAdProvider(
@@ -54,7 +53,7 @@ class NativeAdProvider(
         onLoaded = listener
         val adLoader = AdLoader.Builder(context, adUnitID)
             .forNativeAd { ad: NativeAd ->
-                LogUtils.d(TAG, ad)
+//                LogUtils.d(TAG, ad)
                 if (lifecycleOwner.lifecycle.currentState == Lifecycle.State.DESTROYED) {
                     ad.destroy()
                     return@forNativeAd
@@ -66,7 +65,7 @@ class NativeAdProvider(
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(adError: LoadAdError) {
-                    LogUtils.d(TAG, adError)
+//                    LogUtils.d(TAG, adError)
                 }
             })
             .withNativeAdOptions(
@@ -75,6 +74,6 @@ class NativeAdProvider(
             )
             .build()
         adLoader.loadAd(AdRequest.Builder().build())
-        LogUtils.d(TAG, "start load ad")
+//        LogUtils.d(TAG, "start load ad")
     }
 }

@@ -1,62 +1,53 @@
-package com.ryan.devdroid.common.core.glide.transformation;
+package com.ryan.devdroid.common.core.glide.transformation
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapShader;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.RectF;
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
+import androidx.annotation.Px
+import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool
+import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
+import java.security.MessageDigest
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Px;
+/**
+ * 圆角裁剪变换
+ *
+ * @param radius 圆角半径（像素）
+ * @author Cuizhen
+ */
+class RoundTransformation(@Px private val radius: Int) : BitmapTransformation() {
 
-import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool;
-import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
+    override fun transform(pool: BitmapPool, toTransform: Bitmap, outWidth: Int, outHeight: Int): Bitmap =
+        roundCrop(pool, toTransform)
 
-import java.security.MessageDigest;
-
-public class RoundTransformation extends BitmapTransformation {
-    private static final String ID = BlurTransformation.class.getName();
-
-    private float radius = 0f;
-
-    public RoundTransformation(@Px int radius) {
-        this.radius = radius;
+    private fun roundCrop(pool: BitmapPool, source: Bitmap): Bitmap {
+        val result = pool.get(source.width, source.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        val paint = Paint().apply {
+            shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            isAntiAlias = true
+        }
+        val rectF = RectF(0f, 0f, source.width.toFloat(), source.height.toFloat())
+        canvas.drawRoundRect(rectF, radius.toFloat(), radius.toFloat(), paint)
+        return result
     }
 
-    @Override
-    protected Bitmap transform(@NonNull BitmapPool pool, @NonNull Bitmap toTransform, int outWidth, int outHeight) {
-        return roundCrop(pool, toTransform);
+    override fun toString(): String = "RoundTransformation(radius=$radius)"
+
+    override fun equals(other: Any?): Boolean =
+        other is RoundTransformation && other.radius == radius
+
+    override fun hashCode(): Int = ID.hashCode() + radius.hashCode()
+
+    override fun updateDiskCacheKey(messageDigest: MessageDigest) {
+        messageDigest.update("$ID$radius".toByteArray(CHARSET))
     }
 
-    private Bitmap roundCrop(@NonNull BitmapPool pool, Bitmap source) {
-        Bitmap result = pool.get(source.getWidth(), source.getHeight(), Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(result);
-        Paint paint = new Paint();
-        paint.setShader(new BitmapShader(source, BitmapShader.TileMode.CLAMP, BitmapShader.TileMode.CLAMP));
-        paint.setAntiAlias(true);
-        RectF rectF = new RectF(0f, 0f, source.getWidth(), source.getHeight());
-        canvas.drawRoundRect(rectF, radius, radius, paint);
-        return result;
-    }
-
-    @NonNull
-    @Override
-    public String toString() {
-        return "RoundTransformation(radius=" + radius + ")";
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return o instanceof RoundTransformation && ((RoundTransformation) o).radius == radius;
-    }
-
-    @Override
-    public int hashCode() {
-        return (ID.hashCode() + Float.valueOf(radius).hashCode());
-    }
-
-    @Override
-    public void updateDiskCacheKey(@NonNull MessageDigest messageDigest) {
-        messageDigest.update((ID + radius).getBytes(CHARSET));
+    companion object {
+        // 注：原 Java 代码中 ID 误取自 BlurTransformation.class.getName()，
+        // 会导致磁盘缓存 key 冲突，这里改为 RoundTransformation 自身的类名
+        private val ID = RoundTransformation::class.java.name
     }
 }

@@ -7,7 +7,6 @@ import android.os.PersistableBundle
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
 import com.ryan.devdroid.common.utils.ActivityStackManager
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.ThemeUtils
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener
@@ -51,7 +50,7 @@ class InstallApkActivity : AppCompatActivity() {
             .install(apkFile)
             .request(object : RequestListener {
                 override fun onSuccess() {
-                    LogUtils.d("ThemeUtils", "installApk")
+//                    LogUtils.d("ThemeUtils", "installApk")
                     ThemeUtils.setWillInstall()
                     if (!ThemeUtils.isDefLauncher(applicationContext)) {
                         ActivityStackManager.finishAll()

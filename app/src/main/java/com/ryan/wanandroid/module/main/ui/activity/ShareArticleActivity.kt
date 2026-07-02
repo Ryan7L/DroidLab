@@ -2,12 +2,11 @@ package com.ryan.wanandroid.module.main.ui.activity
 
 import android.content.Context
 import android.content.Intent
-import android.text.Editable
 import android.text.TextUtils
 import android.view.View
 import androidx.activity.viewModels
-import androidx.annotation.NonNull
 import androidx.core.net.toUri
+import androidx.core.widget.addTextChangedListener
 import com.ryan.devdroid.common.core.web.WebHolder
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.hideKeyboard
@@ -17,11 +16,9 @@ import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityShareArticleBinding
 import com.ryan.wanandroid.module.main.vm.ShareArticleViewModel
-import com.ryan.wanandroid.utils.LogUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2
-import com.ryan.wanandroid.utils.listener.SimpleTextWatcher
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -30,24 +27,24 @@ import kotlinx.coroutines.CoroutineScope
  * GitHub: https://github.com/goweii
  */
 class ShareArticleActivity : BaseMvvmActivity() {
-
+    
     override val vb: ActivityShareArticleBinding by viewBinding(ActivityShareArticleBinding::inflate)
-
+    
     override val vm: ShareArticleViewModel by viewModels()
-
+    
     companion object {
         private val TAG = ShareArticleActivity::class.java.simpleName
-
+        
         @JvmStatic
         fun start(context: Context) {
             start(context, "")
         }
-
+        
         @JvmStatic
         fun start(context: Context, link: String) {
             start(context, "", link)
         }
-
+        
         @JvmStatic
         fun start(context: Context, title: String, link: String) {
             if (!UserUtils.getInstance().doIfLogin(context)) return
@@ -58,10 +55,10 @@ class ShareArticleActivity : BaseMvvmActivity() {
             context.startActivity(intent)
         }
     }
-
+    
     private var mWebHolder: WebHolder? = null
-
-
+    
+    
     override fun initViews() {
         vb.tvOpen.setOnClickListener(this)
         vb.tvRefresh.setOnClickListener(this)
@@ -76,13 +73,13 @@ class ShareArticleActivity : BaseMvvmActivity() {
                 if (TextUtils.isEmpty(link)) {
                     vb.etLink.requestFocus()
                     return
-
+                    
                 }
                 vb.etLink.hideKeyboard()
                 vm.shareArticle(title, link)
             }
         })
-
+        
         val link = intent.getStringExtra("link")
         if (!TextUtils.isEmpty(link)) {
             vb.etLink.setText(link)
@@ -93,31 +90,27 @@ class ShareArticleActivity : BaseMvvmActivity() {
         } else {
             resetTitle(title!!)
         }
-
-        vb.etLink.addTextChangedListener(object : SimpleTextWatcher() {
-            override fun afterTextChanged(s: Editable) {
-                refreshTitle(s.toString())
-            }
+        vb.etLink.addTextChangedListener(afterTextChanged = {
+            refreshTitle(it.toString())
         })
     }
-
+    
     override fun loadData() {}
-
+    
     override fun onResume() {
         super.onResume()
         mWebHolder?.onResume()
     }
-
+    
     override fun onPause() {
         super.onPause()
         mWebHolder?.onPause()
     }
-
+    
     override fun onDestroy() {
         super.onDestroy()
         mWebHolder?.onDestroy(true)
     }
-
     private fun isCorrectUrl(url: String?): Boolean {
         if (TextUtils.isEmpty(url)) return false
         val uri = url?.toUri() ?: return false
@@ -125,9 +118,8 @@ class ShareArticleActivity : BaseMvvmActivity() {
         if (!TextUtils.equals(scheme, "https") && !TextUtils.equals(scheme, "http")) return false
         return !TextUtils.isEmpty(uri.host)
     }
-
     private fun refreshTitle(url: String?) {
-        LogUtils.i(TAG, "refreshTitle=$url")
+//        LogUtils.i(TAG, "refreshTitle=$url")
         mWebHolder?.stopLoading()
         if (!isCorrectUrl(url)) {
             resetTitle("")
@@ -135,23 +127,16 @@ class ShareArticleActivity : BaseMvvmActivity() {
         }
         if (mWebHolder == null) {
             mWebHolder = WebHolder.with(this, vb.wc)
-                .setOnPageTitleCallback(object : WebHolder.OnPageTitleCallback {
-                    override fun onReceivedTitle(@NonNull title: String) {
-                        resetTitle(title)
-                    }
-                }).loadUrl(url)
+                .setOnPageTitleCallback { title -> resetTitle(title) }.loadUrl(url)
         } else {
             mWebHolder?.loadUrl(url)
         }
     }
-
     private fun resetTitle(title: String) {
         if (TextUtils.equals(vb.etTitle.text.toString(), title)) return
         vb.etTitle.setText(title)
         vb.etTitle.setSelection(title.length)
     }
-
-
     override fun onSingleClick(v: View?) {
         super.onSingleClick(v)
         when (v?.id) {
@@ -162,7 +147,6 @@ class ShareArticleActivity : BaseMvvmActivity() {
             }
         }
     }
-
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.event.collectIn(scope) {
