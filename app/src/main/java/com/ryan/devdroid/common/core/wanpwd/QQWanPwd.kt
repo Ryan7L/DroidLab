@@ -1,57 +1,35 @@
-package com.ryan.devdroid.common.core.wanpwd;
+package com.ryan.devdroid.common.core.wanpwd
 
-import androidx.annotation.Nullable;
-
-import com.ryan.devdroid.common.utils.AppContextHolder;
-import com.ryan.devdroid.common.utils.AppManager;
-import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.AppOpenUtils;
+import com.ryan.devdroid.common.utils.AppContextHolder
+import com.ryan.devdroid.common.utils.AppManager
+import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.utils.AppOpenUtils
 
 /**
- * @author CuiZhen
- * @date 2019/12/28
- * GitHub: https://github.com/goweii
+ * QQ 号口令：内容中混杂着非数字字符，需要先提取出纯数字的 QQ 号，
+ * 点击按钮后打开 QQ 会话窗口。
+ *
+ * 优化说明：
+ * - QQ 号在构造时就能确定，直接用 `private val` 常量属性保存，
+ *   不必像 Java 那样每次调用 getRunnable() 时都重新过滤一遍字符串。
+ * - 用 `content.filter { it.isDigit() }` 替代手写 for 循环 + StringBuilder，
+ *   一行表达清楚"保留所有数字字符"的意图。
  */
-public class QQWanPwd implements IWanPwd {
+class QQWanPwd(content: String) : IWanPwd {
 
-    private final String content;
+    /** 从原始内容中提取出的纯数字 QQ 号 */
+    private val qq: String = content.filter { it.isDigit() }
 
-    public QQWanPwd(String content) {
-        this.content = content;
-    }
-
-    @Nullable
-    @Override
-    public Runnable getRunnable() {
-        return new Runnable() {
-            @Override
-            public void run() {
-                if (AppManager.INSTANCE.isInstall("com.tencent.mobileqq")){
-                    AppOpenUtils.openQQChat(AppContextHolder.INSTANCE.getApplicationContext(), getQQ());
-                }
-            }
-        };
-    }
-
-    @Override
-    public String getShowText() {
-        return String.format(ResUtils.INSTANCE.getString(R.string.you_have_found_a_qq_number), getQQ());
-    }
-
-    @Override
-    public String getBtnText() {
-        return ResUtils.INSTANCE.getString(R.string.add_friends);
-    }
-
-    private String getQQ() {
-        StringBuilder s = new StringBuilder();
-        for (int i = 0; i < content.length(); i++) {
-            char c = content.charAt(i);
-            if (c >= '0' && c <= '9') {
-                s.append(c);
-            }
+    override val action: () -> Unit = {
+        if (AppManager.isInstall("com.tencent.mobileqq")) {
+            AppOpenUtils.openQQChat(AppContextHolder.applicationContext, qq)
         }
-        return s.toString();
     }
+
+    override val showText: String
+        get() =  String.format(ResUtils.getString(R.string.you_have_found_a_qq_number), qq)
+
+    override val btnText: String
+        get() = ResUtils.getString(R.string.add_friends)
 }

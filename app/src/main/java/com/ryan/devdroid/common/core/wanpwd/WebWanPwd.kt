@@ -1,55 +1,26 @@
-package com.ryan.devdroid.common.core.wanpwd;
+package com.ryan.devdroid.common.core.wanpwd
 
-import androidx.annotation.Nullable;
-
-import com.ryan.devdroid.common.core.router.Router;
-import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.wanandroid.R;
-
-import java.net.URLDecoder;
+import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.R
+import java.net.URLDecoder
 
 /**
- * @author CuiZhen
- * @date 2019/12/28
- * GitHub: https://github.com/goweii
+ * 网页链接口令：内容是 URL-encode 后的链接，点击后打开该网页。
+ *
+ * 优化说明：Java 版调用的 `URLDecoder.decode(content)` 是不带字符集参数的
+ * 过时（deprecated）重载，行为依赖平台默认编码，存在跨平台不一致的隐患。
+ * 这里顺手改为显式传入 "UTF-8"，修复这个潜在问题。
  */
-public class WebWanPwd implements IWanPwd {
+class WebWanPwd(content: String) : IWanPwd {
 
-    private final String content;
-    private String mShowText;
-    private String mBtnText;
-    private Runnable mRunnable;
+    private val url: String = URLDecoder.decode(content, "UTF-8")
 
-    public WebWanPwd(String content) {
-        this.content = content;
-        parse();
-    }
+    override val action: () -> Unit = { Router.routeTo(url) }
 
-    @Nullable
-    @Override
-    public Runnable getRunnable() {
-        return mRunnable;
-    }
+    override val showText: String
+        get() = ResUtils.getString(R.string.you_ve_found_a_link_to_a_web_page)
 
-    @Override
-    public String getShowText() {
-        return mShowText;
-    }
-
-    @Override
-    public String getBtnText() {
-        return mBtnText;
-    }
-
-    private void parse() {
-        mShowText = ResUtils.INSTANCE.getString(R.string.you_ve_found_a_link_to_a_web_page);
-        mBtnText = ResUtils.INSTANCE.getString(R.string.open);
-        final String url = URLDecoder.decode(content);
-        mRunnable = new Runnable() {
-            @Override
-            public void run() {
-                Router.routeTo(url);
-            }
-        };
-    }
+    override val btnText: String
+        get() = ResUtils.getString(R.string.open)
 }

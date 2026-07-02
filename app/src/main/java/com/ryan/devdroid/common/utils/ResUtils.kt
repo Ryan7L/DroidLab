@@ -25,6 +25,7 @@ object ResUtils {
     fun getDrawable(@DrawableRes id: Int) = ContextCompat.getDrawable(context, id)
 
     fun getString(@StringRes id: Int) = resources.getString(id)
+    fun getString(@StringRes id: Int,vararg formatArgs: Any) = resources.getString(id,formatArgs)
 
     fun getColor(@ColorRes id: Int) = ContextCompat.getColor(context, id)
 

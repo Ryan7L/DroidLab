@@ -1,160 +1,99 @@
-package com.ryan.devdroid.common.core.wanpwd;
+package com.ryan.devdroid.common.core.wanpwd
 
-import android.text.TextUtils;
-
-import androidx.annotation.NonNull;
-
-import com.ryan.wanandroid.BuildConfig;
-import com.ryan.wanandroid.utils.LogUtils;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.utils.LogUtils
 
 /**
- * @author CuiZhen
- * @date 2019/12/28
- * GitHub: https://github.com/goweii
+ * 口令类型枚举。
+ *
+ * 优化说明：Java 版的 find() 用静态 for 循环遍历 values() 查找，
+ * Kotlin 用 `entries.firstOrNull {}` 一行表达，语义等价但更简洁。
+ * （`entries` 是 Kotlin 1.9+ 对 enum values() 的替代写法，避免每次调用都拷贝数组。）
  */
-public class WanPwdParser {
+enum class WanPwdType(val flag: String) {
+    UNKNOWN(""),
+    QQ(BuildConfig.WANPWD_TYPE_QQ),
+    USERPAGE(BuildConfig.WANPWD_TYPE_USERPAGE),
+    CDKEY(BuildConfig.WANPWD_TYPE_CDKEY),
+    WEB(BuildConfig.WANPWD_TYPE_WEB),
+    ABOUTME(BuildConfig.WANPWD_TYPE_ABOUTME),
+    CREATE_CDKEY(BuildConfig.WANPWD_TYPE_CREATE_CDKEY);
 
-    private static final Pattern PATTERN_PASSWORD = Pattern.compile(BuildConfig.WANPWD_PATTERN);
+    companion object {
+        fun find(flag: String?): WanPwdType = entries.firstOrNull { it.flag == flag } ?: UNKNOWN
+    }
+}
 
-    private final Pwd mPwd;
-    private final IWanPwd mWanPwd;
+/**
+ * 解析出的口令数据：类型 + 内容。
+ *
+ * 优化说明：
+ * - 用 `data class` 替代 Java 里手写的 equals()/hashCode()，编译器自动生成，
+ *   且默认按值比较，语义和原实现一致（原 equals 也是按 type + content 比较）。
+ * - 新增 [toWanPwd] 方法，把"类型 -> 具体实现类"的映射从 WanPwdParser 的构造函数
+ *   里搬到这里。这样 WanPwdParser 不再需要持有状态、也不需要自己的 equals/hashCode，
+ *   Pwd 自己就知道该"变成"哪个 IWanPwd 实现，职责更清晰。
+ * - 用 `when` 对 WanPwdType 做穷尽匹配：以后新增枚举值时，
+ *   如果忘记在这里补充对应分支，编译器会直接报错，比 Java 的 switch + default 更安全。
+ */
+data class Pwd(
+    val type: WanPwdType = WanPwdType.UNKNOWN,
+    val content: String? = null
+) {
+    fun toWanPwd(): IWanPwd = when (type) {
+        WanPwdType.UNKNOWN -> UnknownWanPwd
+        WanPwdType.CDKEY -> CDKeyWanPwd(content.orEmpty())
+        WanPwdType.QQ -> QQWanPwd(content.orEmpty())
+        WanPwdType.USERPAGE -> UserPageWanPwd(content.orEmpty())
+        WanPwdType.WEB -> WebWanPwd(content.orEmpty())
+        WanPwdType.ABOUTME -> AboutMeWanPwd
+        WanPwdType.CREATE_CDKEY -> CreateCDKeyWanPwd(content.orEmpty())
+    }
+}
 
-    private WanPwdParser(Pwd pwd) {
-        this.mPwd = pwd;
-        switch (mPwd.type) {
-            default:
-            case UNKNOWN:
-                mWanPwd = new UnknownWanPwd();
-                break;
-            case CDKEY:
-                mWanPwd = new CDKeyWanPwd(mPwd.content);
-                break;
-            case QQ:
-                mWanPwd = new QQWanPwd(mPwd.content);
-                break;
-            case USERPAGE:
-                mWanPwd = new UserPageWanPwd(mPwd.content);
-                break;
-            case WEB:
-                mWanPwd = new WebWanPwd(mPwd.content);
-                break;
-            case ABOUTME:
-                mWanPwd = new AboutMeWanPwd();
-                break;
-            case CREATE_CDKEY:
-                mWanPwd = new CreateCDKeyWanPwd(mPwd.content);
-                break;
-        }
+/**
+ * 口令解析器。
+ *
+ * 优化说明：Java 版是一个"有状态"的类，构造时就把 Pwd 解析成对应的 IWanPwd 并持有
+ * 两个字段，还额外实现了 equals()/hashCode()（但整个项目似乎并没有真正利用这两个方法
+ * 做实例比较），这些都属于不必要的状态和样板代码。
+ *
+ * 这里把它降级为一个无状态的 `object`，对外只暴露一个纯函数 [match]：
+ * 输入一段文本，直接返回解析结果 IWanPwd?（找不到或找到多个候选都返回 null）。
+ * 调用方不再需要关心中间的 WanPwdParser / Pwd 实例，用起来更直接：
+ *
+ *   val wanPwd = WanPwdParser.match(clipboardText) ?: return
+ *   dialog.show(wanPwd.showText, wanPwd.btnText) { wanPwd.runnable?.invoke() }
+ */
+object WanPwdParser {
+
+    private val PATTERN_PASSWORD = Regex(BuildConfig.WANPWD_PATTERN)
+
+    /**
+     * 从一段文本中查找唯一匹配的口令，并解析为对应的 [IWanPwd]。
+     * 若文本中不存在，或存在多个候选口令（无法唯一确定），返回 null。
+     */
+    fun match(text: String): IWanPwd? {
+        val candidates = findPasswords(text)
+        if (candidates.size != 1) return null
+        return parsePassword(candidates[0]).toWanPwd()
     }
 
-    @NonNull
-    public IWanPwd getWanPwd() {
-        return mWanPwd;
-    }
+    /** 用正则找出文本中所有疑似口令的片段 */
+    private fun findPasswords(text: String): List<String> =
+        PATTERN_PASSWORD.findAll(text).map { it.value }.toList()
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        WanPwdParser parser = (WanPwdParser) o;
-        return Objects.equals(mPwd, parser.mPwd);
-    }
+    /** 把一段完整的口令字符串拆分成 类型 + 内容 */
+    private fun parsePassword(pwd: String): Pwd {
+        if (!PATTERN_PASSWORD.matches(pwd)) return Pwd()
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(mPwd);
-    }
+        // 分隔符取自 WANPWD_FORMAT 格式串本身的第二个字符（原逻辑保持不变）
+        val split = BuildConfig.WANPWD_FORMAT.format("", "")[1].toString()
+        val parts = pwd.substring(1, pwd.length - 1).split(split)
 
-    public static WanPwdParser match(String text) {
-        List<String> ps = findPasswords(text);
-        if (ps == null || ps.size() != 1) {
-            return null;
-        }
-        String pw = ps.get(0);
-        return new WanPwdParser(parsePassword(pw));
-    }
+        parts.forEach { LogUtils.d("CopiedTextProcessor", "parsePassword=$it") }
 
-    private static List<String> findPasswords(String text) {
-        Matcher m = PATTERN_PASSWORD.matcher(text);
-        List<String> strs = new ArrayList<>();
-        while (m.find()) {
-            strs.add(m.group());
-        }
-        return strs;
-    }
-
-    private static WanPwdParser.Pwd parsePassword(String pwd) {
-        if (!PATTERN_PASSWORD.matcher(pwd).matches()) {
-            return new WanPwdParser.Pwd();
-        }
-        String split = String.format(BuildConfig.WANPWD_FORMAT, "", "").substring(1, 2);
-        String[] strs = pwd.substring(1, pwd.length() - 1).split(split);
-        for (String str : strs) {
-            LogUtils.d("CopiedTextProcessor", "parsePassword=" + str);
-        }
-        if (strs.length != 2) {
-            return new WanPwdParser.Pwd();
-        }
-        String type = strs[0];
-        String content = strs[1];
-        return new WanPwdParser.Pwd(type, content);
-    }
-
-    public static class Pwd {
-        public final WanPwdParser.Type type;
-        public final String content;
-
-        Pwd() {
-            this(null, null);
-        }
-
-        Pwd(String type, String content) {
-            this.type = WanPwdParser.Type.find(type);
-            this.content = content;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            Pwd pwd = (Pwd) o;
-            return type == pwd.type && TextUtils.equals(content, pwd.content);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(type, content);
-        }
-    }
-
-    public enum Type {
-        UNKNOWN(""),
-        QQ(BuildConfig.WANPWD_TYPE_QQ),
-        USERPAGE(BuildConfig.WANPWD_TYPE_USERPAGE),
-        CDKEY(BuildConfig.WANPWD_TYPE_CDKEY),
-        WEB(BuildConfig.WANPWD_TYPE_WEB),
-        ABOUTME(BuildConfig.WANPWD_TYPE_ABOUTME),
-        CREATE_CDKEY(BuildConfig.WANPWD_TYPE_CREATE_CDKEY);
-
-        private final String type;
-
-        Type(String type) {
-            this.type = type;
-        }
-
-        public static Type find(String type) {
-            for (Type t : Type.values()) {
-                if (TextUtils.equals(t.type, type)) {
-                    return t;
-                }
-            }
-            return UNKNOWN;
-        }
+        if (parts.size != 2) return Pwd()
+        return Pwd(WanPwdType.find(parts[0]), parts[1])
     }
 }

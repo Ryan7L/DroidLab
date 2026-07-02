@@ -12,7 +12,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.graphics.drawable.toDrawable
 import androidx.viewpager.widget.ViewPager
-import com.ryan.devdroid.common.core.wanpwd.WanPwdParser
+import com.ryan.devdroid.common.core.wanpwd.IWanPwd
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ActivityStackManager
@@ -169,7 +169,7 @@ open class MainActivity : BaseMvvmActivity() {
                     mPredefinedTaskQueen.get(sTaskWanPwd).complete()
                 }
 
-                override fun isWanPwd(pwd: WanPwdParser) {
+                override fun isWanPwd(pwd: IWanPwd) {
                     showWanPwdDialog(pwd)
                     mPredefinedTaskQueen.get(sTaskCopiedLink).complete()
                 }
@@ -252,17 +252,17 @@ open class MainActivity : BaseMvvmActivity() {
         mCopiedLinkDialog?.show()
     }
 
-    private fun showWanPwdDialog(parser: WanPwdParser) {
+    private fun showWanPwdDialog(pwd: IWanPwd) {
         // 先隐藏之前显示的不同的并且置空
         if (mPasswordDialog != null) {
-            if (parser != mPasswordDialog!!.password) {
+            if (pwd != mPasswordDialog!!.password) {
                 mPasswordDialog!!.dismiss()
                 mPasswordDialog = null
             }
         }
         // 没有复用的就重新创建
         if (mPasswordDialog == null) {
-            mPasswordDialog = PasswordDialog(this, parser)
+            mPasswordDialog = PasswordDialog(this, pwd)
         }
         // 预定义任务是否完成？
         if (!mPredefinedTaskQueen.isCompleted) {

@@ -1,66 +1,31 @@
-package com.ryan.devdroid.common.core.wanpwd;
+package com.ryan.devdroid.common.core.wanpwd
 
-import androidx.annotation.Nullable;
-
-import com.ryan.devdroid.common.core.router.Param;
-import com.ryan.devdroid.common.core.router.RouterMap;
-import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.wanandroid.R;
+import com.ryan.devdroid.common.core.router.Param
+import com.ryan.devdroid.common.core.router.RouterMap
+import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.R
 
 /**
- * @author CuiZhen
- * @date 2019/12/28
- * GitHub: https://github.com/goweii
+ * 用户主页口令：内容中提取出纯数字的用户 id，点击后跳转到该用户的个人主页。
+ *
+ * 优化说明：
+ * - Java 版专门写了一个 parse() 方法，把 mShowText / mBtnText / mRunnable
+ *   三个可变字段挨个赋值，本质是在用命令式代码模拟"计算属性"。
+ *   Kotlin 用主构造函数 + 属性初始化表达式，去掉了这层样板代码，
+ *   userId 解析失败也不需要 try/catch，用 toIntOrNull() 一步到位。
  */
-public class UserPageWanPwd implements IWanPwd {
+class UserPageWanPwd(content: String) : IWanPwd {
 
-    private final String content;
-    private String mShowText;
-    private String mBtnText;
-    private Runnable mRunnable;
+    /** 解析失败时保持和原逻辑一致，回退为 -1 */
+    private val userId: Int = content.filter { it.isDigit() }.toIntOrNull() ?: -1
 
-    public UserPageWanPwd(String content) {
-        this.content = content;
-        parse();
+    override val action: () -> Unit = {
+        RouterMap.USER_PAGE.navigation(Param("id", userId.toString()))
     }
 
-    @Nullable
-    @Override
-    public Runnable getRunnable() {
-        return mRunnable;
-    }
+    override val showText: String
+        get() = ResUtils.getString(R.string.you_ve_discovered_a_mystery_user)
 
-    @Override
-    public String getShowText() {
-        return mShowText;
-    }
-
-    @Override
-    public String getBtnText() {
-        return mBtnText;
-    }
-
-    private void parse() {
-        StringBuilder stringBuilder = new StringBuilder();
-        for (int i = 0; i < content.length(); i++) {
-            char c = content.charAt(i);
-            if (c >= '0' && c <= '9') {
-                stringBuilder.append(c);
-            }
-        }
-        int userId = -1;
-        try {
-            userId = Integer.parseInt(stringBuilder.toString());
-        } catch (Exception ignore) {
-        }
-        mShowText = ResUtils.INSTANCE.getString(R.string.you_ve_discovered_a_mystery_user);
-        mBtnText = ResUtils.INSTANCE.getString(R.string.go_to_the_homepage);
-        int finalUserId = userId;
-        mRunnable = new Runnable() {
-            @Override
-            public void run() {
-                RouterMap.USER_PAGE.navigation(new Param("id", "" + finalUserId));
-            }
-        };
-    }
+    override val btnText: String
+        get() = ResUtils.getString(R.string.go_to_the_homepage)
 }

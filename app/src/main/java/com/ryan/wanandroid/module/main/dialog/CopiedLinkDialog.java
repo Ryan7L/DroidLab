@@ -42,7 +42,7 @@ public class CopiedLinkDialog extends PopupLayer {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
                 CopiedTextProcessor.getInstance().processed();
-                Router.routeTo(link);
+                Router.INSTANCE.routeTo(link);
             }
         }, R.id.dialog_copied_link_rl);
     }

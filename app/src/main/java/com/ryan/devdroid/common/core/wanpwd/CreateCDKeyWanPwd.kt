@@ -1,64 +1,49 @@
-package com.ryan.devdroid.common.core.wanpwd;
+package com.ryan.devdroid.common.core.wanpwd
 
-import android.text.TextUtils;
-
-import androidx.annotation.Nullable;
-
-import com.ryan.devdroid.common.core.cdkey.CDKeyUtils;
-import com.ryan.devdroid.common.ext.StringExtKt;
-import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.wanandroid.BuildConfig;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.common.toast.ToastMaker;
-import com.ryan.wanandroid.utils.UserUtils;
+import com.ryan.devdroid.common.core.cdkey.CDKeyUtils
+import com.ryan.devdroid.common.ext.copy
+import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.utils.UserUtils
 
 /**
- * @author CuiZhen
- * @date 2020/1/1
- * GitHub: https://github.com/goweii
+ * 生成激活码口令：仅限开发者账号使用，生成后自动复制到剪贴板。
+ *
+ * 优化说明：
+ * - 三个互斥的前置条件（未登录 / 非开发者 / 正常流程）用 `when` 表达式
+ *   一次性表达，比 Java 里三段 if + return 更紧凑，也更容易看出这是"三选一"。
+ * - 用 `buildString {}` 替代手动 new StringBuilder().append()，
+ *   本质上都是构建字符串，但 buildString 是表达式，可以直接赋值。
  */
-public class CreateCDKeyWanPwd implements IWanPwd {
+class CreateCDKeyWanPwd(private val content: String) : IWanPwd {
 
-    private final Runnable mRunnable;
+    override val action: () -> Unit = {
+        val id = UserUtils.getInstance().wanId
+        when {
+            !UserUtils.getInstance().isLogin ->
+                ToastMaker.showShort(ResUtils.getString(R.string.please_sign_in_to_use_this_feature))
 
-    public CreateCDKeyWanPwd(String content) {
-        mRunnable = new Runnable() {
-            @SuppressWarnings("StringBufferReplaceableByString")
-            @Override
-            public void run() {
-                if (!UserUtils.getInstance().isLogin()) {
-                    ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.please_sign_in_to_use_this_feature));
-                    return;
+            id.toString() != BuildConfig.DEVELOPER_ID ->
+                ToastMaker.showShort(ResUtils.getString(R.string.this_feature_is_only_available_to_developer_accounts))
+
+            else -> {
+                val cdkey = CDKeyUtils.create(content)
+                val text = buildString {
+                    append(ResUtils.getString(R.string.this_is_an_activation_code_passcode))
+                    append(BuildConfig.WANPWD_FORMAT.format(BuildConfig.WANPWD_TYPE_CDKEY, cdkey))
+                    append(ResUtils.getString(R.string.open_the_most_beautiful_android_client_to_activate))
                 }
-                int id = UserUtils.getInstance().getWanId();
-                if (!TextUtils.equals(String.valueOf(id), BuildConfig.DEVELOPER_ID)) {
-                    ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.this_feature_is_only_available_to_developer_accounts));
-                    return;
-                }
-                String cdkey = CDKeyUtils.getInstance().create(content);
-                StringBuilder s = new StringBuilder();
-                s.append(ResUtils.INSTANCE.getString(R.string.this_is_an_activation_code_passcode));
-                s.append(String.format(BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_CDKEY, cdkey));
-                s.append(ResUtils.INSTANCE.getString(R.string.open_the_most_beautiful_android_client_to_activate));
-                StringExtKt.copy(s.toString());
-                ToastMaker.showShort(ResUtils.INSTANCE.getString(R.string.copied));
+                text.copy() // 复制到系统剪贴板（StringExtKt.copy 的 Kotlin 扩展函数写法）
+                ToastMaker.showShort(ResUtils.getString(R.string.copied))
             }
-        };
+        }
     }
 
-    @Nullable
-    @Override
-    public Runnable getRunnable() {
-        return mRunnable;
-    }
+    override val showText: String
+        get() = ResUtils.getString(R.string.activation_code_generation_warning)
 
-    @Override
-    public String getShowText() {
-        return ResUtils.INSTANCE.getString(R.string.activation_code_generation_warning);
-    }
-
-    @Override
-    public String getBtnText() {
-        return ResUtils.INSTANCE.getString(R.string.copy);
-    }
+    override val btnText: String
+        get() = ResUtils.getString(R.string.copy)
 }

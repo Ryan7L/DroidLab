@@ -8,6 +8,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.devdroid.common.core.wanpwd.IWanPwd;
 import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
 import com.ryan.devdroid.common.utils.AppContextHolder;
 
@@ -58,10 +59,10 @@ public class CopiedTextProcessor {
                     }
                     return;
                 }
-                WanPwdParser parser = WanPwdParser.match(mCurrProcessText);
-                if (parser != null) {
+                IWanPwd  pwd = WanPwdParser.INSTANCE.match(mCurrProcessText);
+                if (pwd != null) {
                     if (mProcessCallback != null) {
-                        mProcessCallback.isWanPwd(parser);
+                        mProcessCallback.isWanPwd(pwd);
                     }
                     return;
                 }
@@ -102,7 +103,7 @@ public class CopiedTextProcessor {
     public interface ProcessCallback {
         void isLink(String link);
 
-        void isWanPwd(WanPwdParser pwd);
+        void isWanPwd(IWanPwd pwd);
 
         void ignored();
     }

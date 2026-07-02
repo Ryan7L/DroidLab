@@ -12,10 +12,14 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.core.wanpwd.WanPwdParser;
+import com.ryan.devdroid.common.core.wanpwd.IWanPwd;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.CopiedTextProcessor;
 
+import org.jetbrains.annotations.NotNull;
+
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
 import per.goweii.anylayer.utils.AnimatorHelper;
@@ -27,14 +31,14 @@ import per.goweii.anylayer.utils.AnimatorHelper;
  */
 public class PasswordDialog extends DialogLayer {
 
-    private final WanPwdParser mParser;
+    private final IWanPwd pwd;
 
     private Handler mHandler;
     private ObjectAnimator mAnim;
 
-    public PasswordDialog(Context context, WanPwdParser parser) {
+    public PasswordDialog(Context context, IWanPwd pwd) {
         super(context);
-        this.mParser = parser;
+        this.pwd = pwd;
         setContentView(R.layout.dialog_password);
         setBackgroundDimAmount(0.5F);
         setCancelableOnClickKeyBack(false);
@@ -64,14 +68,14 @@ public class PasswordDialog extends DialogLayer {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
                 CopiedTextProcessor.getInstance().processed();
-                Runnable runnable = mParser.getWanPwd().getRunnable();
-                if (runnable != null) runnable.run();
+                Function0<@NotNull Unit> runnable = pwd.getAction();
+                if (runnable != null) runnable.invoke();
             }
         }, R.id.dialog_password_tv_open);
     }
 
-    public WanPwdParser getPassword() {
-        return mParser;
+    public IWanPwd getPassword() {
+        return pwd;
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -81,8 +85,8 @@ public class PasswordDialog extends DialogLayer {
         mHandler = new Handler();
         TextView tvContent = requireView(R.id.dialog_password_tv_content);
         TextView tvOpen = requireView(R.id.dialog_password_tv_open);
-        tvContent.setText(mParser.getWanPwd().getShowText());
-        tvOpen.setText(mParser.getWanPwd().getBtnText());
+        tvContent.setText(pwd.getShowText());
+        tvOpen.setText(pwd.getBtnText());
     }
 
     @Override

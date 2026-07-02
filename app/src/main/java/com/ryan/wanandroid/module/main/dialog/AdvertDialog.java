@@ -131,7 +131,7 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
         if (TextUtils.isEmpty(advertBean.getRoute())) {
             return;
         }
-        Router.routeTo(advertBean.getRoute());
+        Router.INSTANCE.routeTo(advertBean.getRoute());
         dismiss();
     }
 

@@ -1,35 +1,21 @@
-package com.ryan.devdroid.common.core.wanpwd;
+package com.ryan.devdroid.common.core.wanpwd
 
-import androidx.annotation.Nullable;
-
-import com.ryan.devdroid.common.core.router.RouterMap;
-import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.wanandroid.R;
+import com.ryan.devdroid.common.core.router.RouterMap
+import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.R
 
 /**
- * @author CuiZhen
- * @date 2019/12/28
- * GitHub: https://github.com/goweii
+ * 无法识别的口令，兜底跳转到设置页。
+ *
+ * 与 [AboutMeWanPwd] 同理，无状态，用 object 单例避免重复创建实例。
  */
-public class UnknownWanPwd implements IWanPwd {
-    @Nullable
-    @Override
-    public Runnable getRunnable() {
-        return new Runnable() {
-            @Override
-            public void run() {
-                RouterMap.SETTING.navigation();
-            }
-        };
-    }
+object UnknownWanPwd : IWanPwd {
 
-    @Override
-    public String getShowText() {
-        return ResUtils.INSTANCE.getString(R.string.you_ve_discovered_a_mysterious_password);
-    }
+    override val action: () -> Unit = { RouterMap.SETTING.navigation() }
 
-    @Override
-    public String getBtnText() {
-        return ResUtils.INSTANCE.getString(R.string.go_to_update);
-    }
+    override val showText: String
+        get() = ResUtils.getString(R.string.you_ve_discovered_a_mysterious_password)
+
+    override val btnText: String
+        get() = ResUtils.getString(R.string.go_to_update)
 }

@@ -334,7 +334,7 @@ class ArticleActivity : BaseMvvmActivity(),
         mWebHolder.loadUrl(vm.articleUrl)
         vm.isReadLater { switchReadLaterIcon() }
 
-        if (!CDKeyUtils.getInstance().isActive) {
+        if (!CDKeyUtils.isActive()) {
             vb.flAdContainer.isVisible = false
             vb.llAd.doOnPreDraw {
                 val width = (vb.llAd.width / resources.displayMetrics.density).toInt()
