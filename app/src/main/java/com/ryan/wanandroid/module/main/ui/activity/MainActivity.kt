@@ -142,7 +142,7 @@ open class MainActivity : BaseMvvmActivity() {
                 .onFailure { startupCoordinator.onAdvertFailed() }
         }
         vm.configEvent.collectIn(scope) {
-            it.onSuccess { data -> getConfigSuccess(data) }.onFailure { getConfigFailed() }
+            it.onSuccess { data -> getConfigSuccess(data) }
         }
         vm.themeFoundEvent.collectIn(scope) {
             newThemeFounded()
@@ -167,7 +167,6 @@ open class MainActivity : BaseMvvmActivity() {
         }
     }
     
-    private fun getConfigFailed() {}
     
     private fun newThemeFounded() {
         ActivityStackManager.recreateAll()
