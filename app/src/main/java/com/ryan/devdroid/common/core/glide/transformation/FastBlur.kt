@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.core.utils
 
 import android.graphics.Bitmap
+import com.ryan.wanandroid.core.utils.FastBlur.get
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

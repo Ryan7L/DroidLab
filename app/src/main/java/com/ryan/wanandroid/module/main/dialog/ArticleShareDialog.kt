@@ -1,11 +1,8 @@
 package com.ryan.wanandroid.module.main.dialog
 
-import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorSet
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.text.TextUtils
@@ -16,24 +13,22 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.core.glide.GlideHelper
 import com.ryan.devdroid.common.ext.saveToGallery
 import com.ryan.devdroid.common.ext.share
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.permission.PermissionUtils
-import com.ryan.devdroid.common.utils.ImageLoader
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.utils.Utils
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
 import java.util.*
@@ -45,9 +40,6 @@ class ArticleShareDialog(
         private var desc: String,
         private var url: String
 ) : per.goweii.anylayer.dialog.DialogLayer(context), Layer.AnimatorCreator {
-    private val reqCodePermission = 99
-    private var runtimeRequester: RuntimeRequester? = null
-    private var permissionFragment: PermissionFragment? = null
 
     private val allCovers = arrayListOf<String?>().apply {
         add(null)
@@ -130,7 +122,6 @@ class ArticleShareDialog(
 
     override fun onDetach() {
         super.onDetach()
-        permissionFragment?.removeFromActivity(activity)
     }
 
     private fun bindCurCover() {
@@ -158,25 +149,40 @@ class ArticleShareDialog(
     }
 
     private fun saveBitmap(bitmap: Bitmap) {
-        runtimeRequester = PermissionUtils.request(object : RequestListener {
-            override fun onSuccess() {
-                if (bitmap.saveToGallery(activity,"wanandroid_app_" + System.currentTimeMillis()) != null) {
-                    ToastMaker.showShort(activity.getString(R.string.save_successful))
-                } else {
-                    ToastMaker.showShort(activity.getString(R.string.save_failed))
+        XXPermissions.with(activity)
+            .permission(PermissionLists.getManageExternalStoragePermission())
+            .request { granted, denied ->
+                if (denied.isEmpty()){
+                    bitmap.saveToGallery(activity,"wanandroid_app_${System.currentTimeMillis()}"  )?.let {
+                        ToastMaker.showShort(activity.getString(R.string.save_successful))
+                    }?:run{
+                        ToastMaker.showShort(activity.getString(R.string.save_failed))
+                    }
+                    
+                }else{
+                    ToastMaker.showShort(activity.getString(R.string.authorization_failed))
                 }
                 bitmap.recycle()
             }
-
-            override fun onFailed() {
-                ToastMaker.showShort(activity.getString(R.string.authorization_failed))
-                bitmap.recycle()
-            }
-        }, activity, reqCodePermission, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        permissionFragment = PermissionFragment.findOrAddToActivity(activity)
-        permissionFragment?.onActivityResult = {
-            runtimeRequester?.onActivityResult(it)
-        }
+//        runtimeRequester = PermissionUtils.request(object : RequestListener {
+//            override fun onSuccess() {
+//                if (bitmap.saveToGallery(activity,"wanandroid_app_" + System.currentTimeMillis()) != null) {
+//                    ToastMaker.showShort(activity.getString(R.string.save_successful))
+//                } else {
+//                    ToastMaker.showShort(activity.getString(R.string.save_failed))
+//                }
+//                bitmap.recycle()
+//            }
+//
+//            override fun onFailed() {
+//                ToastMaker.showShort(activity.getString(R.string.authorization_failed))
+//                bitmap.recycle()
+//            }
+//        }, activity, reqCodePermission, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+//        permissionFragment = PermissionFragment.findOrAddToActivity(activity)
+//        permissionFragment?.onActivityResult = {
+//            runtimeRequester?.onActivityResult(it)
+//        }
     }
 
     private inner class CoverAdapter : RecyclerView.Adapter<CoverAdapter.CoverHolder>() {
@@ -220,32 +226,5 @@ class ArticleShareDialog(
         }
     }
 
-    private class PermissionFragment : androidx.fragment.app.Fragment() {
-        var onActivityResult: ((requestCode: Int) -> Unit)? = null
-
-        companion object {
-            fun findOrAddToActivity(activity: Activity): PermissionFragment {
-                activity as AppCompatActivity
-                activity.supportFragmentManager.findFragmentByTag(PermissionFragment::class.java.name)
-                        ?.let { return it as PermissionFragment }
-                return PermissionFragment().also { fg ->
-                    activity.supportFragmentManager.beginTransaction().apply {
-                        add(fg, PermissionFragment::class.java.name)
-                    }.commitNowAllowingStateLoss()
-                }
-            }
-        }
-
-        fun removeFromActivity(activity: Activity) {
-            activity as AppCompatActivity
-            activity.supportFragmentManager.beginTransaction().apply {
-                remove(this@PermissionFragment)
-            }.commitNowAllowingStateLoss()
-        }
-
-        override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-            super.onActivityResult(requestCode, resultCode, data)
-            onActivityResult?.invoke(requestCode)
-        }
-    }
+    
 }

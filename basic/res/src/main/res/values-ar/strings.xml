@@ -16,29 +16,11 @@
     <string name="dialog_download_state_install">تثبيت الآن</string>
 
     <!-- 权限申请 -->
-    <string name="dialog_permission_close">عدم السماح مؤقتًا</string>
-    <string name="dialog_permission_next">اذهب للسماح</string>
-    <string name="dialog_permission_next_go_setting">اذهب للإعدادات</string>
-    <string name="dialog_permission_title_unknown">غير معروف</string>
-    <string name="dialog_permission_title_calendar">التقويم</string>
-    <string name="dialog_permission_title_camera">الكاميرا</string>
-    <string name="dialog_permission_title_contacts">جهات الاتصال</string>
-    <string name="dialog_permission_title_location">الموقع</string>
-    <string name="dialog_permission_title_microphone">الميكروفون</string>
-    <string name="dialog_permission_title_phone">الهاتف</string>
-    <string name="dialog_permission_title_sms">الرسائل</string>
-    <string name="dialog_permission_title_sensors">المستشعرات</string>
-    <string name="dialog_permission_title_storage">مساحة التخزين</string>
-    <string name="dialog_permission_description_title_holder">ذو صلة</string>
-    <string name="dialog_permission_description">نحتاج إلى إذن %s لضمان التشغيل السليم للتطبيق، يرجى النقر للسماح.</string>
-    <string name="dialog_permission_description_go_setting">لقد رفضت إذن %s، قد يؤثر ذلك على الوظائف، يرجى الذهاب للإعدادات لتمكين الإذن.</string>
 
     <!-- 隐私政策 -->
     <string name="privacy_policy_content_link">"سياسة الخصوصية"</string>
     <string name="privacy_policy_content">شكرًا لاستخدامك وان أندرويد!\nقمنا بتحديث "سياسة الخصوصية" وفقًا لأحدث المتطلبات التنظيمية، ونوضح ما يلي:\n1. لجلب الوظائف الأساسية، سنجمع ونستخدم المعلومات الضرورية؛\n2. بناءً على إذنك الصريح، سنطلب إذن التخزين لحفظ صور مشاركة المقالات، ويمكنك رفض أو إلغاء الإذن؛\n3. سنتخذ تدابير أمنية لحماية معلوماتك؛\n4. لن نحصل أو نشارك أو نقدم معلوماتك لطرف ثالث دون إذنك.</string>
 
-    <string name="n_bytes" translatable="false">%d B</string>
-    <string name="n_percent" translatable="false">%d %%</string>
     <string name="download_update_failed_tips">"فشل التنزيل، يمكنك الذهاب إلى مستودع Github: أنا - إعدادات النظام - حولنا - مستودع المشروع"</string>
 
     <string name="this_webpage_is_provided_by">هذه الصفحة مقدمة من %s</string>
@@ -207,7 +189,6 @@
     <string name="release_to_refresh">حرر للتحديث</string>
     <string name="refresh_completed">تم التحديث</string>
     <string name="refresh_failed">فشل التحديث</string>
-    <string name="done">تم</string>
     <string name="scanning_the_qr_code_requires_camera_permission">مسح رمز QR يتطلب إذن الكاميرا</string>
     <string name="click_apply">انقر للتقديم</string>
     <string name="save_successful">تم الحفظ بنجاح</string>

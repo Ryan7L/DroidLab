@@ -13,8 +13,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.core.wanpwd.IWanPwd;
+import com.ryan.devdroid.common.utils.CopiedTextProcessor;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.CopiedTextProcessor;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -61,13 +61,13 @@ public class PasswordDialog extends DialogLayer {
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.INSTANCE.processed();
             }
         }, R.id.dialog_password_iv_close);
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.INSTANCE.processed();
                 Function0<@NotNull Unit> runnable = pwd.getAction();
                 if (runnable != null) runnable.invoke();
             }

@@ -16,29 +16,11 @@
     <string name="dialog_download_state_install">Install now</string>
 
     <!-- Permission request -->
-    <string name="dialog_permission_close">Not now</string>
-    <string name="dialog_permission_next">Authorize</string>
-    <string name="dialog_permission_next_go_setting">Go to settings</string>
-    <string name="dialog_permission_title_unknown">Unknown</string>
-    <string name="dialog_permission_title_calendar">Calendar</string>
-    <string name="dialog_permission_title_camera">Camera</string>
-    <string name="dialog_permission_title_contacts">Contacts</string>
-    <string name="dialog_permission_title_location">Location</string>
-    <string name="dialog_permission_title_microphone">Microphone</string>
-    <string name="dialog_permission_title_phone">Phone</string>
-    <string name="dialog_permission_title_sms">SMS</string>
-    <string name="dialog_permission_title_sensors">Sensors</string>
-    <string name="dialog_permission_title_storage">Storage</string>
-    <string name="dialog_permission_description_title_holder">Related</string>
-    <string name="dialog_permission_description">We need %s permission to ensure the normal operation of the app. Please click to authorize.</string>
-    <string name="dialog_permission_description_go_setting">You have denied %s permission, which will affect the normal operation of the app. Please go to settings to enable it.</string>
 
     <!-- Privacy policy -->
     <string name="privacy_policy_content_link">Privacy Policy</string>
     <string name="privacy_policy_content">Thank you for using WanAndroid!\nWe have updated our Privacy Policy according to the latest regulatory requirements. Please note:\n1. We collect and use necessary information to provide you with basic transaction functions;\n2. With your explicit authorization, we will obtain storage permission to save article sharing images. You have the right to refuse or cancel authorization;\n3. We take security measures to protect your information;\n4. Without your consent, we will not obtain, share, or provide your information to third parties.</string>
 
-    <string name="n_bytes" translatable="false">%d B</string>
-    <string name="n_percent" translatable="false">%d %%</string>
     <string name="download_update_failed_tips">Download failed, you can download from Github: Mine - System Settings - About Us - Project Repository</string>
 
     <string name="this_webpage_is_provided_by">This webpage is provided by %s</string>
@@ -207,7 +189,6 @@
     <string name="release_to_refresh">Release to refresh</string>
     <string name="refresh_completed">Refresh completed</string>
     <string name="refresh_failed">Refresh failed</string>
-    <string name="done">Done</string>
     <string name="scanning_the_qr_code_requires_camera_permission">Scanning QR code requires camera permission</string>
     <string name="click_apply">Click to apply</string>
     <string name="save_successful">Saved successfully</string>

@@ -81,7 +81,6 @@ dependencies {
         exclude(group = "com.google.code.gson")
     }
     
-    api (libs.anypermission)
     
     api (libs.swipeback)
     api (libs.material)

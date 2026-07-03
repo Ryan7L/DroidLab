@@ -18,4 +18,6 @@ public class Config {
      * 消息通知最大显示个数，超过显示99+
      */
     public static final int NOTIFICATION_MAX_SHOW_COUNT = 99;
+
+    public static final long HTTP_TIMEOUT = 5000;
 }

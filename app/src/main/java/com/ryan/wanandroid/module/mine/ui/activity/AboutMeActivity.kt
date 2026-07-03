@@ -1,6 +1,5 @@
 package com.ryan.wanandroid.module.mine.ui.activity
 
-import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
@@ -16,6 +15,8 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.activity.viewModels
 import com.daimajia.swipe.SwipeLayout
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.core.glide.GlideHelper
 import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.ext.collectIn
@@ -24,37 +25,35 @@ import com.ryan.devdroid.common.ext.randomLetter
 import com.ryan.devdroid.common.ext.saveToGallery
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.AppManager
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
 import com.ryan.wanandroid.module.mine.model.AboutMeBean
 import com.ryan.wanandroid.module.mine.vm.AboutMeViewModel
 import com.ryan.wanandroid.utils.AppOpenUtils
-import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
-import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester
 import per.goweii.percentimageview.percentimageview.PercentImageView
 
 class AboutMeActivity : BaseMvvmActivity() {
-
+    
     override val vb: ActivityAboutMeBinding by viewBinding(ActivityAboutMeBinding::inflate)
     override val vm: AboutMeViewModel by viewModels()
-
+    
     companion object {
         private const val REQUEST_CODE_PERMISSION = 1
-
+        
         @JvmStatic
         fun start(context: Context) {
             context.startActivity(Intent(context, AboutMeActivity::class.java))
         }
     }
-
+    
     private lateinit var abc: ActionBarCommon
     private lateinit var sl: SwipeLayout
     private lateinit var iv_blur: ImageView
@@ -73,13 +72,13 @@ class AboutMeActivity : BaseMvvmActivity() {
     private lateinit var rl_reward: RelativeLayout
     private lateinit var piv_zfb_qrcode: PercentImageView
     private lateinit var piv_wx_qrcode: PercentImageView
-
+    
     private var aboutMeBean: AboutMeBean? = null
-
-
+    
+    
     private var mRuntimeRequester: RuntimeRequester? = null
-
-
+    
+    
     override fun initViews() {
         abc = vb.abc
         sl = vb.sl
@@ -99,34 +98,33 @@ class AboutMeActivity : BaseMvvmActivity() {
         rl_reward = vb.sponsor.rlReward
         piv_zfb_qrcode = vb.sponsor.pivZfbQrcode
         piv_wx_qrcode = vb.sponsor.pivWxQrcode
-
+        
         ll_github.setOnClickListener(this)
         ll_jianshu.setOnClickListener(this)
         ll_qq.setOnClickListener(this)
         ll_qq_group.setOnClickListener(this)
         piv_zfb_qrcode.setOnClickListener(this)
         piv_wx_qrcode.setOnClickListener(this)
-
+        
         abc.setOnRightTextClickListener {
             val content = getString(R.string.your_friend_orders_you_a_coffee_for_two)
-            val key = String.Companion.format(
-                BuildConfig.WANPWD_FORMAT,
-                BuildConfig.WANPWD_TYPE_ABOUTME,
-                10.randomLetter()
+            val key = String.format(
+                BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_ABOUTME, 10.randomLetter()
             )
             val s = String.format(content, key)
+
 //            LogUtils.d("UserPageActivity", s)
             s.copy()
             ToastMaker.showShort(getString(R.string.copied))
         }
-
+        
         changeVisible(View.INVISIBLE, civ_icon, tv_name, tv_sign)
         changeVisible(View.GONE, ll_github, ll_jianshu, ll_qq, ll_qq_group)
     }
-
+    
     override fun loadData() {
         vm.getAboutMe()
-
+        
         val uri = Router.getUriFrom(intent)
         if (uri != null) {
             val secondFloor = uri.getBooleanQueryParameter("second_floor", false)
@@ -135,58 +133,33 @@ class AboutMeActivity : BaseMvvmActivity() {
             }
         }
     }
-
+    
     override fun onSingleClick(v: View?) {
         when (v?.id) {
             R.id.ll_github -> UrlOpenUtils.Companion.with(tv_github.text.toString())
                 .title(tv_name.text.toString()).open(this)
-
+            
             R.id.ll_jianshu -> UrlOpenUtils.Companion.with(tv_jianshu.text.toString())
                 .title(tv_name.text.toString()).open(this)
-
+            
             R.id.ll_qq -> openQQChat()
             R.id.ll_qq_group -> openQQGroup()
-            R.id.piv_zfb_qrcode -> mRuntimeRequester = PermissionUtils.request(
-                object : RequestListener {
-                    override fun onSuccess() {
-                        saveZFBQrcode()
-                    }
-
-                    override fun onFailed() {}
-                },
-                this,
-                REQUEST_CODE_PERMISSION,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            )
-
-            R.id.piv_wx_qrcode -> mRuntimeRequester = PermissionUtils.request(
-                object : RequestListener {
-                    override fun onSuccess() {
-                        saveWXQrcode()
-                    }
-
-                    override fun onFailed() {}
-                },
-                this,
-                REQUEST_CODE_PERMISSION,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            )
+            R.id.piv_zfb_qrcode -> saveQrCode(QrCodeType.WX_QRCODE)
+            
+            R.id.piv_wx_qrcode -> saveQrCode(QrCodeType.WX_QRCODE)
         }
     }
-
-
+    
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         mRuntimeRequester?.onActivityResult(requestCode)
     }
-
+    
     private fun changeVisible(visible: Int, vararg views: View) {
         views.forEach { it.visibility = visible }
     }
-
+    
     private fun changeViewSize(target: View, from: Float, to: Float, dur: Long) {
         ValueAnimator.ofFloat(from, to).apply {
             duration = dur
@@ -199,7 +172,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             start()
         }
     }
-
+    
     private fun changeViewAlpha(target: View, from: Float, to: Float, dur: Long) {
         ObjectAnimator.ofFloat(target, "alpha", from, to).apply {
             duration = dur
@@ -207,7 +180,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             start()
         }
     }
-
+    
     private fun doDelayShowAnim(dur: Long, delay: Long, vararg targets: View) {
         targets.forEachIndexed { i, target ->
             target.alpha = 0f
@@ -223,7 +196,7 @@ class AboutMeActivity : BaseMvvmActivity() {
                     override fun onAnimationStart(animation: Animator) {
                         changeVisible(View.VISIBLE, target)
                     }
-
+                    
                     override fun onAnimationEnd(animation: Animator) {}
                     override fun onAnimationCancel(animation: Animator) {}
                     override fun onAnimationRepeat(animation: Animator) {}
@@ -232,7 +205,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             }
         }
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.aboutMeState.collectIn(scope) {
@@ -242,26 +215,25 @@ class AboutMeActivity : BaseMvvmActivity() {
                 getAboutMeSuccess(data)
             }?.onFailure { e ->
 //                LogUtils.i(this::class.java.name,"getAboutMeFailed")
-                getAboutMeFailed(e.message ?:" 未知错误")
+                getAboutMeFailed(e.message ?: " 未知错误")
             }
         }
     }
-
+    
     private fun getAboutMeSuccess(data: AboutMeBean) {
         ImageLoader.image(piv_zfb_qrcode, data.zfb_qrcode)
         ImageLoader.image(piv_wx_qrcode, data.wx_qrcode)
-
-        GlideHelper.with(this).asBitmap().load(data.icon)
-            .getBitmap (onSuccess = {
-                ImageLoader.userIcon(civ_icon, data.icon)
-                ImageLoader.userBlur(iv_blur, data.icon)
-                iv_blur.alpha = 0f
-                iv_blur.post {
-                    changeViewAlpha(iv_blur, 0f, 1f, 600)
-                    changeViewSize(iv_blur, 2f, 1f, 1000)
-                }
-            })
-
+        
+        GlideHelper.with(this).asBitmap().load(data.icon).getBitmap(onSuccess = {
+            ImageLoader.userIcon(civ_icon, data.icon)
+            ImageLoader.userBlur(iv_blur, data.icon)
+            iv_blur.alpha = 0f
+            iv_blur.post {
+                changeViewAlpha(iv_blur, 0f, 1f, 600)
+                changeViewSize(iv_blur, 2f, 1f, 1000)
+            }
+        })
+        
         val targets = mutableListOf<View>()
         targets.add(civ_icon)
         if (!TextUtils.isEmpty(data.name)) {
@@ -288,16 +260,17 @@ class AboutMeActivity : BaseMvvmActivity() {
             tv_qq_group.text = data.qq_group
             targets.add(ll_qq_group)
         }
-
+        
         civ_icon.post {
             changeViewSize(civ_icon, 0f, 1f, 300)
             doDelayShowAnim(800, 60, *targets.toTypedArray())
         }
     }
-
+    
     private fun getAboutMeFailed(msg: String) {
         ToastMaker.showShort(msg)
     }
+    
     private fun openQQChat() {
         val bean = aboutMeBean ?: return
         if (AppManager.isInstall("com.tencent.mobileqq")) {
@@ -306,7 +279,7 @@ class AboutMeActivity : BaseMvvmActivity() {
         bean.qq.copy()
         ToastMaker.showShort(getString(R.string.copied))
     }
-
+    
     private fun openQQGroup() {
         val bean = aboutMeBean ?: return
         if (AppManager.isInstall("com.tencent.mobileqq")) {
@@ -317,49 +290,50 @@ class AboutMeActivity : BaseMvvmActivity() {
         bean.qq_group.copy()
         ToastMaker.showShort(getString(R.string.copied))
     }
-
-    private fun saveQQQrcode() {
-        val bean = aboutMeBean ?: return
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(bean.qq_qrcode)
-            .getBitmap (onSuccess = {
-                if ( it.saveToGallery(this,"${bean.name}_qq_qrcode_${System.currentTimeMillis()}") != null) {
+    
+    enum class QrCodeType(val fileName: String) {
+        WX_QRCODE("wx_qrcode"), ZFB_QRCODE("zfb_qrcode"), QQ_QRCODE("qq_qrcode")
+    }
+    
+    
+    private fun saveQrCode(type: QrCodeType) {
+        val data = aboutMeBean ?: return
+        fun saveBitmap() {
+            val (url, action) = when (type) {
+                QrCodeType.WX_QRCODE -> data.wx_qrcode to { AppOpenUtils.openWechatQRCode(this) }
+                QrCodeType.ZFB_QRCODE -> data.zfb_qrcode to { AppOpenUtils.openZFBScan(this) }
+                QrCodeType.QQ_QRCODE -> data.qq_qrcode to { AppOpenUtils.openQQ(this) }
+            }
+            GlideHelper.with(this).asBitmap().load(url).getBitmap(onSuccess = {
+                it.saveToGallery(
+                    this, "${data.name}_${type.fileName}_${System.currentTimeMillis()}"
+                )?.let {
                     ToastMaker.showShort(getString(R.string.save_successful))
-                    AppOpenUtils.openQQ(this)
-                } else {
+                    action.invoke()
+                } ?: run {
                     ToastMaker.showShort(getString(R.string.save_failed))
                 }
             })
-    }
-
-    private  fun saveZFBQrcode() {
-        val bean = aboutMeBean ?: return
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(bean.zfb_qrcode)
-            .getBitmap (onSuccess = {
-                if (it.saveToGallery(this,"${bean.name}_zfb_qrcode_${System.currentTimeMillis()}") != null) {
-                    ToastMaker.showShort(getString(R.string.save_successful))
-                    AppOpenUtils.openZFBScan(this)
-                } else {
-                    ToastMaker.showShort(getString(R.string.save_failed))
+        }
+        if (!XXPermissions.isGrantedPermission(
+                this,
+                PermissionLists.getManageExternalStoragePermission()
+            )
+        ) {
+            XXPermissions.with(this)
+                .permission(PermissionLists.getManageExternalStoragePermission())
+                .request { grantedList, deniedList ->
+                    if (deniedList.isEmpty()) {
+                        saveBitmap()
+                    } else {
+                        ToastMaker.showShort(getString(R.string.save_failed))
+                    }
                 }
-            })
+        } else {
+            saveBitmap()
+        }
+        
     }
-
-    private fun saveWXQrcode() {
-        val bean = aboutMeBean ?: return
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(bean.wx_qrcode)
-            .getBitmap(onSuccess = {
-                if (it.saveToGallery(this,"${bean.name}_wx_qrcode_${System.currentTimeMillis()}") != null) {
-                    ToastMaker.showShort(getString(R.string.save_successful))
-                    AppOpenUtils.openWechatQRCode(this)
-                } else {
-                    ToastMaker.showShort(getString(R.string.save_failed))
-                }
-            })
-    }
+    
+    
 }

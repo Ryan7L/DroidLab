@@ -16,29 +16,11 @@
     <string name="dialog_download_state_install">Instalar ahora</string>
 
     <!-- 权限申请 -->
-    <string name="dialog_permission_close">No autorizar por ahora</string>
-    <string name="dialog_permission_next">Autorizar</string>
-    <string name="dialog_permission_next_go_setting">Ir a configuración</string>
-    <string name="dialog_permission_title_unknown">Desconocido</string>
-    <string name="dialog_permission_title_calendar">Calendario</string>
-    <string name="dialog_permission_title_camera">Cámara</string>
-    <string name="dialog_permission_title_contacts">Contactos</string>
-    <string name="dialog_permission_title_location">Ubicación</string>
-    <string name="dialog_permission_title_microphone">Micrófono</string>
-    <string name="dialog_permission_title_phone">Teléfono</string>
-    <string name="dialog_permission_title_sms">SMS</string>
-    <string name="dialog_permission_title_sensors">Sensores</string>
-    <string name="dialog_permission_title_storage">Almacenamiento</string>
-    <string name="dialog_permission_description_title_holder">Relacionado</string>
-    <string name="dialog_permission_description">Necesitamos el permiso de %s para garantizar el funcionamiento normal de la aplicación. Haz clic para autorizar.</string>
-    <string name="dialog_permission_description_go_setting">Has denegado el permiso de %s, lo que afectará el funcionamiento normal. Ve a configuración para habilitarlo.</string>
 
     <!-- 隐私政策 -->
     <string name="privacy_policy_content_link">"Política de Privacidad"</string>
     <string name="privacy_policy_content">¡Gracias por usar WanAndroid!\nHemos actualizado nuestra Política de Privacidad según los últimos requisitos regulatorios:\n1. Para proporcionarte funciones básicas de transacción, recopilaremos y usaremos la información necesaria;\n2. Con tu autorización explícita, obtendremos permiso de almacenamiento para guardar imágenes compartidas de artículos. Puedes rechazar o cancelar la autorización;\n3. Tomaremos medidas de seguridad para proteger tu información;\n4. Sin tu consentimiento, no obtendremos, compartiremos ni proporcionaremos tu información a terceros.</string>
 
-    <string name="n_bytes" translatable="false">%d B</string>
-    <string name="n_percent" translatable="false">%d %%</string>
     <string name="download_update_failed_tips">Descarga fallida, puedes descargar desde el repositorio de Github: Yo - Configuración del sistema - Sobre nosotros - Repositorio del proyecto</string>
 
     <string name="this_webpage_is_provided_by">Página proporcionada por %s</string>
@@ -207,7 +189,6 @@
     <string name="release_to_refresh">Suelta para actualizar</string>
     <string name="refresh_completed">Actualización completada</string>
     <string name="refresh_failed">Actualización fallida</string>
-    <string name="done">Hecho</string>
     <string name="scanning_the_qr_code_requires_camera_permission">Escanear código QR requiere permiso de cámara</string>
     <string name="click_apply">Haz clic para solicitar</string>
     <string name="save_successful">Guardado exitosamente</string>

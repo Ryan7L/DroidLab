@@ -16,29 +16,11 @@
     <string name="dialog_download_state_install">Установить сейчас</string>
 
     <!-- 权限申请 -->
-    <string name="dialog_permission_close">Не разрешать</string>
-    <string name="dialog_permission_next">Разрешить</string>
-    <string name="dialog_permission_next_go_setting">Перейти к настройкам</string>
-    <string name="dialog_permission_title_unknown">Неизвестно</string>
-    <string name="dialog_permission_title_calendar">Календарь</string>
-    <string name="dialog_permission_title_camera">Камера</string>
-    <string name="dialog_permission_title_contacts">Контакты</string>
-    <string name="dialog_permission_title_location">Местоположение</string>
-    <string name="dialog_permission_title_microphone">Микрофон</string>
-    <string name="dialog_permission_title_phone">Телефон</string>
-    <string name="dialog_permission_title_sms">SMS</string>
-    <string name="dialog_permission_title_sensors">Датчики</string>
-    <string name="dialog_permission_title_storage">Хранилище</string>
-    <string name="dialog_permission_description_title_holder">Связанные</string>
-    <string name="dialog_permission_description">Нам нужно разрешение %s для корректной работы приложения. Пожалуйста, нажмите "Разрешить".</string>
-    <string name="dialog_permission_description_go_setting">Вы запретили разрешение %s, это повлияет на работу функций. Пожалуйста, включите разрешение в настройках.</string>
 
     <!-- 隐私政策 -->
     <string name="privacy_policy_content_link">«Политика конфиденциальности»</string>
     <string name="privacy_policy_content">Спасибо за использование WanAndroid!\nМы обновили «Политику конфиденциальности» в соответствии с последними требованиями:\n1. Для предоставления основных функций мы собираем и используем необходимую информацию;\n2. С вашего разрешения мы получаем доступ к хранилищу для сохранения изображений, вы можете отказаться;\n3. Мы принимаем меры для защиты вашей информации;\n4. Без вашего согласия мы не получаем, не делимся и не передаем вашу информацию третьим лицам.</string>
 
-    <string name="n_bytes" translatable="false">%d B</string>
-    <string name="n_percent" translatable="false">%d %%</string>
     <string name="download_update_failed_tips">"Не удалось загрузить, скачайте с Github: Мое - Настройки системы - О нас - Репозиторий проекта"</string>
 
     <string name="this_webpage_is_provided_by">Страница предоставлена %s</string>
@@ -207,7 +189,6 @@
     <string name="release_to_refresh">Отпустите для обновления</string>
     <string name="refresh_completed">Обновление завершено</string>
     <string name="refresh_failed">Не удалось обновить</string>
-    <string name="done">Готово</string>
     <string name="scanning_the_qr_code_requires_camera_permission">Для сканирования QR-кода требуется разрешение на камеру</string>
     <string name="click_apply">Нажмите для запроса</string>
     <string name="save_successful">Сохранено успешно</string>

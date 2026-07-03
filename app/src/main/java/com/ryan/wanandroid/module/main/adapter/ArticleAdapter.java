@@ -18,6 +18,7 @@ import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
 import com.ryan.devdroid.common.core.web.cache.HtmlCacheManager;
 import com.ryan.devdroid.common.ext.StringExtKt;
+import com.ryan.devdroid.common.utils.ImageLoader;
 import com.ryan.devdroid.common.widget.BravhLoadMoreView;
 import com.ryan.devdroid.common.widget.CollectView;
 import com.ryan.wanandroid.R;
@@ -28,7 +29,6 @@ import com.ryan.wanandroid.module.knowledge.ui.activity.KnowledgeArticleActivity
 import com.ryan.wanandroid.module.main.model.ArticleBean;
 import com.ryan.wanandroid.module.main.model.NativeAdBean;
 import com.ryan.wanandroid.utils.ArticleAndAdDiffCallback;
-import com.ryan.devdroid.common.utils.ImageLoader;
 import com.ryan.wanandroid.utils.UrlOpenUtils;
 import com.ryan.wanandroid.utils.listener.OnClickListener2;
 

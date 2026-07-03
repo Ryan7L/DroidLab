@@ -6,8 +6,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.core.router.Router;
+import com.ryan.devdroid.common.utils.CopiedTextProcessor;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.CopiedTextProcessor;
 
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.popup.PopupLayer;
@@ -35,13 +35,13 @@ public class CopiedLinkDialog extends PopupLayer {
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.INSTANCE.processed();
             }
         }, R.id.dialog_copied_link_iv_close);
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                CopiedTextProcessor.getInstance().processed();
+                CopiedTextProcessor.INSTANCE.processed();
                 Router.INSTANCE.routeTo(link);
             }
         }, R.id.dialog_copied_link_rl);

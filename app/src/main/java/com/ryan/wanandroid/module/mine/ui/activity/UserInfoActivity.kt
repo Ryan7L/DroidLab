@@ -5,13 +5,13 @@ import android.content.Intent
 import androidx.activity.viewModels
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityUserInfoBinding
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
 import com.ryan.wanandroid.module.login.model.UserEntity
 import com.ryan.wanandroid.module.login.ui.activity.AuthActivity
 import com.ryan.wanandroid.module.mine.vm.UserInfoViewModel
-import com.ryan.devdroid.common.utils.ImageLoader
 import kotlinx.coroutines.CoroutineScope
 
 /**

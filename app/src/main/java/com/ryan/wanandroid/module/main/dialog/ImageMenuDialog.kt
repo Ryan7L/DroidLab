@@ -1,6 +1,5 @@
 package com.ryan.wanandroid.module.main.dialog
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -8,16 +7,16 @@ import android.graphics.drawable.BitmapDrawable
 import android.view.Gravity
 import android.widget.TextView
 import com.github.chrisbanes.photoview.PhotoView
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.ext.gone
 import com.ryan.devdroid.common.ext.saveToGallery
 import com.ryan.devdroid.common.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.widget.SwipeLayout
-import per.goweii.anypermission.RequestListener
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import kotlin.math.max
@@ -27,18 +26,17 @@ import kotlin.math.max
  * @date 2020/3/7
  */
 class ImageMenuDialog(
-        private val context: Context,
-        private val bitmap: Bitmap,
-        private val qrcode: String?
+    private val context: Context, private val bitmap: Bitmap, private val qrcode: String?
 ) : DialogLayer(context) {
-
+    
     companion object {
         fun create(context: Context, iv: PhotoView, onCreate: (ImageMenuDialog) -> Unit) {
             try {
                 val drawable = iv.drawable ?: return
                 val bd = drawable as BitmapDrawable
                 val bitmap = bd.bitmap ?: return
-                val scale: Float = max(720F / bitmap.width.toFloat(), 720F / bitmap.height.toFloat())
+                val scale: Float =
+                    max(720F / bitmap.width.toFloat(), 720F / bitmap.height.toFloat())
                 val newBitmap = if (scale < 1F) {
                     val w = (bitmap.width * scale).toInt()
                     val h = (bitmap.height * scale).toInt()
@@ -62,7 +60,7 @@ class ImageMenuDialog(
             }
         }
     }
-
+    
     init {
         setBackgroundDimAmount(0.3F)
         setContentView(R.layout.dialog_image_menu)
@@ -70,10 +68,10 @@ class ImageMenuDialog(
         setGravity(Gravity.BOTTOM)
         addOnClickToDismissListener(R.id.dialog_image_menu_iv_dismiss)
     }
-
+    
     private val tv_save by lazy { requireView<TextView>(R.id.dialog_image_menu_tv_save) }
     private val tv_qrcode by lazy { requireView<TextView>(R.id.dialog_image_menu_tv_qrcode) }
-
+    
     @SuppressLint("ClickableViewAccessibility")
     override fun onAttach() {
         super.onAttach()
@@ -91,19 +89,23 @@ class ImageMenuDialog(
             dismiss()
         }
     }
-
+    
     private fun saveBitmap(bitmap: Bitmap) {
-        PermissionUtils.request(object : RequestListener {
-            override fun onSuccess() {
-               
-                if ( bitmap.saveToGallery(activity,"wanandroid_article_image_" + System.currentTimeMillis()) != null) {
-                    ToastMaker.showShort(activity.getString(R.string.save_successful))
-                } else {
-                    ToastMaker.showShort(activity.getString(R.string.save_failed))
+        XXPermissions.with(activity)
+            .permission(PermissionLists.getManageExternalStoragePermission())
+            .request { granted, denied ->
+                if (denied.isEmpty()) {
+                    bitmap.saveToGallery(
+                        activity,
+                        "wanandroid_article_image_${System.currentTimeMillis()}"
+                    )?.let {
+                        ToastMaker.showShort(activity.getString(R.string.save_successful))
+                    } ?: run {
+                        ToastMaker.showShort(activity.getString(R.string.save_failed))
+                    }
                 }
+                bitmap.recycle()
             }
-
-            override fun onFailed() {}
-        }, context, 0, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        
     }
 }

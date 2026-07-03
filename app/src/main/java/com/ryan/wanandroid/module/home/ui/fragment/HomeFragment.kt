@@ -22,6 +22,7 @@ import com.ryan.devdroid.common.core.glide.transformation.BlurTransformation
 import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.utils.ScrollTop
 import com.ryan.devdroid.common.utils.smoothScrollTop
@@ -53,7 +54,6 @@ import com.ryan.wanandroid.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider
 import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.DarkModeUtils
-import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.SettingUtils

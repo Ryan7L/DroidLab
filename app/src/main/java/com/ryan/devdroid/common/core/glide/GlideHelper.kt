@@ -23,8 +23,6 @@ import com.bumptech.glide.request.transition.Transition
 import com.ryan.devdroid.common.core.glide.progress.OnProgressListener
 import com.ryan.devdroid.common.core.glide.progress.ProgressInterceptor
 import com.ryan.devdroid.common.utils.AppContextHolder
-import com.ryan.wanandroid.utils.listener.SimpleCallback
-import com.ryan.wanandroid.utils.listener.SimpleListener
 
 /**
  * Glide 图片加载框架的帮助类（Kotlin 版）

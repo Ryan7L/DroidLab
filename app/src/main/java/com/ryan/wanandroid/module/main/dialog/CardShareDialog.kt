@@ -1,36 +1,26 @@
 package com.ryan.wanandroid.module.main.dialog
 
-import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorSet
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatActivity
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.ext.saveToGallery
 import com.ryan.devdroid.common.ext.share
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.permission.PermissionUtils
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
 
 class CardShareDialog(
-        context: Context,
-        private var layoutId: Int,
-        private var bindData: (View) -> Unit
+    context: Context, private var layoutId: Int, private var bindData: (View) -> Unit
 ) : per.goweii.anylayer.dialog.DialogLayer(context), Layer.AnimatorCreator {
-    private val reqCodePermission = 99
-    private var runtimeRequester: RuntimeRequester? = null
-    private var permissionFragment: PermissionFragment? = null
-
+    
     init {
         setContentView(R.layout.dialog_card_share)
         setBackgroundDimDefault()
@@ -50,7 +40,7 @@ class CardShareDialog(
             createCardBitmap()?.let { shareBitmap(it) }
         }, R.id.dialog_card_share_iv_share)
     }
-
+    
     override fun createInAnimator(target: View): Animator {
         val nsv_card = requireView<View>(R.id.dialog_card_share_srl_card)
         val ll_btn = requireView<View>(R.id.dialog_card_share_ll_btn)
@@ -58,14 +48,14 @@ class CardShareDialog(
         val ll_share = requireView<View>(R.id.dialog_card_share_ll_share)
         val animator = AnimatorSet()
         animator.playTogether(
-                AnimatorHelper.createAlphaInAnim(nsv_card),
-                AnimatorHelper.createAlphaInAnim(ll_btn),
-                AnimatorHelper.createZoomAlphaInAnim(ll_album, 0.6F),
-                AnimatorHelper.createZoomAlphaInAnim(ll_share, 0.6F)
+            AnimatorHelper.createAlphaInAnim(nsv_card),
+            AnimatorHelper.createAlphaInAnim(ll_btn),
+            AnimatorHelper.createZoomAlphaInAnim(ll_album, 0.6F),
+            AnimatorHelper.createZoomAlphaInAnim(ll_share, 0.6F)
         )
         return animator
     }
-
+    
     override fun createOutAnimator(target: View): Animator {
         val nsv_card = requireView<View>(R.id.dialog_card_share_srl_card)
         val ll_btn = requireView<View>(R.id.dialog_card_share_ll_btn)
@@ -73,14 +63,14 @@ class CardShareDialog(
         val ll_share = requireView<View>(R.id.dialog_card_share_ll_share)
         val animator = AnimatorSet()
         animator.playTogether(
-                AnimatorHelper.createAlphaOutAnim(nsv_card),
-                AnimatorHelper.createAlphaOutAnim(ll_btn),
-                AnimatorHelper.createZoomAlphaOutAnim(ll_album, 0.6F),
-                AnimatorHelper.createZoomAlphaOutAnim(ll_share, 0.6F)
+            AnimatorHelper.createAlphaOutAnim(nsv_card),
+            AnimatorHelper.createAlphaOutAnim(ll_btn),
+            AnimatorHelper.createZoomAlphaOutAnim(ll_album, 0.6F),
+            AnimatorHelper.createZoomAlphaOutAnim(ll_share, 0.6F)
         )
         return animator
     }
-
+    
     override fun onAttach() {
         super.onAttach()
         val fl_card = requireView<ViewGroup>(R.id.dialog_card_share_ll_card)
@@ -90,14 +80,13 @@ class CardShareDialog(
         fl_card.addView(view)
         bindData.invoke(view)
     }
-
+    
     override fun onDetach() {
         super.onDetach()
         val fl_card = requireView<ViewGroup>(R.id.dialog_card_share_ll_card)
         fl_card.removeAllViews()
-        permissionFragment?.removeFromActivity(activity)
     }
-
+    
     private fun createCardBitmap(): Bitmap? {
         val fl_card = requireView<ViewGroup>(R.id.dialog_card_share_ll_card)
         if (fl_card.childCount == 0) return null
@@ -107,59 +96,30 @@ class CardShareDialog(
         view.draw(canvas)
         return bitmap
     }
-
+    
     private fun shareBitmap(bitmap: Bitmap) {
         bitmap.share(activity)
     }
-
+    
     private fun saveBitmap(bitmap: Bitmap) {
-        runtimeRequester = PermissionUtils.request(object : RequestListener {
-            override fun onSuccess() {
-                if (bitmap.saveToGallery(activity,"wanandroid_app_" + System.currentTimeMillis())!= null) {
-                    ToastMaker.showShort(activity.getString(R.string.save_successful))
+        XXPermissions.with(activity)
+            .permission(PermissionLists.getManageExternalStoragePermission())
+            .request { granted, denied ->
+                if (denied.isEmpty()) {
+                    bitmap.saveToGallery(activity, "wanandroid_app_${System.currentTimeMillis()}")
+                        ?.let {
+                            ToastMaker.showShort(activity.getString(R.string.save_successful))
+                        } ?: run {
+                        ToastMaker.showShort(activity.getString(R.string.save_failed))
+                    }
                 } else {
-                    ToastMaker.showShort(activity.getString(R.string.save_failed))
+                    ToastMaker.showShort(activity.getString(R.string.authorization_failed))
                 }
                 bitmap.recycle()
             }
-
-            override fun onFailed() {
-                ToastMaker.showShort(activity.getString(R.string.authorization_failed))
-                bitmap.recycle()
-            }
-        }, activity, reqCodePermission, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        permissionFragment = PermissionFragment.findOrAddToActivity(activity)
-        permissionFragment?.onActivityResult = {
-            runtimeRequester?.onActivityResult(it)
-        }
+        
+        
     }
-
-    private class PermissionFragment : androidx.fragment.app.Fragment() {
-        var onActivityResult: ((requestCode: Int) -> Unit)? = null
-
-        companion object {
-            fun findOrAddToActivity(activity: Activity): PermissionFragment {
-                activity as AppCompatActivity
-                activity.supportFragmentManager.findFragmentByTag(PermissionFragment::class.java.name)
-                        ?.let { return it as PermissionFragment }
-                return PermissionFragment().also { fg ->
-                    activity.supportFragmentManager.beginTransaction().apply {
-                        add(fg, PermissionFragment::class.java.name)
-                    }.commitNowAllowingStateLoss()
-                }
-            }
-        }
-
-        fun removeFromActivity(activity: Activity) {
-            activity as AppCompatActivity
-            activity.supportFragmentManager.beginTransaction().apply {
-                remove(this@PermissionFragment)
-            }.commitNowAllowingStateLoss()
-        }
-
-        override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-            super.onActivityResult(requestCode, resultCode, data)
-            onActivityResult?.invoke(requestCode)
-        }
-    }
+    
+    
 }

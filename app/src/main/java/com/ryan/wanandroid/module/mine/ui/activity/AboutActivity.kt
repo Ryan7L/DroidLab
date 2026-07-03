@@ -1,6 +1,5 @@
 package com.ryan.wanandroid.module.mine.ui.activity
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -11,6 +10,8 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.AppManager
@@ -21,7 +22,6 @@ import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.core.permission.PermissionUtils
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
 import com.ryan.wanandroid.module.main.dialog.CardShareDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
@@ -31,28 +31,25 @@ import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
 
 class AboutActivity : BaseMvvmActivity() {
-
+    
     override val vb: ActivityAboutBinding by viewBinding(ActivityAboutBinding::inflate)
     override val vm: AboutViewModel by viewModels()
-
+    
     companion object {
         private const val UPDATE_TYPE_REFRESH = 1
         private const val UPDATE_TYPE_NOTICE = 2
         private const val UPDATE_TYPE_SHARE = 3
-        private const val REQ_CODE_PERMISSION = 1
-
+        
         @JvmStatic
         fun start(context: Context) {
             context.startActivity(Intent(context, AboutActivity::class.java))
         }
     }
-
+    
     private lateinit var abc: ActionBarCommon
     private lateinit var tv_update: TextView
     private lateinit var tv_version_name: TextView
@@ -60,10 +57,8 @@ class AboutActivity : BaseMvvmActivity() {
     private lateinit var tv_about: TextView
     private lateinit var tv_github: TextView
     private lateinit var lav: LogoAnimView
-
-    private var mRuntimeRequester: RuntimeRequester? = null
-
-
+    
+    
     override fun initViews() {
         abc = vb.abc
         tv_update = vb.tvUpdate
@@ -72,44 +67,44 @@ class AboutActivity : BaseMvvmActivity() {
         tv_about = vb.tvAbout
         tv_github = vb.tvGithub
         lav = vb.lav
-
+        
         vb.llUpdate.setOnClickListener(this)
         vb.llWeb.setOnClickListener(this)
         vb.llAbout.setOnClickListener(this)
         vb.llGithub.setOnClickListener(this)
         vb.llBeta.setOnClickListener(this)
-
+        
         abc.setOnRightIconClickListener { vm.update(UPDATE_TYPE_SHARE) }
-
+        
         ViewCompat.setOnApplyWindowInsetsListener(vb.root) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             vb.root.setPadding(0, 0, 0, b)
             insets
         }
     }
-
+    
     override fun loadData() {
         tv_version_name.text = "${AppManager.versionName}(${AppManager.versionCode})"
         vm.update(UPDATE_TYPE_REFRESH)
     }
-
+    
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         lav.randomBlink()
     }
-
+    
     override fun onSingleClick(v: View?) {
         when (v?.id) {
             R.id.ll_update -> vm.update(UPDATE_TYPE_NOTICE)
             R.id.ll_web -> UrlOpenUtils.Companion.with("https://www.wanandroid.com")
                 .title(tv_web.text.toString()).open(this)
-
+            
             R.id.ll_about -> UrlOpenUtils.Companion.with("https://www.wanandroid.com/about")
                 .title(tv_about.text.toString()).open(this)
-
+            
             R.id.ll_github -> UrlOpenUtils.Companion.with("https://github.com/goweii/WanAndroid")
                 .title(tv_github.text.toString()).open(this)
-
+            
             R.id.ll_beta -> {
                 val msg = getString(R.string.apply_for_a_closed_beta_msg)
                 TipDialog.with(this).title(getString(R.string.apply_for_a_closed_beta)).message(msg)
@@ -117,18 +112,17 @@ class AboutActivity : BaseMvvmActivity() {
             }
         }
     }
-
-
+    
+    
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        mRuntimeRequester?.onActivityResult(requestCode)
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.appVersionEvent.collectIn(scope) {
-
+            
             it.result.onSuccess { data ->
                 updateSuccess(data, it.updateType)
             }.onFailure {
@@ -143,7 +137,7 @@ class AboutActivity : BaseMvvmActivity() {
             }
         }
     }
-
+    
     private fun updateSuccess(data: UpdateBean, updateType: Int) {
 //        LogUtils.i("AboutActivity", "updateSuccess")
         if (UpdateUtils.getInstance().isNewest(data)) {
@@ -160,13 +154,13 @@ class AboutActivity : BaseMvvmActivity() {
             }
         }
     }
-
+    
     private fun updateFailed() {
 //        LogUtils.i("AboutActivity", "updateFailed")
         tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
         tv_update.text = getString(R.string.this_is_the_latest_version)
     }
-
+    
     private fun betaUpdateSuccess(data: UpdateBean, updateType: Int) {
 //        LogUtils.i("AboutActivity", "betaUpdateSuccess")
         if (UpdateUtils.getInstance().isNewest(data)) {
@@ -184,7 +178,7 @@ class AboutActivity : BaseMvvmActivity() {
             }
         }
     }
-
+    
     private fun betaUpdateFailed(updateType: Int) {
 //        LogUtils.i("AboutActivity", "betaUpdateFailed")
         tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
@@ -193,7 +187,7 @@ class AboutActivity : BaseMvvmActivity() {
             ToastMaker.showShort(getString(R.string.this_is_the_latest_version))
         }
     }
-
+    
     private fun showUpdateDialog(data: UpdateBean, isBeta: Boolean) {
         UpdateDialog.with(this).setTest(isBeta).setUrl(data.url).setUrlBackup(data.url_backup)
             .setVersionCode(data.version_code).setVersionName(data.version_name)
@@ -202,30 +196,25 @@ class AboutActivity : BaseMvvmActivity() {
                 override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
                     download(url, urlBackup, isForce)
                 }
-
+                
                 override fun onIgnore(versionName: String, versionCode: Int) {
                     if (isBeta) UpdateUtils.getInstance().ignoreBeta(versionName, versionCode)
                     else UpdateUtils.getInstance().ignore(versionCode)
                 }
             }).show()
     }
-
+    
     private fun download(url: String, urlBackup: String, isForce: Boolean) {
-        mRuntimeRequester = PermissionUtils.request(
-            object : RequestListener {
-                override fun onSuccess() {
+        
+        XXPermissions.with(this).permission(PermissionLists.getManageExternalStoragePermission())
+            .request { permissions, grantedList ->
+                if (grantedList.isEmpty()) {
                     DownloadDialog.with(this@AboutActivity, isForce, url, urlBackup, null)
                 }
-
-                override fun onFailed() {}
-            },
-            this,
-            REQ_CODE_PERMISSION,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        )
+                
+            }
     }
-
+    
     @SuppressLint("DefaultLocale")
     private fun showShareDialog(data: UpdateBean) {
         CardShareDialog(this, R.layout.layout_app_qrcode_share) { view ->

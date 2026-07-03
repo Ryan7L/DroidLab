@@ -39,6 +39,7 @@ public class ToastMaker {
 
     @SuppressLint("ShowToast")
     public static void init(Context appContext) {
+
         sContext = appContext.getApplicationContext();
         sHandler = new Handler(appContext.getMainLooper()) {
             @Override
@@ -55,20 +56,13 @@ public class ToastMaker {
 
     public static void showShort(CharSequence message) {
         if (TextUtils.isEmpty(message)) return;
-        AnyLayer.toast()
-                .setMessage(message)
-                .setRemoveOthers(true)
-                .setDuration(2000)
-                .setGravity(Gravity.CENTER)
-                .setContentView(R.layout.basic_ui_toast)
-                .addOnBindDataListener(new Layer.OnBindDataListener() {
-                    @Override
-                    public void onBindData(@NonNull Layer layer) {
-                        TextView textView = layer.requireView(R.id.basic_ui_toast_msg);
-                        textView.setText(message);
-                    }
-                })
-                .show();
+        AnyLayer.toast().setMessage(message).setRemoveOthers(true).setDuration(2000).setGravity(Gravity.CENTER).setContentView(R.layout.basic_ui_toast).addOnBindDataListener(new Layer.OnBindDataListener() {
+            @Override
+            public void onBindData(@NonNull Layer layer) {
+                TextView textView = layer.requireView(R.id.basic_ui_toast_msg);
+                textView.setText(message);
+            }
+        }).show();
     }
 
     @SuppressLint("ShowToast")
