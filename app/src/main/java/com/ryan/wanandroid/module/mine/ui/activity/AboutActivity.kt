@@ -23,9 +23,9 @@ import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
+import com.ryan.wanandroid.model.UpdateBean
 import com.ryan.wanandroid.module.main.dialog.CardShareDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
-import com.ryan.wanandroid.model.UpdateBean
 import com.ryan.wanandroid.module.mine.vm.AboutViewModel
 import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils

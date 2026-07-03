@@ -16,11 +16,11 @@ class ProgressInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val response = chain.proceed(request)
-        val url = request.url().toString()
+        val url = request.url.toString()
         val progressListener = getProgressListener(url)
         val responseListener = progressListener?.let { OnProgressResponseListener(it) }
         return response.newBuilder()
-            .body(ProgressResponseBody(url, response.body(), responseListener))
+            .body(ProgressResponseBody(url, response.body, responseListener))
             .build()
     }
 

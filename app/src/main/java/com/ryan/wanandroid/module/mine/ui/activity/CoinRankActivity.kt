@@ -12,9 +12,9 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.widget.BravhLoadMoreView
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
-import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.model.CoinInfoBean
 import com.ryan.wanandroid.model.CoinRankBean
+import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.module.mine.adapter.CoinRankAdapter
 import com.ryan.wanandroid.module.mine.vm.CoinRankViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils

@@ -6,9 +6,9 @@ import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.KnowledgeRequest
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.ArticleListBean
+import com.ryan.wanandroid.model.KnowledgeRequest
 import com.ryan.wanandroid.model.MainRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

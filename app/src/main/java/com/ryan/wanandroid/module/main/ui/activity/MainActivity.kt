@@ -19,8 +19,8 @@ import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
-import com.ryan.wanandroid.module.explore.ExploreFragment
 import com.ryan.wanandroid.model.ConfigBean
+import com.ryan.wanandroid.module.explore.ExploreFragment
 import com.ryan.wanandroid.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.module.main.vm.MainViewModel
 import com.ryan.wanandroid.utils.ConfigUtils

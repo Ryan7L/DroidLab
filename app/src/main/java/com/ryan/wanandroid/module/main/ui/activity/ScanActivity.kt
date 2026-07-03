@@ -1,9 +1,7 @@
 package com.ryan.wanandroid.module.main.ui.activity
 
-import android.Manifest
 import android.animation.Animator
 import android.animation.ObjectAnimator
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent

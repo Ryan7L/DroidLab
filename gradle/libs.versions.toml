@@ -15,6 +15,9 @@ consecutivescroller = "4.6.4"
 codex = "1.0.0"
 androidx = "1.18.0"
 cropimageview = "1.2.1"
+okhttpBom = "5.4.0"
+retrofit = "3.0.0"
+kotlinxSerializationJson = "1.10.0"
 disklrucache = "2.0.2"
 eventbus = "3.3.1"
 flexbox = "2.0.1"
@@ -130,7 +133,13 @@ reveallayout = { module = "com.github.goweii:RevealLayout", version.ref = "revea
 startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup" }
 webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 xxpermissions = { module = "com.github.getActivity:XXPermissions", version.ref = "xxpermissions" }
+okhttp-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor" }
+okhttp = { module = "com.squareup.okhttp3:okhttp" }
+okhttp-bom = { module = "com.squareup.okhttp3:okhttp-bom", version.ref = "okhttpBom" }
+retrofit-converter-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }

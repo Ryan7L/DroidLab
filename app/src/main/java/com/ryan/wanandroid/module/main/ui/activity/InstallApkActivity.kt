@@ -6,9 +6,6 @@ import android.os.Bundle
 import android.os.PersistableBundle
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.hjq.permissions.XXPermissions
-import com.ryan.devdroid.common.utils.ActivityStackManager
-import com.ryan.wanandroid.utils.ThemeUtils
 import java.io.File
 
 class InstallApkActivity : AppCompatActivity() {

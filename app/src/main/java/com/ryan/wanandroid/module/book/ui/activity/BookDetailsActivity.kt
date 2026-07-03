@@ -16,9 +16,9 @@ import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
 import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
-import com.ryan.wanandroid.module.book.adapter.BookChapterAdapter
 import com.ryan.wanandroid.model.BookBean
 import com.ryan.wanandroid.model.BookChapterBean
+import com.ryan.wanandroid.module.book.adapter.BookChapterAdapter
 import com.ryan.wanandroid.module.book.vm.BookDetailViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toContent

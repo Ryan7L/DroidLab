@@ -8,6 +8,7 @@ import okio.ForwardingSource
 import okio.Okio
 import okio.Source
 import okio.Timeout
+import okio.buffer
 
 /**
  * 包装 OkHttp 的 [ResponseBody]，在读取数据流的过程中回调下载进度
@@ -23,7 +24,7 @@ class ProgressResponseBody(
 
     // 懒加载包装后的数据源，保证只被包装一次
     private val bufferedSource: BufferedSource by lazy {
-        Okio.buffer(wrap(responseBody!!.source()))
+        wrap(responseBody!!.source()).buffer()
     }
 
     override fun contentType(): MediaType? = responseBody?.contentType()

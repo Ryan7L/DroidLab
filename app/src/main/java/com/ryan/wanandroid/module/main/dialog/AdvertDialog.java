@@ -23,8 +23,8 @@ import com.ryan.devdroid.common.layout.ParallaxStackLayout;
 import com.ryan.devdroid.common.utils.ImageLoader;
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.ImageBean;
 import com.ryan.wanandroid.model.AdvertBean;
+import com.ryan.wanandroid.model.ImageBean;
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils;
 
 import java.util.List;

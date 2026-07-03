@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.legacy.kapt)
     id ("kotlin-parcelize")
+    alias(libs.plugins.kotlin.serialization)
     // id("bugly")
 }
 
@@ -267,4 +268,11 @@ dependencies {
     }
     implementation(libs.xxpermissions)
     implementation(libs.xlog)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.persistentcookiejar)
 }

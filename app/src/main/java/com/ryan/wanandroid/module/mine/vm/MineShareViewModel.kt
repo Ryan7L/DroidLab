@@ -10,8 +10,8 @@ import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.model.MainRequest
-import com.ryan.wanandroid.model.UserPageBean
 import com.ryan.wanandroid.model.MineRequest
+import com.ryan.wanandroid.model.UserPageBean
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

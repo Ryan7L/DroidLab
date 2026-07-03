@@ -13,10 +13,10 @@ import com.ryan.wanandroid.core.adapter.MultiFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import com.ryan.wanandroid.event.ScrollTopEvent
-import com.ryan.wanandroid.module.knowledge.ui.fragment.KnowledgeArticleFragment
-import com.ryan.wanandroid.module.knowledge.vm.KnowledgeViewModel
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.ChapterBean
+import com.ryan.wanandroid.module.knowledge.ui.fragment.KnowledgeArticleFragment
+import com.ryan.wanandroid.module.knowledge.vm.KnowledgeViewModel
 import com.ryan.wanandroid.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.listener.SimpleCallback
