@@ -31,13 +31,12 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
-import com.ryan.wanandroid.module.mine.model.AboutMeBean
+import com.ryan.wanandroid.model.AboutMeBean
 import com.ryan.wanandroid.module.mine.vm.AboutMeViewModel
 import com.ryan.wanandroid.utils.AppOpenUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
-import per.goweii.anypermission.RuntimeRequester
 import per.goweii.percentimageview.percentimageview.PercentImageView
 
 class AboutMeActivity : BaseMvvmActivity() {
@@ -76,7 +75,6 @@ class AboutMeActivity : BaseMvvmActivity() {
     private var aboutMeBean: AboutMeBean? = null
     
     
-    private var mRuntimeRequester: RuntimeRequester? = null
     
     
     override fun initViews() {
@@ -148,12 +146,6 @@ class AboutMeActivity : BaseMvvmActivity() {
             
             R.id.piv_wx_qrcode -> saveQrCode(QrCodeType.WX_QRCODE)
         }
-    }
-    
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        mRuntimeRequester?.onActivityResult(requestCode)
     }
     
     private fun changeVisible(visible: Int, vararg views: View) {

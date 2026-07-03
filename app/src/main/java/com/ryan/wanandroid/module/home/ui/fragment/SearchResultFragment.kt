@@ -14,8 +14,8 @@ import com.ryan.wanandroid.databinding.FragmentSearchResultBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleBean
-import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.model.ArticleBean
+import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener

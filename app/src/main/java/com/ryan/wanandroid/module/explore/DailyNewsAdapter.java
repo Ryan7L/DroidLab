@@ -15,6 +15,7 @@ import com.ryan.devdroid.common.core.web.cache.HtmlCacheManager;
 import com.ryan.devdroid.common.widget.BravhLoadMoreView;
 import com.ryan.devdroid.common.widget.CollectView;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.model.DailyNewsBean;
 
 import java.util.List;
 

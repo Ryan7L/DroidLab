@@ -12,7 +12,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.book.model.BookChapterBean;
+import com.ryan.wanandroid.model.BookChapterBean;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

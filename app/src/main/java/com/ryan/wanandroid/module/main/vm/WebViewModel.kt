@@ -11,10 +11,10 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.main.model.ArticleBean
-import com.ryan.wanandroid.module.main.model.CollectArticleEntity
-import com.ryan.wanandroid.module.main.model.CollectionLinkBean
-import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.model.ArticleBean
+import com.ryan.wanandroid.model.CollectArticleEntity
+import com.ryan.wanandroid.model.CollectionLinkBean
+import com.ryan.wanandroid.model.MainRequest
 import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.flow.MutableSharedFlow

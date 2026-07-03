@@ -12,7 +12,7 @@ import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
 import com.ryan.wanandroid.module.knowledge.adapter.KnowledgeAdapter
 import com.ryan.wanandroid.module.knowledge.ui.activity.KnowledgeArticleActivity
 import com.ryan.wanandroid.module.knowledge.vm.KnowledgeViewModel
-import com.ryan.wanandroid.module.main.model.ChapterBean
+import com.ryan.wanandroid.model.ChapterBean
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.CoroutineScope

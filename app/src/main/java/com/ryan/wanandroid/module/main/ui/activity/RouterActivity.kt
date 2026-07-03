@@ -65,9 +65,8 @@ class RouterActivity : AppCompatActivity(), SwipeBackAbility.Direction, Runnable
     }
 
     private fun parseIntent(intent: Intent) {
-        val action = intent.action
+        val action = intent.action ?: return
 //        LogUtils.d(TAG, "action=${intent.action}")
-        if (action == null) return
         when (action) {
             Intent.ACTION_VIEW -> handleOpenUrl(intent.data)
             Intent.ACTION_SEND -> handleShareText(intent.getStringExtra(Intent.EXTRA_TEXT))

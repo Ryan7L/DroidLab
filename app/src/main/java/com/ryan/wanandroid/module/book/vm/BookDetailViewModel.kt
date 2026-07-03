@@ -5,9 +5,9 @@ import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.book.model.BookChapterBean
-import com.ryan.wanandroid.module.book.model.BookRequest
-import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.model.BookChapterBean
+import com.ryan.wanandroid.model.ArticleListBean
+import com.ryan.wanandroid.model.BookRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

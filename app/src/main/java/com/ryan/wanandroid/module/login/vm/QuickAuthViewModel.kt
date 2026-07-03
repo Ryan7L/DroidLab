@@ -8,10 +8,10 @@ import com.ryan.devdroid.common.ext.encodeBase64ToString
 import com.ryan.devdroid.common.utils.SPUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.login.model.LoginBean
-import com.ryan.wanandroid.module.login.model.LoginInfoEntity
-import com.ryan.wanandroid.module.login.model.LoginRequest
-import com.ryan.wanandroid.module.login.model.UserEntity
+import com.ryan.wanandroid.model.LoginBean
+import com.ryan.wanandroid.model.LoginInfoEntity
+import com.ryan.wanandroid.model.LoginRequest
+import com.ryan.wanandroid.model.UserEntity
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

@@ -30,7 +30,7 @@ import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
 import com.ryan.wanandroid.module.main.dialog.WebGuideDialog
 import com.ryan.wanandroid.module.main.dialog.WebMenuDialog
 import com.ryan.wanandroid.module.main.dialog.WebQuickDialog
-import com.ryan.wanandroid.module.main.model.CollectArticleEntity
+import com.ryan.wanandroid.model.CollectArticleEntity
 import com.ryan.wanandroid.module.main.vm.WebViewModel
 import com.ryan.wanandroid.utils.GuideSPUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2

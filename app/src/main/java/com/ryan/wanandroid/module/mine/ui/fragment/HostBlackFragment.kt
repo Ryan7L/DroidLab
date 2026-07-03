@@ -12,9 +12,9 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.FragmentHostInterruptBinding
+import com.ryan.wanandroid.model.HostEntity
 import com.ryan.wanandroid.module.mine.adapter.HostInterruptAdapter
 import com.ryan.wanandroid.module.mine.dialog.AddHostDialog
-import com.ryan.wanandroid.module.mine.model.HostEntity
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2
 import com.ryan.wanandroid.utils.listener.SimpleCallback

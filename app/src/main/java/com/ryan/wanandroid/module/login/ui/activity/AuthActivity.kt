@@ -24,7 +24,7 @@ import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
 import com.ryan.wanandroid.event.LoginEvent
-import com.ryan.wanandroid.module.login.model.LoginInfoEntity
+import com.ryan.wanandroid.model.LoginInfoEntity
 import com.ryan.wanandroid.module.login.vm.AuthResult
 import com.ryan.wanandroid.module.login.vm.AuthViewModel
 import per.goweii.swipeback.SwipeBackAbility

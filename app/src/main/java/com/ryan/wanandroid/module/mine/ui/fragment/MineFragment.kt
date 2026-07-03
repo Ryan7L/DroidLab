@@ -20,7 +20,7 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
-import com.ryan.wanandroid.module.mine.model.UserInfoBean
+import com.ryan.wanandroid.model.UserInfoBean
 import com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity
 import com.ryan.wanandroid.module.mine.ui.activity.CoinActivity
 import com.ryan.wanandroid.module.mine.ui.activity.CollectionActivity

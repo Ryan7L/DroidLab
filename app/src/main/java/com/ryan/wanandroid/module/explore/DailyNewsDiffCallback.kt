@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.module.explore
 
+import com.ryan.wanandroid.model.DailyNewsBean
+
 /**
  * @author CuiZhen
  * @date 2020/3/7

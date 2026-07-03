@@ -3,7 +3,7 @@ package com.ryan.wanandroid.module.mine.adapter;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.mine.model.CoinRecordBean;
+import com.ryan.wanandroid.model.CoinRecordBean;
 
 /**
  * @author CuiZhen

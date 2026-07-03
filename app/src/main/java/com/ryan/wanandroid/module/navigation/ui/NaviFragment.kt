@@ -9,8 +9,8 @@ import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
+import com.ryan.wanandroid.model.NaviBean
 import com.ryan.wanandroid.module.navigation.adapter.NaviAdapter
-import com.ryan.wanandroid.module.navigation.model.NaviBean
 import com.ryan.wanandroid.module.navigation.vm.NaviViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils

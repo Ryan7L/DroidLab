@@ -18,8 +18,8 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.module.knowledge.vm.KnowledgeArticleViewModel
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleListBean
-import com.ryan.wanandroid.module.main.model.ChapterBean
+import com.ryan.wanandroid.model.ArticleListBean
+import com.ryan.wanandroid.model.ChapterBean
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.listener.SimpleListener

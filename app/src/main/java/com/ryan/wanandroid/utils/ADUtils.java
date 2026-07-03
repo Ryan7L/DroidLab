@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils;
 
 import com.ryan.devdroid.common.utils.SPUtils;
-import com.ryan.wanandroid.module.main.model.AdvertBean;
+import com.ryan.wanandroid.model.AdvertBean;
 
 import java.util.Date;
 

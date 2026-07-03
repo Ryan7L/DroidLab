@@ -5,7 +5,7 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.ActivityArticleListBinding
-import com.ryan.wanandroid.module.main.model.ChapterBean
+import com.ryan.wanandroid.model.ChapterBean
 
 /**
  * @author CuiZhen

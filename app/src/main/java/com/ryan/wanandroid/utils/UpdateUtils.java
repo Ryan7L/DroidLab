@@ -5,7 +5,7 @@ import androidx.annotation.NonNull;
 import com.ryan.devdroid.common.utils.AppManager;
 import com.ryan.devdroid.common.utils.SPUtils;
 import com.ryan.wanandroid.BuildConfig;
-import com.ryan.wanandroid.module.main.model.UpdateBean;
+import com.ryan.wanandroid.model.UpdateBean;
 
 import java.util.Date;
 

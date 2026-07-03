@@ -15,7 +15,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
-import com.ryan.wanandroid.module.home.model.HotKeyBean
+import com.ryan.wanandroid.model.HotKeyBean
 import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.module.home.vm.SearchViewModel
 import com.ryan.wanandroid.utils.SettingUtils

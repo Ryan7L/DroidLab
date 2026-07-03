@@ -8,7 +8,7 @@ import com.daimajia.swipe.SwipeLayout
 import com.daimajia.swipe.SwipeLayout.SwipeListener
 import com.ryan.devdroid.common.ext.removeAllBlank
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.module.mine.model.MessageBean
+import com.ryan.wanandroid.model.MessageBean
 
 /**
  * @author CuiZhen

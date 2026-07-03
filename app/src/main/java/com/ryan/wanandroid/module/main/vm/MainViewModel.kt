@@ -6,10 +6,10 @@ import com.ryan.wanandroid.db.executor.ReadLaterExecutor
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.main.model.AdvertBean
-import com.ryan.wanandroid.module.main.model.ConfigBean
-import com.ryan.wanandroid.module.main.model.MainRequest
-import com.ryan.wanandroid.module.main.model.UpdateBean
+import com.ryan.wanandroid.model.AdvertBean
+import com.ryan.wanandroid.model.ConfigBean
+import com.ryan.wanandroid.model.MainRequest
+import com.ryan.wanandroid.model.UpdateBean
 import com.ryan.wanandroid.utils.ConfigUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

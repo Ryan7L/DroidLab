@@ -3,8 +3,8 @@ package com.ryan.wanandroid.module.mine.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.mine.model.MineRequest
-import com.ryan.wanandroid.module.mine.model.UserInfoBean
+import com.ryan.wanandroid.model.MineRequest
+import com.ryan.wanandroid.model.UserInfoBean
 import com.ryan.wanandroid.utils.UserUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -10,9 +10,9 @@ import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentMessageUnreadBinding
 import com.ryan.wanandroid.event.MessageDeleteEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
-import com.ryan.wanandroid.module.main.model.ListBean
+import com.ryan.wanandroid.model.ListBean
 import com.ryan.wanandroid.module.mine.adapter.MessageUnreadAdapter
-import com.ryan.wanandroid.module.mine.model.MessageBean
+import com.ryan.wanandroid.model.MessageBean
 import com.ryan.wanandroid.module.mine.vm.MessageViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils

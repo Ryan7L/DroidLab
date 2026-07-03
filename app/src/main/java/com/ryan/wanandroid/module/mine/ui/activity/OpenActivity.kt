@@ -12,7 +12,7 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.ActivityOpenBinding
-import com.ryan.wanandroid.module.mine.model.OpenEntity
+import com.ryan.wanandroid.model.OpenEntity
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 

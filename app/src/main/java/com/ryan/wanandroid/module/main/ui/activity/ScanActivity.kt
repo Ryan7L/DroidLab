@@ -13,6 +13,8 @@ import android.net.Uri
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.viewModels
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.ext.gone
 import com.ryan.devdroid.common.ext.invisible
 import com.ryan.devdroid.common.ext.viewBinding
@@ -23,9 +25,6 @@ import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.ActivityScanBinding
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import per.goweii.anypermission.AnyPermission
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.decorator.beep.BeepDecorator
 import per.goweii.codex.decorator.gesture.GestureDecorator
@@ -72,7 +71,6 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
         }
     }
     
-    private var mRuntimeRequester: RuntimeRequester? = null
     private var tvTipAnim: Animator? = null
     
     private var codeScanner: CodeScanner? = null
@@ -136,40 +134,14 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
     }
     
     private fun startScan() {
-        mRuntimeRequester = AnyPermission.with(this).runtime(REQ_CODE_PERMISSION_CAMERA)
-            .permissions(Manifest.permission.CAMERA).onBeforeRequest { _, executor ->
-                showTip(
-                    getString(R.string.scanning_the_qr_code_requires_camera_permission),
-                    getString(R.string.click_apply),
-                    {
-                        hideTip()
-                        executor.execute()
-                    })
-            }.onBeenDenied { _, executor ->
-                showTip(
-                    getString(R.string.camera_permission_denied_tips),
-                    getString(R.string.reapply),
-                    {
-                        hideTip()
-                        executor.execute()
-                    })
-            }.onGoSetting { _, executor ->
-                showTip(
-                    getString(R.string.camera_permission_always_denied_tips),
-                    getString(R.string.go_to_settings),
-                    {
-                        hideTip()
-                        executor.execute()
-                    })
-            }.request(object : RequestListener {
-                @SuppressLint("MissingPermission")
-                override fun onSuccess() {
+        XXPermissions.with(this)
+            .permission(PermissionLists.getCameraPermission())
+            .request { granted, denied ->
+                if (denied.isEmpty()){
                     vb.ivTorch.visible()
                     vb.finderView.visible()
                     codeScanner?.startScan()
-                }
-                
-                override fun onFailed() {
+                }else{
                     showTip(
                         getString(R.string.unable_to_get_camera_permissions),
                         getString(R.string.click_get),
@@ -178,7 +150,8 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
                             startScan()
                         })
                 }
-            })
+            }
+        
     }
     
     private fun stopScan() {
@@ -189,69 +162,21 @@ class ScanActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAb
     
     private fun startAlbum() {
         stopScan()
-        mRuntimeRequester = AnyPermission.with(this).runtime(REQ_CODE_PERMISSION_ALBUM)
-            .permissions(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            .onBeforeRequest { _, executor ->
-                showTip(
-                    getString(R.string.selecting_an_image_requires_storage_permissions),
-                    getString(R.string.click_apply),
-                    {
-                        hideTip()
-                        executor.execute()
-                    },
-                    getString(R.string.return_to_scan_the_code),
-                    {
-                        hideTip()
-                        executor.cancel()
-                    })
-            }.onBeenDenied { _, executor ->
-                showTip(
-                    getString(R.string.storage_permission_denied_tips),
-                    getString(R.string.reapply),
-                    {
-                        hideTip()
-                        executor.execute()
-                    },
-                    getString(R.string.return_to_scan_the_code),
-                    {
-                        hideTip()
-                        executor.cancel()
-                    })
-            }.onGoSetting { _, executor ->
-                showTip(
-                    getString(R.string.storage_permission_always_denied_tips),
-                    getString(R.string.go_to_settings),
-                    {
-                        hideTip()
-                        executor.execute()
-                    },
-                    getString(R.string.return_to_scan_the_code),
-                    {
-                        hideTip()
-                        executor.cancel()
-                    })
-            }.request(object : RequestListener {
-                override fun onSuccess() {
+        XXPermissions.with(this)
+            .permission(PermissionLists.getManageExternalStoragePermission())
+            .request { granted, denied ->
+                if (denied.isEmpty()){
                     PictureSelector.select(this@ScanActivity, REQ_CODE_SELECT_PIC)
-                }
-                
-                override fun onFailed() {
+                }else{
                     startScan()
                 }
-            })
+            }
+        
     }
     
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
-            REQ_CODE_PERMISSION_CAMERA -> {
-                mRuntimeRequester?.onActivityResult(requestCode)
-            }
-            
-            REQ_CODE_PERMISSION_ALBUM -> {
-                mRuntimeRequester?.onActivityResult(requestCode)
-            }
-            
             REQ_CODE_SELECT_PIC -> {
                 PictureSelector.result(resultCode, data)?.let {
                     

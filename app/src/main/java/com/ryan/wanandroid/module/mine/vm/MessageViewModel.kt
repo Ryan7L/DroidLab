@@ -4,9 +4,9 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.stream.MalformedJsonException
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.main.model.ListBean
-import com.ryan.wanandroid.module.mine.model.MessageBean
-import com.ryan.wanandroid.module.mine.model.MineRequest
+import com.ryan.wanandroid.model.ListBean
+import com.ryan.wanandroid.model.MessageBean
+import com.ryan.wanandroid.model.MineRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow

@@ -17,7 +17,7 @@ import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentCollectionLinkBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.module.main.model.CollectionLinkBean
+import com.ryan.wanandroid.model.CollectionLinkBean
 import com.ryan.wanandroid.module.mine.adapter.CollectionLinkAdapter
 import com.ryan.wanandroid.module.mine.dialog.EditCollectLinkDialog
 import com.ryan.wanandroid.module.mine.vm.CollectionViewModel

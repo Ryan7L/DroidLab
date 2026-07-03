@@ -15,8 +15,8 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
 import com.ryan.wanandroid.event.LoginEvent
-import com.ryan.wanandroid.module.login.model.LoginInfoEntity
-import com.ryan.wanandroid.module.login.model.UserEntity
+import com.ryan.wanandroid.model.LoginInfoEntity
+import com.ryan.wanandroid.model.UserEntity
 import com.ryan.wanandroid.module.login.vm.QuickAuthViewModel
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.swipeback.SwipeBackAbility

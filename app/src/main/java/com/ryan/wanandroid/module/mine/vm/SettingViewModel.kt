@@ -7,7 +7,7 @@ import com.ryan.devdroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.module.mine.model.MineRequest
+import com.ryan.wanandroid.model.MineRequest
 import io.reactivex.Observable
 import io.reactivex.Observer
 import io.reactivex.android.schedulers.AndroidSchedulers

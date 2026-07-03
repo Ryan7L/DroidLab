@@ -9,6 +9,7 @@ import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentExploreBinding
+import com.ryan.wanandroid.model.DailyNewsBean
 import com.ryan.wanandroid.module.explore.vm.ExploreViewModel
 import com.ryan.wanandroid.module.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.utils.MultiStateUtils

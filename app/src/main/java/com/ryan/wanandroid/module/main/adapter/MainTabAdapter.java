@@ -13,7 +13,7 @@ import com.ryan.devdroid.common.utils.ScrollTop;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Config;
 import com.ryan.wanandroid.core.adapter.TabFragmentPagerAdapter;
-import com.ryan.wanandroid.module.main.model.TabEntity;
+import com.ryan.wanandroid.model.TabEntity;
 
 /**
  * @author CuiZhen

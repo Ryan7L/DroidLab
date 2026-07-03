@@ -11,7 +11,7 @@ import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentBookBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.module.book.adapter.BookAdapter
-import com.ryan.wanandroid.module.book.model.BookBean
+import com.ryan.wanandroid.model.BookBean
 import com.ryan.wanandroid.module.book.ui.activity.BookDetailsActivity
 import com.ryan.wanandroid.module.book.vm.BookViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils

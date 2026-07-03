@@ -3,8 +3,8 @@ package com.ryan.wanandroid.module.navigation.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.navigation.model.NaviBean
-import com.ryan.wanandroid.module.navigation.model.NaviRequest
+import com.ryan.wanandroid.model.NaviBean
+import com.ryan.wanandroid.model.NaviRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

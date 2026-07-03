@@ -15,8 +15,8 @@ import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentCollectionArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleBean
-import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.model.ArticleBean
+import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.module.mine.vm.CollectionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils

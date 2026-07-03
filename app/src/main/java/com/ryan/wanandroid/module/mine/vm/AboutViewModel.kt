@@ -3,8 +3,8 @@ package com.ryan.wanandroid.module.mine.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.main.model.MainRequest
-import com.ryan.wanandroid.module.main.model.UpdateBean
+import com.ryan.wanandroid.model.MainRequest
+import com.ryan.wanandroid.model.UpdateBean
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch

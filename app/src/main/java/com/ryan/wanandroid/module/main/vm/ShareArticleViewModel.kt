@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.model.MainRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch

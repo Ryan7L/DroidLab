@@ -1,5 +1,7 @@
 package com.ryan.wanandroid.module.explore;
 
+import com.ryan.wanandroid.model.DailyNewsBean;
+
 import java.util.List;
 
 import per.goweii.rxhttp.request.base.BaseResponse;

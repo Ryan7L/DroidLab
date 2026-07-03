@@ -7,7 +7,7 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter;
-import com.ryan.wanandroid.module.main.model.ArticleBean;
+import com.ryan.wanandroid.model.ArticleBean;
 
 import java.util.ArrayList;
 import java.util.List;

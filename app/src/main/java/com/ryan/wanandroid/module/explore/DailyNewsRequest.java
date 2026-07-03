@@ -10,6 +10,7 @@ import com.ryan.wanandroid.http.CacheListener;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
+import com.ryan.wanandroid.model.DailyNewsBean;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

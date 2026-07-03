@@ -9,8 +9,8 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.main.model.CollectionLinkBean
-import com.ryan.wanandroid.module.main.model.MainRequest
+import com.ryan.wanandroid.model.CollectionLinkBean
+import com.ryan.wanandroid.model.MainRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch

@@ -42,7 +42,6 @@ class PredefinedTaskQueen {
     private val nameIndex: MutableMap<String, Task> = mutableMapOf()
     private var index = -1
     private var isReleased = false
-        private set
     
     private val mainHandler = Handler(Looper.getMainLooper())
     private var watchdogRunnable: Runnable? = null

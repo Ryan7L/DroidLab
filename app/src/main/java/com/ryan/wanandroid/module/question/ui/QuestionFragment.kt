@@ -14,7 +14,7 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.module.question.vm.QuestionViewModel
 import com.ryan.wanandroid.utils.MultiStateUtils
 import kotlinx.coroutines.CoroutineScope

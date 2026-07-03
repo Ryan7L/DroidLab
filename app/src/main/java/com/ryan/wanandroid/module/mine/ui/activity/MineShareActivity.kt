@@ -19,8 +19,8 @@ import com.ryan.wanandroid.event.ArticleDeleteEvent
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.module.main.model.ArticleBean
-import com.ryan.wanandroid.module.main.model.ArticleListBean
+import com.ryan.wanandroid.model.ArticleBean
+import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.module.main.ui.activity.ShareArticleActivity
 import com.ryan.wanandroid.module.mine.adapter.MineShareArticleAdapter
 import com.ryan.wanandroid.module.mine.vm.MineShareViewModel

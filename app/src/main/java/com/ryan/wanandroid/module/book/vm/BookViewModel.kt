@@ -3,8 +3,8 @@ package com.ryan.wanandroid.module.book.vm
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.module.book.model.BookBean
-import com.ryan.wanandroid.module.book.model.BookRequest
+import com.ryan.wanandroid.model.BookBean
+import com.ryan.wanandroid.model.BookRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

@@ -16,8 +16,8 @@ import com.ryan.wanandroid.module.main.dialog.CopiedLinkDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
 import com.ryan.wanandroid.module.main.dialog.PasswordDialog
 import com.ryan.wanandroid.module.main.dialog.PrivacyPolicyDialog
-import com.ryan.wanandroid.module.main.model.AdvertBean
-import com.ryan.wanandroid.module.main.model.UpdateBean
+import com.ryan.wanandroid.model.AdvertBean
+import com.ryan.wanandroid.model.UpdateBean
 import com.ryan.wanandroid.utils.ADUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UpdateUtils
@@ -26,7 +26,6 @@ import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.notification.NotificationLayer
-import per.goweii.anypermission.RuntimeRequester
 
 /**
  * 负责 MainActivity 启动流程的编排：注册/驱动 [PredefinedTaskQueen]，
@@ -51,7 +50,6 @@ class MainStartupCoordinator(private val host: MainActivity) {
 
     private val queen = PredefinedTaskQueen()
 
-    private var runtimeRequester: RuntimeRequester? = null
     private var copiedLinkDialog: CopiedLinkDialog? = null
     private var passwordDialog: PasswordDialog? = null
 

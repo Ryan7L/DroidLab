@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import com.ryan.devdroid.common.ext.EditTextExtKt;
 import com.ryan.devdroid.common.ext.ViewExtKt;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.main.model.CollectionLinkBean;
+import com.ryan.wanandroid.model.CollectionLinkBean;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;

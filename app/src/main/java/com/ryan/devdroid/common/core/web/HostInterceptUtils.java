@@ -4,7 +4,7 @@ import android.text.TextUtils;
 
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.module.mine.model.HostEntity;
+import com.ryan.wanandroid.model.HostEntity;
 import com.ryan.wanandroid.utils.SettingUtils;
 
 import java.util.List;

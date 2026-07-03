@@ -1,8 +1,8 @@
 package com.ryan.devdroid.common.widget.refresh;
 
 import com.ryan.wanandroid.http.RequestCallback;
-import com.ryan.wanandroid.module.main.model.JinrishiciBean;
-import com.ryan.wanandroid.module.main.model.MainRequest;
+import com.ryan.wanandroid.model.JinrishiciBean;
+import com.ryan.wanandroid.model.MainRequest;
 
 import java.util.ArrayList;
 import java.util.List;
