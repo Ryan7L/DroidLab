@@ -6,13 +6,14 @@ import android.widget.TextView
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.core.wanpwd.IWanPwd
+import com.ryan.devdroid.common.utils.AppUpdateManager
 import com.ryan.devdroid.common.utils.CopiedTextProcessor
 import com.ryan.devdroid.common.utils.PredefinedTaskQueen
+import com.ryan.devdroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.model.AdvertBean
-import com.ryan.wanandroid.model.UpdateBean
 import com.ryan.wanandroid.module.main.dialog.AdvertDialog
 import com.ryan.wanandroid.module.main.dialog.CopiedLinkDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
@@ -20,7 +21,6 @@ import com.ryan.wanandroid.module.main.dialog.PasswordDialog
 import com.ryan.wanandroid.module.main.dialog.PrivacyPolicyDialog
 import com.ryan.wanandroid.utils.ADUtils
 import com.ryan.wanandroid.utils.SettingUtils
-import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils
@@ -155,14 +155,14 @@ class MainStartupCoordinator(private val host: MainActivity) {
 
     // ---------------- Update / BetaUpdate / Download ----------------
 
-    fun onUpdateSuccess(data: UpdateBean) {
+    fun onUpdateSuccess(data: AppVersionModel) {
         val task = queen.get(TASK_UPDATE)
         task.bind { t ->
-            val shouldForce = UpdateUtils.getInstance().shouldForceUpdate(data)
-            if (shouldForce || UpdateUtils.getInstance().shouldUpdate(data)) {
+            val shouldForce = AppUpdateManager.shouldForceUpdate(data)
+            if (shouldForce || AppUpdateManager.shouldUpdate(data)) {
                 queen.get(TASK_UPDATE_BETA).skip()
-                UpdateDialog.with(host).setUrl(data.url).setUrlBackup(data.url_backup)
-                    .setVersionCode(data.version_code).setVersionName(data.version_name)
+                UpdateDialog.with(host).setUrl(data.url).setUrlBackup(data.urlBackup)
+                    .setVersionCode(data.versionCode).setVersionName(data.versionName)
                     .setForce(shouldForce).setDescription(data.desc).setTime(data.time)
                     .setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
                         override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
@@ -170,14 +170,14 @@ class MainStartupCoordinator(private val host: MainActivity) {
                         }
 
                         override fun onIgnore(versionName: String, versionCode: Int) {
-                            UpdateUtils.getInstance().ignore(versionCode)
+                            AppUpdateManager.ignore(versionCode)
                         }
                     }).setOnDismissListener {
                         t.done()
                         queen.get(TASK_DOWNLOAD).completeIfUnclaimed()
                     }.show()
             } else {
-                if (!UpdateUtils.getInstance().isNewest(data) && UserUtils.getInstance().isLogin()) {
+                if (!AppUpdateManager.isNewest(data) && UserUtils.getInstance().isLogin()) {
                     host.requestBetaUpdateForCoordinator()
                 } else {
                     queen.get(TASK_UPDATE_BETA).skip()
@@ -191,13 +191,13 @@ class MainStartupCoordinator(private val host: MainActivity) {
         queen.get(TASK_UPDATE).failed("update api failed")
     }
 
-    fun onBetaUpdateSuccess(data: UpdateBean) {
+    fun onBetaUpdateSuccess(data: AppVersionModel) {
         val task = queen.get(TASK_UPDATE_BETA)
         task.bind { t ->
-            val shouldForce = UpdateUtils.getInstance().shouldForceUpdate(data)
-            if (shouldForce || UpdateUtils.getInstance().shouldUpdateBeta(data)) {
-                UpdateDialog.with(host).setTest(true).setUrl(data.url).setUrlBackup(data.url_backup)
-                    .setVersionCode(data.version_code).setVersionName(data.version_name)
+            val shouldForce = AppUpdateManager.shouldForceUpdate(data)
+            if (shouldForce || AppUpdateManager.shouldUpdateBeta(data)) {
+                UpdateDialog.with(host).setTest(true).setUrl(data.url).setUrlBackup(data.urlBackup)
+                    .setVersionCode(data.versionCode).setVersionName(data.versionName)
                     .setForce(shouldForce).setDescription(data.desc).setTime(data.time)
                     .setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
                         override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
@@ -205,7 +205,7 @@ class MainStartupCoordinator(private val host: MainActivity) {
                         }
 
                         override fun onIgnore(versionName: String, versionCode: Int) {
-                            UpdateUtils.getInstance().ignoreBeta(versionName, versionCode)
+                            AppUpdateManager.ignoreBeta(versionName, versionCode)
                         }
                     }).setOnDismissListener {
                         t.done()

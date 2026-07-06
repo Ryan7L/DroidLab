@@ -1,10 +1,10 @@
 package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.devdroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.MainRequest
-import com.ryan.wanandroid.model.UpdateBean
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
@@ -24,13 +24,13 @@ class AboutViewModel : BaseViewModel() {
      * 正式版本更新
      */
     fun update(updateType: Int) {
-        MainRequest.update(rxLife, object : RequestListener<UpdateBean> {
+        MainRequest.update(rxLife, object : RequestListener<AppVersionModel> {
 
             override fun onStart() {
                 showLoadingBar()
             }
 
-            override fun onSuccess(code: Int, data: UpdateBean) {
+            override fun onSuccess(code: Int, data: AppVersionModel) {
                 viewModelScope.launch {
                     _appVersionEvent.emit(
                         AppVersionResult(
@@ -73,13 +73,13 @@ class AboutViewModel : BaseViewModel() {
      * Beta 更新
      */
     fun betaUpdate(updateType: Int) {
-        MainRequest.betaUpdate(rxLife, object : RequestListener<UpdateBean> {
+        MainRequest.betaUpdate(rxLife, object : RequestListener<AppVersionModel> {
 
             override fun onStart() {
                 showLoadingBar()
             }
 
-            override fun onSuccess(code: Int, data: UpdateBean) {
+            override fun onSuccess(code: Int, data: AppVersionModel) {
                 viewModelScope.launch {
                     _batesVersionEvent.emit(
                         AppVersionResult(
@@ -125,5 +125,5 @@ class AboutViewModel : BaseViewModel() {
  */
 data class AppVersionResult(
     val updateType: Int,
-    val result: Result<UpdateBean>
+    val result: Result<AppVersionModel>
 )

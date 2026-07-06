@@ -9,9 +9,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.ryan.devdroid.common.utils.GrayFilterHelper;
 import com.ryan.devdroid.common.utils.SPUtils;
-import com.ryan.wanandroid.model.ConfigBean;
-
-import java.util.Objects;
+import com.ryan.devdroid.domain.model.ThemeMode;
 
 /**
  * @author CuiZhen
@@ -25,7 +23,7 @@ public class ConfigUtils {
     private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
     private final Gson mGson = new Gson();
 
-    private ConfigBean mConfigBean = null;
+    private ThemeMode mConfigBean = null;
 
     private static class Holder {
         private static final ConfigUtils INSTANCE = new ConfigUtils();
@@ -39,13 +37,13 @@ public class ConfigUtils {
     }
 
     @NonNull
-    public ConfigBean getConfig() {
+    public ThemeMode getConfig() {
         if (mConfigBean != null) {
             return mConfigBean;
         }
         String json = mSPUtils.get(KEY_CONFIG, "");
         try {
-            mConfigBean = mGson.fromJson(json, ConfigBean.class);
+            mConfigBean = mGson.fromJson(json, ThemeMode.class);
         } catch (JsonSyntaxException e) {
             e.printStackTrace();
         }
@@ -55,16 +53,16 @@ public class ConfigUtils {
         return mConfigBean;
     }
 
-    public void setConfig(@Nullable ConfigBean configBean) {
-        mConfigBean = Objects.requireNonNullElseGet(configBean, ConfigBean::new);
+    public void setConfig(@Nullable ThemeMode configBean) {
+        mConfigBean = configBean == null ? ThemeMode.DEFAULT : configBean;
         mSPUtils.save(KEY_CONFIG, mGson.toJson(mConfigBean));
         GrayFilterHelper.INSTANCE.refresh();
     }
 
     @Nullable
     public String getThemeName() {
-        ConfigBean configBean = getConfig();
-        if (configBean.isEnableAtNow() && !TextUtils.isEmpty(configBean.getTheme())) {
+        ThemeMode configBean = getConfig();
+        if (configBean.getEnableAtNow() && !TextUtils.isEmpty(configBean.getTheme())) {
             return configBean.getTheme();
         }
         return null;

@@ -15,19 +15,19 @@ import com.hjq.permissions.permission.PermissionLists
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.AppManager
+import com.ryan.devdroid.common.utils.AppUpdateManager
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.widget.LogoAnimView
+import com.ryan.devdroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
-import com.ryan.wanandroid.model.UpdateBean
 import com.ryan.wanandroid.module.main.dialog.CardShareDialog
 import com.ryan.wanandroid.module.main.dialog.DownloadDialog
 import com.ryan.wanandroid.module.mine.vm.AboutViewModel
-import com.ryan.wanandroid.utils.UpdateUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
@@ -138,11 +138,11 @@ class AboutActivity : BaseMvvmActivity() {
         }
     }
     
-    private fun updateSuccess(data: UpdateBean, updateType: Int) {
+    private fun updateSuccess(data: AppVersionModel, updateType: Int) {
 //        LogUtils.i("AboutActivity", "updateSuccess")
-        if (UpdateUtils.getInstance().isNewest(data)) {
+        if (AppUpdateManager.isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextMain))
-            tv_update.text = getString(R.string.discover_the_new_version_tips, data.version_name)
+            tv_update.text = getString(R.string.discover_the_new_version_tips, data.versionName)
             when (updateType) {
                 UPDATE_TYPE_NOTICE -> showUpdateDialog(data, false)
                 UPDATE_TYPE_SHARE -> showShareDialog(data)
@@ -161,12 +161,12 @@ class AboutActivity : BaseMvvmActivity() {
         tv_update.text = getString(R.string.this_is_the_latest_version)
     }
     
-    private fun betaUpdateSuccess(data: UpdateBean, updateType: Int) {
+    private fun betaUpdateSuccess(data: AppVersionModel, updateType: Int) {
 //        LogUtils.i("AboutActivity", "betaUpdateSuccess")
-        if (UpdateUtils.getInstance().isNewest(data)) {
+        if (AppUpdateManager.isNewest(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextAccent))
             tv_update.text =
-                getString(R.string.discover_the_closed_beta_version_tips, data.version_name)
+                getString(R.string.discover_the_closed_beta_version_tips, data.versionName)
             if (updateType == UPDATE_TYPE_NOTICE) {
                 showUpdateDialog(data, true)
             }
@@ -188,18 +188,18 @@ class AboutActivity : BaseMvvmActivity() {
         }
     }
     
-    private fun showUpdateDialog(data: UpdateBean, isBeta: Boolean) {
-        UpdateDialog.with(this).setTest(isBeta).setUrl(data.url).setUrlBackup(data.url_backup)
-            .setVersionCode(data.version_code).setVersionName(data.version_name)
-            .setForce(UpdateUtils.getInstance().shouldForceUpdate(data)).setDescription(data.desc)
+    private fun showUpdateDialog(data: AppVersionModel, isBeta: Boolean) {
+        UpdateDialog.with(this).setTest(isBeta).setUrl(data.url).setUrlBackup(data.urlBackup)
+            .setVersionCode(data.versionCode).setVersionName(data.versionName)
+            .setForce(AppUpdateManager.shouldForceUpdate(data)).setDescription(data.desc)
             .setTime(data.time).setOnUpdateListener(object : UpdateDialog.OnUpdateListener {
                 override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
                     download(url, urlBackup, isForce)
                 }
                 
                 override fun onIgnore(versionName: String, versionCode: Int) {
-                    if (isBeta) UpdateUtils.getInstance().ignoreBeta(versionName, versionCode)
-                    else UpdateUtils.getInstance().ignore(versionCode)
+                    if (isBeta) AppUpdateManager.ignoreBeta(versionName, versionCode)
+                    else AppUpdateManager.ignore(versionCode)
                 }
             }).show()
     }
@@ -216,14 +216,14 @@ class AboutActivity : BaseMvvmActivity() {
     }
     
     @SuppressLint("DefaultLocale")
-    private fun showShareDialog(data: UpdateBean) {
+    private fun showShareDialog(data: AppVersionModel) {
         CardShareDialog(this, R.layout.layout_app_qrcode_share) { view ->
             val tv_name = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_name)
             val tv_version = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_version)
             val iv_qrcode = view.findViewById<ImageView>(R.id.layout_app_qrcode_share_iv_qrcode)
             tv_name.text = AppManager.appName
             tv_version.text =
-                getString(R.string.app_version_name_code, data.version_name, data.version_code)
+                getString(R.string.app_version_name_code, data.versionName, data.versionCode)
             CodeEncoder(ZXingEncodeQRCodeProcessor()).encode(
                 data.url,
                 { bitmap: Bitmap -> iv_qrcode.setImageBitmap(bitmap) },

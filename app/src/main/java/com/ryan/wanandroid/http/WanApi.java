@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.http;
 
+import com.ryan.devdroid.domain.model.AppVersionModel;
 import com.ryan.wanandroid.common.Constant;
 import com.ryan.wanandroid.model.AboutMeBean;
 import com.ryan.wanandroid.model.AdvertBean;
@@ -20,12 +21,10 @@ import com.ryan.wanandroid.model.LoginBean;
 import com.ryan.wanandroid.model.MessageBean;
 import com.ryan.wanandroid.model.NaviBean;
 import com.ryan.wanandroid.model.RecommendBean;
-import com.ryan.wanandroid.model.UpdateBean;
 import com.ryan.wanandroid.model.UsefulWebBean;
 import com.ryan.wanandroid.model.UserInfoBean;
 import com.ryan.wanandroid.model.UserPageBean;
 import com.ryan.wanandroid.model.WebArticleUrlRegexBean;
-import com.ryan.wanandroid.module.explore.DailyNewsResponse;
 
 import java.util.List;
 
@@ -45,8 +44,7 @@ import retrofit2.http.Query;
  * GitHub: https://github.com/goweii
  */
 public class WanApi extends Api {
-    private static final String HEADER_USER_AGENT =
-            "User-Agent: " + Constant.BROWSER_UA;
+    private static final String HEADER_USER_AGENT = "User-Agent: " + Constant.BROWSER_UA;
 
     public static ApiService api() {
         return api(ApiService.class);
@@ -69,8 +67,6 @@ public class WanApi extends Api {
 
     public interface ApiService {
 
-        @GET("https://orz.ai/api/v1/dailynews")
-        Observable<DailyNewsResponse> getDailyNews(@Query("platform") String platform);
 
         @GET("https://v2.jinrishici.com/token")
         Observable<WanResponse<String>> getJinrishiciToken();
@@ -79,12 +75,14 @@ public class WanApi extends Api {
         Observable<WanResponse<JinrishiciBean>> getJinrishici(@retrofit2.http.Header("X-User-Token") String token);
 
         @GET("https://goweii/web/article.json")
+
+
         @retrofit2.http.Headers({HEADER_USER_AGENT})
         Observable<WanResponse<List<WebArticleUrlRegexBean>>> getWebArticleUrlRegex();
 
         @GET("https://goweii/update/update.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<UpdateBean>> update();
+        Observable<WanResponse<AppVersionModel>> update();
 
         @GET("https://goweii/about/about_me.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
@@ -104,7 +102,7 @@ public class WanApi extends Api {
 
         @GET("https://goweii/update/beta/update.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<UpdateBean>> betaUpdate();
+        Observable<WanResponse<AppVersionModel>> betaUpdate();
 
         @GET("https://goweii/update/beta/users.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
@@ -119,8 +117,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("user/login")
-        Observable<WanResponse<LoginBean>> login(@Field("username") String username,
-                                                 @Field("password") String password);
+        Observable<WanResponse<LoginBean>> login(@Field("username") String username, @Field("password") String password);
 
         /**
          * 注册
@@ -130,9 +127,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("user/register")
-        Observable<WanResponse<LoginBean>> register(@Field("username") String username,
-                                                    @Field("password") String password,
-                                                    @Field("repassword") String repassword);
+        Observable<WanResponse<LoginBean>> register(@Field("username") String username, @Field("password") String password, @Field("repassword") String repassword);
 
         /**
          * 退出
@@ -158,8 +153,7 @@ public class WanApi extends Api {
          * 公众号页码：拼接在 url 中，eg:1
          */
         @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id,
-                                                                  @Path("page") int page);
+        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id, @Path("page") int page);
 
         /**
          * 在某个公众号中搜索历史文章
@@ -170,9 +164,7 @@ public class WanApi extends Api {
          * 公众号页码：拼接在 url 中，eg:1
          */
         @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id,
-                                                                  @Path("page") int page,
-                                                                  @Query("k") String key);
+        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id, @Path("page") int page, @Query("k") String key);
 
         /**
          * 项目分类
@@ -189,8 +181,7 @@ public class WanApi extends Api {
          * 页码：拼接在链接中，从1开始。
          */
         @GET("project/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getProjectArticleList(@Path("page") int page,
-                                                                       @Query("cid") int id);
+        Observable<WanResponse<ArticleListBean>> getProjectArticleList(@Path("page") int page, @Query("cid") int id);
 
         /**
          * 置顶文章
@@ -235,8 +226,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("article/query/{page}/json")
-        Observable<WanResponse<ArticleListBean>> search(@Path("page") int page,
-                                                        @Field("k") String key);
+        Observable<WanResponse<ArticleListBean>> search(@Path("page") int page, @Field("k") String key);
 
         /**
          * 搜索热词
@@ -258,9 +248,7 @@ public class WanApi extends Api {
          * 页码：拼接在链接上，从0开始。
          */
         @GET("article/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getChapterArticleList(@Path("page") int page,
-                                                                       @Query("cid") int id,
-                                                                       @Query("order_type") int orderType);
+        Observable<WanResponse<ArticleListBean>> getChapterArticleList(@Path("page") int page, @Query("cid") int id, @Query("order_type") int orderType);
 
         /**
          * 收藏文章列表
@@ -293,9 +281,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("lg/collect/add/json")
-        Observable<WanResponse<ArticleBean>> collectArticle(@Field("title") String title,
-                                                            @Field("author") String author,
-                                                            @Field("link") String link);
+        Observable<WanResponse<ArticleBean>> collectArticle(@Field("title") String title, @Field("author") String author, @Field("link") String link);
 
         /**
          * 收藏网址
@@ -305,8 +291,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("lg/collect/addtool/json")
-        Observable<WanResponse<CollectionLinkBean>> collectLink(@Field("name") String name,
-                                                                @Field("link") String link);
+        Observable<WanResponse<CollectionLinkBean>> collectLink(@Field("name") String name, @Field("link") String link);
 
         /**
          * 取消收藏 文章列表
@@ -337,8 +322,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("lg/uncollect/{id}/json")
-        Observable<WanResponse<BaseBean>> uncollectArticle(@Path("id") int id,
-                                                           @Field("originId") int originId);
+        Observable<WanResponse<BaseBean>> uncollectArticle(@Path("id") int id, @Field("originId") int originId);
 
         /**
          * 编辑收藏网站
@@ -348,9 +332,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("lg/collect/updatetool/json")
-        Observable<WanResponse<CollectionLinkBean>> updateCollectLink(@Field("id") int id,
-                                                                      @Field("name") String name,
-                                                                      @Field("link") String link);
+        Observable<WanResponse<CollectionLinkBean>> updateCollectLink(@Field("id") int id, @Field("name") String name, @Field("link") String link);
 
         /**
          * 获取个人积分
@@ -415,8 +397,7 @@ public class WanApi extends Api {
          * page 从1开始
          */
         @GET("user/{userId}/share_articles/{page}/json")
-        Observable<WanResponse<UserPageBean>> getUserPage(@Path("userId") int userId,
-                                                          @Path("page") int page);
+        Observable<WanResponse<UserPageBean>> getUserPage(@Path("userId") int userId, @Path("page") int page);
 
         /**
          * 自己的分享的文章列表
@@ -440,8 +421,7 @@ public class WanApi extends Api {
          */
         @FormUrlEncoded
         @POST("lg/user_article/add/json")
-        Observable<WanResponse<BaseBean>> shareArticle(@Field("title") String title,
-                                                       @Field("link") String link);
+        Observable<WanResponse<BaseBean>> shareArticle(@Field("title") String title, @Field("link") String link);
 
         /**
          * 问答

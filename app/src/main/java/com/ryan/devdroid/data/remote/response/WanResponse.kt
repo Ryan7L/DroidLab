@@ -1,4 +1,4 @@
-package com.ryan.devdroid.domain.model
+package com.ryan.devdroid.data.remote.response
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
  *
  */
 @Serializable
-data class BaseResponse<T>(
+data class WanResponse<T>(
     val data: T?,
     @SerialName("errorCode") val code: Int,
     @SerialName("errorMsg") val message: String

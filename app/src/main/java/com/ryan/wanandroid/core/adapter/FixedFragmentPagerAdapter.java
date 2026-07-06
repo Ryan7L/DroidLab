@@ -47,8 +47,7 @@ public class FixedFragmentPagerAdapter extends FragmentPagerAdapter {
             return mTitles[position];
         }
         Fragment fragment = mFragments[position];
-        if (fragment instanceof PageTitle) {
-            PageTitle pageTitle = (PageTitle) fragment;
+        if (fragment instanceof PageTitle pageTitle) {
             return pageTitle.getPageTitle();
         }
         return "";

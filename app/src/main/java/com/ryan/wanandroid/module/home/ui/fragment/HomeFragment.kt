@@ -29,6 +29,7 @@ import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
 import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
+import com.ryan.devdroid.domain.model.ThemeMode
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
@@ -43,7 +44,6 @@ import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.model.BannerBean
-import com.ryan.wanandroid.model.ConfigBean
 import com.ryan.wanandroid.model.RecommendBean
 import com.ryan.wanandroid.module.book.ui.fragment.BookFragment
 import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
@@ -419,14 +419,14 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     }
     
     override fun loadData() {
-        val configBean: ConfigBean = ConfigUtils.getInstance().config
-        val event = if (configBean.isEnableAtNow) {
+        val themeModel: ThemeMode = ConfigUtils.getInstance().config
+        val event = if (themeModel.enableAtNow) {
             HomeActionBarEvent(
-                configBean.homeTitle,
-                configBean.actionBarBgColor,
-                configBean.actionBarBgImageUrl,
-                configBean.secondFloorBgImageUrl,
-                configBean.secondFloorBgImageBlurPercent
+                themeModel.homePageTitle,
+                themeModel.actionBarBgColor,
+                themeModel.actionBarBgImageUrl,
+                themeModel.secondFloorBgImageUrl,
+                themeModel.secondFloorBgImageBlurPercent
             )
         } else {
             HomeActionBarEvent()

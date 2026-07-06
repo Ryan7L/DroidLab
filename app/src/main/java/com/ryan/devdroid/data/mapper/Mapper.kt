@@ -1,0 +1,82 @@
+package com.ryan.devdroid.data.mapper
+
+import com.ryan.devdroid.common.utils.DateRangeEntity
+import com.ryan.devdroid.data.remote.dto.AppVersionDto
+import com.ryan.devdroid.data.remote.dto.ThemeDto
+import com.ryan.devdroid.data.remote.dto.TrendingDto
+import com.ryan.devdroid.data.remote.response.TrendingResponse
+import com.ryan.devdroid.data.remote.response.WanResponse
+import com.ryan.devdroid.domain.model.AppVersionModel
+import com.ryan.devdroid.domain.model.ThemeMode
+import com.ryan.devdroid.domain.model.TrendingModel
+
+fun AppVersionDto.toModel() = AppVersionModel(
+    url = url,
+    urlBackup = urlBackup,
+    versionName = versionName,
+    versionCode = versionCode,
+    lastForceVersionName = lastForceVersionName,
+    lastForceVersionCode = lastForceVersionCode,
+    force = force,
+    desc = desc,
+    time = time
+)
+
+fun ThemeDto.toModel() = ThemeMode(
+    grayEnable = grayEnable,
+    theme = theme,
+    homePageTitle = homePageTitle,
+    actionBarBgColor = actionBarBgColor,
+    actionBarBgImageUrl = actionBarBgImageUrl,
+    secondFloorBgImageUrl = secondFloorBgImageUrl,
+    secondFloorBgImageBlurPercent = secondFloorBgImageBlurPercent,
+    enableAtNow = if (enableAtDate == null) {
+        true
+    } else {
+        if (enableAtDate.isEmpty()) {
+            false
+        } else {
+            DateRangeEntity.parse(enableAtDate)?.any { it.containsNow() } ?: false
+        }
+    }
+
+)
+
+/**
+ * 将第三方"今日热点"接口的响应格式,转换成项目统一的 [WanResponse] 格式,
+ * 以便复用 [com.ryan.devdroid.data.repository.BaseRepository] 里
+ * execute {} / executeNullable {} 统一的业务码判断和异常收敛逻辑,
+ * 不需要单独为这个第三方接口再写一套判断分支。
+ *
+ * 字段映射关系:
+ * - TrendingResponse.data (List<T>)  → WanResponse.data (作为整体,即 List<T> 本身当作"业务数据")
+ * - TrendingResponse.status ("200") → WanResponse.code  (转换成项目约定的 0=成功 语义,不是直接透传原始状态码)
+ * - TrendingResponse.msg            → WanResponse.message
+ */
+fun <T> TrendingResponse<T>.toWanResponse(): WanResponse<List<T>> {
+    // 第三方接口用字符串 "200" 表示成功,但项目内部约定 code == 0 才是成功
+    // (对应 BaseRepository.CODE_SUCCESS),两套业务码规则不一致,
+    // 这里做一次显式转换,避免这个协议差异泄漏到 Repository/ViewModel 层
+    val isSuccess = status == "200"
+    
+    return WanResponse(
+        data = data,
+        code = if (isSuccess) {
+            0
+        } else {
+            // 失败时保留原始状态码转成 Int 传下去,方便排查是第三方接口返回了什么错误码;
+            // 用 toIntOrNull() 而不是 toInt(),防止 status 出现非数字内容(比如 "error")时直接崩溃
+            status.toIntOrNull() ?: -1
+        },
+        message = msg
+    )
+}
+
+
+fun TrendingDto.toModel() = TrendingModel(
+    title = title,
+    url = url,
+    source = source,
+    content = content,
+    publishTime = publishTime
+)

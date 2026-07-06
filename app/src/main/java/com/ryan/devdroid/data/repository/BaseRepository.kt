@@ -1,7 +1,7 @@
 package com.ryan.devdroid.data.repository
 
 import com.ryan.devdroid.common.core.network.ApiException
-import com.ryan.devdroid.domain.model.BaseResponse
+import com.ryan.devdroid.data.remote.response.WanResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +35,7 @@ abstract class BaseRepository {
      *         其他异常（网络超时、断网、解析失败等）原样透传
      */
     protected suspend fun <T> executeNullable(
-        block: suspend () -> BaseResponse<T>
+        block: suspend () -> WanResponse<T>
     ): Result<T?> = withContext(Dispatchers.IO) {
         // 统一切到 IO 线程执行，避免请求前后的解析/判断逻辑意外跑在调用方所在线程（比如主线程）
         try {
@@ -68,7 +68,7 @@ abstract class BaseRepository {
      *         以及新增的"成功但 data 为空"这种异常情况
      */
     protected suspend fun <T> execute(
-        block: suspend () -> BaseResponse<T>
+        block: suspend () -> WanResponse<T>
     ): Result<T> {
         // mapCatching：在 executeNullable 已经处理过的 Result 基础上，
         // 只对"成功但 data 为 null"这一种情况做二次转换，

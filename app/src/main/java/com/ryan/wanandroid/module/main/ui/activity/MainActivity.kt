@@ -7,11 +7,16 @@ import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.graphics.drawable.toDrawable
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.viewpager.widget.ViewPager
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.devdroid.data.repository.MainRepository
+import com.ryan.devdroid.domain.model.ThemeMode
+import com.ryan.devdroid.ui.trending.ui.TrendingFragment
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
@@ -19,8 +24,6 @@ import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
-import com.ryan.wanandroid.model.ConfigBean
-import com.ryan.wanandroid.module.explore.ExploreFragment
 import com.ryan.wanandroid.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.module.main.vm.MainViewModel
 import com.ryan.wanandroid.utils.ConfigUtils
@@ -32,7 +35,13 @@ open class MainActivity : BaseMvvmActivity() {
     
     override val vb: ActivityMainBinding by viewBinding(ActivityMainBinding::inflate)
     
-    override val vm: MainViewModel by viewModels()
+    override val vm: MainViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                MainViewModel(MainRepository())
+            }
+        }
+    }
     
     companion object {
         fun start(context: Context) {
@@ -61,7 +70,7 @@ open class MainActivity : BaseMvvmActivity() {
         vb.vp.offscreenPageLimit = 1
         pagerAdapter = FixedFragmentPagerAdapter(supportFragmentManager)
         vb.vp.adapter = pagerAdapter
-        pagerAdapter.setFragmentList(ExploreFragment(), MainFragment.create())
+        pagerAdapter.setFragmentList(TrendingFragment(), MainFragment.create())
         vb.vp.currentItem = 1
         vb.vp.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrolled(
@@ -129,23 +138,31 @@ open class MainActivity : BaseMvvmActivity() {
     
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.updateEvent.collectIn(scope) {
-            it.onSuccess { data -> startupCoordinator.onUpdateSuccess(data) }
-                .onFailure { startupCoordinator.onUpdateFailed() }
+        vm.appVersionEvent.collectIn(scope) {
+            it.onSuccess { data ->
+                startupCoordinator.onUpdateSuccess(data)
+            }.onFailure {
+                startupCoordinator.onUpdateFailed()
+            }
         }
-        vm.betaUpdateEvent.collectIn(scope) {
-            it.onSuccess { data -> startupCoordinator.onBetaUpdateSuccess(data) }
-                .onFailure { startupCoordinator.onBetaUpdateFailed() }
+        vm.appVersionBetaEvent.collectIn(scope) {
+            it.onSuccess { data ->
+                startupCoordinator.onBetaUpdateSuccess(data)
+            }.onFailure {
+                startupCoordinator.onBetaUpdateFailed()
+            }
+        }
+        vm.themeConfigState.collectIn(scope) {
+            it.onSuccess { data ->
+                getConfigSuccess(data)
+            }
+        }
+        vm.themeChangedEvent.collectIn(scope) {
+            ActivityStackManager.recreateAll()
         }
         vm.adEvent.collectIn(scope) {
             it.onSuccess { data -> startupCoordinator.onAdvertSuccess(data) }
                 .onFailure { startupCoordinator.onAdvertFailed() }
-        }
-        vm.configEvent.collectIn(scope) {
-            it.onSuccess { data -> getConfigSuccess(data) }
-        }
-        vm.themeFoundEvent.collectIn(scope) {
-            newThemeFounded()
         }
         vm.readLaterEvent.collectIn(scope) {
             it.onSuccess { data -> startupCoordinator.onReadLaterSuccess(data) }
@@ -153,25 +170,19 @@ open class MainActivity : BaseMvvmActivity() {
         }
     }
     
-    private fun getConfigSuccess(configBean: ConfigBean) {
-        if (configBean.isEnableAtNow()) {
+    private fun getConfigSuccess(themeModel: ThemeMode) {
+        if (themeModel.enableAtNow) {
             HomeActionBarEvent(
-                configBean.homeTitle,
-                configBean.actionBarBgColor,
-                configBean.actionBarBgImageUrl,
-                configBean.secondFloorBgImageUrl,
-                configBean.secondFloorBgImageBlurPercent
+                themeModel.homePageTitle,
+                themeModel.actionBarBgColor,
+                themeModel.actionBarBgImageUrl,
+                themeModel.secondFloorBgImageUrl,
+                themeModel.secondFloorBgImageBlurPercent
             ).postSticky()
         } else {
             HomeActionBarEvent().postSticky()
         }
     }
-    
-    
-    private fun newThemeFounded() {
-        ActivityStackManager.recreateAll()
-    }
-    
     
     internal fun containerForCoordinator() = vb.vp
     

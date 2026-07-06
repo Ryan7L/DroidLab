@@ -22,7 +22,7 @@ object GrayFilterHelper {
     
     private fun refresh(activity: Activity) {
         val config = ConfigUtils.getInstance().config
-        if (config.isEnableAtNow && config.isGrayFilter) {
+        if (config.enableAtNow && config.grayEnable) {
             enable(activity)
         } else {
             disable(activity)

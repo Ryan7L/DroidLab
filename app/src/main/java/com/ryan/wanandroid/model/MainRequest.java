@@ -4,6 +4,7 @@ import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
 import com.ryan.devdroid.common.utils.ResUtils;
+import com.ryan.devdroid.domain.model.AppVersionModel;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestCallback;
@@ -50,11 +51,11 @@ public class MainRequest extends BaseRequest {
         return request(WanApi.api().uncollectArticle(id, originId), listener);
     }
 
-    public static void update(RxLife rxLife, @NonNull RequestListener<UpdateBean> listener) {
+    public static void update(RxLife rxLife, @NonNull RequestListener<AppVersionModel> listener) {
         rxLife.add(request(WanApi.api().update(), listener));
     }
 
-    public static void betaUpdate(RxLife rxLife, @NonNull RequestListener<UpdateBean> listener) {
+    public static void betaUpdate(RxLife rxLife, @NonNull RequestListener<AppVersionModel> listener) {
         rxLife.add(request(WanApi.api().betaUsers(), new RequestListener<List<BetaUserBean>>() {
             @Override
             public void onStart() {
@@ -73,9 +74,9 @@ public class MainRequest extends BaseRequest {
                     }
                 }
                 if (isBetaUser) {
-                    rxLife.add(request(WanApi.api().betaUpdate(), new RequestCallback<UpdateBean>() {
+                    rxLife.add(request(WanApi.api().betaUpdate(), new RequestCallback<AppVersionModel>() {
                         @Override
-                        public void onSuccess(int code, UpdateBean data) {
+                        public void onSuccess(int code, AppVersionModel data) {
                             listener.onSuccess(code, data);
                             listener.onFinish();
                         }
