@@ -2,8 +2,10 @@ package com.ryan.devdroid.data.mapper
 
 import com.ryan.devdroid.common.utils.DateRangeEntity
 import com.ryan.devdroid.data.remote.dto.AppVersionDto
+import com.ryan.devdroid.data.remote.dto.PoetryDataDto
 import com.ryan.devdroid.data.remote.dto.ThemeDto
 import com.ryan.devdroid.data.remote.dto.TrendingDto
+import com.ryan.devdroid.data.remote.response.PoetryResponse
 import com.ryan.devdroid.data.remote.response.TrendingResponse
 import com.ryan.devdroid.data.remote.response.WanResponse
 import com.ryan.devdroid.domain.model.AppVersionModel
@@ -73,6 +75,21 @@ fun <T> TrendingResponse<T>.toWanResponse(): WanResponse<List<T>> {
 }
 
 
+/**
+ * 将新诗词接口的原始响应，转换成项目统一的 [WanResponse] 格式。
+ *
+ * 这里 code == 200 表示成功，跟项目内部约定的 code == 0 才是成功不一致，
+ * 同样需要做一次显式转换，避免这个接口特有的业务码规则泄漏到 Repository 层。
+ */
+fun PoetryResponse.toWanResponse(): WanResponse<PoetryDataDto> {
+    val isSuccess = code == 200
+    
+    return WanResponse(
+        data = data,
+        code = if (isSuccess) 0 else code,
+        message = message
+    )
+}
 fun TrendingDto.toModel() = TrendingModel(
     title = title,
     url = url,

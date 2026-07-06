@@ -3,9 +3,9 @@ package com.ryan.wanandroid.module.main.ui.fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.setMultiListener
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.widget.BravhLoadMoreView
-import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentBookmarkBinding
@@ -20,7 +20,6 @@ import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toEmpty
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toError
 import com.ryan.wanandroid.utils.MultiStateUtils.Companion.toLoading
 import com.ryan.wanandroid.utils.UrlOpenUtils
-import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
@@ -40,29 +39,14 @@ class BookmarkFragment : BaseMvvmFragment() {
 
     override fun initViews() {
         SmartRefreshUtils.with(vb.srl).pureScrollMode()
-        vb.srl.setOnMultiListener(object : SimpleOnMultiListener() {
-            override fun onFooterMoving(
-                footer: RefreshFooter?,
-                isDragging: Boolean,
-                percent: Float,
-                offset: Int,
-                footerHeight: Int,
-                maxDragHeight: Int
-            ) {
-                super.onFooterMoving(
-                    footer,
-                    isDragging,
-                    percent,
-                    offset,
-                    footerHeight,
-                    maxDragHeight
-                )
+        vb.srl.setMultiListener(
+            onFooterMoving = { footer, isDragging, percent, offset, footerHeight, maxDragHeight ->
                 if (vb.srl.state != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
                     vb.srl.closeHeaderOrFooter()
                     CloseSecondFloorEvent().post()
                 }
             }
-        })
+        )
         vb.rv.layoutManager = LinearLayoutManager(context)
         mAdapter = BookmarkAdapter()
         mAdapter.setLoadMoreView(BravhLoadMoreView())

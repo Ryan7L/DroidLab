@@ -6,7 +6,7 @@ import android.os.Bundle
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
 import com.ryan.devdroid.common.utils.AsyncInitTask
 import com.ryan.devdroid.common.utils.SyncInitTask
-import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
+import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.core.CoreInit
 import com.ryan.wanandroid.db.WanDb
 import com.ryan.wanandroid.http.RxHttpRequestSetting
@@ -30,7 +30,7 @@ import per.goweii.swipeback.SwipeBackDirection
 
 class SmartRefreshInitTask : SyncInitTask() {
     override fun init(application: Application) {
-        SmartRefreshLayout.setDefaultRefreshHeaderCreator { context, _ -> ShiciRefreshHeader(context) }
+        SmartRefreshLayout.setDefaultRefreshHeaderCreator { context, _ -> PoetryRefreshHeader(context) }
         SmartRefreshLayout.setDefaultRefreshFooterCreator { context, _ -> ClassicsFooter(context) }
     }
 

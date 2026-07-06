@@ -66,17 +66,7 @@ public class WanApi extends Api {
     }
 
     public interface ApiService {
-
-
-        @GET("https://v2.jinrishici.com/token")
-        Observable<WanResponse<String>> getJinrishiciToken();
-
-        @GET("https://v2.jinrishici.com/sentence")
-        Observable<WanResponse<JinrishiciBean>> getJinrishici(@retrofit2.http.Header("X-User-Token") String token);
-
         @GET("https://goweii/web/article.json")
-
-
         @retrofit2.http.Headers({HEADER_USER_AGENT})
         Observable<WanResponse<List<WebArticleUrlRegexBean>>> getWebArticleUrlRegex();
 

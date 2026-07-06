@@ -158,22 +158,5 @@ public class MainRequest extends BaseRequest {
         return request(WanApi.api().shareArticle(title, link), listener);
     }
 
-    public static void getJinrishici(RxLife rxLife, @NonNull RequestListener<JinrishiciBean> listener) {
-        cacheOrNetBean(rxLife,
-                WanApi.api().getJinrishiciToken(),
-                WanCache.CacheKey.JINRISHICI_TOKEN,
-                String.class,
-                new RequestCallback<String>() {
-                    @Override
-                    public void onSuccess(int code, String data) {
-                        rxLife.add(request(WanApi.api().getJinrishici(data), listener));
-                    }
-
-                    @Override
-                    public void onFailed(int code, String msg) {
-                        listener.onFailed(code, msg);
-                    }
-                });
-    }
 
 }

@@ -13,7 +13,7 @@ private const val TRENDING_HOST = "TRENDING_HOST"
 
 object ApiManager {
     private val baseHostMap = mapOf(
-        POETRY_HOST to "https://v2.jinrishici.com/",
+        POETRY_HOST to "https://api.songzixian.com/api/",
         WAN_ANDROID_HOST to "https://wanandroid.com/",
         DEVELOPER_HOST to "https://gitee.com/goweii/WanAndroidServer/raw/master/",
         TRENDING_HOST to "https://orz.ai/api/v1/",
@@ -37,9 +37,9 @@ object ApiManager {
         )
     }
 
-//    val wanApi: WanApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-//        createApi(WAN_ANDROID_HOST)
-//    }
+    val wanApi: WanApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        createApi(WAN_ANDROID_HOST)
+    }
 
     val developerApi: DeveloperApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         createApi(DEVELOPER_HOST)
@@ -49,7 +49,7 @@ object ApiManager {
         createApi(TRENDING_HOST)
     }
 
-//    val poetryApi: PoetryApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-//        createApi(POETRY_HOST)
-//    }
+    val poetryApi: PoetryApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        createApi(POETRY_HOST)
+    }
 }

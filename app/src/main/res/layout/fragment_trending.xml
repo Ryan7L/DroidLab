@@ -27,6 +27,7 @@
         app:msv_loadingView="@layout/layout_state_loading_center"
         app:msv_viewState="content">
         <com.scwang.smart.refresh.layout.SmartRefreshLayout
+            app:srlEnableLoadMore="false"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:id="@+id/refreshLayout">

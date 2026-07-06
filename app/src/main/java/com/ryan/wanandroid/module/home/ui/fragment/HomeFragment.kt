@@ -21,14 +21,14 @@ import com.ryan.devdroid.common.core.glide.GlideHelper
 import com.ryan.devdroid.common.core.glide.transformation.BlurTransformation
 import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.setMultiListener
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.utils.ScrollTop
 import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
-import com.ryan.devdroid.common.widget.refresh.ShiciRefreshHeader
-import com.ryan.devdroid.common.widget.refresh.SimpleOnMultiListener
+import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
 import com.ryan.devdroid.domain.model.ThemeMode
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
@@ -60,9 +60,6 @@ import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2
-import com.scwang.smart.refresh.layout.api.RefreshHeader
-import com.scwang.smart.refresh.layout.api.RefreshLayout
-import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.youth.banner.Banner
 import com.youth.banner.BannerConfig
 import com.youth.banner.Transformer
@@ -228,7 +225,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     
     private fun initSecondFloor() {
         val activity = activity ?: return
-        val shiciRefreshHeader = vb.srl.refreshHeader as? ShiciRefreshHeader
+        val shiciRefreshHeader = vb.srl.refreshHeader as? PoetryRefreshHeader
         shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
         
         val existingFragment = childFragmentManager.findFragmentByTag(BookFragment::class.java.name)
@@ -324,22 +321,11 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
             vb.srl.visibility = if (f == 1f) View.INVISIBLE else View.VISIBLE
         }
         
-        vb.srl.setOnMultiListener(object : SimpleOnMultiListener() {
-            private var isSecondFloor = false
-            
-            override fun onHeaderMoving(
-                header: RefreshHeader,
-                isDragging: Boolean,
-                percent: Float,
-                offset: Int,
-                headerHeight: Int,
-                maxDragHeight: Int
-            ) {
-                super.onHeaderMoving(
-                    header, isDragging, percent, offset, headerHeight, maxDragHeight
-                )
-                val secondPercent = 1.5f
-                if (!isDragging) return
+        var isSecondFloor = false
+        
+        vb.srl.setMultiListener(onHeaderMoving = { _, isDragging, percent, _, _, _ ->
+            val secondPercent = 1.5f
+            if (isDragging) {
                 if (percent > secondPercent) {
                     if (!isSecondFloor) {
                         isSecondFloor = true
@@ -350,7 +336,10 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
                         }
                         abcAnim?.cancel()
                         abcAnim = ObjectAnimator.ofFloat(
-                            vb.abc, "translationY", vb.abc.translationY, -vb.abc.height.toFloat()
+                            vb.abc,
+                            "translationY",
+                            vb.abc.translationY,
+                            -vb.abc.height.toFloat()
                         ).also { it.start() }
                         shiciRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
                     }
@@ -365,12 +354,8 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
                     }
                 }
             }
-            
-            override fun onHeaderReleased(
-                header: RefreshHeader, headerHeight: Int, maxDragHeight: Int
-            ) {
-                super.onHeaderReleased(header, headerHeight, maxDragHeight)
-                if (!isSecondFloor) return
+        }, onHeaderReleased = { header, headerHeight, maxDragHeight ->
+            if (isSecondFloor) {
                 isSecondFloor = false
                 abcAnim?.cancel()
                 abcAnim = ObjectAnimator.ofFloat(
@@ -387,11 +372,6 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
                 bookFragment?.let {
                     childFragmentManager.beginTransaction().show(it).commitAllowingStateLoss()
                 }
-            }
-            
-            override fun onStateChanged(
-                refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState
-            ) {
             }
         })
     }
