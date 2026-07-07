@@ -106,7 +106,7 @@ public class CollectionLinkAdapter extends BaseQuickAdapter<CollectionLinkBean, 
 
         helper.setText(R.id.tv_title, Html.fromHtml(item.getName()));
         helper.setText(R.id.tv_url, item.getLink());
-        helper.addOnClickListener(R.id.rl_top, R.id.tv_delete, R.id.tv_edit, R.id.tv_open, R.id.tv_copy);
+        helper.addOnClickListener(R.id.rl_top, R.id.tv_delete, R.id.tv_edit, R.id.tv_open, R.id.copyBtn);
     }
 
     private static class DiffCallback extends DiffUtil.Callback {

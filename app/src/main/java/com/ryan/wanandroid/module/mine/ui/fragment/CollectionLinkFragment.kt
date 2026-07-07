@@ -81,7 +81,7 @@ class CollectionLinkFragment : BaseMvvmFragment(), ScrollTop {
                             .collected(true).open(context)
                     }
                     
-                    R.id.tv_copy -> {
+                    R.id.copyBtn -> {
                         item.link.copy()
                         ToastMaker.showShort(getString(R.string.copied))
                     }

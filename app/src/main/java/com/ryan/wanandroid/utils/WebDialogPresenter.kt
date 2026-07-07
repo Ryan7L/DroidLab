@@ -1,152 +1,141 @@
-package com.ryan.wanandroid.utils;
+package com.ryan.wanandroid.utils
 
-import com.ryan.devdroid.common.widget.CollectView;
-import com.ryan.wanandroid.db.executor.ReadLaterExecutor;
-import com.ryan.wanandroid.db.model.ReadLaterModel;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.http.RequestListener;
-import com.ryan.wanandroid.model.ArticleBean;
-import com.ryan.wanandroid.model.MainRequest;
-import com.ryan.wanandroid.utils.listener.SimpleCallback;
-import com.ryan.wanandroid.utils.listener.SimpleListener;
-
-import per.goweii.rxhttp.core.RxLife;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
+import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.devdroid.data.local.WanDb
+import com.ryan.devdroid.data.repository.BookmarkRepository
+import com.ryan.wanandroid.event.CollectionEvent
+import com.ryan.wanandroid.http.RequestListener
+import com.ryan.wanandroid.model.ArticleBean
+import com.ryan.wanandroid.model.MainRequest
+import com.ryan.wanandroid.utils.listener.SimpleCallback
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 /**
  * @author CuiZhen
  * @date 2019/8/31
  * GitHub: https://github.com/goweii
  */
-public class WebDialogPresenter  {
+class WebDialogPresenter {
+    private var isAttach = false
 
-    private ReadLaterExecutor mReadLaterExecutor = null;
-
-    private  boolean isAttach = false;
-
-    private RxLife rxLife = null;
-    public void attach() {
-        mReadLaterExecutor = new ReadLaterExecutor();
-        rxLife = RxLife.create();
-        isAttach = true;
+    private val scope: CoroutineScope by lazy {
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     }
-
-    public void collect(ArticleBean item, final CollectView v) {
-        rxLife.add(MainRequest.collectArticle(item.getId(), new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-            }
-
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                CollectionEvent.postCollectWithArticleId(item.getId());
-                item.setCollect(true);
-                if (!v.isChecked()) {
-                    v.toggle();
-                }
-            }
-
-            @Override
-            public void onFailed(int code, String msg) {
-                if (v.isChecked()) {
-                    v.toggle();
-                }
-            }
-
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+    
+    fun attach() {
+        
+        isAttach = true
     }
-
-    public void uncollect(ArticleBean item, final CollectView v) {
-        rxLife.add(MainRequest.uncollectArticle(item.getId(), new RequestListener<BaseBean>() {
-            @Override
-            public void onStart() {
-            }
-
-            @Override
-            public void onSuccess(int code, BaseBean data) {
-                CollectionEvent.postUnCollectWithArticleId(item.getId());
-                item.setCollect(false);
-                if (v.isChecked()) {
-                    v.toggle();
+    
+    fun collect(item: ArticleBean, v: CollectView) {
+        scope.launch {
+            MainRequest.collectArticle(item.id, object : RequestListener<BaseBean> {
+                override fun onStart() {
                 }
-            }
-
-            @Override
-            public void onFailed(int code, String msg) {
-                if (!v.isChecked()) {
-                    v.toggle();
+                
+                override fun onSuccess(code: Int, data: BaseBean) {
+                    CollectionEvent.postCollectWithArticleId(item.id)
+                    item.isCollect = true
+                    if (!v.isChecked) {
+                        v.toggle()
+                    }
                 }
-            }
-
-            @Override
-            public void onError(ExceptionHandle handle) {
-            }
-
-            @Override
-            public void onFinish() {
-            }
-        }));
+                
+                override fun onFailed(code: Int, msg: String) {
+                    if (v.isChecked) {
+                        v.toggle()
+                    }
+                }
+                
+                override fun onError(handle: ExceptionHandle) {
+                }
+                
+                override fun onFinish() {
+                }
+            })
+        }
     }
-
-    public void addReadLater(String articleUrl, String articleTitle, SimpleCallback<Boolean> callback) {
-        mReadLaterExecutor.add(articleUrl, articleTitle, new SimpleCallback<ReadLaterModel>() {
-            @Override
-            public void onResult(ReadLaterModel data) {
+    
+    fun uncollect(item: ArticleBean, v: CollectView) {
+        scope.launch {
+            MainRequest.uncollectArticle(item.id, object : RequestListener<BaseBean> {
+                override fun onStart() {
+                }
+                
+                override fun onSuccess(code: Int, data: BaseBean) {
+                    CollectionEvent.postUnCollectWithArticleId(item.id)
+                    item.isCollect = false
+                    if (v.isChecked) {
+                        v.toggle()
+                    }
+                }
+                
+                override fun onFailed(code: Int, msg: String) {
+                    if (!v.isChecked) {
+                        v.toggle()
+                    }
+                }
+                
+                override fun onError(handle: ExceptionHandle) {
+                }
+                
+                override fun onFinish() {
+                }
+            })
+        }
+    }
+    
+    private val bookmarkRepo = BookmarkRepository(WanDb.db().bookmarkDao())
+    fun addReadLater(articleUrl: String, articleTitle: String, callback: SimpleCallback<Boolean>) {
+        scope.launch {
+            bookmarkRepo.addBookmark(articleUrl, articleTitle).onSuccess {
                 if (isAttach) {
-                    callback.onResult(true);
+                    callback.onResult(true)
                 }
-            }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
+            }.onFailure {
                 if (isAttach) {
-                    callback.onResult(false);
+                    callback.onResult(false)
                 }
             }
-        });
+        }
     }
-
-    public void removeReadLater(String articleUrl, SimpleCallback<Boolean> callback) {
-        mReadLaterExecutor.remove(articleUrl, new SimpleListener() {
-            @Override
-            public void onResult() {
+    
+    fun removeReadLater(articleUrl: String, callback: SimpleCallback<Boolean>) {
+        scope.launch {
+            bookmarkRepo.deleteBookmarkByUrl(articleUrl).onSuccess {
                 if (isAttach) {
-                    callback.onResult(true);
+                    callback.onResult(true)
                 }
-            }
-        }, new SimpleListener() {
-            @Override
-            public void onResult() {
+            }.onFailure {
                 if (isAttach) {
-                    callback.onResult(false);
+                    callback.onResult(false)
                 }
             }
-        });
+        }
     }
-
-    public void isReadLater(String articleUrl, SimpleCallback<Boolean> callback) {
-        mReadLaterExecutor.findByLink(articleUrl, data -> {
-            if (isAttach) {
-                callback.onResult(data != null && !data.isEmpty());
+    
+    fun isReadLater(articleUrl: String, callback: SimpleCallback<Boolean>) {
+        scope.launch {
+            bookmarkRepo.getBookmarkByUrl(articleUrl).onSuccess {
+                if (isAttach) {
+                    callback.onResult(true)
+                }
+            }.onFailure {
+                if (isAttach) {
+                    callback.onResult(false)
+                }
             }
-        }, () -> {
-            if (isAttach) {
-                callback.onResult(false);
-            }
-        });
+        }
+        
     }
-    public void detach(){
-        mReadLaterExecutor.destroy();
-        mReadLaterExecutor = null;
-        rxLife.destroy();
-        rxLife = null;
+    
+    fun detach() {
+        scope.cancel()
     }
 }

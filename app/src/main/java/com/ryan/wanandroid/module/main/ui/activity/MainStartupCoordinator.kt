@@ -10,6 +10,7 @@ import com.ryan.devdroid.common.utils.AppUpdateManager
 import com.ryan.devdroid.common.utils.CopiedTextProcessor
 import com.ryan.devdroid.common.utils.PredefinedTaskQueen
 import com.ryan.devdroid.domain.model.AppVersionModel
+import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.db.model.ReadLaterModel
@@ -269,7 +270,7 @@ class MainStartupCoordinator(private val host: MainActivity) {
 
     // ---------------- ReadLater ----------------
 
-    fun onReadLaterSuccess(readLaterModel: ReadLaterModel) {
+    fun onReadLaterSuccess(readLaterModel: BookmarkModel) {
         queen.get(TASK_READ_LATER).bind { t ->
             if (!SettingUtils.getInstance().isShowReadLaterNotification) {
                 t.skip()
@@ -286,7 +287,7 @@ class MainStartupCoordinator(private val host: MainActivity) {
                     tvTitle.text = host.getString(R.string.read_on_or_not)
                     tvDesc.text = readLaterModel.title
                 }.addOnClickToDismissListener({ _, _ ->
-                    UrlOpenUtils.with(readLaterModel.link).open(host)
+                    UrlOpenUtils.with(readLaterModel.url).open(host)
                 }, R.id.dialog_read_later_notification_ll_content)
                 .addOnDismissListener(object : Layer.OnDismissListener {
                     override fun onPreDismiss(layer: Layer) {}

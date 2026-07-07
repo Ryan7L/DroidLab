@@ -20,12 +20,12 @@ import com.ryan.devdroid.common.ext.openBrowser
 import com.ryan.devdroid.common.ext.showKeyboard
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityWebBinding
-import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.model.CollectArticleEntity
 import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
 import com.ryan.wanandroid.module.main.dialog.WebGuideDialog
@@ -415,7 +415,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         return vm.findCollected(mWebHolder.url)
     }
     
-    private fun findReadLater(): ReadLaterModel? {
+    private fun findReadLater(): BookmarkModel? {
         return vm.findReadLater(mWebHolder.url)
     }
     
@@ -526,8 +526,8 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         resetCollect()
     }
     
-    private fun isAddedReadLaterSuccess(data: ReadLaterModel) {
-        if (TextUtils.equals(data.link, mWebHolder.url)) {
+    private fun isAddedReadLaterSuccess(data: BookmarkModel) {
+        if (TextUtils.equals(data.url, mWebHolder.url)) {
             // 原代码此处为空实现
         }
     }

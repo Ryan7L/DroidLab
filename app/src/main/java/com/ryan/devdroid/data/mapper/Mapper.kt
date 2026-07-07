@@ -1,6 +1,7 @@
 package com.ryan.devdroid.data.mapper
 
 import com.ryan.devdroid.common.utils.DateRangeEntity
+import com.ryan.devdroid.data.local.entity.BookmarkEntity
 import com.ryan.devdroid.data.remote.dto.AppVersionDto
 import com.ryan.devdroid.data.remote.dto.PoetryDataDto
 import com.ryan.devdroid.data.remote.dto.ThemeDto
@@ -9,6 +10,7 @@ import com.ryan.devdroid.data.remote.response.PoetryResponse
 import com.ryan.devdroid.data.remote.response.TrendingResponse
 import com.ryan.devdroid.data.remote.response.WanResponse
 import com.ryan.devdroid.domain.model.AppVersionModel
+import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.devdroid.domain.model.ThemeMode
 import com.ryan.devdroid.domain.model.TrendingModel
 
@@ -96,4 +98,11 @@ fun TrendingDto.toModel() = TrendingModel(
     source = source,
     content = content,
     publishTime = publishTime
+)
+
+
+fun BookmarkEntity.toModel() = BookmarkModel(
+    url = url,
+    title = title,
+    time = time
 )

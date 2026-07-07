@@ -128,50 +128,7 @@ public class WanApi extends Api {
         @GET("user/logout/json")
         Observable<WanResponse<BaseBean>> logout();
 
-        /**
-         * 获取公众号列表
-         * 方法： GET
-         */
-        @GET("wxarticle/chapters/json")
-        Observable<WanResponse<List<ChapterBean>>> getWxArticleChapters();
 
-        /**
-         * 查看某个公众号历史数据
-         * 方法：GET
-         * 参数：
-         * 公众号 ID：拼接在 url 中，eg:405
-         * 公众号页码：拼接在 url 中，eg:1
-         */
-        @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id, @Path("page") int page);
-
-        /**
-         * 在某个公众号中搜索历史文章
-         * 方法：GET
-         * 参数：
-         * k : 字符串，eg:Java
-         * 公众号 ID：拼接在 url 中，eg:405
-         * 公众号页码：拼接在 url 中，eg:1
-         */
-        @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id, @Path("page") int page, @Query("k") String key);
-
-        /**
-         * 项目分类
-         * 方法： GET
-         */
-        @GET("project/tree/json")
-        Observable<WanResponse<List<ChapterBean>>> getProjectChapters();
-
-        /**
-         * 项目列表数据
-         * 方法：GET
-         * 参数：
-         * cid 分类的id，上面项目分类接口
-         * 页码：拼接在链接中，从1开始。
-         */
-        @GET("project/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getProjectArticleList(@Path("page") int page, @Query("cid") int id);
 
         /**
          * 置顶文章
@@ -194,11 +151,6 @@ public class WanApi extends Api {
         @GET("banner/json")
         Observable<WanResponse<List<BannerBean>>> getBanner();
 
-        /**
-         * 常用网站
-         */
-        @GET("friend/json")
-        Observable<WanResponse<List<UsefulWebBean>>> getUsefulWebList();
 
         /**
          * 搜索热词

@@ -2,7 +2,6 @@ package com.ryan.wanandroid.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.ryan.wanandroid.db.dao.ReadLaterDao
 import com.ryan.wanandroid.db.dao.ReadRecordDao
 import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.db.model.ReadRecordModel
@@ -25,6 +24,5 @@ abstract class WanRoom : RoomDatabase() {
         const val VERSION = 2
     }
 
-    abstract fun readLaterDao(): ReadLaterDao
     abstract fun readRecordDao(): ReadRecordDao
 }

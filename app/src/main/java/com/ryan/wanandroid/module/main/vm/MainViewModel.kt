@@ -1,13 +1,14 @@
 package com.ryan.wanandroid.module.main.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.mapper.toModel
+import com.ryan.devdroid.data.repository.BookmarkRepository
 import com.ryan.devdroid.data.repository.MainRepository
 import com.ryan.devdroid.domain.model.AppVersionModel
+import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.devdroid.domain.model.ThemeMode
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.db.executor.ReadLaterExecutor
-import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.model.AdvertBean
 import com.ryan.wanandroid.model.MainRequest
@@ -18,7 +19,7 @@ import kotlinx.coroutines.launch
 
 class MainViewModel(private val mainRepo: MainRepository) : BaseViewModel() {
     private val _adEvent = MutableSharedFlow<Result<AdvertBean>>()
-    private val _readLaterEvent = MutableSharedFlow<Result<ReadLaterModel>>()
+    private val _readLaterEvent = MutableSharedFlow<Result<BookmarkModel>>()
     
     
     val adEvent = _adEvent.asSharedFlow()
@@ -36,10 +37,12 @@ class MainViewModel(private val mainRepo: MainRepository) : BaseViewModel() {
     
     private val _themeChangedEvent = MutableSharedFlow<Unit>()
     val themeChangedEvent = _themeChangedEvent.asSharedFlow()
-    private var mReadLaterExecutor: ReadLaterExecutor = ReadLaterExecutor()
+//    private var mReadLaterExecutor: ReadLaterExecutor = ReadLaterExecutor()
+    
+    private val bookmarkRepo = BookmarkRepository(WanDb.db().bookmarkDao())
     
     override fun onCleared() {
-        mReadLaterExecutor.destroy()
+//        mReadLaterExecutor.destroy()
         super.onCleared()
     }
     
@@ -90,21 +93,24 @@ class MainViewModel(private val mainRepo: MainRepository) : BaseViewModel() {
     }
     
     fun getReadLaterArticle() {
-        mReadLaterExecutor?.findLately(1, { data ->
-            if (data.isNotEmpty()) {
-                viewModelScope.launch {
-                    _readLaterEvent.emit(Result.success(data[0]))
+        viewModelScope.launch {
+            bookmarkRepo.getLatest(1).onSuccess {
+                if (it.isNotEmpty()){
+                    viewModelScope.launch {
+                        _readLaterEvent.emit(Result.success(it[0].toModel()))
+                    }
+                }else{
+                    viewModelScope.launch {
+                        _readLaterEvent.emit(Result.failure(Exception()))
+                    }
                 }
-            } else {
+            }.onFailure {
                 viewModelScope.launch {
                     _readLaterEvent.emit(Result.failure(Exception()))
                 }
             }
-        }, {
-            viewModelScope.launch {
-                _readLaterEvent.emit(Result.failure(Exception()))
-            }
-        })
+        }
+     
     }
     
 }

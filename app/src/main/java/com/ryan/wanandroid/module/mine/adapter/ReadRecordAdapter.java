@@ -104,6 +104,6 @@ public class ReadRecordAdapter extends BaseQuickAdapter<ReadRecordModel, BaseVie
         }
         String time = mSimpleDateFormat.format(new Date(item.getLastTime()));
         helper.setText(R.id.tv_time, time);
-        helper.addOnClickListener(R.id.rl_top, R.id.tv_delete, R.id.tv_open, R.id.tv_copy);
+        helper.addOnClickListener(R.id.rl_top, R.id.tv_delete, R.id.tv_open, R.id.copyBtn);
     }
 }

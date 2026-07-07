@@ -39,11 +39,7 @@ public class NestedSwipeLayout extends SwipeLayout implements ScrollingView {
                         return true;
                     }
                 } else if (direction > 0) {
-                    if (state == Status.Open) {
-                        return false;
-                    } else {
-                        return true;
-                    }
+                    return state != Status.Open;
                 }
                 break;
             case Bottom:
@@ -87,11 +83,7 @@ public class NestedSwipeLayout extends SwipeLayout implements ScrollingView {
                 break;
             case Right:
                 if (direction < 0) {
-                    if (state == Status.Open) {
-                        return false;
-                    } else {
-                        return true;
-                    }
+                    return state != Status.Open;
                 } else if (direction > 0) {
                     if (state == Status.Close) {
                         return false;

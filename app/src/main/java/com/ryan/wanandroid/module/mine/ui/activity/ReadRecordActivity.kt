@@ -117,7 +117,7 @@ class ReadRecordActivity : BaseMvvmActivity() {
                             .open(this@ReadRecordActivity)
                     }
                     
-                    R.id.tv_copy -> {
+                    R.id.copyBtn -> {
                         item.link.copy()
                         ToastMaker.showShort(getString(R.string.copied))
                     }

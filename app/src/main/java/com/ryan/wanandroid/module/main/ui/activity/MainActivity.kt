@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.graphics.drawable.toDrawable
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.viewpager.widget.ViewPager
@@ -14,7 +15,10 @@ import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.devdroid.data.local.WanDb
+import com.ryan.devdroid.data.local.entity.BookmarkEntity
 import com.ryan.devdroid.data.repository.MainRepository
+import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.devdroid.domain.model.ThemeMode
 import com.ryan.devdroid.ui.trending.ui.TrendingFragment
 import com.ryan.wanandroid.R
@@ -30,6 +34,7 @@ import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.ThemeUtils
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 open class MainActivity : BaseMvvmActivity() {
     
@@ -97,6 +102,16 @@ open class MainActivity : BaseMvvmActivity() {
                 }
             }
         })
+        //TODO: TEST
+        lifecycleScope.launch {
+            val list = mutableListOf<BookmarkEntity>()
+            repeat(100){
+                list.add(BookmarkEntity(it.toString(),it.toString(), System.currentTimeMillis()))
+            }
+            WanDb.db().bookmarkDao().insertAll(
+                list
+            )
+        }
     }
     
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
