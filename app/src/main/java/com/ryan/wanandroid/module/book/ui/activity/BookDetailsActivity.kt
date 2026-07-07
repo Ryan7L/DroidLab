@@ -13,7 +13,6 @@ import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding
-import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
 import com.ryan.wanandroid.model.BookBean
@@ -109,9 +108,9 @@ class BookDetailsActivity : BaseMvvmActivity() {
     fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
         run {
             adapter.data.forEachIndexed { index, bookChapterBean ->
-                if (bookChapterBean.articleBean.link == event.readRecordModel.link) {
+                if (bookChapterBean.articleBean.link == event.readRecordModel.url) {
                     bookChapterBean.time = event.readRecordModel.time
-                    bookChapterBean.percent = event.readRecordModel.percentFloat
+                    bookChapterBean.percent = event.readRecordModel.percent
                     adapter.notifyItemChanged(index)
                     return@run
                 }
@@ -128,8 +127,7 @@ class BookDetailsActivity : BaseMvvmActivity() {
                         bookChapterBean.time = event.time
                     }
                     if (event.percent != null) {
-                        bookChapterBean.percent =
-                            (event.percent.toFloat() / ReadRecordModel.MAX_PERCENT).coerceIn(0f, 1f)
+                        bookChapterBean.percent = event.percent
                     }
                     adapter.notifyItemChanged(index)
                     return@run

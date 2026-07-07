@@ -4,10 +4,9 @@ import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.repository.BookmarkRepository
+import com.ryan.devdroid.data.repository.ReadingRecordRepository
 import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.db.executor.ReadRecordExecutor
-import com.ryan.wanandroid.db.model.ReadRecordModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
@@ -16,8 +15,6 @@ import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.CollectArticleEntity
 import com.ryan.wanandroid.model.CollectionLinkBean
 import com.ryan.wanandroid.model.MainRequest
-import com.ryan.wanandroid.utils.listener.SimpleCallback
-import com.ryan.wanandroid.utils.listener.SimpleListener
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
@@ -49,14 +46,6 @@ class WebViewModel : BaseViewModel() {
     private val mCollectedList = ArrayList<CollectArticleEntity>(1)
     private val mReadLaterList = ArrayList<BookmarkModel>(1)
     
-    //    private var mReadLaterExecutor: ReadLaterExecutor = ReadLaterExecutor()
-    private var mReadRecordExecutor: ReadRecordExecutor = ReadRecordExecutor()
-    
-    override fun onCleared() {
-        super.onCleared()
-        mReadRecordExecutor.destroy()
-//        mReadLaterExecutor.destroy()
-    }
     
     fun addReadLater(model: BookmarkModel) {
         if (findReadLater(model.url) != null) return
@@ -306,65 +295,47 @@ class WebViewModel : BaseViewModel() {
             }
         }
     }
-    
+    private val readingRecordRepo = ReadingRecordRepository(WanDb.db().readingRecordDao())
     fun addReadRecord(link: String, title: String, percent: Float) {
-        mReadRecordExecutor ?: return
         if (TextUtils.isEmpty(link)) return
         val finalTitle = if (TextUtils.isEmpty(title)) link else title
-        mReadRecordExecutor?.add(
-            link,
-            finalTitle,
-            percent,
-            object : SimpleCallback<ReadRecordModel> {
-                override fun onResult(readRecordModel: ReadRecordModel) {
-                    if (readRecordModel.time == readRecordModel.lastTime) {
-                        ReadRecordAddedEvent(readRecordModel).post()
-                    } else {
-                        ReadRecordUpdateEvent(readRecordModel.link).apply {
-                            setTime(readRecordModel.lastTime)
-                        }.post()
-                    }
+        viewModelScope.launch {
+            readingRecordRepo.addReadingRecord(link,finalTitle,percent).onSuccess {
+                if (it.time == it.lastTime){
+                    ReadRecordAddedEvent(it).post()
+                }else{
+                    val readRecordUpdateEvent = ReadRecordUpdateEvent(it.url)
+                    readRecordUpdateEvent.time = it.lastTime
+                    readRecordUpdateEvent.post()
                 }
-            },
-            object : SimpleListener {
-                override fun onResult() {}
-            })
+            }
+        }
+        
     }
     
     fun updateReadRecordTitle(link: String, title: String) {
-        mReadRecordExecutor ?: return
         if (TextUtils.isEmpty(link)) return
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
-        mReadRecordExecutor?.updateTitle(link, title, object : SimpleCallback<ReadRecordModel> {
-            override fun onResult(readRecordModel: ReadRecordModel) {
-                ReadRecordUpdateEvent(readRecordModel.link).apply {
-                    setTitle(readRecordModel.title)
-                }.post()
+        viewModelScope.launch {
+            readingRecordRepo.updateTitle(link,title).onSuccess {
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
+                readRecordUpdateEvent.title = it.title
+                readRecordUpdateEvent.post()
             }
-        }, object : SimpleListener {
-            override fun onResult() {}
-        })
+        }
     }
     
     fun updateReadRecordPercent(link: String, percent: Float) {
-        mReadRecordExecutor ?: return
         if (TextUtils.isEmpty(link)) return
         val lastTime = System.currentTimeMillis()
-        mReadRecordExecutor?.updatePercent(
-            link,
-            percent,
-            lastTime,
-            object : SimpleCallback<ReadRecordModel> {
-                override fun onResult(readRecordModel: ReadRecordModel) {
-                    ReadRecordUpdateEvent(readRecordModel.link).apply {
-                        setTime(readRecordModel.lastTime)
-                        setPercent(readRecordModel.percent)
-                    }.post()
-                }
-            },
-            object : SimpleListener {
-                override fun onResult() {}
-            })
+        viewModelScope.launch {
+            readingRecordRepo.updatePercent(link,percent).onSuccess {
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
+                readRecordUpdateEvent.time = it.lastTime
+                readRecordUpdateEvent.percent = it.percent
+                readRecordUpdateEvent.post()
+            }
+        }
     }
 }

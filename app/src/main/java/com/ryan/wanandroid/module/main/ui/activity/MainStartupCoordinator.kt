@@ -13,7 +13,6 @@ import com.ryan.devdroid.domain.model.AppVersionModel
 import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.UpdateDialog
-import com.ryan.wanandroid.db.model.ReadLaterModel
 import com.ryan.wanandroid.model.AdvertBean
 import com.ryan.wanandroid.module.main.dialog.AdvertDialog
 import com.ryan.wanandroid.module.main.dialog.CopiedLinkDialog

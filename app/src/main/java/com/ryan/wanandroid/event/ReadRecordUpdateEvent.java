@@ -6,7 +6,7 @@ public class ReadRecordUpdateEvent extends BaseEvent {
     private final String mLink;
     private String mTitle;
     private Long mTime;
-    private Integer mPercent;
+    private Float mPercent;
 
     public ReadRecordUpdateEvent(@NonNull String link) {
         this.mLink = link;
@@ -32,11 +32,11 @@ public class ReadRecordUpdateEvent extends BaseEvent {
         this.mTime = time;
     }
 
-    public Integer getPercent() {
+    public Float getPercent() {
         return mPercent;
     }
 
-    public void setPercent(Integer percent) {
+    public void setPercent(Float percent) {
         this.mPercent = percent;
     }
 }

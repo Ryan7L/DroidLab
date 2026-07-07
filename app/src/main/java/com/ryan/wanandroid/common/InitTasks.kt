@@ -8,7 +8,6 @@ import com.ryan.devdroid.common.utils.AsyncInitTask
 import com.ryan.devdroid.common.utils.SyncInitTask
 import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.core.CoreInit
-import com.ryan.wanandroid.db.WanDb
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
 import com.ryan.wanandroid.utils.ConfigUtils
@@ -142,19 +141,6 @@ class RxHttpInitTask : SyncInitTask() {
     }
 }
 
-class WanDbInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        WanDb.init(application)
-    }
-
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-
-    override fun level(): Int {
-        return 0
-    }
-}
 
 class WanCacheInitTask : SyncInitTask() {
     override fun init(application: Application) {

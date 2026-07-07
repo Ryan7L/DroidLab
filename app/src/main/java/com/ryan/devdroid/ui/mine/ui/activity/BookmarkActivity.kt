@@ -256,6 +256,7 @@ class BookmarkActivity : BaseMvvmActivity() {
                 // 列表被清空后，把末尾状态重置为"没有更多数据"，
                 // 和 initViews() 里首次进入时设置的初始值保持一致语义
                 BookmarkListUiState.LastAction.AllCleared -> {
+                    vb.msv.toEmpty()
                     adapterHelper?.trailingLoadState = LoadState.NotLoading(false)
                 }
                 null -> Unit

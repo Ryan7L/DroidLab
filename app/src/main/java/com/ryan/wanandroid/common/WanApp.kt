@@ -32,7 +32,7 @@ class WanApp : Application() {
         }
         InitTaskRunner(this).add(SmartRefreshInitTask()).add(CookieManagerInitTask())
             .add(NightModeInitTask()).add(ThemeInitTask()).add(SwipeBackInitTask())
-            .add(CoreInitTask()).add(RxHttpInitTask()).add(WanDbInitTask()).add(WanCacheInitTask())
+            .add(CoreInitTask()).add(RxHttpInitTask()).add(WanCacheInitTask())
             .add(CrashInitTask()).add(ReadingModeTask()).run();
     }
 }

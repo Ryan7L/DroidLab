@@ -4,8 +4,8 @@ import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.repository.BookmarkRepository
+import com.ryan.devdroid.data.repository.ReadingRecordRepository
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.db.executor.ReadRecordExecutor
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
 import com.ryan.wanandroid.event.ReadRecordUpdateEvent
@@ -46,11 +46,7 @@ class ArticleViewModel : BaseViewModel() {
     var userId: Int = -1
     
     private var bookmarkRepo = BookmarkRepository(WanDb.db().bookmarkDao())
-    private var mReadRecordExecutor: ReadRecordExecutor = ReadRecordExecutor()
-    override fun onCleared() {
-        super.onCleared()
-        mReadRecordExecutor.destroy()
-    }
+    private var readingRecordRepo = ReadingRecordRepository(WanDb.db().readingRecordDao())
     
     fun collect() {
         if (articleId > 0) {
@@ -175,38 +171,42 @@ class ArticleViewModel : BaseViewModel() {
         if (TextUtils.isEmpty(link)) return
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
-        mReadRecordExecutor.add(link, title, percent, {
-            if (it.time == it.lastTime) {
-                ReadRecordAddedEvent(it).post()
-            } else {
-                val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-                readRecordUpdateEvent.time = it.lastTime
-                readRecordUpdateEvent.post()
+        viewModelScope.launch {
+            readingRecordRepo.addReadingRecord(link,title,percent).onSuccess {
+                if (it.time == it.lastTime){
+                    ReadRecordAddedEvent(it).post()
+                }else{
+                    val readRecordUpdateEvent = ReadRecordUpdateEvent(it.url)
+                    readRecordUpdateEvent.time = it.lastTime
+                    readRecordUpdateEvent.post()
+                }
             }
-        }, { })
+        }
     }
     
     fun updateReadRecordTitle(link: String, title: String?) {
         if (TextUtils.isEmpty(link)) return
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
-        mReadRecordExecutor?.updateTitle(link, title!!, {
-            val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-            readRecordUpdateEvent.title = it.title
-            readRecordUpdateEvent.post()
-        }, { })
+        viewModelScope.launch {
+            readingRecordRepo.updateTitle(link,title!!).onSuccess {
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
+                readRecordUpdateEvent.title = it.title
+                readRecordUpdateEvent.post()
+            }
+        }
     }
     
     fun updateReadRecordPercent(link: String, percent: Float) {
-        mReadRecordExecutor ?: return
         if (TextUtils.isEmpty(link)) return
-        val lastTime = System.currentTimeMillis()
-        mReadRecordExecutor?.updatePercent(link, percent, lastTime, {
-            val readRecordUpdateEvent = ReadRecordUpdateEvent(it.link)
-            readRecordUpdateEvent.time = it.lastTime
-            readRecordUpdateEvent.percent = it.percent
-            readRecordUpdateEvent.post()
-        }, {})
+        viewModelScope.launch {
+            readingRecordRepo.updatePercent(link,percent).onSuccess {
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
+                readRecordUpdateEvent.time = it.lastTime
+                readRecordUpdateEvent.percent = it.percent
+                readRecordUpdateEvent.post()
+            }
+        }
     }
     
     fun addReadLater() {

@@ -17,8 +17,8 @@ import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.local.entity.BookmarkEntity
+import com.ryan.devdroid.data.local.entity.ReadingRecordEntity
 import com.ryan.devdroid.data.repository.MainRepository
-import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.devdroid.domain.model.ThemeMode
 import com.ryan.devdroid.ui.trending.ui.TrendingFragment
 import com.ryan.wanandroid.R
@@ -104,13 +104,17 @@ open class MainActivity : BaseMvvmActivity() {
         })
         //TODO: TEST
         lifecycleScope.launch {
-            val list = mutableListOf<BookmarkEntity>()
+            val bookmarkList = mutableListOf<BookmarkEntity>()
+            val readingRecordList = mutableListOf<ReadingRecordEntity>()
             repeat(100){
-                list.add(BookmarkEntity(it.toString(),it.toString(), System.currentTimeMillis()))
+                bookmarkList.add(BookmarkEntity(it.toString(),it.toString(), System.currentTimeMillis()))
+                readingRecordList.add(ReadingRecordEntity(it.toString(),it.toString(), System.currentTimeMillis(),
+                    System.currentTimeMillis(),it))
             }
             WanDb.db().bookmarkDao().insertAll(
-                list
+                bookmarkList
             )
+            WanDb.db().readingRecordDao().insertAll(readingRecordList)
         }
     }
     

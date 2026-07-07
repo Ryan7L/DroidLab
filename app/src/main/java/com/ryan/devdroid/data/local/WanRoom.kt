@@ -3,10 +3,12 @@ package com.ryan.devdroid.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.ryan.devdroid.data.local.dao.BookmarkDao
+import com.ryan.devdroid.data.local.dao.ReadingRecordDao
 import com.ryan.devdroid.data.local.entity.BookmarkEntity
+import com.ryan.devdroid.data.local.entity.ReadingRecordEntity
 
 @Database(
-    entities = [BookmarkEntity::class], version = WanRoom.WAN_ROOM_VERSION, exportSchema = false
+    entities = [BookmarkEntity::class, ReadingRecordEntity::class], version = WanRoom.WAN_ROOM_VERSION, exportSchema = false
 
 )
 abstract class WanRoom : RoomDatabase() {
@@ -16,5 +18,7 @@ abstract class WanRoom : RoomDatabase() {
     }
     
     abstract fun bookmarkDao(): BookmarkDao
+    
+    abstract fun readingRecordDao(): ReadingRecordDao
     
 }

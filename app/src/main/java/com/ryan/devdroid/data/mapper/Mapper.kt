@@ -2,6 +2,7 @@ package com.ryan.devdroid.data.mapper
 
 import com.ryan.devdroid.common.utils.DateRangeEntity
 import com.ryan.devdroid.data.local.entity.BookmarkEntity
+import com.ryan.devdroid.data.local.entity.ReadingRecordEntity
 import com.ryan.devdroid.data.remote.dto.AppVersionDto
 import com.ryan.devdroid.data.remote.dto.PoetryDataDto
 import com.ryan.devdroid.data.remote.dto.ThemeDto
@@ -11,6 +12,7 @@ import com.ryan.devdroid.data.remote.response.TrendingResponse
 import com.ryan.devdroid.data.remote.response.WanResponse
 import com.ryan.devdroid.domain.model.AppVersionModel
 import com.ryan.devdroid.domain.model.BookmarkModel
+import com.ryan.devdroid.domain.model.ReadingRecordModel
 import com.ryan.devdroid.domain.model.ThemeMode
 import com.ryan.devdroid.domain.model.TrendingModel
 
@@ -106,3 +108,15 @@ fun BookmarkEntity.toModel() = BookmarkModel(
     title = title,
     time = time
 )
+
+fun ReadingRecordEntity.toModel() = ReadingRecordModel(
+    url = url,
+    title = title,
+    time = time,
+    lastTime = lastTime,
+    percent = (percent.toFloat() / ReadingRecordEntity.PERCENT_SCALE).coerceIn(0f, 1f)
+)
+
+/** 供 Repository 把 0f~1f 的比例换算成落库用的整数刻度 */
+internal fun Float.toStoredPercent(): Int =
+    (coerceIn(0f, 1f) * ReadingRecordEntity.PERCENT_SCALE).toInt()
