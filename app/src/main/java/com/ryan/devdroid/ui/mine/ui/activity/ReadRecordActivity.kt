@@ -5,27 +5,20 @@ import android.content.Intent
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.chad.library.adapter4.QuickAdapterHelper
 import com.chad.library.adapter4.loadState.LoadState
-import com.chad.library.adapter4.loadState.trailing.TrailingLoadStateAdapter
+import com.ryan.devdroid.common.core.pagin.DeleteAction
+import com.ryan.devdroid.common.core.pagin.PagingListController
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
-import com.ryan.devdroid.common.ext.onRefreshFailed
-import com.ryan.devdroid.common.ext.onRefreshSuccess
 import com.ryan.devdroid.common.ext.openBrowser
-import com.ryan.devdroid.common.ext.setErrorAndEmptyClickListener
 import com.ryan.devdroid.common.ext.setRefreshListener
-import com.ryan.devdroid.common.ext.toContent
 import com.ryan.devdroid.common.ext.toEmpty
-import com.ryan.devdroid.common.ext.toError
 import com.ryan.devdroid.common.ext.toLoading
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.repository.ReadingRecordRepository
 import com.ryan.devdroid.domain.model.ReadingRecordModel
 import com.ryan.devdroid.ui.mine.adapter.ReadingRecordAdapter
-import com.ryan.devdroid.ui.mine.vm.ReadingRecordListUiState
 import com.ryan.devdroid.ui.mine.vm.ReadingRecordViewModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
@@ -65,7 +58,6 @@ class ReadingRecordActivity : BaseMvvmActivity() {
     }
     
     private var adapter: ReadingRecordAdapter? = null
-    private var adapterHelper: QuickAdapterHelper? = null
     
     /**
      * 其他页面新增了一条阅读记录时触发（比如用户刚打开一篇新文章）。
@@ -74,7 +66,7 @@ class ReadingRecordActivity : BaseMvvmActivity() {
      */
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
-        vm.onExternalDataChanged()
+        vm.refresh()
     }
     
     /**
@@ -85,21 +77,18 @@ class ReadingRecordActivity : BaseMvvmActivity() {
      */
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onReadRecordUpdateEvent(event: ReadRecordUpdateEvent) {
-        vm.onExternalDataChanged()
+        vm.refresh()
     }
     
+    private lateinit var pagingController: PagingListController<ReadingRecordModel>
     override fun initViews() {
-        
+        pagingController = PagingListController(vb.msv, vb.refreshLayout, vb.rv)
         vb.actionBar.setOnRightTextClickListener {
             TipDialog.with(this).message(R.string.are_you_sure_you_want_to_delete_them_all)
                 .onYes { vm.removeAll() }.show()
         }
         
-        vb.refreshLayout.setRefreshListener {
-            vm.refresh()
-        }
-        
-        vb.rv.layoutManager = LinearLayoutManager(this)
+
         adapter = ReadingRecordAdapter().apply {
             addOnItemChildClickListener(R.id.contentContainer) { adapter, view, position ->
                 val item = adapter.getItem(position)
@@ -121,34 +110,14 @@ class ReadingRecordActivity : BaseMvvmActivity() {
                 vm.remove(adapter.getItem(position).url)
             }
         }
-        adapter?.animationEnable = false
         
-        adapterHelper = QuickAdapterHelper.Builder(adapter!!)
-            .setTrailingLoadStateAdapter(object : TrailingLoadStateAdapter.OnTrailingListener {
-                override fun onLoad() {
-                    vb.refreshLayout.setEnableRefresh(false)
-                    vm.loadMore()
-                }
-                
-                override fun onFailRetry() {
-                    vb.refreshLayout.setEnableRefresh(false)
-                    vm.loadMore()
-                }
-                
-                override fun isAllowLoading(): Boolean {
-                    return !vb.refreshLayout.isRefreshing
-                }
-            }).build()
-        
-        vb.rv.adapter = adapterHelper?.adapter
-        
-        vb.msv.setErrorAndEmptyClickListener {
-            vb.msv.toLoading()
+        pagingController.setup(adapter!!, onRefresh = {
             vm.refresh()
-        }
-        
-        vb.refreshLayout.setEnableRefresh(false)
-        adapterHelper?.trailingLoadState = LoadState.NotLoading(false)
+        }, onLoadMore = {
+            vm.loadMore()
+        }, onRetryClick = {
+            vm.refresh()
+        })
     }
     
     override fun loadData() {
@@ -161,68 +130,22 @@ class ReadingRecordActivity : BaseMvvmActivity() {
     
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        
-        var lastSubmittedData: List<ReadingRecordModel>? = null
-        
         vm.uiState.collectIn(scope) { state ->
-            if (state.data !== lastSubmittedData) {
-                lastSubmittedData = state.data
-                
-                if (state.data.isEmpty()) {
+            val lastAction = pagingController.bindState(state) { data, onCommit ->
+                adapter?.submitList(data, onCommit)
+            }
+            
+            when (lastAction) {
+                DeleteAction.Failure -> ToastMaker.showShort(getString(R.string.deletion_failed))
+                DeleteAction.Cleared -> {
                     vb.msv.toEmpty()
-                    adapter?.submitList(state.data)
-                } else {
-                    vb.refreshLayout.setEnableRefresh(true)
-                    adapter?.submitList(state.data) {
-                        vb.msv.toContent()
-                    }
-                }
-            }
-            
-            if (state.isRefreshing) {
-                vb.refreshLayout.autoRefresh()
-            }
-            
-            if (state.isLoadingMore) {
-                adapterHelper?.trailingLoadState = LoadState.Loading
-            }
-            
-            when (val action = state.lastAction) {
-                is ReadingRecordListUiState.LastAction.RefreshResult -> {
-                    if (action.success) {
-                        vb.refreshLayout.onRefreshSuccess()
-                    } else {
-                        if (state.data.isEmpty()) {
-                            vb.msv.toError()
-                        }
-                        vb.refreshLayout.onRefreshFailed()
-                    }
+                    pagingController.adapterHelper?.trailingLoadState = LoadState.NotLoading(false)
                 }
                 
-                is ReadingRecordListUiState.LastAction.LoadMoreResult -> {
-                    adapterHelper?.trailingLoadState = if (action.success) {
-                        LoadState.NotLoading(!action.hasMore)
-                    } else {
-                        LoadState.Error(Exception("加载更多失败"))
-                    }
-                }
-                
-                is ReadingRecordListUiState.LastAction.DeleteFailure -> {
-                    ToastMaker.showShort(getString(R.string.deletion_failed))
-                }
-                
-                ReadingRecordListUiState.LastAction.AllCleared -> {
-                    adapterHelper?.trailingLoadState = LoadState.NotLoading(false)
-                }
-                
-                null -> Unit
-            }
-            
-            vb.refreshLayout.setEnableRefresh(!state.isLoadingMore)
-            
-            if (state.lastAction != null) {
-                vm.consumeLastAction()
+                else -> Unit
             }
         }
+        
+        
     }
 }
