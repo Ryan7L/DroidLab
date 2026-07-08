@@ -13,7 +13,7 @@ import com.ryan.devdroid.data.remote.response.WanResponse
 import com.ryan.devdroid.domain.model.AppVersionModel
 import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.devdroid.domain.model.ReadingRecordModel
-import com.ryan.devdroid.domain.model.ThemeMode
+import com.ryan.devdroid.domain.model.ThemeModel
 import com.ryan.devdroid.domain.model.TrendingModel
 
 fun AppVersionDto.toModel() = AppVersionModel(
@@ -28,10 +28,10 @@ fun AppVersionDto.toModel() = AppVersionModel(
     time = time
 )
 
-fun ThemeDto.toModel() = ThemeMode(
+fun ThemeDto.toModel() = ThemeModel(
     grayEnable = grayEnable,
-    theme = theme,
-    homePageTitle = homePageTitle,
+    theme = theme  ,
+    homePageTitle = homePageTitle ?: "首页",
     actionBarBgColor = actionBarBgColor,
     actionBarBgImageUrl = actionBarBgImageUrl,
     secondFloorBgImageUrl = secondFloorBgImageUrl,

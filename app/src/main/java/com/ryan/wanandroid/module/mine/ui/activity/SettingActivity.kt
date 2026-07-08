@@ -8,6 +8,8 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.ryan.devdroid.common.core.web.HostInterceptUtils
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.utils.ThemeManager
+import com.ryan.devdroid.common.utils.ThemeMode
 import com.ryan.devdroid.ui.common.recreate_anim.RecreateAnimation
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Constant
@@ -19,7 +21,6 @@ import com.ryan.wanandroid.databinding.ActivitySettingBinding
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.module.mine.vm.SettingViewModel
-import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.UserUtils
@@ -113,12 +114,12 @@ class SettingActivity : BaseMvvmActivity() {
     }
 
     private fun updateThemeModeUI() {
-        when (SettingUtils.getInstance().getThemeMode()) {
-            SettingUtils.ThemeMode.FOLLOW_SYSTEM ->
+        when (SettingUtils.getInstance().themeMode) {
+            ThemeMode.SYSTEM ->
                 vb.tvThemeMode.setText(R.string.follow_the_system)
-            SettingUtils.ThemeMode.LIGHT ->
+            ThemeMode.LIGHT ->
                 vb.tvThemeMode.setText(R.string.light_mode)
-            SettingUtils.ThemeMode.DARK ->
+            ThemeMode.NIGHT ->
                 vb.tvThemeMode.setText(R.string.dark_mode)
         }
     }
@@ -153,12 +154,12 @@ class SettingActivity : BaseMvvmActivity() {
                 LanguageActivity.start(this)
             }
             R.id.ll_theme_mode -> {
-                val themeModes = SettingUtils.ThemeMode.values().toList()
+                val themeModes = ThemeMode.entries
                 val nameList = themeModes.map { themeMode ->
                     when (themeMode) {
-                        SettingUtils.ThemeMode.FOLLOW_SYSTEM -> getString(R.string.follow_the_system)
-                        SettingUtils.ThemeMode.LIGHT -> getString(R.string.light_mode)
-                        SettingUtils.ThemeMode.DARK -> getString(R.string.dark_mode)
+                        ThemeMode.SYSTEM -> getString(R.string.follow_the_system)
+                        ThemeMode.LIGHT -> getString(R.string.light_mode)
+                        ThemeMode.NIGHT -> getString(R.string.dark_mode)
                     }
                 }
                 val selectedThemeMode = SettingUtils.getInstance().getThemeMode()
@@ -178,9 +179,9 @@ class SettingActivity : BaseMvvmActivity() {
                     .onDismissListener(object : ListDialog.OnDismissListener {
                         override fun onPreDismiss(data: String, pos: Int) {}
                         override fun onPostDismiss(data: String, pos: Int) {
-                            if (selectedThemeMode == SettingUtils.getInstance().getThemeMode()) return
+                            if (selectedThemeMode == SettingUtils.getInstance().themeMode) return
                             RecreateAnimation(this@SettingActivity) {
-                                DarkModeUtils.initDarkMode(this@SettingActivity)
+                                ThemeManager.applyThemeMode(this@SettingActivity)
                             }.start()
                         }
                     })

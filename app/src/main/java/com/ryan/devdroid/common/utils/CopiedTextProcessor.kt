@@ -1,10 +1,10 @@
 package com.ryan.devdroid.common.utils
 
 import android.content.ClipboardManager
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import com.ryan.devdroid.common.core.wanpwd.IWanPwd
 import com.ryan.devdroid.common.core.wanpwd.WanPwdParser
-import com.ryan.devdroid.common.ext.systemService
 
 /**
  * 剪贴板文本处理器
@@ -23,7 +23,7 @@ object CopiedTextProcessor {
     /** 剪贴板管理器，懒加载获取 */
     private val clipboardManager: ClipboardManager? by lazy {
         AppContextHolder.applicationContext
-            .systemService<ClipboardManager>()
+            .getSystemService<ClipboardManager>()
     }
 
     /** 命中链接时的回调：(link: String) -> Unit */

@@ -5,7 +5,6 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.view.View
-import com.ryan.wanandroid.utils.ConfigUtils
 
 /**
  * @author CuiZhen
@@ -21,8 +20,8 @@ object GrayFilterHelper {
     }
     
     private fun refresh(activity: Activity) {
-        val config = ConfigUtils.getInstance().config
-        if (config.enableAtNow && config.grayEnable) {
+        val themeModel = ThemeManager.themeModel
+        if (themeModel.enableAtNow && themeModel.grayEnable) {
             enable(activity)
         } else {
             disable(activity)

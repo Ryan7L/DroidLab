@@ -9,9 +9,10 @@ import androidx.appcompat.app.AppCompatActivity
 import java.io.File
 
 class InstallApkActivity : AppCompatActivity() {
-
+    
     companion object {
         private const val APK_PATH = "apk_path"
+        
         @JvmStatic
         fun start(context: Context, apk: File) {
             val intent = Intent(context, InstallApkActivity::class.java).apply {
@@ -20,9 +21,9 @@ class InstallApkActivity : AppCompatActivity() {
             context.startActivity(intent)
         }
     }
-
+    
     private lateinit var apkFile: File
-
+    
     override fun onCreate(savedInstanceState: Bundle?, persistentState: PersistableBundle?) {
         super.onCreate(savedInstanceState, persistentState)
         val apkPath = intent.getStringExtra(APK_PATH)
@@ -35,7 +36,7 @@ class InstallApkActivity : AppCompatActivity() {
             finish()
         }
     }
-
+    
     override fun onResume() {
         super.onResume()
         if (!apkFile.exists()) {
@@ -48,16 +49,16 @@ class InstallApkActivity : AppCompatActivity() {
 //            .request(object : RequestListener {
 //                override fun onSuccess() {
 ////                    LogUtils.d("ThemeUtils", "installApk")
-//                    ThemeUtils.setWillInstall()
-//                    if (!ThemeUtils.isDefLauncher(applicationContext)) {
+//                    ThemeManager.setWillInstall()
+//                    if (!ThemeManager.isDefaultLauncher(applicationContext)) {
 //                        ActivityStackManager.finishAll()
-//                        ThemeUtils.resetLauncher(applicationContext)
+//                        ThemeManager.resetLauncher(applicationContext)
 //                        start(this@InstallApkActivity, apkFile)
 //                    }
 //                }
 //
 //                override fun onFailed() {
-//                    ThemeUtils.setNotInstall()
+//                    ThemeManager.setNotInstall()
 //                    finish()
 //                }
 //            })

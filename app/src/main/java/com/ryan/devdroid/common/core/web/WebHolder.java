@@ -43,10 +43,10 @@ import com.ryan.devdroid.common.core.web.view.ResuableWebView;
 import com.ryan.devdroid.common.core.web.view.WebContainer;
 import com.ryan.devdroid.common.utils.AppContextHolder;
 import com.ryan.devdroid.common.utils.ResUtils;
+import com.ryan.devdroid.common.utils.ThemeManager;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.main.dialog.ImagePreviewDialog;
 import com.ryan.wanandroid.utils.CookieUtils;
-import com.ryan.wanandroid.utils.DarkModeUtils;
 import com.ryan.wanandroid.utils.SettingUtils;
 
 import org.json.JSONArray;
@@ -153,13 +153,10 @@ public class WebHolder {
         } else {
             mWebView = WebInstance.getInstance(mActivity).create(contextThemeWrapper);
         }
-        container.addView(mWebView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
+        container.addView(mWebView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         if (progressBar == null) {
-            mProgressBar = (MaterialProgressBar) LayoutInflater.from(activity)
-                    .inflate(R.layout.basic_ui_progress_bar, container, false);
-            container.addView(mProgressBar, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
-                    activity.getResources().getDimensionPixelSize(R.dimen.basic_ui_action_bar_loading_bar_height)));
+            mProgressBar = (MaterialProgressBar) LayoutInflater.from(activity).inflate(R.layout.basic_ui_progress_bar, container, false);
+            container.addView(mProgressBar, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, activity.getResources().getDimensionPixelSize(R.dimen.basic_ui_action_bar_loading_bar_height)));
         } else {
             mProgressBar = progressBar;
         }
@@ -218,7 +215,7 @@ public class WebHolder {
         });
         WebSettings webSetting = mWebView.getSettings();
         mUserAgentString = webSetting.getUserAgentString();
-        boolean isAppDarkMode = DarkModeUtils.isDarkMode(activity);
+        boolean isAppDarkMode = ThemeManager.isNightMode(activity);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(webSetting, isAppDarkMode);
         }
@@ -258,25 +255,7 @@ public class WebHolder {
     }
 
     public void getShareInfo(OnShareInfoCallback callback) {
-        String js = "javascript:(" +
-                "function getShareInfo() {" +
-                "  var map = {};" +
-                "  map[\"title\"] = document.title;" +
-                "  map[\"desc\"] = document.querySelector('meta[name=\"description\"]').getAttribute('content');" +
-                "  var imgElements = document.getElementsByTagName(\"img\");" +
-                "  var imgs = [];" +
-                "  for(var i = 0 ; i < imgElements.length; i++){" +
-                "    var imgEle = imgElements[i];" +
-                "    var w = imgEle.naturalWidth;" +
-                "    var h = imgEle.naturalHeight;" +
-                "    if(w > 200 && h > 100){" +
-                "      imgs.push(imgEle.src);" +
-                "    }" +
-                "  }" +
-                "  map[\"imgs\"] = imgs;" +
-                "  return map;" +
-                "}" +
-                ")()";
+        String js = "javascript:(" + "function getShareInfo() {" + "  var map = {};" + "  map[\"title\"] = document.title;" + "  map[\"desc\"] = document.querySelector('meta[name=\"description\"]').getAttribute('content');" + "  var imgElements = document.getElementsByTagName(\"img\");" + "  var imgs = [];" + "  for(var i = 0 ; i < imgElements.length; i++){" + "    var imgEle = imgElements[i];" + "    var w = imgEle.naturalWidth;" + "    var h = imgEle.naturalHeight;" + "    if(w > 200 && h > 100){" + "      imgs.push(imgEle.src);" + "    }" + "  }" + "  map[\"imgs\"] = imgs;" + "  return map;" + "}" + ")()";
         mWebView.evaluateJavascript(js, new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String s) {
@@ -363,51 +342,13 @@ public class WebHolder {
     }
 
     public void goTop() {
-        String js = "javascript:(" +
-                "function(){\n" +
-                "  var timer = null;\n" +
-                "  cancelAnimationFrame(timer);\n" +
-                "  var startTime = +new Date();     \n" +
-                "  var b = document.body.scrollTop || document.documentElement.scrollTop;\n" +
-                "  var d = 500;\n" +
-                "  var c = b;\n" +
-                "  var timer = requestAnimationFrame(function func(){\n" +
-                "    var t = d - Math.max(0,startTime - (+new Date()) + d);\n" +
-                "    document.documentElement.scrollTop = document.body.scrollTop = t * (-c) / d + b;\n" +
-                "    timer = requestAnimationFrame(func);\n" +
-                "    if(t == d){\n" +
-                "      cancelAnimationFrame(timer);\n" +
-                "    }\n" +
-                "  });\n" +
-                "}" +
-                ")()";
+        String js = "javascript:(" + "function(){\n" + "  var timer = null;\n" + "  cancelAnimationFrame(timer);\n" + "  var startTime = +new Date();     \n" + "  var b = document.body.scrollTop || document.documentElement.scrollTop;\n" + "  var d = 500;\n" + "  var c = b;\n" + "  var timer = requestAnimationFrame(function func(){\n" + "    var t = d - Math.max(0,startTime - (+new Date()) + d);\n" + "    document.documentElement.scrollTop = document.body.scrollTop = t * (-c) / d + b;\n" + "    timer = requestAnimationFrame(func);\n" + "    if(t == d){\n" + "      cancelAnimationFrame(timer);\n" + "    }\n" + "  });\n" + "}" + ")()";
         mWebView.evaluateJavascript(js, null);
     }
 
     public void scrollToKeywords(List<String> keywordList) {
         String keywords = TextUtils.join(",", keywordList);
-        String js = "javascript:(\n" +
-                "    function(){\n" +
-                "        var keywords = '" + keywords + "'.split(\",\");\n" +
-                "        var pElements = document.getElementsByTagName('p');\n" +
-                "        for(var i = 0; i < pElements.length; i++) {\n" +
-                "            var pEle = pElements[i];\n" +
-                "            var pText = pEle.innerHTML;\n" +
-                "            var match = true;\n" +
-                "            for (var j = 0; j < keywords.length; j++) {\n" +
-                "                var index = pText.indexOf(keywords[j]);\n" +
-                "                if (index === -1) {\n" +
-                "                    match = false;\n" +
-                "                    break;\n" +
-                "                }\n" +
-                "            }\n" +
-                "            if (match) {\n" +
-                "                pEle.scrollIntoView();\n" +
-                "                break;\n" +
-                "            }\n" +
-                "        }\n" +
-                "    }\n" +
-                ")()";
+        String js = "javascript:(\n" + "    function(){\n" + "        var keywords = '" + keywords + "'.split(\",\");\n" + "        var pElements = document.getElementsByTagName('p');\n" + "        for(var i = 0; i < pElements.length; i++) {\n" + "            var pEle = pElements[i];\n" + "            var pText = pEle.innerHTML;\n" + "            var match = true;\n" + "            for (var j = 0; j < keywords.length; j++) {\n" + "                var index = pText.indexOf(keywords[j]);\n" + "                if (index === -1) {\n" + "                    match = false;\n" + "                    break;\n" + "                }\n" + "            }\n" + "            if (match) {\n" + "                pEle.scrollIntoView();\n" + "                break;\n" + "            }\n" + "        }\n" + "    }\n" + ")()";
         mWebView.evaluateJavascript(js, null);
     }
 
@@ -578,56 +519,50 @@ public class WebHolder {
         }
 
         private void showProgress() {
-            mProgressBar.animate()
-                    .alpha(1F)
-                    .setDuration(200)
-                    .setListener(new Animator.AnimatorListener() {
-                        @Override
-                        public void onAnimationStart(Animator animation) {
-                            mProgressBar.setVisibility(View.VISIBLE);
-                            setProgress(0);
-                        }
+            mProgressBar.animate().alpha(1F).setDuration(200).setListener(new Animator.AnimatorListener() {
+                @Override
+                public void onAnimationStart(Animator animation) {
+                    mProgressBar.setVisibility(View.VISIBLE);
+                    setProgress(0);
+                }
 
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
+                @Override
+                public void onAnimationEnd(Animator animation) {
 
-                        }
+                }
 
-                        @Override
-                        public void onAnimationCancel(Animator animation) {
+                @Override
+                public void onAnimationCancel(Animator animation) {
 
-                        }
+                }
 
-                        @Override
-                        public void onAnimationRepeat(Animator animation) {
+                @Override
+                public void onAnimationRepeat(Animator animation) {
 
-                        }
-                    }).start();
+                }
+            }).start();
         }
 
         private void hideProgress() {
-            mProgressBar.animate()
-                    .alpha(0F)
-                    .setDuration(200)
-                    .setListener(new Animator.AnimatorListener() {
-                        @Override
-                        public void onAnimationStart(Animator animation) {
-                        }
+            mProgressBar.animate().alpha(0F).setDuration(200).setListener(new Animator.AnimatorListener() {
+                @Override
+                public void onAnimationStart(Animator animation) {
+                }
 
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            setProgress(100);
-                            mProgressBar.setVisibility(View.GONE);
-                        }
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    setProgress(100);
+                    mProgressBar.setVisibility(View.GONE);
+                }
 
-                        @Override
-                        public void onAnimationCancel(Animator animation) {
-                        }
+                @Override
+                public void onAnimationCancel(Animator animation) {
+                }
 
-                        @Override
-                        public void onAnimationRepeat(Animator animation) {
-                        }
-                    }).start();
+                @Override
+                public void onAnimationRepeat(Animator animation) {
+                }
+            }).start();
         }
 
         private DecorLayer mCustomViewLayer = null;
@@ -648,10 +583,7 @@ public class WebHolder {
             mCustomViewLayer = new DecorLayer(mActivity);
             mCustomViewLayer.setLevel(Integer.MAX_VALUE);
             mCustomViewLayer.setAnimator(new NullAnimatorCreator());
-            view.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
-            ));
+            view.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             mCustomViewLayer.setChild(view);
             mCustomViewLayer.show();
             mOldActivityOrientation = mActivity.getRequestedOrientation();
@@ -675,9 +607,7 @@ public class WebHolder {
     }
 
     public class WanWebViewClient extends WebViewClient {
-        private WebResourceResponse shouldInterceptRequest(@NonNull Uri reqUri,
-                                                           @Nullable Map<String, String> reqHeaders,
-                                                           @Nullable String reqMethod) {
+        private WebResourceResponse shouldInterceptRequest(@NonNull Uri reqUri, @Nullable Map<String, String> reqHeaders, @Nullable String reqMethod) {
             String url = reqUri.toString();
 //            LogUtils.d(TAG, "shouldInterceptRequest:url=" + url);
 //            LogUtils.d(TAG, "shouldInterceptRequest:headers=" + reqHeaders);
@@ -806,10 +736,7 @@ public class WebHolder {
     }
 
     public interface OnShareInfoCallback {
-        void onShareInfo(@NonNull String url,
-                         @NonNull List<String> covers,
-                         @NonNull String title,
-                         @NonNull String desc);
+        void onShareInfo(@NonNull String url, @NonNull List<String> covers, @NonNull String title, @NonNull String desc);
     }
 
     public interface OnPageScrollChangeListener {
@@ -852,8 +779,6 @@ public class WebHolder {
 
     public interface InterceptUrlInterceptor {
         @Nullable
-        WebResourceResponse onInterceptUrl(@NonNull Uri reqUri,
-                                           @Nullable Map<String, String> reqHeaders,
-                                           @Nullable String reqMethod);
+        WebResourceResponse onInterceptUrl(@NonNull Uri reqUri, @Nullable Map<String, String> reqHeaders, @Nullable String reqMethod);
     }
 }

@@ -6,13 +6,12 @@ import android.os.Bundle
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
 import com.ryan.devdroid.common.utils.AsyncInitTask
 import com.ryan.devdroid.common.utils.SyncInitTask
+import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.core.CoreInit
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.CookieUtils
-import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.scwang.smart.refresh.footer.ClassicsFooter
@@ -29,14 +28,18 @@ import per.goweii.swipeback.SwipeBackDirection
 
 class SmartRefreshInitTask : SyncInitTask() {
     override fun init(application: Application) {
-        SmartRefreshLayout.setDefaultRefreshHeaderCreator { context, _ -> PoetryRefreshHeader(context) }
+        SmartRefreshLayout.setDefaultRefreshHeaderCreator { context, _ ->
+            PoetryRefreshHeader(
+                context
+            )
+        }
         SmartRefreshLayout.setDefaultRefreshFooterCreator { context, _ -> ClassicsFooter(context) }
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -46,11 +49,11 @@ class CookieManagerInitTask : SyncInitTask() {
     override fun init(application: Application) {
         CookieUtils.init(application)
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -58,13 +61,13 @@ class CookieManagerInitTask : SyncInitTask() {
 
 class NightModeInitTask : SyncInitTask() {
     override fun init(application: Application) {
-        DarkModeUtils.initDarkMode(application)
+        ThemeManager.applyThemeMode(application)
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -74,37 +77,37 @@ class ThemeInitTask : SyncInitTask(), Application.ActivityLifecycleCallbacks {
     override fun init(application: Application) {
         application.registerActivityLifecycleCallbacks(this)
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
-
+    
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        val themeId = ConfigUtils.getInstance().theme
+        val themeId = ThemeManager.getThemeStyleId()
         if (themeId > 0) {
             activity.setTheme(themeId)
         }
     }
-
+    
     override fun onActivityStarted(activity: Activity) {
     }
-
+    
     override fun onActivityResumed(activity: Activity) {
     }
-
+    
     override fun onActivityPaused(activity: Activity) {
     }
-
+    
     override fun onActivityStopped(activity: Activity) {
     }
-
+    
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {
     }
-
+    
     override fun onActivityDestroyed(activity: Activity) {
     }
 }
@@ -116,11 +119,11 @@ class SwipeBackInitTask : SyncInitTask() {
         SwipeBack.getInstance().swipeBackDirection = SwipeBackDirection.RIGHT
         SwipeBack.getInstance().swipeBackTransformer = null
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -131,11 +134,11 @@ class RxHttpInitTask : SyncInitTask() {
         RxHttp.init(application)
         RxHttp.initRequest(RxHttpRequestSetting(CookieUtils.cookieJar))
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -146,11 +149,11 @@ class WanCacheInitTask : SyncInitTask() {
     override fun init(application: Application) {
         WanCache.init()
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -162,11 +165,11 @@ class CoreInitTask : SyncInitTask() {
             UserUtils.getInstance().doIfLogin(data)
         }
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -177,11 +180,11 @@ class CrashInitTask : SyncInitTask() {
         Crash.initialize(application)
         Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.module.main.ui.activity.CrashActivity::class.java)
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return false
     }
-
+    
     override fun level(): Int {
         return 0
     }
@@ -191,11 +194,11 @@ class ReadingModeTask : AsyncInitTask() {
     override fun init(application: Application) {
         ReadingModeManager.setup()
     }
-
+    
     override fun onlyMainProcess(): Boolean {
         return true
     }
-
+    
     override fun level(): Int {
         return 3
     }

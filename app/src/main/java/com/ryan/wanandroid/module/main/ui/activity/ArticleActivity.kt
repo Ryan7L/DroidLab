@@ -34,6 +34,7 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ext.visible
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.ad.BannerAdProvider
@@ -42,7 +43,6 @@ import com.ryan.wanandroid.databinding.ActivityArticleBinding
 import com.ryan.wanandroid.module.main.dialog.ArticleShareDialog
 import com.ryan.wanandroid.module.main.utils.FloatIconTouchListener
 import com.ryan.wanandroid.module.main.vm.ArticleViewModel
-import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.GoogleAdUnitIds
 import com.ryan.wanandroid.utils.GuideSPUtils
 import com.ryan.wanandroid.utils.RecommendManager
@@ -58,12 +58,11 @@ import per.goweii.swipeback.SwipeBackDirection
  * @author CuiZhen
  * @date 2020/2/20
  */
-class ArticleActivity : BaseMvvmActivity(),
-    SwipeBackAbility.Direction, SwipeBackAbility.ForceEdge {
-
+class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBackAbility.ForceEdge {
+    
     override val vb: ActivityArticleBinding by viewBinding(ActivityArticleBinding::inflate)
     override val vm: ArticleViewModel by viewModels()
-
+    
     private data class FloatIcon(
         val container: View,
         val shadow: View,
@@ -71,12 +70,16 @@ class ArticleActivity : BaseMvvmActivity(),
         val tip: View,
         var tipAnim: Animator? = null
     )
-
+    
     companion object {
         fun start(
-            context: Context, url: String, title: String,
-            articleId: Int, collected: Boolean,
-            userName: String, userId: Int
+            context: Context,
+            url: String,
+            title: String,
+            articleId: Int,
+            collected: Boolean,
+            userName: String,
+            userId: Int
         ) {
             context.startActivity(Intent(context, ArticleActivity::class.java).apply {
                 putExtra("url", url)
@@ -88,12 +91,12 @@ class ArticleActivity : BaseMvvmActivity(),
             })
         }
     }
-
+    
     private lateinit var mWebHolder: WebHolder
     private var lastUrlLoadTime = 0L
     private var userTouched = false
     private var isPageLoadFinished = false
-
+    
     private var floatIconsVisible = false
     private var floatIconsAnim: AnimatorSet? = null
     private val floatIcons: List<FloatIcon> by lazy {
@@ -132,10 +135,10 @@ class ArticleActivity : BaseMvvmActivity(),
             )
         }
     }
-
-
+    
+    
     override fun initViews() {
-        StatusBarCompat.setIconMode(this, !DarkModeUtils.isDarkMode(this))
+        StatusBarCompat.setIconMode(this, !ThemeManager.isNightMode(this))
         intent?.let {
             vm.articleUrl = it.getStringExtra("url") ?: ""
             vm.articleTitle = it.getStringExtra("title") ?: ""
@@ -144,13 +147,13 @@ class ArticleActivity : BaseMvvmActivity(),
             vm.userName = it.getStringExtra("user_name") ?: ""
             vm.userId = it.getIntExtra("user_id", 0)
         }
-
+        
         ViewCompat.setOnApplyWindowInsetsListener(vb.root) { _, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             vb.root.updatePadding(bottom = b)
             insets
         }
-
+        
         switchCollectView(false)
         val icons = mutableListOf<FloatIconTouchListener.Icon>()
         floatIcons.forEach {
@@ -158,8 +161,7 @@ class ArticleActivity : BaseMvvmActivity(),
         }
         vb.activityArticleFloatBtn.vBack.setOnTouchListener(
             FloatIconTouchListener(
-                icons,
-                object : FloatIconTouchListener.OnFloatTouchedListener {
+                icons, object : FloatIconTouchListener.OnFloatTouchedListener {
                     override fun onTouched(v: View?) {
                         var floatIcon: FloatIcon? = null
                         floatIcons.forEach {
@@ -194,15 +196,9 @@ class ArticleActivity : BaseMvvmActivity(),
             if (floatIconsVisible) toggleFloatIcons()
         }
         vb.activityArticleFloatBtn.aivOpen.setOnClickListener {
-            UrlOpenUtils.with(vm.articleUrl)
-                .title(vm.articleTitle)
-                .articleId(vm.articleId)
-                .collected(vm.collected)
-                .collectId(vm.collectId)
-                .author(vm.userName)
-                .userId(vm.userId)
-                .forceWeb()
-                .open(this)
+            UrlOpenUtils.with(vm.articleUrl).title(vm.articleTitle).articleId(vm.articleId)
+                .collected(vm.collected).collectId(vm.collectId).author(vm.userName)
+                .userId(vm.userId).forceWeb().open(this)
             if (floatIconsVisible) toggleFloatIcons()
         }
         vb.activityArticleFloatBtn.cvCollect.setOnClickListener {
@@ -216,13 +212,9 @@ class ArticleActivity : BaseMvvmActivity(),
         vb.wc.setOnTouchDownListener {
             if (floatIconsVisible) toggleFloatIcons()
         }
-        mWebHolder = with(this, vb.wc, vb.activityArticleFloatBtn.pb)
-            .setLoadCacheElseNetwork(true)
-            .setUseInstanceCache(true)
-            .setAllowOpenOtherApp(false)
-            .setAllowOpenDownload(false)
-            .setAllowRedirect(false)
-            .setOverrideUrlInterceptor {
+        mWebHolder = with(this, vb.wc, vb.activityArticleFloatBtn.pb).setLoadCacheElseNetwork(true)
+            .setUseInstanceCache(true).setAllowOpenOtherApp(false).setAllowOpenDownload(false)
+            .setAllowRedirect(false).setOverrideUrlInterceptor {
                 if (!isPageLoadFinished) return@setOverrideUrlInterceptor false
                 if (!userTouched) return@setOverrideUrlInterceptor false
                 val currUrlLoadTime = System.currentTimeMillis()
@@ -234,61 +226,48 @@ class ArticleActivity : BaseMvvmActivity(),
                 }
                 lastUrlLoadTime = currUrlLoadTime
                 return@setOverrideUrlInterceptor intercept
-            }
-            .setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
+            }.setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
                 override fun onPageStarted() {
                     vm.addReadRecord(mWebHolder.url, mWebHolder.title, mWebHolder.percent)
                 }
-
+                
                 override fun onPageFinished() {
                     isPageLoadFinished = true
-
+                    
                     vm.updateReadRecordTitle(mWebHolder.url, mWebHolder.title)
-
+                    
                     showArticleFooter()
-
+                    
                     val uri = Uri.parse(mWebHolder.url)
                     val message = uri.getQueryParameter("scrollToKeywords")
                     if (!message.isNullOrEmpty()) {
                         mWebHolder.scrollToKeywords(message.split(","))
                     }
                 }
-            })
-            .setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
+            }).setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
                 val pageUri = Uri.parse(vm.articleUrl)
                 ReadingModeManager.getUrlRegexBeanForHost(pageUri.host)
                     ?: return@setInterceptUrlInterceptor null
                 WebReadingModeInterceptor.intercept(
-                    pageUri,
-                    uri,
-                    mWebHolder.userAgent,
-                    reqHeaders,
-                    reqMethod
+                    pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
                 )?.let {
                     return@setInterceptUrlInterceptor it
                 }
                 WebResUrlInterceptor.intercept(
-                    pageUri,
-                    uri,
-                    mWebHolder.userAgent,
-                    reqHeaders,
-                    reqMethod
+                    pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
                 )?.let {
                     return@setInterceptUrlInterceptor it
                 }
                 return@setInterceptUrlInterceptor null
-            }
-            .setOnPageTitleCallback {
+            }.setOnPageTitleCallback {
                 vm.updateReadRecordTitle(mWebHolder.url, it)
-            }
-            .setOnPageScrollEndListener {
+            }.setOnPageScrollEndListener {
                 vm.isReadLater { isReadLater ->
                     if (isReadLater) {
                         vm.removeReadLater()
                     }
                 }
-            }
-            .setOnPageScrollChangeListener {
+            }.setOnPageScrollChangeListener {
                 vm.updateReadRecordPercent(mWebHolder.url, it)
             }
         vb.wc.setOnDoubleClickListener { _, _ ->
@@ -298,20 +277,20 @@ class ArticleActivity : BaseMvvmActivity(),
             )
             vm.collect()
         }
-
+        
         window.decorView.doOnLayout {
             showGuideDialogIfNeeded()
         }
     }
-
+    
     private fun showArticleFooter() {
         RecommendManager.getInstance().getBean {
             it?.articleFooter?.let { articleFooter ->
                 vb.llFooter.isVisible = true
-
+                
                 vb.tvFooterTitle.isVisible = !articleFooter.title.isNullOrBlank()
                 vb.tvFooterTitle.text = articleFooter.title
-
+                
                 vb.ivFooterImage.isVisible = !articleFooter.url.isNullOrBlank()
                 if (!articleFooter.url.isNullOrEmpty()) {
                     ImageLoader.image(vb.ivFooterImage, articleFooter.url)
@@ -322,18 +301,18 @@ class ArticleActivity : BaseMvvmActivity(),
             }
         }
     }
-
+    
     private fun shareQrcode() {
         mWebHolder.getShareInfo { url, covers, title, desc ->
             ArticleShareDialog(this, covers, title, desc, url).show()
         }
     }
-
+    
     override fun loadData() {
         lastUrlLoadTime = System.currentTimeMillis()
         mWebHolder.loadUrl(vm.articleUrl)
         vm.isReadLater { switchReadLaterIcon() }
-
+        
         if (!CDKeyUtils.isActive()) {
             vb.flAdContainer.isVisible = false
             vb.llAd.doOnPreDraw {
@@ -350,17 +329,17 @@ class ArticleActivity : BaseMvvmActivity(),
             }
         }
     }
-
+    
     override fun onPause() {
         mWebHolder.onPause()
         super.onPause()
     }
-
+    
     override fun onResume() {
         mWebHolder.onResume()
         super.onResume()
     }
-
+    
     override fun onDestroy() {
         WebResUrlInterceptor.cancel()
         WebReadingModeInterceptor.cancel()
@@ -371,7 +350,7 @@ class ArticleActivity : BaseMvvmActivity(),
         mWebHolder.onDestroy(false)
         super.onDestroy()
     }
-
+    
     private fun doFloatTipAnim(floatIconOnTouched: FloatIcon?) {
         floatIcons.forEach { floatIcon ->
             floatIcon.tipAnim?.cancel()
@@ -391,25 +370,22 @@ class ArticleActivity : BaseMvvmActivity(),
                     }
                     playTogether(
                         ObjectAnimator.ofFloat(
-                            floatIcon.tip, "translationX",
-                            fromX, 0F
-                        ),
-                        ObjectAnimator.ofFloat(
-                            floatIcon.tip, "alpha",
-                            fromA, 1F
+                            floatIcon.tip, "translationX", fromX, 0F
+                        ), ObjectAnimator.ofFloat(
+                            floatIcon.tip, "alpha", fromA, 1F
                         )
                     )
                     addListener(object : Animator.AnimatorListener {
                         override fun onAnimationStart(animation: Animator) {
                             floatIcon.tip.visible()
                         }
-
+                        
                         override fun onAnimationRepeat(animation: Animator) {
                         }
-
+                        
                         override fun onAnimationEnd(animation: Animator) {
                         }
-
+                        
                         override fun onAnimationCancel(animation: Animator) {
                         }
                     })
@@ -422,31 +398,28 @@ class ArticleActivity : BaseMvvmActivity(),
                     val fromA = floatIcon.tip.alpha
                     playTogether(
                         ObjectAnimator.ofFloat(
-                            floatIcon.tip, "translationX",
-                            fromX, -floatIcon.icon.width.toFloat()
-                        ),
-                        ObjectAnimator.ofFloat(
-                            floatIcon.tip, "alpha",
-                            fromA, 0F
+                            floatIcon.tip, "translationX", fromX, -floatIcon.icon.width.toFloat()
+                        ), ObjectAnimator.ofFloat(
+                            floatIcon.tip, "alpha", fromA, 0F
                         )
                     )
                     addListener(object : Animator.AnimatorListener {
                         private var endByCancel = false
-
+                        
                         override fun onAnimationStart(animation: Animator) {
                             floatIcon.tip.visible()
                         }
-
+                        
                         override fun onAnimationRepeat(animation: Animator) {
                         }
-
+                        
                         override fun onAnimationEnd(animation: Animator) {
                             if (endByCancel) return
                             if (floatIcon.tip.translationX != 0F) {
                                 floatIcon.tip.invisible()
                             }
                         }
-
+                        
                         override fun onAnimationCancel(animation: Animator) {
                             endByCancel = true
                         }
@@ -456,7 +429,7 @@ class ArticleActivity : BaseMvvmActivity(),
             floatIcon.tipAnim?.start()
         }
     }
-
+    
     private fun toggleFloatIcons() {
         floatIconsVisible = !floatIconsVisible
         if (!floatIconsVisible) {
@@ -486,12 +459,13 @@ class ArticleActivity : BaseMvvmActivity(),
                     val isBegin = floatIconModel.container.translationY == 0F
                     playTogether(
                         ObjectAnimator.ofFloat(
-                            floatIconModel.container, "translationY",
+                            floatIconModel.container,
+                            "translationY",
                             if (isBegin) 0F else floatIconModel.container.translationY,
                             if (floatIconsVisible) -floatIconModel.container.height.toFloat() * (index + 1) else 0F
-                        ),
-                        ObjectAnimator.ofFloat(
-                            floatIconModel.shadow, "alpha",
+                        ), ObjectAnimator.ofFloat(
+                            floatIconModel.shadow,
+                            "alpha",
                             if (isBegin) 0F else floatIconModel.shadow.alpha,
                             if (floatIconsVisible) 1F else 0F
                         )
@@ -506,47 +480,47 @@ class ArticleActivity : BaseMvvmActivity(),
                 override fun onAnimationStart(animation: Animator) {
                     floatIcons.forEach { it.container.visible() }
                 }
-
+                
                 override fun onAnimationRepeat(animation: Animator) {
                 }
-
+                
                 override fun onAnimationEnd(animation: Animator) {
                     floatIcons.forEach {
                         if (it.container.translationY == 0F) it.container.invisible()
                     }
                 }
-
+                
                 override fun onAnimationCancel(animation: Animator) {
                 }
             })
         }?.start()
     }
-
+    
     @SwipeBackDirection
     override fun swipeBackDirection(): Int {
         return SwipeBackDirection.RIGHT
     }
-
+    
     override fun swipeBackForceEdge(): Boolean {
         return true
     }
-
+    
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
         userTouched = true
         return super.dispatchTouchEvent(ev)
     }
-
+    
     private fun changeRevealLayoutCenterXY(x: Float, y: Float) {
         vb.activityArticleFloatBtn.rl.setCenter(x, y)
         vb.activityArticleFloatBtn.cvCollect.setCenter(x, y)
     }
-
+    
     private fun switchCollectView(anim: Boolean = true) {
         vb.activityArticleFloatBtn.rl.setChecked(vm.collected, anim)
         vb.activityArticleFloatBtn.cvCollect.setChecked(vm.collected, anim)
     }
-
-
+    
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
         vm.collectEvent.collectIn(scope) {
@@ -578,65 +552,63 @@ class ArticleActivity : BaseMvvmActivity(),
             }
         }
     }
-
+    
     private fun collectSuccess() {
         switchCollectView()
     }
-
+    
     private fun collectFailed(msg: String) {
         switchCollectView()
         ToastMaker.showShort(msg)
     }
-
+    
     private fun uncollectSuccess() {
         switchCollectView()
     }
-
+    
     private fun uncollectFailed(msg: String) {
         switchCollectView()
         ToastMaker.showShort(msg)
     }
-
+    
     private fun addReadLaterSuccess() {
         switchReadLaterIcon()
         ToastMaker.showShort(getString(R.string.added_to_my_bookmarks))
     }
-
+    
     private fun addReadLaterFailed() {
         switchReadLaterIcon()
         ToastMaker.showShort(getString(R.string.failed_to_add_my_bookmarks))
     }
-
+    
     private fun removeReadLaterSuccess() {
         switchReadLaterIcon()
         ToastMaker.showShort(getString(R.string.moved_out_of_my_bookmarks))
     }
-
+    
     private fun removeReadLaterFailed() {
         switchReadLaterIcon()
         ToastMaker.showShort(getString(R.string.failed_to_move_out_of_my_bookmarks))
     }
-
+    
     private fun switchReadLaterIcon() {
         if (vm.readLater) {
             vb.activityArticleFloatBtn.aivReadLater.setImageResource(R.drawable.ic_read_later_added)
             vb.activityArticleFloatBtn.aivReadLater.setColorFilter(
                 ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorIconMain
+                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorIconMain
                 )
             )
         } else {
             vb.activityArticleFloatBtn.aivReadLater.setImageResource(R.drawable.ic_read_later)
             vb.activityArticleFloatBtn.aivReadLater.setColorFilter(
                 ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorIconSurface
+                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorIconSurface
                 )
             )
         }
     }
-
+    
     private fun showGuideDialogIfNeeded() {
         if (GuideSPUtils.getInstance().isArticleGuideShown) {
             return
@@ -651,16 +623,13 @@ class ArticleActivity : BaseMvvmActivity(),
             }
         }
     }
-
+    
     private fun showGuideBackBtnDialog(onDismiss: () -> Unit) {
-        GuideLayer(this@ArticleActivity)
-            .setBackgroundColorInt(
+        GuideLayer(this@ArticleActivity).setBackgroundColorInt(
                 ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorDialogBg
+                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
                 )
-            )
-            .addMapping(GuideLayer.Mapping().apply {
+            ).addMapping(GuideLayer.Mapping().apply {
                 setTargetView(vb.activityArticleFloatBtn.ivClose)
                 cornerRadius = 9999F
                 guideView = LayoutInflater.from(this@ArticleActivity)
@@ -673,8 +642,7 @@ class ArticleActivity : BaseMvvmActivity(),
                 marginLeft = ResUtils.getDimen(R.dimen.margin_def).toInt()
                 setHorizontalAlign(GuideLayer.Align.Horizontal.TO_RIGHT)
                 setVerticalAlign(GuideLayer.Align.Vertical.CENTER)
-            })
-            .addMapping(GuideLayer.Mapping().apply {
+            }).addMapping(GuideLayer.Mapping().apply {
                 val cx = window?.decorView?.width ?: 0 / 2
                 val cy = window?.decorView?.height ?: 0 / 2
                 targetRect = Rect(cx, cy, cx, cy)
@@ -690,28 +658,23 @@ class ArticleActivity : BaseMvvmActivity(),
                 addOnClickListener(Layer.OnClickListener { layer, _ ->
                     layer.dismiss()
                 }, R.id.dialog_guide_tv_btn)
-            })
-            .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
+            }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
                 override fun onShow(layer: Layer) {
                 }
-
+                
                 override fun onDismiss(layer: Layer) {
                     onDismiss.invoke()
                 }
-            })
-            .show()
+            }).show()
     }
-
+    
     @SuppressLint("InflateParams")
     private fun showGuideDoubleTapDialog(onDismiss: () -> Unit) {
-        GuideLayer(this@ArticleActivity)
-            .setBackgroundColorInt(
+        GuideLayer(this@ArticleActivity).setBackgroundColorInt(
                 ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorDialogBg
+                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
                 )
-            )
-            .addMapping(GuideLayer.Mapping().apply {
+            ).addMapping(GuideLayer.Mapping().apply {
                 val cx = window?.decorView?.width ?: 0 / 2
                 val cy = window?.decorView?.height ?: 0 / 2
                 targetRect = Rect(cx, cy, cx, cy)
@@ -723,8 +686,7 @@ class ArticleActivity : BaseMvvmActivity(),
                     }
                 horizontalAlign = GuideLayer.Align.Horizontal.CENTER
                 verticalAlign = GuideLayer.Align.Vertical.CENTER
-            })
-            .addMapping(GuideLayer.Mapping().apply {
+            }).addMapping(GuideLayer.Mapping().apply {
                 val cx = window?.decorView?.width ?: 0 / 2
                 val cy = window?.decorView?.height ?: 0 / 2
                 targetRect = Rect(cx, cy, cx, cy)
@@ -740,27 +702,22 @@ class ArticleActivity : BaseMvvmActivity(),
                 addOnClickListener(Layer.OnClickListener { layer, _ ->
                     layer.dismiss()
                 }, R.id.dialog_guide_tv_btn)
-            })
-            .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
+            }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
                 override fun onShow(layer: Layer) {
                 }
-
+                
                 override fun onDismiss(layer: Layer) {
                     onDismiss.invoke()
                 }
-            })
-            .show()
+            }).show()
     }
-
+    
     private fun showGuidePreviewImageDialog(onDismiss: () -> Unit) {
-        GuideLayer(this@ArticleActivity)
-            .setBackgroundColorInt(
+        GuideLayer(this@ArticleActivity).setBackgroundColorInt(
                 ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorDialogBg
+                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
                 )
-            )
-            .addMapping(GuideLayer.Mapping().apply {
+            ).addMapping(GuideLayer.Mapping().apply {
                 val cx = window?.decorView?.width ?: 0 / 2
                 val cy = window?.decorView?.height ?: 0 / 2
                 targetRect = Rect(cx, cy, cx, cy)
@@ -773,8 +730,7 @@ class ArticleActivity : BaseMvvmActivity(),
                     }
                 horizontalAlign = GuideLayer.Align.Horizontal.CENTER
                 verticalAlign = GuideLayer.Align.Vertical.CENTER
-            })
-            .addMapping(GuideLayer.Mapping().apply {
+            }).addMapping(GuideLayer.Mapping().apply {
                 val cx = window?.decorView?.width ?: 0 / 2
                 val cy = window?.decorView?.height ?: 0 / 2
                 targetRect = Rect(cx, cy, cx, cy)
@@ -790,15 +746,13 @@ class ArticleActivity : BaseMvvmActivity(),
                 addOnClickListener(Layer.OnClickListener { layer, _ ->
                     layer.dismiss()
                 }, R.id.dialog_guide_tv_btn)
-            })
-            .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
+            }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
                 override fun onShow(layer: Layer) {
                 }
-
+                
                 override fun onDismiss(layer: Layer) {
                     onDismiss.invoke()
                 }
-            })
-            .show()
+            }).show()
     }
 }

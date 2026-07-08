@@ -3,6 +3,7 @@ package com.ryan.devdroid.common.ext
 import android.os.SystemClock
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import androidx.core.content.getSystemService
 
 
 fun View?.visible() {
@@ -38,9 +39,9 @@ fun View.setOnClickListenerWithDebounce(
 }
 
 fun View.showKeyboard() {
-     this.context.systemService<InputMethodManager>()?.showSoftInput(this,0)
+     this.context.getSystemService<InputMethodManager>()?.showSoftInput(this,0)
 }
 
 fun View.hideKeyboard() {
-    this.context.systemService<InputMethodManager>()?.hideSoftInputFromWindow(this.windowToken,0)
+    this.context.getSystemService<InputMethodManager>()?.hideSoftInputFromWindow(this.windowToken,0)
 }

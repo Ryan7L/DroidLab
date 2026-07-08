@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.ryan.devdroid.common.core.web.HostInterceptUtils;
 import com.ryan.devdroid.common.utils.SPUtils;
+import com.ryan.devdroid.common.utils.ThemeMode;
 import com.ryan.wanandroid.model.HostEntity;
 
 import java.util.ArrayList;
@@ -20,10 +21,6 @@ public class SettingUtils {
 
     private static final String SP_NAME = "setting";
     private static final String KEY_THEME_MODE = "KEY_THEME_MODE";
-    @Deprecated
-    private static final String KEY_SYSTEM_THEME = "KEY_SYSTEM_THEME";
-    @Deprecated
-    private static final String KEY_DARK_THEME = "KEY_DARK_THEME";
     private static final String KEY_SHOW_READ_LATER = "KEY_SHOW_READ_LATER";
     private static final String KEY_SHOW_READ_LATER_NOTIFICATION = "KEY_SHOW_READ_LATER_NOTIFICATION";
     private static final String KEY_SHOW_READ_RECORD = "KEY_SHOW_READ_RECORD";
@@ -40,30 +37,10 @@ public class SettingUtils {
     private static final String KEY_SEARCH_HISTORY_MAX_COUNT = "KEY_SEARCH_HISTORY_MAX_COUNT";
     private static final String KEY_UPDATE_IGNORE_DURATION = "KEY_UPDATE_IGNORE_DURATION";
 
-    public enum ThemeMode {
-        FOLLOW_SYSTEM(0), LIGHT(1), DARK(2),
-        ;
-
-        public final int value;
-
-        ThemeMode(int value) {
-            this.value = value;
-        }
-
-        @NonNull
-        public static ThemeMode fromValue(int value) {
-            for (ThemeMode themeMode : values()) {
-                if (themeMode.value == value) {
-                    return themeMode;
-                }
-            }
-            return ThemeMode.FOLLOW_SYSTEM;
-        }
-    }
 
     private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
 
-    private ThemeMode mThemeMode = ThemeMode.FOLLOW_SYSTEM;
+    private ThemeMode mThemeMode = ThemeMode.SYSTEM;
     private boolean mShowReadLaterNotification = true;
     private boolean mShowQA = false;
     private boolean mShowTop = true;
@@ -83,17 +60,7 @@ public class SettingUtils {
     }
 
     private SettingUtils() {
-        if (mSPUtils.has(KEY_THEME_MODE)) {
-            mThemeMode = ThemeMode.fromValue(mSPUtils.get(KEY_THEME_MODE, mThemeMode.value));
-        } else {
-            if (mSPUtils.get(KEY_SYSTEM_THEME, false)) {
-                mThemeMode = ThemeMode.FOLLOW_SYSTEM;
-            } else if (mSPUtils.get(KEY_DARK_THEME, false)) {
-                mThemeMode = ThemeMode.DARK;
-            } else {
-                mThemeMode = ThemeMode.LIGHT;
-            }
-        }
+        mThemeMode = ThemeMode.fromModeId(mSPUtils.get(KEY_THEME_MODE, mThemeMode.getModeId()));
         mShowReadLaterNotification = mSPUtils.get(KEY_SHOW_READ_LATER_NOTIFICATION, mShowReadLaterNotification);
         mShowQA = mSPUtils.get(KEY_SHOW_QA, mShowQA);
         mShowTop = mSPUtils.get(KEY_SHOW_TOP, mShowTop);
@@ -128,7 +95,7 @@ public class SettingUtils {
 
     public void setThemeMode(@NonNull ThemeMode themeMode) {
         mThemeMode = themeMode;
-        mSPUtils.save(KEY_THEME_MODE, themeMode.value);
+        mSPUtils.save(KEY_THEME_MODE, themeMode.getModeId());
     }
 
     public ThemeMode getThemeMode() {

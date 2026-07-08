@@ -15,11 +15,12 @@ import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.local.entity.BookmarkEntity
 import com.ryan.devdroid.data.local.entity.ReadingRecordEntity
 import com.ryan.devdroid.data.repository.MainRepository
-import com.ryan.devdroid.domain.model.ThemeMode
+import com.ryan.devdroid.domain.model.ThemeModel
 import com.ryan.devdroid.ui.trending.ui.TrendingFragment
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
@@ -30,9 +31,7 @@ import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.module.main.vm.MainViewModel
-import com.ryan.wanandroid.utils.ConfigUtils
 import com.ryan.wanandroid.utils.RecommendManager
-import com.ryan.wanandroid.utils.ThemeUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -60,7 +59,7 @@ open class MainActivity : BaseMvvmActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            ThemeUtils.setNotInstall()
+            ThemeManager.setNotInstall()
         }
     }
     
@@ -147,9 +146,9 @@ open class MainActivity : BaseMvvmActivity() {
         super.onDestroy()
         startupCoordinator.release()
         if (isFinishing) {
-            if (!ThemeUtils.isWillInstall()) {
-                ThemeUtils.updateLauncher(
-                    applicationContext, ConfigUtils.getInstance().getThemeName()
+            if (!ThemeManager.isWillInstall()) {
+                ThemeManager.updateLauncher(
+                    applicationContext, ThemeManager.getThemeStyleName()
                 )
             }
         }
@@ -189,7 +188,7 @@ open class MainActivity : BaseMvvmActivity() {
         }
     }
     
-    private fun getConfigSuccess(themeModel: ThemeMode) {
+    private fun getConfigSuccess(themeModel: ThemeModel) {
         if (themeModel.enableAtNow) {
             HomeActionBarEvent(
                 themeModel.homePageTitle,

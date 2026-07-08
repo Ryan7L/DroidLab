@@ -11,7 +11,7 @@
         android:id="@+id/iv_second_floor_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="?colorMainOrSurface"
+        android:src="?attr/colorMainOrSurface"
         tools:ignore="ContentDescription" />
 
     <FrameLayout

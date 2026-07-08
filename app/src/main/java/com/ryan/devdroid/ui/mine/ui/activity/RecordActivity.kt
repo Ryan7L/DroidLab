@@ -5,7 +5,6 @@ import android.content.Intent
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.chad.library.adapter4.loadState.LoadState
 import com.ryan.devdroid.common.core.pagin.DeleteAction
 import com.ryan.devdroid.common.core.pagin.PagingListController
 import com.ryan.devdroid.common.ext.collectIn

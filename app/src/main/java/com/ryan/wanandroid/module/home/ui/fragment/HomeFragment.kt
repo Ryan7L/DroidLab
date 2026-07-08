@@ -26,10 +26,11 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
-import com.ryan.devdroid.domain.model.ThemeMode
+import com.ryan.devdroid.domain.model.ThemeModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
@@ -52,8 +53,6 @@ import com.ryan.wanandroid.module.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.module.main.dialog.WebDialog
 import com.ryan.wanandroid.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider
-import com.ryan.wanandroid.utils.ConfigUtils
-import com.ryan.wanandroid.utils.DarkModeUtils
 import com.ryan.wanandroid.utils.MultiStateUtils
 import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.SettingUtils
@@ -336,10 +335,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
                         }
                         abcAnim?.cancel()
                         abcAnim = ObjectAnimator.ofFloat(
-                            vb.abc,
-                            "translationY",
-                            vb.abc.translationY,
-                            -vb.abc.height.toFloat()
+                            vb.abc, "translationY", vb.abc.translationY, -vb.abc.height.toFloat()
                         ).also { it.start() }
                         shiciRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
                     }
@@ -399,7 +395,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     }
     
     override fun loadData() {
-        val themeModel: ThemeMode = ConfigUtils.getInstance().config
+        val themeModel: ThemeModel = ThemeManager.themeModel
         val event = if (themeModel.enableAtNow) {
             HomeActionBarEvent(
                 themeModel.homePageTitle,
@@ -673,7 +669,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     private fun isColorLight(color: Int): Boolean {
         val lumi = LuminanceUtils.calcLuminance(color)
         val ctx = context
-        if (ctx != null && DarkModeUtils.isDarkMode(ctx)) {
+        if (ctx != null && ThemeManager.isNightMode(ctx)) {
             return lumi > 0.1f
         }
         return LuminanceUtils.isLight(lumi)

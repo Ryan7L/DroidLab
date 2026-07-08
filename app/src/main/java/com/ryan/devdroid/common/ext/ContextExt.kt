@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import androidx.core.content.ContextCompat
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import java.io.File
 
@@ -192,28 +193,6 @@ private fun Context.openApp(packageName: String, block: Intent.() -> Unit = {}):
         true
     }.getOrDefault(false)
 
-/**
- * 获取系统服务的 Context 扩展函数。
- *
- * 利用 reified 泛型在编译期推断服务类型，省去手动传入 serviceClass 或强转的样板代码。
- *
- *
- * @return 对应的系统服务实例，服务不存在时返回 null
- */
-inline fun <reified T> Context.systemService(): T? =
-    ContextCompat.getSystemService(this, T::class.java)
-
-/**
- * 获取Application级系统服务的 Context 扩展函数。
- *
- * 利用 reified 泛型在编译期推断服务类型，省去手动传入 serviceClass 或强转的样板代码。
- *
- *
- * @return 对应的系统服务实例，服务不存在时返回 null
- */
-inline fun <reified T> Context.appSystemService(): T? {
-    return applicationContext.systemService<T>()
-}
 
 /**
  * 复制文本到剪贴板
@@ -221,6 +200,6 @@ inline fun <reified T> Context.appSystemService(): T? {
  * @param text 复制到剪贴板的文本
  */
 fun Context.copy(text: String) =
-    systemService<ClipboardManager>()?.setPrimaryClip(ClipData.newPlainText(null, text))
+    getSystemService<ClipboardManager>()?.setPrimaryClip(ClipData.newPlainText(null, text))
 
 
