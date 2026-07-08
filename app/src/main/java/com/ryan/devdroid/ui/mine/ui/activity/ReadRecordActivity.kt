@@ -89,7 +89,6 @@ class ReadingRecordActivity : BaseMvvmActivity() {
     }
     
     override fun initViews() {
-        vb.rv.isFocusable = false
         
         vb.actionBar.setOnRightTextClickListener {
             TipDialog.with(this).message(R.string.are_you_sure_you_want_to_delete_them_all)

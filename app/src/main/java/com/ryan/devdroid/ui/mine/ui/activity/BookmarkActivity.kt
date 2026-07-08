@@ -70,7 +70,6 @@ class BookmarkActivity : BaseMvvmActivity() {
     private var adapterHelper: QuickAdapterHelper? = null
     
     override fun initViews() {
-        vb.rv.isFocusable = false
         // 顶部操作栏右侧"全部删除"按钮：弹二次确认对话框，确认后交给 ViewModel 处理
         vb.actionBar.setOnRightTextClickListener {
             TipDialog.with(this).message(R.string.are_you_sure_you_want_to_delete_them_all)
