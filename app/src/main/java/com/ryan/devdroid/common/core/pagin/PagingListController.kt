@@ -107,9 +107,10 @@ class PagingListController<T : Any>(
 
         // 首次进入还没有数据前，不允许下拉；数据到达后由 bindState 打开
         refreshLayout.setEnableRefresh(false)
-        // 明确初始状态为"没有更多"，避免空列表时末尾出现多余的加载态占位视图
-        adapterHelper?.trailingLoadState = LoadState.NotLoading(false)
-
+        // 明确初始状态为"没有更多"（NotLoading(true)），避免空列表时
+        // footer 因为立即可见而被误判为"可以自动加载"，对着空列表发起
+        // 没有意义的首次 loadMore
+        adapterHelper?.trailingLoadState = LoadState.None
         msv.setErrorAndEmptyClickListener {
             msv.toLoading()
             onRetryClick()
@@ -162,7 +163,13 @@ class PagingListController<T : Any>(
             lastSubmittedData = state.data
             pendingCommit = true
         }
-        
+        //当数据为空时，不允许加载更多，只能通过刷新获取新数据
+        if (state.data.isEmpty()){
+            adapterHelper?.trailingLoadState = LoadState.None
+        }else{
+            //当数据不为空时，不管是否还有数据，因为下方会正确重新设置，此时设置只是为了让他能执行loadMore，避免异常bug导致不能执行loadmore
+            adapterHelper?.trailingLoadState = LoadState.NotLoading(false)
+        }
         when {
             isErrorState -> {
                 msv.toError()
@@ -174,7 +181,7 @@ class PagingListController<T : Any>(
             }
             
             state.data.isEmpty() -> {
-                msv.toEmpty()
+                msv.toEmpty(true)
                 if (dataChanged) {
                     submitList(state.data)  { pendingCommit = false }
                 }

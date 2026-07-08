@@ -1,6 +1,8 @@
 package com.ryan.devdroid.common.core.pagin
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.ryan.devdroid.common.utils.logger
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -110,7 +112,9 @@ abstract class PagingListViewModel<T : Any>(
      * 这个方法只负责状态机层面的互斥保护和结果落地，不关心分页协议细节。
      */
     fun loadMore() {
+        Log.e("TAG", "loadMore: ", )
         if (_uiState.value.isLoadingMore) return
+        if (_uiState.value.data.isEmpty()) return // 空列表没有"下一页"可言，交给 refresh() 处理首次加载
 
         _uiState.update { it.copy(isLoadingMore = true) }
 

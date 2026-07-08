@@ -11,8 +11,7 @@ import androidx.fragment.app.viewModels
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ImageLoader
-import com.ryan.devdroid.ui.mine.ui.activity.BookmarkActivity
-import com.ryan.devdroid.ui.mine.ui.activity.ReadingRecordActivity
+import com.ryan.devdroid.ui.mine.ui.activity.RecordActivity
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
@@ -42,22 +41,22 @@ import org.greenrobot.eventbus.ThreadMode
 
 class MineFragment : BaseMvvmFragment() {
     override val vb: FragmentMineBinding by viewBinding(FragmentMineBinding::inflate)
-
+    
     override val vm: MineViewModel by viewModels()
-
+    
     private lateinit var aiv_notification: ImageView
     private lateinit var tv_notification: TextView
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
-
+    
     companion object {
         @JvmStatic
         fun create() = MineFragment()
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onLoginEvent(event: LoginEvent) {
         if (isDetached) return
-
+        
         if (!UserUtils.getInstance().isLogin()) {
             vm.logout()
             userInfoBean = null   // ⭐ 必须清本地缓存
@@ -65,33 +64,33 @@ class MineFragment : BaseMvvmFragment() {
             setRefresh()
             return
         }
-
+        
         // 登录
         setRefresh()
         refreshUserInfo()
         loadUserInfo()
         loadNotificationCount()
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onUserInfoUpdateEvent(event: UserInfoUpdateEvent) {
         if (isDetached) return
         refreshUserInfo()
     }
-
+    
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onMessageUpdateEvent(event: MessageUpdateEvent) {
         if (isDetached) return
         vm.getMessageUnreadCount()
     }
-
+    
     override val isRegisterEventBus: Boolean
         get() = true
-
+    
     override fun initViews() {
         aiv_notification = vb.ab.getView(R.id.aiv_notification)
         tv_notification = vb.ab.getView(R.id.tv_notification)
-
+        
         vb.civUserIcon.setOnClickListener(this)
         vb.tvUserName.setOnClickListener(this)
         vb.llCollect.setOnClickListener(this)
@@ -102,18 +101,18 @@ class MineFragment : BaseMvvmFragment() {
         vb.llSetting.setOnClickListener(this)
         vb.llCoin.setOnClickListener(this)
         vb.llShare.setOnClickListener(this)
-
+        
         aiv_notification.setOnClickListener {
             if (UserUtils.getInstance().doIfLogin(context)) {
-                MessageActivity.Companion.start(requireContext())
+                MessageActivity.start(requireContext())
                 loadNotificationCount()
             }
         }
-
+        
         vb.nsv.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
             setIvBlurHeight(vb.rlUserInfo.measuredHeight - scrollY)
         })
-
+        
         vb.srl.setOnMultiListener(object : SimpleMultiListener() {
             override fun onHeaderMoving(
                 header: RefreshHeader,
@@ -125,7 +124,7 @@ class MineFragment : BaseMvvmFragment() {
             ) {
                 setIvBlurHeight(vb.rlUserInfo.measuredHeight - vb.nsv.scrollY + offset)
             }
-
+            
             override fun onFooterMoving(
                 footer: RefreshFooter,
                 isDragging: Boolean,
@@ -137,17 +136,17 @@ class MineFragment : BaseMvvmFragment() {
                 setIvBlurHeight(vb.rlUserInfo.measuredHeight - vb.nsv.scrollY - offset)
             }
         })
-
+        
         mSmartRefreshUtils = SmartRefreshUtils.with(vb.srl)
         mSmartRefreshUtils.pureScrollMode()
         setRefresh()
     }
-
+    
     private fun setIvBlurHeight(h: Int) {
         vb.ivBlur.layoutParams.height = maxOf(h, 0)
         vb.ivBlur.requestLayout()
     }
-
+    
     private fun setRefresh() {
         if (UserUtils.getInstance().isLogin()) {
             mSmartRefreshUtils.setRefreshListener {
@@ -158,26 +157,26 @@ class MineFragment : BaseMvvmFragment() {
             mSmartRefreshUtils.setRefreshListener(null)
         }
     }
-
+    
     override fun loadData() {
         loadUserInfo()
         refreshUserInfo()
         loadNotificationCount()
     }
-
+    
     private fun loadUserInfo() {
         if (UserUtils.getInstance().isLogin()) {
             vm.getUserInfo()
         }
     }
-
+    
     private fun loadNotificationCount() {
         vm.getMessageUnreadCount()
     }
-
-
+    
+    
     private var userInfoBean: UserInfoBean? = null
-
+    
     @SuppressLint("SetTextI18n")
     private fun refreshUserInfo() {
         if (UserUtils.getInstance().isLogin()) {
@@ -205,40 +204,40 @@ class MineFragment : BaseMvvmFragment() {
             vb.tvCoin.text = ""
         }
     }
-
+    
     override fun onSingleClick(v: View?) {
         when (v?.id) {
             R.id.ll_coin -> if (UserUtils.getInstance()
                     .doIfLogin(requireContext())
-            ) CoinActivity.Companion.start(requireContext())
-
+            ) CoinActivity.start(requireContext())
+            
             R.id.civ_user_icon, R.id.tv_user_name -> if (UserUtils.getInstance()
                     .doIfLogin(requireContext())
-            ) UserInfoActivity.Companion.start(requireContext())
-
+            ) UserInfoActivity.start(requireContext())
+            
             R.id.ll_share -> if (UserUtils.getInstance()
                     .doIfLogin(requireContext())
-            ) MineShareActivity.Companion.start(requireContext())
-
+            ) MineShareActivity.start(requireContext())
+            
             R.id.ll_collect -> if (UserUtils.getInstance()
                     .doIfLogin(requireContext())
-            ) CollectionActivity.Companion.start(requireContext())
-
-            R.id.ll_read_later -> BookmarkActivity.Companion.start(requireContext())
-            R.id.ll_read_record -> ReadingRecordActivity.Companion.start(requireContext())
-            R.id.ll_about_me -> AboutMeActivity.Companion.start(requireContext())
-            R.id.ll_open -> OpenActivity.Companion.start(requireContext())
-            R.id.ll_setting -> SettingActivity.Companion.start(requireContext())
+            ) CollectionActivity.start(requireContext())
+            
+            R.id.ll_read_later -> RecordActivity.start(requireContext(), true)
+            R.id.ll_read_record -> RecordActivity.start(requireContext(), false)
+            R.id.ll_about_me -> AboutMeActivity.start(requireContext())
+            R.id.ll_open -> OpenActivity.start(requireContext())
+            R.id.ll_setting -> SettingActivity.start(requireContext())
         }
     }
-
+    
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-
-        vm.userInfoState.collectIn(scope){
+        
+        vm.userInfoState.collectIn(scope) {
             // ⭐ 关键：拦截未登录状态
             if (!UserUtils.getInstance().isLogin()) return@collectIn
-
+            
             it?.onSuccess { data ->
                 userInfoBean = data
                 getUserInfoSuccess(data)
@@ -246,8 +245,8 @@ class MineFragment : BaseMvvmFragment() {
                 getUserInfoFail()
             }
         }
-
-        vm.unreadMsgCountState.collectIn(scope){
+        
+        vm.unreadMsgCountState.collectIn(scope) {
             // ⭐ 关键：未登录直接清0
             if (!UserUtils.getInstance().isLogin()) {
                 getMessageUnreadCountSuccess(0)
@@ -256,7 +255,7 @@ class MineFragment : BaseMvvmFragment() {
             getMessageUnreadCountSuccess(it)
         }
     }
-
+    
     private fun getUserInfoSuccess(data: UserInfoBean) {
         mSmartRefreshUtils.success()
         vb.tvCoin.text = "${data.coinCount}"
@@ -264,7 +263,7 @@ class MineFragment : BaseMvvmFragment() {
         vb.tvUserLevel.text = "${data.level}"
         vb.tvUserRanking.text = "${data.rank}"
     }
-
+    
     private fun getUserInfoFail() {
         userInfoBean = null
         mSmartRefreshUtils.fail()
@@ -272,7 +271,7 @@ class MineFragment : BaseMvvmFragment() {
         vb.tvUserLevel.text = "--"
         vb.tvUserRanking.text = "--"
     }
-
+    
     private fun getMessageUnreadCountSuccess(count: Int) {
         MessageCountEvent.post(count)
         if (count > 0) {
