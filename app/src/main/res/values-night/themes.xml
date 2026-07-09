@@ -94,9 +94,7 @@
         <item name="colorIconLight">@color/color_white_a70</item>
         <item name="colorIconDark">@color/color_black_a93</item>
 
-        <!-- ===== 扩展属性（原 AppTheme 覆盖项，夜间模式） ===== -->
-        <item name="colorIcLauncherBackgroundStart">@color/color_blue_light</item>
-        <item name="colorIcLauncherBackgroundEnd">@color/color_blue_light</item>
+
         <item name="colorLoginBg">@color/color_black_dark1</item>
         <item name="colorBottomBarOverlay">@color/color_black_dark3_a80</item>
         <item name="colorMineBlurOverlay">@color/color_black_dark3_a80</item>

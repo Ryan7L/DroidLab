@@ -94,9 +94,7 @@
         <item name="colorIconLight">@color/color_white</item>
         <item name="colorIconDark">@color/color_gray_dark1</item>
 
-        <!-- ===== 扩展属性（原 AppTheme 覆盖项） ===== -->
-        <item name="colorIcLauncherBackgroundStart">@color/color_blue</item>
-        <item name="colorIcLauncherBackgroundEnd">@color/color_blue</item>
+
         <item name="colorLoginBg">@color/color_blue</item>
         <item name="colorBottomBarOverlay">@color/color_gray_light_a80</item>
         <item name="colorMineBlurOverlay">@color/color_black_a05</item>
