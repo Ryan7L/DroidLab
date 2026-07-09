@@ -16,8 +16,8 @@ class WanApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Logger.initLog()
-        AppManager.init(this);
-        ActivityStackManager.init(this);
+        AppManager.init(this)
+        
         RxJavaPlugins.setErrorHandler {
             it.printStackTrace()
         }
@@ -31,7 +31,7 @@ class WanApp : Application() {
             logLevel(HttpLoggingInterceptor.Level.BASIC)
         }
         InitTaskRunner(this).add(SmartRefreshInitTask()).add(CookieManagerInitTask())
-            .add(NightModeInitTask()).add(ThemeInitTask()).add(SwipeBackInitTask())
+            .add(NightModeInitTask()).add(SwipeBackInitTask())
             .add(CoreInitTask()).add(RxHttpInitTask()).add(WanCacheInitTask())
             .add(CrashInitTask()).add(ReadingModeTask()).run();
     }

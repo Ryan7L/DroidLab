@@ -28,15 +28,15 @@ fun AppVersionDto.toModel() = AppVersionModel(
     time = time
 )
 
-fun ThemeDto.toModel() = ThemeModel(
+fun ThemeDto.toModel(testTheme: String? = null,enable: Boolean? = null) = ThemeModel(
     grayEnable = grayEnable,
-    theme = theme  ,
+    theme = testTheme?:theme  ,
     homePageTitle = homePageTitle ?: "首页",
     actionBarBgColor = actionBarBgColor,
     actionBarBgImageUrl = actionBarBgImageUrl,
     secondFloorBgImageUrl = secondFloorBgImageUrl,
     secondFloorBgImageBlurPercent = secondFloorBgImageBlurPercent,
-    enableAtNow = if (enableAtDate == null) {
+    enableAtNow = enable ?: if (enableAtDate == null) {
         true
     } else {
         if (enableAtDate.isEmpty()) {

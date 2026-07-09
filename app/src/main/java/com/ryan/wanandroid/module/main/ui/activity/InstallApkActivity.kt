@@ -48,17 +48,12 @@ class InstallApkActivity : AppCompatActivity() {
 //            .install(apkFile)
 //            .request(object : RequestListener {
 //                override fun onSuccess() {
-////                    LogUtils.d("ThemeUtils", "installApk")
-//                    ThemeManager.setWillInstall()
-//                    if (!ThemeManager.isDefaultLauncher(applicationContext)) {
-//                        ActivityStackManager.finishAll()
-//                        ThemeManager.resetLauncher(applicationContext)
-//                        start(this@InstallApkActivity, apkFile)
-//                    }
+//                    ThemeManager.markInstallPending()
+//        finish()
 //                }
 //
 //                override fun onFailed() {
-//                    ThemeManager.setNotInstall()
+//                    ThemeManager.clearInstallPending()
 //                    finish()
 //                }
 //            })

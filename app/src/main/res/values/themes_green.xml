@@ -9,7 +9,6 @@
     <color name="theme_green_color_assist">#4282f4</color>
 
     <style name="AppTheme.Main.Green">
-        <item name="android:windowBackground">@drawable/splash_bg_green</item>
     </style>
 
     <style name="ThemeGreen">

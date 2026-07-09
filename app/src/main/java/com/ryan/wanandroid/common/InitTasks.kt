@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
+import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.AsyncInitTask
 import com.ryan.devdroid.common.utils.SyncInitTask
 import com.ryan.devdroid.common.utils.ThemeManager
@@ -62,6 +63,12 @@ class CookieManagerInitTask : SyncInitTask() {
 class NightModeInitTask : SyncInitTask() {
     override fun init(application: Application) {
         ThemeManager.applyThemeMode(application)
+        ActivityStackManager.addListener(onCreated = {activity ,bundle->
+            val themeId = ThemeManager.getThemeStyleId()
+            if (themeId > 0) {
+                activity.setTheme(themeId)
+            }
+        })
     }
     
     override fun onlyMainProcess(): Boolean {
@@ -72,47 +79,6 @@ class NightModeInitTask : SyncInitTask() {
         return 0
     }
 }
-
-class ThemeInitTask : SyncInitTask(), Application.ActivityLifecycleCallbacks {
-    override fun init(application: Application) {
-        application.registerActivityLifecycleCallbacks(this)
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-    
-    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        val themeId = ThemeManager.getThemeStyleId()
-        if (themeId > 0) {
-            activity.setTheme(themeId)
-        }
-    }
-    
-    override fun onActivityStarted(activity: Activity) {
-    }
-    
-    override fun onActivityResumed(activity: Activity) {
-    }
-    
-    override fun onActivityPaused(activity: Activity) {
-    }
-    
-    override fun onActivityStopped(activity: Activity) {
-    }
-    
-    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {
-    }
-    
-    override fun onActivityDestroyed(activity: Activity) {
-    }
-}
-
-
 class SwipeBackInitTask : SyncInitTask() {
     override fun init(application: Application) {
         SwipeBack.getInstance().init(application)

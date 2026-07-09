@@ -6,8 +6,12 @@ import android.os.Bundle
 import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.viewpager.widget.ViewPager
@@ -24,7 +28,6 @@ import com.ryan.devdroid.domain.model.ThemeModel
 import com.ryan.devdroid.ui.trending.ui.TrendingFragment
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
@@ -35,11 +38,11 @@ import com.ryan.wanandroid.utils.RecommendManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-open class MainActivity : BaseMvvmActivity() {
+open class MainActivity : AppCompatActivity() {
     
-    override val vb: ActivityMainBinding by viewBinding(ActivityMainBinding::inflate)
+    private val vb: ActivityMainBinding by viewBinding(ActivityMainBinding::inflate)
     
-    override val vm: MainViewModel by viewModels {
+    private val vm: MainViewModel by viewModels {
         viewModelFactory {
             initializer {
                 MainViewModel(MainRepository())
@@ -57,20 +60,35 @@ open class MainActivity : BaseMvvmActivity() {
     private val startupCoordinator = MainStartupCoordinator(this)
     
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            ThemeManager.setNotInstall()
+            ThemeManager.clearInstallPending()
+        }
+        initWindowConfig()
+        setContentView(vb.root)
+        initViews()
+        loadData()
+        observeData()
+        
+    }
+    
+    private fun observeData() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                
+                addObserver(this)
+            }
         }
     }
     
-    override fun initWindowConfig() {
-        super.initWindowConfig()
+    private fun initWindowConfig() {
         window.setBackgroundDrawable(
             ResUtils.getThemeColor(this, R.attr.colorBackground).toDrawable()
         )
     }
     
-    override fun initViews() {
+    private fun initViews() {
         vb.vp.offscreenPageLimit = 1
         pagerAdapter = FixedFragmentPagerAdapter(supportFragmentManager)
         vb.vp.adapter = pagerAdapter
@@ -105,10 +123,21 @@ open class MainActivity : BaseMvvmActivity() {
         lifecycleScope.launch {
             val bookmarkList = mutableListOf<BookmarkEntity>()
             val readingRecordList = mutableListOf<ReadingRecordEntity>()
-            repeat(100){
-                bookmarkList.add(BookmarkEntity(it.toString(),it.toString(), System.currentTimeMillis()))
-                readingRecordList.add(ReadingRecordEntity(it.toString(),it.toString(), System.currentTimeMillis(),
-                    System.currentTimeMillis(),it))
+            repeat(100) {
+                bookmarkList.add(
+                    BookmarkEntity(
+                        it.toString(), it.toString(), System.currentTimeMillis()
+                    )
+                )
+                readingRecordList.add(
+                    ReadingRecordEntity(
+                        it.toString(),
+                        it.toString(),
+                        System.currentTimeMillis(),
+                        System.currentTimeMillis(),
+                        it
+                    )
+                )
             }
             WanDb.db().bookmarkDao().insertAll(
                 bookmarkList
@@ -125,7 +154,7 @@ open class MainActivity : BaseMvvmActivity() {
         return super.dispatchTouchEvent(ev)
     }
     
-    override fun loadData() {
+    private fun loadData() {
         vm.getConfig()
         vm.getAdvert()
         vm.update()
@@ -145,17 +174,9 @@ open class MainActivity : BaseMvvmActivity() {
     override fun onDestroy() {
         super.onDestroy()
         startupCoordinator.release()
-        if (isFinishing) {
-            if (!ThemeManager.isWillInstall()) {
-                ThemeManager.updateLauncher(
-                    applicationContext, ThemeManager.getThemeStyleName()
-                )
-            }
-        }
     }
     
-    override fun addObserver(scope: CoroutineScope) {
-        super.addObserver(scope)
+    private fun addObserver(scope: CoroutineScope) {
         vm.appVersionEvent.collectIn(scope) {
             it.onSuccess { data ->
                 startupCoordinator.onUpdateSuccess(data)

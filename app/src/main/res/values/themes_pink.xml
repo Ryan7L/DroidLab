@@ -9,7 +9,6 @@
     <color name="theme_pink_color_assist">#27AE60</color>
 
     <style name="AppTheme.Main.Pink">
-        <item name="android:windowBackground">@drawable/splash_bg_pink</item>
     </style>
 
     <style name="ThemePink">

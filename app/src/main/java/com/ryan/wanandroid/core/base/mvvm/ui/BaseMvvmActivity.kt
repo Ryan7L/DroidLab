@@ -64,7 +64,7 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
     // Observer
     // -------------------------------------------------------------------------
 
-    private fun observeData() {
+    protected fun observeData() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.loadingState

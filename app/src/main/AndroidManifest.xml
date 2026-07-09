@@ -16,11 +16,11 @@
 
     <!--  二维码扫码震动  -->
     <uses-permission android:name="android.permission.VIBRATE" />
-
+    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
     <!--  指纹  -->
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
@@ -30,18 +30,13 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme.Normal"
-        android:requestLegacyExternalStorage="true"
         tools:ignore="GoogleAppIndexingWarning,UnusedAttribute"
         tools:replace="android:allowBackup,android:label">
 
-        <!--module.main-->
-        <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.SplashActivity"
-            android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
-            android:theme="@style/AppTheme.Splash" />
         <activity
             android:name="com.ryan.wanandroid.module.main.ui.activity.BringToFrontActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
@@ -82,64 +77,79 @@
             android:name="com.ryan.wanandroid.module.main.ui.activity.MainActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:exported="true"
-            android:theme="@style/AppTheme.Main">
+            android:theme="@style/AppTheme.Main" />
+
+        <activity-alias
+            android:name=".launcher.default"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity=".module.main.ui.activity.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityRed"
-            android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
+        </activity-alias>
+        <activity-alias
+            android:name=".launcher.red"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_red"
             android:roundIcon="@mipmap/ic_launcher_red_round"
-            android:theme="@style/AppTheme.Main.Red">
+            android:targetActivity=".module.main.ui.activity.MainActivity"
+         >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGreen"
-            android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
+        </activity-alias>
+        <activity-alias
+            android:name=".launcher.green"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_green"
             android:roundIcon="@mipmap/ic_launcher_green_round"
-            android:theme="@style/AppTheme.Main.Green">
+            android:targetActivity=".module.main.ui.activity.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityPink"
-            android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_pink"
-            android:roundIcon="@mipmap/ic_launcher_pink_round"
-            android:theme="@style/AppTheme.Main.Pink">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name="com.ryan.wanandroid.module.main.ui.activity.theme.MainActivityGold"
-            android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
+        </activity-alias>
+        <activity-alias
+            android:name=".launcher.gold"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_gold"
             android:roundIcon="@mipmap/ic_launcher_gold_round"
-            android:theme="@style/AppTheme.Main.Gold">
+            android:targetActivity=".module.main.ui.activity.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".launcher.pink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pink"
+            android:roundIcon="@mipmap/ic_launcher_pink_round"
+            android:targetActivity=".module.main.ui.activity.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver
+            android:name="com.ryan.devdroid.common.utils.PackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name="com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
@@ -195,9 +205,6 @@
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.devdroid.ui.mine.ui.activity.RecordActivity"
-            android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
-        <activity
-            android:name="com.ryan.devdroid.ui.mine.ui.activity.ReadingRecordActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.wanandroid.module.mine.ui.activity.OpenActivity"

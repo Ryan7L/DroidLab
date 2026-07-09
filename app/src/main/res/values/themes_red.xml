@@ -10,7 +10,6 @@
     <color name="theme_red_color_assist">#27AE60</color>
 
     <style name="AppTheme.Main.Red">
-        <item name="android:windowBackground">@drawable/splash_bg_red</item>
     </style>
 
     <style name="ThemeRed">

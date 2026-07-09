@@ -7,6 +7,7 @@ import android.os.PowerManager
 import androidx.core.content.getSystemService
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.ryan.devdroid.common.utils.AppManager.app
 import com.ryan.devdroid.common.utils.AppManager.init
 import com.ryan.devdroid.common.utils.AppManager.isForeground
@@ -146,7 +147,7 @@ object AppManager : DefaultLifecycleObserver {
     fun init(application: Application) {
         this.app = application
         ActivityStackManager.init(application)
-//        ProcessLifecycleOwner.get().lifecycle.addObserver(this)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(this)
     }
     
     // ─────────────────────────────────────────────────────────────────────────

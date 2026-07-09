@@ -16,10 +16,6 @@
 
     </style>
 
-    <style name="AppTheme.Splash">
-        <item name="android:windowBackground">@drawable/splash_bg</item>
-    </style>
-
     <style name="AppTheme.Router">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
@@ -44,7 +40,6 @@
     </style>
 
     <style name="AppTheme.Main">
-        <item name="android:windowBackground">@drawable/splash_bg</item>
     </style>
 
     <style name="AppTheme.Normal">
@@ -55,5 +50,16 @@
     <style name="AppTheme.Login">
         <item name="android:windowAnimationStyle">@style/SwipeBackActivityAnimBottomInAlphaOut
         </item>
+    </style>
+
+
+    <style name="AppTheme.Main.Starting" parent="Theme.SplashScreen">
+<!--        开屏背景色-->
+        <item name="windowSplashScreenBackground">@color/color_blue</item>
+<!--        开屏中间显示的图标-->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.Main</item>
+        <item name="android:windowSplashScreenAnimationDuration">1000</item>
+
     </style>
 </resources>

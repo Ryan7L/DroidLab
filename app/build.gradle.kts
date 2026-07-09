@@ -275,4 +275,5 @@ dependencies {
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.persistentcookiejar)
+    implementation("androidx.core:core-splashscreen:1.2.0")
 }

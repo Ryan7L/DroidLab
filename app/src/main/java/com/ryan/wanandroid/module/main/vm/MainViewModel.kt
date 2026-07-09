@@ -1,6 +1,9 @@
 package com.ryan.wanandroid.module.main.vm
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.ryan.devdroid.common.utils.AppContextHolder
+import com.ryan.devdroid.common.utils.AppManager
 import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.mapper.toModel
@@ -59,9 +62,10 @@ class MainViewModel(private val mainRepo: MainRepository) : BaseViewModel() {
             _themeConfigState.emit(result.map { it.toModel() })
             if (result.isSuccess) {
                 val oldTheme = ThemeManager.getThemeStyleId()
-                ThemeManager.themeModel = result.getOrNull()?.toModel() ?: ThemeModel.DEFAULT
+                ThemeManager.themeModel = result.getOrNull()?.toModel("red",true) ?: ThemeModel.DEFAULT
                 val newTheme = ThemeManager.getThemeStyleId()
                 if (oldTheme != newTheme) {
+                    ThemeManager.requestLauncherIconUpdate()
                     viewModelScope.launch {
                         _themeChangedEvent.emit(Unit)
                     }
