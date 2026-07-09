@@ -89,8 +89,6 @@
     <attr name="colorToastBg" format="reference" />
     <!-- 弹窗内部卡片背景色（区别于 colorDialogBg 整体背景，这个是弹窗内卡片层的颜色） -->
     <attr name="colorDialogCard" format="reference" />
-
-
     <!-- ===== 文字色系 ===== -->
     <!-- 主要文字颜色，标题、正文等核心文本使用 -->
     <attr name="colorTextMain" format="reference" />
@@ -141,5 +139,17 @@
     <attr name="colorIconLight" format="reference" />
     <!-- 深色图标，通常固定为深色调，不随主题切换 -->
     <attr name="colorIconDark" format="reference" />
+
+    <attr name="colorIcLauncherBackgroundStart" format="reference" />
+    <attr name="colorIcLauncherBackgroundEnd" format="reference" />
+    <attr name="colorLoginBg" format="reference" />
+    <attr name="colorBottomBarOverlay" format="reference" />
+    <attr name="colorMineBlurOverlay" format="reference" />
+    <attr name="colorAboutMeBlurOverlay" format="reference" />
+    <attr name="colorScrollbar" format="reference" />
+    <attr name="colorHeartUncheckedOnMain" format="reference" />
+    <attr name="colorHeartOuter" format="reference" />
+    <attr name="colorHeartCenter" format="reference" />
+    <attr name="colorMainDark" format="reference" />
 
 </resources>

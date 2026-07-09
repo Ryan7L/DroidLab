@@ -77,7 +77,7 @@
             android:name="com.ryan.wanandroid.module.main.ui.activity.MainActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:exported="true"
-            android:theme="@style/AppTheme.Main" />
+            android:theme="@style/AppTheme.Main.Starting" />
 
         <activity-alias
             android:name=".launcher.default"
@@ -98,8 +98,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_red"
             android:roundIcon="@mipmap/ic_launcher_red_round"
-            android:targetActivity=".module.main.ui.activity.MainActivity"
-         >
+            android:targetActivity=".module.main.ui.activity.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
