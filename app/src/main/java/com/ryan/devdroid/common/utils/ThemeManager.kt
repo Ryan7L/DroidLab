@@ -122,7 +122,7 @@ object ThemeManager {
      * 保证调用方（[getThemeStyleId]）不会因为脏数据（比如服务端下发了一个
      * 客户端还不认识的新主题名）而拿到 null 或抛异常。
      */
-    private fun getThemeStyle(themeName: String): ThemeStyle {
+     private fun getThemeStyle(themeName: String): ThemeStyle {
         if (themeName.isBlank()) return ThemeStyle.DEFAULT
         return ThemeStyle.entries.firstOrNull { it.displayName == themeName } ?: ThemeStyle.DEFAULT
     }
@@ -334,6 +334,28 @@ object ThemeManager {
             Log.e("TAG", "updateLauncher failed for style=${style.displayName}, enabled=$enabled", it)
         }
     }
+    
+    /**
+     * 查询当前系统里真正处于 enabled 状态的入口组件类名。
+     *
+     * 为什么不能直接用 getThemeStyleName() 推导：
+     * updateLauncher() 的执行被有意延迟到应用切后台时（见 ProcessLifecycleOwner
+     * 监听逻辑），这意味着 themeModel 记录的"逻辑上应该生效的主题"和
+     * PackageManager 里"实际 enabled 的组件"之间可能存在一个真实的不一致窗口
+     * （用户刚切换主题、但应用还没退过一次后台）。此方法直接查询 PM 的真实状态，
+     * 保证任何时候构造出来的 Intent 目标组件都是当下真正可启动的那一个，
+     * 不会因为这个窗口期而拿到一个尚未 enabled 的组件导致 startActivity 失败。
+     */
+    fun getCurrentEnabledLauncherComponentName(context: Context): String {
+        val pm = context.packageManager
+        return ThemeStyle.entries.firstOrNull { style ->
+            runCatching {
+                pm.getComponentEnabledSetting(
+                    ComponentName(context.packageName, style.launcherActivityName)
+                ) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            }.getOrDefault(false)
+        }?.launcherActivityName ?: ThemeStyle.DEFAULT.launcherActivityName
+    }
     // ─────────────────────────────────────────────────────────────────────────
     // 桌面图标"无感切换"调度（配合应用前后台监听）
     // ─────────────────────────────────────────────────────────────────────────
@@ -420,11 +442,11 @@ enum class ThemeMode(val modeId: Int) {
  * 用于实现桌面图标的运行时切换，见 [ThemeManager.updateLauncher]。
  */
 enum class ThemeStyle(val displayName: String, val themeId: Int, val launcherActivityName: String) {
-    DEFAULT("default", 0, "com.ryan.wanandroid.launcher.default"),
-    RED("red", R.style.ThemeRed, "com.ryan.wanandroid.launcher.red"),
-    GREEN("green", R.style.ThemeGreen, "com.ryan.wanandroid.launcher.green"),
-    PINK("pink", R.style.ThemePink, "com.ryan.wanandroid.launcher.pink"),
-    GOLD("gold", R.style.ThemeGold, "com.ryan.wanandroid.launcher.gold")
+    DEFAULT("default", 0, "com.ryan.wanandroid.module.main.ui.activity.MainActivity"),
+    RED("red", R.style.ThemeRed, "com.ryan.wanandroid.module.main.ui.activity.MainActivityRed"),
+    GREEN("green", R.style.ThemeGreen, "com.ryan.wanandroid.module.main.ui.activity.MainActivityGreen"),
+    PINK("pink", R.style.ThemePink, "com.ryan.wanandroid.module.main.ui.activity.MainActivityPink"),
+    GOLD("gold", R.style.ThemeGold, "com.ryan.wanandroid.module.main.ui.activity.MainActivityGold")
 }
 
 /**

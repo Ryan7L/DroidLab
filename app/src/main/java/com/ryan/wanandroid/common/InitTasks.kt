@@ -63,7 +63,7 @@ class CookieManagerInitTask : SyncInitTask() {
 class NightModeInitTask : SyncInitTask() {
     override fun init(application: Application) {
         ThemeManager.applyThemeMode(application)
-        ActivityStackManager.addListener(onPreCreate = {activity ,bundle->
+        ActivityStackManager.addListener(onCreated = {activity ,bundle->
             val themeId = ThemeManager.getThemeStyleId()
             if (themeId > 0) {
                 activity.setTheme(themeId)

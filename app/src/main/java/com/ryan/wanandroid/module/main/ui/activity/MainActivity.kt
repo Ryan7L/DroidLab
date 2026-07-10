@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.module.main.ui.activity
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -51,8 +52,29 @@ open class MainActivity : AppCompatActivity() {
     }
     
     companion object {
+        /**
+         * 启动"主页"。
+         *
+         * ### 为什么不能用 Intent(context, MainActivity::class.java)
+         * 换肤功能下，MainActivity 本身只是 5 个可切换入口组件之一（DEFAULT 皮肤），
+         * 红/绿/金/粉四种皮肤下，真正 enabled 的组件其实是 MainActivityRed/Green/Gold/Pink，
+         * 而 MainActivity 自身此时是 disabled 状态。
+         *
+         * 如果硬编码 Intent(context, MainActivity::class.java)，在非默认皮肤下这行代码
+         * 会尝试启动一个已被禁用的组件，直接抛出 ActivityNotFoundException。
+         *
+         * 因此必须动态查询 PackageManager 当前真正 enabled 的那个组件，构造对应的
+         * ComponentName 来启动 —— 而不是依赖 ThemeManager.getThemeStyleName() 逻辑上
+         * "应该"是哪个皮肤，因为 updateLauncher() 的实际生效被有意延迟到应用切后台时
+         * 才执行（见 ThemeManager 内 ProcessLifecycleOwner 监听逻辑），逻辑状态和
+         * PackageManager 的真实启用状态之间可能存在窗口期不一致。
+         */
         fun start(context: Context) {
-            context.startActivity(Intent(context, MainActivity::class.java))
+            val componentName = ComponentName(
+                context.packageName,
+                ThemeManager.getCurrentEnabledLauncherComponentName(context)
+            )
+            context.startActivity(Intent().setComponent(componentName))
         }
     }
     
@@ -229,6 +251,11 @@ open class MainActivity : AppCompatActivity() {
         vm.betaUpdate()
     }
 }
+
+//其他主题的空壳MainActivity
+//由于采用的SplashScreen API 实现的开屏动画，而该框架是采用清单文件静态设置的 开屏文件，没法动态设置，导致只能采用多个Activity这种方案
+//后续如果不需要使用 SplashScreen API实现开屏动画 可以选择采用 activity-alias标签(有几个主题就有几个activity-alias，用于承载不同的图标)
+//如果连图标变化都不需要，就可以连activity-alias都取消，只保留MainActivity
 class MainActivityRed : MainActivity()
 class MainActivityGreen : MainActivity()
 class MainActivityGold : MainActivity()
