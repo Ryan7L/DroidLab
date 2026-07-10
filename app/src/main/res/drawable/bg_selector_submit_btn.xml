@@ -2,11 +2,11 @@
 <!-- 默认按钮样式 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 禁用状态 -->
+    <!-- 禁用状态：使用品牌色系的 Fourth 灰阶，与图标专用的 colorIconFourth 解耦 -->
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
             <corners android:radius="9999dp" />
-            <solid android:color="?attr/colorIconFourth" />
+            <solid android:color="?attr/colorFourth" />
         </shape>
     </item>
 
@@ -18,7 +18,7 @@
         </shape>
     </item>
 
-    <!-- 焦点状态 -->
+    <!-- 焦点状态（如外接键盘/遥控器导航） -->
     <item android:state_focused="true">
         <shape android:shape="rectangle">
             <corners android:radius="9999dp" />

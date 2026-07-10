@@ -95,4 +95,21 @@
             <enum name="progress" value="0x01" />
         </attr>
     </declare-styleable>
+    <style name="ButtonMain">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:textSize">@dimen/text_content</item>
+        <item name="android:textColor">?colorTextOnMain</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/selector_circle_solid_color_main_state</item>
+    </style>
+    <style name="LoadingBarHorizontal" parent="Widget.MaterialProgressBar.ProgressBar.Horizontal.NoPadding">
+        <item name="android:minHeight">1dp</item>
+        <item name="android:maxHeight">5dp</item>
+        <item name="mpb_showProgressBackground">false</item>
+        <item name="mpb_progressTint">?colorAssist</item>
+        <item name="mpb_indeterminateTint">?colorAssist</item>
+        <item name="mpb_progressStyle">horizontal</item>
+        <item name="mpb_useIntrinsicPadding">false</item>
+    </style>
 </resources>

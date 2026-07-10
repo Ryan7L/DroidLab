@@ -9,7 +9,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.wanandroid.res.R;
+import com.ryan.wanandroid.R;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;

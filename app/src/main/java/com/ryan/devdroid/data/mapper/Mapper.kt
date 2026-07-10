@@ -4,6 +4,7 @@ import com.ryan.devdroid.common.utils.DateRangeEntity
 import com.ryan.devdroid.data.local.entity.BookmarkEntity
 import com.ryan.devdroid.data.local.entity.ReadingRecordEntity
 import com.ryan.devdroid.data.remote.dto.AppVersionDto
+import com.ryan.devdroid.data.remote.dto.AuthDto
 import com.ryan.devdroid.data.remote.dto.PoetryDataDto
 import com.ryan.devdroid.data.remote.dto.ThemeDto
 import com.ryan.devdroid.data.remote.dto.TrendingDto
@@ -11,6 +12,7 @@ import com.ryan.devdroid.data.remote.response.PoetryResponse
 import com.ryan.devdroid.data.remote.response.TrendingResponse
 import com.ryan.devdroid.data.remote.response.WanResponse
 import com.ryan.devdroid.domain.model.AppVersionModel
+import com.ryan.devdroid.domain.model.AuthModel
 import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.devdroid.domain.model.ReadingRecordModel
 import com.ryan.devdroid.domain.model.ThemeModel
@@ -28,25 +30,26 @@ fun AppVersionDto.toModel() = AppVersionModel(
     time = time
 )
 
-fun ThemeDto.toModel(testTheme: String? = null,enable: Boolean? = null) = ThemeModel(
-    grayEnable = grayEnable,
-    theme = testTheme?:theme  ,
-    homePageTitle = homePageTitle ?: "首页",
-    actionBarBgColor = actionBarBgColor,
-    actionBarBgImageUrl = actionBarBgImageUrl,
-    secondFloorBgImageUrl = secondFloorBgImageUrl,
-    secondFloorBgImageBlurPercent = secondFloorBgImageBlurPercent,
-    enableAtNow = enable ?: if (enableAtDate == null) {
-        true
-    } else {
-        if (enableAtDate.isEmpty()) {
-            false
+fun ThemeDto.toModel(testTheme: String? = null, enable: Boolean? = null) =
+    ThemeModel(
+        grayEnable = grayEnable,
+        theme = testTheme ?: theme,
+        homePageTitle = homePageTitle ?: "首页",
+        actionBarBgColor = actionBarBgColor,
+        actionBarBgImageUrl = actionBarBgImageUrl,
+        secondFloorBgImageUrl = secondFloorBgImageUrl,
+        secondFloorBgImageBlurPercent = secondFloorBgImageBlurPercent,
+        enableAtNow = enable ?: if (enableAtDate == null) {
+            true
         } else {
-            DateRangeEntity.parse(enableAtDate)?.any { it.containsNow() } ?: false
+            if (enableAtDate.isEmpty()) {
+                false
+            } else {
+                DateRangeEntity.parse(enableAtDate)?.any { it.containsNow() } ?: false
+            }
         }
-    }
-
-)
+    
+    )
 
 /**
  * 将第三方"今日热点"接口的响应格式,转换成项目统一的 [WanResponse] 格式,
@@ -66,15 +69,13 @@ fun <T> TrendingResponse<T>.toWanResponse(): WanResponse<List<T>> {
     val isSuccess = status == "200"
     
     return WanResponse(
-        data = data,
-        code = if (isSuccess) {
+        data = data, code = if (isSuccess) {
             0
         } else {
             // 失败时保留原始状态码转成 Int 传下去,方便排查是第三方接口返回了什么错误码;
             // 用 toIntOrNull() 而不是 toInt(),防止 status 出现非数字内容(比如 "error")时直接崩溃
             status.toIntOrNull() ?: -1
-        },
-        message = msg
+        }, message = msg
     )
 }
 
@@ -89,24 +90,17 @@ fun PoetryResponse.toWanResponse(): WanResponse<PoetryDataDto> {
     val isSuccess = code == 200
     
     return WanResponse(
-        data = data,
-        code = if (isSuccess) 0 else code,
-        message = message
+        data = data, code = if (isSuccess) 0 else code, message = message
     )
 }
+
 fun TrendingDto.toModel() = TrendingModel(
-    title = title,
-    url = url,
-    source = source,
-    content = content,
-    publishTime = publishTime
+    title = title, url = url, source = source, content = content, publishTime = publishTime
 )
 
 
 fun BookmarkEntity.toModel() = BookmarkModel(
-    url = url,
-    title = title,
-    time = time
+    url = url, title = title, time = time
 )
 
 fun ReadingRecordEntity.toModel() = ReadingRecordModel(
@@ -120,3 +114,8 @@ fun ReadingRecordEntity.toModel() = ReadingRecordModel(
 /** 供 Repository 把 0f~1f 的比例换算成落库用的整数刻度 */
 internal fun Float.toStoredPercent(): Int =
     (coerceIn(0f, 1f) * ReadingRecordEntity.PERCENT_SCALE).toInt()
+
+fun AuthDto.toModel() = AuthModel(
+    email = email, username = username, password = password, avatar = icon,
+    id = id
+)

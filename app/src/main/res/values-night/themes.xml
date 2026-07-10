@@ -2,7 +2,6 @@
 <resources>
 
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:forceDarkAllowed">false</item>
 
         <item name="android:windowBackground">@color/color_black_dark1</item>
 

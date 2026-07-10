@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.wanandroid.res.R;
+import com.ryan.wanandroid.R;
 
 import java.util.ArrayList;
 import java.util.Arrays;
