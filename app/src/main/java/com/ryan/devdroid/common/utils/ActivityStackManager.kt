@@ -39,6 +39,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * ```
  */
 interface ActivityLifecycleListener {
+    fun onPreCreate(activity: Activity, savedInstanceState: Bundle?){}
     fun onCreated(activity: Activity, savedInstanceState: Bundle?) {}
     fun onStarted(activity: Activity) {}
     fun onResumed(activity: Activity) {}
@@ -181,6 +182,9 @@ object ActivityStackManager {
      * 拿到的必须是"本次事件发生后"的最新状态，而不是旧状态。
      */
     private val lifecycleCallbacks = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
+            dispatchPreCreate(activity, savedInstanceState)
+        }
         
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
             pushActivity(activity)
@@ -287,6 +291,7 @@ object ActivityStackManager {
      *
      */
     fun addListener(
+        onPreCreate: ((Activity, Bundle?) -> Unit)? = null,
         onCreated: ((Activity, Bundle?) -> Unit)? = null,
         onStarted: ((Activity) -> Unit)? = null,
         onResumed: ((Activity) -> Unit)? = null,
@@ -387,7 +392,13 @@ object ActivityStackManager {
             }
         }
     }
-    
+    private fun dispatchPreCreate(activity: Activity, savedInstanceState: Bundle?) {
+        for (entry in listenerEntries) {
+            if (entry.targetClass == null || entry.targetClass.isInstance(activity)) {
+                entry.listener.onPreCreate(activity, savedInstanceState)
+            }
+        }
+    }
     private fun dispatchStarted(activity: Activity) {
         for (entry in listenerEntries) {
             if (entry.targetClass == null || entry.targetClass.isInstance(activity)) {

@@ -8,16 +8,12 @@
     <color name="theme_gold_color_accent">#F65442</color>
     <color name="theme_gold_color_assist">#3DF48B</color>
 
-    <!-- 继承 AppTheme（此目录为 values-night，parent 会自动解析为夜间版 AppTheme），
-         只覆盖和金色品牌相关的差异项。colorMainOrSurface/colorOnMainOrSurface/colorLoginBg/
-         colorHeartUncheckedOnMain 等夜间模式下不随品牌色变化，无需覆盖，直接继承 -->
+
     <style name="ThemeGold" parent="AppTheme">
 
         <item name="colorPrimary">@color/theme_gold_color_primary</item>
         <item name="colorAccent">@color/theme_gold_color_primary</item>
 
-        <item name="colorIcLauncherBackgroundStart">@color/theme_gold_color_primary</item>
-        <item name="colorIcLauncherBackgroundEnd">@color/theme_gold_color_primary</item>
         <item name="colorHeartOuter">@color/theme_gold_color_accent</item>
         <item name="colorHeartCenter">@color/theme_gold_color_accent</item>
 

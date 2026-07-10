@@ -15,8 +15,6 @@
         <item name="colorPrimary">@color/theme_red_color_primary</item>
         <item name="colorAccent">@color/theme_red_color_primary</item>
 
-        <item name="colorIcLauncherBackgroundStart">@color/theme_red_color_primary</item>
-        <item name="colorIcLauncherBackgroundEnd">@color/theme_red_color_primary</item>
         <item name="colorLoginBg">@color/theme_red_color_primary</item>
         <item name="colorHeartUncheckedOnMain">@color/color_gray_light</item>
         <!-- 注意：红色主题的心形用 primary/primary_light 双色，其余三套用同一个 accent 双色，
@@ -46,5 +44,11 @@
         <item name="colorIconOnMain">@color/color_white</item>
 
     </style>
-
+    <style name="ThemeRed.Starting" parent="Theme.SplashScreen">
+        <!-- 开屏背景色 -->
+        <item name="windowSplashScreenBackground">@color/theme_red_color_primary</item>
+        <!-- 开屏中间显示的图标 -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/ThemeRed</item>
+    </style>
 </resources>

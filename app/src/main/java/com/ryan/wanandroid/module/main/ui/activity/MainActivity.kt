@@ -229,3 +229,7 @@ open class MainActivity : AppCompatActivity() {
         vm.betaUpdate()
     }
 }
+class MainActivityRed : MainActivity()
+class MainActivityGreen : MainActivity()
+class MainActivityGold : MainActivity()
+class MainActivityPink : MainActivity()

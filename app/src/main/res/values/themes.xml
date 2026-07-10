@@ -137,13 +137,12 @@
         <item name="android:windowAnimationStyle">@style/SwipeBackActivityAnimBottomInAlphaOut</item>
     </style>
 
-    <style name="AppTheme.Main.Starting" parent="Theme.SplashScreen">
+    <style name="AppTheme.Starting" parent="Theme.SplashScreen">
         <!-- 开屏背景色 -->
         <item name="windowSplashScreenBackground">@color/color_blue</item>
         <!-- 开屏中间显示的图标 -->
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
-        <item name="android:windowSplashScreenAnimationDuration">1000</item>
     </style>
 
 </resources>

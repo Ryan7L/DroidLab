@@ -14,8 +14,6 @@
         <item name="colorPrimary">@color/theme_green_color_primary</item>
         <item name="colorAccent">@color/theme_green_color_primary</item>
 
-        <item name="colorIcLauncherBackgroundStart">@color/theme_green_color_primary</item>
-        <item name="colorIcLauncherBackgroundEnd">@color/theme_green_color_primary</item>
         <item name="colorHeartOuter">@color/theme_green_color_accent</item>
         <item name="colorHeartCenter">@color/theme_green_color_accent</item>
 
