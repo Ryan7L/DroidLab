@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.core.web.WebHolder
+import com.ryan.devdroid.common.core.web.WebViewPool
 import com.ryan.devdroid.common.core.web.view.WebContainer
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
@@ -118,7 +119,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         
         vb.ivBack.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
-                if (mWebHolder.canGoBack()) {
+                if (mWebHolder.canGoBack) {
                     mWebHolder.goBack()
                 } else {
                     finish()
@@ -128,7 +129,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         
         vb.ivForward.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
-                if (mWebHolder.canGoForward()) {
+                if (mWebHolder.canGoForward) {
                     mWebHolder.goForward()
                 }
             }
@@ -199,13 +200,11 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         val ivBack = vb.ivBack
         val ivForward = vb.ivForward
         
-        mWebHolder = WebHolder.with(this, vb.wc)
-            .setOnPageTitleCallback(object : WebHolder.OnPageTitleCallback {
-                override fun onReceivedTitle(title: String) {
-                    updateTitle()
-                    vm.updateReadRecordTitle(mWebHolder.url, title)
-                }
-            }).setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
+        mWebHolder = WebViewPool.instance.obtainHolder(this,vb.wc)
+            .setOnPageTitleCallback { title ->
+                updateTitle()
+                vm.updateReadRecordTitle(mWebHolder.url, title)
+            }.setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
                 override fun onPageStarted() {
                     etTitle.clearFocus()
                     vm.addReadRecord(mWebHolder.url, mWebHolder.title, mWebHolder.percent)
@@ -220,17 +219,15 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                         mWebHolder.scrollToKeywords(message!!.split(","))
                     }
                 }
-            }).setOnHistoryUpdateCallback(object : WebHolder.OnHistoryUpdateCallback {
-                override fun onHistoryUpdate(isReload: Boolean) {
-                    resetCollect()
-                    if (mWebHolder.canGoBack()) {
-                        ivBack.setImageResource(R.drawable.ic_back)
-                    } else {
-                        ivBack.setImageResource(R.drawable.ic_close)
-                    }
-                    switchIconEnable(ivForward, mWebHolder.canGoForward())
+            }).setOnHistoryUpdateCallback {
+                resetCollect()
+                if (mWebHolder.canGoBack) {
+                    ivBack.setImageResource(R.drawable.ic_back)
+                } else {
+                    ivBack.setImageResource(R.drawable.ic_close)
                 }
-            }).setOnPageProgressCallback(object : WebHolder.OnPageProgressCallback {
+                switchIconEnable(ivForward, mWebHolder.canGoForward)
+            }.setOnPageProgressCallback(object : WebHolder.OnPageProgressCallback {
                 override fun onShowProgress() {}
                 override fun onProgressChanged(progress: Int) {}
                 override fun onHideProgress() {
@@ -240,19 +237,18 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         
         mWebHolder.loadUrl(mUrl)
         
-        mWebHolder.setOnPageScrollEndListener(object : WebHolder.OnPageScrollEndListener {
-            override fun onPageScrollEnd() {
-                if (isReadLater()) {
-                    vm.deleteReadLater(mWebHolder.url)
-                }
+        mWebHolder.setOnPageScrollEndListener {
+            if (isReadLater()) {
+                vm.deleteReadLater(mWebHolder.url)
             }
-        })
+        }
         
-        mWebHolder.setOnPageScrollChangeListener(object : WebHolder.OnPageScrollChangeListener {
-            override fun onPageScrolled(percent: Float) {
-                vm.updateReadRecordPercent(mWebHolder.url, percent)
-            }
-        })
+        mWebHolder.setOnPageScrollChangeListener { percent ->
+            vm.updateReadRecordPercent(
+                mWebHolder.url,
+                percent
+            )
+        }
     }
     
     private fun showWebGuideDialogIfNeeded() {
@@ -394,7 +390,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     }
     
     override fun onDestroy() {
-        mWebHolder.onDestroy(true)
+        WebViewPool.instance.releaseHolder(mWebHolder,true)
         super.onDestroy()
     }
     

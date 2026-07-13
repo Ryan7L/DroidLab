@@ -30,7 +30,7 @@ class WanApp : Application() {
             )
             logLevel(HttpLoggingInterceptor.Level.BASIC)
         }
-        InitTaskRunner(this).add(SmartRefreshInitTask()).add(CookieManagerInitTask())
+        InitTaskRunner(this).add(SmartRefreshInitTask())
             .add(NightModeInitTask()).add(SwipeBackInitTask())
             .add(CoreInitTask()).add(RxHttpInitTask()).add(WanCacheInitTask())
             .add(CrashInitTask()).add(ReadingModeTask()).run();

@@ -62,7 +62,7 @@ class MainViewModel(private val mainRepo: MainRepository) : BaseViewModel() {
             _themeConfigState.emit(result.map { it.toModel() })
             if (result.isSuccess) {
                 val oldTheme = ThemeManager.getThemeStyleId()
-                ThemeManager.themeModel = result.getOrNull()?.toModel("red",true) ?: ThemeModel.DEFAULT
+                ThemeManager.themeModel = result.getOrNull()?.toModel() ?: ThemeModel.DEFAULT
                 val newTheme = ThemeManager.getThemeStyleId()
                 if (oldTheme != newTheme) {
                     ThemeManager.requestLauncherIconUpdate()

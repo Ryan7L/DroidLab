@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.core.net.toUri
 import androidx.core.widget.addTextChangedListener
 import com.ryan.devdroid.common.core.web.WebHolder
+import com.ryan.devdroid.common.core.web.WebViewPool
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.hideKeyboard
 import com.ryan.devdroid.common.ext.viewBinding
@@ -109,7 +110,7 @@ class ShareArticleActivity : BaseMvvmActivity() {
     
     override fun onDestroy() {
         super.onDestroy()
-        mWebHolder?.onDestroy(true)
+        WebViewPool.instance.releaseHolder(mWebHolder!!,true)
     }
     private fun isCorrectUrl(url: String?): Boolean {
         if (TextUtils.isEmpty(url)) return false
@@ -120,13 +121,14 @@ class ShareArticleActivity : BaseMvvmActivity() {
     }
     private fun refreshTitle(url: String?) {
 //        LogUtils.i(TAG, "refreshTitle=$url")
+        url ?: return
         mWebHolder?.stopLoading()
         if (!isCorrectUrl(url)) {
             resetTitle("")
             return
         }
         if (mWebHolder == null) {
-            mWebHolder = WebHolder.with(this, vb.wc)
+            mWebHolder = WebViewPool.instance.obtainHolder(this,vb.wc)
                 .setOnPageTitleCallback { title -> resetTitle(title) }.loadUrl(url)
         } else {
             mWebHolder?.loadUrl(url)

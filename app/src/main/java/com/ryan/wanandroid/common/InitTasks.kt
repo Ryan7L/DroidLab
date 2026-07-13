@@ -1,18 +1,16 @@
 package com.ryan.wanandroid.common
 
-import android.app.Activity
 import android.app.Application
-import android.os.Bundle
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
 import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.AsyncInitTask
+import com.ryan.devdroid.common.utils.CookieHelper
 import com.ryan.devdroid.common.utils.SyncInitTask
 import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.core.CoreInit
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache
-import com.ryan.wanandroid.utils.CookieUtils
 import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.scwang.smart.refresh.footer.ClassicsFooter
@@ -46,19 +44,6 @@ class SmartRefreshInitTask : SyncInitTask() {
     }
 }
 
-class CookieManagerInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        CookieUtils.init(application)
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
 
 class NightModeInitTask : SyncInitTask() {
     override fun init(application: Application) {
@@ -98,7 +83,7 @@ class SwipeBackInitTask : SyncInitTask() {
 class RxHttpInitTask : SyncInitTask() {
     override fun init(application: Application) {
         RxHttp.init(application)
-        RxHttp.initRequest(RxHttpRequestSetting(CookieUtils.cookieJar))
+        RxHttp.initRequest(RxHttpRequestSetting(CookieHelper.cookieJar))
     }
     
     override fun onlyMainProcess(): Boolean {

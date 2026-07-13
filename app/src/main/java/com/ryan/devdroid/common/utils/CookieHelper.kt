@@ -1,5 +1,9 @@
-package com.ryan.devdroid.common.core.network
+package com.ryan.devdroid.common.utils
 
+import com.franmontiel.persistentcookiejar.PersistentCookieJar
+import com.franmontiel.persistentcookiejar.cache.SetCookieCache
+import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
+import com.ryan.devdroid.common.core.network.NetworkConfig
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -11,6 +15,11 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  */
 object CookieHelper {
 
+     val cookieJar: PersistentCookieJar by lazy {
+        NetworkConfig.getInstance().cookieJar ?: PersistentCookieJar(
+            SetCookieCache(), SharedPrefsCookiePersistor(AppContextHolder.applicationContext)
+        )
+    }
     /**
      * 获取指定 URL 对应的 Cookie 列表
      *
@@ -23,7 +32,6 @@ object CookieHelper {
 
         // toHttpUrlOrNull() 比 toHttpUrl() 更安全，格式非法时返回 null 而非抛出异常
         val httpUrl = url.toHttpUrlOrNull() ?: return emptyList()
-
-        return NetworkConfig.getInstance().cookieJar?.loadForRequest(httpUrl) ?: emptyList()
+        return cookieJar.loadForRequest(httpUrl)
     }
 }

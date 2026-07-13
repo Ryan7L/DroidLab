@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.viewpager.widget.PagerAdapter;
 
 import com.ryan.devdroid.common.core.web.WebHolder;
+import com.ryan.devdroid.common.core.web.WebViewPool;
 import com.ryan.devdroid.common.core.web.view.WebContainer;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.ArticleBean;
@@ -73,7 +74,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
         for (int i = 0; i < mWebs.size(); i++) {
             WebHolder web = mWebs.valueAt(i);
             if (web != null) {
-                web.onDestroy(true);
+                WebViewPool.getInstance().releaseHolder(web,true);
             }
         }
     }
@@ -112,7 +113,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
                 }
             }
         });
-        WebHolder web = WebHolder.with(mActivity, wc)
+        WebHolder web = WebViewPool.getInstance().obtainHolder(mActivity,wc,null,false)
                 .setAllowOpenOtherApp(false)
                 .setAllowOpenDownload(false)
                 .setAllowRedirect(false)
@@ -131,7 +132,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
     @Override
     public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
         WebHolder web = mWebs.get(position);
-        web.onDestroy(false);
+        WebViewPool.getInstance().releaseHolder(web,false);
         mWebs.remove(position);
     }
 

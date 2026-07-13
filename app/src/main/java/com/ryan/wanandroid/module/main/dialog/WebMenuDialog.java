@@ -166,15 +166,15 @@ public class WebMenuDialog {
             default:
             case HostInterceptUtils.TYPE_NOTHING:
                 setIconChecked(iv_interrupt, false);
-                tv_interrupt.setText(HostInterceptUtils.getName(HostInterceptUtils.TYPE_NOTHING));
+                tv_interrupt.setText(HostInterceptUtils.INSTANCE.getName(HostInterceptUtils.TYPE_NOTHING));
                 break;
             case HostInterceptUtils.TYPE_ONLY_WHITE:
                 setIconChecked(iv_interrupt, true);
-                tv_interrupt.setText(HostInterceptUtils.getName(HostInterceptUtils.TYPE_ONLY_WHITE));
+                tv_interrupt.setText(HostInterceptUtils.INSTANCE.getName(HostInterceptUtils.TYPE_ONLY_WHITE));
                 break;
             case HostInterceptUtils.TYPE_INTERCEPT_BLACK:
                 setIconChecked(iv_interrupt, true);
-                tv_interrupt.setText(HostInterceptUtils.getName(HostInterceptUtils.TYPE_INTERCEPT_BLACK));
+                tv_interrupt.setText(HostInterceptUtils.INSTANCE.getName(HostInterceptUtils.TYPE_INTERCEPT_BLACK));
                 break;
         }
     }

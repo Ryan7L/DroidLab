@@ -24,7 +24,7 @@ import com.google.android.gms.ads.AdSize
 import com.ryan.devdroid.common.core.cdkey.CDKeyUtils
 import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.core.web.WebHolder
-import com.ryan.devdroid.common.core.web.WebHolder.with
+import com.ryan.devdroid.common.core.web.WebViewPool
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
 import com.ryan.devdroid.common.core.web.interceptor.WebReadingModeInterceptor
 import com.ryan.devdroid.common.core.web.interceptor.WebResUrlInterceptor
@@ -212,8 +212,8 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         vb.wc.setOnTouchDownListener {
             if (floatIconsVisible) toggleFloatIcons()
         }
-        mWebHolder = with(this, vb.wc, vb.activityArticleFloatBtn.pb).setLoadCacheElseNetwork(true)
-            .setUseInstanceCache(true).setAllowOpenOtherApp(false).setAllowOpenDownload(false)
+        mWebHolder = WebViewPool.instance.obtainHolder(this,vb.wc,vb.activityArticleFloatBtn.pb,true).setLoadCacheElseNetwork(true)
+            .setAllowOpenOtherApp(false).setAllowOpenDownload(false)
             .setAllowRedirect(false).setOverrideUrlInterceptor {
                 if (!isPageLoadFinished) return@setOverrideUrlInterceptor false
                 if (!userTouched) return@setOverrideUrlInterceptor false
@@ -347,7 +347,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         floatIcons.forEach {
             it.tipAnim?.cancel()
         }
-        mWebHolder.onDestroy(false)
+        WebViewPool.instance.releaseHolder(mWebHolder,false)
         super.onDestroy()
     }
     

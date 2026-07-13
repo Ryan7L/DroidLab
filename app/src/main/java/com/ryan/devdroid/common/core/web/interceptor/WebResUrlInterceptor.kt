@@ -6,11 +6,11 @@ import com.ryan.devdroid.common.core.web.cache.ImageCacheManager
 import com.ryan.devdroid.common.core.web.cache.ResCacheManager
 
 /**
- * @author CuiZhen
- * @date 2020/2/25
+ * 静态资源拦截器：依次尝试用 CSS 缓存、图片缓存回应请求，
+ * 两者都不处理（非支持的资源类型）则放行，交还给 WebView 自己加载。
  */
 object WebResUrlInterceptor : BaseWebUrlInterceptor() {
-    override fun intercept(
+    override fun doIntercept(
         pageUri: Uri,
         uri: Uri,
         userAgent: String?,
@@ -18,7 +18,7 @@ object WebResUrlInterceptor : BaseWebUrlInterceptor() {
         reqMethod: String?
     ): WebResourceResponse? {
         ResCacheManager.get(uri, userAgent, reqHeaders, reqMethod)?.let { return it }
-        ImageCacheManager.get(uri, userAgent, reqHeaders, reqMethod)?.let { return it }
+        ImageCacheManager.get(uri)?.let { return it }
         return null
     }
 }
