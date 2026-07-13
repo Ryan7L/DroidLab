@@ -22,6 +22,7 @@ import com.ryan.devdroid.common.ext.showKeyboard
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.devdroid.domain.model.BookmarkModel
+import com.ryan.devdroid.domain.model.WebModel
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
@@ -53,28 +54,16 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     companion object {
         fun start(
             context: Context,
-            url: String,
-            title: String,
-            articleId: Int,
-            collectId: Int,
-            collected: Boolean
+            webModel: WebModel
         ) {
             val intent = Intent(context, WebActivity::class.java).apply {
-                putExtra("url", url)
-                putExtra("title", title)
-                putExtra("articleId", articleId)
-                putExtra("collectId", collectId)
-                putExtra("collected", collected)
+                putExtra("webModel", webModel)
             }
             context.startActivity(intent)
         }
     }
     
-    private var mArticleId = -1
-    private var mCollectId = -1
-    private var mTitle = ""
-    private var mAuthor = ""
-    private var mUrl = ""
+    private var webModel: WebModel = WebModel()
     
     private var mWebGuideDialog: WebGuideDialog? = null
     private lateinit var mWebHolder: WebHolder
@@ -89,24 +78,20 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     override fun initViews() {
         val uri = Router.getUriFrom(intent)
         if (uri != null) {
-            mUrl = uri.toString()
+            webModel = webModel.copy(url = uri.toString())
         } else {
-            mArticleId = intent.getIntExtra("articleId", -1)
-            mCollectId = intent.getIntExtra("collectId", -1)
-            mTitle = intent.getStringExtra("title") ?: ""
-            mAuthor = intent.getStringExtra("author") ?: ""
-            mUrl = intent.getStringExtra("url") ?: ""
+            webModel = intent.getParcelableExtra<WebModel>("webModel") ?: WebModel()
         }
         
         val collected = intent.getBooleanExtra("collected", false)
         if (collected) {
             val entity = CollectArticleEntity().apply {
-                setArticleId(mArticleId)
-                setCollectId(mCollectId)
-                setTitle(mTitle)
-                setAuthor(mAuthor)
-                setUrl(mUrl)
-                setCollect(true)
+                articleId = webModel.id
+                collectId = webModel.favoriteId
+                title = webModel.title
+                author = webModel.authorName
+                url = webModel.url
+                isCollect = true
             }
             vm.addCollected(entity)
         }
@@ -235,7 +220,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
             })
         
-        mWebHolder.loadUrl(mUrl)
+        mWebHolder.loadUrl(webModel.url)
         
         mWebHolder.setOnPageScrollEndListener {
             if (isReadLater()) {
@@ -275,7 +260,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
                 
                 override fun onBrowser() {
-                    this@WebActivity.openBrowser(mUrl)
+                    this@WebActivity.openBrowser(webModel.url)
                 }
                 
                 override fun onWanPwd() {
@@ -420,13 +405,13 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
             setCollect(false)
             val url = mWebHolder.url
             setUrl(url)
-            if (TextUtils.equals(url, mUrl)) {
-                setCollectId(mCollectId)
-                if (mArticleId > 0) {
-                    setArticleId(mArticleId)
+            if (TextUtils.equals(url, webModel.url)) {
+                setCollectId(webModel.favoriteId)
+                if (webModel.id > 0) {
+                    setArticleId(webModel.id)
                 } else {
-                    setAuthor(mAuthor)
-                    setTitle(if (TextUtils.isEmpty(mTitle)) mWebHolder.title else mTitle)
+                    setAuthor(webModel.authorName)
+                    setTitle(if (TextUtils.isEmpty(webModel.title)) webModel.title else webModel.title)
                 }
             } else {
                 setTitle(mWebHolder.title)

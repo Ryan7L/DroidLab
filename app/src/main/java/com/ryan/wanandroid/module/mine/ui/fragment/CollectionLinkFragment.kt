@@ -77,8 +77,8 @@ class CollectionLinkFragment : BaseMvvmFragment(), ScrollTop {
                 val item = getItem(position) ?: return@setOnItemChildClickListener
                 when (view.id) {
                     R.id.rl_top -> {
-                        UrlOpenUtils.with(item.link).collectId(item.id).title(item.name)
-                            .collected(true).open(context)
+                        UrlOpenUtils.with(item.link).favoriteId(item.id).title(item.name)
+                            .favorite(true).open(context)
                     }
                     
                     R.id.copyBtn -> {

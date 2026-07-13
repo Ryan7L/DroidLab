@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.repository.BookmarkRepository
 import com.ryan.devdroid.data.repository.ReadingRecordRepository
+import com.ryan.devdroid.domain.model.WebModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent
@@ -36,20 +37,14 @@ class ArticleViewModel : BaseViewModel() {
     
     val removeReadLaterEvent = _removeReadLaterEvent.asSharedFlow()
     
-    var articleUrl: String = ""
-    var articleTitle: String = ""
-    var articleId: Int = -1
-    var collectId: Int = -1
-    var readLater: Boolean = false
-    var collected: Boolean = false
-    var userName: String = ""
-    var userId: Int = -1
+    var webModel: WebModel = WebModel()
+    
     
     private var bookmarkRepo = BookmarkRepository(WanDb.db().bookmarkDao())
     private var readingRecordRepo = ReadingRecordRepository(WanDb.db().readingRecordDao())
     
     fun collect() {
-        if (articleId > 0) {
+        if (webModel.id > 0) {
             collectArticle()
         } else {
             collectLink()
@@ -57,15 +52,15 @@ class ArticleViewModel : BaseViewModel() {
     }
     
     private fun collectArticle() {
-        addToRxLife(MainRequest.collectArticle(articleId, object : RequestListener<BaseBean?> {
+        addToRxLife(MainRequest.collectArticle(webModel.id, object : RequestListener<BaseBean?> {
             override fun onStart() {}
             
             override fun onSuccess(code: Int, data: BaseBean?) {
-                collected = true
+                webModel.favorite = true
                 viewModelScope.launch {
                     _collectEvent.emit(Result.success(Unit))
                 }
-                CollectionEvent.postCollectWithArticleId(articleId)
+                CollectionEvent.postCollectWithArticleId(webModel.id)
             }
             
             override fun onFailed(code: Int, msg: String) {
@@ -82,14 +77,12 @@ class ArticleViewModel : BaseViewModel() {
     private fun collectLink() {
         addToRxLife(
             MainRequest.collectLink(
-                articleTitle,
-                articleUrl,
-                object : RequestListener<CollectionLinkBean?> {
+                webModel.title, webModel.url, object : RequestListener<CollectionLinkBean?> {
                     override fun onStart() {}
                     
                     override fun onSuccess(code: Int, data: CollectionLinkBean?) {
-                        collected = true
-                        collectId = data?.id ?: -1
+                        webModel.favorite = true
+                        webModel.favoriteId = data?.id ?: -1
                         viewModelScope.launch {
                             _collectEvent.emit(Result.success(Unit))
                         }
@@ -111,7 +104,7 @@ class ArticleViewModel : BaseViewModel() {
     }
     
     fun uncollect() {
-        if (articleId > 0) {
+        if (webModel.id > 0) {
             uncollectArticle()
         } else {
             uncollectLink()
@@ -119,17 +112,17 @@ class ArticleViewModel : BaseViewModel() {
     }
     
     fun uncollectArticle() {
-        addToRxLife(MainRequest.uncollectArticle(articleId, object : RequestListener<BaseBean?> {
+        addToRxLife(MainRequest.uncollectArticle(webModel.id, object : RequestListener<BaseBean?> {
             override fun onStart() {}
             
             override fun onSuccess(code: Int, data: BaseBean?) {
-                collected = false
-                collectId = -1
+                webModel.favorite = false
+                webModel.favoriteId = -1
                 viewModelScope.launch {
                     _unCollectEvent.emit(Result.success(Unit))
                 }
                 
-                CollectionEvent.postUnCollectWithArticleId(articleId)
+                CollectionEvent.postUnCollectWithArticleId(webModel.id)
             }
             
             override fun onFailed(code: Int, msg: String) {
@@ -144,16 +137,16 @@ class ArticleViewModel : BaseViewModel() {
     }
     
     fun uncollectLink() {
-        addToRxLife(MainRequest.uncollectLink(articleId, object : RequestListener<BaseBean?> {
+        addToRxLife(MainRequest.uncollectLink(webModel.id, object : RequestListener<BaseBean?> {
             override fun onStart() {}
             
             override fun onSuccess(code: Int, data: BaseBean?) {
-                collected = false
+                webModel.favorite = false
                 viewModelScope.launch {
                     _unCollectEvent.emit(Result.success(Unit))
                 }
                 
-                CollectionEvent.postUnCollectWithArticleId(articleId)
+                CollectionEvent.postUnCollectWithArticleId(webModel.id)
             }
             
             override fun onFailed(code: Int, msg: String) {
@@ -172,10 +165,10 @@ class ArticleViewModel : BaseViewModel() {
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
         viewModelScope.launch {
-            readingRecordRepo.addReadingRecord(link,title,percent).onSuccess {
-                if (it.time == it.lastTime){
+            readingRecordRepo.addReadingRecord(link, title, percent).onSuccess {
+                if (it.time == it.lastTime) {
                     ReadRecordAddedEvent(it).post()
-                }else{
+                } else {
                     val readRecordUpdateEvent = ReadRecordUpdateEvent(it.url)
                     readRecordUpdateEvent.time = it.lastTime
                     readRecordUpdateEvent.post()
@@ -189,7 +182,7 @@ class ArticleViewModel : BaseViewModel() {
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
         viewModelScope.launch {
-            readingRecordRepo.updateTitle(link,title!!).onSuccess {
+            readingRecordRepo.updateTitle(link, title!!).onSuccess {
                 val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
                 readRecordUpdateEvent.title = it.title
                 readRecordUpdateEvent.post()
@@ -200,7 +193,7 @@ class ArticleViewModel : BaseViewModel() {
     fun updateReadRecordPercent(link: String, percent: Float) {
         if (TextUtils.isEmpty(link)) return
         viewModelScope.launch {
-            readingRecordRepo.updatePercent(link,percent).onSuccess {
+            readingRecordRepo.updatePercent(link, percent).onSuccess {
                 val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
                 readRecordUpdateEvent.time = it.lastTime
                 readRecordUpdateEvent.percent = it.percent
@@ -212,25 +205,26 @@ class ArticleViewModel : BaseViewModel() {
     fun addReadLater() {
         viewModelScope.launch {
             _addReadLaterEvent.emit(
-                bookmarkRepo.addBookmark(articleUrl, articleTitle).map { readLater = true })
+                bookmarkRepo.addBookmark(webModel.url, webModel.title)
+                    .map { webModel.bookmark = true })
         }
     }
     
     fun removeReadLater() {
         viewModelScope.launch {
             _removeReadLaterEvent.emit(
-                bookmarkRepo.deleteBookmarkByUrl(articleUrl).map { readLater = false })
+                bookmarkRepo.deleteBookmarkByUrl(webModel.url).map { webModel.bookmark = false })
         }
     }
     
     fun isReadLater(callback: (Boolean) -> Unit = {}) {
         
         viewModelScope.launch {
-            bookmarkRepo.getBookmarkByUrl(articleUrl).onSuccess {
-                readLater = true
+            bookmarkRepo.getBookmarkByUrl(webModel.url).onSuccess {
+                webModel.bookmark = true
                 callback.invoke(true)
             }.onFailure {
-                readLater = false
+                webModel.bookmark = false
                 callback.invoke(false)
             }
         }

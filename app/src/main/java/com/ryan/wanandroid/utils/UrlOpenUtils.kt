@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.utils
 
 import android.content.Context
+import com.ryan.devdroid.domain.model.WebModel
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.module.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.module.main.ui.activity.WebActivity
@@ -9,68 +10,49 @@ import com.ryan.wanandroid.module.main.ui.activity.WebActivity
  * @author CuiZhen
  * @date 2020/2/23
  */
-class UrlOpenUtils(
-        private val url: String
+class UrlOpenUtils private constructor(
+    private var model: WebModel
 ) {
-    private var title: String = ""
-
-    private var articleId: Int = 0
-    private var collectId: Int = 0
-    private var author: String = ""
-    private var collected: Boolean = false
-
-    private var userId: Int = 0
-
-    private var forceWeb: Boolean = false
-
+    
     companion object {
-        fun with(url: String?) = UrlOpenUtils(url ?: "")
-
-        fun with(article: ArticleBean?) = with(article?.link).apply {
-            article?.let {
-                articleId(if (it.originId != 0) it.originId else it.id)
-                title(it.title)
-                collected(it.isCollect)
-                author(it.author)
-                userId(it.userId)
-            }
+        fun with(url: String?) = UrlOpenUtils(WebModel(url = url ?: ""))
+        
+        fun with(article: ArticleBean?): UrlOpenUtils {
+            val model = article?.let {
+                WebModel(
+                    url = it.link,
+                    title = it.title,
+                    id = if (it.originId != 0) it.originId else it.id,
+                    authorName = it.author,
+                    authorId = it.userId,
+                    favorite = it.isCollect
+                )
+            } ?: WebModel()
+            return UrlOpenUtils(model)
         }
     }
-
-    fun title(title: String) = apply {
-        this.title = title
-    }
-
-    fun articleId(articleId: Int) = apply {
-        this.articleId = articleId
-    }
-
-    fun collectId(collectId: Int) = apply {
-        this.collectId = collectId
-    }
-
-    fun author(author: String) = apply {
-        this.author = author
-    }
-
-    fun collected(collected: Boolean) = apply {
-        this.collected = collected
-    }
-
-    fun userId(userId: Int) = apply {
-        this.userId = userId
-    }
-
-    fun forceWeb() = apply {
-        this.forceWeb = true
-    }
-
+    
+    fun title(title: String) = apply { model = model.copy(title = title) }
+    
+    fun id(id: Int) = apply { model = model.copy(id = id) }
+    
+    fun author(authorName: String) = apply { model = model.copy(authorName = authorName) }
+    
+    fun authorId(authorId: Int) = apply { model = model.copy(authorId = authorId) }
+    
+    fun favorite(favorite: Boolean) = apply { model = model.copy(favorite = favorite) }
+    
+    fun favoriteId(favoriteId: Int) = apply { model = model.copy(favoriteId = favoriteId) }
+    
+    fun forceWeb() = apply { model = model.copy(forceWeb = true) }
+    
+    fun bookmark(bookmark: Boolean) = apply { model = model.copy(bookmark = bookmark) }
     fun open(context: Context?) {
         context ?: return
-        if (!forceWeb && articleId > 0) {
-            ArticleActivity.start(context, url, title, articleId, collected, author, userId)
+        if (!model.forceWeb && model.id > 0) {
+            ArticleActivity.start(context, model)
         } else {
-            WebActivity.start(context, url, title, articleId, collectId, collected)
+            WebActivity.start(context, model)
         }
     }
 }

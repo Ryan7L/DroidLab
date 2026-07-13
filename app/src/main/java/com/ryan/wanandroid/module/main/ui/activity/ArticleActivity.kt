@@ -7,13 +7,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
@@ -35,6 +35,7 @@ import com.ryan.devdroid.common.ext.visible
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.utils.ThemeManager
+import com.ryan.devdroid.domain.model.WebModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.ad.BannerAdProvider
@@ -73,21 +74,10 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     
     companion object {
         fun start(
-            context: Context,
-            url: String,
-            title: String,
-            articleId: Int,
-            collected: Boolean,
-            userName: String,
-            userId: Int
+            context: Context, webModel: WebModel
         ) {
             context.startActivity(Intent(context, ArticleActivity::class.java).apply {
-                putExtra("url", url)
-                putExtra("title", title)
-                putExtra("articleId", articleId)
-                putExtra("collected", collected)
-                putExtra("user_name", userName)
-                putExtra("user_id", userId)
+                putExtra("webModel", webModel)
             })
         }
     }
@@ -140,12 +130,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     override fun initViews() {
         StatusBarCompat.setIconMode(this, !ThemeManager.isNightMode(this))
         intent?.let {
-            vm.articleUrl = it.getStringExtra("url") ?: ""
-            vm.articleTitle = it.getStringExtra("title") ?: ""
-            vm.articleId = it.getIntExtra("articleId", 0)
-            vm.collected = it.getBooleanExtra("collected", false)
-            vm.userName = it.getStringExtra("user_name") ?: ""
-            vm.userId = it.getIntExtra("user_id", 0)
+            vm.webModel = it.getParcelableExtra<WebModel>("webModel") ?: WebModel()
         }
         
         ViewCompat.setOnApplyWindowInsetsListener(vb.root) { _, insets ->
@@ -196,9 +181,9 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
             if (floatIconsVisible) toggleFloatIcons()
         }
         vb.activityArticleFloatBtn.aivOpen.setOnClickListener {
-            UrlOpenUtils.with(vm.articleUrl).title(vm.articleTitle).articleId(vm.articleId)
-                .collected(vm.collected).collectId(vm.collectId).author(vm.userName)
-                .userId(vm.userId).forceWeb().open(this)
+            val (url, title, id, authorName, authorId, forceWeb, favorite, favoriteId, bookmark) = vm.webModel
+            UrlOpenUtils.with(url).title(title).id(id).favorite(favorite).favoriteId(favoriteId)
+                .author(authorName).authorId(authorId).forceWeb().open(this)
             if (floatIconsVisible) toggleFloatIcons()
         }
         vb.activityArticleFloatBtn.cvCollect.setOnClickListener {
@@ -212,64 +197,62 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         vb.wc.setOnTouchDownListener {
             if (floatIconsVisible) toggleFloatIcons()
         }
-        mWebHolder = WebViewPool.instance.obtainHolder(this,vb.wc,vb.activityArticleFloatBtn.pb,true).setLoadCacheElseNetwork(true)
-            .setAllowOpenOtherApp(false).setAllowOpenDownload(false)
-            .setAllowRedirect(false).setOverrideUrlInterceptor {
-                if (!isPageLoadFinished) return@setOverrideUrlInterceptor false
-                if (!userTouched) return@setOverrideUrlInterceptor false
-                val currUrlLoadTime = System.currentTimeMillis()
-                val intercept = if (currUrlLoadTime - lastUrlLoadTime > 1000L) {
-                    UrlOpenUtils.with(it).open(this)
-                    true
-                } else {
-                    false
-                }
-                lastUrlLoadTime = currUrlLoadTime
-                return@setOverrideUrlInterceptor intercept
-            }.setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
-                override fun onPageStarted() {
-                    vm.addReadRecord(mWebHolder.url, mWebHolder.title, mWebHolder.percent)
-                }
-                
-                override fun onPageFinished() {
-                    isPageLoadFinished = true
-                    
-                    vm.updateReadRecordTitle(mWebHolder.url, mWebHolder.title)
-                    
-                    showArticleFooter()
-                    
-                    val uri = Uri.parse(mWebHolder.url)
-                    val message = uri.getQueryParameter("scrollToKeywords")
-                    if (!message.isNullOrEmpty()) {
-                        mWebHolder.scrollToKeywords(message.split(","))
+        mWebHolder =
+            WebViewPool.instance.obtainHolder(this, vb.wc, vb.activityArticleFloatBtn.pb, true)
+                .setLoadCacheElseNetwork(true).setAllowOpenOtherApp(false)
+                .setAllowOpenDownload(false).setAllowRedirect(false).setOverrideUrlInterceptor {
+                    if (!isPageLoadFinished) return@setOverrideUrlInterceptor false
+                    if (!userTouched) return@setOverrideUrlInterceptor false
+                    val currUrlLoadTime = System.currentTimeMillis()
+                    val intercept = if (currUrlLoadTime - lastUrlLoadTime > 1000L) {
+                        UrlOpenUtils.with(it).open(this)
+                        true
+                    } else {
+                        false
                     }
-                }
-            }).setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
-                val pageUri = Uri.parse(vm.articleUrl)
-                ReadingModeManager.getUrlRegexBeanForHost(pageUri.host)
-                    ?: return@setInterceptUrlInterceptor null
-                WebReadingModeInterceptor.intercept(
-                    pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
-                )?.let {
-                    return@setInterceptUrlInterceptor it
-                }
-                WebResUrlInterceptor.intercept(
-                    pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
-                )?.let {
-                    return@setInterceptUrlInterceptor it
-                }
-                return@setInterceptUrlInterceptor null
-            }.setOnPageTitleCallback {
-                vm.updateReadRecordTitle(mWebHolder.url, it)
-            }.setOnPageScrollEndListener {
-                vm.isReadLater { isReadLater ->
-                    if (isReadLater) {
-                        vm.removeReadLater()
+                    lastUrlLoadTime = currUrlLoadTime
+                    return@setOverrideUrlInterceptor intercept
+                }.setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
+                    override fun onPageStarted() {
+                        vm.addReadRecord(mWebHolder.url, mWebHolder.title, mWebHolder.percent)
                     }
+                    
+                    override fun onPageFinished() {
+                        isPageLoadFinished = true
+                        vm.updateReadRecordTitle(mWebHolder.url, mWebHolder.title)
+                        showArticleFooter()
+                        val uri = mWebHolder.url.toUri()
+                        val message = uri.getQueryParameter("scrollToKeywords")
+                        if (!message.isNullOrEmpty()) {
+                            mWebHolder.scrollToKeywords(message.split(","))
+                        }
+                    }
+                }).setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
+                    val pageUri = vm.webModel.url.toUri()
+                    ReadingModeManager.getUrlRegexBeanForHost(pageUri.host)
+                        ?: return@setInterceptUrlInterceptor null
+                    WebReadingModeInterceptor.intercept(
+                        pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
+                    )?.let {
+                        return@setInterceptUrlInterceptor it
+                    }
+                    WebResUrlInterceptor.intercept(
+                        pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
+                    )?.let {
+                        return@setInterceptUrlInterceptor it
+                    }
+                    return@setInterceptUrlInterceptor null
+                }.setOnPageTitleCallback {
+                    vm.updateReadRecordTitle(mWebHolder.url, it)
+                }.setOnPageScrollEndListener {
+                    vm.isReadLater { isReadLater ->
+                        if (isReadLater) {
+                            vm.removeReadLater()
+                        }
+                    }
+                }.setOnPageScrollChangeListener {
+                    vm.updateReadRecordPercent(mWebHolder.url, it)
                 }
-            }.setOnPageScrollChangeListener {
-                vm.updateReadRecordPercent(mWebHolder.url, it)
-            }
         vb.wc.setOnDoubleClickListener { _, _ ->
             changeRevealLayoutCenterXY(
                 vb.activityArticleFloatBtn.rl.width * 0.5F,
@@ -310,7 +293,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     
     override fun loadData() {
         lastUrlLoadTime = System.currentTimeMillis()
-        mWebHolder.loadUrl(vm.articleUrl)
+        mWebHolder.loadUrl(vm.webModel.url)
         vm.isReadLater { switchReadLaterIcon() }
         
         if (!CDKeyUtils.isActive()) {
@@ -347,7 +330,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         floatIcons.forEach {
             it.tipAnim?.cancel()
         }
-        WebViewPool.instance.releaseHolder(mWebHolder,false)
+        WebViewPool.instance.releaseHolder(mWebHolder, false)
         super.onDestroy()
     }
     
@@ -516,8 +499,8 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     }
     
     private fun switchCollectView(anim: Boolean = true) {
-        vb.activityArticleFloatBtn.rl.setChecked(vm.collected, anim)
-        vb.activityArticleFloatBtn.cvCollect.setChecked(vm.collected, anim)
+        vb.activityArticleFloatBtn.rl.setChecked(vm.webModel.favorite, anim)
+        vb.activityArticleFloatBtn.cvCollect.setChecked(vm.webModel.favorite, anim)
     }
     
     
@@ -592,7 +575,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     }
     
     private fun switchReadLaterIcon() {
-        if (vm.readLater) {
+        if (vm.webModel.bookmark) {
             vb.activityArticleFloatBtn.aivReadLater.setImageResource(R.drawable.ic_read_later_added)
             vb.activityArticleFloatBtn.aivReadLater.setColorFilter(
                 ResUtils.getThemeColor(
@@ -626,133 +609,133 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     
     private fun showGuideBackBtnDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity).setBackgroundColorInt(
-                ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
-                )
-            ).addMapping(GuideLayer.Mapping().apply {
-                setTargetView(vb.activityArticleFloatBtn.ivClose)
-                cornerRadius = 9999F
-                guideView = LayoutInflater.from(this@ArticleActivity)
-                    .inflate(R.layout.dialog_guide_tip, null, false).apply {
-                        findViewById<TextView>(R.id.dialog_guide_tv_tip).apply {
-                            text =
-                                getString(R.string.long_press_the_back_button_to_have_more_shortcut_menus)
-                        }
+            ResUtils.getThemeColor(
+                vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
+            )
+        ).addMapping(GuideLayer.Mapping().apply {
+            setTargetView(vb.activityArticleFloatBtn.ivClose)
+            cornerRadius = 9999F
+            guideView = LayoutInflater.from(this@ArticleActivity)
+                .inflate(R.layout.dialog_guide_tip, null, false).apply {
+                    findViewById<TextView>(R.id.dialog_guide_tv_tip).apply {
+                        text =
+                            getString(R.string.long_press_the_back_button_to_have_more_shortcut_menus)
                     }
-                marginLeft = ResUtils.getDimen(R.dimen.margin_def).toInt()
-                setHorizontalAlign(GuideLayer.Align.Horizontal.TO_RIGHT)
-                setVerticalAlign(GuideLayer.Align.Vertical.CENTER)
-            }).addMapping(GuideLayer.Mapping().apply {
-                val cx = window?.decorView?.width ?: 0 / 2
-                val cy = window?.decorView?.height ?: 0 / 2
-                targetRect = Rect(cx, cy, cx, cy)
-                guideView = LayoutInflater.from(this@ArticleActivity)
-                    .inflate(R.layout.dialog_guide_btn, null, false).apply {
-                        findViewById<TextView>(R.id.dialog_guide_tv_btn).apply {
-                            text = getString(R.string.next)
-                        }
+                }
+            marginLeft = ResUtils.getDimen(R.dimen.margin_def).toInt()
+            horizontalAlign = GuideLayer.Align.Horizontal.TO_RIGHT
+            verticalAlign = GuideLayer.Align.Vertical.CENTER
+        }).addMapping(GuideLayer.Mapping().apply {
+            val cx = window?.decorView?.width ?: (0 / 2)
+            val cy = window?.decorView?.height ?: (0 / 2)
+            targetRect = Rect(cx, cy, cx, cy)
+            guideView = LayoutInflater.from(this@ArticleActivity)
+                .inflate(R.layout.dialog_guide_btn, null, false).apply {
+                    findViewById<TextView>(R.id.dialog_guide_tv_btn).apply {
+                        text = getString(R.string.next)
                     }
-                marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
-                setHorizontalAlign(GuideLayer.Align.Horizontal.CENTER)
-                setVerticalAlign(GuideLayer.Align.Vertical.CENTER)
-                addOnClickListener(Layer.OnClickListener { layer, _ ->
-                    layer.dismiss()
-                }, R.id.dialog_guide_tv_btn)
-            }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                override fun onShow(layer: Layer) {
                 }
-                
-                override fun onDismiss(layer: Layer) {
-                    onDismiss.invoke()
-                }
-            }).show()
+            marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
+            setHorizontalAlign(GuideLayer.Align.Horizontal.CENTER)
+            setVerticalAlign(GuideLayer.Align.Vertical.CENTER)
+            addOnClickListener({ layer, _ ->
+                layer.dismiss()
+            }, R.id.dialog_guide_tv_btn)
+        }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
+            override fun onShow(layer: Layer) {
+            }
+            
+            override fun onDismiss(layer: Layer) {
+                onDismiss.invoke()
+            }
+        }).show()
     }
     
     @SuppressLint("InflateParams")
     private fun showGuideDoubleTapDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity).setBackgroundColorInt(
-                ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
-                )
-            ).addMapping(GuideLayer.Mapping().apply {
-                val cx = window?.decorView?.width ?: 0 / 2
-                val cy = window?.decorView?.height ?: 0 / 2
-                targetRect = Rect(cx, cy, cx, cy)
-                guideView = LayoutInflater.from(this@ArticleActivity)
-                    .inflate(R.layout.dialog_guide_tip, null, false).apply {
-                        findViewById<TextView>(R.id.dialog_guide_tv_tip).apply {
-                            text = getString(R.string.double_click_anywhere_to_quickly_bookmark)
-                        }
+            ResUtils.getThemeColor(
+                vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
+            )
+        ).addMapping(GuideLayer.Mapping().apply {
+            val cx = window?.decorView?.width ?: (0 / 2)
+            val cy = window?.decorView?.height ?: (0 / 2)
+            targetRect = Rect(cx, cy, cx, cy)
+            guideView = LayoutInflater.from(this@ArticleActivity)
+                .inflate(R.layout.dialog_guide_tip, null, false).apply {
+                    findViewById<TextView>(R.id.dialog_guide_tv_tip).apply {
+                        text = getString(R.string.double_click_anywhere_to_quickly_bookmark)
                     }
-                horizontalAlign = GuideLayer.Align.Horizontal.CENTER
-                verticalAlign = GuideLayer.Align.Vertical.CENTER
-            }).addMapping(GuideLayer.Mapping().apply {
-                val cx = window?.decorView?.width ?: 0 / 2
-                val cy = window?.decorView?.height ?: 0 / 2
-                targetRect = Rect(cx, cy, cx, cy)
-                guideView = LayoutInflater.from(this@ArticleActivity)
-                    .inflate(R.layout.dialog_guide_btn, null, false).apply {
-                        findViewById<TextView>(R.id.dialog_guide_tv_btn).apply {
-                            text = getString(R.string.next)
-                        }
+                }
+            horizontalAlign = GuideLayer.Align.Horizontal.CENTER
+            verticalAlign = GuideLayer.Align.Vertical.CENTER
+        }).addMapping(GuideLayer.Mapping().apply {
+            val cx = window?.decorView?.width ?: (0 / 2)
+            val cy = window?.decorView?.height ?: (0 / 2)
+            targetRect = Rect(cx, cy, cx, cy)
+            guideView = LayoutInflater.from(this@ArticleActivity)
+                .inflate(R.layout.dialog_guide_btn, null, false).apply {
+                    findViewById<TextView>(R.id.dialog_guide_tv_btn).apply {
+                        text = getString(R.string.next)
                     }
-                horizontalAlign = GuideLayer.Align.Horizontal.CENTER
-                verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
-                marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
-                addOnClickListener(Layer.OnClickListener { layer, _ ->
-                    layer.dismiss()
-                }, R.id.dialog_guide_tv_btn)
-            }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                override fun onShow(layer: Layer) {
                 }
-                
-                override fun onDismiss(layer: Layer) {
-                    onDismiss.invoke()
-                }
-            }).show()
+            horizontalAlign = GuideLayer.Align.Horizontal.CENTER
+            verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
+            marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
+            addOnClickListener(Layer.OnClickListener { layer, _ ->
+                layer.dismiss()
+            }, R.id.dialog_guide_tv_btn)
+        }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
+            override fun onShow(layer: Layer) {
+            }
+            
+            override fun onDismiss(layer: Layer) {
+                onDismiss.invoke()
+            }
+        }).show()
     }
     
     private fun showGuidePreviewImageDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity).setBackgroundColorInt(
-                ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
-                )
-            ).addMapping(GuideLayer.Mapping().apply {
-                val cx = window?.decorView?.width ?: 0 / 2
-                val cy = window?.decorView?.height ?: 0 / 2
-                targetRect = Rect(cx, cy, cx, cy)
-                guideView = LayoutInflater.from(this@ArticleActivity)
-                    .inflate(R.layout.dialog_guide_tip, null, false).apply {
-                        findViewById<TextView>(R.id.dialog_guide_tv_tip).apply {
-                            text =
-                                getString(R.string.long_press_the_web_image_to_preview_a_larger_image)
-                        }
+            ResUtils.getThemeColor(
+                vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
+            )
+        ).addMapping(GuideLayer.Mapping().apply {
+            val cx = window?.decorView?.width ?: (0 / 2)
+            val cy = window?.decorView?.height ?: (0 / 2)
+            targetRect = Rect(cx, cy, cx, cy)
+            guideView = LayoutInflater.from(this@ArticleActivity)
+                .inflate(R.layout.dialog_guide_tip, null, false).apply {
+                    findViewById<TextView>(R.id.dialog_guide_tv_tip).apply {
+                        text =
+                            getString(R.string.long_press_the_web_image_to_preview_a_larger_image)
                     }
-                horizontalAlign = GuideLayer.Align.Horizontal.CENTER
-                verticalAlign = GuideLayer.Align.Vertical.CENTER
-            }).addMapping(GuideLayer.Mapping().apply {
-                val cx = window?.decorView?.width ?: 0 / 2
-                val cy = window?.decorView?.height ?: 0 / 2
-                targetRect = Rect(cx, cy, cx, cy)
-                guideView = LayoutInflater.from(this@ArticleActivity)
-                    .inflate(R.layout.dialog_guide_btn, null, false).apply {
-                        findViewById<TextView>(R.id.dialog_guide_tv_btn).apply {
-                            text = getString(R.string.i_know)
-                        }
+                }
+            horizontalAlign = GuideLayer.Align.Horizontal.CENTER
+            verticalAlign = GuideLayer.Align.Vertical.CENTER
+        }).addMapping(GuideLayer.Mapping().apply {
+            val cx = window?.decorView?.width ?: (0 / 2)
+            val cy = window?.decorView?.height ?: (0 / 2)
+            targetRect = Rect(cx, cy, cx, cy)
+            guideView = LayoutInflater.from(this@ArticleActivity)
+                .inflate(R.layout.dialog_guide_btn, null, false).apply {
+                    findViewById<TextView>(R.id.dialog_guide_tv_btn).apply {
+                        text = getString(R.string.i_know)
                     }
-                horizontalAlign = GuideLayer.Align.Horizontal.CENTER
-                verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
-                marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
-                addOnClickListener(Layer.OnClickListener { layer, _ ->
-                    layer.dismiss()
-                }, R.id.dialog_guide_tv_btn)
-            }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                override fun onShow(layer: Layer) {
                 }
-                
-                override fun onDismiss(layer: Layer) {
-                    onDismiss.invoke()
-                }
-            }).show()
+            horizontalAlign = GuideLayer.Align.Horizontal.CENTER
+            verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
+            marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
+            addOnClickListener({ layer, _ ->
+                layer.dismiss()
+            }, R.id.dialog_guide_tv_btn)
+        }).addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
+            override fun onShow(layer: Layer) {
+            }
+            
+            override fun onDismiss(layer: Layer) {
+                onDismiss.invoke()
+            }
+        }).show()
     }
 }

@@ -16,6 +16,7 @@ import com.ryan.devdroid.common.ext.toLoading
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.data.repository.TrendingRepository
+import com.ryan.devdroid.domain.model.WebModel
 import com.ryan.devdroid.ui.trending.adapter.TrendingAdapter
 import com.ryan.devdroid.ui.trending.vm.TrendingUiState
 import com.ryan.devdroid.ui.trending.vm.TrendingViewModel
@@ -52,7 +53,7 @@ class TrendingFragment : BaseMvvmFragment() {
         adapter = TrendingAdapter().apply {
             setOnItemClickListener { adapter, view, i ->
                 val data = adapter.getItem(i)
-                ArticleActivity.start(requireActivity(), data.url, data.title, -1, false, "", -1)
+                ArticleActivity.start(requireActivity(), WebModel(url = data.url, title = data.title))
             }
         }
         vb.rv.layoutManager = LinearLayoutManager(requireContext())
