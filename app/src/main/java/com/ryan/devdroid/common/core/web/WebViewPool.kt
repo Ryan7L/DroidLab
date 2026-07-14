@@ -19,7 +19,7 @@ import com.ryan.devdroid.common.core.web.view.WebContainer
 import com.ryan.devdroid.common.utils.AppContextHolder
 
 /**
- * WebView 实例池，同时也是 [WebHolder] 的创建/释放入口。
+ * WebView 实例池，同时也是 [WebViewWrapper] 的创建/释放入口。
  *
  * 核心思路:WebView 的创建成本很高(初始化内核、渲染进程等),
  * 频繁创建/销毁会带来明显的卡顿和内存抖动。该类维护一个全局共享的
@@ -29,10 +29,10 @@ import com.ryan.devdroid.common.utils.AppContextHolder
  *
  * 对外只暴露 [obtainHolder] / [releaseHolder] 两个方法，WebView 本身的
  * obtain/recycle/destroy/create 细节全部收拢为 private——原来这套池化逻辑对
- * [WebHolder] 直接可见，[WebHolder] 需要自己持有 WebViewPool 引用、自己决定
+ * [WebViewWrapper] 直接可见，[WebViewWrapper] 需要自己持有 WebViewPool 引用、自己决定
  * 什么时候 obtain、什么时候 create，依赖方向是反的：该不该复用、什么时候复用，
- * 是"池子"这个角色的职责，[WebHolder] 只应该负责拿到一个现成的 WebView 去用。
- * 收拢之后 [WebHolder] 不再需要认识 [WebViewPool] 的存在。
+ * 是"池子"这个角色的职责，[WebViewWrapper] 只应该负责拿到一个现成的 WebView 去用。
+ * 收拢之后 [WebViewWrapper] 不再需要认识 [WebViewPool] 的存在。
  */
 class WebViewPool private constructor(private val application: Application) {
     
@@ -59,7 +59,7 @@ class WebViewPool private constructor(private val application: Application) {
     }
     
     /**
-     * 获取一个可用的 [WebHolder]。
+     * 获取一个可用的 [WebViewWrapper]。
      *
      * 内部负责决定内部持有的 [PoolableWebView] 是从池子里复用还是现场新建：
      * [useInstanceCache] 为 true 时走池化复用，否则每次都新建一个独立实例。
@@ -80,18 +80,17 @@ class WebViewPool private constructor(private val application: Application) {
         container: WebContainer,
         progressBar: ProgressBar? = null,
         useInstanceCache: Boolean = false,
-    ): WebHolder {
-        val contextThemeWrapper = ContextThemeWrapper(activity, activity.theme)
+    ): WebViewWrapper {
         val webView =
-            if (useInstanceCache) obtain(contextThemeWrapper) else create(contextThemeWrapper)
+            if (useInstanceCache) obtain(activity) else create(activity)
         poolManagedMarks[webView] = useInstanceCache
-        return WebHolder.create(activity, container, webView, progressBar)
+        return WebViewWrapper.create(activity, container, webView, progressBar)
     }
     
     /**
-     * 释放一个 [WebHolder]。
+     * 释放一个 [WebViewWrapper]。
      *
-     * 先调用 [WebHolder.detach] 让它完成自己份内的清理（进度条动画等）并交出内部
+     * 先调用 [WebViewWrapper.detach] 让它完成自己份内的清理（进度条动画等）并交出内部
      * 持有的 [PoolableWebView]，再依据 [destroyOrRecycle] 决定这个 WebView 接下来是
      * 彻底销毁还是放回池子供下次复用。
      *
@@ -99,7 +98,7 @@ class WebViewPool private constructor(private val application: Application) {
      * 里的，现在收拢到这里，调用方（Activity/Fragment）需要用这个方法替代原来的
      * `holder.onDestroy(destroyOrRecycle)`。
      */
-    fun releaseHolder(holder: WebHolder, destroyOrRecycle: Boolean) {
+    fun releaseHolder(holder: WebViewWrapper, destroyOrRecycle: Boolean) {
         val webView = holder.detach()
         // 非池化管理的 WebView，不管调用方传什么，一律强制销毁，
         // 这一步是在复现原 WebHolder.onDestroy() 里 else 分支的行为

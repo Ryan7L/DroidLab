@@ -7,7 +7,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.net.toUri
 import androidx.core.widget.addTextChangedListener
-import com.ryan.devdroid.common.core.web.WebHolder
+import com.ryan.devdroid.common.core.web.WebViewWrapper
 import com.ryan.devdroid.common.core.web.WebViewPool
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.hideKeyboard
@@ -57,7 +57,7 @@ class ShareArticleActivity : BaseMvvmActivity() {
         }
     }
     
-    private var mWebHolder: WebHolder? = null
+    private var mWebViewWrapper: WebViewWrapper? = null
     
     
     override fun initViews() {
@@ -100,17 +100,17 @@ class ShareArticleActivity : BaseMvvmActivity() {
     
     override fun onResume() {
         super.onResume()
-        mWebHolder?.onResume()
+        mWebViewWrapper?.onResume()
     }
     
     override fun onPause() {
         super.onPause()
-        mWebHolder?.onPause()
+        mWebViewWrapper?.onPause()
     }
     
     override fun onDestroy() {
         super.onDestroy()
-        WebViewPool.instance.releaseHolder(mWebHolder!!,true)
+        WebViewPool.instance.releaseHolder(mWebViewWrapper!!,true)
     }
     private fun isCorrectUrl(url: String?): Boolean {
         if (TextUtils.isEmpty(url)) return false
@@ -122,16 +122,16 @@ class ShareArticleActivity : BaseMvvmActivity() {
     private fun refreshTitle(url: String?) {
 //        LogUtils.i(TAG, "refreshTitle=$url")
         url ?: return
-        mWebHolder?.stopLoading()
+        mWebViewWrapper?.stopLoading()
         if (!isCorrectUrl(url)) {
             resetTitle("")
             return
         }
-        if (mWebHolder == null) {
-            mWebHolder = WebViewPool.instance.obtainHolder(this,vb.wc)
+        if (mWebViewWrapper == null) {
+            mWebViewWrapper = WebViewPool.instance.obtainHolder(this,vb.wc)
                 .setOnPageTitleCallback { title -> resetTitle(title) }.loadUrl(url)
         } else {
-            mWebHolder?.loadUrl(url)
+            mWebViewWrapper?.loadUrl(url)
         }
     }
     private fun resetTitle(title: String) {

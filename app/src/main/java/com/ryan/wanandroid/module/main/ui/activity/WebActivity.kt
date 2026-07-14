@@ -11,7 +11,7 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.devdroid.common.core.router.Router
-import com.ryan.devdroid.common.core.web.WebHolder
+import com.ryan.devdroid.common.core.web.WebViewWrapper
 import com.ryan.devdroid.common.core.web.WebViewPool
 import com.ryan.devdroid.common.core.web.view.WebContainer
 import com.ryan.devdroid.common.ext.collectIn
@@ -66,7 +66,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     private var webModel: WebModel = WebModel()
     
     private var mWebGuideDialog: WebGuideDialog? = null
-    private lateinit var mWebHolder: WebHolder
+    private lateinit var mWebViewWrapper: WebViewWrapper
     private var mWebQuickDialog: WebQuickDialog? = null
     
     override fun swipeBackOnlyEdge() = true
@@ -104,8 +104,8 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         
         vb.ivBack.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
-                if (mWebHolder.canGoBack) {
-                    mWebHolder.goBack()
+                if (mWebViewWrapper.canGoBack) {
+                    mWebViewWrapper.goBack()
                 } else {
                     finish()
                 }
@@ -114,8 +114,8 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         
         vb.ivForward.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
-                if (mWebHolder.canGoForward) {
-                    mWebHolder.goForward()
+                if (mWebViewWrapper.canGoForward) {
+                    mWebViewWrapper.goForward()
                 }
             }
         })
@@ -135,7 +135,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                             parsedUri.scheme, "http"
                         ) || TextUtils.equals(parsedUri.scheme, "https")
                     ) {
-                        mWebHolder.loadUrl(url)
+                        mWebViewWrapper.loadUrl(url)
                     }
                 }
                 etTitle.clearFocus()
@@ -185,52 +185,52 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         val ivBack = vb.ivBack
         val ivForward = vb.ivForward
         
-        mWebHolder = WebViewPool.instance.obtainHolder(this,vb.wc)
+        mWebViewWrapper = WebViewPool.instance.obtainHolder(this,vb.wc)
             .setOnPageTitleCallback { title ->
                 updateTitle()
-                vm.updateReadRecordTitle(mWebHolder.url, title)
-            }.setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
+                vm.updateReadRecordTitle(mWebViewWrapper.url, title)
+            }.setOnPageLoadCallback(object : WebViewWrapper.OnPageLoadCallback {
                 override fun onPageStarted() {
                     etTitle.clearFocus()
-                    vm.addReadRecord(mWebHolder.url, mWebHolder.title, mWebHolder.percent)
+                    vm.addReadRecord(mWebViewWrapper.url, mWebViewWrapper.title, mWebViewWrapper.percent)
                 }
                 
                 override fun onPageFinished() {
-                    vm.updateReadRecordTitle(mWebHolder.url, mWebHolder.title)
+                    vm.updateReadRecordTitle(mWebViewWrapper.url, mWebViewWrapper.title)
                     showWebGuideDialogIfNeeded()
-                    val uri = mWebHolder.url.toUri()
+                    val uri = mWebViewWrapper.url.toUri()
                     val message = uri.getQueryParameter("scrollToKeywords")
                     if (!TextUtils.isEmpty(message)) {
-                        mWebHolder.scrollToKeywords(message!!.split(","))
+                        mWebViewWrapper.scrollToKeywords(message!!.split(","))
                     }
                 }
             }).setOnHistoryUpdateCallback {
                 resetCollect()
-                if (mWebHolder.canGoBack) {
+                if (mWebViewWrapper.canGoBack) {
                     ivBack.setImageResource(R.drawable.ic_back)
                 } else {
                     ivBack.setImageResource(R.drawable.ic_close)
                 }
-                switchIconEnable(ivForward, mWebHolder.canGoForward)
-            }.setOnPageProgressCallback(object : WebHolder.OnPageProgressCallback {
+                switchIconEnable(ivForward, mWebViewWrapper.canGoForward)
+            }.setOnPageProgressCallback(object : WebViewWrapper.OnPageProgressCallback {
                 override fun onShowProgress() {}
                 override fun onProgressChanged(progress: Int) {}
                 override fun onHideProgress() {
-                    vm.isAddedReadLater(mWebHolder.url)
+                    vm.isAddedReadLater(mWebViewWrapper.url)
                 }
             })
         
-        mWebHolder.loadUrl(webModel.url)
+        mWebViewWrapper.loadUrl(webModel.url)
         
-        mWebHolder.setOnPageScrollEndListener {
+        mWebViewWrapper.setOnPageScrollEndListener {
             if (isReadLater()) {
-                vm.deleteReadLater(mWebHolder.url)
+                vm.deleteReadLater(mWebViewWrapper.url)
             }
         }
         
-        mWebHolder.setOnPageScrollChangeListener { percent ->
+        mWebViewWrapper.setOnPageScrollChangeListener { percent ->
             vm.updateReadRecordPercent(
-                mWebHolder.url,
+                mWebViewWrapper.url,
                 percent
             )
         }
@@ -255,7 +255,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         if (mWebQuickDialog == null) {
             mWebQuickDialog = WebQuickDialog(vb.ab, object : WebQuickDialog.OnQuickClickListener {
                 override fun onCopyLink() {
-                    mWebHolder.url.copy()
+                    mWebViewWrapper.url.copy()
                     ToastMaker.showShort(getString(R.string.copied))
                 }
                 
@@ -264,7 +264,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
                 
                 override fun onWanPwd() {
-                    val url = URLEncoder.encode(mWebHolder.url)
+                    val url = URLEncoder.encode(mWebViewWrapper.url)
                     val content = getString(R.string.your_friend_shared_a_link_with_you)
                     val key = String.format(
                         BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_WEB, url
@@ -293,12 +293,12 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     private fun showMenuDialog() {
         WebMenuDialog.show(
             this,
-            mWebHolder.url,
+            mWebViewWrapper.url,
             isCollect(),
             isReadLater(),
             object : WebMenuDialog.OnMenuClickListener {
                 override fun onShareArticle() {
-                    ShareArticleActivity.start(this@WebActivity, mWebHolder.title, mWebHolder.url)
+                    ShareArticleActivity.start(this@WebActivity, mWebViewWrapper.title, mWebViewWrapper.url)
                 }
                 
                 override fun onCollect() {
@@ -307,24 +307,24 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 
                 override fun onReadLater() {
                     if (isReadLater()) {
-                        vm.deleteReadLater(mWebHolder.url)
+                        vm.deleteReadLater(mWebViewWrapper.url)
                     } else {
-                        vm.addReadLater(mWebHolder.url, mWebHolder.title)
+                        vm.addReadLater(mWebViewWrapper.url, mWebViewWrapper.title)
                     }
                 }
                 
                 override fun onHome() {
                     var step = 0
-                    while (mWebHolder.canGoBackOrForward(step - 1)) step--
-                    mWebHolder.goBackOrForward(step)
+                    while (mWebViewWrapper.canGoBackOrForward(step - 1)) step--
+                    mWebViewWrapper.goBackOrForward(step)
                 }
                 
                 override fun onRefresh() {
-                    mWebHolder.reload()
+                    mWebViewWrapper.reload()
                 }
                 
                 override fun onGoTop() {
-                    mWebHolder.goTop()
+                    mWebViewWrapper.goTop()
                 }
                 
                 override fun onCloseActivity() {
@@ -332,7 +332,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                 }
                 
                 override fun onShare() {
-                    mWebHolder.getShareInfo { url, covers, title, desc ->
+                    mWebViewWrapper.getShareInfo { url, covers, title, desc ->
                         ArticleShareDialog(
                             this@WebActivity, covers, title, desc, url
                         ).show()
@@ -343,14 +343,14 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     
     private fun updateTitle() {
         val etTitle = vb.ab.getView<android.widget.EditText>(R.id.et_title)
-        etTitle.tag = mWebHolder.url
+        etTitle.tag = mWebViewWrapper.url
         if (etTitle.hasFocus()) {
-            etTitle.setText(mWebHolder.url)
+            etTitle.setText(mWebViewWrapper.url)
         } else {
-            if (!TextUtils.isEmpty(mWebHolder.title)) {
-                etTitle.setText(mWebHolder.title)
+            if (!TextUtils.isEmpty(mWebViewWrapper.title)) {
+                etTitle.setText(mWebViewWrapper.title)
             } else {
-                etTitle.setText(mWebHolder.url)
+                etTitle.setText(mWebViewWrapper.url)
             }
         }
     }
@@ -365,22 +365,22 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     }
     
     override fun onPause() {
-        mWebHolder.onPause()
+        mWebViewWrapper.onPause()
         super.onPause()
     }
     
     override fun onResume() {
-        mWebHolder.onResume()
+        mWebViewWrapper.onResume()
         super.onResume()
     }
     
     override fun onDestroy() {
-        WebViewPool.instance.releaseHolder(mWebHolder,true)
+        WebViewPool.instance.releaseHolder(mWebViewWrapper,true)
         super.onDestroy()
     }
     
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (mWebHolder.handleKeyEvent(keyCode, event)) return true
+        if (mWebViewWrapper.handleKeyEvent(keyCode, event)) return true
         return super.onKeyDown(keyCode, event)
     }
     
@@ -393,17 +393,17 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     }
     
     private fun findCollected(): CollectArticleEntity? {
-        return vm.findCollected(mWebHolder.url)
+        return vm.findCollected(mWebViewWrapper.url)
     }
     
     private fun findReadLater(): BookmarkModel? {
-        return vm.findReadLater(mWebHolder.url)
+        return vm.findReadLater(mWebViewWrapper.url)
     }
     
     private fun newCollectArticleEntity(): CollectArticleEntity {
         return CollectArticleEntity().apply {
             setCollect(false)
-            val url = mWebHolder.url
+            val url = mWebViewWrapper.url
             setUrl(url)
             if (TextUtils.equals(url, webModel.url)) {
                 setCollectId(webModel.favoriteId)
@@ -414,7 +414,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                     setTitle(if (TextUtils.isEmpty(webModel.title)) webModel.title else webModel.title)
                 }
             } else {
-                setTitle(mWebHolder.title)
+                setTitle(mWebViewWrapper.title)
             }
         }
     }
@@ -508,7 +508,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
     }
     
     private fun isAddedReadLaterSuccess(data: BookmarkModel) {
-        if (TextUtils.equals(data.url, mWebHolder.url)) {
+        if (TextUtils.equals(data.url, mWebViewWrapper.url)) {
             // 原代码此处为空实现
         }
     }

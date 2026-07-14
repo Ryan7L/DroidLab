@@ -23,8 +23,8 @@ import androidx.core.view.updatePadding
 import com.google.android.gms.ads.AdSize
 import com.ryan.devdroid.common.core.cdkey.CDKeyUtils
 import com.ryan.devdroid.common.core.router.Router
-import com.ryan.devdroid.common.core.web.WebHolder
 import com.ryan.devdroid.common.core.web.WebViewPool
+import com.ryan.devdroid.common.core.web.WebViewWrapper
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
 import com.ryan.devdroid.common.core.web.interceptor.WebReadingModeInterceptor
 import com.ryan.devdroid.common.core.web.interceptor.WebResUrlInterceptor
@@ -82,7 +82,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         }
     }
     
-    private lateinit var mWebHolder: WebHolder
+    private lateinit var mWebViewWrapper: WebViewWrapper
     private var lastUrlLoadTime = 0L
     private var userTouched = false
     private var isPageLoadFinished = false
@@ -197,7 +197,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         vb.wc.setOnTouchDownListener {
             if (floatIconsVisible) toggleFloatIcons()
         }
-        mWebHolder =
+        mWebViewWrapper =
             WebViewPool.instance.obtainHolder(this, vb.wc, vb.activityArticleFloatBtn.pb, true)
                 .setLoadCacheElseNetwork(true).setAllowOpenOtherApp(false)
                 .setAllowOpenDownload(false).setAllowRedirect(false).setOverrideUrlInterceptor {
@@ -212,19 +212,23 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                     }
                     lastUrlLoadTime = currUrlLoadTime
                     return@setOverrideUrlInterceptor intercept
-                }.setOnPageLoadCallback(object : WebHolder.OnPageLoadCallback {
+                }.setOnPageLoadCallback(object : WebViewWrapper.OnPageLoadCallback {
                     override fun onPageStarted() {
-                        vm.addReadRecord(mWebHolder.url, mWebHolder.title, mWebHolder.percent)
+                        vm.addReadRecord(
+                            mWebViewWrapper.url,
+                            mWebViewWrapper.title,
+                            mWebViewWrapper.percent
+                        )
                     }
                     
                     override fun onPageFinished() {
                         isPageLoadFinished = true
-                        vm.updateReadRecordTitle(mWebHolder.url, mWebHolder.title)
+                        vm.updateReadRecordTitle(mWebViewWrapper.url, mWebViewWrapper.title)
                         showArticleFooter()
-                        val uri = mWebHolder.url.toUri()
+                        val uri = mWebViewWrapper.url.toUri()
                         val message = uri.getQueryParameter("scrollToKeywords")
                         if (!message.isNullOrEmpty()) {
-                            mWebHolder.scrollToKeywords(message.split(","))
+                            mWebViewWrapper.scrollToKeywords(message.split(","))
                         }
                     }
                 }).setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
@@ -232,18 +236,18 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                     ReadingModeManager.getUrlRegexBeanForHost(pageUri.host)
                         ?: return@setInterceptUrlInterceptor null
                     WebReadingModeInterceptor.intercept(
-                        pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
+                        pageUri, uri, mWebViewWrapper.userAgent, reqHeaders, reqMethod
                     )?.let {
                         return@setInterceptUrlInterceptor it
                     }
                     WebResUrlInterceptor.intercept(
-                        pageUri, uri, mWebHolder.userAgent, reqHeaders, reqMethod
+                        pageUri, uri, mWebViewWrapper.userAgent, reqHeaders, reqMethod
                     )?.let {
                         return@setInterceptUrlInterceptor it
                     }
                     return@setInterceptUrlInterceptor null
                 }.setOnPageTitleCallback {
-                    vm.updateReadRecordTitle(mWebHolder.url, it)
+                    vm.updateReadRecordTitle(mWebViewWrapper.url, it)
                 }.setOnPageScrollEndListener {
                     vm.isReadLater { isReadLater ->
                         if (isReadLater) {
@@ -251,7 +255,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                         }
                     }
                 }.setOnPageScrollChangeListener {
-                    vm.updateReadRecordPercent(mWebHolder.url, it)
+                    vm.updateReadRecordPercent(mWebViewWrapper.url, it)
                 }
         vb.wc.setOnDoubleClickListener { _, _ ->
             changeRevealLayoutCenterXY(
@@ -286,14 +290,14 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     }
     
     private fun shareQrcode() {
-        mWebHolder.getShareInfo { url, covers, title, desc ->
+        mWebViewWrapper.getShareInfo { url, covers, title, desc ->
             ArticleShareDialog(this, covers, title, desc, url).show()
         }
     }
     
     override fun loadData() {
         lastUrlLoadTime = System.currentTimeMillis()
-        mWebHolder.loadUrl(vm.webModel.url)
+        mWebViewWrapper.loadUrl(vm.webModel.url)
         vm.isReadLater { switchReadLaterIcon() }
         
         if (!CDKeyUtils.isActive()) {
@@ -314,12 +318,12 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     }
     
     override fun onPause() {
-        mWebHolder.onPause()
+        mWebViewWrapper.onPause()
         super.onPause()
     }
     
     override fun onResume() {
-        mWebHolder.onResume()
+        mWebViewWrapper.onResume()
         super.onResume()
     }
     
@@ -330,7 +334,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         floatIcons.forEach {
             it.tipAnim?.cancel()
         }
-        WebViewPool.instance.releaseHolder(mWebHolder, false)
+        WebViewPool.instance.releaseHolder(mWebViewWrapper, false)
         super.onDestroy()
     }
     

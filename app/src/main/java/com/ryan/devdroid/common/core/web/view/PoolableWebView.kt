@@ -47,10 +47,6 @@ class PoolableWebView : WebView, ScrollingView {
         (this.context as MutableContextWrapper).baseContext = context
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        return super.dispatchTouchEvent(ev)
-    }
-
     override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
         super.onScrollChanged(l, t, oldl, oldt)
         if (onScrollChangeListeners.isEmpty()) return
@@ -78,13 +74,7 @@ class PoolableWebView : WebView, ScrollingView {
         onScrollChangeListeners.clear()
     }
 
-    override fun canScrollHorizontally(direction: Int): Boolean {
-        return super.canScrollHorizontally(direction)
-    }
-
-    override fun canScrollVertically(direction: Int): Boolean {
-        return super.canScrollVertically(direction)
-    }
+   
     
 
     /**

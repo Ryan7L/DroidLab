@@ -61,7 +61,7 @@ import per.goweii.anylayer.ext.NullAnimatorCreator
  * 拿到实例；生命周期结束时也不再自己调用 `onDestroy(destroyOrRecycle)`，而是调用
  * [WebViewPool.releaseHolder]。
  */
-class WebHolder private constructor(
+class WebViewWrapper private constructor(
     private val activity: Activity,
     private val webContainer: WebContainer,
     private val webView: PoolableWebView,
@@ -179,7 +179,7 @@ class WebHolder private constructor(
                 v: WebView, scrollX: Int, scrollY: Int, oldScrollX: Int, oldScrollY: Int
             ) {
                 if (isProgressShown) return
-                val percent = this@WebHolder.percent
+                val percent = this@WebViewWrapper.percent
                 onPageScrollChangeListener?.onPageScrolled(percent)
                 
                 if (!isPageScrollEnd && percent >= 0.95f) {
@@ -194,7 +194,7 @@ class WebHolder private constructor(
     /**
      * 加载指定的 URL
      */
-    fun loadUrl(url: String): WebHolder = apply {
+    fun loadUrl(url: String): WebViewWrapper = apply {
         webView.loadUrl(url)
     }
     
@@ -395,52 +395,52 @@ class WebHolder private constructor(
     
     // Builder 风格的配置方法集（使用 apply 返回自身）
     
-    fun setLoadCacheElseNetwork(loadCacheElseNetwork: Boolean): WebHolder = apply {
+    fun setLoadCacheElseNetwork(loadCacheElseNetwork: Boolean): WebViewWrapper = apply {
         webView.settings.cacheMode =
             if (loadCacheElseNetwork) WebSettings.LOAD_CACHE_ELSE_NETWORK else WebSettings.LOAD_DEFAULT
     }
     
-    fun setAllowOpenOtherApp(allowOpenOtherApp: Boolean): WebHolder = apply {
+    fun setAllowOpenOtherApp(allowOpenOtherApp: Boolean): WebViewWrapper = apply {
         this.allowOpenOtherApp = allowOpenOtherApp
     }
     
-    fun setAllowOpenDownload(allowOpenDownload: Boolean): WebHolder = apply {
+    fun setAllowOpenDownload(allowOpenDownload: Boolean): WebViewWrapper = apply {
         this.allowOpenDownload = allowOpenDownload
     }
     
-    fun setAllowRedirect(allowRedirect: Boolean): WebHolder = apply {
+    fun setAllowRedirect(allowRedirect: Boolean): WebViewWrapper = apply {
         this.allowRedirect = allowRedirect
     }
     
-    fun setOnPageTitleCallback(callback: OnPageTitleCallback): WebHolder = apply {
+    fun setOnPageTitleCallback(callback: OnPageTitleCallback): WebViewWrapper = apply {
         this.onPageTitleCallback = callback
     }
     
-    fun setOnPageScrollChangeListener(listener: OnPageScrollChangeListener): WebHolder = apply {
+    fun setOnPageScrollChangeListener(listener: OnPageScrollChangeListener): WebViewWrapper = apply {
         this.onPageScrollChangeListener = listener
     }
     
-    fun setOnPageScrollEndListener(listener: OnPageScrollEndListener): WebHolder = apply {
+    fun setOnPageScrollEndListener(listener: OnPageScrollEndListener): WebViewWrapper = apply {
         this.onPageScrollEndListener = listener
     }
     
-    fun setOnPageLoadCallback(callback: OnPageLoadCallback): WebHolder = apply {
+    fun setOnPageLoadCallback(callback: OnPageLoadCallback): WebViewWrapper = apply {
         this.onPageLoadCallback = callback
     }
     
-    fun setOnPageProgressCallback(callback: OnPageProgressCallback): WebHolder = apply {
+    fun setOnPageProgressCallback(callback: OnPageProgressCallback): WebViewWrapper = apply {
         this.onPageProgressCallback = callback
     }
     
-    fun setOnHistoryUpdateCallback(callback: OnHistoryUpdateCallback): WebHolder = apply {
+    fun setOnHistoryUpdateCallback(callback: OnHistoryUpdateCallback): WebViewWrapper = apply {
         this.onHistoryUpdateCallback = callback
     }
     
-    fun setOverrideUrlInterceptor(interceptor: OverrideUrlInterceptor): WebHolder = apply {
+    fun setOverrideUrlInterceptor(interceptor: OverrideUrlInterceptor): WebViewWrapper = apply {
         this.overrideUrlInterceptor = interceptor
     }
     
-    fun setInterceptUrlInterceptor(interceptor: InterceptUrlInterceptor): WebHolder = apply {
+    fun setInterceptUrlInterceptor(interceptor: InterceptUrlInterceptor): WebViewWrapper = apply {
         this.interceptUrlInterceptor = interceptor
     }
     
@@ -649,7 +649,7 @@ class WebHolder private constructor(
             currentLink = url
             currentTitle = null
             if (updateCurrentTitle(url, url)) {
-                onPageTitleCallback?.onReceivedTitle(this@WebHolder.url)
+                onPageTitleCallback?.onReceivedTitle(this@WebViewWrapper.url)
             }
             onPageLoadCallback?.onPageStarted()
         }
@@ -716,7 +716,7 @@ class WebHolder private constructor(
     }
     
     companion object {
-        private val TAG = WebHolder::class.java.simpleName
+        private val TAG = WebViewWrapper::class.java.simpleName
         
         /**
          * 由 [WebViewPool.obtainHolder] 调用的内部工厂方法。
@@ -731,8 +731,8 @@ class WebHolder private constructor(
             container: WebContainer,
             webView: PoolableWebView,
             progressBar: ProgressBar?
-        ): WebHolder {
-            return WebHolder(activity, container, webView, progressBar)
+        ): WebViewWrapper {
+            return WebViewWrapper(activity, container, webView, progressBar)
         }
         
         /**

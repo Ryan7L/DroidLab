@@ -9,7 +9,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.PagerAdapter;
 
-import com.ryan.devdroid.common.core.web.WebHolder;
+import com.ryan.devdroid.common.core.web.WebViewWrapper;
 import com.ryan.devdroid.common.core.web.WebViewPool;
 import com.ryan.devdroid.common.core.web.view.WebContainer;
 import com.ryan.wanandroid.R;
@@ -27,7 +27,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
     private final Activity mActivity;
     private final List<ArticleBean> mTopUrls;
     private final List<ArticleBean> mUrls;
-    private final SparseArray<WebHolder> mWebs = new SparseArray<>();
+    private final SparseArray<WebViewWrapper> mWebs = new SparseArray<>();
 
     private OnDoubleClickListener mOnDoubleClickListener = null;
 
@@ -41,14 +41,14 @@ public class WebDialogPagerAdapter extends PagerAdapter {
         mOnDoubleClickListener = onDoubleClickListener;
     }
 
-    public WebHolder getWeb(int pos) {
+    public WebViewWrapper getWeb(int pos) {
         return mWebs.get(pos);
     }
 
     public void resumeAndPauseOthersAgentWeb(int pos) {
         for (int i = 0; i < mWebs.size(); i++) {
             int index = mWebs.keyAt(i);
-            WebHolder web = mWebs.valueAt(i);
+            WebViewWrapper web = mWebs.valueAt(i);
             if (web == null) {
                 continue;
             }
@@ -62,7 +62,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
 
     public void pauseAllWeb() {
         for (int i = 0; i < mWebs.size(); i++) {
-            WebHolder web = mWebs.valueAt(i);
+            WebViewWrapper web = mWebs.valueAt(i);
             if (web == null) {
                 continue;
             }
@@ -72,7 +72,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
 
     public void destroyAllWeb() {
         for (int i = 0; i < mWebs.size(); i++) {
-            WebHolder web = mWebs.valueAt(i);
+            WebViewWrapper web = mWebs.valueAt(i);
             if (web != null) {
                 WebViewPool.getInstance().releaseHolder(web,true);
             }
@@ -113,11 +113,11 @@ public class WebDialogPagerAdapter extends PagerAdapter {
                 }
             }
         });
-        WebHolder web = WebViewPool.getInstance().obtainHolder(mActivity,wc,null,false)
+        WebViewWrapper web = WebViewPool.getInstance().obtainHolder(mActivity,wc,null,false)
                 .setAllowOpenOtherApp(false)
                 .setAllowOpenDownload(false)
                 .setAllowRedirect(false)
-                .setOverrideUrlInterceptor(new WebHolder.OverrideUrlInterceptor() {
+                .setOverrideUrlInterceptor(new WebViewWrapper.OverrideUrlInterceptor() {
                     @Override
                     public boolean onOverrideUrl(String url) {
                         return true;
@@ -131,7 +131,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
 
     @Override
     public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-        WebHolder web = mWebs.get(position);
+        WebViewWrapper web = mWebs.get(position);
         WebViewPool.getInstance().releaseHolder(web,false);
         mWebs.remove(position);
     }

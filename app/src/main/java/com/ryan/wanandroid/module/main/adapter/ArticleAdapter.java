@@ -301,7 +301,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     }
 
     public static void bindArticle(View view, ArticleBean item, OnCollectListener onCollectListener) {
-        HtmlCacheManager.INSTANCE.submit(item.getLink());
+//        HtmlCacheManager.INSTANCE.submit(item.getLink());
         TextView tv_top = view.findViewById(R.id.tv_top);
         TextView tv_new = view.findViewById(R.id.tv_new);
         TextView tv_author = view.findViewById(R.id.tv_author);
@@ -323,7 +323,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
             tv_new.setVisibility(View.GONE);
         }
         tv_author.setText(item.getAuthor());
-        if (item.getTags() != null && item.getTags().size() > 0) {
+        if (item.getTags() != null && !item.getTags().isEmpty()) {
             tv_tag.setText(item.getTags().get(0).getName());
             tv_tag.setVisibility(View.VISIBLE);
             tv_tag.setOnClickListener(new OnClickListener2() {
