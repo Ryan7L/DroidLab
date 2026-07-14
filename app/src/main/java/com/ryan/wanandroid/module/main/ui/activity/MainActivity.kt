@@ -35,7 +35,6 @@ import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.module.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.module.main.vm.MainViewModel
-import com.ryan.wanandroid.utils.RecommendManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -71,8 +70,7 @@ open class MainActivity : AppCompatActivity() {
          */
         fun start(context: Context) {
             val componentName = ComponentName(
-                context.packageName,
-                ThemeManager.getCurrentEnabledLauncherComponentName(context)
+                context.packageName, ThemeManager.getCurrentEnabledLauncherComponentName(context)
             )
             context.startActivity(Intent().setComponent(componentName))
         }
@@ -183,7 +181,6 @@ open class MainActivity : AppCompatActivity() {
         window.decorView.postDelayed({
             vm.getReadLaterArticle()
         }, 500L)
-        RecommendManager.getInstance().load()
     }
     
     override fun onStart() {

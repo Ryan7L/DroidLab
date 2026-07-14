@@ -5,14 +5,17 @@ import com.ryan.devdroid.data.local.entity.BookmarkEntity
 import com.ryan.devdroid.data.local.entity.ReadingRecordEntity
 import com.ryan.devdroid.data.remote.dto.AppVersionDto
 import com.ryan.devdroid.data.remote.dto.AuthDto
+import com.ryan.devdroid.data.remote.dto.DeveloperBannerDto
 import com.ryan.devdroid.data.remote.dto.PoetryDataDto
 import com.ryan.devdroid.data.remote.dto.ThemeDto
 import com.ryan.devdroid.data.remote.dto.TrendingDto
+import com.ryan.devdroid.data.remote.dto.WanBannerDto
 import com.ryan.devdroid.data.remote.response.PoetryResponse
 import com.ryan.devdroid.data.remote.response.TrendingResponse
 import com.ryan.devdroid.data.remote.response.WanResponse
 import com.ryan.devdroid.domain.model.AppVersionModel
 import com.ryan.devdroid.domain.model.AuthModel
+import com.ryan.devdroid.domain.model.BannerModel
 import com.ryan.devdroid.domain.model.BookmarkModel
 import com.ryan.devdroid.domain.model.ReadingRecordModel
 import com.ryan.devdroid.domain.model.ThemeModel
@@ -116,6 +119,18 @@ internal fun Float.toStoredPercent(): Int =
     (coerceIn(0f, 1f) * ReadingRecordEntity.PERCENT_SCALE).toInt()
 
 fun AuthDto.toModel() = AuthModel(
-    email = email, username = username, password = password, avatar = icon,
-    id = id
+    email = email, username = username, password = password, avatar = icon, id = id
 )
+
+fun WanBannerDto.toModel() = BannerModel(
+    imgUrl = imagePath, title = title, route = url
+)
+
+fun DeveloperBannerDto.toModelList(): List<BannerModel> {
+    val list = mutableListOf<BannerModel>()
+    bannerList.forEach {
+        list.add(BannerModel(imgUrl = it.url, title = it.title, route = it.route, isDeveloperBanner = true))
+    }
+    list.add(BannerModel(imgUrl = articleFooter.url, title = articleFooter.title, route = articleFooter.route, isDeveloperBanner = true, isFooter = true))
+    return list
+}

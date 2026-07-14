@@ -20,6 +20,7 @@ import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AdSize
 import com.ryan.devdroid.common.core.cdkey.CDKeyUtils
 import com.ryan.devdroid.common.core.router.Router
@@ -32,9 +33,11 @@ import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.invisible
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ext.visible
+import com.ryan.devdroid.common.utils.BannerManager
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.utils.ThemeManager
+import com.ryan.devdroid.domain.model.BannerModel
 import com.ryan.devdroid.domain.model.WebModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
@@ -46,14 +49,17 @@ import com.ryan.wanandroid.module.main.utils.FloatIconTouchListener
 import com.ryan.wanandroid.module.main.vm.ArticleViewModel
 import com.ryan.wanandroid.utils.GoogleAdUnitIds
 import com.ryan.wanandroid.utils.GuideSPUtils
-import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.guide.GuideLayer
 import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * @author CuiZhen
@@ -271,23 +277,36 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     }
     
     private fun showArticleFooter() {
-        RecommendManager.getInstance().getBean {
-            it?.articleFooter?.let { articleFooter ->
-                vb.llFooter.isVisible = true
-                
-                vb.tvFooterTitle.isVisible = !articleFooter.title.isNullOrBlank()
-                vb.tvFooterTitle.text = articleFooter.title
-                
-                vb.ivFooterImage.isVisible = !articleFooter.url.isNullOrBlank()
-                if (!articleFooter.url.isNullOrEmpty()) {
-                    ImageLoader.image(vb.ivFooterImage, articleFooter.url)
-                    vb.ivFooterImage.setOnClickListener {
-                        Router.routeTo(articleFooter.route)
-                    }
+        fun setUpFooter(data: BannerModel) {
+            vb.llFooter.isVisible = true
+            
+            vb.tvFooterTitle.isVisible = data.title.isNotBlank()
+            vb.tvFooterTitle.text = data.title
+            
+            vb.ivFooterImage.isVisible = data.imgUrl.isNotBlank()
+            if (data.imgUrl.isNotEmpty()) {
+                ImageLoader.image(vb.ivFooterImage, data.imgUrl)
+                vb.ivFooterImage.setOnClickListener {
+                    Router.routeTo(data.route)
+                }
+            }
+        }
+        
+        if (BannerManager.isLoaded) {
+            BannerManager.getFooterBanner()?.let { setUpFooter(it) }
+        } else {
+            // 还没加载完成，每 30 秒检查一次，直到 isLoaded 变为 true
+            lifecycleScope.launch {
+                while (isActive && !BannerManager.isLoaded) {
+                    delay(30_000L.milliseconds)
+                }
+                if (isActive) {
+                    BannerManager.getFooterBanner()?.let { setUpFooter(it) }
                 }
             }
         }
     }
+    
     
     private fun shareQrcode() {
         mWebViewWrapper.getShareInfo { url, covers, title, desc ->

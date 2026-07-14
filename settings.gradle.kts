@@ -1,4 +1,3 @@
-
 pluginManagement {
     repositories {
         google {
@@ -30,8 +29,12 @@ dependencyResolutionManagement {
             name = "aliyun"
             isAllowInsecureProtocol = true
         }
+//        maven (
+//            "https://jfrog.takuad.com/artifactory/china_sdk"
+//        )
         maven("https://gitee.com/goweii/maven-repository/raw/master/releases/")
+        maven("https://s01.oss.sonatype.org/content/groups/public")
     }
 }
-include (":app")
-include (":basic:res")
+include(":app")
+include(":basic:res")

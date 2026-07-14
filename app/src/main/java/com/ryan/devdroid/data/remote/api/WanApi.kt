@@ -2,6 +2,7 @@ package com.ryan.devdroid.data.remote.api
 
 import com.ryan.devdroid.common.core.network.ApiService
 import com.ryan.devdroid.data.remote.dto.AuthDto
+import com.ryan.devdroid.data.remote.dto.WanBannerDto
 import com.ryan.devdroid.data.remote.response.WanResponse
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -26,5 +27,7 @@ interface WanApi : ApiService {
     
     @GET("user/logout/json")
     suspend fun logout(): WanResponse<Unit>
-    
+ 
+    @GET("banner/json")
+    suspend fun getBanner(): WanResponse<List<WanBannerDto>>
 }

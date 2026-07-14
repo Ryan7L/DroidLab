@@ -224,7 +224,6 @@ dependencies {
     implementation(libs.flexbox)
 
     implementation(libs.banner)
-    implementation(libs.persistentcookiejar)
     implementation(libs.reveallayout)
     implementation(libs.keyboardcompat)
 
@@ -275,5 +274,14 @@ dependencies {
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.persistentcookiejar)
-    implementation("androidx.core:core-splashscreen:1.2.0")
+    implementation(libs.androidx.core.splashscreen)
+    
+    
+    
+//    api("com.anythink.sdk:core-taku:6.6.22.1")
+////Support (Necessary)
+//    api("com.android.support:appcompat-v7:28.0.0")
+////Anythink Kuying(Adx) SDK(Necessary)
+//    api("com.anythink.sdk:adapter-taku-sdm:6.5.75.1.2")
+//    api("com.smartdigimkttech.sdk:sdm-sdk-cn:6.5.75")
 }

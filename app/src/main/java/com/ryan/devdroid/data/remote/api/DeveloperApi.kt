@@ -4,6 +4,7 @@ import com.ryan.devdroid.common.core.HEADER_USER_AGENT
 import com.ryan.devdroid.common.core.network.ApiService
 import com.ryan.devdroid.data.remote.dto.AppVersionDto
 import com.ryan.devdroid.data.remote.dto.BetaUserDto
+import com.ryan.devdroid.data.remote.dto.DeveloperBannerDto
 import com.ryan.devdroid.data.remote.dto.ThemeDto
 import com.ryan.devdroid.data.remote.response.WanResponse
 import retrofit2.http.GET
@@ -23,4 +24,7 @@ interface DeveloperApi : ApiService {
     @GET("config/config.json")
     @Headers(HEADER_USER_AGENT)
     suspend fun getThemeConfig(): WanResponse<ThemeDto>
+    @GET("advert/recommend.json")
+    @Headers(HEADER_USER_AGENT)
+    suspend fun getBanner(): WanResponse<DeveloperBannerDto>
 }

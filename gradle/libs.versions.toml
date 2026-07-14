@@ -4,7 +4,7 @@ agp = "9.2.1"
 actionbarex = "3.3.0"
 anylayer = "5.0.0-alpha02"
 appcompat = "1.7.1"
-banner = "1.4.10"
+banner = "2.2.3"
 brvah2 = "2.9.50"
 brvah4 = "4.4.1"
 biometric = "1.4.0-alpha05"
@@ -14,6 +14,7 @@ circleimageview = "3.1.0"
 consecutivescroller = "4.6.4"
 codex = "1.0.0"
 androidx = "1.18.0"
+coreSplashscreen = "1.2.0"
 cropimageview = "1.2.1"
 okhttpBom = "5.4.0"
 retrofit = "3.0.0"
@@ -57,6 +58,7 @@ webkit = "1.16.0"
 xxpermissions = "28.3"
 
 [libraries]
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 xlog = { module = "com.elvishew:xlog", version.ref = "xlog" }
 
 actionbarex = { module = "com.github.goweii:ActionBarEx", version.ref = "actionbarex" }
@@ -66,7 +68,6 @@ androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 anylayer = { module = "com.github.goweii:AnyLayer", version.ref = "anylayer" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
-banner = { module = "com.youth.banner:banner", version.ref = "banner" }
 brvah2 = { module = "com.github.CymChad:BaseRecyclerViewAdapterHelper", version.ref = "brvah2" }
 brvah4 = { module = "io.github.cymchad:BaseRecyclerViewAdapterHelper4", version.ref = "brvah4" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
@@ -140,6 +141,7 @@ retrofit-converter-kotlinx-serialization = { module = "com.squareup.retrofit2:co
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+banner = { module = "io.github.youth5201314:banner", version.ref = "banner" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }

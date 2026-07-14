@@ -35,8 +35,8 @@ class ProgressAppGlideModule : AppGlideModule() {
         // 懒加载单例 OkHttpClient，线程安全，避免重复创建带来的资源浪费
         private val okHttpClient: OkHttpClient by lazy {
             OkHttpClient.Builder().apply {
-                HttpsCompat.ignoreSSLForOkHttp(this)
-                HttpsCompat.enableTls12ForOkHttp(this)
+//                HttpsCompat.ignoreSSLForOkHttp(this)
+//                HttpsCompat.enableTls12ForOkHttp(this)
                 addInterceptor(ProgressInterceptor())
             }.build()
         }

@@ -2,7 +2,6 @@ package com.ryan.wanandroid.module.home.ui.fragment
 
 import android.animation.Animator
 import android.animation.ObjectAnimator
-import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
@@ -21,8 +20,12 @@ import com.ryan.devdroid.common.core.glide.GlideHelper
 import com.ryan.devdroid.common.core.glide.transformation.BlurTransformation
 import com.ryan.devdroid.common.core.router.Router
 import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.devdroid.common.ext.gone
 import com.ryan.devdroid.common.ext.setMultiListener
+import com.ryan.devdroid.common.ext.toContent
 import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.devdroid.common.ext.visible
+import com.ryan.devdroid.common.utils.BannerManager
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.utils.ScrollTop
@@ -30,6 +33,7 @@ import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
 import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
+import com.ryan.devdroid.domain.model.BannerModel
 import com.ryan.devdroid.domain.model.ThemeModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
@@ -44,8 +48,6 @@ import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.ArticleListBean
-import com.ryan.wanandroid.model.BannerBean
-import com.ryan.wanandroid.model.RecommendBean
 import com.ryan.wanandroid.module.book.ui.fragment.BookFragment
 import com.ryan.wanandroid.module.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.module.home.vm.HomeViewModel
@@ -54,15 +56,13 @@ import com.ryan.wanandroid.module.main.dialog.WebDialog
 import com.ryan.wanandroid.module.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.module.main.utils.BottomDrawerViewOutlineProvider
 import com.ryan.wanandroid.utils.MultiStateUtils
-import com.ryan.wanandroid.utils.RecommendManager
 import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.utils.listener.OnClickListener2
 import com.youth.banner.Banner
-import com.youth.banner.BannerConfig
-import com.youth.banner.Transformer
-import com.youth.banner.loader.ImageLoaderInterface
+import com.youth.banner.adapter.BannerImageAdapter
+import com.youth.banner.holder.BannerImageHolder
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -81,18 +81,18 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
         fun create() = HomeFragment()
     }
     
-    private var mBanner: Banner? = null
     private lateinit var mAdapter: ArticleAdapter
     
     private var currPage = PAGE_START
     private lateinit var mSmartRefreshUtils: SmartRefreshUtils
-    private var mBannerDatas: MutableList<Any> = mutableListOf()
     private var mWebDialog: WebDialog? = null
     
     private var bookFragment: BookFragment? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private var secondFloorOutlineProvider: BottomDrawerViewOutlineProvider? = null
     private var abcAnim: Animator? = null
+    
+    private var banner: Banner<BannerModel, BannerImageAdapter<BannerModel>>? = null
     
     // region EventBus
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -161,15 +161,15 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onBannerAutoSwitchEnableEvent(event: BannerAutoSwitchEnableEvent) {
-        val banner = mBanner ?: return
+        val banner = this.banner ?: return
         if (event.isEnable) {
             if (vb.dl.isOpened()) {
-                banner.isAutoPlay(true)
-                banner.startAutoPlay()
+                banner.isAutoLoop(true)
+                banner.start()
             }
         } else {
-            banner.isAutoPlay(false)
-            banner.stopAutoPlay()
+            banner.isAutoLoop(false)
+            banner.stop()
         }
     }
     
@@ -269,7 +269,10 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
                 vb.vDlContentMask.isClickable = true
                 setDraggable(true)
                 vb.ivSecondFloorBackground.setAutoMove(true)
-                mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
+                banner?.apply {
+                    isAutoLoop(false)
+                    stop()
+                }
             }
             onOpened {
                 onBackPressedCallback?.isEnabled = false
@@ -279,10 +282,16 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
                     childFragmentManager.beginTransaction().hide(it).commitAllowingStateLoss()
                 }
                 vb.ivSecondFloorBackground.setAutoMove(false)
-                mBanner?.apply { isAutoPlay(true); startAutoPlay() }
+                banner?.apply {
+                    isAutoLoop(true)
+                    start()
+                }
             }
             onDragStart {
-                mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
+                banner?.apply {
+                    isAutoLoop(false)
+                    stop()
+                }
             }
             onDragEnd { }
         }
@@ -413,8 +422,11 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
         if (SettingUtils.getInstance().isShowTop) vm.getTopArticleList(false)
         currPage = PAGE_START
         vm.getArticleList(currPage, false)
-        if (mBanner != null && vb.dl.isOpened()) {
-            mBanner?.apply { isAutoPlay(true); startAutoPlay() }
+        if (banner != null && vb.dl.isOpened()) {
+            banner?.apply {
+                isAutoLoop(true)
+                start()
+            }
         }
     }
     
@@ -425,7 +437,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     
     override fun onPause() {
         super.onPause()
-        mBanner?.apply { isAutoPlay(false); stopAutoPlay() }
+        
     }
     
     override fun scrollTop() {
@@ -435,42 +447,42 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     }
     
     private fun createHeaderBanner() {
-        if (mBanner == null && context != null) {
-            mBanner = Banner(context).apply {
+        if (banner == null && context != null) {
+            banner = Banner<BannerModel, BannerImageAdapter<BannerModel>>(context).apply {
                 val screenWidth = DisplayInfoUtils.getInstance().widthPixels
                 val screenHeight = DisplayInfoUtils.getInstance().heightPixels
                 val height = (minOf(screenWidth, screenHeight) * (9f / 16f)).toInt()
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)
-                setImageLoader(object : ImageLoaderInterface<ImageView> {
-                    override fun createImageView(context: Context) = ImageView(context).apply {
-                        layoutParams = ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-                        )
+                addBannerLifecycleObserver(viewLifecycleOwner)
+                setOrientation(Banner.HORIZONTAL)
+                setAdapter(object : BannerImageAdapter<BannerModel>(emptyList<BannerModel>()) {
+                    override fun onBindView(
+                        holder: BannerImageHolder?, data: BannerModel?, position: Int, size: Int
+                    ) {
+                        holder?.imageView ?: return
+                        data ?: return
+                        holder.imageView?.scaleType = ImageView.ScaleType.FIT_XY
+                        ImageLoader.banner(holder.imageView!!, data.imgUrl)
                     }
                     
-                    override fun displayImage(context: Context, data: Any, imageView: ImageView) {
-                        imageView.scaleType = ImageView.ScaleType.FIT_XY
-                        when (data) {
-                            is BannerBean -> ImageLoader.banner(imageView, data.imagePath)
-                            is RecommendBean.BannerBean -> ImageLoader.banner(imageView, data.url)
-                        }
-                    }
                 })
-                setIndicatorGravity(BannerConfig.CENTER)
-                setBannerStyle(BannerConfig.CIRCLE_INDICATOR_TITLE_INSIDE)
-                setBannerAnimation(Transformer.Default)
-                startAutoPlay()
-                setDelayTime(5000)
-                setOnBannerListener { position ->
-                    when (val obj = mBannerDatas[position]) {
-                        is BannerBean -> UrlOpenUtils.with(obj.url).title(obj.title).open(context)
-                        is RecommendBean.BannerBean -> Router.routeTo(obj.route)
+                setOnBannerListener { model, pos ->
+                    if (model.isDeveloperBanner) {
+                        Router.routeTo(model.route)
+                    } else {
+                        UrlOpenUtils.with(model.route).title(model.title).open(context)
                     }
                 }
+                isAutoLoop(true)
+                start()
+                setLoopTime(5000)
+                
             }
-            mAdapter.addHeaderView(mBanner, 0)
+            
+            
+            mAdapter.addHeaderView(banner, 0)
         }
-        mBanner?.visibility =
+        banner?.visibility =
             if (SettingUtils.getInstance().isShowBanner) View.VISIBLE else View.GONE
     }
     
@@ -498,13 +510,20 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
         vm.allFail.collectIn(scope) {
             allFail()
         }
-        vm.bannerState.collectIn(scope) {
-            it?.onSuccess { data ->
-                getBannerSuccess(data)
-            }?.onFailure { e ->
-                getBannerFail(e.message ?: "未知错误")
+        BannerManager.homeBanners.collectIn(scope) {
+            if (it.isNotEmpty()) {
+                setUpBanner(it)
+            } else {
+                banner?.gone()
             }
         }
+//        vm.bannerState.collectIn(scope) {
+//            it?.onSuccess { data ->
+//                getBannerSuccess(data)
+//            }?.onFailure { e ->
+//                getBannerFail(e.message ?: "未知错误")
+//            }
+//        }
         vm.articleState.collectIn(scope) {
             it?.onSuccess { data ->
                 getArticleListSuccess(data)
@@ -523,54 +542,13 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     
     // region HomeView callbacks
     
-    private fun getBannerSuccess(data: List<BannerBean>) {
-        mBannerDatas.clear()
-        val recommendBean = RecommendManager.getInstance().bean
-        recommendBean?.bannerList?.let { mBannerDatas.addAll(it) }
-        mBannerDatas.addAll(data)
-        mBanner?.setImages(mBannerDatas)
-        refreshBannerTitles()
-        mBanner?.start()
-        MultiStateUtils.toContent(vb.msv)
-        
-        if (recommendBean == null) {
-            RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
-                override fun onResult(bean: RecommendBean?) {
-                    mBannerDatas.clear()
-                    bean?.bannerList?.let { mBannerDatas.addAll(it) }
-                    mBannerDatas.addAll(data)
-                    mBanner?.setImages(mBannerDatas)
-                    refreshBannerTitles()
-                    mBanner?.start()
-                    MultiStateUtils.toContent(vb.msv)
-                }
-            })
-        }
+    private fun setUpBanner(data: List<BannerModel>) {
+        banner.visible()
+        banner?.setDatas(data)
+        banner?.start()
+        vb.msv.toContent()
     }
     
-    private fun getBannerFail(msg: String) {
-        RecommendManager.getInstance().getBean(object : RecommendManager.Callback {
-            override fun onResult(bean: RecommendBean?) {
-                mBannerDatas.clear()
-                bean?.bannerList?.let { mBannerDatas.addAll(it) }
-                mBanner?.setImages(mBannerDatas)
-                refreshBannerTitles()
-                mBanner?.start()
-                MultiStateUtils.toContent(vb.msv)
-            }
-        })
-    }
-    
-    private fun refreshBannerTitles() {
-        val titles = mBannerDatas.map { bean ->
-            when (bean) {
-                is BannerBean -> bean.title
-                is RecommendBean.BannerBean -> bean.title
-                else -> ""
-            }
-        }
-        mBanner?.setBannerTitles(titles)
-    }
     
     private fun getArticleListSuccess(data: ArticleListBean) {
         currPage = data.curPage + PAGE_START
