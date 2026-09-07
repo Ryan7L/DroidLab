@@ -209,38 +209,38 @@ configurations.all {
 }
 // ===================== 依赖 =====================
 dependencies {
-    implementation(project(":basic:res"))
+//    implementation(project(":basic:res"))
+    
     implementation(libs.androidx.core)
     implementation(libs.androidx.core.ktx)
-
+    
     implementation(libs.kotlin.reflect)
-
+    
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-
-
+    
     implementation(libs.startup.runtime)
     implementation(libs.cardview)
     implementation(libs.flexbox)
-
+    
     implementation(libs.banner)
     implementation(libs.reveallayout)
     implementation(libs.keyboardcompat)
-
+    
     implementation(libs.swipelayout)
     implementation(libs.disklrucache)
     implementation(libs.multistateview)
     implementation(libs.heartview)
-
+    
     implementation(libs.webkit)
     implementation(libs.photoview)
-
+    
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)
     implementation(libs.room.ktx)
-
+    
     implementation(libs.jsoup)
-
+    
     implementation(libs.codex.core)
     implementation(libs.codex.decorator.gesture)
     implementation(libs.codex.decorator.beep)
@@ -248,40 +248,83 @@ dependencies {
     implementation(libs.codex.decorator.frozen)
     implementation(libs.codex.decorator.vibrate)
     implementation(libs.codex.processor.zxing)
-
+    
     implementation(libs.androidx.lifecycle.runtime.ktx)
     kapt(libs.androidx.lifecycle.compiler)
-
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.androidx.lifecycle.lifecycle.viewmodel.savedstate)
+    implementation(libs.androidx.lifecycle.service)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.lifecycle.reactivestreams.ktx)
+    
     implementation(libs.palette)
     implementation(libs.cropimageview)
     implementation(libs.biometric)
-
+    
     implementation(libs.consecutivescroller)
-
+    
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
-    implementation (libs.glide)
+    
+    implementation(libs.glide)
     kapt(libs.glide.compiler)
     implementation(libs.glide.okhttp3.integration) {
         isTransitive = false
     }
+    
     implementation(libs.xxpermissions)
     implementation(libs.xlog)
+    
+    implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
-    implementation(platform(libs.okhttp.bom))
+    
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.persistentcookiejar)
+    
     implementation(libs.androidx.core.splashscreen)
     
+    implementation(libs.appcompat)
+    implementation(libs.play.services.ads)
+    implementation(libs.localbroadcastmanager)
     
+    implementation(libs.eventbus)
+    implementation(libs.gson)
     
-//    api("com.anythink.sdk:core-taku:6.6.22.1")
-////Support (Necessary)
-//    api("com.android.support:appcompat-v7:28.0.0")
-////Anythink Kuying(Adx) SDK(Necessary)
-//    api("com.anythink.sdk:adapter-taku-sdm:6.5.75.1.2")
-//    api("com.smartdigimkttech.sdk:sdm-sdk-cn:6.5.75")
+    implementation(libs.rxhttp) {
+        exclude(group = "com.google.code.gson")
+    }
+    
+    implementation(libs.swipeback)
+    implementation(libs.material)
+    
+    implementation(libs.refresh.layout.kernel)
+    implementation(libs.refresh.header.classics)
+    implementation(libs.refresh.header.two.level)
+    implementation(libs.refresh.footer.classics)
+    
+    implementation(libs.brvah2)
+    implementation(libs.brvah4)
+    
+    implementation(libs.recyclerview)
+    
+    implementation(libs.anylayer)
+    
+    implementation(libs.percentimageview)
+    implementation(libs.roundedimageview)
+    implementation(libs.circleimageview)
+    
+    implementation(libs.magicindicator)
+    
+    implementation(libs.materialprogressbar)
+    
+    implementation(libs.shadowlayout)
+    
+    implementation(libs.bouncescrollview)
+    implementation(libs.ponyo.log)
+    implementation(libs.ponyo.crash)
+    implementation(libs.actionbarex)
 }

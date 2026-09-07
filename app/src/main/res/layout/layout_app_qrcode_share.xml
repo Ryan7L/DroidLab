@@ -30,7 +30,7 @@
                 android:layout_height="80dp"
                 android:background="@color/color_blue"
                 android:padding="10dp"
-                android:src="@drawable/logo"
+                android:src="@drawable/ic_logo"
                 app:riv_corner_radius="16dp"
                 app:riv_mutate_background="true" />
 

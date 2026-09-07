@@ -37,4 +37,4 @@ dependencyResolutionManagement {
     }
 }
 include(":app")
-include(":basic:res")
+//include(":basic:res")

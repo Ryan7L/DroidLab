@@ -80,7 +80,7 @@ class LogoAnimView @JvmOverloads constructor(
     
     /** Logo 图标，铺满整个控件并着白色滤镜 */
     private val logo = ImageView(context).apply {
-        setImageResource(R.drawable.logo)
+        setImageResource(R.drawable.ic_logo)
         setColorFilter(Color.WHITE)
         scaleType = ImageView.ScaleType.FIT_CENTER
     }
