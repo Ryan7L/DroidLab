@@ -156,7 +156,7 @@ class MineShareActivity : BaseMvvmActivity() {
             it?.onSuccess { data ->
                 getMineShareArticleListSuccess(data)
             }?.onFailure { e ->
-                getMineShareArticleListFailed(e.message ?: "未知错误")
+                getMineShareArticleListFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

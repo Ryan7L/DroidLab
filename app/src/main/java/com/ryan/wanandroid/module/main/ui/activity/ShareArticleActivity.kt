@@ -155,7 +155,7 @@ class ShareArticleActivity : BaseMvvmActivity() {
             it.onSuccess {
                 finish()
             }.onFailure { e ->
-                ToastMaker.showShort(e.message ?: "未知错误")
+                ToastMaker.showShort(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

@@ -7,6 +7,7 @@ import com.chad.library.adapter.base.BaseViewHolder
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
@@ -115,7 +116,7 @@ class SearchResultFragment : BaseMvvmFragment() {
             it?.onSuccess { data->
                 searchSuccess(data)
             }?.onFailure { e->
-                searchFailed(e.message ?: "未知错误")
+                searchFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

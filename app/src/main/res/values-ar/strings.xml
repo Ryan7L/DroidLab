@@ -73,6 +73,7 @@
     <string name="personal_data">البيانات الشخصية</string>
     <string name="wan_id">معرف وان</string>
     <string name="username">اسم المستخدم</string>
+    <string name="id_with_colon">المعرف:</string>
     <string name="points_with_colon">النقاط:</string>
     <string name="ranking_with_colon">الترتيب:</string>
     <string name="domain_name">اسم النطاق</string>
@@ -252,4 +253,76 @@
     <string name="ad">إعلان</string>
 
     <string name="today_trending">الرائج اليوم</string>
+
+    <string name="hint_enter_account">أدخل الحساب</string>
+    <string name="hint_enter_password">أدخل كلمة المرور</string>
+    <string name="hint_enter_password_again">أدخل كلمة المرور مرة أخرى</string>
+    <string name="account_or_password_empty">لا يمكن أن يكون الحساب أو كلمة المرور فارغين</string>
+    <string name="unknown_error">خطأ غير معروف</string>
+    <string name="network_cellular">بيانات الجوال</string>
+    <string name="network_other">شبكة أخرى</string>
+    <string name="network_none">لا توجد شبكة</string>
+    <string name="home_page_title">الصفحة الرئيسية</string>
+    <string name="load_more_failed">فشل تحميل المزيد</string>
+
+    <!-- Platform names -->
+    <string name="stack_overflow">Stack Overflow</string>
+    <string name="github_trending">GitHub Trending</string>
+    <string name="v2ex">V2EX</string>
+    <string name="hacker_news">Hacker News</string>
+    <string name="platform_52pojie">52Pojie</string>
+    <string name="platform_52pojie_category">تقنية، برامج، أمان</string>
+    <string name="platform_juejin">Juejin</string>
+    <string name="platform_juejin_category">برمجة، مقالات تقنية</string>
+    <string name="platform_stackoverflow_category">أسئلة برمجية، مناقشات تقنية</string>
+    <string name="platform_github_category">مشاريع مفتوحة المصدر، لغات برمجة</string>
+    <string name="platform_v2ex_category">تقنية، برمجة، إبداع</string>
+    <string name="platform_baidu">百度 Baidu</string>
+    <string name="platform_baidu_category">أحداث اجتماعية، ترفيه</string>
+    <string name="platform_sspai">SSPAI</string>
+    <string name="platform_sspai_category">تقنية، رقمي، نمط حياة</string>
+    <string name="platform_weibo">Weibo</string>
+    <string name="platform_weibo_category">وسائل تواصل اجتماعي، ترفيه</string>
+    <string name="platform_zhihu">Zhihu</string>
+    <string name="platform_zhihu_category">أسئلة وأجوبة، محتوى عميق</string>
+    <string name="platform_36kr">36Kr</string>
+    <string name="platform_36kr_category">شركات تقنية ناشئة، أعمال</string>
+    <string name="platform_bilibili">Bilibili</string>
+    <string name="platform_bilibili_category">فيديو، أنمي، ألعاب</string>
+    <string name="platform_douban">Douban</string>
+    <string name="platform_douban_category">كتب، أفلام، موسيقى</string>
+    <string name="platform_hupu">Hupu</string>
+    <string name="platform_hupu_category">رياضة، ألعاب، رقمي</string>
+    <string name="platform_tieba">Baidu Tieba</string>
+    <string name="platform_tieba_category">مجتمع، مناقشات</string>
+    <string name="platform_douyin">Douyin</string>
+    <string name="platform_douyin_category">فيديو قصير، ترفيه</string>
+    <string name="platform_toutiao">Toutiao</string>
+    <string name="platform_toutiao_category">أخبار، أحداث</string>
+    <string name="platform_hackernews_category">أخبار تقنية، شركات ناشئة</string>
+    <string name="platform_sina_finance">Sina Finance</string>
+    <string name="platform_sina_finance_category">أخبار مالية، سوق أسهم</string>
+    <string name="platform_eastmoney">Eastmoney</string>
+    <string name="platform_eastmoney_category">مالية، استثمار</string>
+    <string name="platform_xueqiu">Xueqiu</string>
+    <string name="platform_xueqiu_category">استثمار أسهم، مجتمع مالي</string>
+    <string name="platform_cls">CLS</string>
+    <string name="platform_cls_category">أخبار مالية سريعة</string>
+    <string name="platform_tencent">Tencent News</string>
+    <string name="platform_tencent_category">أخبار، ترفيه، تقنية</string>
+
+    <!-- Open source project descriptions -->
+    <string name="desc_rxhttp">تغليف RxJava2+Retrofit2+OkHttp3</string>
+    <string name="desc_swipe_back">السحب للعودة في Android، يدعم4 اتجاهات مع رسوم متحركة مخصصة</string>
+    <string name="desc_lazy_fragment">Fragment كسول مع استدعاءات الرؤية، يدعم تداخل ViewPager</string>
+    <string name="desc_action_bar_ex">ActionBar قابل للتخصيص بالكامل، بديل مثالي للشريط الافتراضي</string>
+    <string name="desc_any_layer">بديل لـ Dialog و PopupWindow في Android</string>
+    <string name="desc_any_dialog">Dialog قابل للتخصيص وسهل الاستخدام</string>
+    <string name="desc_reveal_layout">布局 تأثير الكشف مع انتقال دائري بين تخطيطين فرعيين</string>
+    <string name="desc_percent_image_view">ImageView بنسبة عرض وارتفاع مخصصة</string>
+    <string name="desc_blurred">مكتبة ضبابية Gaussian للأندرويد</string>
+    <string name="desc_any_permission">طلب أذونات Android (تشغيل، تثبيت، تراكب، إشعارات)</string>
+    <string name="desc_keyboard_compat">مكتبة توافق لوحة المفاتيح مع تحريك التخطيط عند التركيز</string>
+    <string name="desc_smart_refresh_layout">إطار سحب للتحديث وتحميل المزيد مع تأثيرات ارتداد</string>
+    <string name="desc_banner">عرض صور إعلاني دوار مع تكرار لا نهائي وسمات متعددة</string>
 </resources>

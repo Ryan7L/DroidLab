@@ -288,7 +288,7 @@ class UserPageActivity : BaseMvvmActivity() {
             it?.onSuccess { data ->
                 getUserPageSuccess(data)
             }?.onFailure { e ->
-                getUserPageFailed(e.message ?: "未知错误")
+                getUserPageFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

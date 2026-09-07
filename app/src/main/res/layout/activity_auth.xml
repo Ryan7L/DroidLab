@@ -115,7 +115,7 @@
                 android:layout_marginStart="@dimen/margin_small"
                 android:layout_marginEnd="@dimen/margin_small"
                 android:gravity="center"
-                android:text="去登陆"
+                android:text="@string/go_to_sign_in"
                 android:textColor="?attr/colorTextMain"
                 android:textSize="@dimen/text_content" />
 
@@ -140,7 +140,7 @@
             android:layout_marginEnd="60dp"
             android:drawableStart="@drawable/ic_account"
             android:drawablePadding="10dp"
-            android:hint="请输入账号"
+            android:hint="@string/hint_enter_account"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/bg1" />
@@ -155,7 +155,7 @@
             android:layout_marginEnd="60dp"
             android:drawableStart="@drawable/ic_password"
             android:drawablePadding="10dp"
-            android:hint="请输入密码"
+            android:hint="@string/hint_enter_password"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/accountEt" />
@@ -171,7 +171,7 @@
             android:layout_marginEnd="60dp"
             android:drawableStart="@drawable/ic_password"
             android:drawablePadding="10dp"
-            android:hint="请再次输入密码"
+            android:hint="@string/hint_enter_password_again"
             android:visibility="visible"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

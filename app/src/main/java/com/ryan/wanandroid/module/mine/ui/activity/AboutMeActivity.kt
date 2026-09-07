@@ -207,7 +207,7 @@ class AboutMeActivity : BaseMvvmActivity() {
                 getAboutMeSuccess(data)
             }?.onFailure { e ->
 //                LogUtils.i(this::class.java.name,"getAboutMeFailed")
-                getAboutMeFailed(e.message ?: " 未知错误")
+                getAboutMeFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

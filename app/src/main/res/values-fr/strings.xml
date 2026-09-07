@@ -73,6 +73,7 @@
     <string name="personal_data">Profil</string>
     <string name="wan_id">WanID</string>
     <string name="username">Nom d\'utilisateur</string>
+    <string name="id_with_colon">ID&#160;:</string>
     <string name="points_with_colon">Points&#160;:</string>
     <string name="ranking_with_colon">Classement&#160;:</string>
     <string name="domain_name">Nom de domaine</string>
@@ -252,4 +253,76 @@
     <string name="ad">Publicité</string>
 
     <string name="today_trending">Tendances du jour</string>
+
+    <string name="hint_enter_account">Entrez le compte</string>
+    <string name="hint_enter_password">Entrez le mot de passe</string>
+    <string name="hint_enter_password_again">Entrez le mot de passe à nouveau</string>
+    <string name="account_or_password_empty">Le compte ou le mot de passe ne peut pas être vide</string>
+    <string name="unknown_error">Erreur inconnue</string>
+    <string name="network_cellular">Données mobiles</string>
+    <string name="network_other">Autre réseau</string>
+    <string name="network_none">Pas de réseau</string>
+    <string name="home_page_title">Accueil</string>
+    <string name="load_more_failed">Échec du chargement</string>
+
+    <!-- Platform names -->
+    <string name="stack_overflow">Stack Overflow</string>
+    <string name="github_trending">GitHub Trending</string>
+    <string name="v2ex">V2EX</string>
+    <string name="hacker_news">Hacker News</string>
+    <string name="platform_52pojie">52Pojie</string>
+    <string name="platform_52pojie_category">Tech, Logiciel, Sécurité</string>
+    <string name="platform_juejin">Juejin</string>
+    <string name="platform_juejin_category">Programmation, Articles tech</string>
+    <string name="platform_stackoverflow_category">Q&amp;A programmation, Discussion tech</string>
+    <string name="platform_github_category">Open source, Langages de programmation</string>
+    <string name="platform_v2ex_category">Tech, Programmation, Créativité</string>
+    <string name="platform_baidu">Baidu Tendance</string>
+    <string name="platform_baidu_category">Social, Divertissement, Événements</string>
+    <string name="platform_sspai">SSPAI</string>
+    <string name="platform_sspai_category">Tech, Numérique, Style de vie</string>
+    <string name="platform_weibo">Weibo Tendance</string>
+    <string name="platform_weibo_category">Réseaux sociaux, Divertissement</string>
+    <string name="platform_zhihu">Zhihu Tendance</string>
+    <string name="platform_zhihu_category">Q&amp;R, Contenu approfondi</string>
+    <string name="platform_36kr">36Kr</string>
+    <string name="platform_36kr_category">Startups tech, Business</string>
+    <string name="platform_bilibili">Bilibili</string>
+    <string name="platform_bilibili_category">Vidéo, Animé, Jeux, Vie</string>
+    <string name="platform_douban">Douban</string>
+    <string name="platform_douban_category">Livres, Films, Musique</string>
+    <string name="platform_hupu">Hupu</string>
+    <string name="platform_hupu_category">Sports, Jeux, Numérique</string>
+    <string name="platform_tieba">Baidu Tieba</string>
+    <string name="platform_tieba_category">Communauté, Discussion</string>
+    <string name="platform_douyin">Douyin</string>
+    <string name="platform_douyin_category">Vidéo courte, Divertissement</string>
+    <string name="platform_toutiao">Toutiao</string>
+    <string name="platform_toutiao_category">Actualités, Événements</string>
+    <string name="platform_hackernews_category">Actualités tech, Startups</string>
+    <string name="platform_sina_finance">Sina Finance</string>
+    <string name="platform_sina_finance_category">Actualités financières, Bourse</string>
+    <string name="platform_eastmoney">Eastmoney</string>
+    <string name="platform_eastmoney_category">Finance, Investissement</string>
+    <string name="platform_xueqiu">Xueqiu</string>
+    <string name="platform_xueqiu_category">Investissement actions, Communauté finance</string>
+    <string name="platform_cls">CLS</string>
+    <string name="platform_cls_category">Flash finance, Tendances marché</string>
+    <string name="platform_tencent">Tencent News</string>
+    <string name="platform_tencent_category">Actualités, Divertissement, Tech</string>
+
+    <!-- Open source project descriptions -->
+    <string name="desc_rxhttp">Wrapper RxJava2+Retrofit2+OkHttp3</string>
+    <string name="desc_swipe_back">Retour par glissement Android, 4 directions avec animations personnalisées</string>
+    <string name="desc_lazy_fragment">Fragment paresseux avec callbacks de visibilité, supporte l\'imbrication ViewPager</string>
+    <string name="desc_action_bar_ex">ActionBar hautement personnalisable, remplacement parfait d\'Android par défaut</string>
+    <string name="desc_any_layer">Remplacement pour Dialog et PopupWindow Android</string>
+    <string name="desc_any_dialog">Dialog Android hautement personnalisable et facile à utiliser</string>
+    <string name="desc_reveal_layout">Layout à effet de révélation avec transition circulaire entre deux sous-layouts</string>
+    <string name="desc_percent_image_view">ImageView avec ratio personnalisé</string>
+    <string name="desc_blurred">Bibliothèque de flou gaussien Android</string>
+    <string name="desc_any_permission">Demandes de permissions Android (exécution, installation, superposition, notifications)</string>
+    <string name="desc_keyboard_compat">Bibliothèque de compatibilité clavier Android avec décalage de layout au focus EditText</string>
+    <string name="desc_smart_refresh_layout">Framework pull-to-refresh avec rebond de débordement et dizaines de headers/footers</string>
+    <string name="desc_banner">Carrousel publicitaire Android avec boucle infinie et thèmes multiples</string>
 </resources>

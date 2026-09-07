@@ -219,7 +219,7 @@ class SearchHistoryFragment : BaseMvvmFragment() {
             it?.onSuccess { data ->
                 getHotKeyListSuccess(data)
             }?.onFailure { e ->
-                getHotKeyListFail(e.message ?: "未知错误")
+                getHotKeyListFail(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

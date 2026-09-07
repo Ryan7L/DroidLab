@@ -10,6 +10,7 @@ import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ScrollTop
 import com.ryan.devdroid.common.utils.smoothScrollTop
 import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
@@ -171,7 +172,7 @@ class UserArticleFragment : BaseMvvmFragment(), ScrollTop {
             it?.onSuccess { data ->
                 getUserArticleListSuccess(data)
             }?.onFailure { e ->
-                getUserArticleListFailed(e.message ?: " 未知错误")
+                getUserArticleListFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

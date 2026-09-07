@@ -521,21 +521,21 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
 //            it?.onSuccess { data ->
 //                getBannerSuccess(data)
 //            }?.onFailure { e ->
-//                getBannerFail(e.message ?: "未知错误")
+//                getBannerFail(e.message ?: getString(R.string.unknown_error))
 //            }
 //        }
         vm.articleState.collectIn(scope) {
             it?.onSuccess { data ->
                 getArticleListSuccess(data)
             }?.onFailure { e ->
-                getArticleListFailed(e.message ?: "未知错误")
+                getArticleListFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
         vm.topArticleState.collectIn(scope) {
             it?.onSuccess { data ->
                 getTopArticleListSuccess(data)
             }?.onFailure { e ->
-                getTopArticleListFailed(e.message ?: "未知错误")
+                getTopArticleListFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
     }

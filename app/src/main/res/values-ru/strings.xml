@@ -73,6 +73,7 @@
     <string name="personal_data">Личные данные</string>
     <string name="wan_id">Wan ID</string>
     <string name="username">Имя пользователя</string>
+    <string name="id_with_colon">ID:</string>
     <string name="points_with_colon">Баллы:</string>
     <string name="ranking_with_colon">Рейтинг:</string>
     <string name="domain_name">Домен</string>
@@ -252,4 +253,76 @@
     <string name="ad">Реклама</string>
 
     <string name="today_trending">Тренды сегодня</string>
+
+    <string name="hint_enter_account">Введите аккаунт</string>
+    <string name="hint_enter_password">Введите пароль</string>
+    <string name="hint_enter_password_again">Введите пароль ещё раз</string>
+    <string name="account_or_password_empty">Аккаунт или пароль не могут быть пустыми</string>
+    <string name="unknown_error">Неизвестная ошибка</string>
+    <string name="network_cellular">Мобильные данные</string>
+    <string name="network_other">Другая сеть</string>
+    <string name="network_none">Нет сети</string>
+    <string name="home_page_title">Главная</string>
+    <string name="load_more_failed">Не удалось загрузить ещё</string>
+
+    <!-- Platform names -->
+    <string name="stack_overflow">Stack Overflow</string>
+    <string name="github_trending">GitHub Trending</string>
+    <string name="v2ex">V2EX</string>
+    <string name="hacker_news">Hacker News</string>
+    <string name="platform_52pojie">52Pojie</string>
+    <string name="platform_52pojie_category">Технологии, Софт, Безопасность</string>
+    <string name="platform_juejin">Juejin</string>
+    <string name="platform_juejin_category">Программирование, Технические статьи</string>
+    <string name="platform_stackoverflow_category">Q&amp;A программирование, Технические обсуждения</string>
+    <string name="platform_github_category">Open source, Языки программирования</string>
+    <string name="platform_v2ex_category">Технологии, Программирование, Креатив</string>
+    <string name="platform_baidu">Baidu Тренды</string>
+    <string name="platform_baidu_category">Социальное, Развлечения, События</string>
+    <string name="platform_sspai">SSPAI</string>
+    <string name="platform_sspai_category">Технологии, Цифровое, Образ жизни</string>
+    <string name="platform_weibo">Weibo Тренды</string>
+    <string name="platform_weibo_category">Соцсети, Развлечения</string>
+    <string name="platform_zhihu">Zhihu Тренды</string>
+    <string name="platform_zhihu_category">Q&amp;A, Глубокий контент</string>
+    <string name="platform_36kr">36Kr</string>
+    <string name="platform_36kr_category">Тех-стартапы, Бизнес</string>
+    <string name="platform_bilibili">Bilibili</string>
+    <string name="platform_bilibili_category">Видео, Аниме, Игры, Жизнь</string>
+    <string name="platform_douban">Douban</string>
+    <string name="platform_douban_category">Книги, Фильмы, Музыка</string>
+    <string name="platform_hupu">Hupu</string>
+    <string name="platform_hupu_category">Спорт, Игры, Цифровое</string>
+    <string name="platform_tieba">Baidu Tieba</string>
+    <string name="platform_tieba_category">Сообщество, Обсуждения</string>
+    <string name="platform_douyin">Douyin</string>
+    <string name="platform_douyin_category">Короткие видео, Развлечения</string>
+    <string name="platform_toutiao">Toutiao</string>
+    <string name="platform_toutiao_category">Новости, События</string>
+    <string name="platform_hackernews_category">Тех-новости, Стартапы</string>
+    <string name="platform_sina_finance">Sina Finance</string>
+    <string name="platform_sina_finance_category">Финансовые новости, Фондовый рынок</string>
+    <string name="platform_eastmoney">Eastmoney</string>
+    <string name="platform_eastmoney_category">Финансы, Инвестиции</string>
+    <string name="platform_xueqiu">Xueqiu</string>
+    <string name="platform_xueqiu_category">Инвестиции в акции, Финансовое сообщество</string>
+    <string name="platform_cls">CLS</string>
+    <string name="platform_cls_category">Финансовые новости, Рыночные тренды</string>
+    <string name="platform_tencent">Tencent News</string>
+    <string name="platform_tencent_category">Новости, Развлечения, Технологии</string>
+
+    <!-- Open source project descriptions -->
+    <string name="desc_rxhttp">Обёртка RxJava2+Retrofit2+OkHttp3</string>
+    <string name="desc_swipe_back">Свайп для возврата в Android, 4 направления с пользовательскими анимациями</string>
+    <string name="desc_lazy_fragment">Ленивый Fragment с колбэками видимости, поддержка вложенности ViewPager</string>
+    <string name="desc_action_bar_ex">Высоконастраиваемый ActionBar, идеальная замена стандартного Android</string>
+    <string name="desc_any_layer">Замена для Dialog и PopupWindow в Android</string>
+    <string name="desc_any_dialog">Высоконастраиваемый и удобный Android Dialog</string>
+    <string name="desc_reveal_layout">Layout с эффектом раскрытия и круговым переходом между двумя дочерними layout</string>
+    <string name="desc_percent_image_view">ImageView с пользовательским соотношением сторон</string>
+    <string name="desc_blurred">Библиотека гауссова размытия для Android</string>
+    <string name="desc_any_permission">Запросы разрешений Android (выполнение, установка, оверлей, уведомления)</string>
+    <string name="desc_keyboard_compat">Библиотека совместимости клавиатуры Android со сдвигом layout при фокусе EditText</string>
+    <string name="desc_smart_refresh_layout">Framework pull-to-refresh с эффектом перепролистывания и десятками headers/footers</string>
+    <string name="desc_banner">Рекламный карусель Android с бесконечной прокруткой и множеством тем</string>
 </resources>

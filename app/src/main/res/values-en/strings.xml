@@ -73,6 +73,7 @@
     <string name="personal_data">Personal data</string>
     <string name="wan_id">Wan ID</string>
     <string name="username">Username</string>
+    <string name="id_with_colon">ID:</string>
     <string name="points_with_colon">Points:</string>
     <string name="ranking_with_colon">Ranking:</string>
     <string name="domain_name">Domain name</string>
@@ -252,4 +253,76 @@
     <string name="ad">Ad</string>
 
     <string name="today_trending">Trending Today</string>
+
+    <string name="hint_enter_account">Enter account</string>
+    <string name="hint_enter_password">Enter password</string>
+    <string name="hint_enter_password_again">Enter password again</string>
+    <string name="account_or_password_empty">Account or password cannot be empty</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="network_cellular">Mobile data</string>
+    <string name="network_other">Other network</string>
+    <string name="network_none">No network</string>
+    <string name="home_page_title">Home</string>
+    <string name="load_more_failed">Failed to load more</string>
+
+    <!-- Platform names -->
+    <string name="stack_overflow">Stack Overflow</string>
+    <string name="github_trending">GitHub Trending</string>
+    <string name="v2ex">V2EX</string>
+    <string name="hacker_news">Hacker News</string>
+    <string name="platform_52pojie">52Pojie</string>
+    <string name="platform_52pojie_category">Tech, Software, Security</string>
+    <string name="platform_juejin">Juejin</string>
+    <string name="platform_juejin_category">Programming, Tech articles</string>
+    <string name="platform_stackoverflow_category">Programming Q&amp;A, Tech discussion</string>
+    <string name="platform_github_category">Open source, Programming languages</string>
+    <string name="platform_v2ex_category">Tech, Programming, Creative</string>
+    <string name="platform_baidu">Baidu Hot</string>
+    <string name="platform_baidu_category">Social, Entertainment, Events</string>
+    <string name="platform_sspai">SSPAI</string>
+    <string name="platform_sspai_category">Tech, Digital, Lifestyle</string>
+    <string name="platform_weibo">Weibo Hot</string>
+    <string name="platform_weibo_category">Social media, Entertainment</string>
+    <string name="platform_zhihu">Zhihu Hot</string>
+    <string name="platform_zhihu_category">Q&amp;A, Deep content, Social</string>
+    <string name="platform_36kr">36Kr</string>
+    <string name="platform_36kr_category">Tech startups, Business</string>
+    <string name="platform_bilibili">Bilibili</string>
+    <string name="platform_bilibili_category">Video, Anime, Gaming, Life</string>
+    <string name="platform_douban">Douban</string>
+    <string name="platform_douban_category">Books, Film, Music, Culture</string>
+    <string name="platform_hupu">Hupu</string>
+    <string name="platform_hupu_category">Sports, Gaming, Digital</string>
+    <string name="platform_tieba">Baidu Tieba</string>
+    <string name="platform_tieba_category">Community, Discussion</string>
+    <string name="platform_douyin">Douyin</string>
+    <string name="platform_douyin_category">Short video, Entertainment</string>
+    <string name="platform_toutiao">Toutiao</string>
+    <string name="platform_toutiao_category">News, Hot events</string>
+    <string name="platform_hackernews_category">Tech news, Startups, Programming</string>
+    <string name="platform_sina_finance">Sina Finance</string>
+    <string name="platform_sina_finance_category">Finance news, Stock market</string>
+    <string name="platform_eastmoney">Eastmoney</string>
+    <string name="platform_eastmoney_category">Finance, Investment</string>
+    <string name="platform_xueqiu">Xueqiu</string>
+    <string name="platform_xueqiu_category">Stock investing, Finance community</string>
+    <string name="platform_cls">CLS</string>
+    <string name="platform_cls_category">Finance flash, Market trends</string>
+    <string name="platform_tencent">Tencent News</string>
+    <string name="platform_tencent_category">News, Entertainment, Tech</string>
+
+    <!-- Open source project descriptions -->
+    <string name="desc_rxhttp">RxJava2+Retrofit2+OkHttp3 wrapper</string>
+    <string name="desc_swipe_back">Android Activity swipe back, supports 4 directions with custom animations</string>
+    <string name="desc_lazy_fragment">Lazy Fragment with visibility callbacks, supports ViewPager nesting and both support/androidx</string>
+    <string name="desc_action_bar_ex">Highly customizable ActionBar, perfect replacement for Android default</string>
+    <string name="desc_any_layer">Replacement for Android Dialog and PopupWindow</string>
+    <string name="desc_any_dialog">Highly customizable and easy-to-use Android Dialog</string>
+    <string name="desc_reveal_layout">Reveal effect layout with circular transition between two child layouts</string>
+    <string name="desc_percent_image_view">ImageView with custom aspect ratio</string>
+    <string name="desc_blurred">Android Gaussian blur library</string>
+    <string name="desc_any_permission">Android permission requests (runtime, install, overlay, notification access)</string>
+    <string name="desc_keyboard_compat">Android keyboard compatibility library with EditText focus layout shift</string>
+    <string name="desc_smart_refresh_layout">Pull-to-refresh, load-more, overscroll bounce framework with dozens of headers and footers</string>
+    <string name="desc_banner">Android ad carousel with infinite loop and multiple themes</string>
 </resources>

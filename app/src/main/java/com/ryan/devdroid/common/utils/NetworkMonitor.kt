@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import com.ryan.wanandroid.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,15 +43,14 @@ data class NetworkState(
 // ─────────────────────────────────────────────
 // NetworkType 扩展属性：可读的中文标签
 // 放在文件顶层，方便 UI 层直接使用
-// 例：state.networkType.label → "WiFi"
+// 例：state.networkType.getLabel(context) → "WiFi"
 // ─────────────────────────────────────────────
-val NetworkType.label: String
-    get() = when (this) {
-        NetworkType.WIFI     -> "WiFi"
-        NetworkType.CELLULAR -> "移动数据"
-        NetworkType.OTHER    -> "其他网络"
-        NetworkType.NONE     -> "无网络"
-    }
+fun NetworkType.getLabel(context: Context): String = when (this) {
+    NetworkType.WIFI     -> "WiFi"
+    NetworkType.CELLULAR -> context.getString(R.string.network_cellular)
+    NetworkType.OTHER    -> context.getString(R.string.network_other)
+    NetworkType.NONE     -> context.getString(R.string.network_none)
+}
 
 // ─────────────────────────────────────────────
 // NetworkMonitor

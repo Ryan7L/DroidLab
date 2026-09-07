@@ -144,7 +144,7 @@ class CollectionLinkFragment : BaseMvvmFragment(), ScrollTop {
             it?.onSuccess { data ->
                 getCollectLinkListSuccess(data)
             }?.onFailure { e ->
-                getCollectLinkListFailed(e.message ?: "未知错误")
+                getCollectLinkListFailed(e.message ?: getString(R.string.unknown_error))
             }
         }
         

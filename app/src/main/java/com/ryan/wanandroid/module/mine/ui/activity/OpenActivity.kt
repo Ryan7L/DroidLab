@@ -56,32 +56,32 @@ class OpenActivity : BaseMvvmActivity() {
         val list = listOf(
             OpenEntity(
                 "goweii/RxHttp",
-                "对RxJava2+Retrofit2+OkHttp3的封装",
+                getString(R.string.desc_rxhttp),
                 "https://github.com/goweii/RxHttp"
             ),
             OpenEntity(
                 "goweii/SwipeBack",
-                "Android Activity滑动返回。支持4个方向，支持下层Activity联动和自定义动效",
+                getString(R.string.desc_swipe_back),
                 "https://github.com/goweii/SwipeBack"
             ),
             OpenEntity(
                 "goweii/LazyFragment",
-                "懒加载Fragment，提供可见和隐藏的回调，支持在ViewPager中多重嵌套，支持support和androidx",
+                getString(R.string.desc_lazy_fragment),
                 "https://github.com/goweii/LazyFragment"
             ),
             OpenEntity(
                 "goweii/ActionBarEx",
-                "高拓展高自定义性ActionBar，完美替代Android系统默认",
+                getString(R.string.desc_action_bar_ex),
                 "https://github.com/goweii/ActionBarEx"
             ),
             OpenEntity(
                 "goweii/AnyLayer",
-                "用于替代Android自带Dialog和PopupWindow",
+                getString(R.string.desc_any_layer),
                 "https://github.com/goweii/AnyLayer"
             ),
             OpenEntity(
                 "goweii/AnyDialog",
-                "Android高定制性，高易用性Dialog。",
+                getString(R.string.desc_any_dialog),
                 "https://github.com/goweii/AnyDialog"
             ),
             OpenEntity(
@@ -91,23 +91,23 @@ class OpenActivity : BaseMvvmActivity() {
             ),
             OpenEntity(
                 "goweii/RevealLayout",
-                "揭示效果布局，可以指定2个子布局，以圆形揭示效果切换选中状态",
+                getString(R.string.desc_reveal_layout),
                 "https://github.com/goweii/RevealLayout"
             ),
             OpenEntity(
                 "goweii/PercentImageView",
-                "自由指定宽高比的ImageView",
+                getString(R.string.desc_percent_image_view),
                 "https://github.com/goweii/PercentImageView"
             ),
-            OpenEntity("goweii/Blurred", "Android高斯模糊库", "https://github.com/goweii/Blurred"),
+            OpenEntity("goweii/Blurred", getString(R.string.desc_blurred), "https://github.com/goweii/Blurred"),
             OpenEntity(
                 "goweii/AnyPermission",
-                "Android权限申请（运行时权限、未知应用安装权限、悬浮窗权限、显示通知和访问通知权限）",
+                getString(R.string.desc_any_permission),
                 "https://github.com/goweii/AnyPermission"
             ),
             OpenEntity(
                 "goweii/KeyboardCompat",
-                "Android软键盘兼容库，支持开启关闭监听和EditText获取焦点时布局上移",
+                getString(R.string.desc_keyboard_compat),
                 "https://github.com/goweii/KeyboardCompat"
             ),
             OpenEntity(
@@ -142,7 +142,7 @@ class OpenActivity : BaseMvvmActivity() {
             ),
             OpenEntity(
                 "scwang90/SmartRefreshLayout",
-                "下拉刷新、上拉加载、二级刷新、淘宝二楼、RefreshLayout、OverScroll，Android智能下拉刷新框架，支持越界回弹、越界拖动，具有极强的扩展性，集成了几十种炫酷的Header和 Footer。",
+                getString(R.string.desc_smart_refresh_layout),
                 "https://github.com/scwang90/SmartRefreshLayout"
             ),
             OpenEntity(
@@ -177,7 +177,7 @@ class OpenActivity : BaseMvvmActivity() {
             ),
             OpenEntity(
                 "youth5201314/banner",
-                "Android广告图片轮播控件，支持无限循环和多种主题，可以灵活设置轮播样式、动画、轮播和切换时间、位置、图片加载框架等！",
+                getString(R.string.desc_banner),
                 "https://github.com/youth5201314/banner"
             ),
             OpenEntity(

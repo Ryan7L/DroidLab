@@ -6,6 +6,7 @@ import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ScrollTop
 import com.ryan.devdroid.common.utils.smoothScrollTop
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
@@ -75,7 +76,7 @@ class KnowledgeFragment : BaseMvvmFragment(), ScrollTop {
             it?.onSuccess { data ->
                 getKnowledgeListSuccess(data)
             }?.onFailure { e ->
-                getKnowledgeListFail(e.message ?: "未知错误")
+                getKnowledgeListFail(e.message ?: getString(R.string.unknown_error))
             }
         }
     }
