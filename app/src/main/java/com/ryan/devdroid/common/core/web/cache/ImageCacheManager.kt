@@ -9,8 +9,17 @@ import com.ryan.devdroid.common.utils.AppContextHolder
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
 
+/**
+ * 图片资源缓存管理器，基于 Glide 磁盘缓存实现。
+ *
+ * 通过 [Glide.submit] 同步获取图片文件，利用 Glide 已有的磁盘缓存
+ * 避免重复下载。超时后直接放弃缓存，交还给 WebView 自己走网络加载。
+ *
+ * 由 [com.ryan.devdroid.common.core.web.plugin.ResCachePlugin] 调用。
+ */
 object ImageCacheManager {
-    private val supportExts = arrayListOf(
+    /** 支持的图片扩展名（不区分大小写） */
+    private val supportedExtensions = listOf(
         "jpg", "jpeg", "png", "apng", "webp", "awebp", "gif",
     )
     
@@ -22,7 +31,7 @@ object ImageCacheManager {
         uri: Uri,
     ): WebResourceResponse? {
         val ext = uri.fileExtensionOrNull() ?: return null
-        if (supportExts.none { it.equals(ext, true) }) return null
+        if (supportedExtensions.none { it.equals(ext, true) }) return null
         
         return try {
             Glide.with(AppContextHolder.applicationContext).asFile()

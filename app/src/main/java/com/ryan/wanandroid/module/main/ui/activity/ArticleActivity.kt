@@ -24,15 +24,22 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AdSize
 import com.ryan.devdroid.common.core.cdkey.CDKeyUtils
 import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.core.web.HostInterceptUtils
+import com.ryan.devdroid.common.core.web.WebViewCallbackManager
 import com.ryan.devdroid.common.core.web.WebViewPool
 import com.ryan.devdroid.common.core.web.WebViewWrapper
 import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
-import com.ryan.devdroid.common.core.web.interceptor.WebReadingModeInterceptor
-import com.ryan.devdroid.common.core.web.interceptor.WebResUrlInterceptor
+import com.ryan.devdroid.common.core.web.model.AndroidWebResourceResponseWriter
+import com.ryan.devdroid.common.core.web.model.WebRequestContext
+import com.ryan.devdroid.common.core.web.plugin.ReadingModePlugin
+import com.ryan.devdroid.common.core.web.plugin.ResCachePlugin
+import com.ryan.devdroid.common.core.web.plugin.WebViewPluginDispatcher
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.invisible
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.ext.visible
+import com.ryan.wanandroid.module.main.dialog.ImagePreviewDialog
+import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.devdroid.common.utils.BannerManager
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.common.utils.ResUtils
@@ -89,6 +96,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     }
     
     private lateinit var mWebViewWrapper: WebViewWrapper
+    private lateinit var mPluginDispatcher: WebViewPluginDispatcher
     private var lastUrlLoadTime = 0L
     private var userTouched = false
     private var isPageLoadFinished = false
@@ -203,10 +211,23 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         vb.wc.setOnTouchDownListener {
             if (floatIconsVisible) toggleFloatIcons()
         }
+        mPluginDispatcher = WebViewPluginDispatcher().apply {
+            register(ReadingModePlugin())
+            register(ResCachePlugin())
+        }
         mWebViewWrapper =
             WebViewPool.instance.obtainHolder(this, vb.wc, vb.activityArticleFloatBtn.pb, true)
                 .setLoadCacheElseNetwork(true).setAllowOpenOtherApp(false)
-                .setAllowOpenDownload(false).setAllowRedirect(false).setOverrideUrlInterceptor {
+                .setAllowOpenDownload(false).setAllowRedirect(false)
+                .setOnImageLongClick { imageUrl -> ImagePreviewDialog(this, imageUrl).show() }
+                .setUrlHostPolicy { host ->
+                    when (SettingUtils.getInstance().urlInterceptType) {
+                        HostInterceptUtils.TYPE_ONLY_WHITE -> !HostInterceptUtils.isWhiteHost(host)
+                        HostInterceptUtils.TYPE_INTERCEPT_BLACK -> HostInterceptUtils.isBlackHost(host)
+                        else -> false
+                    }
+                }
+                .setOverrideUrlInterceptor {
                     if (!isPageLoadFinished) return@setOverrideUrlInterceptor false
                     if (!userTouched) return@setOverrideUrlInterceptor false
                     val currUrlLoadTime = System.currentTimeMillis()
@@ -218,7 +239,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                     }
                     lastUrlLoadTime = currUrlLoadTime
                     return@setOverrideUrlInterceptor intercept
-                }.setOnPageLoadCallback(object : WebViewWrapper.OnPageLoadCallback {
+                }.setOnPageLoadCallback(object : WebViewCallbackManager.OnPageLoadCallback {
                     override fun onPageStarted() {
                         vm.addReadRecord(
                             mWebViewWrapper.url,
@@ -239,19 +260,16 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                     }
                 }).setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
                     val pageUri = vm.webModel.url.toUri()
-                    ReadingModeManager.getUrlRegexBeanForHost(pageUri.host)
-                        ?: return@setInterceptUrlInterceptor null
-                    WebReadingModeInterceptor.intercept(
-                        pageUri, uri, mWebViewWrapper.userAgent, reqHeaders, reqMethod
-                    )?.let {
-                        return@setInterceptUrlInterceptor it
-                    }
-                    WebResUrlInterceptor.intercept(
-                        pageUri, uri, mWebViewWrapper.userAgent, reqHeaders, reqMethod
-                    )?.let {
-                        return@setInterceptUrlInterceptor it
-                    }
-                    return@setInterceptUrlInterceptor null
+                    val ctx = WebRequestContext(
+                        pageUrl = pageUri.toString(),
+                        url = uri.toString(),
+                        method = reqMethod,
+                        requestHeaders = reqHeaders,
+                        userAgent = mWebViewWrapper.userAgent,
+                        isMainFrame = true,
+                    )
+                    mPluginDispatcher.intercept(ctx)
+                        ?.let { AndroidWebResourceResponseWriter.write(it) }
                 }.setOnPageTitleCallback {
                     vm.updateReadRecordTitle(mWebViewWrapper.url, it)
                 }.setOnPageScrollEndListener {
@@ -347,8 +365,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     }
     
     override fun onDestroy() {
-        WebResUrlInterceptor.cancel()
-        WebReadingModeInterceptor.cancel()
+        mPluginDispatcher.cancel()
         floatIconsAnim?.cancel()
         floatIcons.forEach {
             it.tipAnim?.cancel()

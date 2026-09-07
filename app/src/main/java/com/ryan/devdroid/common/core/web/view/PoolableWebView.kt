@@ -56,16 +56,16 @@ class PoolableWebView : WebView, ScrollingView {
     }
 
     /** 注册滚动监听器 */
-    fun addOnScrollChangeListener(l: OnScrollChangeListener?) {
-        if (l != null && !onScrollChangeListeners.contains(l)) {
-            onScrollChangeListeners.add(l)
+    fun addOnScrollChangeListener(listener: OnScrollChangeListener?) {
+        if (listener != null && !onScrollChangeListeners.contains(listener)) {
+            onScrollChangeListeners.add(listener)
         }
     }
 
     /** 移除滚动监听器 */
-    fun removeOnScrollChangeListener(l: OnScrollChangeListener?) {
-        if (l != null) {
-            onScrollChangeListeners.remove(l)
+    fun removeOnScrollChangeListener(listener: OnScrollChangeListener?) {
+        if (listener != null) {
+            onScrollChangeListeners.remove(listener)
         }
     }
 
@@ -88,6 +88,6 @@ class PoolableWebView : WebView, ScrollingView {
     override fun computeVerticalScrollOffset(): Int = super.computeVerticalScrollOffset()
     override fun computeVerticalScrollExtent(): Int = super.computeVerticalScrollExtent()
     fun interface OnScrollChangeListener {
-        fun onScrollChange(v: WebView, scrollX: Int, scrollY: Int, oldScrollX: Int, oldScrollY: Int)
+        fun onScrollChange(webView: WebView, scrollX: Int, scrollY: Int, oldScrollX: Int, oldScrollY: Int)
     }
 }

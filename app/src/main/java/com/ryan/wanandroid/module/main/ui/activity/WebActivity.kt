@@ -11,6 +11,8 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.devdroid.common.core.router.Router
+import com.ryan.devdroid.common.core.web.HostInterceptUtils
+import com.ryan.devdroid.common.core.web.WebViewCallbackManager
 import com.ryan.devdroid.common.core.web.WebViewWrapper
 import com.ryan.devdroid.common.core.web.WebViewPool
 import com.ryan.devdroid.common.core.web.view.WebContainer
@@ -18,6 +20,8 @@ import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
 import com.ryan.devdroid.common.ext.hideKeyboard
 import com.ryan.devdroid.common.ext.openBrowser
+import com.ryan.wanandroid.module.main.dialog.ImagePreviewDialog
+import com.ryan.wanandroid.utils.SettingUtils
 import com.ryan.devdroid.common.ext.showKeyboard
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.widget.CollectView
@@ -186,10 +190,18 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
         val ivForward = vb.ivForward
         
         mWebViewWrapper = WebViewPool.instance.obtainHolder(this,vb.wc)
+            .setOnImageLongClick { imageUrl -> ImagePreviewDialog(this, imageUrl).show() }
+            .setUrlHostPolicy { host ->
+                when (SettingUtils.getInstance().urlInterceptType) {
+                    HostInterceptUtils.TYPE_ONLY_WHITE -> !HostInterceptUtils.isWhiteHost(host)
+                    HostInterceptUtils.TYPE_INTERCEPT_BLACK -> HostInterceptUtils.isBlackHost(host)
+                    else -> false
+                }
+            }
             .setOnPageTitleCallback { title ->
                 updateTitle()
                 vm.updateReadRecordTitle(mWebViewWrapper.url, title)
-            }.setOnPageLoadCallback(object : WebViewWrapper.OnPageLoadCallback {
+            }.setOnPageLoadCallback(object : WebViewCallbackManager.OnPageLoadCallback {
                 override fun onPageStarted() {
                     etTitle.clearFocus()
                     vm.addReadRecord(mWebViewWrapper.url, mWebViewWrapper.title, mWebViewWrapper.percent)
@@ -212,7 +224,7 @@ class WebActivity : BaseMvvmActivity(), SwipeBackAbility.OnlyEdge, SwipeBackAbil
                     ivBack.setImageResource(R.drawable.ic_close)
                 }
                 switchIconEnable(ivForward, mWebViewWrapper.canGoForward)
-            }.setOnPageProgressCallback(object : WebViewWrapper.OnPageProgressCallback {
+            }.setOnPageProgressCallback(object : WebViewCallbackManager.OnPageProgressCallback {
                 override fun onShowProgress() {}
                 override fun onProgressChanged(progress: Int) {}
                 override fun onHideProgress() {

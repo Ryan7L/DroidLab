@@ -188,7 +188,7 @@ class WebContainer @JvmOverloads constructor(
      * @param x 触摸点在容器坐标系下的 X 坐标(心形中心会对齐到该点)
      * @param y 触摸点在容器坐标系下的 Y 坐标(心形底部会对齐到该点,即动画从触摸点向上飘)
      */
-    fun showHeartAnim(x: Float, y: Float) {
+    private fun showHeartAnim(x: Float, y: Float) {
         val heartView = createHeartView()
         heartView.visibility = View.INVISIBLE
         heartView.post {

@@ -11,6 +11,7 @@ import androidx.viewpager.widget.PagerAdapter;
 
 import com.ryan.devdroid.common.core.web.WebViewWrapper;
 import com.ryan.devdroid.common.core.web.WebViewPool;
+import com.ryan.devdroid.common.core.web.WebViewCallbackManager;
 import com.ryan.devdroid.common.core.web.view.WebContainer;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.ArticleBean;
@@ -117,7 +118,7 @@ public class WebDialogPagerAdapter extends PagerAdapter {
                 .setAllowOpenOtherApp(false)
                 .setAllowOpenDownload(false)
                 .setAllowRedirect(false)
-                .setOverrideUrlInterceptor(new WebViewWrapper.OverrideUrlInterceptor() {
+                .setOverrideUrlInterceptor(new WebViewCallbackManager.OverrideUrlInterceptor() {
                     @Override
                     public boolean onOverrideUrl(String url) {
                         return true;

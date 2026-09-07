@@ -17,7 +17,7 @@ import java.security.MessageDigest
  * @param radius 圆角半径（像素）
  * @author Cuizhen
  */
-class RoundTransformation(@Px private val radius: Int) : BitmapTransformation() {
+class RoundTransformation(@param:Px private val radius: Int) : BitmapTransformation() {
 
     override fun transform(pool: BitmapPool, toTransform: Bitmap, outWidth: Int, outHeight: Int): Bitmap =
         roundCrop(pool, toTransform)

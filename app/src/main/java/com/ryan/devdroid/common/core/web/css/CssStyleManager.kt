@@ -75,24 +75,24 @@ object CssStyleManager {
      * @return 插入样式后的 HTML；若未找到 `<head>` 标签或对应主题没有可用 CSS，原样返回
      */
     fun addStyle(html: String, name: String): String {
-        val m = headPattern.matcher(html)
-        if (!m.find()) return html
+        val matcher = headPattern.matcher(html)
+        if (!matcher.find()) return html
         
-        val start = m.start(0)
-        val end = m.end(0)
-        val sb = StringBuilder()
-        sb.append(html, 0, start)
-        sb.append(m.group(1)) // <head ...> 开始标签本身
-        sb.append('\n')
+        val start = matcher.start(0)
+        val end = matcher.end(0)
+        val result = StringBuilder()
+        result.append(html, 0, start)
+        result.append(matcher.group(1)) // <head ...> 开始标签本身
+        result.append('\n')
         get(name)?.let { css ->
-            sb.append("<style>\n")
-            sb.append(css)
-            sb.append("\n</style>\n")
+            result.append("<style>\n")
+            result.append(css)
+            result.append("\n</style>\n")
         }
-        sb.append(m.group(2)) // <head> 原有内容
-        sb.append(m.group(3)) // </head> 结束标签
-        sb.append(html, end, html.length)
-        return sb.toString()
+        result.append(matcher.group(2)) // <head> 原有内容
+        result.append(matcher.group(3)) // </head> 结束标签
+        result.append(html, end, html.length)
+        return result.toString()
     }
     
     /**
@@ -105,21 +105,21 @@ object CssStyleManager {
      * @return 处理后的 HTML；若 HTML 中不存在 `<script>` 标签，原样返回
      */
     fun disableJsModifyCss(html: String): String {
-        val m = scriptPattern.matcher(html)
-        if (!m.find()) return html
+        val matcher = scriptPattern.matcher(html)
+        if (!matcher.find()) return html
         
-        val start = m.start(0)
-        val end = m.end(0)
-        val sb = StringBuilder()
-        sb.append(html, 0, start)
-        sb.append(m.group(1)) // <script ...> 开始标签
-        sb.append(m.group(2)) // 原有脚本内容
-        sb.append('\n')
-        sb.append(disableJsModifyCssScript)
-        sb.append('\n')
-        sb.append(m.group(3)) // </script> 结束标签
-        sb.append(html, end, html.length)
-        return sb.toString()
+        val start = matcher.start(0)
+        val end = matcher.end(0)
+        val result = StringBuilder()
+        result.append(html, 0, start)
+        result.append(matcher.group(1)) // <script ...> 开始标签
+        result.append(matcher.group(2)) // 原有脚本内容
+        result.append('\n')
+        result.append(disableJsModifyCssScript)
+        result.append('\n')
+        result.append(matcher.group(3)) // </script> 结束标签
+        result.append(html, end, html.length)
+        return result.toString()
     }
     
     /**
@@ -131,21 +131,21 @@ object CssStyleManager {
      */
     fun appendCssOnFirstStyle(html: String, name: String): String {
         val css = get(name) ?: return html
-        val m = stylePattern.matcher(html)
-        if (!m.find()) return html
+        val matcher = stylePattern.matcher(html)
+        if (!matcher.find()) return html
         
-        val start = m.start(0)
-        val end = m.end(0)
-        val sb = StringBuilder()
-        sb.append(html, 0, start)
-        sb.append(m.group(1)) // <style ...> 开始标签
-        sb.append(m.group(2)) // 原有样式内容
-        sb.append('\n')
-        sb.append(css)
-        sb.append('\n')
-        sb.append(m.group(3)) // </style> 结束标签
-        sb.append(html, end, html.length)
-        return sb.toString()
+        val start = matcher.start(0)
+        val end = matcher.end(0)
+        val result = StringBuilder()
+        result.append(html, 0, start)
+        result.append(matcher.group(1)) // <style ...> 开始标签
+        result.append(matcher.group(2)) // 原有样式内容
+        result.append('\n')
+        result.append(css)
+        result.append('\n')
+        result.append(matcher.group(3)) // </style> 结束标签
+        result.append(html, end, html.length)
+        return result.toString()
     }
     
     /**
