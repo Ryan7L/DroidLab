@@ -1,9 +1,6 @@
 package com.ryan.wanandroid.module.main.vm
 
-import android.util.Log
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.common.utils.AppContextHolder
-import com.ryan.devdroid.common.utils.AppManager
 import com.ryan.devdroid.common.utils.ThemeManager
 import com.ryan.devdroid.data.local.WanDb
 import com.ryan.devdroid.data.mapper.toModel

@@ -1,9 +1,15 @@
 package com.ryan.devdroid.common.core.web.wan.network
 
 import android.text.TextUtils
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils.BLACK_HOST
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils.TYPE_INTERCEPT_BLACK
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils.TYPE_NOTHING
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils.TYPE_ONLY_WHITE
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils.WHITE_HOST
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils.WHITE_HOST_SET
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils.isWhiteHost
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.model.HostEntity
 import com.ryan.wanandroid.utils.SettingUtils
 
 /**

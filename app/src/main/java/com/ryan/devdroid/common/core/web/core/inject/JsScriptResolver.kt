@@ -1,7 +1,7 @@
 package com.ryan.devdroid.common.core.web.core.inject
 
-import com.ryan.devdroid.common.core.web.core.cache.Cache
 import com.ryan.devdroid.common.core.web.core.RequestScope
+import com.ryan.devdroid.common.core.web.core.cache.Cache
 import com.ryan.devdroid.common.core.web.core.model.WebRequestContext
 
 /**

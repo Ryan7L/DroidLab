@@ -3,6 +3,11 @@ package com.ryan.devdroid.common.core.web.wan.cache
 import com.ryan.devdroid.common.core.web.core.cache.BaseDiskCache
 import com.ryan.devdroid.common.core.web.core.network.WebHttpClient
 import com.ryan.devdroid.common.core.web.core.network.WebHttpClient.stringRespBody
+import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager.autoPrefetchEnabled
+import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager.get
+import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager.save
+import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager.submit
+import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager.submitJobs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

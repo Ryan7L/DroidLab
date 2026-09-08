@@ -1,22 +1,22 @@
 package com.ryan.devdroid.common.core.web.wan.plugin
 
-import android.net.Uri
-import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager
-import com.ryan.devdroid.common.core.web.wan.cache.ReadingModeManager
-import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager
+import androidx.core.net.toUri
 import com.ryan.devdroid.common.core.web.core.RequestScope
-import com.ryan.devdroid.common.core.web.core.network.WebHttpClient
-import com.ryan.devdroid.common.core.web.core.network.WebHttpClient.stringRespBody
 import com.ryan.devdroid.common.core.web.core.model.WebBody
 import com.ryan.devdroid.common.core.web.core.model.WebRequestContext
 import com.ryan.devdroid.common.core.web.core.model.WebResponse
+import com.ryan.devdroid.common.core.web.core.network.WebHttpClient
+import com.ryan.devdroid.common.core.web.core.network.WebHttpClient.stringRespBody
 import com.ryan.devdroid.common.core.web.core.plugin.WebViewPlugin
+import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager
+import com.ryan.devdroid.common.core.web.wan.cache.ReadingModeManager
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager
 import okhttp3.Call
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
-import androidx.core.net.toUri
+
 /**
  * 阅读模式插件
  *

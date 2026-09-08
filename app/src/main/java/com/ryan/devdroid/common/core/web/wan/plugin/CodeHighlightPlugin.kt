@@ -5,7 +5,6 @@ import android.webkit.WebView
 import com.ryan.devdroid.common.core.web.core.RequestScope
 import com.ryan.devdroid.common.core.web.core.cache.Cache
 import com.ryan.devdroid.common.core.web.core.inject.EvaluateJavascriptExecutor
-import com.ryan.devdroid.common.core.web.core.model.FrameScope
 import com.ryan.devdroid.common.core.web.core.inject.InjectionStage
 import com.ryan.devdroid.common.core.web.core.inject.JsExecutor
 import com.ryan.devdroid.common.core.web.core.inject.JsInjectionPlanner
@@ -15,6 +14,7 @@ import com.ryan.devdroid.common.core.web.core.inject.JsRuleMatcher
 import com.ryan.devdroid.common.core.web.core.inject.JsRuleRepository
 import com.ryan.devdroid.common.core.web.core.inject.JsScriptResolver
 import com.ryan.devdroid.common.core.web.core.inject.TextFetcher
+import com.ryan.devdroid.common.core.web.core.model.FrameScope
 import com.ryan.devdroid.common.core.web.core.model.WebRequestContext
 import com.ryan.devdroid.common.core.web.core.model.WebResponse
 import com.ryan.devdroid.common.core.web.core.plugin.WebViewPlugin

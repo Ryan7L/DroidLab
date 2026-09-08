@@ -9,6 +9,7 @@ import android.text.TextUtils
 import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.widget.FrameLayout
@@ -18,12 +19,12 @@ import androidx.core.net.toUri
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.ryan.devdroid.common.core.web.core.WebViewCallbackManager
+import com.ryan.devdroid.common.core.web.core.model.HitResult
 import com.ryan.devdroid.common.core.web.core.plugin.WebViewPluginDispatcher
-import com.ryan.devdroid.common.core.web.wan.client.WanWebChromeClient
-import com.ryan.devdroid.common.core.web.wan.client.WanWebViewClient
 import com.ryan.devdroid.common.core.web.core.view.PoolableWebView
 import com.ryan.devdroid.common.core.web.core.view.WebContainer
-import com.ryan.devdroid.common.core.web.core.model.HitResult
+import com.ryan.devdroid.common.core.web.wan.client.WanWebChromeClient
+import com.ryan.devdroid.common.core.web.wan.client.WanWebViewClient
 import com.ryan.devdroid.common.utils.CookieHelper
 import com.ryan.devdroid.common.utils.ResUtils
 import com.ryan.devdroid.common.utils.ThemeManager
@@ -32,7 +33,6 @@ import me.zhanghai.android.materialprogressbar.MaterialProgressBar
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import android.webkit.CookieManager
 
 /**
  * WebView 包装管理类 — 业务页面与 WebView 之间的门面（Facade）。

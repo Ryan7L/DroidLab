@@ -7,6 +7,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import com.ryan.devdroid.common.utils.ActivityStackManager.activityStack
+import com.ryan.devdroid.common.utils.ActivityStackManager.addListener
+import com.ryan.devdroid.common.utils.ActivityStackManager.addListenerFor
 import com.ryan.devdroid.common.utils.ActivityStackManager.backToActivity
 import com.ryan.devdroid.common.utils.ActivityStackManager.backToActivityInternal
 import com.ryan.devdroid.common.utils.ActivityStackManager.findActivity
@@ -16,7 +18,12 @@ import com.ryan.devdroid.common.utils.ActivityStackManager.finishActivityInterna
 import com.ryan.devdroid.common.utils.ActivityStackManager.finishAll
 import com.ryan.devdroid.common.utils.ActivityStackManager.finishAllExcept
 import com.ryan.devdroid.common.utils.ActivityStackManager.init
+import com.ryan.devdroid.common.utils.ActivityStackManager.lifecycleCallbacks
+import com.ryan.devdroid.common.utils.ActivityStackManager.listenerEntries
+import com.ryan.devdroid.common.utils.ActivityStackManager.popActivity
 import com.ryan.devdroid.common.utils.ActivityStackManager.pushActivity
+import com.ryan.devdroid.common.utils.ActivityStackManager.removeListener
+import com.ryan.devdroid.common.utils.ActivityStackManager.topActivity
 import java.lang.ref.WeakReference
 import java.util.ArrayDeque
 import java.util.concurrent.CopyOnWriteArrayList

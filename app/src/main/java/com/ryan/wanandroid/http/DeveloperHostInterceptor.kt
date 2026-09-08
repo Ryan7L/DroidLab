@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.http
 
+import com.ryan.wanandroid.http.DeveloperHostInterceptor.Companion.DEVELOPER_HOST
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor

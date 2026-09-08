@@ -9,10 +9,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.PagerAdapter;
 
-import com.ryan.devdroid.common.core.web.wan.WebViewWrapper;
-import com.ryan.devdroid.common.core.web.core.WebViewPool;
 import com.ryan.devdroid.common.core.web.core.WebViewCallbackManager;
+import com.ryan.devdroid.common.core.web.core.WebViewPool;
 import com.ryan.devdroid.common.core.web.core.view.WebContainer;
+import com.ryan.devdroid.common.core.web.wan.WebViewWrapper;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.ArticleBean;
 

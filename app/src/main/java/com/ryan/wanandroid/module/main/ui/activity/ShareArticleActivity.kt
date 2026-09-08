@@ -7,8 +7,8 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.net.toUri
 import androidx.core.widget.addTextChangedListener
-import com.ryan.devdroid.common.core.web.wan.WebViewWrapper
 import com.ryan.devdroid.common.core.web.core.WebViewPool
+import com.ryan.devdroid.common.core.web.wan.WebViewWrapper
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.hideKeyboard
 import com.ryan.devdroid.common.ext.viewBinding

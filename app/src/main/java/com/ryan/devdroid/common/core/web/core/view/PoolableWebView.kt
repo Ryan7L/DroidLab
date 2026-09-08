@@ -3,8 +3,6 @@ package com.ryan.devdroid.common.core.web.core.view
 import android.content.Context
 import android.content.MutableContextWrapper
 import android.util.AttributeSet
-import android.view.MotionEvent
-import android.view.View
 import android.webkit.WebView
 import androidx.core.view.ScrollingView
 import java.util.concurrent.CopyOnWriteArrayList

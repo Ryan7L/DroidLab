@@ -2,7 +2,6 @@ package com.ryan.devdroid.common.core.pagin
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.common.utils.logger
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

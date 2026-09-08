@@ -2,9 +2,9 @@ package com.ryan.devdroid.common.core.web.core.plugin
 
 import android.webkit.WebView
 import com.ryan.devdroid.common.core.web.core.RequestScope
+import com.ryan.devdroid.common.core.web.core.inject.EvaluateJavascriptExecutor
 import com.ryan.devdroid.common.core.web.core.inject.InjectionStage
 import com.ryan.devdroid.common.core.web.core.inject.JsExecutor
-import com.ryan.devdroid.common.core.web.core.inject.EvaluateJavascriptExecutor
 import com.ryan.devdroid.common.core.web.core.inject.JsInjectionPlanner
 import com.ryan.devdroid.common.core.web.core.model.WebRequestContext
 import com.ryan.devdroid.common.core.web.core.model.WebResponse

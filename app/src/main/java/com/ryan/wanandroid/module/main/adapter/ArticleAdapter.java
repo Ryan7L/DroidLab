@@ -16,7 +16,6 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
-import com.ryan.devdroid.common.core.web.wan.cache.HtmlCacheManager;
 import com.ryan.devdroid.common.ext.StringExtKt;
 import com.ryan.devdroid.common.utils.ImageLoader;
 import com.ryan.devdroid.common.widget.BravhLoadMoreView;

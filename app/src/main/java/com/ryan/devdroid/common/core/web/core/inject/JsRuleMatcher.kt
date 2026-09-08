@@ -1,7 +1,7 @@
 package com.ryan.devdroid.common.core.web.core.inject
 
-import com.ryan.devdroid.common.core.web.core.model.FrameType
 import com.ryan.devdroid.common.core.web.core.model.FrameScope
+import com.ryan.devdroid.common.core.web.core.model.FrameType
 import com.ryan.devdroid.common.core.web.core.model.WebRequestContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern

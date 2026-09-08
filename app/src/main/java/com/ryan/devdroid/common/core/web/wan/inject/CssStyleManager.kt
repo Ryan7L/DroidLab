@@ -1,6 +1,14 @@
 package com.ryan.devdroid.common.core.web.wan.inject
 
 import com.ryan.devdroid.common.core.web.core.network.WebHttpClient
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.FILE_CACHE_TTL_MS
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.addStyle
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.disableJsModifyCss
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.disableJsModifyCssScript
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.get
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.getFromFile
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.getFromNet
+import com.ryan.devdroid.common.core.web.wan.inject.CssStyleManager.memoryCache
 import com.ryan.devdroid.common.ext.filesDirectory
 import com.ryan.devdroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.common.Constant

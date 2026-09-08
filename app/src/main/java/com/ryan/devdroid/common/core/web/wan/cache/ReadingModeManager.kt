@@ -1,5 +1,6 @@
 package com.ryan.devdroid.common.core.web.wan.cache
 
+import com.ryan.devdroid.common.core.web.wan.cache.ReadingModeManager.setup
 import com.ryan.wanandroid.http.WanApi
 import com.ryan.wanandroid.model.WebArticleUrlRegexBean
 import per.goweii.rxhttp.request.RxRequest

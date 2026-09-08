@@ -8,7 +8,6 @@ import com.bumptech.glide.integration.okhttp3.OkHttpUrlLoader
 import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.module.AppGlideModule
 import okhttp3.OkHttpClient
-import per.goweii.rxhttp.request.utils.HttpsCompat
 import java.io.InputStream
 
 /**
