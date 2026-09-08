@@ -220,7 +220,7 @@
             android:name="com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.wanandroid.module.mine.ui.activity.SettingActivity"
+            android:name="com.ryan.devdroid.ui.mine.ui.activity.SettingActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.wanandroid.module.mine.ui.activity.AboutActivity"

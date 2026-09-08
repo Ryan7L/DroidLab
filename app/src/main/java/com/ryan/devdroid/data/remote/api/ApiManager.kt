@@ -16,7 +16,7 @@ object ApiManager {
         POETRY_HOST to "https://api.songzixian.com/api/",
         WAN_ANDROID_HOST to "https://wanandroid.com/",
         DEVELOPER_HOST to "https://gitee.com/goweii/WanAndroidServer/raw/master/",
-        TRENDING_HOST to "https://orz.ai/api/v1/",
+        TRENDING_HOST to "https://news.orz.ai/api/v1/",
        
     )
 

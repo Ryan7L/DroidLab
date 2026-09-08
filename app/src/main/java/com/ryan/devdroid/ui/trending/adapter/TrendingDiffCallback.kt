@@ -3,7 +3,7 @@ package com.ryan.devdroid.ui.trending.adapter
 import androidx.recyclerview.widget.DiffUtil
 import com.ryan.devdroid.domain.model.TrendingModel
 
-class TrendingDiffCallback(): DiffUtil.ItemCallback<TrendingModel>() {
+class TrendingDiffCallback : DiffUtil.ItemCallback<TrendingModel>() {
     /**
      * 判断两个 item 是否代表"同一条数据"（身份判断，不是内容判断）。
      *

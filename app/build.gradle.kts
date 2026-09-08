@@ -323,7 +323,7 @@ dependencies {
     
     implementation(libs.shadowlayout)
     
-    implementation(libs.bouncescrollview)
+//    implementation(libs.bouncescrollview)
     implementation(libs.ponyo.log)
     implementation(libs.ponyo.crash)
     implementation(libs.actionbarex)

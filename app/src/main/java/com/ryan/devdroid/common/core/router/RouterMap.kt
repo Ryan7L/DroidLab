@@ -4,11 +4,11 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import com.ryan.devdroid.common.utils.AppContextHolder
+import com.ryan.devdroid.ui.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.module.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.module.main.ui.activity.ArticleListActivity
 import com.ryan.wanandroid.module.main.ui.activity.WebActivity
 import com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity
-import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity
 
 /**
  * 页面路由表：把一个"路径"映射到具体的 Activity，并负责拼装跳转 url / 发起跳转。

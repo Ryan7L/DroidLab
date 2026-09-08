@@ -12,6 +12,7 @@ import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ImageLoader
 import com.ryan.devdroid.ui.mine.ui.activity.RecordActivity
+import com.ryan.devdroid.ui.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
@@ -28,7 +29,6 @@ import com.ryan.wanandroid.module.mine.ui.activity.CollectionActivity
 import com.ryan.wanandroid.module.mine.ui.activity.MessageActivity
 import com.ryan.wanandroid.module.mine.ui.activity.MineShareActivity
 import com.ryan.wanandroid.module.mine.ui.activity.OpenActivity
-import com.ryan.wanandroid.module.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.module.mine.ui.activity.UserInfoActivity
 import com.ryan.wanandroid.module.mine.vm.MineViewModel
 import com.ryan.wanandroid.utils.UserUtils
