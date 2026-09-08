@@ -20,7 +20,7 @@
         android:layout_alignParentBottom="true"
         android:overScrollMode="never">
 
-        <com.ryan.devdroid.common.core.web.view.WebContainer
+        <com.ryan.devdroid.common.core.web.core.view.WebContainer
             android:id="@+id/wc"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

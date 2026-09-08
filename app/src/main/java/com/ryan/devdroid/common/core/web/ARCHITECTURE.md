@@ -1,7 +1,7 @@
 # Web 模块架构文档
 
 > 位置：`com.ryan.devdroid.common.core.web`
-> 最后更新：2026-09-07
+> 最后更新：2026-09-08
 
 ## 1. 概述
 
@@ -12,7 +12,9 @@ Web 模块是 WanAndroid 客户端的 WebView 基础设施层，提供：
 - **页面生命周期管理**：进度条、标题同步、滚动监听、全屏视频
 - **通用缓存框架**：内存 → 磁盘两级缓存，用于 HTML/CSS/图片资源
 
-模块共 **34 个文件**，按职责分为 10 个子包。
+模块采用 **core/wan 分层架构**：
+- **core 层**：通用框架，可跨项目复用
+- **wan 层**：WanAndroid 业务实现
 
 ---
 
@@ -20,69 +22,388 @@ Web 模块是 WanAndroid 客户端的 WebView 基础设施层，提供：
 
 ```
 web/
-├── WebViewWrapper.kt              ← 业务页面的入口门面（Facade）
-├── WebViewPool.kt                 ← WebView 实例池 + Wrapper 工厂
-├── WebViewCallbackManager.kt      ← 所有回调接口的集中定义
-├── HitResult.kt                   ← 长按命中测试结果的类型安全封装
-├── HostInterceptUtils.kt          ← URL 域名白名单/黑名单拦截策略
+├── ARCHITECTURE.md
 │
-├── plugin/                        ← ★ 插件系统（核心扩展点）
-│   ├── WebViewPlugin.kt           ← 插件接口定义
-│   ├── WebViewPluginDispatcher.kt ← 插件注册与按优先级分发
-│   ├── ReadingModePlugin.kt       ← 阅读模式插件（HTML 改写 + CSS 注入）
-│   ├── JsInjectionPlugin.kt       ← JS 脚本注入插件（页面生命周期钩子）
-│   └── ResCachePlugin.kt          ← 静态资源缓存插件（CSS + 图片）
+├── core/                              ← ★ 通用框架层（可跨项目复用）
+│   ├── RequestScope.kt                ← 可取消任务的注册与统一取消
+│   ├── WebViewPool.kt                 ← WebView 实例池 + Wrapper 工厂
+│   ├── WebViewCallbackManager.kt      ← 所有回调接口的集中定义 + 插件分发器自动接线
+│   │
+│   ├── model/                         ← 数据模型
+│   │   ├── WebRequestContext.kt       ← 统一的请求上下文
+│   │   ├── WebResponse.kt            ← 统一的响应抽象（Text/Bytes/Stream）
+│   │   └── HitResult.kt              ← 长按命中测试结果的类型安全封装
+│   │
+│   ├── cache/                         ← 缓存基础设施
+│   │   ├── Cache.kt                   ← 通用缓存接口 + TwoLevelCache
+│   │   ├── BaseDiskCache.kt           ← DiskLruCache 通用封装
+│   │   └── UriExt.kt                  ← URI 扩展函数
+│   │
+│   ├── plugin/                        ← 插件系统
+│   │   ├── WebViewPlugin.kt           ← 插件接口定义
+│   │   ├── WebViewPluginDispatcher.kt ← 插件注册与按优先级分发
+│   │   └── JsInjectionPlugin.kt       ← JS 注入插件（使用 inject/ 基础设施）
+│   │
+│   ├── inject/                        ← JS 注入基础设施
+│   │   ├── JsInjectionRule.kt         ← 注入规则模型（id/urlRegex/stage/payload）
+│   │   ├── JsRuleRepository.kt        ← 规则仓库接口
+│   │   ├── JsRuleMatcher.kt           ← 规则匹配器（正则 + frame 范围）
+│   │   ├── JsScriptResolver.kt        ← 脚本解析器（内联/远端）
+│   │   ├── JsInjectionPlanner.kt      ← 注入计划器（组合 Repository + Matcher + Resolver）
+│   │   ├── JsInjectionManager.kt      ← 注入执行器（JsExecutor 接口 + EvaluateJavascriptExecutor）
+│   │   ├── TextFetcher.kt             ← 文本抓取器接口
+│   │   └── TextTransformer.kt         ← 文本变换器 + HTML 注入工具
+│   │
+│   ├── network/                       ← 网络基础设施
+│   │   └── WebHttpClient.kt           ← 资源抓取专用 OkHttp 客户端
+│   │
+│   └── view/                          ← 自定义 View
+│       ├── WebContainer.kt            ← WebView 容器（双击点赞 + IConsecutiveScroller）
+│       └── PoolableWebView.kt        ← 可池化的 WebView（支持 Context 替换）
 │
-├── client/                        ← WebView 回调实现
-│   ├── WanWebChromeClient.kt      ← WebChromeClient（标题/进度条/全屏视频）
-│   └── WanWebViewClient.kt       ← WebViewClient（URL 拦截/资源拦截）
-│
-├── model/                         ← 数据模型
-│   ├── WebRequestContext.kt       ← 统一的请求上下文
-│   └── WebResponse.kt            ← 统一的响应抽象（Text/Bytes/Stream）
-│
-├── dispatch/                      ← 请求作用域管理
-│   └── RequestScope.kt           ← 可取消任务的注册与统一取消
-│
-├── cache/                         ← 缓存层
-│   ├── Cache.kt                   ← 通用缓存接口 + TwoLevelCache
-│   ├── BaseDiskCache.kt           ← DiskLruCache 通用封装
-│   ├── HtmlCacheManager.kt       ← 文章 HTML 磁盘缓存
-│   ├── ResCacheManager.kt        ← CSS 资源两级缓存（内存 + 磁盘）
-│   ├── ImageCacheManager.kt      ← 图片缓存（基于 Glide 磁盘缓存）
-│   ├── ReadingModeManager.kt     ← 阅读模式 URL 规则管理（服务端配置）
-│   └── UriExt.kt                  ← URI 扩展函数
-│
-├── fetch/                         ← 数据获取抽象
-│   └── TextFetcher.kt            ← 文本抓取器 + 带缓存的文本来源
-│
-├── transform/                     ← 内容变换
-│   └── TextTransformer.kt        ← 文本变换器 + HTML 注入工具
-│
-├── inject/                        ← JS 注入系统
-│   ├── JsInjectionRule.kt        ← 注入规则模型（服务端下发）
-│   ├── JsRuleRepository.kt       ← 规则仓库接口
-│   ├── JsRuleMatcher.kt          ← 规则匹配器（正则 + frame 范围）
-│   ├── JsScriptResolver.kt       ← 脚本解析器（内联/远端）
-│   ├── JsInjectionPlanner.kt     ← 注入计划器（过滤 + 排序）
-│   └── JsInjectionManager.kt     ← 注入执行器（evaluateJavascript）
-│
-├── css/                           ← CSS 管理
-│   └── CssStyleManager.kt        ← CSS 样式管理（三级缓存 + HTML 注入）
-│
-├── interceptor/                   ← 网络层
-│   └── WebHttpClient.kt          ← 资源抓取专用 OkHttp 客户端
-│
-└── view/                          ← 自定义 View
-    ├── WebContainer.kt            ← WebView 容器（双击点赞 + IConsecutiveScroller）
-    └── PoolableWebView.kt        ← 可池化的 WebView（支持 Context 替换）
+└── wan/                               ← ★ WanAndroid 业务实现层
+    ├── WebViewWrapper.kt              ← 业务页面的入口门面（Facade）
+    │
+    ├── plugin/                        ← 业务插件
+    │   ├── ReadingModePlugin.kt       ← 阅读模式插件（intercept 路径）
+    │   ├── ResCachePlugin.kt          ← 资源缓存插件（intercept 路径）
+    │   └── CodeHighlightPlugin.kt     ← 代码高亮插件（injection 路径，使用 core inject 基础设施）
+    │
+    ├── cache/                         ← 业务缓存
+    │   ├── HtmlCacheManager.kt        ← 文章 HTML 磁盘缓存
+    │   ├── ResCacheManager.kt         ← CSS 资源两级缓存
+    │   ├── ImageCacheManager.kt       ← 图片缓存（基于 Glide）
+    │   └── ReadingModeManager.kt      ← 阅读模式 URL 规则管理
+    │
+    ├── inject/                        ← 业务注入
+    │   └── CssStyleManager.kt         ← 阅读模式 CSS 样式管理
+    │
+    ├── client/                        ← WebView 回调实现
+    │   ├── WanWebViewClient.kt        ← WebViewClient（自动转发生命周期给插件分发器）
+    │   └── WanWebChromeClient.kt      ← WebChromeClient（标题/进度条/全屏视频）
+    │
+    └── network/                       ← 业务网络
+        └── HostInterceptUtils.kt      ← URL 域名白名单/黑名单拦截策略
 ```
 
 ---
 
-## 3. 核心流程
+## 3. 分层原则
 
-### 3.1 WebView 创建与使用
+### 3.1 Core 层（通用框架）
+
+**不依赖任何 WanAndroid 业务代码**，可直接复制到其他项目使用。
+
+包含：
+- 插件系统接口、分发器、JS 注入插件
+- JS/CSS 注入基础设施（规则模型、匹配器、计划器、执行器）
+- 缓存接口与通用实现
+- 数据模型（请求上下文、响应抽象）
+- 网络客户端
+- WebView 容器、池化、回调管理
+
+### 3.2 Wan 层（业务实现）
+
+**依赖 Core 层**，实现 WanAndroid 特定的业务逻辑。
+
+包含：
+- 业务插件（阅读模式、资源缓存、代码高亮）
+- 业务缓存（HTML、CSS、图片、阅读模式规则）
+- WanAndroid 特定的 WebViewClient/WebChromeClient
+- 域名拦截策略（依赖 SettingUtils）
+- Cookie 同步逻辑
+
+---
+
+## 4. 插件系统
+
+### 4.1 接口定义
+
+```kotlin
+// core/plugin/WebViewPlugin.kt
+interface WebViewPlugin {
+    val name: String                    // 插件名称
+    val priority: Int                   // 越大越先执行
+    var enabled: Boolean                // 动态开关
+
+    // ─── intercept 路径：拦截资源请求，返回替换内容 ───
+    fun match(ctx: WebRequestContext): Boolean
+    fun intercept(ctx: WebRequestContext, scope: RequestScope): WebResponse?
+
+    // ─── injection 路径：页面加载完成后注入 JS/CSS ───
+    fun onPageStarted(webView: WebView, url: String) {}
+    fun onPageFinished(webView: WebView, url: String) {}
+
+    // ─── 清理 ───
+    fun cancel() {}
+}
+```
+
+**只实现一个接口，不用选路径。重写哪些方法就走哪条路径。**
+
+### 4.2 两条路径
+
+| 路径 | 时机 | 效果 | 适合场景 |
+|------|------|------|----------|
+| **intercept** | `shouldInterceptRequest`，资源请求阶段 | 原始内容**从未到达** WebView，你完全替换 | 替换页面内容、缓存加速、拦截广告 |
+| **injection** | `onPageFinished`，页面加载完成后 | 原始页面**已渲染**，你在它基础上叠加 | 注入高亮、注入统计、注入自定义样式 |
+
+**选择依据：想让原始内容消失 → intercept；想在原始内容上加东西 → injection。**
+
+### 4.3 两条路径可以同时使用
+
+```kotlin
+class MyHybridPlugin : WebViewPlugin {
+    // intercept 路径：拦截 HTML
+    override fun match(...) = url.contains("article")
+    override fun intercept(...) = WebResponse(...)    // 替换 HTML
+
+    // injection 路径：追加 JS
+    override fun onPageFinished(webView, url) {
+        webView.evaluateJavascript("...")             // 再追加 JS
+    }
+}
+```
+
+### 4.4 内置插件
+
+| 插件 | priority | 层级 | 路径 | 职责 |
+|------|----------|------|------|------|
+| `ReadingModePlugin` | 100 | wan | intercept | 拦截 HTML 页面，注入阅读模式 CSS 后返回 |
+| `JsInjectionPlugin` | 90 | core | injection | 在页面生命周期中注入 JS 脚本（框架模板，需实现 JsRuleRepository） |
+| `CodeHighlightPlugin` | 70 | wan | injection | 注入 highlight.js 为代码块添加语法高亮 |
+| `ResCachePlugin` | 50 | wan | intercept | 缓存 CSS 和图片资源，加速加载 |
+
+### 4.5 JS 注入基础设施（core/inject/）
+
+做 JS 注入的插件应使用 core 层的注入基础设施，不要直接调 `evaluateJavascript`：
+
+```
+JsRuleRepository          提供规则（服务端/本地硬编码）
+JsRuleMatcher             匹配规则（URL 正则 + frame 范围 + 注入时机）
+JsScriptResolver          解析脚本（内联脚本 / 远端 URL → 脚本内容）
+JsInjectionPlanner        组合以上三者，输出待执行的脚本列表
+JsExecutor                执行脚本（默认 EvaluateJavascriptExecutor）
+```
+
+**示例：CodeHighlightPlugin 的组装方式**
+
+```kotlin
+class CodeHighlightPlugin : WebViewPlugin {
+    private val repository = CodeHighlightRuleRepository()  // 本地硬编码规则
+    private val planner = JsInjectionPlanner(
+        repository = repository,
+        matcher = JsRuleMatcher(),
+        resolver = JsScriptResolver(NoOpCache(), TextFetcher { _, _ -> null }),
+    )
+
+    override fun onPageFinished(webView: WebView, url: String) {
+        val ctx = buildPageContext(url)
+        val scripts = planner.plan(ctx, RequestScope(), InjectionStage.PAGE_FINISHED)
+        scripts.forEach { EvaluateJavascriptExecutor.execute(webView, it) }
+    }
+}
+```
+
+### 4.6 JsInjectionPlugin 使用方式
+
+`JsInjectionPlugin` 是 core 层提供的 JS 注入插件模板，**需要实现 `JsRuleRepository` 才能使用**。
+
+**用法一：本地硬编码规则**
+
+```kotlin
+// 1. 实现 JsRuleRepository
+class MyRuleRepository : JsRuleRepository {
+    private val rules = listOf(
+        JsInjectionRule(
+            id = "hide_ads_banner",
+            enabled = true,
+            priority = 0,
+            urlRegex = "https?://.*",               // 匹配所有页面
+            frameScope = FrameScope.MAIN_FRAME_ONLY,
+            stage = InjectionStage.PAGE_FINISHED,
+            payload = JsPayload.Inline("""
+                document.querySelectorAll('.ad-banner').forEach(el => el.remove());
+            """.trimIndent()),
+        ),
+        JsInjectionRule(
+            id = "dark_scrollbar",
+            enabled = true,
+            priority = 1,
+            urlRegex = ".*blog\\.csdn\\.net.*",     // 只匹配 CSDN
+            stage = InjectionStage.DOCUMENT_START,
+            payload = JsPayload.Inline("""
+                document.documentElement.style.setProperty('color-scheme', 'dark');
+            """.trimIndent()),
+        ),
+    )
+    override fun getRules() = rules
+    override fun refresh() { /* 硬编码规则，无需刷新 */ }
+}
+
+// 2. 组装 JsInjectionPlugin 并注册
+val planner = JsInjectionPlanner(
+    repository = MyRuleRepository(),
+    matcher = JsRuleMatcher(),
+    resolver = JsScriptResolver(NoOpCache(), TextFetcher { _, _ -> null }),
+)
+
+mPluginDispatcher = WebViewPluginDispatcher().apply {
+    register(ReadingModePlugin())
+    register(JsInjectionPlugin(planner))   // ← 注册
+    register(CodeHighlightPlugin())
+    register(ResCachePlugin())
+}
+```
+
+**用法二：从服务端拉取规则**
+
+```kotlin
+// 1. 实现 JsRuleRepository，内部从 API 拉取规则并缓存
+class RemoteRuleRepository(private val apiService: WanApi) : JsRuleRepository {
+    @Volatile
+    private var cachedRules: List<JsInjectionRule> = emptyList()
+
+    override fun getRules() = cachedRules
+
+    override fun refresh() {
+        RxRequest.create(apiService.jsInjectionRules)
+            .request(object : RxRequest.ResultCallback<List<JsRuleDto>> {
+                override fun onSuccess(code: Int, data: List<JsRuleDto>) {
+                    cachedRules = data.map { it.toRule() }
+                }
+                override fun onFailed(code: Int, msg: String) {}
+            })
+    }
+}
+
+// 2. 需要真正的缓存和 fetcher（用于 Remote payload）
+val resolver = JsScriptResolver(
+    remoteScriptCache = TwoLevelCache(memoryLruCache, diskCache),
+    remoteFetcher = TextFetcher { ctx, scope ->
+        WebHttpClient.request(ctx.url).stringRespBody()
+    },
+)
+
+// 3. 组装并注册
+val planner = JsInjectionPlanner(
+    repository = RemoteRuleRepository(apiService),
+    matcher = JsRuleMatcher(),
+    resolver = resolver,
+)
+mPluginDispatcher.register(JsInjectionPlugin(planner))
+```
+
+**JsInjectionRule 字段说明：**
+
+| 字段 | 类型 | 说明 | 示例 |
+|------|------|------|------|
+| `id` | String | 规则唯一标识 | `"hide_ads"` |
+| `enabled` | Boolean | 开关 | `true` |
+| `priority` | Int | 多条规则排序，越大越先执行 | `0` |
+| `urlRegex` | String | 匹配页面 URL 的正则 | `".*csdn\\.net.*"` |
+| `frameScope` | FrameScope | `MAIN_FRAME_ONLY` / `SUB_FRAMES_ONLY` / `ALL_FRAMES` | `MAIN_FRAME_ONLY` |
+| `stage` | InjectionStage | `DOCUMENT_START` / `DOM_READY` / `PAGE_FINISHED` | `PAGE_FINISHED` |
+| `payload` | JsPayload | `Inline("...")` 或 `Remote("https://...")` | `Inline("...")` |
+| `version` | String? | 远端脚本的缓存版本号 | `"1.0.0"` |
+
+**CodeHighlightPlugin 的组装方式可作为参考（见 `wan/plugin/CodeHighlightPlugin.kt`）。**
+
+### 4.7 自定义插件示例
+
+```kotlin
+// intercept 路径：拦截广告
+class AdBlockPlugin : WebViewPlugin {
+    override val name = "AdBlock"
+    override val priority = 60
+    override var enabled = true
+
+    private val adDomains = listOf("ads.example.com", "tracker.example.com")
+
+    override fun match(ctx: WebRequestContext): Boolean {
+        val host = ctx.url.toUri().host ?: return false
+        return adDomains.any { host.contains(it) }
+    }
+
+    override fun intercept(ctx: WebRequestContext, scope: RequestScope): WebResponse {
+        // 返回空响应，阻止广告加载
+        return WebResponse("text/plain", "utf-8", WebBody.Text(""))
+    }
+}
+
+// injection 路径：注入自定义脚本
+class MyScriptPlugin : WebViewPlugin {
+    override val name = "MyScript"
+    override val priority = 80
+    override var enabled = true
+
+    override fun match(ctx: WebRequestContext) = false
+    override fun intercept(ctx: WebRequestContext, scope: RequestScope) = null
+
+    override fun onPageFinished(webView: WebView, url: String) {
+        webView.evaluateJavascript("console.log('hello from plugin')", null)
+    }
+}
+
+// 注册
+val dispatcher = WebViewPluginDispatcher().apply {
+    register(ReadingModePlugin())
+    register(AdBlockPlugin())
+    register(CodeHighlightPlugin())
+    register(ResCachePlugin())
+}
+```
+
+### 4.8 优先级建议
+
+| 区间 | 用途 | 说明 |
+|------|------|------|
+| 100+ | HTML 改写 | 阅读模式等，会截断后续 intercept 插件 |
+| 70-99 | 内容注入 | JS/CSS 注入等 |
+| 40-69 | 资源缓存 / 广告拦截 | CSS/图片缓存、广告拦截等 |
+| 0-39 | 兜底逻辑 | 日志、统计等 |
+
+---
+
+## 5. 插件生命周期自动接线
+
+插件的 `onPageStarted` / `onPageFinished` **无需手动调用**，由 `WanWebViewClient` 自动转发生给 `WebViewPluginDispatcher`。
+
+**接线方式：**
+
+```kotlin
+// 1. 创建 dispatcher，注册插件
+val dispatcher = WebViewPluginDispatcher().apply {
+    register(ReadingModePlugin())
+    register(CodeHighlightPlugin())
+    register(ResCachePlugin())
+}
+
+// 2. 通过 builder 注入 dispatcher，生命周期自动接线
+WebViewPool.instance.obtainHolder(activity, container)
+    .setPluginDispatcher(dispatcher)    // ← 一行搞定
+    .loadUrl(url)
+```
+
+**内部链路：**
+
+```
+系统回调
+  → WanWebViewClient.onPageFinished(view, url)
+    → callbacks.onPageLoadCallback?.onPageFinished()        // 业务回调（Activity 设置的）
+    → callbacks.pluginDispatcher?.onPageFinished(view, url)  // 插件回调（自动）
+      → dispatcher 广播给所有已启用的插件
+        → CodeHighlightPlugin.onPageFinished(webView, url)
+          → JsInjectionPlanner.plan() → JsExecutor.execute()
+```
+
+`intercept` 路径同样自动接线，通过 `setInterceptUrlInterceptor` 桥接到 `dispatcher.intercept()`。
+
+---
+
+## 6. 核心流程
+
+### 6.1 WebView 创建与使用
 
 ```
 Activity
@@ -92,6 +413,7 @@ WebViewPool.instance.obtainHolder(activity, container)
   │  内部：从池中取出 PoolableWebView 或新建
   ▼
 WebViewWrapper（Builder 配置）
+  ├── .setPluginDispatcher(dispatcher)     ← 插件自动接线
   ├── .setOnPageTitleCallback { ... }
   ├── .setOnPageLoadCallback { ... }
   ├── .setUrlHostPolicy { host -> ... }
@@ -100,195 +422,87 @@ WebViewWrapper（Builder 配置）
   │
   ▼
 WebView 加载页面
-  ├── WanWebViewClient.shouldInterceptRequest → 插件分发器
-  ├── WanWebChromeClient.onProgressChanged → 进度条 UI
+  ├── shouldInterceptRequest → dispatcher.intercept() → 插件 intercept 路径
+  ├── onPageStarted → dispatcher.onPageStarted() → 插件 injection 路径
+  ├── onPageFinished → dispatcher.onPageFinished() → 插件 injection 路径
   └── 用户交互 → 回调分发
   │
   ▼
 Activity.onDestroy
+  ├── dispatcher.cancel()              ← 清理所有插件
   └── WebViewPool.instance.releaseHolder(wrapper, destroyOrRecycle)
 ```
 
-### 3.2 插件拦截流程
+### 6.2 插件分发流程
 
 ```
-WebView 发起资源请求
-  │
-  ▼
-WanWebViewClient.shouldInterceptRequest
-  │
-  ▼
-WebViewPluginDispatcher.intercept(requestContext)
-  │
-  ├── ReadingModePlugin (priority=100)
-  │   ├── match: URL 是否命中阅读模式规则？
-  │   └── intercept: 获取 HTML → 注入 CSS → 返回 WebResponse
-  │
-  ├── JsInjectionPlugin (priority=90)
-  │   └── 不拦截资源请求（只在 onPageStarted/Finished 注入脚本）
-  │
-  └── ResCachePlugin (priority=50)
-      ├── match: 是否为 CSS 或图片资源？
-      └── intercept: 从缓存获取 → 返回 WebResponse
-  │
-  ▼
-WebResponse → AndroidWebResourceResponseWriter.write → WebResourceResponse
-  │
-  ▼
-返回给 WebView（替代原始网络请求）
+                        WebViewPluginDispatcher
+                              │
+            ┌─────────────────┼─────────────────┐
+            │                 │                 │
+     intercept 路径    onPageStarted 路径  onPageFinished 路径
+            │                 │                 │
+    按 priority 顺序    广播给所有插件      广播给所有插件
+    返回第一个非 null
 ```
-
----
-
-## 4. 插件系统
-
-### 4.1 接口定义
-
-```kotlin
-interface WebViewPlugin {
-    val name: String                    // 插件名称
-    val priority: Int                   // 越大越先执行
-    var enabled: Boolean                // 动态开关
-
-    fun match(ctx: WebRequestContext): Boolean    // 是否处理该请求
-    fun intercept(ctx: WebRequestContext, scope: RequestScope): WebResponse?
-    fun onPageStarted(webView: WebView, url: String) {}   // 可选钩子
-    fun onPageFinished(webView: WebView, url: String) {}   // 可选钩子
-    fun cancel() {}                                        // 清理资源
-}
-```
-
-### 4.2 内置插件
-
-| 插件 | priority | 职责 | 触发时机 |
-|------|----------|------|----------|
-| `ReadingModePlugin` | 100 | 拦截 HTML 页面，注入阅读模式 CSS | shouldInterceptRequest |
-| `JsInjectionPlugin` | 90 | 在页面生命周期中注入 JS 脚本 | onPageStarted / onPageFinished |
-| `ResCachePlugin` | 50 | 缓存 CSS 和图片资源 | shouldInterceptRequest |
-
-### 4.3 自定义插件
-
-```kotlin
-class MyCustomPlugin : WebViewPlugin {
-    override val name = "MyCustom"
-    override val priority = 80
-    override var enabled = true
-
-    override fun match(ctx: WebRequestContext): Boolean {
-        return ctx.url.contains("example.com")
-    }
-
-    override fun intercept(ctx: WebRequestContext, scope: RequestScope): WebResponse? {
-        // 返回自定义响应，或 null 表示不处理
-        return null
-    }
-}
-
-// 注册
-val dispatcher = WebViewPluginDispatcher().apply {
-    register(ReadingModePlugin())
-    register(MyCustomPlugin())
-    register(ResCachePlugin())
-}
-```
-
-### 4.4 优先级建议
-
-| 区间 | 用途 | 说明 |
-|------|------|------|
-| 100+ | HTML 改写 | 阅读模式等，会截断后续插件 |
-| 70-99 | 内容注入 | CSS/JS 注入等 |
-| 40-69 | 资源缓存 | CSS/图片等静态资源 |
-| 0-39 | 兜底逻辑 | 日志、统计等 |
-
----
-
-## 5. WebViewWrapper API 速查
-
-### 5.1 导航操作
-
-| 方法 | 说明 |
-|------|------|
-| `loadUrl(url)` | 加载指定 URL |
-| `goBack()` / `goForward()` | 前进/后退 |
-| `reload()` | 刷新当前页面 |
-| `stopLoading()` | 停止加载 |
-| `goTop()` | JS 平滑滚动到页面顶部 |
-| `scrollToKeywords(keywords)` | JS 滚动到包含关键字的段落 |
-
-### 5.2 页面信息
-
-| 属性/方法 | 说明 |
-|-----------|------|
-| `url` | 当前页面 URL |
-| `title` | 当前页面标题 |
-| `percent` | 滚动百分比 (0.0 ~ 1.0) |
-| `userAgent` | WebView 的 User-Agent |
-| `canGoBack` / `canGoForward` | 是否可前进/后退 |
-| `getShareInfo(callback)` | JS 提取分享信息（标题/描述/封面图） |
-
-### 5.3 Builder 配置
-
-| 方法 | 说明 |
-|------|------|
-| `setOnPageTitleCallback` | 页面标题变化回调 |
-| `setOnPageLoadCallback` | 页面加载开始/完成回调 |
-| `setOnPageProgressCallback` | 加载进度回调 |
-| `setOnPageScrollChangeListener` | 滚动进度回调 (0.0~1.0) |
-| `setOnPageScrollEndListener` | 滚动到底部回调 |
-| `setOnHistoryUpdateCallback` | 浏览历史变化回调 |
-| `setOverrideUrlInterceptor` | URL 跳转拦截（shouldOverrideUrlLoading） |
-| `setInterceptUrlInterceptor` | 资源请求拦截（shouldInterceptRequest，建议用插件替代） |
-| `setLoadCacheElseNetwork` | 缓存策略 |
-| `setAllowOpenOtherApp` | 是否允许打开外部应用 |
-| `setAllowOpenDownload` | 是否允许触发下载 |
-| `setAllowRedirect` | 是否允许非用户触发的重定向 |
-| `setUrlHostPolicy` | 域名白/黑名单策略注入 |
-| `setOnImageLongClick` | 图片长按事件回调注入 |
-
----
-
-## 6. WebContainer 与 IConsecutiveScroller
-
-`WebContainer` 是承载 WebView 的自定义 FrameLayout，提供两个附加能力：
-
-1. **双击点赞动画**：识别双击手势，在点击位置播放心形飘动动画
-2. **IConsecutiveScroller 接口**：配合 ConsecutiveScroller 库，让 WebView 与底部广告视图等可滚动 View 在同一界面实现衔接滚动
-
-`IConsecutiveScroller` 的实现确保外部连续滚动容器能正确识别 WebView 的滚动状态（是否可滚动、滚动范围/偏移/可视区域），从而实现"多个可滚动 View 在同一个页面里无缝衔接"的效果。
 
 ---
 
 ## 7. 依赖关系
 
-### 7.1 内部依赖
+### 7.1 分层依赖
 
 ```
-WebViewWrapper
-  ├── WebViewCallbackManager（回调管理）
-  ├── WanWebChromeClient（ChromeClient 实现）
-  ├── WanWebViewClient（ViewClient 实现）
-  ├── PoolableWebView（WebView 实例）
-  └── WebContainer（容器 View）
-
-WebViewPluginDispatcher
-  ├── ReadingModePlugin → ReadingModeManager, HtmlCacheManager, CssStyleManager, WebHttpClient
-  ├── JsInjectionPlugin → JsInjectionPlanner → JsRuleRepository, JsRuleMatcher, JsScriptResolver
-  └── ResCachePlugin → ResCacheManager, ImageCacheManager
+wan 层 ──依赖──▶ core 层
+  │                │
+  │                │
+  ▼                ▼
+业务 API        Android SDK
+Glide           OkHttp
+RxHttp          DiskLruCache
 ```
 
-### 7.2 外部依赖
+### 7.2 内部依赖
 
-| 依赖 | 用途 |
-|------|------|
-| OkHttp 3 | 资源抓取（WebHttpClient） |
-| Glide 5 | 图片磁盘缓存（ImageCacheManager） |
-| DiskLruCache | 通用磁盘 LRU 缓存（BaseDiskCache） |
-| ConsecutiveScroller | 多 View 衔接滚动（WebContainer） |
-| HeartView | 点赞心形动画（WebContainer） |
-| MaterialProgressBar | 进度条控件（WebViewWrapper） |
-| AnyLayer | 全屏视频浮层（WanWebChromeClient） |
-| AndroidX WebKit | 深色模式兼容（WebViewWrapper） |
+```
+WebViewPool (core)
+  └── WebViewWrapper (wan)
+        ├── WebViewCallbackManager (core)
+        │     └── pluginDispatcher → WanWebViewClient 自动调用
+        ├── WanWebChromeClient (wan)
+        ├── WanWebViewClient (wan)
+        ├── PoolableWebView (core)
+        └── WebContainer (core)
+
+WebViewPluginDispatcher (core)
+  ├── ReadingModePlugin (wan, intercept)
+  │     ├── ReadingModeManager (wan)
+  │     ├── HtmlCacheManager (wan)
+  │     ├── CssStyleManager (wan)
+  │     └── WebHttpClient (core)
+  ├── JsInjectionPlugin (core, injection)
+  │     └── JsInjectionPlanner (core)
+  │           ├── JsRuleRepository
+  │           ├── JsRuleMatcher
+  │           └── JsScriptResolver
+  ├── CodeHighlightPlugin (wan, injection)
+  │     └── JsInjectionPlanner (core) + 本地硬编码规则
+  └── ResCachePlugin (wan, intercept)
+        ├── ResCacheManager (wan)
+        └── ImageCacheManager (wan)
+```
+
+### 7.3 外部依赖
+
+| 依赖 | 层级 | 用途 |
+|------|------|------|
+| OkHttp 3 | core | 资源抓取（WebHttpClient） |
+| DiskLruCache | core | 通用磁盘 LRU 缓存（BaseDiskCache） |
+| ConsecutiveScroller | core | 多 View 衔接滚动（WebContainer） |
+| Glide 5 | wan | 图片磁盘缓存（ImageCacheManager） |
+| RxHttp | wan | 阅读模式规则拉取（ReadingModeManager） |
+| AnyLayer | wan | 全屏视频浮层（WanWebChromeClient） |
+| highlight.js CDN | wan | 代码高亮（CodeHighlightPlugin，运行时从 CDN 加载） |
 
 ---
 
@@ -298,6 +512,6 @@ WebViewPluginDispatcher
 |------|------|
 | `HostInterceptUtils` 硬编码域名 | 140+ 白名单域名硬编码在代码中，建议迁移到远程配置 |
 | `ReadingModeManager` 使用 RxHttp | 唯一使用 legacy 网络层的地方，建议迁移到 Coroutines + Retrofit |
-| `WebHttpClient` 硬编码 DeveloperHostInterceptor | 建议改为构造参数注入 |
 | `CssStyleManager` 重复缓存逻辑 | 可复用 `Cache` + `TextFetcher` 抽象 |
 | `WebActivity` / `ShareArticleActivity` 未接入插件系统 | 目前只有 ArticleActivity 使用了插件分发器 |
+| `CodeHighlightPlugin` 依赖 CDN | 运行时从 cdnjs.cloudflare.com 加载 highlight.js，离线不可用 |

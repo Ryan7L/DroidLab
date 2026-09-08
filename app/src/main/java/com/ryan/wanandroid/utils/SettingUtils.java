@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.ryan.devdroid.common.core.web.HostInterceptUtils;
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils;
 import com.ryan.devdroid.common.utils.SPUtils;
 import com.ryan.devdroid.common.utils.ThemeMode;
 import com.ryan.wanandroid.model.HostEntity;

@@ -5,7 +5,7 @@ import android.content.Intent
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
-import com.ryan.devdroid.common.core.web.HostInterceptUtils
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.viewBinding
 import com.ryan.devdroid.common.utils.ThemeManager

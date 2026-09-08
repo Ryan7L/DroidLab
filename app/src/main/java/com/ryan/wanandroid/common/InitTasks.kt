@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.common
 
 import android.app.Application
-import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
+import com.ryan.devdroid.common.core.web.wan.cache.ReadingModeManager
 import com.ryan.devdroid.common.utils.ActivityStackManager
 import com.ryan.devdroid.common.utils.AsyncInitTask
 import com.ryan.devdroid.common.utils.CookieHelper

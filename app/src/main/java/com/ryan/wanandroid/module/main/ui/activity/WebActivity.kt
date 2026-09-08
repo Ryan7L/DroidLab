@@ -11,11 +11,11 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ryan.devdroid.common.core.router.Router
-import com.ryan.devdroid.common.core.web.HostInterceptUtils
-import com.ryan.devdroid.common.core.web.WebViewCallbackManager
-import com.ryan.devdroid.common.core.web.WebViewWrapper
-import com.ryan.devdroid.common.core.web.WebViewPool
-import com.ryan.devdroid.common.core.web.view.WebContainer
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils
+import com.ryan.devdroid.common.core.web.core.WebViewCallbackManager
+import com.ryan.devdroid.common.core.web.wan.WebViewWrapper
+import com.ryan.devdroid.common.core.web.core.WebViewPool
+import com.ryan.devdroid.common.core.web.core.view.WebContainer
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.copy
 import com.ryan.devdroid.common.ext.hideKeyboard

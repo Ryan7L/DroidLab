@@ -182,9 +182,10 @@ class ArticleViewModel : BaseViewModel() {
         if (TextUtils.isEmpty(title)) return
         if (TextUtils.equals(link, title)) return
         viewModelScope.launch {
-            readingRecordRepo.updateTitle(link, title!!).onSuccess {
-                val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
-                readRecordUpdateEvent.title = it.title
+            readingRecordRepo.updateTitle(link, title!!).onSuccess { record ->
+                record ?: return@onSuccess
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(record.url)
+                readRecordUpdateEvent.title = record.title
                 readRecordUpdateEvent.post()
             }
         }
@@ -193,10 +194,11 @@ class ArticleViewModel : BaseViewModel() {
     fun updateReadRecordPercent(link: String, percent: Float) {
         if (TextUtils.isEmpty(link)) return
         viewModelScope.launch {
-            readingRecordRepo.updatePercent(link, percent).onSuccess {
-                val readRecordUpdateEvent = ReadRecordUpdateEvent(it!!.url)
-                readRecordUpdateEvent.time = it.lastTime
-                readRecordUpdateEvent.percent = it.percent
+            readingRecordRepo.updatePercent(link, percent).onSuccess { record ->
+                record ?: return@onSuccess
+                val readRecordUpdateEvent = ReadRecordUpdateEvent(record.url)
+                readRecordUpdateEvent.time = record.lastTime
+                readRecordUpdateEvent.percent = record.percent
                 readRecordUpdateEvent.post()
             }
         }

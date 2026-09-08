@@ -24,16 +24,17 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AdSize
 import com.ryan.devdroid.common.core.cdkey.CDKeyUtils
 import com.ryan.devdroid.common.core.router.Router
-import com.ryan.devdroid.common.core.web.HostInterceptUtils
-import com.ryan.devdroid.common.core.web.WebViewCallbackManager
-import com.ryan.devdroid.common.core.web.WebViewPool
-import com.ryan.devdroid.common.core.web.WebViewWrapper
-import com.ryan.devdroid.common.core.web.cache.ReadingModeManager
-import com.ryan.devdroid.common.core.web.model.AndroidWebResourceResponseWriter
-import com.ryan.devdroid.common.core.web.model.WebRequestContext
-import com.ryan.devdroid.common.core.web.plugin.ReadingModePlugin
-import com.ryan.devdroid.common.core.web.plugin.ResCachePlugin
-import com.ryan.devdroid.common.core.web.plugin.WebViewPluginDispatcher
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils
+import com.ryan.devdroid.common.core.web.core.WebViewCallbackManager
+import com.ryan.devdroid.common.core.web.core.WebViewPool
+import com.ryan.devdroid.common.core.web.wan.WebViewWrapper
+import com.ryan.devdroid.common.core.web.wan.cache.ReadingModeManager
+import com.ryan.devdroid.common.core.web.core.model.AndroidWebResourceResponseWriter
+import com.ryan.devdroid.common.core.web.core.model.WebRequestContext
+import com.ryan.devdroid.common.core.web.wan.plugin.ReadingModePlugin
+import com.ryan.devdroid.common.core.web.wan.plugin.ResCachePlugin
+import com.ryan.devdroid.common.core.web.wan.plugin.CodeHighlightPlugin
+import com.ryan.devdroid.common.core.web.core.plugin.WebViewPluginDispatcher
 import com.ryan.devdroid.common.ext.collectIn
 import com.ryan.devdroid.common.ext.invisible
 import com.ryan.devdroid.common.ext.viewBinding
@@ -213,10 +214,12 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
         }
         mPluginDispatcher = WebViewPluginDispatcher().apply {
             register(ReadingModePlugin())
+            register(CodeHighlightPlugin())
             register(ResCachePlugin())
         }
         mWebViewWrapper =
             WebViewPool.instance.obtainHolder(this, vb.wc, vb.activityArticleFloatBtn.pb, true)
+                .setPluginDispatcher(mPluginDispatcher)
                 .setLoadCacheElseNetwork(true).setAllowOpenOtherApp(false)
                 .setAllowOpenDownload(false).setAllowRedirect(false)
                 .setOnImageLongClick { imageUrl -> ImagePreviewDialog(this, imageUrl).show() }
@@ -258,7 +261,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                             mWebViewWrapper.scrollToKeywords(message.split(","))
                         }
                     }
-                }).setInterceptUrlInterceptor { uri, reqHeaders, reqMethod ->
+                }).setInterceptUrlInterceptor { uri, reqHeaders, reqMethod, isMainFrame ->
                     val pageUri = vm.webModel.url.toUri()
                     val ctx = WebRequestContext(
                         pageUrl = pageUri.toString(),
@@ -266,7 +269,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                         method = reqMethod,
                         requestHeaders = reqHeaders,
                         userAgent = mWebViewWrapper.userAgent,
-                        isMainFrame = true,
+                        isMainFrame = isMainFrame,
                     )
                     mPluginDispatcher.intercept(ctx)
                         ?.let { AndroidWebResourceResponseWriter.write(it) }

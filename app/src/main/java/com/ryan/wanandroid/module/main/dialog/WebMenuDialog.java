@@ -10,7 +10,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.core.web.HostInterceptUtils;
+import com.ryan.devdroid.common.core.web.wan.network.HostInterceptUtils;
 import com.ryan.devdroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.module.mine.ui.activity.HostInterruptActivity;
