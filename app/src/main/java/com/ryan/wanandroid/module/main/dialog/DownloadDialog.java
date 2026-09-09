@@ -10,11 +10,11 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.ext.ContextExtKt;
-import com.ryan.devdroid.common.ext.DimensionExtKt;
-import com.ryan.devdroid.common.ext.EncodingExtKt;
-import com.ryan.devdroid.common.ext.FileExtKt;
-import com.ryan.devdroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.ext.ContextExtKt;
+import com.ryan.wanandroid.common.ext.DimensionExtKt;
+import com.ryan.wanandroid.common.ext.EncodingExtKt;
+import com.ryan.wanandroid.common.ext.FileExtKt;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.toast.ToastMaker;
 import com.ryan.wanandroid.module.main.ui.activity.InstallApkActivity;

@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.common.ext.clearCacheDir
-import com.ryan.devdroid.common.ext.getCacheDirSize
-import com.ryan.devdroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.ext.clearCacheDir
+import com.ryan.wanandroid.common.ext.getCacheDirSize
+import com.ryan.wanandroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanCache

@@ -8,7 +8,7 @@ import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.WindowManager;
 
-import com.ryan.devdroid.common.utils.AppContextHolder;
+import com.ryan.wanandroid.common.utils.AppContextHolder;
 
 import java.lang.reflect.Method;
 

@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.devdroid.common.utils.ActivityStackManager
+import com.ryan.wanandroid.common.utils.ActivityStackManager
 import com.ryan.wanandroid.utils.UrlOpenUtils
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection

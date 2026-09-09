@@ -12,8 +12,8 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.viewpager.widget.ViewPager;
 
-import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.devdroid.common.widget.CollectView;
+import com.ryan.wanandroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.widget.CollectView;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.ArticleBean;
 import com.ryan.wanandroid.module.main.adapter.WebDialogPagerAdapter;

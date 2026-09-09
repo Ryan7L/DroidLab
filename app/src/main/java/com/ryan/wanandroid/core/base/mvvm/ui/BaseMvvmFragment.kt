@@ -11,7 +11,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
-import com.ryan.devdroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.dialog.LoadingDialog
 import com.ryan.wanandroid.core.base.mvvm.LoadingState
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel

@@ -9,7 +9,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
-import com.ryan.devdroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.core.adapter.MultiFragmentPagerAdapter;
 import com.ryan.wanandroid.utils.display.DisplayInfoUtils;

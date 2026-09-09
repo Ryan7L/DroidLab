@@ -8,8 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
-import com.ryan.devdroid.common.layout.imgPreview.ImagePreviewView
-import com.ryan.devdroid.common.utils.ImageLoader
+import com.ryan.wanandroid.common.layout.imgPreview.ImagePreviewView
+import com.ryan.wanandroid.common.utils.ImageLoader
 import com.ryan.wanandroid.R
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.anylayer.dialog.DialogLayer

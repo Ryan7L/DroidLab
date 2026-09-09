@@ -4,10 +4,10 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.utils.ScrollTop
-import com.ryan.devdroid.common.utils.smoothScrollTop
-import com.ryan.devdroid.common.widget.BravhLoadMoreView
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.ScrollTop
+import com.ryan.wanandroid.common.utils.smoothScrollTop
+import com.ryan.wanandroid.common.widget.BravhLoadMoreView
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel

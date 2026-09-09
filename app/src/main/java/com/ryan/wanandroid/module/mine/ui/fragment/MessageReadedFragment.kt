@@ -5,8 +5,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.OnPageChangeListener
 import com.chad.library.adapter.base.BaseQuickAdapter
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils

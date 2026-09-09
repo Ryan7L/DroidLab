@@ -13,11 +13,11 @@ import android.view.animation.DecelerateInterpolator
 import androidx.activity.viewModels
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
-import com.ryan.devdroid.common.ext.gone
-import com.ryan.devdroid.common.ext.invisible
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.ext.visible
-import com.ryan.devdroid.common.utils.PictureSelector
+import com.ryan.wanandroid.common.ext.gone
+import com.ryan.wanandroid.common.ext.invisible
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.visible
+import com.ryan.wanandroid.common.utils.PictureSelector
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel

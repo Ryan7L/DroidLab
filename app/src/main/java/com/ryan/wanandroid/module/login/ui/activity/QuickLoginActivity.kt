@@ -7,10 +7,10 @@ import android.content.Intent
 import android.os.Build
 import android.text.TextUtils
 import androidx.activity.viewModels
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.decodeBase64ToBytes
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.utils.biometric.BiometricHelper
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.decodeBase64ToBytes
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.biometric.BiometricHelper
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding

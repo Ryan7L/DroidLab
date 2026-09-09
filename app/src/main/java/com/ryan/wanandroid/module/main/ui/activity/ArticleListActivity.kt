@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.module.main.ui.activity
 
 import androidx.activity.viewModels
-import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.ActivityArticleListBinding

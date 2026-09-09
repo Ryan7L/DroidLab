@@ -5,7 +5,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import androidx.viewpager.widget.ViewPager
-import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.adapter.TabFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment

@@ -19,11 +19,11 @@ import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
-import com.ryan.devdroid.common.core.glide.GlideHelper
-import com.ryan.devdroid.common.ext.saveToGallery
-import com.ryan.devdroid.common.ext.share
-import com.ryan.devdroid.common.utils.ImageLoader
-import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.common.core.glide.GlideHelper
+import com.ryan.wanandroid.common.ext.saveToGallery
+import com.ryan.wanandroid.common.ext.share
+import com.ryan.wanandroid.common.utils.ImageLoader
+import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import per.goweii.anylayer.Layer

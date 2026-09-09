@@ -9,9 +9,9 @@ import android.widget.TextView
 import com.github.chrisbanes.photoview.PhotoView
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
-import com.ryan.devdroid.common.ext.gone
-import com.ryan.devdroid.common.ext.saveToGallery
-import com.ryan.devdroid.common.ext.visible
+import com.ryan.wanandroid.common.ext.gone
+import com.ryan.wanandroid.common.ext.saveToGallery
+import com.ryan.wanandroid.common.ext.visible
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.utils.UrlOpenUtils

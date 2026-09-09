@@ -1,13 +1,13 @@
 package com.ryan.wanandroid.common
 
 import android.app.Application
-import com.ryan.devdroid.common.core.web.wan.cache.ReadingModeManager
-import com.ryan.devdroid.common.utils.ActivityStackManager
-import com.ryan.devdroid.common.utils.AsyncInitTask
-import com.ryan.devdroid.common.utils.CookieHelper
-import com.ryan.devdroid.common.utils.SyncInitTask
-import com.ryan.devdroid.common.utils.ThemeManager
-import com.ryan.devdroid.common.widget.refresh.PoetryRefreshHeader
+import com.ryan.wanandroid.common.core.web.wan.cache.ReadingModeManager
+import com.ryan.wanandroid.common.utils.ActivityStackManager
+import com.ryan.wanandroid.common.utils.AsyncInitTask
+import com.ryan.wanandroid.common.utils.CookieHelper
+import com.ryan.wanandroid.common.utils.SyncInitTask
+import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.core.CoreInit
 import com.ryan.wanandroid.http.RxHttpRequestSetting
 import com.ryan.wanandroid.http.WanCache

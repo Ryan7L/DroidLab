@@ -2,10 +2,10 @@ package com.ryan.wanandroid.module.question.ui
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.utils.ScrollTop
-import com.ryan.devdroid.common.utils.smoothScrollTop
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.ScrollTop
+import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment

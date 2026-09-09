@@ -5,10 +5,10 @@ import android.content.Intent
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.utils.smoothScrollTop
-import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.smoothScrollTop
+import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.common.toast.ToastMaker

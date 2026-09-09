@@ -12,8 +12,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.core.wanpwd.IWanPwd;
-import com.ryan.devdroid.common.utils.CopiedTextProcessor;
+import com.ryan.wanandroid.common.core.wanpwd.IWanPwd;
+import com.ryan.wanandroid.common.utils.CopiedTextProcessor;
 import com.ryan.wanandroid.R;
 
 import org.jetbrains.annotations.NotNull;

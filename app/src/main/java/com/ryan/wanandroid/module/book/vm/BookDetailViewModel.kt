@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.module.book.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.data.local.WanDb
-import com.ryan.devdroid.data.repository.ReadingRecordRepository
+import com.ryan.wanandroid.data.local.WanDb
+import com.ryan.wanandroid.data.repository.ReadingRecordRepository
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.ArticleListBean

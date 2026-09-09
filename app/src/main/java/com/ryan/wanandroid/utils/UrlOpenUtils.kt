@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.utils
 
 import android.content.Context
-import com.ryan.devdroid.domain.model.WebModel
+import com.ryan.wanandroid.domain.model.WebModel
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.module.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.module.main.ui.activity.WebActivity

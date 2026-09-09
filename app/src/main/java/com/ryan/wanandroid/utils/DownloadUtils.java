@@ -9,7 +9,7 @@ import android.os.Environment;
 
 import androidx.core.content.FileProvider;
 
-import com.ryan.devdroid.common.utils.AppManager;
+import com.ryan.wanandroid.common.utils.AppManager;
 
 import java.io.File;
 import java.io.FileOutputStream;

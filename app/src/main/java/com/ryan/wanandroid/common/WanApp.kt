@@ -3,10 +3,10 @@ import android.app.Application
 import com.franmontiel.persistentcookiejar.PersistentCookieJar
 import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
-import com.ryan.devdroid.common.core.network.NetworkConfig
-import com.ryan.devdroid.common.utils.AppManager
-import com.ryan.devdroid.common.utils.InitTaskRunner
-import com.ryan.devdroid.common.utils.Logger
+import com.ryan.wanandroid.common.core.network.NetworkConfig
+import com.ryan.wanandroid.common.utils.AppManager
+import com.ryan.wanandroid.common.utils.InitTaskRunner
+import com.ryan.wanandroid.common.utils.Logger
 import io.reactivex.plugins.RxJavaPlugins
 import okhttp3.logging.HttpLoggingInterceptor
 

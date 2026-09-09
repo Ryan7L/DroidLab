@@ -3,8 +3,8 @@ package com.ryan.wanandroid.module.mine.ui.fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.utils.SmartRefreshUtils
 import com.ryan.wanandroid.databinding.FragmentMessageUnreadBinding

@@ -6,10 +6,10 @@ import android.os.Parcelable
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.utils.ImageLoader
-import com.ryan.devdroid.common.utils.ResUtils
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.ImageLoader
+import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityBookDetailsBinding

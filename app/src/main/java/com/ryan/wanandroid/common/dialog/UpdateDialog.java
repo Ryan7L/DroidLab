@@ -8,7 +8,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 
 import per.goweii.anylayer.AnyLayer;

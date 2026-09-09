@@ -3,7 +3,7 @@ package com.ryan.wanandroid.module.mine.adapter
 import android.text.Html
 import android.text.TextUtils
 import com.chad.library.adapter.base.BaseViewHolder
-import com.ryan.devdroid.common.ext.removeAllBlank
+import com.ryan.wanandroid.common.ext.removeAllBlank
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.model.MessageBean
 

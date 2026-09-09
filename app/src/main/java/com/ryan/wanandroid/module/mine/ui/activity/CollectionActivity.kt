@@ -7,8 +7,8 @@ import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.viewpager.widget.ViewPager
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.ScrollTop
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter

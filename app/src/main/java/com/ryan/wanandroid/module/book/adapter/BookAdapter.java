@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.ryan.devdroid.common.utils.ImageLoader;
+import com.ryan.wanandroid.common.utils.ImageLoader;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.BookBean;
 

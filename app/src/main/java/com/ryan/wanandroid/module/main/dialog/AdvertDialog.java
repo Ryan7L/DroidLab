@@ -17,11 +17,11 @@ import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.devdroid.common.core.glide.GlideHelper;
-import com.ryan.devdroid.common.core.router.Router;
-import com.ryan.devdroid.common.layout.ParallaxStackLayout;
-import com.ryan.devdroid.common.utils.ImageLoader;
-import com.ryan.devdroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.core.glide.GlideHelper;
+import com.ryan.wanandroid.common.core.router.Router;
+import com.ryan.wanandroid.common.layout.ParallaxStackLayout;
+import com.ryan.wanandroid.common.utils.ImageLoader;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.AdvertBean;
 import com.ryan.wanandroid.model.ImageBean;

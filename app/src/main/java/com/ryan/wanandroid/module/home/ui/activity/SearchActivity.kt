@@ -9,9 +9,9 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.activity.viewModels
-import com.ryan.devdroid.common.ext.hideKeyboard
-import com.ryan.devdroid.common.ext.setTextWithSelection
-import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.hideKeyboard
+import com.ryan.wanandroid.common.ext.setTextWithSelection
+import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivitySearchBinding

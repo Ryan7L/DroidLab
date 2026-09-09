@@ -9,11 +9,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.ryan.devdroid.common.core.glide.GlideHelper
-import com.ryan.devdroid.common.core.glide.transformation.ScaleDownTransformation
-import com.ryan.devdroid.common.ext.gone
-import com.ryan.devdroid.common.ext.visible
-import com.ryan.devdroid.common.layout.imgPreview.ImagePreviewView
+import com.ryan.wanandroid.common.core.glide.GlideHelper
+import com.ryan.wanandroid.common.core.glide.transformation.ScaleDownTransformation
+import com.ryan.wanandroid.common.ext.gone
+import com.ryan.wanandroid.common.ext.visible
+import com.ryan.wanandroid.common.layout.imgPreview.ImagePreviewView
 import com.ryan.wanandroid.R
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper

@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.module.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.ArticleDeleteEvent

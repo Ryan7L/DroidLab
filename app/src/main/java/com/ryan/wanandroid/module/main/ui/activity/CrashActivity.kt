@@ -9,7 +9,7 @@ import android.os.Process
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.devdroid.common.utils.ThemeManager
+import com.ryan.wanandroid.common.utils.ThemeManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityCrashBinding
 import per.goweii.ponyo.crash.Crash

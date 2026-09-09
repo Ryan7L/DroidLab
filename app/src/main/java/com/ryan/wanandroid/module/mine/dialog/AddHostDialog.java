@@ -7,7 +7,7 @@ import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.ext.ViewExtKt;
+import com.ryan.wanandroid.common.ext.ViewExtKt;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.utils.listener.SimpleCallback;
 

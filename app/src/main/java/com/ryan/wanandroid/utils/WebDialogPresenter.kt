@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.utils
 
-import com.ryan.devdroid.common.widget.CollectView
-import com.ryan.devdroid.data.local.WanDb
-import com.ryan.devdroid.data.repository.BookmarkRepository
+import com.ryan.wanandroid.common.widget.CollectView
+import com.ryan.wanandroid.data.local.WanDb
+import com.ryan.wanandroid.data.repository.BookmarkRepository
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.ArticleBean

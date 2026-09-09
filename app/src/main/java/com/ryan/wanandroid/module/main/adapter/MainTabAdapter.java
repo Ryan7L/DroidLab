@@ -8,8 +8,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
-import com.ryan.devdroid.common.utils.ResUtils;
-import com.ryan.devdroid.common.utils.ScrollTop;
+import com.ryan.wanandroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.utils.ScrollTop;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.Config;
 import com.ryan.wanandroid.core.adapter.TabFragmentPagerAdapter;

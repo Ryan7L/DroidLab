@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.event;
 
-import com.ryan.devdroid.domain.model.ReadingRecordModel;
+import com.ryan.wanandroid.domain.model.ReadingRecordModel;
 
 import io.reactivex.annotations.NonNull;
 

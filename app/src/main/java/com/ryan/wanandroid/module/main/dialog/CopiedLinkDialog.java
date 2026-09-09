@@ -5,8 +5,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.devdroid.common.core.router.Router;
-import com.ryan.devdroid.common.utils.CopiedTextProcessor;
+import com.ryan.wanandroid.common.core.router.Router;
+import com.ryan.wanandroid.common.utils.CopiedTextProcessor;
 import com.ryan.wanandroid.R;
 
 import per.goweii.anylayer.Layer;

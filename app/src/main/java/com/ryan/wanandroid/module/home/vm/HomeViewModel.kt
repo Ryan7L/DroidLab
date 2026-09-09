@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.module.home.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.common.utils.BannerManager
-import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.wanandroid.common.utils.BannerManager
+import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener

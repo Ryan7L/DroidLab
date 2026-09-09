@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.module.main.ui.fragment
 
 import androidx.fragment.app.viewModels
-import com.ryan.devdroid.common.ext.viewBinding
-import com.ryan.devdroid.common.utils.ScrollTop
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.ScrollTop
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.FixedFragmentPagerAdapter

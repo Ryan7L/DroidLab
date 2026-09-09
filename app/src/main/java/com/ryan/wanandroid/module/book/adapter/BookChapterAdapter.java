@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.ryan.devdroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.model.BookChapterBean;
 

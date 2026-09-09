@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <com.ryan.devdroid.common.layout.MultiTouchViewPager
+        <com.ryan.wanandroid.common.layout.MultiTouchViewPager
             android:id="@+id/dialog_image_list_preview_vp"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

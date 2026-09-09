@@ -2,10 +2,10 @@ package com.ryan.wanandroid.module.main.vm
 
 import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.data.local.WanDb
-import com.ryan.devdroid.data.repository.BookmarkRepository
-import com.ryan.devdroid.data.repository.ReadingRecordRepository
-import com.ryan.devdroid.domain.model.BookmarkModel
+import com.ryan.wanandroid.data.local.WanDb
+import com.ryan.wanandroid.data.repository.BookmarkRepository
+import com.ryan.wanandroid.data.repository.ReadingRecordRepository
+import com.ryan.wanandroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.ReadRecordAddedEvent

@@ -150,7 +150,7 @@
         </activity>
 
         <receiver
-            android:name="com.ryan.devdroid.common.utils.PackageReplacedReceiver"
+            android:name="com.ryan.wanandroid.common.utils.PackageReplacedReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -211,7 +211,7 @@
             android:name="com.ryan.wanandroid.module.mine.ui.activity.CollectionActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.devdroid.ui.mine.ui.activity.RecordActivity"
+            android:name="com.ryan.wanandroid.ui.mine.ui.activity.RecordActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.wanandroid.module.mine.ui.activity.OpenActivity"
@@ -220,7 +220,7 @@
             android:name="com.ryan.wanandroid.module.mine.ui.activity.AboutMeActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name="com.ryan.devdroid.ui.mine.ui.activity.SettingActivity"
+            android:name="com.ryan.wanandroid.ui.mine.ui.activity.SettingActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name="com.ryan.wanandroid.module.mine.ui.activity.AboutActivity"
@@ -253,7 +253,7 @@
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name="com.ryan.devdroid.ui.common.recreate_anim.RecreateAnimActivity"
+            android:name="com.ryan.wanandroid.ui.common.recreate_anim.RecreateAnimActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation|uiMode|locale|screenLayout|colorMode|layoutDirection|smallestScreenSize|fontWeightAdjustment|grammaticalGender|navigation|mnc|mcc|touchscreen"
             android:theme="@style/AppTheme.RecreateAnim"
             android:windowSoftInputMode="adjustNothing" />

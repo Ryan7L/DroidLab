@@ -25,7 +25,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/abc">
 
-        <com.ryan.devdroid.common.widget.LogoAnimView
+        <com.ryan.wanandroid.common.widget.LogoAnimView
             android:id="@+id/logo"
             android:layout_width="100dp"
             android:layout_height="100dp"
@@ -59,7 +59,7 @@
             app:layout_constraintStart_toStartOf="@+id/welcomeTv"
             app:layout_constraintTop_toBottomOf="@id/welcomeTv" />
 
-        <com.ryan.devdroid.common.widget.PercentImageView
+        <com.ryan.wanandroid.common.widget.PercentImageView
             android:id="@+id/bg1"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -74,7 +74,7 @@
             app:piv_basics="width"
             app:piv_percent="1" />
 
-        <com.ryan.devdroid.common.widget.PercentImageView
+        <com.ryan.wanandroid.common.widget.PercentImageView
             android:id="@+id/bg2"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -130,7 +130,7 @@
 
         </LinearLayout>
 
-        <com.ryan.devdroid.common.widget.ClearEditText
+        <com.ryan.wanandroid.common.widget.ClearEditText
             android:id="@+id/accountEt"
             style="@style/EditTextStyle"
             android:layout_width="match_parent"
@@ -145,7 +145,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/bg1" />
 
-        <com.ryan.devdroid.common.widget.PasswordEditText
+        <com.ryan.wanandroid.common.widget.PasswordEditText
             android:id="@+id/pwdEt"
             style="@style/EditTextStyle"
             android:layout_width="match_parent"
@@ -161,7 +161,7 @@
             app:layout_constraintTop_toBottomOf="@id/accountEt" />
 
         <!-- 仅注册态显示，登录态 GONE -->
-        <com.ryan.devdroid.common.widget.PasswordEditText
+        <com.ryan.wanandroid.common.widget.PasswordEditText
             android:id="@+id/pwdAgainEt"
             style="@style/EditTextStyle"
             android:layout_width="match_parent"
@@ -177,7 +177,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/pwdEt" />
 
-        <com.ryan.devdroid.common.widget.SubmitButton
+        <com.ryan.wanandroid.common.widget.SubmitButton
             android:id="@+id/submit"
             style="@style/ButtonMain"
             android:layout_marginStart="60dp"

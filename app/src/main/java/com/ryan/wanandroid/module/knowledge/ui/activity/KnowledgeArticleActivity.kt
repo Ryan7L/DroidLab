@@ -5,9 +5,9 @@ import android.content.Intent
 import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.core.net.toUri
-import com.ryan.devdroid.common.core.router.Router
-import com.ryan.devdroid.common.ext.collectIn
-import com.ryan.devdroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.core.router.Router
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.Config
 import com.ryan.wanandroid.core.adapter.MultiFragmentPagerAdapter
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity

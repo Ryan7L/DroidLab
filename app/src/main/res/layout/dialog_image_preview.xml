@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <com.ryan.devdroid.common.layout.imgPreview.ImagePreviewContainer
+        <com.ryan.wanandroid.common.layout.imgPreview.ImagePreviewContainer
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
@@ -26,13 +26,13 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
-            <com.ryan.devdroid.common.layout.imgPreview.ImagePreviewView
+            <com.ryan.wanandroid.common.layout.imgPreview.ImagePreviewView
                 android:id="@+id/dialog_image_preview_pv"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:src="?colorTransparent" />
 
-        </com.ryan.devdroid.common.layout.imgPreview.ImagePreviewContainer>
+        </com.ryan.wanandroid.common.layout.imgPreview.ImagePreviewContainer>
 
     </per.goweii.anylayer.widget.SwipeLayout>
 
@@ -42,7 +42,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <com.ryan.devdroid.common.widget.StatusBarView
+        <com.ryan.wanandroid.common.widget.StatusBarView
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 

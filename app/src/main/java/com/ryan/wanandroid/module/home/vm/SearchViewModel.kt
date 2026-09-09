@@ -2,7 +2,7 @@ package com.ryan.wanandroid.module.home.vm
 
 import androidx.annotation.IntRange
 import androidx.lifecycle.viewModelScope
-import com.ryan.devdroid.common.widget.CollectView
+import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
