@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    tools:context=".MainActivity">
+
+    <ScrollView
+        android:id="@+id/scroll_content"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#FFEEEEEE"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 顶部色块：观察是否被状态栏遮挡 -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFE53935"
+                android:gravity="center"
+                android:minHeight="80dp"
+                android:paddingVertical="40dp"
+                android:text="▲ 顶部区域 — 状态栏在此之上 ▲"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FF1E88E5"
+                android:gravity="center"
+                android:padding="12dp"
+                android:text="选择 Edge-to-Edge 模式"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinner_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFBBDEFB"
+                android:entries="@array/edge_modes"
+                android:padding="8dp" />
+
+            <TextView
+                android:id="@+id/tv_mode_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFBBDEFB"
+                android:paddingHorizontal="12dp"
+                android:paddingBottom="8dp"
+                android:textColor="#FF0D47A1"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FF4CAF50"
+                android:gravity="center"
+                android:minHeight="140dp"
+                android:padding="48dp"
+                android:text="内容块 A\n绿色区域"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFF9800"
+                android:gravity="center"
+                android:minHeight="180dp"
+                android:padding="64dp"
+                android:text="内容块 B\n橙色区域"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FF9C27B0"
+                android:gravity="center"
+                android:minHeight="220dp"
+                android:padding="80dp"
+                android:text="内容块 C\n紫色区域"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FF795548"
+                android:gravity="center"
+                android:minHeight="180dp"
+                android:padding="64dp"
+                android:text="内容块 D\n棕色区域"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- 底部色块：观察是否被导航栏遮挡 -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FF00695C"
+                android:gravity="center"
+                android:minHeight="80dp"
+                android:paddingVertical="48dp"
+                android:text="▼ 底部区域 — 导航栏在此之下 ▼"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 状态栏渐变遮罩 -->
+    <View
+        android:id="@+id/scrim_top"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/scrim_top"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- 导航栏渐变遮罩 -->
+    <View
+        android:id="@+id/scrim_bottom"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/scrim_bottom"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

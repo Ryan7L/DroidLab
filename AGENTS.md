@@ -1,7 +1,7 @@
 # DroidLab — Agent Instructions
 
 WanAndroid client (Chinese developer community). Single `:app` module, two product flavors:
-`normal` (`com.ryan.wanandroid`, in-app update on) and `google` (`com.ryan.droidlab`, in-app update off).
+`wanandroid` (`com.ryan.wanandroid`, in-app update on) and `devdroid` (`com.crayon.devdroid`, in-app update on).
 
 ## Toolchain
 
@@ -19,11 +19,11 @@ Version catalog at `gradle/libs.versions.toml`. Annotations via **kapt** (not KS
 ## Build commands
 
 ```bash
-# Debug build (normal flavor)
-./gradlew assembleNormalDebug
+# Debug build (wanandroid flavor)
+./gradlew assembleWanandroidDebug
 
-# Debug build (Google Play flavor)
-./gradlew assembleGoogleDebug
+# Debug build (devdroid flavor)
+./gradlew assembleDevdroidDebug
 
 # Full build (both flavors × both types = 4 variants)
 ./gradlew build

@@ -29,15 +29,11 @@ public class WebShareDialog {
                 .addOnClickToDismissListener(new Layer.OnClickListener() {
                                                  @Override
                                                  public void onClick(@NonNull Layer layer, @NonNull View v) {
-                                                     switch (v.getId()) {
-                                                         default:
-                                                             break;
-                                                         case R.id.dialog_web_share_iv_capture:
-                                                             listener.onCapture();
-                                                             break;
-                                                         case R.id.dialog_web_share_iv_qrcode:
-                                                             listener.onQrcode();
-                                                             break;
+                                                     int id = v.getId();
+                                                     if (id == R.id.dialog_web_share_iv_capture) {
+                                                         listener.onCapture();
+                                                     } else if (id == R.id.dialog_web_share_iv_qrcode) {
+                                                         listener.onQrcode();
                                                      }
                                       }
                                   },

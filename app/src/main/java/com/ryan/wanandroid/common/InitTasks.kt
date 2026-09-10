@@ -15,7 +15,7 @@ import com.ryan.wanandroid.utils.UserUtils
 import com.ryan.wanandroid.utils.listener.SimpleCallback
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
-import per.goweii.ponyo.crash.Crash
+//import per.goweii.ponyo.crash.Crash
 import per.goweii.rxhttp.core.RxHttp
 import per.goweii.swipeback.SwipeBack
 import per.goweii.swipeback.SwipeBackDirection
@@ -128,8 +128,8 @@ class CoreInitTask : SyncInitTask() {
 
 class CrashInitTask : SyncInitTask() {
     override fun init(application: Application) {
-        Crash.initialize(application)
-        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.module.main.ui.activity.CrashActivity::class.java)
+//        Crash.initialize(application)
+//        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.module.main.ui.activity.CrashActivity::class.java)
     }
     
     override fun onlyMainProcess(): Boolean {

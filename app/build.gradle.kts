@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.legacy.kapt)
     id ("kotlin-parcelize")
     alias(libs.plugins.kotlin.serialization)
-    // id("bugly")
 }
 
 // ===================== 读取 local.properties =====================
@@ -47,7 +46,7 @@ val GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD =
 // ===================== Android =====================
 android {
     namespace = "com.ryan.wanandroid"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.ryan.wanandroid"
@@ -57,7 +56,6 @@ android {
         versionName = "2.3.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        multiDexEnabled = true
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -68,6 +66,19 @@ android {
                 arguments["room.incremental"] = "true"
             }
         }
+
+        buildConfigField("String", "WANPWD_FORMAT", "\"$WANPWD_FORMAT\"")
+        buildConfigField("String", "WANPWD_PATTERN", "\"$WANPWD_PATTERN\"")
+        buildConfigField("String", "WANPWD_TYPE_QQ", "\"$WANPWD_TYPE_QQ\"")
+        buildConfigField("String", "WANPWD_TYPE_USERPAGE", "\"$WANPWD_TYPE_USERPAGE\"")
+        buildConfigField("String", "WANPWD_TYPE_CDKEY", "\"$WANPWD_TYPE_CDKEY\"")
+        buildConfigField("String", "WANPWD_TYPE_WEB", "\"$WANPWD_TYPE_WEB\"")
+        buildConfigField("String", "WANPWD_TYPE_ABOUTME", "\"$WANPWD_TYPE_ABOUTME\"")
+        buildConfigField("String", "WANPWD_TYPE_CREATE_CDKEY", "\"$WANPWD_TYPE_CREATE_CDKEY\"")
+        buildConfigField("String", "CDKEY_CLASS", "\"$CDKEY_CLASS\"")
+        buildConfigField("String", "DEVELOPER_ID", "\"$DEVELOPER_ID\"")
+        buildConfigField("String", "GOOGLE_AD_UNIT_ID_ARTICLE_LIST_NATIVE_AD", "\"$GOOGLE_AD_UNIT_ID_ARTICLE_LIST_NATIVE_AD\"")
+        buildConfigField("String", "GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD", "\"$GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD\"")
     }
 
     buildFeatures {
@@ -76,13 +87,7 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(KEYSTORE_FILE)
-            storePassword = KEYSTORE_FILE_PASSWORD
-            keyAlias = KEYSTORE_ALIAS
-            keyPassword = KEYSTORE_ALIAS_PASSWORD
-        }
-        named("debug") {
+        create("config") {
             storeFile = file(KEYSTORE_FILE)
             storePassword = KEYSTORE_FILE_PASSWORD
             keyAlias = KEYSTORE_ALIAS
@@ -91,42 +96,26 @@ android {
     }
 
     buildTypes {
-        getByName("release") {
-            isDebuggable = false
+        all {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("release")
-
+            signingConfig = signingConfigs.getByName("config")
             proguardFiles(
                     getDefaultProguardFile("proguard-android-optimize.txt"),
                     "${rootDir}/proguard-rules.pro",
                     "proguard-rules.pro"
             )
-
             bundle {
                 language {
                     enableSplit = false
                 }
             }
         }
-
+        getByName("release") {
+            isDebuggable = false
+        }
         getByName("debug") {
             isDebuggable = true
-            isMinifyEnabled = false
-            isShrinkResources = false
-            signingConfig = signingConfigs.getByName("debug")
-
-            proguardFiles(
-                    getDefaultProguardFile("proguard-android-optimize.txt"),
-                    "${rootDir}/proguard-rules.pro",
-                    "proguard-rules.pro"
-            )
-
-            bundle {
-                language {
-                    enableSplit = false
-                }
-            }
         }
     }
 
@@ -138,47 +127,21 @@ android {
     flavorDimensions += "applicationId"
 
     productFlavors {
-        create("normal") {
+        create("wanandroid") {
             dimension = "applicationId"
             applicationId = "com.ryan.wanandroid"
             buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "true")
-            extra["enableInAppUpdate"] = true
         }
-        create("google") {
+        create("devdroid") {
             dimension = "applicationId"
-            applicationId = "com.ryan.droidlab"
-            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "false")
-            extra["enableInAppUpdate"] = false
+            applicationId = "com.crayon.devdroid"
+            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "true")
         }
     }
 
     productFlavors.all {
         manifestPlaceholders["GOOGLE_AD_APP_ID"] = GOOGLE_AD_APP_ID
-        val enableInAppUpdate = extra["enableInAppUpdate"] as Boolean  // 读取
-
-        manifestPlaceholders["REQUEST_INSTALL_PACKAGES_PERMISSION"] =
-            if (enableInAppUpdate) "android.permission.REQUEST_INSTALL_PACKAGES"
-            else "android.permission.INTERNET"
-        buildConfigField("String", "WANPWD_FORMAT", "\"$WANPWD_FORMAT\"")
-        buildConfigField("String", "WANPWD_PATTERN", "\"$WANPWD_PATTERN\"")
-        buildConfigField("String", "WANPWD_TYPE_QQ", "\"$WANPWD_TYPE_QQ\"")
-        buildConfigField("String", "WANPWD_TYPE_USERPAGE", "\"$WANPWD_TYPE_USERPAGE\"")
-        buildConfigField("String", "WANPWD_TYPE_CDKEY", "\"$WANPWD_TYPE_CDKEY\"")
-        buildConfigField("String", "WANPWD_TYPE_WEB", "\"$WANPWD_TYPE_WEB\"")
-        buildConfigField("String", "WANPWD_TYPE_ABOUTME", "\"$WANPWD_TYPE_ABOUTME\"")
-        buildConfigField("String", "WANPWD_TYPE_CREATE_CDKEY", "\"$WANPWD_TYPE_CREATE_CDKEY\"")
-        buildConfigField("String", "CDKEY_CLASS", "\"$CDKEY_CLASS\"")
-        buildConfigField("String", "DEVELOPER_ID", "\"$DEVELOPER_ID\"")
-        buildConfigField(
-                "String",
-                "GOOGLE_AD_UNIT_ID_ARTICLE_LIST_NATIVE_AD",
-                "\"$GOOGLE_AD_UNIT_ID_ARTICLE_LIST_NATIVE_AD\""
-        )
-        buildConfigField(
-                "String",
-                "GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD",
-                "\"$GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD\""
-        )
+        manifestPlaceholders["REQUEST_INSTALL_PACKAGES_PERMISSION"] = "android.permission.REQUEST_INSTALL_PACKAGES"
     }
 
     packaging {
@@ -191,8 +154,6 @@ android {
         abortOnError = false
         disable.add("NullSafeMutableLiveData")
     }
-
-    resourcePrefix = ""
 
     androidResources {
         generateLocaleConfig = true
@@ -209,38 +170,27 @@ configurations.all {
 }
 // ===================== 依赖 =====================
 dependencies {
-//    implementation(project(":basic:res"))
-    
     implementation(libs.androidx.core)
     implementation(libs.androidx.core.ktx)
-    
     implementation(libs.kotlin.reflect)
-    
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-    
     implementation(libs.startup.runtime)
     implementation(libs.cardview)
     implementation(libs.flexbox)
-    
     implementation(libs.banner)
     implementation(libs.reveallayout)
     implementation(libs.keyboardcompat)
-    
     implementation(libs.swipelayout)
     implementation(libs.disklrucache)
     implementation(libs.multistateview)
     implementation(libs.heartview)
-    
     implementation(libs.webkit)
     implementation(libs.photoview)
-    
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)
     implementation(libs.room.ktx)
-    
     implementation(libs.jsoup)
-    
     implementation(libs.codex.core)
     implementation(libs.codex.decorator.gesture)
     implementation(libs.codex.decorator.beep)
@@ -248,7 +198,6 @@ dependencies {
     implementation(libs.codex.decorator.frozen)
     implementation(libs.codex.decorator.vibrate)
     implementation(libs.codex.processor.zxing)
-    
     implementation(libs.androidx.lifecycle.runtime.ktx)
     kapt(libs.androidx.lifecycle.compiler)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
@@ -257,40 +206,30 @@ dependencies {
     implementation(libs.androidx.lifecycle.service)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.reactivestreams.ktx)
-    
     implementation(libs.palette)
     implementation(libs.cropimageview)
     implementation(libs.biometric)
-    
     implementation(libs.consecutivescroller)
-    
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
-    
     implementation(libs.glide)
     kapt(libs.glide.compiler)
     implementation(libs.glide.okhttp3.integration) {
         isTransitive = false
     }
-    
     implementation(libs.xxpermissions)
     implementation(libs.xlog)
-    
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
-    
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.persistentcookiejar)
-    
     implementation(libs.androidx.core.splashscreen)
-    
     implementation(libs.appcompat)
     implementation(libs.play.services.ads)
     implementation(libs.localbroadcastmanager)
-    
     implementation(libs.eventbus)
     implementation(libs.gson)
     
@@ -300,31 +239,19 @@ dependencies {
     
     implementation(libs.swipeback)
     implementation(libs.material)
-    
-    implementation(libs.refresh.layout.kernel)
-    implementation(libs.refresh.header.classics)
-    implementation(libs.refresh.header.two.level)
-    implementation(libs.refresh.footer.classics)
-    
     implementation(libs.brvah2)
     implementation(libs.brvah4)
-    
     implementation(libs.recyclerview)
-    
     implementation(libs.anylayer)
-    
     implementation(libs.percentimageview)
     implementation(libs.roundedimageview)
     implementation(libs.circleimageview)
-    
     implementation(libs.magicindicator)
-    
     implementation(libs.materialprogressbar)
-    
     implementation(libs.shadowlayout)
-    
-//    implementation(libs.bouncescrollview)
-    implementation(libs.ponyo.log)
-    implementation(libs.ponyo.crash)
     implementation(libs.actionbarex)
+    implementation(libs.refresh.layout.kernel)
+    implementation(libs.refresh.header.classics)
+    implementation(libs.refresh.footer.classics)
+    implementation(libs.titlebar)
 }

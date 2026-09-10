@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">DevDroid</string>
+    <string-array name="edge_modes">
+        <item>全边距（默认）</item>
+        <item>仅状态栏</item>
+        <item>仅导航栏</item>
+        <item>不处理 Insets</item>
+        <item>fitsSystemWindows</item>
+        <item>渐变遮罩</item>
+        <item>沉浸式</item>
+    </string-array>
+</resources>

@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.ryan.wanandroid.common.utils.ThemeManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.databinding.ActivityCrashBinding
-import per.goweii.ponyo.crash.Crash
+//import per.goweii.ponyo.crash.Crash
 import per.goweii.statusbarcompat.StatusBarCompat
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -43,7 +43,7 @@ class CrashActivity : AppCompatActivity() {
             exitProcess(10)
         }
         binding.btnRestart.setOnClickListener {
-            Crash.restartApp(applicationContext)
+//            Crash.restartApp(applicationContext)
             finish()
             Process.killProcess(Process.myPid())
         }

@@ -43,40 +43,29 @@ public class WebMenuDialog {
                         new Layer.OnClickListener() {
                             @Override
                             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                                switch (v.getId()) {
-                                    default:
-                                        break;
-                                    case R.id.dialog_web_menu_iv_share_article:
-                                        if (UserUtils.getInstance().doIfLogin(v.getContext())) {
-                                            listener.onShareArticle();
-                                        }
-                                        break;
-                                    case R.id.dialog_web_menu_iv_collect:
-                                        if (UserUtils.getInstance().doIfLogin(v.getContext())) {
-                                            listener.onCollect();
-                                        }
-                                        break;
-                                    case R.id.dialog_web_menu_iv_read_later:
-                                        listener.onReadLater();
-                                        break;
-                                    case R.id.dialog_web_menu_iv_home:
-                                        listener.onHome();
-                                        break;
-                                    case R.id.dialog_web_menu_iv_refresh:
-                                        listener.onRefresh();
-                                        break;
-                                    case R.id.dialog_web_menu_iv_close_activity:
-                                        listener.onCloseActivity();
-                                        break;
-                                    case R.id.dialog_web_menu_iv_setting:
-                                        SettingActivity.start(context);
-                                        break;
-                                    case R.id.dialog_web_menu_iv_share:
-                                        listener.onShare();
-                                        break;
-                                    case R.id.dialog_web_menu_iv_go_top:
-                                        listener.onGoTop();
-                                        break;
+                                int id = v.getId();
+                                if (id == R.id.dialog_web_menu_iv_share_article) {
+                                    if (UserUtils.getInstance().doIfLogin(v.getContext())) {
+                                        listener.onShareArticle();
+                                    }
+                                } else if (id == R.id.dialog_web_menu_iv_collect) {
+                                    if (UserUtils.getInstance().doIfLogin(v.getContext())) {
+                                        listener.onCollect();
+                                    }
+                                } else if (id == R.id.dialog_web_menu_iv_read_later) {
+                                    listener.onReadLater();
+                                } else if (id == R.id.dialog_web_menu_iv_home) {
+                                    listener.onHome();
+                                } else if (id == R.id.dialog_web_menu_iv_refresh) {
+                                    listener.onRefresh();
+                                } else if (id == R.id.dialog_web_menu_iv_close_activity) {
+                                    listener.onCloseActivity();
+                                } else if (id == R.id.dialog_web_menu_iv_setting) {
+                                    SettingActivity.start(context);
+                                } else if (id == R.id.dialog_web_menu_iv_share) {
+                                    listener.onShare();
+                                } else if (id == R.id.dialog_web_menu_iv_go_top) {
+                                    listener.onGoTop();
                                 }
                             }
                         },

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ============================================================
+         自定义语义颜色
+         注意：
+         Material 3 已经提供的 colorPrimary、colorSurface、
+         colorBackground、colorOnSurface 等不要在这里重复声明。
+         ============================================================ -->
+
+    <!-- 透明色 -->
+    <attr name="colorTransparent" format="reference" />
+
+    <!-- ============================================================
+         品牌 / 强调
+         ============================================================ -->
+
+    <attr name="colorMain" format="reference" />
+    <attr name="colorMainAlpha" format="reference" />
+    <attr name="colorMainDark" format="reference" />
+
+    <attr name="colorStriking" format="reference" />
+    <attr name="colorAssist" format="reference" />
+
+    <attr name="colorSecond" format="reference" />
+    <attr name="colorThird" format="reference" />
+    <attr name="colorFourth" format="reference" />
+
+    <attr name="colorInvert" format="reference" />
+    <attr name="colorInvertAlpha" format="reference" />
+
+    <!-- ============================================================
+         背景
+         ============================================================ -->
+
+    <attr name="colorBackgroundAlpha" format="reference" />
+    <attr name="colorBackgroundMask" format="reference" />
+
+    <!-- ============================================================
+         前景
+         ============================================================ -->
+
+    <attr name="colorForeground" format="reference" />
+    <attr name="colorForegroundAlpha" format="reference" />
+    <attr name="colorForegroundMask" format="reference" />
+    <attr name="colorForegroundTop" format="reference" />
+
+    <!-- ============================================================
+         自定义 Surface 层级
+         ============================================================ -->
+
+    <attr name="colorSurfaceAlpha" format="reference" />
+    <attr name="colorSurfaceMask" format="reference" />
+
+    <attr name="colorSurfaceTop" format="reference" />
+    <attr name="colorSurfaceTopAlpha" format="reference" />
+    <attr name="colorSurfaceTopMask" format="reference" />
+
+    <!-- ============================================================
+         上下文颜色
+         ============================================================ -->
+
+    <attr name="colorMainOrSurface" format="reference" />
+    <attr name="colorOnMainOrSurface" format="reference" />
+    <attr name="colorOnMainOrSurfaceAlpha" format="reference" />
+
+    <!-- ============================================================
+         Ripple
+         ============================================================ -->
+
+    <attr name="colorRippleDark" format="reference" />
+    <attr name="colorRippleLight" format="reference" />
+
+    <!-- ============================================================
+         Shadow
+         ============================================================ -->
+
+    <attr name="colorShadow" format="reference" />
+    <attr name="colorShadowMain" format="reference" />
+
+    <!-- ============================================================
+         分割线
+         ============================================================ -->
+
+    <attr name="colorLine" format="reference" />
+
+    <!-- ============================================================
+         特殊场景
+         ============================================================ -->
+
+    <attr name="colorLauncherBackground" format="reference" />
+    <attr name="colorDialogBg" format="reference" />
+    <attr name="colorToastBg" format="reference" />
+    <attr name="colorDialogCard" format="reference" />
+
+    <!-- ============================================================
+         文字
+         ============================================================ -->
+
+    <attr name="colorTextMain" format="reference" />
+    <attr name="colorTextMainAlpha" format="reference" />
+    <attr name="colorTextAccent" format="reference" />
+
+    <attr name="colorTextSurface" format="reference" />
+    <attr name="colorTextSurfaceAlpha" format="reference" />
+
+    <attr name="colorTextSecond" format="reference" />
+    <attr name="colorTextThird" format="reference" />
+    <attr name="colorTextFourth" format="reference" />
+
+    <attr name="colorTextInvert" format="reference" />
+    <attr name="colorTextInvertAlpha" format="reference" />
+
+    <attr name="colorTextOnMain" format="reference" />
+    <attr name="colorTextOnShadow" format="reference" />
+    <attr name="colorTextToast" format="reference" />
+
+    <!-- ============================================================
+         图标
+         ============================================================ -->
+
+    <attr name="colorIconMain" format="reference" />
+    <attr name="colorIconAccent" format="reference" />
+    <attr name="colorIconSurface" format="reference" />
+
+    <attr name="colorIconSecond" format="reference" />
+    <attr name="colorIconThird" format="reference" />
+    <attr name="colorIconFourth" format="reference" />
+
+    <attr name="colorIconInvert" format="reference" />
+    <attr name="colorIconOnMain" format="reference" />
+
+    <attr name="colorIconLight" format="reference" />
+    <attr name="colorIconDark" format="reference" />
+
+    <!-- ============================================================
+         业务场景
+         ============================================================ -->
+
+    <attr name="colorLoginBg" format="reference" />
+
+    <attr name="colorBottomBarOverlay" format="reference" />
+
+    <attr name="colorMineBlurOverlay" format="reference" />
+    <attr name="colorAboutMeBlurOverlay" format="reference" />
+
+    <attr name="colorScrollbar" format="reference" />
+
+    <attr name="colorHeartUncheckedOnMain" format="reference" />
+    <attr name="colorHeartOuter" format="reference" />
+    <attr name="colorHeartCenter" format="reference" />
+
+</resources>
