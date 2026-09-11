@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.viewModels
+import com.ryan.devdroid.ui.module.mine.ui.DevSettingActivity
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.utils.ImageLoader
@@ -227,7 +228,7 @@ class MineFragment : BaseMvvmFragment() {
             R.id.ll_read_record -> RecordActivity.start(requireContext(), false)
             R.id.ll_about_me -> AboutMeActivity.start(requireContext())
             R.id.ll_open -> OpenActivity.start(requireContext())
-            R.id.ll_setting -> SettingActivity.start(requireContext())
+            R.id.ll_setting -> DevSettingActivity.start(requireContext())//SettingActivity.start(requireContext())
         }
     }
     

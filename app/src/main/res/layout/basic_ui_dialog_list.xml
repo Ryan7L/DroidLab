@@ -54,6 +54,7 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_no"
+            android:visibility="gone"
             android:textColor="?colorTextThird"
             android:textSize="@dimen/text_content" />
 

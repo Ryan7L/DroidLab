@@ -32,6 +32,24 @@
         <item name="ab_titleBarHeight">@dimen/action_bar_height</item>
     </style>
 
+    <style name="TitleBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/colorMainOrSurface</item>
+    </style>
+    <style name="TitleBar.Common">
+        <item name="titleColor">?attr/colorOnMainOrSurface</item>
+        <item name="leftIconTint">?attr/colorOnMainOrSurface</item>
+        <item name="leftIconPadding">13dp</item>
+        <item name="leftTitleColor">?attr/colorOnMainOrSurface</item>
+        <item name="rightIconTint">?attr/colorOnMainOrSurface</item>
+        <item name="rightIconPadding">13dp</item>
+        <item name="rightTitleColor">?attr/colorOnMainOrSurface</item>
+    </style>
+    <style name="TitleBar.Common.Back">
+        <item name="titleSize">18sp</item>
+        <item name="leftIcon">@drawable/ic_back</item>
+    </style>
     <style name="ActionBar.Common">
         <item name="abc_titleTextColor">?colorOnMainOrSurface</item>
         <item name="abc_leftIconColor">?colorOnMainOrSurface</item>

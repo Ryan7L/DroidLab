@@ -9,10 +9,10 @@ import com.ryan.wanandroid.data.local.entity.ReadingRecordEntity
 @Dao
 interface ReadingRecordDao {
     
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: ReadingRecordEntity)
     
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(entities: List<ReadingRecordEntity>)
     
     /** 更新标题的同时打卡"最近阅读时间"，合并成一条 SQL，减少一次往返 */

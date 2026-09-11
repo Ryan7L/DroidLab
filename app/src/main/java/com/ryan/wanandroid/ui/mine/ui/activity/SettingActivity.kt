@@ -54,71 +54,71 @@ class SettingActivity : BaseMvvmActivity() {
     private var mUrlIntercept = 0
 
     override fun initViews() {
-        vb.sivLanguage.setOnClickListener(this)
-        vb.sivThemeMode.setOnClickListener(this)
-        vb.sivCache.setOnClickListener(this)
-        vb.sivAbout.setOnClickListener(this)
-        vb.sivPrivacyPolicy.setOnClickListener(this)
-        vb.sivLogout.setOnClickListener(this)
-        vb.sivInterceptHost.setOnClickListener(this)
-        vb.sivInterceptHost.setOnLongClickListener { v ->
-            if (v.id == R.id.siv_intercept_host) {
-                HostInterruptActivity.start(this)
-            }
-            true
-        }
-
-        updateLanguage()
-        updateThemeModeUI()
-
-        mShowQA = SettingUtils.getInstance().isShowQA
-        vb.ssivShowQa.isChecked = mShowQA
-
-        mShowTop = SettingUtils.getInstance().isShowTop
-        vb.ssivShowTop.isChecked = mShowTop
-
-        mShowBanner = SettingUtils.getInstance().isShowBanner
-        vb.ssivShowBanner.isChecked = mShowBanner
-
-        mShowReadLaterNotification = SettingUtils.getInstance().isShowReadLaterNotification
-        vb.ssivReadLaterNotification.isChecked = mShowReadLaterNotification
-
-        mUrlIntercept = SettingUtils.getInstance().urlInterceptType
-        vb.sivInterceptHost.setValue(HostInterceptUtils.getName(mUrlIntercept))
-
-        vb.ssivShowQa.setOnCheckedChangeListener { isChecked ->
-            SettingUtils.getInstance().setShowQA(isChecked)
-        }
-        vb.ssivShowTop.setOnCheckedChangeListener { isChecked ->
-            SettingUtils.getInstance().setShowTop(isChecked)
-        }
-        vb.ssivShowBanner.setOnCheckedChangeListener { isChecked ->
-            SettingUtils.getInstance().setShowBanner(isChecked)
-        }
-        vb.ssivReadLaterNotification.setOnCheckedChangeListener { isChecked ->
-            SettingUtils.getInstance().setShowReadLaterNotification(isChecked)
-        }
-
-        vb.sivLogout.visibility = if (UserUtils.getInstance().isLogin()) View.VISIBLE else View.GONE
+//        vb.sivLanguage.setOnClickListener(this)
+//        vb.sivThemeMode.setOnClickListener(this)
+//        vb.sivCache.setOnClickListener(this)
+//        vb.sivAbout.setOnClickListener(this)
+//        vb.sivPrivacyPolicy.setOnClickListener(this)
+//        vb.sivLogout.setOnClickListener(this)
+//        vb.sivInterceptHost.setOnClickListener(this)
+//        vb.sivInterceptHost.setOnLongClickListener { v ->
+//            if (v.id == R.id.siv_intercept_host) {
+//                HostInterruptActivity.start(this)
+//            }
+//            true
+//        }
+//
+//        updateLanguage()
+//        updateThemeModeUI()
+//
+//        mShowQA = SettingUtils.getInstance().isShowQA
+//        vb.ssivShowQa.isChecked = mShowQA
+//
+//        mShowTop = SettingUtils.getInstance().isShowTop
+//        vb.ssivShowTop.isChecked = mShowTop
+//
+//        mShowBanner = SettingUtils.getInstance().isShowBanner
+//        vb.ssivShowBanner.isChecked = mShowBanner
+//
+//        mShowReadLaterNotification = SettingUtils.getInstance().isShowReadLaterNotification
+//        vb.ssivReadLaterNotification.isChecked = mShowReadLaterNotification
+//
+//        mUrlIntercept = SettingUtils.getInstance().urlInterceptType
+//        vb.sivInterceptHost.setValue(HostInterceptUtils.getName(mUrlIntercept))
+//
+//        vb.ssivShowQa.setOnCheckedChangeListener { isChecked ->
+//            SettingUtils.getInstance().setShowQA(isChecked)
+//        }
+//        vb.ssivShowTop.setOnCheckedChangeListener { isChecked ->
+//            SettingUtils.getInstance().setShowTop(isChecked)
+//        }
+//        vb.ssivShowBanner.setOnCheckedChangeListener { isChecked ->
+//            SettingUtils.getInstance().setShowBanner(isChecked)
+//        }
+//        vb.ssivReadLaterNotification.setOnCheckedChangeListener { isChecked ->
+//            SettingUtils.getInstance().setShowReadLaterNotification(isChecked)
+//        }
+//
+//        vb.sivLogout.visibility = if (UserUtils.getInstance().isLogin()) View.VISIBLE else View.GONE
     }
 
     private fun updateLanguage() {
-        val applicationLocales = AppCompatDelegate.getApplicationLocales()
-        if (!applicationLocales.isEmpty) {
-            val locale = applicationLocales[0]
-            Objects.requireNonNull(locale)
-            vb.sivLanguage.setValue(locale!!.displayLanguage)
-        } else {
-            vb.sivLanguage.setValue(getString(R.string.follow_the_system))
-        }
+//        val applicationLocales = AppCompatDelegate.getApplicationLocales()
+//        if (!applicationLocales.isEmpty) {
+//            val locale = applicationLocales[0]
+//            Objects.requireNonNull(locale)
+//            vb.sivLanguage.setValue(locale!!.displayLanguage)
+//        } else {
+//            vb.sivLanguage.setValue(getString(R.string.follow_the_system))
+//        }
     }
 
     private fun updateThemeModeUI() {
-        when (SettingUtils.getInstance().themeMode) {
-            ThemeMode.SYSTEM -> vb.sivThemeMode.setValue(getString(R.string.follow_the_system))
-            ThemeMode.LIGHT -> vb.sivThemeMode.setValue(getString(R.string.light_mode))
-            ThemeMode.NIGHT -> vb.sivThemeMode.setValue(getString(R.string.dark_mode))
-        }
+//        when (SettingUtils.getInstance().themeMode) {
+//            ThemeMode.SYSTEM -> vb.sivThemeMode.setValue(getString(R.string.follow_the_system))
+//            ThemeMode.LIGHT -> vb.sivThemeMode.setValue(getString(R.string.light_mode))
+//            ThemeMode.NIGHT -> vb.sivThemeMode.setValue(getString(R.string.dark_mode))
+//        }
     }
 
     override fun loadData() {
@@ -147,83 +147,83 @@ class SettingActivity : BaseMvvmActivity() {
 
     override fun onSingleClick(v: View?) {
         when (v?.id) {
-            R.id.siv_language -> {
-                val locales = mutableListOf<Locale?>(null)
-                locales.addAll(L10nManager.getSupportedLocales(this))
-
-                val nameList = locales.map { locale ->
-                    locale?.getDisplayLanguage(locale) ?: getString(R.string.follow_the_system)
-                }
-
-                val currentLocale = L10nManager.getApplicationLocale()
-                val selectedPos = locales.indexOf(currentLocale)
-
-                ListDialog.with(this).cancelable(true)
-                    .title(getString(R.string.language))
-                    .datas(nameList).currSelectPos(selectedPos)
-                    .onItemSelectedListener(object : ListDialog.OnItemSelectedListener {
-                        override fun onSelect(data: String, pos: Int) {
-                            if (pos == selectedPos) return
-                            RecreateAnimation(this@SettingActivity) {
-                                L10nManager.setApplicationLocales(locales[pos])
-                            }.start()
-                        }
-                    }).show()
-            }
-            R.id.siv_theme_mode -> {
-                val themeModes = ThemeMode.entries
-                val nameList = themeModes.map { themeMode ->
-                    when (themeMode) {
-                        ThemeMode.SYSTEM -> getString(R.string.follow_the_system)
-                        ThemeMode.LIGHT -> getString(R.string.light_mode)
-                        ThemeMode.NIGHT -> getString(R.string.dark_mode)
-                    }
-                }
-                val selectedThemeMode = SettingUtils.getInstance().themeMode
-                val selectedPos = themeModes.indexOf(selectedThemeMode)
-                ListDialog.with(this).cancelable(true).title(getString(R.string.theme_mode))
-                    .datas(nameList).currSelectPos(selectedPos)
-                    .onItemSelectedListener(object : ListDialog.OnItemSelectedListener {
-                        override fun onSelect(data: String, pos: Int) {
-                            if (selectedPos == pos) return
-                            SettingUtils.getInstance().setThemeMode(themeModes[pos])
-                        }
-                    }).onDismissListener(object : ListDialog.OnDismissListener {
-                        override fun onPreDismiss(data: String, pos: Int) {}
-                        override fun onPostDismiss(data: String, pos: Int) {
-                            if (selectedThemeMode == SettingUtils.getInstance().themeMode) return
-                            RecreateAnimation(this@SettingActivity) {
-                                ThemeManager.applyThemeMode(this@SettingActivity)
-                            }.start()
-                        }
-                    }).show()
-            }
-            R.id.siv_intercept_host -> {
-                ListDialog.with(this).cancelable(true).title(getString(R.string.web_blocking))
-                    .datas(
-                        HostInterceptUtils.getName(HostInterceptUtils.TYPE_NOTHING),
-                        HostInterceptUtils.getName(HostInterceptUtils.TYPE_ONLY_WHITE),
-                        HostInterceptUtils.getName(HostInterceptUtils.TYPE_INTERCEPT_BLACK)
-                    ).currSelectPos(SettingUtils.getInstance().urlInterceptType)
-                    .onItemSelectedListener { data, pos ->
-                        vb.sivInterceptHost.setValue(HostInterceptUtils.getName(pos))
-                        SettingUtils.getInstance().setUrlInterceptType(pos)
-                    }.show()
-            }
-            R.id.siv_cache -> {
-                TipDialog.with(this).message(R.string.are_you_sure_you_want_to_clear_your_cache)
-                    .onYes { vm.clearCache() }.show()
-            }
-            R.id.siv_about -> {
-                AboutActivity.start(this)
-            }
-            R.id.siv_privacy_policy -> {
-                UrlOpenUtils.with(Constant.PRIVACY_POLICY_URL).open(this)
-            }
-            R.id.siv_logout -> {
-                TipDialog.with(this).message(R.string.are_you_sure_you_want_to_log_out)
-                    .onYes { vm.logout() }.show()
-            }
+//            R.id.siv_language -> {
+//                val locales = mutableListOf<Locale?>(null)
+//                locales.addAll(L10nManager.getSupportedLocales(this))
+//
+//                val nameList = locales.map { locale ->
+//                    locale?.getDisplayLanguage(locale) ?: getString(R.string.follow_the_system)
+//                }
+//
+//                val currentLocale = L10nManager.getApplicationLocale()
+//                val selectedPos = locales.indexOf(currentLocale)
+//
+//                ListDialog.with(this).cancelable(true)
+//                    .title(getString(R.string.language))
+//                    .datas(nameList).currSelectPos(selectedPos)
+//                    .onItemSelectedListener(object : ListDialog.OnItemSelectedListener {
+//                        override fun onSelect(data: String, pos: Int) {
+//                            if (pos == selectedPos) return
+//                            RecreateAnimation(this@SettingActivity) {
+//                                L10nManager.setApplicationLocales(locales[pos])
+//                            }.start()
+//                        }
+//                    }).show()
+//            }
+//            R.id.siv_theme_mode -> {
+//                val themeModes = ThemeMode.entries
+//                val nameList = themeModes.map { themeMode ->
+//                    when (themeMode) {
+//                        ThemeMode.SYSTEM -> getString(R.string.follow_the_system)
+//                        ThemeMode.LIGHT -> getString(R.string.light_mode)
+//                        ThemeMode.NIGHT -> getString(R.string.dark_mode)
+//                    }
+//                }
+//                val selectedThemeMode = SettingUtils.getInstance().themeMode
+//                val selectedPos = themeModes.indexOf(selectedThemeMode)
+//                ListDialog.with(this).cancelable(true).title(getString(R.string.theme_mode))
+//                    .datas(nameList).currSelectPos(selectedPos)
+//                    .onItemSelectedListener(object : ListDialog.OnItemSelectedListener {
+//                        override fun onSelect(data: String, pos: Int) {
+//                            if (selectedPos == pos) return
+//                            SettingUtils.getInstance().setThemeMode(themeModes[pos])
+//                        }
+//                    }).onDismissListener(object : ListDialog.OnDismissListener {
+//                        override fun onPreDismiss(data: String, pos: Int) {}
+//                        override fun onPostDismiss(data: String, pos: Int) {
+//                            if (selectedThemeMode == SettingUtils.getInstance().themeMode) return
+//                            RecreateAnimation(this@SettingActivity) {
+//                                ThemeManager.applyThemeMode(this@SettingActivity)
+//                            }.start()
+//                        }
+//                    }).show()
+//            }
+//            R.id.siv_intercept_host -> {
+//                ListDialog.with(this).cancelable(true).title(getString(R.string.web_blocking))
+//                    .datas(
+//                        HostInterceptUtils.getName(HostInterceptUtils.TYPE_NOTHING),
+//                        HostInterceptUtils.getName(HostInterceptUtils.TYPE_ONLY_WHITE),
+//                        HostInterceptUtils.getName(HostInterceptUtils.TYPE_INTERCEPT_BLACK)
+//                    ).currSelectPos(SettingUtils.getInstance().urlInterceptType)
+//                    .onItemSelectedListener { data, pos ->
+////                        vb.sivInterceptHost.setValue(HostInterceptUtils.getName(pos))
+//                        SettingUtils.getInstance().setUrlInterceptType(pos)
+//                    }.show()
+//            }
+//            R.id.siv_cache -> {
+//                TipDialog.with(this).message(R.string.are_you_sure_you_want_to_clear_your_cache)
+//                    .onYes { vm.clearCache() }.show()
+//            }
+//            R.id.siv_about -> {
+//                AboutActivity.start(this)
+//            }
+//            R.id.siv_privacy_policy -> {
+//                UrlOpenUtils.with(Constant.PRIVACY_POLICY_URL).open(this)
+//            }
+//            R.id.siv_logout -> {
+//                TipDialog.with(this).message(R.string.are_you_sure_you_want_to_log_out)
+//                    .onYes { vm.logout() }.show()
+//            }
         }
     }
 
@@ -248,6 +248,6 @@ class SettingActivity : BaseMvvmActivity() {
     }
 
     private fun getCacheSizeSuccess(size: String) {
-        vb.sivCache.setValue(size)
+//        vb.sivCache.setValue(size)
     }
 }

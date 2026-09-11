@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context="com.ryan.devdroid.ui.module.mine.ui.DevSettingActivity">
+
+    <com.hjq.bar.TitleBar
+        android:id="@+id/titleBar"
+        style="@style/TitleBar.Common.Back"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:title="@string/settings" />
+
+    <com.ryan.wanandroid.common.widget.BounceScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:background="?attr/colorForeground"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/titleBar">
+
+        <LinearLayout
+            android:id="@+id/settingList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/languagePart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:enterMode="true"
+                app:title="@string/language"
+                app:value="@string/follow_the_system" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/themePart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:enterMode="true"
+                app:title="@string/theme_mode"
+                app:value="@string/follow_the_system" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/bookmarkPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:desc="@string/bookmark_reminders_desc"
+                app:switchMode="true"
+                app:title="@string/bookmark_reminders" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/qaPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:desc="@string/show_qa_tab_desc"
+                app:switchMode="true"
+                app:title="@string/show_qa_tab" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/bannerPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:desc="@string/show_carousel_desc"
+                app:switchMode="true"
+                app:title="@string/show_carousel" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/pinTopPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:desc="@string/show_pinned_desc"
+                app:switchMode="true"
+                app:title="@string/show_pinned" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/blockingPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:desc="@string/long_press_to_customize_the_block_list"
+                app:enterMode="true"
+                app:title="@string/web_blocking"
+                app:value="@string/do_not_intercept" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/cachePart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:enterMode="true"
+                app:title="@string/clear_the_cache" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/developerPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:enterMode="true"
+                app:title="@string/about_us" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/privacyPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:enterMode="true"
+                app:title="@string/privacy_policy" />
+
+            <com.ryan.devdroid.ui.common.widget.SettingItemView
+                android:id="@+id/signOutPart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:enterMode="true"
+                app:showEnter="false"
+                app:title="@string/sign_out" />
+        </LinearLayout>
+    </com.ryan.wanandroid.common.widget.BounceScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

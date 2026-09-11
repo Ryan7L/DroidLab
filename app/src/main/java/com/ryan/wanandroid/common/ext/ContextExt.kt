@@ -80,6 +80,10 @@ fun Context.getCacheDirSize(): String {
     return cacheDirectory.getSize().formatFileSize()
 }
 
+fun Context.getCacheSize(): Long{
+    return cacheDirectory.getSize()
+}
+
 /**
  * 清空应用缓存目录。
  *

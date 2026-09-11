@@ -81,21 +81,19 @@
         <attr name="nestedScrollingEnabled" format="boolean" />
     </declare-styleable>
 
-
-    <!-- 公共属性，只定义一次 -->
-    <attr name="title" format="string|reference" />
-    <attr name="description" format="string|reference" />
-
     <declare-styleable name="SettingItemView">
-        <attr name="title" />
-        <attr name="description" />
+        <attr name="title" format="string|reference" />
+        <attr name="desc" format="string|reference" />
         <attr name="value" format="string|reference" />
-        <attr name="showArrow" format="boolean" />
-    </declare-styleable>
 
-    <declare-styleable name="SettingSwitchItemView">
-        <attr name="title" />
-        <attr name="description" />
+        <!-- 两者必须且只能有一个为 true -->
+        <attr name="enterMode" format="boolean" />
+        <attr name="switchMode" format="boolean" />
+
+        <!-- 仅 enterMode 下生效，默认显示 -->
+        <attr name="showEnter" format="boolean" />
+
+        <!-- 仅 switchMode 下生效 -->
         <attr name="checked" format="boolean" />
     </declare-styleable>
 </resources>

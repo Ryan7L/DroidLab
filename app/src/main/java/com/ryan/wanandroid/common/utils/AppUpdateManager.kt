@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.common.utils
 
-import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.utils.SettingUtils
 import java.util.Calendar
 

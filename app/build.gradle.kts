@@ -130,12 +130,12 @@ android {
         create("wanandroid") {
             dimension = "applicationId"
             applicationId = "com.ryan.wanandroid"
-            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "true")
+            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "false")
         }
         create("devdroid") {
             dimension = "applicationId"
             applicationId = "com.crayon.devdroid"
-            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "true")
+            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "false")
         }
     }
 
@@ -172,6 +172,7 @@ configurations.all {
 dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.constraintlayout)
     implementation(libs.kotlin.reflect)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
@@ -254,4 +255,8 @@ dependencies {
     implementation(libs.refresh.header.classics)
     implementation(libs.refresh.footer.classics)
     implementation(libs.titlebar)
+    implementation("com.github.goweii:Layer:1.0.7") {
+        // 排除旧 maven 坐标的 VisualEffect，AnyLayer 已引入新版 per.goweii.visualeffect
+        exclude(group = "com.github.goweii.VisualEffect")
+    }
 }
