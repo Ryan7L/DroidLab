@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_label">وان أندرويد</string>
+    <string name="app_name">وان أندرويد</string>
 
     <string name="dialog_btn_yes">تأكيد</string>
     <string name="dialog_btn_no">إلغاء</string>

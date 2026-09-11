@@ -1,0 +1,2445 @@
+我：
+```
+package com.ryan.wanandroid.utils;
+
+import androidx.annotation.NonNull;
+
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import com.ryan.wanandroid.common.core.web.wan.network.HostInterceptUtils;
+import com.ryan.wanandroid.common.utils.SPUtils;
+import com.ryan.wanandroid.common.utils.ThemeMode;
+import com.ryan.wanandroid.model.HostEntity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author CuiZhen
+ * @date 2019/5/18
+ * GitHub: https://github.com/goweii
+ */
+public class SettingUtils {
+
+    private static final String SP_NAME = "setting";
+    private static final String KEY_THEME_MODE = "KEY_THEME_MODE";
+    private static final String KEY_SHOW_READ_LATER = "KEY_SHOW_READ_LATER";
+    private static final String KEY_SHOW_READ_LATER_NOTIFICATION = "KEY_SHOW_READ_LATER_NOTIFICATION";
+    private static final String KEY_SHOW_READ_RECORD = "KEY_SHOW_READ_RECORD";
+    private static final String KEY_SHOW_QA = "KEY_SHOW_QA";
+    private static final String KEY_SHOW_TOP = "KEY_SHOW_TOP";
+    private static final String KEY_SHOW_BANNER = "KEY_SHOW_BANNER";
+    private static final String KEY_HIDE_ABOUT_ME = "KEY_HIDE_ABOUT_ME";
+    private static final String KEY_HIDE_OPEN = "KEY_HIDE_OPEN";
+    private static final String KEY_WEB_SWIPE_BACK_EDGE = "KEY_WEB_SWIPE_BACK_EDGE";
+    private static final String KEY_RV_ANIM = "KEY_RV_ANIM";
+    private static final String KEY_URL_INTERCEPT_TYPE = "KEY_URL_INTERCEPT_TYPE";
+    private static final String KEY_HOST_WHITE = "KEY_HOST_WHITE";
+    private static final String KEY_HOST_BLACK = "KEY_HOST_BLACK";
+    private static final String KEY_SEARCH_HISTORY_MAX_COUNT = "KEY_SEARCH_HISTORY_MAX_COUNT";
+    private static final String KEY_UPDATE_IGNORE_DURATION = "KEY_UPDATE_IGNORE_DURATION";
+
+
+    private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
+
+    private ThemeMode mThemeMode = ThemeMode.SYSTEM;
+    private boolean mShowReadLaterNotification = true;
+    private boolean mShowQA = false;
+    private boolean mShowTop = true;
+    private boolean mShowBanner = true;
+    private int mUrlInterceptType = HostInterceptUtils.TYPE_NOTHING;
+    private final List<HostEntity> mHostWhite = new ArrayList<>();
+    private final List<HostEntity> mHostBlack = new ArrayList<>();
+    private int mSearchHistoryMaxCount = 100;
+    private long mUpdateIgnoreDuration = 1 * 24 * 60 * 60 * 1000L;
+
+    private static class Holder {
+        private static final SettingUtils INSTANCE = new SettingUtils();
+    }
+
+    public static SettingUtils getInstance() {
+        return Holder.INSTANCE;
+    }
+
+    private SettingUtils() {
+        mThemeMode = ThemeMode.fromModeId(mSPUtils.get(KEY_THEME_MODE, mThemeMode.getModeId()));
+        mShowReadLaterNotification = mSPUtils.get(KEY_SHOW_READ_LATER_NOTIFICATION, mShowReadLaterNotification);
+        mShowQA = mSPUtils.get(KEY_SHOW_QA, mShowQA);
+        mShowTop = mSPUtils.get(KEY_SHOW_TOP, mShowTop);
+        mShowBanner = mSPUtils.get(KEY_SHOW_BANNER, mShowBanner);
+        mUrlInterceptType = mSPUtils.get(KEY_URL_INTERCEPT_TYPE, mUrlInterceptType);
+        mSearchHistoryMaxCount = mSPUtils.get(KEY_SEARCH_HISTORY_MAX_COUNT, mSearchHistoryMaxCount);
+        mUpdateIgnoreDuration = mSPUtils.get(KEY_UPDATE_IGNORE_DURATION, mUpdateIgnoreDuration);
+        Gson gson = new Gson();
+        String jsonWhite = mSPUtils.get(KEY_HOST_WHITE, "");
+        try {
+            List<HostEntity> list = gson.fromJson(jsonWhite, new TypeToken<List<HostEntity>>() {
+            }.getType());
+            mHostWhite.addAll(list);
+        } catch (Exception e) {
+            for (String host : HostInterceptUtils.WHITE_HOST) {
+                mHostWhite.add(new HostEntity(host, false));
+            }
+            mSPUtils.save(KEY_HOST_WHITE, gson.toJson(mHostWhite));
+        }
+        String jsonBlack = mSPUtils.get(KEY_HOST_BLACK, "");
+        try {
+            List<HostEntity> list = gson.fromJson(jsonBlack, new TypeToken<List<HostEntity>>() {
+            }.getType());
+            mHostBlack.addAll(list);
+        } catch (Exception e) {
+            for (String host : HostInterceptUtils.BLACK_HOST) {
+                mHostBlack.add(new HostEntity(host, false));
+            }
+            mSPUtils.save(KEY_HOST_BLACK, gson.toJson(mHostBlack));
+        }
+    }
+
+    public void setThemeMode(@NonNull ThemeMode themeMode) {
+        mThemeMode = themeMode;
+        mSPUtils.save(KEY_THEME_MODE, themeMode.getModeId());
+    }
+
+    public ThemeMode getThemeMode() {
+        return mThemeMode;
+    }
+
+    public void setShowReadLaterNotification(boolean showReadLaterNotification) {
+        mShowReadLaterNotification = showReadLaterNotification;
+        mSPUtils.save(KEY_SHOW_READ_LATER_NOTIFICATION, showReadLaterNotification);
+    }
+
+    public boolean isShowReadLaterNotification() {
+        return mShowReadLaterNotification;
+    }
+
+    public void setShowTop(boolean showTop) {
+        mShowTop = showTop;
+        mSPUtils.save(KEY_SHOW_TOP, showTop);
+    }
+
+    public boolean isShowTop() {
+        return mShowTop;
+    }
+
+    public void setShowQA(boolean showQA) {
+        mShowQA = showQA;
+        mSPUtils.save(KEY_SHOW_QA, showQA);
+    }
+
+    public boolean isShowQA() {
+        return mShowQA;
+    }
+
+    public void setShowBanner(boolean showBanner) {
+        mShowBanner = showBanner;
+        mSPUtils.save(KEY_SHOW_BANNER, showBanner);
+    }
+
+    public boolean isShowBanner() {
+        return mShowBanner;
+    }
+
+    public void setUrlInterceptType(int type) {
+        mUrlInterceptType = type;
+        mSPUtils.save(KEY_URL_INTERCEPT_TYPE, type);
+    }
+
+    public int getUrlInterceptType() {
+        return mUrlInterceptType;
+    }
+
+    public void setHostWhiteIntercept(@NonNull List<HostEntity> hosts) {
+        mHostWhite.clear();
+        mHostWhite.addAll(hosts);
+        mSPUtils.save(KEY_HOST_WHITE, new Gson().toJson(mHostWhite));
+    }
+
+    @NonNull
+    public List<HostEntity> getHostWhiteIntercept() {
+        return mHostWhite;
+    }
+
+    public void setHostBlackIntercept(@NonNull List<HostEntity> hosts) {
+        mHostBlack.clear();
+        mHostBlack.addAll(hosts);
+        mSPUtils.save(KEY_HOST_BLACK, new Gson().toJson(mHostBlack));
+    }
+
+    @NonNull
+    public List<HostEntity> getHostBlackIntercept() {
+        return mHostBlack;
+    }
+
+    public void setSearchHistoryMaxCount(int count) {
+        mSearchHistoryMaxCount = count;
+        mSPUtils.save(KEY_SEARCH_HISTORY_MAX_COUNT, count);
+    }
+
+    public int getSearchHistoryMaxCount() {
+        return mSearchHistoryMaxCount;
+    }
+
+    public void setUpdateIgnoreDuration(long dur) {
+        mUpdateIgnoreDuration = dur;
+        mSPUtils.save(KEY_UPDATE_IGNORE_DURATION, dur);
+    }
+
+    public long getUpdateIgnoreDuration() {
+        return mUpdateIgnoreDuration;
+    }
+}
+
+```
+
+我正在重构我的Android 应用，上面代码是老版用于的设置相关，我应该怎么重构
+
+
+GPT:
+你这个 `SettingUtils` **很适合趁这次重构彻底拆掉**。它现在实际上把 4 类职责揉在了一个单例里：
+
+1. **SharedPreferences 持久化**
+2. **设置项的内存缓存**
+3. **设置业务模型**
+4. **Host 白名单/黑名单的 JSON 序列化与默认值初始化**
+
+如果你现在的目标架构是 **Kotlin + MVVM + Coroutines + Flow + Room**，我不建议简单地把这个 Java 类“翻译成 Kotlin”。更推荐借这个机会把它改成：
+
+> **DataStore → SettingsRepository → SettingsState → ViewModel → UI**
+
+而且你这个项目里已经在使用 Flow，这样会非常自然。
+
+---
+
+# 一、先看老代码的问题
+
+你现在的调用方式大概是：
+
+```java
+SettingUtils.getInstance().setThemeMode(ThemeMode.NIGHT);
+
+SettingUtils.getInstance().getThemeMode();
+
+SettingUtils.getInstance().setShowTop(false);
+```
+
+看起来简单，但有几个问题。
+
+### 1. `SettingUtils` 职责太多
+
+例如：
+
+```java
+private final SPUtils mSPUtils;
+private ThemeMode mThemeMode;
+private boolean mShowTop;
+private int mUrlInterceptType;
+private List<HostEntity> mHostWhite;
+```
+
+它既是：
+
+```text
+存储层
+    ↓
+SPUtils
+```
+
+又是：
+
+```text
+缓存层
+    ↓
+mThemeMode
+mShowTop
+...
+```
+
+又是：
+
+```text
+业务层
+    ↓
+ThemeMode
+HostInterceptUtils
+HostEntity
+```
+
+所以后面很容易继续膨胀：
+
+```java
+setShowXXX()
+getShowXXX()
+
+setXXX()
+getXXX()
+```
+
+最终又变成一个巨大的 `Utils`。
+
+---
+
+# 二、我最推荐你的新结构
+
+按照你现在的项目架构，我会建议：
+
+```text
+com.ryan.devdroid
+│
+├── common
+│   └── ...
+│
+├── data
+│   └── local
+│       └── preferences
+│           ├── SettingsDataStore.kt
+│           ├── SettingsRepository.kt
+│           └── SettingsPreferences.kt
+│
+├── domain
+│   └── settings
+│       ├── AppSettings.kt
+│       └── SettingsRepository.kt
+│
+└── ui
+    └── module
+        └── setting
+            ├── SettingViewModel.kt
+            └── SettingActivity.kt
+```
+
+如果你的项目目前没有严格区分 `domain/data`，也可以简单一点：
+
+```text
+common/
+data/
+    preferences/
+        SettingsDataStore.kt
+        SettingsRepository.kt
+
+ui/
+    setting/
+        SettingViewModel.kt
+```
+
+**我更推荐后者，没必要为了“Clean Architecture”把项目拆得过度。**
+
+---
+
+# 三、首先把所有设置抽成一个模型
+
+你现在实际上有这些设置：
+
+```text
+ThemeMode
+showReadLaterNotification
+showQA
+showTop
+showBanner
+urlInterceptType
+hostWhite
+hostBlack
+searchHistoryMaxCount
+updateIgnoreDuration
+```
+
+可以先定义：
+
+```kotlin
+@Serializable
+data class AppSettings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val showReadLaterNotification: Boolean = true,
+    val showQA: Boolean = false,
+    val showTop: Boolean = true,
+    val showBanner: Boolean = true,
+    val urlInterceptType: Int = HostInterceptUtils.TYPE_NOTHING,
+    val hostWhite: List<HostEntity> = emptyList(),
+    val hostBlack: List<HostEntity> = emptyList(),
+    val searchHistoryMaxCount: Int = 100,
+    val updateIgnoreDuration: Long = 24 * 60 * 60 * 1000L,
+)
+```
+
+不过这里我会建议你进一步优化：
+
+```kotlin
+val urlInterceptType: Int
+```
+
+这种最好不要继续使用 `Int`。
+
+例如：
+
+```kotlin
+enum class UrlInterceptType {
+    NOTHING,
+    WHITE_LIST,
+    BLACK_LIST
+}
+```
+
+然后：
+
+```kotlin
+val urlInterceptType: UrlInterceptType = UrlInterceptType.NOTHING
+```
+
+这样比：
+
+```kotlin
+TYPE_NOTHING
+TYPE_WHITE
+TYPE_BLACK
+```
+
+安全很多。
+
+---
+
+# 四、但这里有一个关键点：不要急着把整个 AppSettings 存成 JSON
+
+这是我比较建议你注意的地方。
+
+你现在老代码是：
+
+```java
+SPUtils.save(KEY_THEME_MODE, ...)
+SPUtils.save(KEY_SHOW_TOP, ...)
+SPUtils.save(KEY_SHOW_BANNER, ...)
+```
+
+每个设置独立存储。
+
+如果你换成 DataStore，我仍然建议：
+
+```text
+theme_mode
+show_top
+show_banner
+show_qa
+...
+```
+
+**每个字段独立存储。**
+
+而不是：
+
+```text
+app_settings = {
+    "themeMode": 1,
+    "showTop": true,
+    ...
+}
+```
+
+原因很简单：
+
+### 独立字段
+
+```text
+DataStore
+ ├── theme_mode
+ ├── show_top
+ ├── show_banner
+ └── show_qa
+```
+
+可以非常自然地：
+
+```kotlin
+settingsFlow.map { it[KEY_THEME_MODE] }
+```
+
+而且以后新增字段不会涉及整个对象的 JSON 兼容问题。
+
+---
+
+# 五、推荐使用 Preferences DataStore
+
+你的这些设置都是：
+
+* Boolean
+* Int
+* Long
+* String
+* List
+
+这种场景我推荐：
+
+> **Preferences DataStore**
+
+而不是 Proto DataStore。
+
+Proto DataStore 更适合：
+
+```text
+有明确 schema 的复杂数据模型
+```
+
+而你的设置本质上就是一堆 Key-Value。
+
+---
+
+# 六、SettingsDataStore
+
+例如：
+
+```kotlin
+package com.ryan.devdroid.data.preferences
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+
+private val Context.settingsDataStore by preferencesDataStore(
+    name = "settings"
+)
+
+object SettingsKeys {
+
+    val THEME_MODE = intPreferencesKey("theme_mode")
+
+    val SHOW_READ_LATER_NOTIFICATION =
+        booleanPreferencesKey("show_read_later_notification")
+
+    val SHOW_QA =
+        booleanPreferencesKey("show_qa")
+
+    val SHOW_TOP =
+        booleanPreferencesKey("show_top")
+
+    val SHOW_BANNER =
+        booleanPreferencesKey("show_banner")
+
+    val URL_INTERCEPT_TYPE =
+        intPreferencesKey("url_intercept_type")
+
+    val HOST_WHITE =
+        stringPreferencesKey("host_white")
+
+    val HOST_BLACK =
+        stringPreferencesKey("host_black")
+
+    val SEARCH_HISTORY_MAX_COUNT =
+        intPreferencesKey("search_history_max_count")
+
+    val UPDATE_IGNORE_DURATION =
+        longPreferencesKey("update_ignore_duration")
+}
+```
+
+这里相当于把你以前的：
+
+```java
+private static final String KEY_THEME_MODE = ...
+```
+
+统一搬到了这里。
+
+---
+
+# 七、然后做 Repository
+
+这是最重要的一步。
+
+不要让：
+
+```text
+Activity
+Fragment
+ViewModel
+```
+
+直接操作：
+
+```text
+DataStore
+```
+
+而是：
+
+```text
+UI
+ ↓
+ViewModel
+ ↓
+SettingsRepository
+ ↓
+DataStore
+```
+
+例如：
+
+```kotlin
+class SettingsRepository(
+    private val context: Context
+) {
+
+    private val dataStore
+        get() = context.settingsDataStore
+
+    val themeMode: Flow<ThemeMode> =
+        dataStore.data
+            .map { preferences ->
+                ThemeMode.fromModeId(
+                    preferences[SettingsKeys.THEME_MODE]
+                        ?: ThemeMode.SYSTEM.modeId
+                )
+            }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit {
+            it[SettingsKeys.THEME_MODE] = mode.modeId
+        }
+    }
+
+    val showTop: Flow<Boolean> =
+        dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.SHOW_TOP] ?: true
+            }
+
+    suspend fun setShowTop(value: Boolean) {
+        dataStore.edit {
+            it[SettingsKeys.SHOW_TOP] = value
+        }
+    }
+}
+```
+
+这样就已经比老的：
+
+```java
+SettingUtils.getInstance().setShowTop(...)
+```
+
+干净很多。
+
+---
+
+# 八、但是你这个项目，我还会再进一步
+
+如果设置页面有很多设置项，我不建议 Repository 最终变成：
+
+```kotlin
+val themeMode
+val showTop
+val showBanner
+val showQA
+val showReadLaterNotification
+
+suspend fun setThemeMode()
+suspend fun setShowTop()
+suspend fun setShowBanner()
+...
+```
+
+虽然这样没错，但代码还是会越来越长。
+
+我更推荐：
+
+```kotlin
+val settings: Flow<AppSettings>
+```
+
+也就是：
+
+```text
+DataStore
+    ↓
+AppSettings
+    ↓
+Flow<AppSettings>
+```
+
+---
+
+# 九、最终 Repository 可以变成这样
+
+```kotlin
+class SettingsRepository(
+    private val context: Context
+) {
+
+    private val dataStore
+        get() = context.settingsDataStore
+
+    val settings: Flow<AppSettings> =
+        dataStore.data.map { preferences ->
+
+            AppSettings(
+                themeMode = ThemeMode.fromModeId(
+                    preferences[SettingsKeys.THEME_MODE]
+                        ?: ThemeMode.SYSTEM.modeId
+                ),
+
+                showReadLaterNotification =
+                    preferences[
+                        SettingsKeys.SHOW_READ_LATER_NOTIFICATION
+                    ] ?: true,
+
+                showQA =
+                    preferences[SettingsKeys.SHOW_QA] ?: false,
+
+                showTop =
+                    preferences[SettingsKeys.SHOW_TOP] ?: true,
+
+                showBanner =
+                    preferences[SettingsKeys.SHOW_BANNER] ?: true,
+
+                urlInterceptType =
+                    preferences[
+                        SettingsKeys.URL_INTERCEPT_TYPE
+                    ] ?: HostInterceptUtils.TYPE_NOTHING,
+
+                searchHistoryMaxCount =
+                    preferences[
+                        SettingsKeys.SEARCH_HISTORY_MAX_COUNT
+                    ] ?: 100,
+
+                updateIgnoreDuration =
+                    preferences[
+                        SettingsKeys.UPDATE_IGNORE_DURATION
+                    ] ?: 24 * 60 * 60 * 1000L,
+
+                hostWhite = decodeHosts(
+                    preferences[SettingsKeys.HOST_WHITE]
+                ),
+
+                hostBlack = decodeHosts(
+                    preferences[SettingsKeys.HOST_BLACK]
+                )
+            )
+        }
+
+    suspend fun update(transform: (AppSettings) -> AppSettings) {
+        // 这里不建议直接这么做
+    }
+}
+```
+
+不过这里会碰到一个问题：
+
+**DataStore 是 Key-Value，不应该真的通过 `AppSettings -> 修改整个对象 -> 写回` 来做。**
+
+所以最终我建议：
+
+> **读取统一成 `AppSettings`，修改仍然提供粒度明确的方法。**
+
+也就是：
+
+```kotlin
+val settings: Flow<AppSettings>
+```
+
+配：
+
+```kotlin
+suspend fun setThemeMode(...)
+suspend fun setShowTop(...)
+suspend fun setShowBanner(...)
+```
+
+这是我认为最适合你现在项目的折中方案。
+
+---
+
+# 十、Host 白名单/黑名单怎么处理？
+
+这是你老代码里最值得单独处理的一部分。
+
+现在：
+
+```java
+private final List<HostEntity> mHostWhite = new ArrayList<>();
+private final List<HostEntity> mHostBlack = new ArrayList<>();
+```
+
+然后：
+
+```java
+Gson gson = new Gson();
+
+String jsonWhite = mSPUtils.get(KEY_HOST_WHITE, "");
+
+List<HostEntity> list =
+    gson.fromJson(jsonWhite, ...);
+```
+
+这里其实说明：
+
+> `HostEntity` 是一个真正的数据模型，而不是简单设置项。
+
+因此我不建议把它和：
+
+```text
+showTop
+showQA
+themeMode
+```
+
+完全等价处理。
+
+---
+
+# 十一、我更建议 Host 列表放 Room
+
+你现在已经在使用 Room。
+
+所以可以考虑：
+
+```text
+DataStore
+    ↓
+简单设置
+    - theme
+    - showTop
+    - showBanner
+    - showQA
+    - interceptType
+
+Room
+    ↓
+结构化数据
+    - HostEntity
+    - ReadingRecordEntity
+    - BookmarkEntity
+```
+
+也就是说：
+
+```text
+SettingsRepository
+        │
+        ├── DataStore
+        │      ├── themeMode
+        │      ├── showTop
+        │      ├── showBanner
+        │      └── ...
+        │
+        └── HostRepository
+               └── Room
+                     ├── white hosts
+                     └── black hosts
+```
+
+这比把：
+
+```text
+List<HostEntity>
+```
+
+序列化成：
+
+```text
+"[{\"host\":\"xxx\"...}]"
+```
+
+要合理得多。
+
+---
+
+# 十二、但是如果 Host 数量非常少，也可以继续放 DataStore
+
+如果你的白名单/黑名单实际上只有几个 host，例如：
+
+```text
+www.baidu.com
+github.com
+juejin.cn
+...
+```
+
+并且不需要复杂查询，那么继续 JSON 也完全可以。
+
+可以把：
+
+```kotlin
+List<HostEntity>
+```
+
+序列化成：
+
+```kotlin
+Json.encodeToString(hosts)
+```
+
+然后：
+
+```kotlin
+Json.decodeFromString<List<HostEntity>>(json)
+```
+
+你现在已经在使用 `kotlinx.serialization`，所以我会优先：
+
+```kotlin
+@Serializable
+data class HostEntity(...)
+```
+
+而不是继续使用 Gson。
+
+---
+
+# 十三、ViewModel 就非常简单了
+
+例如：
+
+```kotlin
+class SettingViewModel(
+    private val repository: SettingsRepository
+) : ViewModel() {
+
+    val settings = repository.settings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = AppSettings()
+        )
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            repository.setThemeMode(mode)
+        }
+    }
+
+    fun setShowTop(value: Boolean) {
+        viewModelScope.launch {
+            repository.setShowTop(value)
+        }
+    }
+
+    fun setShowBanner(value: Boolean) {
+        viewModelScope.launch {
+            repository.setShowBanner(value)
+        }
+    }
+}
+```
+
+Fragment：
+
+```kotlin
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.settings.collect { settings ->
+
+            switchTop.isChecked = settings.showTop
+            switchBanner.isChecked = settings.showBanner
+
+            // ...
+        }
+    }
+}
+```
+
+---
+
+# 十四、ThemeManager 和 SettingsRepository 要怎么关系？
+
+这个对你当前项目尤其重要。
+
+你之前已经有：
+
+```kotlin
+ThemeManager
+ThemeMode.SYSTEM
+ThemeMode.LIGHT
+ThemeMode.NIGHT
+```
+
+我建议：
+
+```text
+SettingsRepository
+       │
+       │ themeMode
+       ▼
+   ThemeManager
+       │
+       ▼
+ AppCompatDelegate
+```
+
+而不是：
+
+```text
+SettingUtils
+    ↓
+ThemeManager
+```
+
+例如：
+
+```kotlin
+class ThemeManager(
+    private val settingsRepository: SettingsRepository
+) {
+
+    suspend fun setTheme(mode: ThemeMode) {
+        settingsRepository.setThemeMode(mode)
+
+        AppCompatDelegate.setDefaultNightMode(
+            when (mode) {
+                ThemeMode.SYSTEM ->
+                    AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+
+                ThemeMode.LIGHT ->
+                    AppCompatDelegate.MODE_NIGHT_NO
+
+                ThemeMode.NIGHT ->
+                    AppCompatDelegate.MODE_NIGHT_YES
+            }
+        )
+    }
+}
+```
+
+甚至可以让 `ThemeManager` 监听：
+
+```kotlin
+settingsRepository.settings
+    .map { it.themeMode }
+```
+
+然后统一应用。
+
+---
+
+# 十五、还有一个问题：默认值不要散落
+
+老代码里默认值现在散落在字段初始化：
+
+```java
+private ThemeMode mThemeMode = ThemeMode.SYSTEM;
+
+private boolean mShowTop = true;
+
+private boolean mShowBanner = true;
+
+private int mSearchHistoryMaxCount = 100;
+```
+
+重构以后建议：
+
+```kotlin
+@Serializable
+data class AppSettings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val showReadLaterNotification: Boolean = true,
+    val showQA: Boolean = false,
+    val showTop: Boolean = true,
+    val showBanner: Boolean = true,
+    val urlInterceptType: Int = HostInterceptUtils.TYPE_NOTHING,
+    val searchHistoryMaxCount: Int = 100,
+    val updateIgnoreDuration: Long = 24.hours.inWholeMilliseconds,
+)
+```
+
+这样：
+
+```kotlin
+AppSettings()
+```
+
+就是完整的默认配置。
+
+非常直观。
+
+---
+
+# 十六、我甚至建议把时间改掉
+
+现在：
+
+```java
+private long mUpdateIgnoreDuration =
+        1 * 24 * 60 * 60 * 1000L;
+```
+
+建议 Kotlin：
+
+```kotlin
+import kotlin.time.Duration.Companion.days
+
+val updateIgnoreDuration: Long =
+    1.days.inWholeMilliseconds
+```
+
+或者如果你的业务层允许：
+
+```kotlin
+val updateIgnoreDuration: Duration = 1.days
+```
+
+但是**DataStore 最终还是存 Long**。
+
+---
+
+# 十七、你的最终架构可以是这样
+
+我比较推荐你现在的 DevDroid 最终形成：
+
+```text
+                    ┌───────────────┐
+                    │ SettingFragment│
+                    └───────┬───────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │ SettingViewModel│
+                    └───────┬───────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │ SettingsRepository│
+                  └─────────┬─────────┘
+                            │
+              ┌─────────────┴─────────────┐
+              ▼                           ▼
+       Preferences DataStore            Room
+              │                           │
+              │                           │
+       ┌──────┴────────┐          ┌───────┴───────┐
+       │               │          │               │
+    themeMode       showTop    HostEntity     HostEntity
+    showBanner      showQA     white list     black list
+    ...
+```
+
+然后：
+
+```text
+SettingsRepository
+        │
+        ▼
+   Flow<AppSettings>
+        │
+        ▼
+   ViewModel
+        │
+        ▼
+      UI
+```
+
+---
+
+# 十八、旧代码和新代码的对应关系
+
+| 老版                           | 重构后                            |
+| ---------------------------- | ------------------------------ |
+| `SettingUtils`               | `SettingsRepository`           |
+| `SPUtils`                    | `Preferences DataStore`        |
+| `mThemeMode`                 | `AppSettings.themeMode`        |
+| `mShowTop`                   | `AppSettings.showTop`          |
+| `mShowBanner`                | `AppSettings.showBanner`       |
+| `mShowQA`                    | `AppSettings.showQA`           |
+| `mUrlInterceptType`          | `AppSettings.urlInterceptType` |
+| Gson                         | Kotlin Serialization           |
+| `getXXX()`                   | `Flow<AppSettings>`            |
+| `setXXX()`                   | `repository.setXXX()`          |
+| `SettingUtils.getInstance()` | Repository 实例                  |
+| `Holder.INSTANCE`            | 不再需要                           |
+| Host JSON                    | 推荐 Room；简单场景可继续 DataStore      |
+| Activity 直接读设置               | ViewModel → Repository         |
+
+---
+
+# 十九、我不推荐你这么重构
+
+例如把原来的代码直接翻译：
+
+```kotlin
+object SettingUtils {
+
+    private var themeMode = ThemeMode.SYSTEM
+
+    fun setThemeMode(mode: ThemeMode) {
+        themeMode = mode
+        sp.save(...)
+    }
+
+    fun getThemeMode(): ThemeMode {
+        return themeMode
+    }
+}
+```
+
+虽然 Kotlin 看起来漂亮很多，但**架构实际上没有变化**。
+
+还是：
+
+```text
+Singleton
+    +
+Mutable State
+    +
+SPUtils
+    +
+手动缓存
+```
+
+你既然已经开始：
+
+> Kotlin + MVVM + Flow + 协程 + Room
+
+那么这次最好直接把设置也纳入 Flow 数据流。
+
+---
+
+## 最后给你一个明确建议
+
+如果让我按照你目前这个 DevDroid 项目来定，我会选择：
+
+```text
+                    Settings
+                       │
+                       ▼
+              SettingsRepository
+                       │
+              ┌────────┴────────┐
+              ▼                 ▼
+      Preferences DataStore    Room
+              │                 │
+        简单配置项          Host 列表
+              │
+              ▼
+       Flow<AppSettings>
+              │
+              ▼
+       SettingViewModel
+              │
+              ▼
+        SettingFragment
+```
+
+其中：
+
+**DataStore：**
+
+```text
+ThemeMode
+ShowTop
+ShowBanner
+ShowQA
+ShowReadLaterNotification
+UrlInterceptType
+SearchHistoryMaxCount
+UpdateIgnoreDuration
+```
+
+**Room：**
+
+```text
+HostWhite
+HostBlack
+```
+
+**不要再保留 `SettingUtils` 这种全局 Singleton。**
+
+另外，你老代码里还有 `KEY_SHOW_READ_LATER`、`KEY_SHOW_READ_RECORD`、`KEY_HIDE_ABOUT_ME`、`KEY_HIDE_OPEN`、`KEY_WEB_SWIPE_BACK_EDGE`、`KEY_RV_ANIM` 等 **定义了但当前类实际上没有读取/保存的 Key**。这正好说明这次重构应该顺便做一次“设置项清理”，不要机械地把所有旧 Key 全部搬过去。
+
+
+我：默认的拦截规则，我是在代码里面写死初始化时写入room还是说放在配置文件，在初始化时读取配置文件写入room
+
+GPT：
+我更推荐你采用：
+
+> **默认拦截规则放在 `res/raw` / `assets` 配置文件中，App 首次初始化时读取配置文件并写入 Room。**
+
+而不是把几十条默认规则直接写死在 Kotlin 初始化代码里。
+
+不过这里要区分一个很重要的问题：
+
+**配置文件是“初始数据源”，Room 是“运行时数据源”。**
+
+---
+
+## 1. 推荐架构
+
+你的场景可以设计成：
+
+```text
+assets/
+└── host_intercept_rules.json
+          │
+          │ 首次初始化
+          ▼
+   DefaultRuleInitializer
+          │
+          ▼
+        Room
+          │
+          ▼
+ HostRepository
+          │
+          ▼
+        Flow
+          │
+          ▼
+       ViewModel
+          │
+          ▼
+          UI
+```
+
+也就是说：
+
+```text
+JSON
+  ↓
+只负责初始化
+  ↓
+Room
+  ↓
+以后所有业务都只操作 Room
+```
+
+不要让业务运行时继续：
+
+```text
+Room + JSON
+```
+
+两个地方同时作为数据源。
+
+---
+
+# 2. 为什么我更推荐配置文件
+
+假设现在你的默认白名单：
+
+```kotlin
+HostInterceptUtils.WHITE_HOST
+```
+
+可能是：
+
+```kotlin
+val WHITE_HOST = arrayOf(
+    "www.baidu.com",
+    "www.github.com",
+    "juejin.cn",
+    ...
+)
+```
+
+如果未来有 30、50、100 个规则，把它们写成：
+
+```kotlin
+private fun initDefaultHosts() {
+    dao.insert(
+        HostEntity(...)
+    )
+    dao.insert(
+        HostEntity(...)
+    )
+    ...
+}
+```
+
+会越来越难维护。
+
+配置文件则非常直观：
+
+```json
+{
+  "white": [
+    {
+      "host": "www.baidu.com",
+      "enabled": false
+    },
+    {
+      "host": "github.com",
+      "enabled": false
+    }
+  ],
+  "black": [
+    {
+      "host": "example.com",
+      "enabled": false
+    }
+  ]
+}
+```
+
+以后你调整默认规则，只需要修改：
+
+```text
+assets/host_intercept_rules.json
+```
+
+---
+
+# 3. 但有一个关键问题：不要每次启动都覆盖 Room
+
+这是最重要的。
+
+**不能这样：**
+
+```text
+App 启动
+ ↓
+读取 JSON
+ ↓
+insert Room
+```
+
+每次都执行。
+
+因为用户可能已经修改了规则：
+
+```text
+默认：
+github.com → 禁止拦截
+
+用户修改：
+github.com → 允许拦截
+```
+
+如果下次启动又：
+
+```text
+JSON → Room
+```
+
+用户修改就被覆盖了。
+
+---
+
+# 4. 应该判断“是否已经初始化”
+
+例如：
+
+```kotlin
+class HostRuleInitializer(
+    private val dao: HostRuleDao,
+    private val context: Context
+) {
+
+    suspend fun initialize() {
+        if (dao.count() > 0) {
+            return
+        }
+
+        val rules = loadDefaultRules()
+
+        dao.insertAll(rules)
+    }
+
+    private fun loadDefaultRules(): List<HostEntity> {
+        // 读取 assets/host_intercept_rules.json
+    }
+}
+```
+
+这样：
+
+```text
+第一次安装
+
+Room = 空
+   ↓
+读取 JSON
+   ↓
+写入 Room
+
+
+第二次启动
+
+Room = 有数据
+   ↓
+什么都不做
+```
+
+---
+
+# 5. 但是我建议你不要用 `count() > 0` 判断
+
+对于你的项目，我更推荐增加一个：
+
+```text
+数据库初始化版本
+```
+
+例如：
+
+```kotlin
+@Entity
+data class AppDataVersionEntity(
+    @PrimaryKey
+    val id: Int = 1,
+    val version: Int
+)
+```
+
+或者更简单：
+
+```text
+DataStore
+KEY_HOST_RULE_INITIALIZED = true
+```
+
+不过如果你已经决定：
+
+> 设置数据 → DataStore
+> Host 数据 → Room
+
+那么我反而建议直接使用 Room 自己的初始化机制/迁移机制管理。
+
+---
+
+# 6. 更重要的是：以后默认规则可能发生变化
+
+这才是你现在设计时真正需要考虑的。
+
+比如：
+
+### v1.0
+
+```text
+默认：
+A
+B
+C
+```
+
+用户：
+
+```text
+A → 修改
+B → 修改
+```
+
+然后你发布 v2.0：
+
+```text
+默认：
+A
+B
+C
+D
+E
+```
+
+这时候你不能简单：
+
+```text
+Room 有数据 → 什么都不做
+```
+
+否则：
+
+```text
+D
+E
+```
+
+永远不会进入用户数据库。
+
+---
+
+# 7. 所以我更推荐“默认规则版本”
+
+例如 JSON：
+
+```json
+{
+  "version": 2,
+  "white": [
+    {
+      "host": "github.com",
+      "enabled": false
+    },
+    {
+      "host": "juejin.cn",
+      "enabled": false
+    }
+  ],
+  "black": [
+    {
+      "host": "example.com",
+      "enabled": false
+    }
+  ]
+}
+```
+
+数据库保存：
+
+```text
+default_rule_version = 1
+```
+
+启动：
+
+```text
+JSON version = 2
+Room version = 1
+       ↓
+发现有新规则
+       ↓
+执行增量更新
+       ↓
+Room version = 2
+```
+
+这样以后就非常好扩展。
+
+---
+
+# 8. 不过“新增默认规则”和“修改默认规则”要区别处理
+
+这是设置类数据库非常容易踩坑的地方。
+
+例如：
+
+```text
+默认规则：
+
+github.com
+enabled = false
+```
+
+用户改成：
+
+```text
+github.com
+enabled = true
+```
+
+你 v2：
+
+```text
+github.com
+enabled = false
+```
+
+**不能因为默认配置变了，就把用户的 `enabled=true` 覆盖掉。**
+
+所以默认配置更新最好遵循：
+
+```text
+新增规则 → 插入
+已有规则 → 保留用户设置
+删除规则 → 通常不要直接删除
+```
+
+除非你明确规定某些规则由 App 强制管理。
+
+---
+
+# 9. 所以 HostEntity 最好增加一些字段
+
+你现在的：
+
+```kotlin
+HostEntity(
+    host,
+    false
+)
+```
+
+如果准备长期维护，我会建议：
+
+```kotlin
+@Entity(
+    tableName = "host_rules"
+)
+data class HostRuleEntity(
+
+    @PrimaryKey
+    val host: String,
+
+    val type: HostRuleType,
+
+    val enabled: Boolean,
+
+    /**
+     * 是否由 App 默认规则提供
+     */
+    val isBuiltIn: Boolean = true,
+
+    /**
+     * 默认规则版本
+     */
+    val builtInVersion: Int = 1
+)
+```
+
+甚至：
+
+```kotlin
+enum class HostRuleType {
+    WHITE,
+    BLACK
+}
+```
+
+这样就不需要：
+
+```text
+host_white
+host_black
+```
+
+两个集合了。
+
+数据库直接：
+
+```text
+host_rules
+────────────────────────
+host        type    enabled
+github.com  WHITE   false
+xxx.com     BLACK   true
+```
+
+查询：
+
+```kotlin
+dao.getByType(HostRuleType.WHITE)
+```
+
+---
+
+# 10. JSON 也可以设计得更简单
+
+我甚至更推荐：
+
+```json
+{
+  "version": 1,
+  "rules": [
+    {
+      "host": "github.com",
+      "type": "WHITE"
+    },
+    {
+      "host": "example.com",
+      "type": "BLACK"
+    }
+  ]
+}
+```
+
+而不是：
+
+```json
+{
+  "white": [],
+  "black": []
+}
+```
+
+因为数据库本身已经有：
+
+```text
+type
+```
+
+没有必要维护两套结构。
+
+---
+
+# 11. 还有一个选择：代码写死其实也不是错
+
+如果你的默认规则非常少，例如只有：
+
+```kotlin
+private val DEFAULT_WHITE_HOSTS = listOf(
+    "github.com",
+    "juejin.cn"
+)
+
+private val DEFAULT_BLACK_HOSTS = listOf(
+    "example.com"
+)
+```
+
+那么：
+
+> **直接写 Kotlin 代码完全可以。**
+
+没必要为了几十行数据搞一个 JSON 系统。
+
+我会按照规模判断：
+
+| 默认规则规模      | 推荐        |
+| ----------- | --------- |
+| 1～10 条      | Kotlin 写死 |
+| 10～50 条     | JSON 配置文件 |
+| 50+ 条       | JSON/配置文件 |
+| 需要经常调整      | JSON      |
+| 非开发人员可能维护   | JSON      |
+| 需要版本管理/增量更新 | JSON      |
+| 规则本身属于业务代码  | Kotlin    |
+
+你的这个 `HostInterceptUtils.WHITE_HOST / BLACK_HOST` 看起来已经是**一组真正的业务配置数据**，所以我倾向于 JSON。
+
+---
+
+# 12. 结合你现在这个项目，我会这样定
+
+你现在已经在做：
+
+```text
+Kotlin
+MVVM
+Flow
+Coroutines
+Room
+DataStore
+```
+
+所以我建议最终：
+
+```text
+app/
+├── src/main/
+│   ├── assets/
+│   │   └── host_intercept_rules.json
+│   │
+│   └── java/com/ryan/devdroid/
+│       │
+│       ├── data/
+│       │   ├── local/
+│       │   │   ├── database/
+│       │   │   │   └── HostRuleDao.kt
+│       │   │   │
+│       │   │   └── datastore/
+│       │   │       └── SettingsDataStore.kt
+│       │   │
+│       │   └── repository/
+│       │       ├── SettingsRepository.kt
+│       │       └── HostRuleRepository.kt
+│       │
+│       └── ...
+```
+
+初始化：
+
+```text
+App 启动
+    ↓
+HostRuleInitializer
+    ↓
+检查默认规则版本
+    ↓
+读取 assets/host_intercept_rules.json
+    ↓
+同步新增默认规则
+    ↓
+Room
+```
+
+业务：
+
+```text
+UI
+ ↓
+ViewModel
+ ↓
+HostRuleRepository
+ ↓
+Room
+ ↓
+Flow
+```
+
+**业务层永远不要再直接读取 JSON。**
+
+---
+
+## 我最终的推荐排序
+
+### 🥇 最推荐
+
+```text
+默认规则 → assets JSON
+             ↓
+       首次/版本更新初始化
+             ↓
+            Room
+             ↓
+      Repository + Flow
+```
+
+### 🥈 规则很少时
+
+```text
+Kotlin const/list
+       ↓
+初始化
+       ↓
+Room
+```
+
+### ❌ 不推荐
+
+```text
+JSON
+ ↓
+运行时直接使用
+```
+
+因为你既然已经引入 Room 管理用户可修改的规则，就应该让 **Room 成为唯一运行时数据源**。
+
+### ❌ 更不推荐
+
+```text
+每次启动
+JSON → Room
+```
+
+会覆盖用户修改。
+
+**还有一点我会特别建议你现在就做：给默认规则设计 `version`。** 即使你当前只有第一次初始化需求，也不要只设计成“数据库为空才导入”。以后你更新默认拦截规则时，这个版本机制会省你很多麻烦。
+
+我：回到Setting相关，现在我已经创建了host的room，那么对于其他的设置，怎么操作
+GPT：
+对，现在你已经把 **Host 规则迁移到 Room** 了，那么其他 Setting 我建议不要继续往 Room 里塞。
+
+你现在的 `SettingUtils` 本质上混合了两类数据：
+
+```text
+SettingUtils
+│
+├── 普通开关/简单配置
+│     ├── themeMode
+│     ├── showReadLaterNotification
+│     ├── showQA
+│     ├── showTop
+│     ├── showBanner
+│     ├── urlInterceptType
+│     ├── searchHistoryMaxCount
+│     └── updateIgnoreDuration
+│
+└── Host 规则
+      └── Room
+```
+
+我推荐最终变成：
+
+```text
+UI / ViewModel
+       │
+       ▼
+SettingsRepository
+       │
+       ├──────────────► Preferences DataStore
+       │                    │
+       │                    └── 普通 Setting
+       │
+       └──────────────► HostRuleRepository
+                            │
+                            └── Room
+```
+
+也就是说：
+
+> **简单设置 → Preferences DataStore**
+> **结构化、可查询、可列表管理的数据 → Room**
+
+---
+
+# 一、你的其他 Setting 用 DataStore
+
+你之前 `SettingUtils` 里的这些：
+
+```java
+KEY_THEME_MODE
+KEY_SHOW_READ_LATER
+KEY_SHOW_READ_RECORD
+KEY_HIDE_ABOUT_ME
+KEY_HIDE_OPEN
+KEY_SHOW_QA
+KEY_SHOW_TOP
+KEY_SHOW_BANNER
+KEY_WEB_SWIPE_BACK_EDGE
+KEY_RV_ANIM
+KEY_URL_INTERCEPT_TYPE
+KEY_SEARCH_HISTORY_MAX_COUNT
+KEY_UPDATE_IGNORE_DURATION
+```
+
+大多数都非常适合 Preferences DataStore。
+
+例如：
+
+```text
+themeMode                  → Int
+showReadLater              → Boolean
+showReadRecord             → Boolean
+hideAboutMe                → Boolean
+hideOpen                   → Boolean
+showQA                     → Boolean
+showTop                    → Boolean
+showBanner                 → Boolean
+webSwipeBackEdge           → Boolean
+rvAnim                     → Boolean
+urlInterceptType           → Int
+searchHistoryMaxCount      → Int
+updateIgnoreDuration       → Long
+```
+
+这些数据的特点都是：
+
+> **一个 Key → 一个简单值**
+
+完全没必要使用 Room。
+
+---
+
+# 二、建议创建 `SettingsDataStore`
+
+例如：
+
+```kotlin
+package com.ryan.devdroid.data.local.datastore
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+
+private const val SETTINGS_DATASTORE_NAME = "settings"
+
+val Context.settingsDataStore by preferencesDataStore(
+    name = SETTINGS_DATASTORE_NAME
+)
+
+object SettingsKeys {
+
+    val THEME_MODE = intPreferencesKey("theme_mode")
+
+    val SHOW_READ_LATER = booleanPreferencesKey("show_read_later")
+
+    val SHOW_READ_RECORD = booleanPreferencesKey("show_read_record")
+
+    val HIDE_ABOUT_ME = booleanPreferencesKey("hide_about_me")
+
+    val HIDE_OPEN = booleanPreferencesKey("hide_open")
+
+    val SHOW_QA = booleanPreferencesKey("show_qa")
+
+    val SHOW_TOP = booleanPreferencesKey("show_top")
+
+    val SHOW_BANNER = booleanPreferencesKey("show_banner")
+
+    val WEB_SWIPE_BACK_EDGE = booleanPreferencesKey(
+        "web_swipe_back_edge"
+    )
+
+    val RV_ANIM = booleanPreferencesKey(
+        "rv_anim"
+    )
+
+    val URL_INTERCEPT_TYPE = intPreferencesKey(
+        "url_intercept_type"
+    )
+
+    val SEARCH_HISTORY_MAX_COUNT = intPreferencesKey(
+        "search_history_max_count"
+    )
+
+    val UPDATE_IGNORE_DURATION = longPreferencesKey(
+        "update_ignore_duration"
+    )
+}
+```
+
+这里我建议 **Key 集中管理**，不要像以前 `SettingUtils` 那样散落一堆字符串。
+
+---
+
+# 三、然后创建 `SettingsRepository`
+
+这个 Repository 才是以后整个 App 获取设置的统一入口。
+
+例如：
+
+```kotlin
+class SettingsRepository(
+    private val context: Context
+) {
+
+    private val dataStore
+        get() = context.settingsDataStore
+
+    val themeMode: Flow<Int>
+        get() = dataStore.data.map { preferences ->
+            preferences[SettingsKeys.THEME_MODE]
+                ?: ThemeMode.SYSTEM.value
+        }
+
+    suspend fun setThemeMode(mode: Int) {
+        dataStore.edit { preferences ->
+            preferences[SettingsKeys.THEME_MODE] = mode
+        }
+    }
+}
+```
+
+然后逐渐把其他设置加进去。
+
+---
+
+# 四、但我更推荐你不要直接返回 `Int`
+
+你已经有：
+
+```kotlin
+enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    NIGHT
+}
+```
+
+那么 DataStore 存 `Int` 没问题，但是 Repository 层最好转换成业务类型。
+
+例如：
+
+```kotlin
+enum class ThemeMode(
+    val value: Int
+) {
+    SYSTEM(0),
+    LIGHT(1),
+    NIGHT(2);
+
+    companion object {
+
+        fun fromValue(value: Int): ThemeMode {
+            return entries.firstOrNull {
+                it.value == value
+            } ?: SYSTEM
+        }
+    }
+}
+```
+
+Repository：
+
+```kotlin
+val themeMode: Flow<ThemeMode>
+    get() = dataStore.data.map { preferences ->
+        ThemeMode.fromValue(
+            preferences[SettingsKeys.THEME_MODE]
+                ?: ThemeMode.SYSTEM.value
+        )
+    }
+
+suspend fun setThemeMode(mode: ThemeMode) {
+    dataStore.edit { preferences ->
+        preferences[SettingsKeys.THEME_MODE] = mode.value
+    }
+}
+```
+
+这样 ViewModel 完全不需要知道 DataStore 存的是 `Int`。
+
+---
+
+# 五、Boolean 设置也一样
+
+比如：
+
+```kotlin
+val showQA: Flow<Boolean>
+    get() = dataStore.data.map { preferences ->
+        preferences[SettingsKeys.SHOW_QA] ?: true
+    }
+
+suspend fun setShowQA(value: Boolean) {
+    dataStore.edit { preferences ->
+        preferences[SettingsKeys.SHOW_QA] = value
+    }
+}
+```
+
+ViewModel：
+
+```kotlin
+val showQA = repository.showQA
+
+fun setShowQA(enabled: Boolean) {
+    viewModelScope.launch {
+        repository.setShowQA(enabled)
+    }
+}
+```
+
+UI：
+
+```kotlin
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.showQA.collect { enabled ->
+            binding.switchQa.isChecked = enabled
+        }
+    }
+}
+```
+
+---
+
+# 六、这样你的 Setting 架构就非常清楚
+
+最终建议：
+
+```text
+data/
+├── local/
+│   ├── datastore/
+│   │   ├── SettingsDataStore.kt
+│   │   └── SettingsKeys.kt
+│   │
+│   ├── dao/
+│   │   └── HostRuleDao.kt
+│   │
+│   └── entity/
+│       └── HostRuleEntity.kt
+│
+└── repository/
+    ├── SettingsRepository.kt
+    └── HostRuleRepository.kt
+```
+
+关系：
+
+```text
+                         ┌──────────────────────┐
+                         │      ViewModel       │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │   SettingsRepository │
+                         └──────────┬───────────┘
+                                    │
+                     ┌──────────────┴──────────────┐
+                     │                             │
+                     ▼                             ▼
+            Preferences DataStore          HostRuleRepository
+                     │                             │
+                     │                             ▼
+                     │                          Room
+                     │                             │
+                     ▼                             ▼
+              普通 Setting                    Host Rules
+```
+
+---
+
+# 七、哪些东西应该进 Room？
+
+可以简单用一个原则判断：
+
+### Preferences DataStore
+
+适合：
+
+```text
+Boolean
+Int
+Long
+Float
+String
+```
+
+而且通常是：
+
+```text
+一个 Key
+    ↓
+一个值
+```
+
+例如：
+
+```text
+主题模式
+是否显示 Banner
+是否显示 QA
+是否显示置顶
+搜索历史数量
+更新忽略时间
+```
+
+---
+
+### Room
+
+适合：
+
+```text
+一对多
+列表
+复杂对象
+需要查询/排序/过滤
+需要增删改
+需要唯一约束
+```
+
+例如你现在的：
+
+```text
+HostRule
+├── host
+├── type
+├── enabled
+├── builtIn
+├── userModified
+├── deleted
+└── builtInVersion
+```
+
+非常适合 Room。
+
+以后如果你的：
+
+```text
+搜索历史
+```
+
+变成真正的历史记录列表，例如：
+
+```text
+关键词
+搜索时间
+搜索次数
+```
+
+那也应该迁移到 Room，而不是继续塞 DataStore。
+
+---
+
+# 八、不要再保留 `SettingUtils`
+
+这是我比较建议你这次重构时一起处理掉的。
+
+以前：
+
+```text
+SettingUtils.getThemeMode()
+SettingUtils.setThemeMode()
+SettingUtils.getShowQA()
+SettingUtils.setShowQA()
+SettingUtils.getHostWhiteList()
+SettingUtils.setHostWhiteList()
+```
+
+以后变成：
+
+```text
+SettingsRepository
+    ↓
+普通 Setting
+
+HostRuleRepository
+    ↓
+Host Rule
+```
+
+例如：
+
+```kotlin
+settingsRepository.themeMode
+settingsRepository.showQA
+settingsRepository.showBanner
+
+hostRuleRepository.observeAll()
+hostRuleRepository.addRule(...)
+hostRuleRepository.updateRule(...)
+hostRuleRepository.deleteRule(...)
+```
+
+这样职责就彻底分开了。
+
+---
+
+# 九、还有一个很重要的问题：默认值
+
+DataStore 和你以前 SP 最大的一个变化就是：
+
+> **默认值不应该写进 DataStore。**
+
+例如：
+
+```kotlin
+val showQA: Flow<Boolean>
+    get() = dataStore.data.map { preferences ->
+        preferences[SettingsKeys.SHOW_QA] ?: true
+    }
+```
+
+数据库里面没有这个 Key：
+
+```text
+SHOW_QA
+```
+
+就认为：
+
+```text
+true
+```
+
+只有用户真正修改：
+
+```text
+false
+```
+
+才写入 DataStore。
+
+这样非常干净。
+
+---
+
+## 十、最终我推荐你采用这个原则
+
+你现在已经有：
+
+```text
+HostRuleDao
+HostRuleEntity
+```
+
+那么接下来不要继续创建一个巨大的 `SettingEntity`。
+
+而是：
+
+```text
+                    Settings
+                       │
+          ┌────────────┴────────────┐
+          │                         │
+          ▼                         ▼
+   Preferences DataStore          Room
+          │                         │
+          │                         │
+    简单配置/开关                HostRule
+          │                         │
+          │                         │
+   ┌──────┴──────┐                  │
+   │             │                  │
+ themeMode     showQA          白名单/黑名单
+ showBanner    showTop         用户新增
+ searchCount   ...             用户修改
+ updateTime                    用户删除
+```
+
+**一句话：**
+
+> `DataStore` 管“配置值”，`Room` 管“数据集合”。
+
+对于你现在的 `SettingUtils`，除了 Host 白名单/黑名单之外，**基本都可以先迁到 Preferences DataStore**。
+

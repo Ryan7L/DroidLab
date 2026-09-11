@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_label">WanAndroid</string>
+    <string name="app_name">WanAndroid</string>
 
     <string name="dialog_btn_yes">OK</string>
     <string name="dialog_btn_no">Cancel</string>

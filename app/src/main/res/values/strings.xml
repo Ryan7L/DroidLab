@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_label">玩安卓</string>
+    <string name="app_name">玩安卓_重构版</string>
 
     <!-- 通用 -->
     <string name="ok">确定</string>

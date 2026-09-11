@@ -191,6 +191,7 @@ dependencies {
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)
     implementation(libs.room.ktx)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.jsoup)
     implementation(libs.codex.core)
     implementation(libs.codex.decorator.gesture)
