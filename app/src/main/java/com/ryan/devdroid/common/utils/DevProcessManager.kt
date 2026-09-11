@@ -23,7 +23,7 @@ import java.io.FileReader
  * 推荐在 `Application.onCreate()` 中先调用一次 [getCurrentProcessName] 进行缓存，
  * 提高后续访问速度。
  */
-object ProcessManager {
+object DevProcessManager {
     
     /**
      * 缓存当前进程名。

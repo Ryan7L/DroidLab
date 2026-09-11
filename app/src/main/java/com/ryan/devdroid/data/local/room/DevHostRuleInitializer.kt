@@ -1,7 +1,7 @@
 package com.ryan.devdroid.data.local.room
 
 import android.content.Context
-import com.ryan.devdroid.data.local.room.dao.HostRuleDao
+import com.ryan.devdroid.data.local.room.dao.DevHostRuleDao
 import com.ryan.devdroid.data.local.room.entity.HostRuleEntity
 import com.ryan.devdroid.data.local.room.entity.HostRuleType
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +26,7 @@ object DevHostRuleInitializer {
     private const val CONFIG_FILE = "HostConfig.json"
 
     suspend fun initialize(context: Context) {
-        val dao = DroidDb.db().hostRuleDao()
+        val dao = DevDroidDb.db().hostRuleDao()
         val config = loadConfig(context) ?: return
         syncRules(dao, config)
     }
@@ -42,7 +42,7 @@ object DevHostRuleInitializer {
         }
     }
 
-    private suspend fun syncRules(dao: HostRuleDao, config: HostConfigFile) {
+    private suspend fun syncRules(dao: DevHostRuleDao, config: HostConfigFile) {
         val version = config.version
         val existingRules = dao.getAllIncludingDeleted()
         val existingMap = existingRules.associateBy { it.host }

@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.Flow
  * suspend 方法用于一次性读取或修改数据库。
  */
 @Dao
-interface HostRuleDao {
+interface DevHostRuleDao {
     
     // ========================================================================
     // Flow 查询

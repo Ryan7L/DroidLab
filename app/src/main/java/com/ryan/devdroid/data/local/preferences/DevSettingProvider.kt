@@ -2,7 +2,7 @@ package com.ryan.devdroid.data.local.preferences
 
 import android.content.Context
 import com.ryan.devdroid.data.local.room.entity.HostRuleType
-import com.ryan.devdroid.data.repository.HostRuleRepository
+import com.ryan.devdroid.data.repository.DevHostRuleRepository
 import com.ryan.devdroid.data.repository.SettingsRepository
 import com.ryan.devdroid.domain.HostRuleModel
 import com.ryan.wanandroid.common.utils.ThemeMode
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
  *
  * 自身不持有任何存储逻辑，全部委托给：
  *   - [SettingsRepository] —— 简单设置项（DataStore）
- *   - [HostRuleRepository] —— Host 拦截规则（Room）
+ *   - [DevHostRuleRepository] —— Host 拦截规则（Room）
  *
  * 对外只暴露 [HostRuleModel]（host + type），
  * Room 内部字段不泄漏给调用方。
@@ -89,54 +89,54 @@ object DevSettingProvider {
     // -------- 观察（Flow）--------
 
     fun observeAllRules(): Flow<List<HostRuleModel>> =
-        HostRuleRepository.observeAll()
+        DevHostRuleRepository.observeAll()
 
     fun observeWhiteRules(): Flow<List<HostRuleModel>> =
-        HostRuleRepository.observeWhiteRules()
+        DevHostRuleRepository.observeWhiteRules()
 
     fun observeBlackRules(): Flow<List<HostRuleModel>> =
-        HostRuleRepository.observeBlackRules()
+        DevHostRuleRepository.observeBlackRules()
 
     fun observeEnabledRules(): Flow<List<HostRuleModel>> =
-        HostRuleRepository.observeEnabledRules()
+        DevHostRuleRepository.observeEnabledRules()
 
     fun observeRule(host: String): Flow<HostRuleModel?> =
-        HostRuleRepository.observeByHost(host)
+        DevHostRuleRepository.observeByHost(host)
 
     // -------- 一次性读取（suspend）--------
 
     suspend fun getAllRules(): List<HostRuleModel> =
-        HostRuleRepository.getAll()
+        DevHostRuleRepository.getAll()
 
     suspend fun getWhiteRules(): List<HostRuleModel> =
-        HostRuleRepository.getWhiteRules()
+        DevHostRuleRepository.getWhiteRules()
 
     suspend fun getBlackRules(): List<HostRuleModel> =
-        HostRuleRepository.getBlackRules()
+        DevHostRuleRepository.getBlackRules()
 
     suspend fun getEnabledWhiteRules(): List<HostRuleModel> =
-        HostRuleRepository.getEnabledRules(HostRuleType.WHITE)
+        DevHostRuleRepository.getEnabledRules(HostRuleType.WHITE)
 
     suspend fun getEnabledBlackRules(): List<HostRuleModel> =
-        HostRuleRepository.getEnabledRules(HostRuleType.BLACK)
+        DevHostRuleRepository.getEnabledRules(HostRuleType.BLACK)
 
     suspend fun getRule(host: String): HostRuleModel? =
-        HostRuleRepository.getByHost(host)
+        DevHostRuleRepository.getByHost(host)
 
     // -------- 修改（suspend）--------
 
     suspend fun addRule(host: String, type: HostRuleType, enabled: Boolean = true) =
-        HostRuleRepository.addRule(host, type, enabled)
+        DevHostRuleRepository.addRule(host, type, enabled)
 
     suspend fun updateRuleEnabled(host: String, enabled: Boolean) =
-        HostRuleRepository.updateEnabled(host, enabled)
+        DevHostRuleRepository.updateEnabled(host, enabled)
 
     suspend fun updateRuleType(host: String, type: HostRuleType) =
-        HostRuleRepository.updateType(host, type)
+        DevHostRuleRepository.updateType(host, type)
 
     suspend fun updateRule(host: String, type: HostRuleType, enabled: Boolean) =
-        HostRuleRepository.updateRule(host, type, enabled)
+        DevHostRuleRepository.updateRule(host, type, enabled)
 
     suspend fun deleteRule(host: String) =
-        HostRuleRepository.deleteRule(host)
+        DevHostRuleRepository.deleteRule(host)
 }

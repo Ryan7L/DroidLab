@@ -1,7 +1,7 @@
 package com.ryan.devdroid.data.repository
 
-import com.ryan.devdroid.data.local.room.DroidDb
-import com.ryan.devdroid.data.local.room.dao.HostRuleDao
+import com.ryan.devdroid.data.local.room.DevDroidDb
+import com.ryan.devdroid.data.local.room.dao.DevHostRuleDao
 import com.ryan.devdroid.data.local.room.entity.HostRuleEntity
 import com.ryan.devdroid.data.local.room.entity.HostRuleType
 import com.ryan.devdroid.domain.HostRuleModel
@@ -16,9 +16,9 @@ import kotlinx.coroutines.flow.map
  * 对外只暴露 [HostRuleModel]（host + type），
  * Room 内部字段（builtIn、userModified、deleted 等）不泄漏给调用方。
  */
-object HostRuleRepository {
+object DevHostRuleRepository {
 
-    private fun dao(): HostRuleDao = DroidDb.db().hostRuleDao()
+    private fun dao(): DevHostRuleDao = DevDroidDb.db().hostRuleDao()
 
     private fun HostRuleEntity.toModel(): HostRuleModel =
         HostRuleModel(host = host, type = type)

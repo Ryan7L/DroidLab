@@ -134,7 +134,7 @@ abstract class BaseFragment<VB : ViewBinding>(
 ```
 
 ```kotlin
-// BaseViewModel.kt
+// DevBaseViewModel.kt
 open class BaseViewModel : ViewModel() {
 
     private val _loading = MutableStateFlow(false)

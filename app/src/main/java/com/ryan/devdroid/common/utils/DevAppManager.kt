@@ -39,7 +39,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  *
  * ### 与 [ActivityStackManager] 的区别
  * - [ActivityStackManager]：管理单个 Activity 的生命周期，粒度在 Activity 层
- * - [AppManager]：管理整个应用进程的前后台状态，粒度在进程层
+ * - [DevAppManager]：管理整个应用进程的前后台状态，粒度在进程层
  *   （只要有任意一个 Activity 可见，[isForeground] 就为 true）
  *
  * ### 原理：为什么用 ProcessLifecycleOwner？
@@ -53,7 +53,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * - [app] 使用 `lateinit`，未初始化前访问会抛 [UninitializedPropertyAccessException]
  * - 监听器列表使用 [CopyOnWriteArrayList]，支持在回调中安全增删监听器
  */
-object AppManager : DefaultLifecycleObserver {
+object DevAppManager : DefaultLifecycleObserver {
     
     // ─────────────────────────────────────────────────────────────────────────
     // 核心状态
