@@ -23,5 +23,12 @@ dependencyResolutionManagement {
         maven("https://gitee.com/goweii/maven-repository/raw/master/releases/")
         maven("https://s01.oss.sonatype.org/content/groups/public")
     }
+    versionCatalogs{
+        create("devLibs"){
+            from(files("gradle/devLibs.versions.toml"))
+        }
+    }
+    
 }
 include(":app")
+include(":droidlab")

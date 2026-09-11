@@ -1,0 +1,60 @@
+plugins {
+    alias(libs.plugins.android.application)
+    id ("kotlin-parcelize")
+    alias(libs.plugins.kotlin.serialization)
+}
+
+android {
+    namespace = "com.crayon.droidlab"
+    compileSdk {
+        version = release(37)
+    }
+    
+    defaultConfig {
+        applicationId = "com.crayon.droidlab"
+        minSdk = 24
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+        
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    
+    buildTypes {
+        release {
+            optimization {
+                enable = false
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation(devLibs.androidx.core.ktx)
+    implementation(devLibs.appcompat)
+    implementation(devLibs.material)
+    testImplementation(devLibs.junit)
+    androidTestImplementation(devLibs.androidx.espresso.core)
+    androidTestImplementation(devLibs.androidx.junit)
+    
+    //noinspection UseTomlInstead
+    implementation(platform("com.squareup.okhttp3:okhttp-bom:5.5.0"))
+    //noinspection UseTomlInstead
+    implementation("com.squareup.okhttp3:okhttp")
+    //noinspection UseTomlInstead
+    implementation("com.squareup.okhttp3:logging-interceptor")
+    //noinspection UseTomlInstead
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    //noinspection UseTomlInstead
+    implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")
+    //noinspection UseTomlInstead
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    //noinspection UseTomlInstead
+    implementation("com.elvishew:xlog:1.11.1")
+    //noinspection UseTomlInstead
+    implementation("com.github.franmontiel:PersistentCookieJar:v1.0.1")
+}
