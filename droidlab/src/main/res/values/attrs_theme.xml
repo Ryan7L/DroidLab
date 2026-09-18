@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ===== 基础 ===== -->
+    <!-- 透明色，用于占位/无背景场景 -->
+    <attr name="appColorTransparent" format="reference" />
+
+    <!-- ===== 品牌/强调色系 ===== -->
+    <!-- 主题主色，按钮、选中态、品牌强调等核心场景使用 -->
+    <attr name="appColorPrimary" format="reference" />
+    <!-- 主色的半透明版本，用于蒙层、弱化态强调 -->
+    <attr name="appColorPrimaryAlpha" format="reference" />
+    <!-- 主色深色变体，用于阴影、按下态等需要加深的场景 -->
+    <attr name="appColorPrimaryDark" format="reference" />
+    <!-- 警示色，用于强提示、红点、徽标等需要立刻引起注意的元素 -->
+    <attr name="appColorAlert" format="reference" />
+    <!-- 辅助色，用于进度条、次要强调元素等不抢主色风头的场景 -->
+    <attr name="appColorAccent" format="reference" />
+    <!-- 二级通用色，用于层级排序中第二优先级的元素 -->
+    <attr name="appColorSecondary" format="reference" />
+    <!-- 三级通用色 -->
+    <attr name="appColorTertiary" format="reference" />
+    <!-- 四级通用色 -->
+    <attr name="appColorQuaternary" format="reference" />
+    <!-- 反色，用于深色背景上的浅色元素（或反之），实现强对比 -->
+    <attr name="appColorInverse" format="reference" />
+    <!-- 反色的半透明版本 -->
+    <attr name="appColorInverseAlpha" format="reference" />
+
+    <!-- ===== 背景色系（页面/容器最底层背景） ===== -->
+    <!-- 页面级背景色，Activity/Fragment 根布局背景 -->
+    <attr name="appColorBackground" format="reference" />
+    <!-- 背景色的半透明版本 -->
+    <attr name="appColorBackgroundAlpha" format="reference" />
+    <!-- 背景遮罩色，用于加载中遮罩、弹窗背后蒙层 -->
+    <attr name="appColorBackgroundOverlay" format="reference" />
+
+    <!-- ===== Surface 色系（Material Design 表面色） ===== -->
+    <!-- 表面色，浮于背景之上的内容区域（面板、浮层） -->
+    <attr name="appColorSurface" format="reference" />
+    <!-- 表面色的半透明版本 -->
+    <attr name="appColorSurfaceAlpha" format="reference" />
+    <!-- 表面遮罩色 -->
+    <attr name="appColorSurfaceOverlay" format="reference" />
+    <!-- 表面高亮层，需要在表面之上再突出一层的元素（如悬浮卡片顶部高亮条） -->
+    <attr name="appColorSurfaceBright" format="reference" />
+    <!-- 容器表面色，通用控件容器背景（卡片、输入框、底部弹窗等） -->
+    <attr name="appColorSurfaceContainer" format="reference" />
+    <!-- 容器表面色的半透明版本 -->
+    <attr name="appColorSurfaceContainerAlpha" format="reference" />
+    <!-- 容器表面遮罩色 -->
+    <attr name="appColorSurfaceContainerOverlay" format="reference" />
+    <!-- 高层级容器表面色，容器表面之上还需要再突出的元素 -->
+    <attr name="appColorSurfaceContainerHigh" format="reference" />
+    <!-- 高层级容器表面色的半透明版本 -->
+    <attr name="appColorSurfaceContainerHighAlpha" format="reference" />
+    <!-- 高层级容器表面遮罩色 -->
+    <attr name="appColorSurfaceContainerHighOverlay" format="reference" />
+
+    <!-- ===== 自适应色（根据场景在主色/表面色之间切换） ===== -->
+    <!-- 根据上下文在主色/表面色之间二选一的语义色（如按钮底色随场景切换） -->
+    <attr name="appColorAdaptive" format="reference" />
+    <!-- appColorAdaptive 背景之上使用的前景色，确保对比度可读 -->
+    <attr name="appColorOnAdaptive" format="reference" />
+    <!-- appColorOnAdaptive 的半透明版本 -->
+    <attr name="appColorOnAdaptiveAlpha" format="reference" />
+
+    <!-- ===== 交互反馈色 ===== -->
+    <!-- 深色背景下的点击波纹色，用于浅色控件上的按压反馈 -->
+    <attr name="appColorRippleDark" format="reference" />
+    <!-- 浅色背景下的点击波纹色，用于深色控件上的按压反馈 -->
+    <attr name="appColorRippleLight" format="reference" />
+
+    <!-- ===== 阴影色 ===== -->
+    <!-- 通用阴影色，用于卡片/悬浮元素的投影 -->
+    <attr name="appColorShadow" format="reference" />
+    <!-- 主色相关元素的阴影色（如主色按钮的投影带主色色调） -->
+    <attr name="appColorShadowPrimary" format="reference" />
+
+    <!-- ===== 分割线 ===== -->
+    <!-- 分割线/边框线颜色，用于列表分割线、描边等 -->
+    <attr name="appColorDivider" format="reference" />
+
+    <!-- ===== 文字色系 ===== -->
+    <!-- 主要文字颜色，标题、正文等核心文本 -->
+    <attr name="appColorTextPrimary" format="reference" />
+    <!-- 主要文字颜色的半透明版本（如禁用态） -->
+    <attr name="appColorTextPrimaryAlpha" format="reference" />
+    <!-- 强调文字颜色，用于链接、关键信息等需要突出的文字 -->
+    <attr name="appColorTextAccent" format="reference" />
+    <!-- 表面（Surface）背景上使用的文字颜色 -->
+    <attr name="appColorTextOnSurface" format="reference" />
+    <!-- 表面文字色的半透明版本 -->
+    <attr name="appColorTextOnSurfaceAlpha" format="reference" />
+    <!-- 二级文字颜色，用于次要描述性文字 -->
+    <attr name="appColorTextSecondary" format="reference" />
+    <!-- 三级文字颜色 -->
+    <attr name="appColorTextTertiary" format="reference" />
+    <!-- 四级文字颜色，通常是最弱化的提示/占位文字 -->
+    <attr name="appColorTextQuaternary" format="reference" />
+    <!-- 反色文字，用于深色/浅色强对比背景上的文字 -->
+    <attr name="appColorTextInverse" format="reference" />
+    <!-- 反色文字的半透明版本 -->
+    <attr name="appColorTextInverseAlpha" format="reference" />
+    <!-- 主色背景之上使用的文字颜色（如主色按钮上的文字） -->
+    <attr name="appColorTextOnPrimary" format="reference" />
+    <!-- 遮罩/阴影背景之上使用的文字颜色（如图片蒙层上的文字） -->
+    <attr name="appColorTextOnOverlay" format="reference" />
+    <!-- Toast 提示文字颜色 -->
+    <attr name="appColorTextOnToast" format="reference" />
+
+    <!-- ===== 图标色系 ===== -->
+    <!-- 主要图标颜色 -->
+    <attr name="appColorIconPrimary" format="reference" />
+    <!-- 强调图标颜色，用于选中态、提示类图标 -->
+    <attr name="appColorIconAccent" format="reference" />
+    <!-- 表面（Surface）背景上使用的图标颜色 -->
+    <attr name="appColorIconOnSurface" format="reference" />
+    <!-- 二级图标颜色 -->
+    <attr name="appColorIconSecondary" format="reference" />
+    <!-- 三级图标颜色 -->
+    <attr name="appColorIconTertiary" format="reference" />
+    <!-- 四级图标颜色 -->
+    <attr name="appColorIconQuaternary" format="reference" />
+    <!-- 反色图标，用于强对比背景上的图标 -->
+    <attr name="appColorIconInverse" format="reference" />
+    <!-- 主色背景之上使用的图标颜色 -->
+    <attr name="appColorIconOnPrimary" format="reference" />
+    <!-- 浅色图标，固定为浅色调，不随主题切换 -->
+    <attr name="appColorIconLight" format="reference" />
+    <!-- 深色图标，固定为深色调，不随主题切换 -->
+    <attr name="appColorIconDark" format="reference" />
+
+
+</resources>

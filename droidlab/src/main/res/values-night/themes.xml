@@ -1,16 +1,109 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.DroidLab" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_200</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_200</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 夜间主题：Material3 + 自定义语义色 -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- ===== Material3 标准颜色 ===== -->
+        <item name="colorPrimary">@color/blue_light</item>
+        <item name="colorOnPrimary">@color/gray_95</item>
+        <item name="colorPrimaryContainer">@color/blue_dark</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+
+        <item name="colorSecondary">@color/orange_light</item>
+        <item name="colorOnSecondary">@color/gray_95</item>
+
+        <item name="colorSurface">@color/gray_97</item>
+        <item name="colorOnSurface">@color/white_alpha70</item>
+        <item name="colorSurfaceVariant">@color/gray_93</item>
+        <item name="colorOnSurfaceVariant">@color/white_alpha50</item>
+
+        <item name="android:colorBackground">@color/gray_95</item>
+        <item name="colorOnBackground">@color/white_alpha70</item>
+
+        <item name="colorError">@color/orange_light</item>
+        <item name="colorOnError">@color/gray_95</item>
+
+        <item name="colorOutline">@color/gray_93</item>
+        <item name="colorOutlineVariant">@color/gray_97</item>
+
+        <!-- ===== 自定义语义色 ===== -->
+
+        <!-- 基础 -->
+        <item name="appColorTransparent">@color/transparent</item>
+
+        <!-- 品牌/强调色系 -->
+        <item name="appColorPrimary">@color/blue_light</item>
+        <item name="appColorPrimaryAlpha">@color/blue_light_alpha60</item>
+        <item name="appColorPrimaryDark">@color/blue_dark</item>
+        <item name="appColorAlert">@color/orange_light</item>
+        <item name="appColorAccent">@color/green_light</item>
+        <item name="appColorSecondary">@color/white_alpha50</item>
+        <item name="appColorTertiary">@color/white_alpha33</item>
+        <item name="appColorQuaternary">@color/white_alpha20</item>
+        <item name="appColorInverse">@color/white_alpha70</item>
+        <item name="appColorInverseAlpha">@color/white_alpha5</item>
+
+        <!-- 背景色系 -->
+        <item name="appColorBackground">@color/gray_95</item>
+        <item name="appColorBackgroundAlpha">@color/gray_95_alpha86</item>
+        <item name="appColorBackgroundOverlay">@color/white_alpha5</item>
+
+        <!-- Surface 色系 -->
+        <item name="appColorSurface">@color/gray_95</item>
+        <item name="appColorSurfaceAlpha">@color/gray_95_alpha86</item>
+        <item name="appColorSurfaceOverlay">@color/white_alpha5</item>
+        <item name="appColorSurfaceBright">@color/gray_97</item>
+        <item name="appColorSurfaceContainer">@color/gray_97</item>
+        <item name="appColorSurfaceContainerAlpha">@color/gray_97_alpha80</item>
+        <item name="appColorSurfaceContainerOverlay">@color/white_alpha5</item>
+        <item name="appColorSurfaceContainerHigh">@color/gray_93</item>
+        <item name="appColorSurfaceContainerHighAlpha">@color/gray_93_alpha93</item>
+        <item name="appColorSurfaceContainerHighOverlay">@color/white_alpha5</item>
+
+        <!-- 自适应色 -->
+        <item name="appColorAdaptive">@color/gray_97</item>
+        <item name="appColorOnAdaptive">@color/white_alpha70</item>
+        <item name="appColorOnAdaptiveAlpha">@color/white_alpha30</item>
+
+        <!-- 交互反馈 -->
+        <item name="appColorRippleDark">@color/blue_light_alpha5</item>
+        <item name="appColorRippleLight">@color/white_alpha20</item>
+
+        <!-- 阴影 -->
+        <item name="appColorShadow">@color/black_alpha40</item>
+        <item name="appColorShadowPrimary">@color/blue_dark_alpha60</item>
+
+        <!-- 分割线 -->
+        <item name="appColorDivider">@color/gray_95</item>
+        <!-- 文字色系 -->
+        <item name="appColorTextPrimary">@color/blue_light</item>
+        <item name="appColorTextPrimaryAlpha">@color/blue_light_alpha60</item>
+        <item name="appColorTextAccent">@color/orange_light</item>
+        <item name="appColorTextOnSurface">@color/white_alpha70</item>
+        <item name="appColorTextOnSurfaceAlpha">@color/white_alpha30</item>
+        <item name="appColorTextSecondary">@color/white_alpha50</item>
+        <item name="appColorTextTertiary">@color/white_alpha33</item>
+        <item name="appColorTextQuaternary">@color/white_alpha20</item>
+        <item name="appColorTextInverse">@color/black_alpha93</item>
+        <item name="appColorTextInverseAlpha">@color/black_alpha47</item>
+        <item name="appColorTextOnPrimary">@color/black_alpha93</item>
+        <item name="appColorTextOnOverlay">@color/white_alpha80</item>
+        <item name="appColorTextOnToast">@color/white_alpha70</item>
+
+        <!-- 图标色系 -->
+        <item name="appColorIconPrimary">@color/blue_light</item>
+        <item name="appColorIconAccent">@color/orange_light</item>
+        <item name="appColorIconOnSurface">@color/white_alpha70</item>
+        <item name="appColorIconSecondary">@color/white_alpha50</item>
+        <item name="appColorIconTertiary">@color/white_alpha33</item>
+        <item name="appColorIconQuaternary">@color/white_alpha20</item>
+        <item name="appColorIconInverse">@color/black_alpha93</item>
+        <item name="appColorIconOnPrimary">@color/black_alpha10</item>
+        <item name="appColorIconLight">@color/white_alpha70</item>
+        <item name="appColorIconDark">@color/black_alpha93</item>
+
+
     </style>
+
 </resources>

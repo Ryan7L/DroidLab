@@ -1,10 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+
+    <!-- ===== 基础色 ===== -->
+    <color name="transparent">#00000000</color>
+    <color name="white">#ffffff</color>
+
+    <!-- ===== 品牌色（Blue） ===== -->
+    <color name="blue_primary">#4282f4</color>
+    <color name="blue_primary_alpha60">#994282f4</color>
+    <color name="blue_dark">#3365BD</color>
+    <color name="blue_dark_alpha60">#993365BD</color>
+    <color name="blue_light">#73a3f5</color>
+    <color name="blue_light_alpha5">#1173a3f5</color>
+    <color name="blue_light_alpha60">#9973a3f5</color>
+
+    <!-- ===== 辅助色 ===== -->
+    <color name="green_primary">#3cdc86</color>
+    <color name="green_light">#67db9d</color>
+
+    <color name="orange_primary">#f86734</color>
+    <color name="orange_light">#f78c65</color>
+
+    <!-- ===== 中性灰阶（数字越大越深） ===== -->
+    <color name="gray_10">#f5f5f5</color>
+    <color name="gray_10_alpha80">#ccf5f5f5</color>
+    <color name="gray_20">#eaeaea</color>
+    <color name="gray_25">#cccccc</color>
+    <color name="gray_35">#999999</color>
+    <color name="gray_45">#666666</color>
+    <color name="gray_60">#333333</color>
+    <color name="gray_60_alpha50">#88333333</color>
+
+    <!-- ===== 深灰/近黑（暗色主题背景） ===== -->
+    <color name="gray_95">#111111</color>
+    <color name="gray_95_alpha86">#dd111111</color>
+    <color name="gray_97">#181818</color>
+    <color name="gray_97_alpha80">#cc181818</color>
+    <color name="gray_93">#222425</color>
+    <color name="gray_93_alpha93">#EE222425</color>
+    <color name="gray_90_alpha93">#EE363839</color>
+
+    <!-- ===== 透明度变体（Black/White） ===== -->
+    <color name="black_alpha5">#11000000</color>
+    <color name="black_alpha8">#14000000</color>
+    <color name="black_alpha10">#1A000000</color>
+    <color name="black_alpha13">#22000000</color>
+    <color name="black_alpha30">#4D000000</color>
+    <color name="black_alpha40">#66000000</color>
+    <color name="black_alpha47">#77000000</color>
+    <color name="black_alpha50">#aa000000</color>
+    <color name="black_alpha93">#ee000000</color>
+
+    <color name="white_alpha5">#11ffffff</color>
+    <color name="white_alpha20">#33ffffff</color>
+    <color name="white_alpha30">#4DFFFFFF</color>
+    <color name="white_alpha33">#54ffffff</color>
+    <color name="white_alpha50">#88ffffff</color>
+    <color name="white_alpha70">#B3FFFFFF</color>
+    <color name="white_alpha80">#ccffffff</color>
+
 </resources>

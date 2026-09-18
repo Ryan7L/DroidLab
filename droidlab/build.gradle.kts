@@ -74,5 +74,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-service:2.11.0")
     //noinspection UseTomlInstead
     implementation("androidx.lifecycle:lifecycle-process:2.11.0")
+    //noinspection UseTomlInstead
+    implementation("androidx.startup:startup-runtime:1.2.0")
     
 }
