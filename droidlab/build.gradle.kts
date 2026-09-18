@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     id ("kotlin-parcelize")
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.legacy.kapt)
 }
 
 android {
@@ -31,12 +32,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    buildFeatures {
+        viewBinding = true
+    }
 }
 
 dependencies {
     implementation(devLibs.androidx.core.ktx)
     implementation(devLibs.appcompat)
     implementation(devLibs.material)
+    implementation(libs.androidx.activity.ktx)
     testImplementation(devLibs.junit)
     androidTestImplementation(devLibs.androidx.espresso.core)
     androidTestImplementation(devLibs.androidx.junit)
@@ -57,4 +62,17 @@ dependencies {
     implementation("com.elvishew:xlog:1.11.1")
     //noinspection UseTomlInstead
     implementation("com.github.franmontiel:PersistentCookieJar:v1.0.1")
+    //noinspection UseTomlInstead
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0")
+    //noinspection UseTomlInstead
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
+    //noinspection UseTomlInstead
+    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0")
+    //noinspection UseTomlInstead
+    kapt("androidx.lifecycle:lifecycle-compiler:2.11.0")
+    //noinspection UseTomlInstead
+    implementation("androidx.lifecycle:lifecycle-service:2.11.0")
+    //noinspection UseTomlInstead
+    implementation("androidx.lifecycle:lifecycle-process:2.11.0")
+    
 }
