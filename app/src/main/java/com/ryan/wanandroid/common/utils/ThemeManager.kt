@@ -26,7 +26,7 @@ import com.ryan.wanandroid.common.utils.ThemeManager.themeModel
 import com.ryan.wanandroid.common.utils.ThemeManager.updateLauncher
 import com.ryan.wanandroid.domain.model.ThemeModel
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.utils.SettingUtils
+import com.ryan.wanandroid.common.utils.SettingUtils
 import kotlinx.serialization.json.Json
 
 /**
@@ -455,11 +455,11 @@ enum class ThemeMode(val modeId: Int) {
  * 用于实现桌面图标的运行时切换，见 [ThemeManager.updateLauncher]。
  */
 enum class ThemeStyle(val displayName: String, val themeId: Int, val launcherActivityName: String) {
-    DEFAULT("default", 0, "com.ryan.wanandroid.module.main.ui.activity.MainActivity"),
-    RED("red", R.style.ThemeRed, "com.ryan.wanandroid.module.main.ui.activity.MainActivityRed"),
-    GREEN("green", R.style.ThemeGreen, "com.ryan.wanandroid.module.main.ui.activity.MainActivityGreen"),
-    PINK("pink", R.style.ThemePink, "com.ryan.wanandroid.module.main.ui.activity.MainActivityPink"),
-    GOLD("gold", R.style.ThemeGold, "com.ryan.wanandroid.module.main.ui.activity.MainActivityGold")
+    DEFAULT("default", 0, "com.ryan.wanandroid.feature.main.ui.activity.MainActivity"),
+    RED("red", R.style.ThemeRed, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityRed"),
+    GREEN("green", R.style.ThemeGreen, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityGreen"),
+    PINK("pink", R.style.ThemePink, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityPink"),
+    GOLD("gold", R.style.ThemeGold, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityGold")
 }
 
 /**

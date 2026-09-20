@@ -6,7 +6,7 @@ import android.util.AttributeSet;
 import android.view.View;
 
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.utils.UserUtils;
+import com.ryan.wanandroid.common.utils.UserUtils;
 
 import per.goweii.heartview.HeartView;
 import per.goweii.reveallayout.RevealLayout;

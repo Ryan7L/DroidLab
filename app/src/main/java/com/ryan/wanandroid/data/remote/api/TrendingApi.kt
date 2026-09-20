@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.data.remote.api
 
-import com.ryan.wanandroid.common.core.HEADER_USER_AGENT
-import com.ryan.wanandroid.common.core.network.ApiService
+import com.ryan.wanandroid.config.HEADER_USER_AGENT
+import com.ryan.wanandroid.core.network.ApiService
 import com.ryan.wanandroid.data.remote.dto.TrendingDto
 import com.ryan.wanandroid.data.remote.response.TrendingResponse
 import retrofit2.http.GET

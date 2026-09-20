@@ -1,6 +1,9 @@
 package com.ryan.wanandroid.model;
+import com.ryan.wanandroid.common.utils.DateRangeEntity;
 
 import androidx.annotation.Nullable;
+
+import com.ryan.wanandroid.common.utils.DateRangeEntity;
 
 import java.util.List;
 
@@ -32,7 +35,7 @@ public class ConfigBean extends BaseBean {
     }
 
     public boolean isEnableAtNow() {
-        List<DateRangeEntity> list = DateRangeEntity.parse(enableAtDate);
+        List<DateRangeEntity> list = DateRangeEntity.Companion.parse(enableAtDate);
         if (list == null) {
             return true;
         }

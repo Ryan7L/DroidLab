@@ -15,8 +15,8 @@ import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.dialog.LoadingDialog
 import com.ryan.wanandroid.core.base.mvvm.LoadingState
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.core.utils.LoadingBarManager
-import com.ryan.wanandroid.utils.ClickHelper
+import com.ryan.wanandroid.common.utils.LoadingBarManager
+import com.ryan.wanandroid.common.utils.ClickHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus

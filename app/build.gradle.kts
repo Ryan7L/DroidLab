@@ -84,6 +84,7 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        dataBinding = false
     }
 
     signingConfigs {

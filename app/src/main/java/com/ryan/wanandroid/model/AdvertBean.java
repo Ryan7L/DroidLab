@@ -1,9 +1,12 @@
 package com.ryan.wanandroid.model;
+import com.ryan.wanandroid.common.utils.DateRangeEntity;
 
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import com.ryan.wanandroid.common.utils.DateRangeEntity;
 
 import java.util.List;
 
@@ -45,7 +48,7 @@ public class AdvertBean extends BaseBean {
         if ((images == null || images.isEmpty()) && TextUtils.isEmpty(image)) {
             return false;
         }
-        List<DateRangeEntity> list = DateRangeEntity.parse(showAtDate);
+        List<DateRangeEntity> list = DateRangeEntity.Companion.parse(showAtDate);
         if (list == null) {
             return true;
         }

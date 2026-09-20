@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.data.remote.api
 
-import com.ryan.wanandroid.common.core.HEADER_USER_AGENT
-import com.ryan.wanandroid.common.core.network.ApiService
+import com.ryan.wanandroid.config.HEADER_USER_AGENT
+import com.ryan.wanandroid.core.network.ApiService
 import com.ryan.wanandroid.data.remote.dto.AppVersionDto
 import com.ryan.wanandroid.data.remote.dto.BetaUserDto
 import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto

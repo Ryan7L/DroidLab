@@ -9,7 +9,7 @@ import android.content.IntentFilter;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.ryan.wanandroid.common.utils.AppContextHolder;
-import com.ryan.wanandroid.utils.listener.SimpleCallback;
+import com.ryan.wanandroid.common.utils.listener.SimpleCallback;
 
 
 /**

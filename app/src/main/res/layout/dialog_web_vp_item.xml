@@ -16,9 +16,9 @@
         app:cardBackgroundColor="?colorSurface"
         app:cardCornerRadius="@dimen/round_radius"
         app:cardElevation="0dp"
-        tools:context="com.ryan.wanandroid.module.main.ui.activity.MainActivity">
+        tools:context="com.ryan.wanandroid.feature.main.ui.activity.MainActivity">
 
-        <com.ryan.wanandroid.common.core.web.core.view.WebContainer
+        <com.ryan.wanandroid.core.web.core.view.WebContainer
             android:id="@+id/dialog_web_wc"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

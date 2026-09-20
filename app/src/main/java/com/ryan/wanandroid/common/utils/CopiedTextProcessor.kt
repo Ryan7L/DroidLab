@@ -3,8 +3,8 @@ package com.ryan.wanandroid.common.utils
 import android.content.ClipboardManager
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
-import com.ryan.wanandroid.common.core.wanpwd.IWanPwd
-import com.ryan.wanandroid.common.core.wanpwd.WanPwdParser
+import com.ryan.wanandroid.core.wanpwd.IWanPwd
+import com.ryan.wanandroid.core.wanpwd.WanPwdParser
 
 /**
  * 剪贴板文本处理器

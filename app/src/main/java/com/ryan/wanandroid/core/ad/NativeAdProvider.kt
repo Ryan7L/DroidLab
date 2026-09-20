@@ -10,7 +10,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
-import com.ryan.wanandroid.utils.listener.SimpleCallback
+import com.ryan.wanandroid.common.utils.listener.SimpleCallback
 
 class NativeAdProvider(
     private val context: Context,

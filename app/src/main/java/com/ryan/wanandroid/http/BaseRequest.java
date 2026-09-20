@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.ryan.wanandroid.core.receiver.LoginReceiver;
-import com.ryan.wanandroid.utils.UserUtils;
+import com.ryan.wanandroid.common.utils.UserUtils;
 
 import java.util.List;
 

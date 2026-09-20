@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.data.repository
 
-import com.ryan.wanandroid.common.core.network.ApiException
+import com.ryan.wanandroid.core.network.ApiException
 import com.ryan.wanandroid.data.remote.response.WanResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

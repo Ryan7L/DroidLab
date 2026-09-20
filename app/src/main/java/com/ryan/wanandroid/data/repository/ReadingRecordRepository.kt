@@ -7,7 +7,7 @@ import com.ryan.wanandroid.data.local.entity.ReadingRecordEntity
 import com.ryan.wanandroid.data.mapper.toModel
 import com.ryan.wanandroid.data.mapper.toStoredPercent
 import com.ryan.wanandroid.domain.model.ReadingRecordModel
-import com.ryan.wanandroid.common.Config
+import com.ryan.wanandroid.config.Config
 
 class ReadingRecordRepository(private val dao: ReadingRecordDao) : BaseRepository() {
     

@@ -11,7 +11,7 @@ import com.ryan.wanandroid.http.RequestCallback;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.utils.UserUtils;
+import com.ryan.wanandroid.common.utils.UserUtils;
 
 import java.util.List;
 

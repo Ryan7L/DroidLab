@@ -3,6 +3,7 @@ package com.crayon.droidlab.common.core.network
 import android.content.Context
 import com.crayon.droidlab.common.core.network.event.OkHttpEventListener
 import com.crayon.droidlab.common.core.network.interceptor.NoNetworkInterceptor
+import com.crayon.droidlab.common.core.network.mock.MockInterceptor
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
 import okhttp3.ConnectionPool
@@ -143,6 +144,11 @@ class RetrofitClient private constructor(private val context: Context) {
 
             // ---- Cookie 管理 ----
             config.cookieJar?.let { cookieJar(it) }
+
+            // ---- Mock 拦截器（仅 Debug 环境生效，在请求发出前拦截并返回 Mock 数据）----
+            if (config.isDebug) {
+//                addInterceptor(MockInterceptor(listOf(TrendingMockHandler())))
+            }
 
             // ---- 日志拦截器（放最后，能看到最终发出的完整请求和收到的原始响应）----
             addInterceptor(loggingInterceptor)

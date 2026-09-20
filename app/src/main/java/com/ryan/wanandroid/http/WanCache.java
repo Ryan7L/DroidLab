@@ -11,8 +11,8 @@ import com.jakewharton.disklrucache.DiskLruCache;
 import com.ryan.wanandroid.common.ext.ContextExtKt;
 import com.ryan.wanandroid.common.ext.EncodingExtKt;
 import com.ryan.wanandroid.common.utils.AppContextHolder;
-import com.ryan.wanandroid.utils.UserUtils;
-import com.ryan.wanandroid.utils.listener.SimpleListener;
+import com.ryan.wanandroid.common.utils.UserUtils;
+import com.ryan.wanandroid.common.utils.listener.SimpleListener;
 
 import java.io.File;
 import java.io.IOException;

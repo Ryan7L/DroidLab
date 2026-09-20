@@ -42,6 +42,7 @@ dependencies {
     implementation(devLibs.appcompat)
     implementation(devLibs.material)
     implementation(libs.androidx.activity.ktx)
+    implementation(libs.constraintlayout)
     testImplementation(devLibs.junit)
     androidTestImplementation(devLibs.androidx.espresso.core)
     androidTestImplementation(devLibs.androidx.junit)
@@ -76,5 +77,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.11.0")
     //noinspection UseTomlInstead
     implementation("androidx.startup:startup-runtime:1.2.0")
+    //noinspection UseTomlInstead
+    implementation("io.github.cymchad:BaseRecyclerViewAdapterHelper4:4.4.1")
+    //noinspection UseTomlInstead
+    implementation("com.github.getActivity:TitleBar:10.8")
     
 }

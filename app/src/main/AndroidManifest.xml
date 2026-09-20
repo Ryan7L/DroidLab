@@ -25,7 +25,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
-        android:name=".common.WanApp"
+        android:name=".WanApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -38,11 +38,11 @@
         tools:ignore="GoogleAppIndexingWarning,UnusedAttribute"
         tools:replace="android:allowBackup,android:label">
         <activity
-            android:name=".module.main.ui.activity.BringToFrontActivity"
+            android:name=".feature.main.ui.activity.BringToFrontActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
         <activity
-            android:name=".module.main.ui.activity.RouterActivity"
+            android:name=".feature.main.ui.activity.RouterActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:exported="true"
             android:launchMode="singleTask"
@@ -76,7 +76,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".module.main.ui.activity.MainActivity"
+            android:name=".feature.main.ui.activity.MainActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="true"
             android:exported="true"
@@ -91,7 +91,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".module.main.ui.activity.MainActivityRed"
+            android:name=".feature.main.ui.activity.MainActivityRed"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -106,7 +106,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".module.main.ui.activity.MainActivityGreen"
+            android:name=".feature.main.ui.activity.MainActivityGreen"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -121,7 +121,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".module.main.ui.activity.MainActivityGold"
+            android:name=".feature.main.ui.activity.MainActivityGold"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -136,7 +136,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".module.main.ui.activity.MainActivityPink"
+            android:name=".feature.main.ui.activity.MainActivityPink"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:enabled="false"
             android:exported="true"
@@ -160,102 +160,102 @@
         </receiver>
 
         <activity
-            android:name=".module.main.ui.activity.InstallApkActivity"
+            android:name=".feature.main.ui.activity.InstallApkActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
         <activity
-            android:name=".module.main.ui.activity.CrashActivity"
+            android:name=".feature.main.ui.activity.CrashActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:process=":error_activity" />
         <activity
-            android:name=".module.main.ui.activity.WebActivity"
+            android:name=".feature.main.ui.activity.WebActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.main.ui.activity.ArticleActivity"
+            android:name=".feature.main.ui.activity.ArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.main.ui.activity.ShareArticleActivity"
+            android:name=".feature.main.ui.activity.ShareArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.main.ui.activity.ScanActivity"
+            android:name=".feature.main.ui.activity.ScanActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.main.ui.activity.ArticleListActivity"
+            android:name=".feature.main.ui.activity.ArticleListActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
 
         <!-- module.home -->
         <activity
-            android:name=".module.home.ui.activity.SearchActivity"
+            android:name=".feature.home.ui.activity.SearchActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.home.ui.activity.UserPageActivity"
+            android:name=".feature.home.ui.activity.UserPageActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:launchMode="singleTask" />
 
         <!-- module.knowledge -->
         <activity
-            android:name=".module.knowledge.ui.activity.KnowledgeArticleActivity"
+            android:name=".feature.knowledge.ui.activity.KnowledgeArticleActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:launchMode="singleTask" />
 
         <!-- module.login -->
         <activity
-            android:name=".module.login.ui.activity.AuthActivity"
+            android:name=".feature.login.ui.activity.AuthActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Login" />
         <activity
-            android:name=".module.login.ui.activity.QuickLoginActivity"
+            android:name=".feature.login.ui.activity.QuickLoginActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.Router" />
 
         <!-- module.mine -->
         <activity
-            android:name=".module.mine.ui.activity.CollectionActivity"
+            android:name=".feature.mine.ui.activity.CollectionActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".ui.mine.ui.activity.RecordActivity"
+            android:name=".feature.mine.ui.activity.RecordActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.OpenActivity"
+            android:name=".feature.mine.ui.activity.OpenActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.AboutMeActivity"
+            android:name=".feature.mine.ui.activity.AboutMeActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".ui.mine.ui.activity.SettingActivity"
+            android:name=".feature.mine.ui.activity.SettingActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.AboutActivity"
+            android:name=".feature.mine.ui.activity.AboutActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.CoinActivity"
+            android:name=".feature.mine.ui.activity.CoinActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.CoinRankActivity"
+            android:name=".feature.mine.ui.activity.CoinRankActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.MineShareActivity"
+            android:name=".feature.mine.ui.activity.MineShareActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.MessageActivity"
+            android:name=".feature.mine.ui.activity.MessageActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.HostInterruptActivity"
+            android:name=".feature.mine.ui.activity.HostInterruptActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
-            android:name=".module.mine.ui.activity.UserInfoActivity"
+            android:name=".feature.mine.ui.activity.UserInfoActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".module.book.ui.activity.BookDetailsActivity"
+            android:name=".feature.book.ui.activity.BookDetailsActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".module.mine.ui.activity.LanguageActivity"
+            android:name=".feature.mine.ui.activity.LanguageActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.common.recreate_anim.RecreateAnimActivity"
+            android:name=".feature.recreate_anim.RecreateAnimActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation|uiMode|locale|screenLayout|colorMode|layoutDirection|smallestScreenSize|fontWeightAdjustment|grammaticalGender|navigation|mnc|mcc|touchscreen"
             android:theme="@style/AppTheme.RecreateAnim"
             android:windowSoftInputMode="adjustNothing" />
@@ -283,10 +283,6 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${GOOGLE_AD_APP_ID}" />
 
-        <activity
-            android:name="com.ryan.devdroid.ui.module.mine.ui.DevSettingActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

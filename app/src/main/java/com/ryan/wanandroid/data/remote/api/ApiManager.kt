@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.data.remote.api
 
-import com.ryan.wanandroid.common.core.network.ApiService
-import com.ryan.wanandroid.common.core.network.NetworkConfig
-import com.ryan.wanandroid.common.core.network.RetrofitClient
+import com.ryan.wanandroid.core.network.ApiService
+import com.ryan.wanandroid.core.network.NetworkConfig
+import com.ryan.wanandroid.core.network.RetrofitClient
 import com.ryan.wanandroid.common.utils.AppContextHolder
 import okhttp3.logging.HttpLoggingInterceptor
 

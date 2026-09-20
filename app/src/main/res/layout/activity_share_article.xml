@@ -113,7 +113,7 @@
         android:textColor="?colorTextThird"
         android:textSize="@dimen/text_notes" />
 
-    <com.ryan.wanandroid.common.core.web.core.view.WebContainer
+    <com.ryan.wanandroid.core.web.core.view.WebContainer
         android:id="@+id/wc"
         android:layout_width="0dp"
         android:layout_height="0dp" />

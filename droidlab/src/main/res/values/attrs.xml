@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="RevealLayout">
+
+        <!--
+            Circular Reveal 动画持续时间。
+            默认 300ms。
+        -->
+        <attr
+            name="rl_animationDuration"
+            format="integer" />
+
+        <!--
+            Reveal 动画结束后是否隐藏之前的状态 View。
+            默认 true。
+        -->
+        <attr
+            name="rl_hidePreviousViewOnEnd"
+            format="boolean" />
+
+        <!--
+            Reveal 动画执行过程中是否允许再次点击。
+            默认 false。
+        -->
+        <attr
+            name="rl_allowInteractionDuringAnimation"
+            format="boolean" />
+
+    </declare-styleable>
+</resources>

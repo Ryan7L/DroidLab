@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.common.ext
 
-import com.ryan.wanandroid.common.Config
+import com.ryan.wanandroid.config.Config
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader
