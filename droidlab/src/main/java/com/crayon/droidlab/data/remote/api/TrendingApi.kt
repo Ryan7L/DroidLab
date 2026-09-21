@@ -1,8 +1,8 @@
 package com.crayon.droidlab.data.remote.api
 
-import com.crayon.droidlab.common.core.network.ApiService
+import com.crayon.droidlab.common.network.ApiService
 import com.crayon.droidlab.data.remote.dto.TrendingDto
-import com.crayon.droidlab.data.remote.respone.TrendingResponse
+import com.crayon.droidlab.data.remote.response.TrendingResponse
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Query

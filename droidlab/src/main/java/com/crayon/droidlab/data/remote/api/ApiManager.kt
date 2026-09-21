@@ -1,8 +1,8 @@
 package com.crayon.droidlab.data.remote.api
 
-import com.crayon.droidlab.common.core.network.ApiService
-import com.crayon.droidlab.common.core.network.NetworkConfig
-import com.crayon.droidlab.common.core.network.RetrofitClient
+import com.crayon.droidlab.common.network.ApiService
+import com.crayon.droidlab.common.network.NetworkConfig
+import com.crayon.droidlab.common.network.RetrofitClient
 import com.crayon.droidlab.common.utils.AppManager
 import okhttp3.logging.HttpLoggingInterceptor
 
@@ -38,10 +38,10 @@ object ApiManager {
             logLevel = HttpLoggingInterceptor.Level.BASIC
         )
     }
-//
-//    val wanApi: WanApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-//        createApi(WAN_ANDROID_HOST)
-//    }
+
+    val wanApi: WanApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        createApi(WAN_ANDROID_HOST)
+    }
 //
 //    val developerApi: DeveloperApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
 //        createApi(DEVELOPER_HOST)

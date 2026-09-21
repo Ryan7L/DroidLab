@@ -81,5 +81,14 @@ dependencies {
     implementation("io.github.cymchad:BaseRecyclerViewAdapterHelper4:4.4.1")
     //noinspection UseTomlInstead
     implementation("com.github.getActivity:TitleBar:10.8")
+    //noinspection UseTomlInstead
+    implementation("com.github.Kennyc1012:MultiStateView:1.3.2")
+    //noinspection UseTomlInstead
+    implementation("io.github.scwang90:refresh-footer-classics:3.0.0-alpha")
+    //noinspection UseTomlInstead
+    implementation("io.github.scwang90:refresh-header-classics:3.0.0-alpha")
+    //noinspection UseTomlInstead
+    implementation("io.github.scwang90:refresh-layout-kernel:3.0.0-alpha")
+    
     
 }

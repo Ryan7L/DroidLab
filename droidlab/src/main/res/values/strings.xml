@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DroidLab</string>
+
+    <!-- Bottom Navigation -->
+    <string name="tab_home">首页</string>
+    <string name="tab_square">广场</string>
+    <string name="tab_question">问答</string>
+    <string name="tab_navi">导航</string>
+    <string name="tab_mine">我的</string>
 </resources>

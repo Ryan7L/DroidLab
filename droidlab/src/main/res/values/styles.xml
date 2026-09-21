@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- BottomNavigationView: 去掉选中项的圆角指示器背景 -->
+    <style name="Widget.DroidLab.BottomNav.NoIndicator" parent="">
+        <item name="android:color">@android:color/transparent</item>
+        <item name="android:width">0dp</item>
+        <item name="android:height">0dp</item>
+    </style>
 
+    <!-- BottomNavigationView: 文字大小 10dp，与 app 模块一致 -->
+    <style name="Widget.DroidLab.BottomNav.TextAppearance" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">10dp</item>
+    </style>
 
 </resources>
