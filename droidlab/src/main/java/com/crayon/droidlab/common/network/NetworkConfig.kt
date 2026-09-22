@@ -1,6 +1,7 @@
 package com.crayon.droidlab.common.network
 
-import com.franmontiel.persistentcookiejar.PersistentCookieJar
+import com.crayon.droidlab.common.network.cookie.PersistentCookieJar
+import com.crayon.droidlab.common.network.token.TokenManager
 import okhttp3.Interceptor
 import okhttp3.logging.HttpLoggingInterceptor
 import java.util.concurrent.ConcurrentHashMap
@@ -30,8 +31,10 @@ import java.util.concurrent.ConcurrentHashMap
 class NetworkConfig private constructor(
     /** 域名映射表，key 为业务标识，value 为完整 BaseUrl */
     private val baseHostMap: ConcurrentHashMap<String, String>,
-    /** 持久化 Cookie 管理器，传 null 则不启用 Cookie */
+    /** 自定义持久化 Cookie 管理器，传 null 则不启用 Cookie */
     val cookieJar: PersistentCookieJar?,
+    /** 诗词 API Token 管理器，传 null 则不注入 Token */
+    val tokenManager: TokenManager?,
     /** OkHttp 日志拦截器级别，生产环境建议使用 NONE */
     val logLevel: HttpLoggingInterceptor.Level,
     /** TCP 连接超时（秒） */
@@ -154,6 +157,7 @@ class NetworkConfig private constructor(
     class Builder {
         private val baseUrlMap: ConcurrentHashMap<String, String> = ConcurrentHashMap()
         private var cookieJar: PersistentCookieJar? = null
+        private var tokenManager: TokenManager? = null
         private var logLevel: HttpLoggingInterceptor.Level = HttpLoggingInterceptor.Level.NONE
         private var connectTimeout: Long = 15L
         private var readTimeout: Long = 15L
@@ -164,8 +168,11 @@ class NetworkConfig private constructor(
         private var keepAliveDuration: Long = 10L
         private var cacheMaxSize: Long = 50 * 1024 * 1024L
 
-        /** 设置 Cookie 持久化管理器 */
+        /** 设置自定义 Cookie 持久化管理器 */
         fun cookieJar(cookieJar: PersistentCookieJar) = apply { this.cookieJar = cookieJar }
+
+        /** 设置诗词 API Token 管理器 */
+        fun tokenManager(tokenManager: TokenManager) = apply { this.tokenManager = tokenManager }
 
         /** 批量设置 BaseUrl 映射（会覆盖已有同名条目） */
         fun baseUrl(baseUrlMap: HashMap<String, String>) = apply {
@@ -243,6 +250,7 @@ class NetworkConfig private constructor(
         fun build(): NetworkConfig = NetworkConfig(
             baseHostMap = baseUrlMap,
             cookieJar = cookieJar,
+            tokenManager = tokenManager,
             logLevel = logLevel,
             connectTimeout = connectTimeout,
             readTimeout = readTimeout,

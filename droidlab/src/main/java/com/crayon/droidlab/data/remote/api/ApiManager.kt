@@ -4,6 +4,7 @@ import com.crayon.droidlab.common.network.ApiService
 import com.crayon.droidlab.common.network.NetworkConfig
 import com.crayon.droidlab.common.network.RetrofitClient
 import com.crayon.droidlab.common.utils.AppManager
+import com.crayon.droidlab.data.remote.repository.PoetryRepository
 import okhttp3.logging.HttpLoggingInterceptor
 
 private const val POETRY_HOST = "POETRY_HOST"
@@ -15,21 +16,20 @@ const val BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWeb
 const val HEADER_USER_AGENT: String = "User-Agent: $BROWSER_UA"
 object ApiManager {
     private val baseHostMap = mapOf(
-        POETRY_HOST to "https://api.songzixian.com/api/",
+        POETRY_HOST to "https://v2.jinrishici.com/",
         WAN_ANDROID_HOST to "https://wanandroid.com/",
         DEVELOPER_HOST to "https://gitee.com/goweii/WanAndroidServer/raw/master/",
         TRENDING_HOST to "https://news.orz.ai/api/v1/",
-        
-        )
-    
+    )
+
     private val retrofitClient by lazy {
         RetrofitClient.getInstance(AppManager.app)
     }
-    
+
     init {
         NetworkConfig.getInstance().addBaseHosts(baseHostMap)
     }
-    
+
     private inline fun <reified T : ApiService> createApi(host: String): T {
         return retrofitClient.getService(
             T::class.java,
@@ -42,16 +42,22 @@ object ApiManager {
     val wanApi: WanApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         createApi(WAN_ANDROID_HOST)
     }
-//
-//    val developerApi: DeveloperApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-//        createApi(DEVELOPER_HOST)
-//    }
-//
+
     val trendingApi: TrendingApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         createApi(TRENDING_HOST)
     }
-//
-//    val poetryApi: PoetryApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-//        createApi(POETRY_HOST)
-//    }
+
+    private val poetryApi: PoetryApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        createApi(POETRY_HOST)
+    }
+
+    /** 诗词数据仓库（懒加载），首次调用诗词方法时自动获取并持久化 Token */
+    val poetryRepo: PoetryRepository by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        val tokenManager = NetworkConfig.getInstance().tokenManager!!
+        tokenManager.registerFetcher(PoetryRepository.TOKEN_NAME) {
+            val response = poetryApi.getToken()
+            if (response.isSuccess) response.data else null
+        }
+        PoetryRepository(poetryApi, tokenManager)
+    }
 }

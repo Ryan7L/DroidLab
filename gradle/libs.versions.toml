@@ -51,6 +51,7 @@ rxhttp = "2.2.12"
 shadowlayout = "3.4.5"
 swipeback = "3.1.0-beta"
 swipelayout = "1.2.0"
+
 persistentcookiejar = "v1.0.1"
 reveallayout = "1.3.4"
 startup = "1.2.0"

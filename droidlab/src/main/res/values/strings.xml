@@ -8,4 +8,10 @@
     <string name="tab_question">问答</string>
     <string name="tab_navi">导航</string>
     <string name="tab_mine">我的</string>
+
+    <string name="pull_down_to_refresh">下拉刷新</string>
+    <string name="refreshing">正在刷新</string>
+    <string name="release_to_refresh">释放刷新</string>
+    <string name="refresh_completed">刷新完成</string>
+    <string name="refresh_failed">刷新失败</string>
 </resources>

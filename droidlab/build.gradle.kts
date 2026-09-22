@@ -62,7 +62,7 @@ dependencies {
     //noinspection UseTomlInstead
     implementation("com.elvishew:xlog:1.11.1")
     //noinspection UseTomlInstead
-    implementation("com.github.franmontiel:PersistentCookieJar:v1.0.1")
+    implementation("androidx.security:security-crypto:1.1.0")
     //noinspection UseTomlInstead
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0")
     //noinspection UseTomlInstead
