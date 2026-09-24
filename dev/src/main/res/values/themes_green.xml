@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="theme_green_color_primary">#27AE60</color>
+    <color name="theme_green_color_primary_a60">#9927AE60</color>
+    <color name="theme_green_color_primary_light_a05">#113AAF6B</color>
+    <color name="theme_green_color_primary_dark_a60">#99106835</color>
+    <color name="theme_green_color_accent">#ff9f1c</color>
+    <color name="theme_green_color_assist">#4282f4</color>
+
+    <!-- 继承 AppTheme，只覆盖和绿色品牌相关的差异项 -->
+    <style name="ThemeGreen" parent="AppTheme">
+
+        <item name="colorPrimary">@color/theme_green_color_primary</item>
+        <item name="colorAccent">@color/theme_green_color_primary</item>
+
+
+        <item name="colorLoginBg">@color/theme_green_color_primary</item>
+        <item name="colorHeartUncheckedOnMain">@color/color_gray_light</item>
+        <item name="colorHeartOuter">@color/theme_green_color_accent</item>
+        <item name="colorHeartCenter">@color/theme_green_color_accent</item>
+
+        <item name="colorMain">@color/theme_green_color_primary</item>
+        <item name="colorMainAlpha">@color/theme_green_color_primary_a60</item>
+        <item name="colorStriking">@color/theme_green_color_accent</item>
+        <item name="colorAssist">@color/theme_green_color_assist</item>
+
+        <item name="colorMainOrSurface">@color/theme_green_color_primary</item>
+        <item name="colorOnMainOrSurface">@color/color_white</item>
+        <item name="colorOnMainOrSurfaceAlpha">@color/color_white_a50</item>
+
+        <item name="colorShadowMain">@color/theme_green_color_primary_dark_a60</item>
+        <item name="colorLauncherBackground">@color/theme_green_color_primary</item>
+
+        <item name="colorTextMain">@color/theme_green_color_primary</item>
+        <item name="colorTextMainAlpha">@color/theme_green_color_primary_a60</item>
+        <item name="colorTextAccent">@color/theme_green_color_accent</item>
+        <item name="colorTextOnMain">@color/color_white</item>
+
+        <item name="colorIconMain">@color/theme_green_color_primary</item>
+        <item name="colorIconAccent">@color/theme_green_color_accent</item>
+        <item name="colorIconOnMain">@color/color_white</item>
+
+    </style>
+    <style name="ThemeGreen.Starting" parent="Theme.SplashScreen">
+        <!-- 开屏背景色 -->
+        <item name="windowSplashScreenBackground">@color/theme_green_color_primary</item>
+        <!-- 开屏中间显示的图标 -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/ThemeGreen</item>
+    </style>
+</resources>

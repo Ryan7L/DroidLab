@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="theme_pink_color_primary">#FA6594</color>
+    <color name="theme_pink_color_primary_a60">#99FA6594</color>
+    <color name="theme_pink_color_primary_light_a05">#11F89BB8</color>
+    <color name="theme_pink_color_primary_dark_a60">#99AC4666</color>
+    <color name="theme_pink_color_accent">#ff9f1c</color>
+    <color name="theme_pink_color_assist">#27AE60</color>
+
+    <!-- 继承 AppTheme，只覆盖和粉色品牌相关的差异项 -->
+    <style name="ThemePink" parent="AppTheme">
+
+        <item name="colorPrimary">@color/theme_pink_color_primary</item>
+        <item name="colorAccent">@color/theme_pink_color_primary</item>
+
+
+        <item name="colorLoginBg">@color/theme_pink_color_primary</item>
+        <item name="colorHeartUncheckedOnMain">@color/color_gray_light</item>
+        <item name="colorHeartOuter">@color/theme_pink_color_accent</item>
+        <item name="colorHeartCenter">@color/theme_pink_color_accent</item>
+
+        <item name="colorMain">@color/theme_pink_color_primary</item>
+        <item name="colorMainAlpha">@color/theme_pink_color_primary_a60</item>
+        <item name="colorStriking">@color/theme_pink_color_accent</item>
+        <item name="colorAssist">@color/theme_pink_color_assist</item>
+
+        <item name="colorMainOrSurface">@color/theme_pink_color_primary</item>
+        <item name="colorOnMainOrSurface">@color/color_white</item>
+        <item name="colorOnMainOrSurfaceAlpha">@color/color_white_a50</item>
+
+        <item name="colorShadowMain">@color/theme_pink_color_primary_dark_a60</item>
+        <item name="colorLauncherBackground">@color/theme_pink_color_primary</item>
+
+        <item name="colorTextMain">@color/theme_pink_color_primary</item>
+        <item name="colorTextMainAlpha">@color/theme_pink_color_primary_a60</item>
+        <item name="colorTextAccent">@color/theme_pink_color_accent</item>
+        <item name="colorTextOnMain">@color/color_white</item>
+
+        <item name="colorIconMain">@color/theme_pink_color_primary</item>
+        <item name="colorIconAccent">@color/theme_pink_color_accent</item>
+        <item name="colorIconOnMain">@color/color_white</item>
+
+    </style>
+    <style name="ThemePink.Starting" parent="Theme.SplashScreen">
+        <!-- 开屏背景色 -->
+        <item name="windowSplashScreenBackground">@color/theme_pink_color_primary</item>
+        <!-- 开屏中间显示的图标 -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/ThemePink</item>
+    </style>
+</resources>

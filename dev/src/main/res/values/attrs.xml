@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <declare-styleable name="SubmitView">
+        <attr name="sv_bindEditText1" format="reference" />
+        <attr name="sv_bindEditText2" format="reference" />
+        <attr name="sv_bindEditText3" format="reference" />
+    </declare-styleable>
+    <declare-styleable name="CollectView">
+        <attr name="cv_uncheckedColor" format="color|reference" />
+    </declare-styleable>
+    <declare-styleable name="BottomDrawerLayout">
+        <attr name="bdl_enable" format="boolean|reference" />
+        <attr name="bdl_open" format="boolean|reference" />
+        <attr name="bdl_closeHeight" format="dimension|reference" />
+        <attr name="bdl_openTopMargin" format="dimension|reference" />
+        <attr name="bdl_openTopMarginStatusBarHeight" format="boolean|reference" />
+    </declare-styleable>
+    <declare-styleable name="ColorCircleBackgroundView">
+        <attr name="ccbv_color1" format="color" />
+        <attr name="ccbv_color2" format="color" />
+        <attr name="ccbv_color3" format="color" />
+        <attr name="ccbv_color4" format="color" />
+        <attr name="ccbv_color5" format="color" />
+    </declare-styleable>
+    <declare-styleable name="ParallaxStackLayout_Layout">
+        <attr name="layout_parallaxDeviationX" format="dimension" />
+        <attr name="layout_parallaxDeviationY" format="dimension" />
+        <attr name="layout_parallaxRotationX" format="float" />
+        <attr name="layout_parallaxRotationY" format="float" />
+        <attr name="layout_parallaxRotationZ" format="float" />
+    </declare-styleable>
+
+    <!-- 正则表达式编辑框 -->
+    <declare-styleable name="RegexEditText">
+        <!-- 正则输入限制 -->
+        <attr name="inputRegex" format="string" />
+        <!-- 常用正则类型 -->
+        <attr name="regexType" >
+            <!-- 手机号（只能以 1 开头）-->
+            <enum name="mobile" value="0x01" />
+            <!-- 中文（普通的中文字符）-->
+            <enum name="chinese" value="0x02" />
+            <!-- 英文（大写和小写的英文）-->
+            <enum name="english" value="0x03" />
+            <!-- 数字（只允许输入纯数字）-->
+            <enum name="number" value="0x04" />
+            <!-- 整数（非 0 开头的数字）-->
+            <enum name="count" value="0x05" />
+            <!-- 用户名（中文、英文、数字）-->
+            <enum name="name" value="0x06" />
+            <!-- 非空格字符 -->
+            <enum name="nonnull" value="0x07" />
+            <!-- 密码（只能输入英文，数字，英文符号） -->
+            <enum name="password" value="0x08" />
+        </attr>
+    </declare-styleable>
+
+    <declare-styleable name="StatusBarView" tools:ignore="ResourceName">
+        <attr name="sbv_transparent">
+            <enum name="unchanged" value="0" />
+            <enum name="transparent" value="1" />
+            <enum name="unTransparent" value="2" />
+        </attr>
+        <attr name="sbv_iconMode">
+            <enum name="unchanged" value="0" />
+            <enum name="darkIcon" value="1" />
+            <enum name="lightIcon" value="2" />
+        </attr>
+    </declare-styleable>
+
+    <declare-styleable name="BounceScrollView">
+        <attr name="damping" format="float" />
+        <attr name="scrollOrientation" format="enum">
+            <enum name="vertical" value="0" />
+            <enum name="horizontal" value="1" />
+        </attr>
+        <attr name="incrementalDamping" format="boolean" />
+        <attr name="bounceDelay" format="integer" />
+        <attr name="triggerOverScrollThreshold" format="integer" />
+        <attr name="disableBounce" format="boolean" />
+        <attr name="nestedScrollingEnabled" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="SettingItemView">
+        <attr name="title" format="string|reference" />
+        <attr name="desc" format="string|reference" />
+        <attr name="value" format="string|reference" />
+
+        <!-- 两者必须且只能有一个为 true -->
+        <attr name="enterMode" format="boolean" />
+        <attr name="switchMode" format="boolean" />
+
+        <!-- 仅 enterMode 下生效，默认显示 -->
+        <attr name="showEnter" format="boolean" />
+
+        <!-- 仅 switchMode 下生效 -->
+        <attr name="checked" format="boolean" />
+    </declare-styleable>
+</resources>

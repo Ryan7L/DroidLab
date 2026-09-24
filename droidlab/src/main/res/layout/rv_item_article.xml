@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rl_article"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/selector_color_surface_state"
+    android:padding="16dp">
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- 第一行：新 / 作者 / 标签 / 时间 -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+
+    <TextView
+        android:id="@+id/tv_new"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="5dp"
+        android:text="新"
+        android:textColor="?attr/appColorTextPrimary"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@id/tv_author"
+        app:layout_constraintEnd_toStartOf="@id/tv_author"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tv_author" />
+
+    <TextView
+        android:id="@+id/tv_author"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/selector_text_color_article_author"
+        android:textSize="12sp"
+        app:layout_constraintStart_toEndOf="@id/tv_new"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="@tools:sample/full_names" />
+
+    <TextView
+        android:id="@+id/tv_tag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:background="@drawable/selector_article_tag_bg"
+        android:gravity="center"
+        android:paddingStart="3dp"
+        android:paddingEnd="3dp"
+        android:textColor="@color/selector_text_color_article_tag"
+        android:textSize="11sp"
+        app:layout_constraintBottom_toBottomOf="@id/tv_author"
+        app:layout_constraintStart_toEndOf="@id/tv_author"
+        app:layout_constraintTop_toTopOf="@id/tv_author"
+        tools:text="TAG" />
+
+    <TextView
+        android:id="@+id/tv_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="?attr/appColorTextTertiary"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@id/tv_author"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tv_author"
+        tools:text="2025-06-16" />
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- 第二行：封面图 + 标题 + 描述 -->
+    <!-- 使用 LinearLayout 包裹，因为 ConstraintLayout 无法让一个 View -->
+    <!-- 自动匹配同级兄弟的高度（match_parent 语义）。                -->
+    <!-- 图片可见时 LinearLayout 撑到120dp，图片 GONE 时 wrap_content。-->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+
+    <LinearLayout
+        android:id="@+id/ll_middle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_author">
+
+        <com.makeramen.roundedimageview.RoundedImageView
+            android:id="@+id/iv_img"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_marginEnd="10dp"
+            android:background="?attr/appColorBackground"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            app:riv_corner_radius="3dp"
+            app:riv_mutate_background="true"
+            tools:src="@drawable/image_holder"
+            tools:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:lineSpacingExtra="0dp"
+                android:maxLines="3"
+                android:singleLine="false"
+                android:textColor="?attr/appColorTextOnSurface"
+                android:textSize="15sp"
+                tools:singleLine="true"
+                tools:text="@tools:sample/full_names" />
+
+            <TextView
+                android:id="@+id/tv_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:lineSpacingExtra="0dp"
+                android:maxLines="5"
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="@tools:sample/lorem/random"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- 第三行：置顶标签 / 分类名 / 收藏按钮 -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+
+    <TextView
+        android:id="@+id/tv_top"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="5dp"
+        android:text="置顶"
+        android:textColor="?attr/appColorTextAccent"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/tv_chapter_name"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ll_middle" />
+
+    <TextView
+        android:id="@+id/tv_chapter_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/selector_text_color_article_chapter"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/tv_top"
+        app:layout_constraintTop_toTopOf="@id/tv_top"
+        tools:text="Animation·Lottie" />
+
+    <com.crayon.droidlab.common.ui.CollectView
+        android:id="@+id/cv_collect"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        app:layout_constraintBottom_toBottomOf="@id/tv_chapter_name"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:rl_checked="false" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

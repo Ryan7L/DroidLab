@@ -6,12 +6,14 @@ import kotlinx.serialization.Serializable
 /**
  * 每日热点新闻条目
  *
+ * 实际 API 响应（文档标注的 score/desc 字段已不再返回）：
  * ```json
  * {
- *   "title": "32岁'母单'女孩：6年相亲百人",
- *   "url": "https://www.baidu.com/s?word=...",
- *   "score": "4955232",
- *   "desc": ""
+ *   "title": "Spring AI、LangChain4j、AgentScope、Embabel，哪个AI框架更好？",
+ *   "url": "https://juejin.cn/post/...",
+ *   "content": "Spring AI、LangChain4j...",
+ *   "source": "juejin",
+ *   "publish_time": "2026-09-22 14:42:27"
  * }
  * ```
  */
@@ -21,10 +23,12 @@ data class TrendingDto(
     val title: String,
     /** 新闻链接 */
     val url: String,
-    /** 热度分数（字符串形式） */
-    val score: String? = null,
-    /** 新闻摘要，可能为空 */
-    val desc: String? = null
+    /** 新闻摘要，部分平台可能为 null */
+    val content: String? = null,
+    /** 平台代码（如 "juejin"、"baidu"） */
+    val source: String? = null,
+    /** 发布时间（格式 "yyyy-MM-dd HH:mm:ss"） */
+    @SerialName("publish_time") val publishTime: String? = null
 )
 
 /**

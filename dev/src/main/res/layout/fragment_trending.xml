@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:background="?attr/colorBackground"
+    android:layout_height="match_parent">
+    <per.goweii.actionbarex.common.ActionBarCommon
+        style="@style/ActionBar.Common"
+        android:id="@+id/actionBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:abc_titleText="@string/today_trending"/>
+
+    <com.kennyc.view.MultiStateView
+        android:id="@+id/msv"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/actionBar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:msv_animateViewChanges="false"
+        app:msv_emptyView="@layout/layout_state_empty_center"
+        app:msv_errorView="@layout/layout_state_error_center"
+        app:msv_loadingView="@layout/layout_state_loading_center"
+        app:msv_viewState="content">
+        <com.scwang.smart.refresh.layout.SmartRefreshLayout
+            app:srlEnableLoadMore="false"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:id="@+id/refreshLayout">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:overScrollMode="never"
+                android:scrollbars="none"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:listitem="@layout/rv_trending_item"/>
+        </com.scwang.smart.refresh.layout.SmartRefreshLayout>
+    </com.kennyc.view.MultiStateView>
+</androidx.constraintlayout.widget.ConstraintLayout>

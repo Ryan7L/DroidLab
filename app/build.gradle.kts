@@ -133,11 +133,11 @@ android {
             applicationId = "com.ryan.wanandroid"
             buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "false")
         }
-        create("devdroid") {
-            dimension = "applicationId"
-            applicationId = "com.crayon.devdroid"
-            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "false")
-        }
+//        create("devdroid") {
+//            dimension = "applicationId"
+//            applicationId = "com.crayon.devdroid"
+//            buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "false")
+//        }
     }
 
     productFlavors.all {

@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rl_info"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    tools:background="?colorMain">
+
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/civ_icon"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="100dp"
+        android:scaleType="centerCrop"
+        app:civ_circle_background_color="?colorSurfaceMask" />
+
+    <TextView
+        android:id="@+id/tv_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/civ_icon"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="20dp"
+        android:text="Goweii"
+        android:textColor="?colorOnMainOrSurface"
+        android:textSize="@dimen/text_title" />
+
+    <TextView
+        android:id="@+id/tv_sign"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tv_name"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:paddingStart="30dp"
+        android:paddingEnd="30dp"
+        android:text="@string/my_signature"
+        android:textColor="?colorOnMainOrSurface"
+        android:textSize="@dimen/text_auxiliary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tv_sign"
+        android:layout_marginTop="60dp"
+        android:clipChildren="false"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/ll_github"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@drawable/selector_color_ripple_dark_state"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_github"
+                android:tint="?colorOnMainOrSurface"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:text="Github"
+                android:textColor="?colorOnMainOrSurface"
+                android:textSize="@dimen/text_content" />
+
+            <TextView
+                android:id="@+id/tv_github"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textSize="@dimen/text_notes"
+                tools:text="https://github.com/goweii" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_jianshu"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@drawable/selector_color_ripple_dark_state"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_jianshu"
+                android:tint="?colorOnMainOrSurface"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:text="@string/jianshu"
+                android:textColor="?colorOnMainOrSurface"
+                android:textSize="@dimen/text_content" />
+
+            <TextView
+                android:id="@+id/tv_jianshu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textSize="@dimen/text_notes"
+                tools:text="https://www.jianshu.com/u/78fecab193fa" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_qq"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@drawable/selector_color_ripple_dark_state"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_qq"
+                android:tint="?colorOnMainOrSurface"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:text="QQ"
+                android:textColor="?colorOnMainOrSurface"
+                android:textSize="@dimen/text_content" />
+
+            <TextView
+                android:id="@+id/tv_qq"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textSize="@dimen/text_notes"
+                tools:text="302833254" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_qq_group"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@drawable/selector_color_ripple_dark_state"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_qq_group"
+                android:tint="?colorOnMainOrSurface"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:text="@string/qq_group"
+                android:textColor="?colorOnMainOrSurface"
+                android:textSize="@dimen/text_content" />
+
+            <TextView
+                android:id="@+id/tv_qq_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:textColor="?colorOnMainOrSurfaceAlpha"
+                android:textSize="@dimen/text_notes"
+                tools:text="147715512" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/tv_to_reward"
+        android:layout_centerHorizontal="true"
+        android:layout_marginStart="30dp"
+        android:layout_marginEnd="30dp"
+        android:layout_marginBottom="10dp"
+        android:gravity="center"
+        android:text="@string/buy_you_a_coffee"
+        android:textColor="?colorOnMainOrSurfaceAlpha"
+        android:textSize="@dimen/text_auxiliary" />
+
+    <TextView
+        android:id="@+id/tv_to_reward"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/iv_to_reward"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="10dp"
+        android:text="@string/swipe_up"
+        android:textColor="?colorOnMainOrSurfaceAlpha"
+        android:textSize="@dimen/text_auxiliary" />
+
+    <ImageView
+        android:id="@+id/iv_to_reward"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="10dp"
+        android:alpha="0.6"
+        android:rotation="-90"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_enter"
+        android:tint="?colorOnMainOrSurface"
+        tools:ignore="UseAppTint" />
+
+</RelativeLayout>

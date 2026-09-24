@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="theme_pink_color_primary">#FA85AA</color>
+    <color name="theme_pink_color_primary_a60">#99FA85AA</color>
+    <color name="theme_pink_color_primary_light_a05">#11FAA9C2</color>
+    <color name="theme_pink_color_primary_dark_a60">#99AC5B75</color>
+    <color name="theme_pink_color_accent">#C8A753</color>
+    <color name="theme_pink_color_assist">#3DF48B</color>
+
+    <!-- 继承 AppTheme（values-night 目录下自动解析为夜间版），只覆盖品牌差异项 -->
+    <style name="ThemePink" parent="AppTheme">
+
+        <item name="colorPrimary">@color/theme_pink_color_primary</item>
+        <item name="colorAccent">@color/theme_pink_color_primary</item>
+
+        <item name="colorHeartOuter">@color/theme_pink_color_accent</item>
+        <item name="colorHeartCenter">@color/theme_pink_color_accent</item>
+
+        <item name="colorMain">@color/theme_pink_color_primary</item>
+        <item name="colorMainAlpha">@color/theme_pink_color_primary_a60</item>
+        <item name="colorStriking">@color/theme_pink_color_accent</item>
+        <item name="colorAssist">@color/theme_pink_color_assist</item>
+
+        <item name="colorRippleDark">@color/theme_pink_color_primary_light_a05</item>
+        <item name="colorShadowMain">@color/theme_pink_color_primary_dark_a60</item>
+        <item name="colorLauncherBackground">@color/theme_pink_color_primary</item>
+
+        <item name="colorTextMain">@color/theme_pink_color_primary</item>
+        <item name="colorTextMainAlpha">@color/theme_pink_color_primary_a60</item>
+        <item name="colorTextAccent">@color/theme_pink_color_accent</item>
+        <item name="colorTextOnShadow">@color/color_white_a70</item>
+
+        <item name="colorIconMain">@color/theme_pink_color_primary</item>
+        <item name="colorIconAccent">@color/theme_pink_color_accent</item>
+
+    </style>
+
+</resources>

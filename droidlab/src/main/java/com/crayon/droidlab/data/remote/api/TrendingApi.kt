@@ -2,6 +2,7 @@ package com.crayon.droidlab.data.remote.api
 
 import com.crayon.droidlab.common.network.ApiService
 import com.crayon.droidlab.data.remote.dto.TrendingDto
+import com.crayon.droidlab.data.remote.dto.TrendingPlatform
 import com.crayon.droidlab.data.remote.dto.WebsiteMetaDto
 import com.crayon.droidlab.data.remote.response.TrendingResponse
 import com.crayon.droidlab.data.remote.response.WebsiteMetaResponse
@@ -18,16 +19,7 @@ import retrofit2.http.Query
  * 无需登录，无需 Token。
  *
  * ## 支持的平台
- * - `baidu` — 百度热搜
- * - `weibo` — 微博热搜
- * - `zhihu` — 知乎热榜
- * - `bilibili` — 哔哩哔哩
- * - `douyin` — 抖音
- * - `github` — GitHub Trending
- * - `hackernews` — Hacker News
- * - `juejin` — 掘金
- * - `v2ex` — V2EX
- * - 更多平台见 API 文档
+ * 通过 [TrendingPlatform] 枚举查看完整列表，按分类（TECH / NEWS / FINANCE）筛选。
  *
  * ## BaseUrl
  * `https://news.orz.ai/api/v1/`
@@ -41,11 +33,28 @@ interface TrendingApi : ApiService {
      * - 方法：GET
      * - 无需登录
      *
-     * @param platform 平台代码（如 "baidu"、"weibo"、"zhihu"）
+     * @param platform 平台代码（[TrendingPlatform.code]）
      */
     @GET("dailynews")
     @Headers(HEADER_USER_AGENT)
     suspend fun getDailyNews(@Query("platform") platform: String): TrendingResponse<TrendingDto>
+
+    /**
+     * 获取指定平台的每日热点新闻列表
+     *
+     * @param platform 平台枚举
+     */
+    suspend fun getDailyNews(platform: TrendingPlatform): TrendingResponse<TrendingDto> =
+        getDailyNews(platform.code)
+
+    /**
+     * 随机获取一个编程 & 技术类平台的热点新闻
+     *
+     * 从 [TrendingPlatform.TECH_PLATFORMS] 中随机选取一个平台，
+     * 适合在首页展示时提供多样化的内容来源。
+     */
+    suspend fun getRandomTechNews(): TrendingResponse<TrendingDto> =
+        getDailyNews(TrendingPlatform.randomTech())
 
     /**
      * 获取网站基础信息（Meta 标签）

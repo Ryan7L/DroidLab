@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="FrameLayout">
+
+    <!-- 层1：二楼背景图（始终在最底层，使用 CropImageView 支持视差动画） -->
+    <per.goweii.cropimageview.CropImageView
+        android:id="@+id/iv_sf_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible"
+        tools:background="?attr/appColorPrimary" />
+
+    <!-- 层2：二楼内容容器（放 BookFragment 等，展开时可见） -->
+    <FrameLayout
+        android:id="@+id/fl_sf_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+
+    <!-- 层3：主内容容器（由外部通过 bindMainContent 传入的 View 填充） -->
+    <FrameLayout
+        android:id="@+id/fl_main_wrapper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- 外部主内容 View 会被 addView 到这里 -->
+
+    </FrameLayout>
+
+    <!-- 层4：半透明遮罩（覆盖在主内容之上，二楼展开时渐显） -->
+    <View
+        android:id="@+id/v_sf_mask"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="?attr/appColorSurface"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <!-- 层5：底部拖拽手柄（二楼展开后显示，提示用户可拖拽关闭） -->
+    <FrameLayout
+        android:id="@+id/fl_sf_handle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:alpha="0"
+        android:gravity="center">
+
+        <View
+            android:layout_width="32dp"
+            android:layout_height="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/shape_second_floor_handle" />
+
+    </FrameLayout>
+
+</merge>

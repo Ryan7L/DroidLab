@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="theme_gold_color_primary">#FFDE6D</color>
+    <color name="theme_gold_color_primary_a60">#99FFDE6D</color>
+    <color name="theme_gold_color_primary_light_a05">#11D3AB47</color>
+    <color name="theme_gold_color_primary_dark_a60">#999C7922</color>
+    <color name="theme_gold_color_accent">#F5422F</color>
+    <color name="theme_gold_color_assist">#27AE60</color>
+
+    <!-- 继承 AppTheme，只覆盖和金色品牌相关的差异项 -->
+    <style name="ThemeGold" parent="AppTheme">
+
+        <item name="colorPrimary">@color/theme_gold_color_primary</item>
+        <item name="colorAccent">@color/theme_gold_color_primary</item>
+
+        <item name="colorLoginBg">@color/theme_gold_color_primary</item>
+        <item name="colorHeartUncheckedOnMain">@color/color_gray_light</item>
+        <item name="colorHeartOuter">@color/theme_gold_color_accent</item>
+        <item name="colorHeartCenter">@color/theme_gold_color_accent</item>
+
+        <item name="colorMain">@color/theme_gold_color_primary</item>
+        <item name="colorMainAlpha">@color/theme_gold_color_primary_a60</item>
+        <item name="colorStriking">@color/theme_gold_color_accent</item>
+        <item name="colorAssist">@color/theme_gold_color_assist</item>
+
+        <item name="colorMainOrSurface">@color/theme_gold_color_primary</item>
+        <!-- 金色偏浅，主色背景之上用深色文字/图标才能保证可读性 -->
+        <item name="colorOnMainOrSurface">@color/color_black_a93</item>
+        <item name="colorOnMainOrSurfaceAlpha">@color/color_black_a30</item>
+
+        <item name="colorShadowMain">@color/theme_gold_color_primary_dark_a60</item>
+        <item name="colorLauncherBackground">@color/theme_gold_color_primary</item>
+
+        <item name="colorTextMain">@color/theme_gold_color_primary</item>
+        <item name="colorTextMainAlpha">@color/theme_gold_color_primary_a60</item>
+        <item name="colorTextAccent">@color/theme_gold_color_accent</item>
+        <item name="colorTextOnMain">@color/color_black_a93</item>
+
+        <item name="colorIconMain">@color/theme_gold_color_primary</item>
+        <item name="colorIconAccent">@color/theme_gold_color_accent</item>
+        <item name="colorIconOnMain">@color/color_black_a93</item>
+
+    </style>
+    <style name="ThemeGold.Starting" parent="Theme.SplashScreen">
+        <!-- 开屏背景色 -->
+        <item name="windowSplashScreenBackground">@color/theme_gold_color_primary</item>
+        <!-- 开屏中间显示的图标 -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/ThemeGold</item>
+    </style>
+</resources>

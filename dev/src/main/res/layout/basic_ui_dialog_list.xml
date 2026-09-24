@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/shape_corner_12_12_0_0_solid_color_surface"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/basic_ui_tv_dialog_list_title"
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/round_radius"
+        android:layout_height="@dimen/button_height"
+        android:gravity="center"
+        android:textColor="?colorTextSurface"
+        android:textSize="@dimen/text_title"
+        tools:text="@string/tips" />
+
+    <View
+        android:id="@+id/basic_ui_v_dialog_title_line_h"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/line_thin"
+        android:background="?colorLine" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/basic_ui_rv_dialog_list"
+        android:layout_width="match_parent"
+        android:paddingTop="@dimen/round_radius"
+        android:paddingBottom="@dimen/round_radius"
+        android:clipToPadding="false"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none"
+        tools:itemCount="5"
+        tools:listitem="@layout/basic_ui_rv_item_dialog_list"/>
+
+    <View
+        android:id="@+id/basic_ui_v_dialog_list_line_h"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/line_thin"
+        android:background="?colorLine" />
+
+    <LinearLayout
+        android:id="@+id/basic_ui_ll_dialog_list_yes_no"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/button_height"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/basic_ui_tv_dialog_list_no"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            tools:text="@string/dialog_btn_no"
+            android:visibility="gone"
+            android:textColor="?colorTextThird"
+            android:textSize="@dimen/text_content" />
+
+        <View
+            android:id="@+id/basic_ui_v_dialog_list_line"
+            android:layout_width="@dimen/line_thin"
+            android:layout_height="match_parent"
+            android:background="?colorLine" />
+
+        <TextView
+            android:id="@+id/basic_ui_tv_dialog_list_yes"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            tools:text="@string/dialog_btn_yes"
+            android:textColor="?colorTextMain"
+            android:textSize="@dimen/text_content" />
+
+    </LinearLayout>
+
+</LinearLayout>

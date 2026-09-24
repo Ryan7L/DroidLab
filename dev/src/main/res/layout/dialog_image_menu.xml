@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:background="@drawable/shape_corner_12_12_0_0_solid_color_surface"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/round_radius">
+
+    <TextView
+        android:id="@+id/dialog_image_menu_tv_save"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/button_height"
+        android:background="@drawable/selector_color_surface_state"
+        android:gravity="center"
+        android:text="@string/save"
+        android:textColor="?colorTextSurface"
+        android:textSize="@dimen/text_content" />
+
+    <TextView
+        android:id="@+id/dialog_image_menu_tv_qrcode"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/button_height"
+        android:background="@drawable/selector_color_surface_state"
+        android:gravity="center"
+        android:text="@string/identify_the_qr_code_in_the_picture"
+        android:textColor="?colorTextSurface"
+        android:textSize="@dimen/text_content" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?colorLine" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/bottom_bar_height">
+
+        <ImageView
+            android:id="@+id/dialog_image_menu_iv_dismiss"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/selector_color_surface_state"
+            android:padding="16dp"
+            android:src="@drawable/ic_close"
+            android:tint="?colorIconThird"
+            tools:ignore="UseAppTint" />
+
+    </FrameLayout>
+
+</LinearLayout>

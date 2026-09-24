@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:orientation="vertical">
+
+    <com.ryan.wanandroid.common.layout.ParallaxStackLayout
+        android:id="@+id/dialog_advert_psl"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_centerInParent="true" />
+
+    <RelativeLayout
+        android:id="@+id/dialog_advert_rl_close"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/margin_middle">
+
+        <me.zhanghai.android.materialprogressbar.MaterialProgressBar
+            android:id="@+id/dialog_advert_pb_close"
+            style="@style/Widget.MaterialProgressBar.ProgressBar.Small.NoPadding"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_alignStart="@+id/dialog_advert_sl_close"
+            android:layout_alignTop="@+id/dialog_advert_sl_close"
+            android:layout_alignEnd="@+id/dialog_advert_sl_close"
+            android:layout_alignBottom="@+id/dialog_advert_sl_close"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="7dp"
+            android:layout_marginEnd="5dp"
+            android:layout_marginBottom="7dp"
+            android:max="100"
+            app:mpb_determinateCircularProgressStyle="normal"
+            app:mpb_progressStyle="circular"
+            app:mpb_progressTint="?colorMain"
+            app:mpb_showProgressBackground="false"
+            app:mpb_useIntrinsicPadding="false"
+            tools:progress="30" />
+
+        <com.lihang.ShadowLayout
+            android:id="@+id/dialog_advert_sl_close"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:hl_cornerRadius="22dp"
+            app:hl_layoutBackground="@color/color_transparent"
+            app:hl_shadowColor="?colorShadow"
+            app:hl_shadowLimit="8dp"
+            app:hl_shadowOffsetY="2dp">
+
+            <ImageView
+                android:id="@+id/dialog_advert_iv_close"
+                android:layout_width="@dimen/button_height"
+                android:layout_height="@dimen/button_height"
+                android:background="@drawable/shape_circle_solid_color_surface"
+                android:padding="13dp"
+                android:src="@drawable/ic_close"
+                android:tint="?colorIconSurface"
+                tools:ignore="ContentDescription,UseAppTint" />
+
+        </com.lihang.ShadowLayout>
+
+    </RelativeLayout>
+
+</RelativeLayout>

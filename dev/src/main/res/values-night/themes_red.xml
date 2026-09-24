@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="theme_red_color_primary">#FF4242</color>
+    <color name="theme_red_color_primary_a60">#99FF4242</color>
+    <color name="theme_red_color_primary_light">#FF677B</color>
+    <color name="theme_red_color_primary_light_a05">#11FF877A</color>
+    <color name="theme_red_color_primary_dark_a60">#99AF372A</color>
+    <color name="theme_red_color_accent">#C8A753</color>
+    <color name="theme_red_color_assist">#3DF48B</color>
+
+    <!-- 继承 AppTheme（values-night 目录下自动解析为夜间版），只覆盖品牌差异项。
+         注意：夜间版心形颜色用的是 accent/accent（和其余三套一致），
+         而日间版 ThemeRed 用的是 primary/primary_light 不对称写法，
+         建议核对后统一，日间那份大概率是当初漏改了 -->
+    <style name="ThemeRed" parent="AppTheme">
+
+        <item name="colorPrimary">@color/theme_red_color_primary</item>
+        <item name="colorAccent">@color/theme_red_color_primary</item>
+        <item name="colorHeartOuter">@color/theme_red_color_accent</item>
+        <item name="colorHeartCenter">@color/theme_red_color_accent</item>
+
+        <item name="colorMain">@color/theme_red_color_primary</item>
+        <item name="colorMainAlpha">@color/theme_red_color_primary_a60</item>
+        <item name="colorStriking">@color/theme_red_color_accent</item>
+        <item name="colorAssist">@color/theme_red_color_assist</item>
+
+        <item name="colorRippleDark">@color/theme_red_color_primary_light_a05</item>
+        <item name="colorShadowMain">@color/theme_red_color_primary_dark_a60</item>
+        <item name="colorLauncherBackground">@color/theme_red_color_primary</item>
+
+        <item name="colorTextMain">@color/theme_red_color_primary</item>
+        <item name="colorTextMainAlpha">@color/theme_red_color_primary_a60</item>
+        <item name="colorTextAccent">@color/theme_red_color_accent</item>
+        <item name="colorTextOnShadow">@color/color_white_a70</item>
+
+        <item name="colorIconMain">@color/theme_red_color_primary</item>
+        <item name="colorIconAccent">@color/theme_red_color_accent</item>
+
+    </style>
+
+</resources>

@@ -1,6 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/appColorBackground">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- SecondFloorView                                           -->
+    <!-- 内部自动管理：背景图、二楼内容容器、遮罩、手柄。          -->
+    <!-- XML 子 View 会被自动重定向到 flMainWrapper（主内容区域）， -->
+    <!-- 开启二楼时主内容会被缩放 + 圆角裁剪。                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <com.crayon.droidlab.common.ui.secondfloor.SecondFloorView
+        android:id="@+id/secondFloor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- 主内容：下拉刷新 + 文章列表 -->
+        <com.scwang.smart.refresh.layout.SmartRefreshLayout
+            android:id="@+id/srl"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv"
+                android:paddingTop="?attr/actionBarSize"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:scrollbars="none"
+                tools:listitem="@layout/rv_item_article" />
+
+        </com.scwang.smart.refresh.layout.SmartRefreshLayout>
+
+    </com.crayon.droidlab.common.ui.secondfloor.SecondFloorView>
+
+    <!-- TitleBar：覆盖在 SecondFloorView 之上                     -->
+    <!-- 开启二楼时通过 bindActionBar 实现上滑隐藏动画，           -->
+    <!-- 不受主内容缩放/圆角裁剪影响。                             -->
+    <com.hjq.bar.TitleBar
+        android:id="@+id/titleBar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/appColorAdaptive"
+        app:leftIcon="@null"
+        app:title="@string/tab_home"
+        app:titleColor="?attr/appColorOnAdaptive"
+        app:titleGravity="center"
+        app:titleSize="18sp" />
+
+</FrameLayout>

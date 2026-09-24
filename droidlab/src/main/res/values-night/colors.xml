@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorHeartUncheckedOnMain" >@color/gray_97</color>
+    <color name="colorHeartOuter" >@color/orange_light</color>
+    <color name="colorHeartCenter">@color/orange_light</color>
+</resources>

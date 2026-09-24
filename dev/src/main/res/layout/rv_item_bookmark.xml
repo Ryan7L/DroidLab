@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.ryan.wanandroid.common.layout.NestedSwipeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/swipeLayout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:drag_edge="right"
+    app:show_mode="lay_down">
+
+    <LinearLayout
+        android:id="@+id/actionContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/copyBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?colorThird"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/copy_the_link"
+            android:textColor="?attr/colorTextInvert"
+            android:textSize="@dimen/text_content" />
+
+        <TextView
+            android:id="@+id/openBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?colorAssist"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/open_it_in_a_browser"
+            android:textColor="?attr/colorTextInvert"
+            android:textSize="@dimen/text_content" />
+
+        <TextView
+            android:id="@+id/deleteBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?colorStriking"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/delete"
+            android:textColor="?attr/colorTextInvert"
+            android:textSize="@dimen/text_content" />
+
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/contentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/selector_color_surface_state"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            android:id="@+id/titleTv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:textColor="?attr/colorTextSurface"
+            android:textSize="@dimen/text_content"
+            tools:text="@tools:sample/lorem/random" />
+
+        <TextView
+            android:id="@+id/timeTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/titleTv"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="?attr/colorTextSecond"
+            android:textSize="@dimen/text_notes"
+            tools:text="2019-01-19" />
+
+    </RelativeLayout>
+
+</com.ryan.wanandroid.common.layout.NestedSwipeLayout>

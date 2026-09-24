@@ -43,6 +43,7 @@ dependencies {
     implementation(devLibs.material)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.constraintlayout)
+    implementation(libs.androidx.core.splashscreen)
     testImplementation(devLibs.junit)
     androidTestImplementation(devLibs.androidx.espresso.core)
     androidTestImplementation(devLibs.androidx.junit)
@@ -89,6 +90,10 @@ dependencies {
     implementation("io.github.scwang90:refresh-header-classics:3.0.0-alpha")
     //noinspection UseTomlInstead
     implementation("io.github.scwang90:refresh-layout-kernel:3.0.0-alpha")
+    //noinspection UseTomlInstead
+    implementation("com.makeramen:roundedimageview:2.3.0")
+    implementation(libs.cropimageview)
+    implementation(libs.heartview)
     
     
 }

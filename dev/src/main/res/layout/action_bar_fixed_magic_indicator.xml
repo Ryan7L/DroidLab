@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/action_bar_height"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:background="?colorMainOrSurface">
+
+    <net.lucode.hackware.magicindicator.MagicIndicator
+        android:id="@+id/mi"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:background="?colorTransparent"
+        android:overScrollMode="never"
+        android:scrollbars="none" />
+
+    <per.goweii.actionbarex.common.ActionIconView
+        android:id="@+id/action_bar_fixed_magic_indicator_iv_back"
+        style="@style/actionbarex_common_action_bar_icon"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:src="@drawable/ic_back"
+        android:tint="?colorOnMainOrSurface"
+        android:padding="13dp"/>
+
+</FrameLayout>

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorLoginBg">
+
+    <per.goweii.actionbarex.common.ActionBarCommon
+        android:id="@+id/abc"
+        style="@style/ActionBar.Common"
+        android:background="?attr/colorTransparent"
+        app:abc_leftIconClickToFinish="true"
+        app:abc_leftIconRes="@drawable/ic_close"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/abc">
+
+        <com.ryan.wanandroid.common.widget.LogoAnimView
+            android:id="@+id/logo"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/welcomeTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/welcome"
+            android:textColor="?attr/colorOnMainOrSurface"
+            android:textSize="@dimen/text_headline"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="@+id/logo"
+            app:layout_constraintStart_toStartOf="@+id/logo"
+            app:layout_constraintTop_toBottomOf="@+id/logo" />
+
+        <TextView
+            android:id="@+id/developBy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:alpha="0.8"
+            android:text="@string/this_app_is_independently_developed_by_goweii"
+            android:textColor="?attr/colorOnMainOrSurface"
+            android:textSize="@dimen/text_notes"
+            app:layout_constraintEnd_toEndOf="@+id/welcomeTv"
+            app:layout_constraintStart_toStartOf="@+id/welcomeTv"
+            app:layout_constraintTop_toBottomOf="@id/welcomeTv" />
+
+        <com.ryan.wanandroid.common.widget.PercentImageView
+            android:id="@+id/bg1"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="-170dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="-170dp"
+            android:alpha="0.8"
+            android:background="@drawable/shape_circle_solid_color_surface"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/developBy"
+            app:piv_basics="width"
+            app:piv_percent="1" />
+
+        <com.ryan.wanandroid.common.widget.PercentImageView
+            android:id="@+id/bg2"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="-170dp"
+            android:layout_marginEnd="-170dp"
+            android:alpha="0.8"
+            android:background="@drawable/shape_circle_solid_color_surface"
+            app:layout_constraintEnd_toEndOf="@id/bg1"
+            app:layout_constraintStart_toStartOf="@id/bg1"
+            app:layout_constraintTop_toTopOf="@id/bg1"
+            app:piv_basics="width"
+            app:piv_percent="1" />
+
+        <LinearLayout
+            android:id="@+id/switchBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:gravity="center_vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/bg1">
+
+            <ImageView
+                android:id="@+id/leftBtn"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:rotation="180"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_next"
+                android:tint="?attr/colorIconMain"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:id="@+id/switchTv"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/margin_small"
+                android:layout_marginEnd="@dimen/margin_small"
+                android:gravity="center"
+                android:text="@string/go_to_sign_in"
+                android:textColor="?attr/colorTextMain"
+                android:textSize="@dimen/text_content" />
+
+            <ImageView
+                android:id="@+id/rightBtn"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_next"
+                android:tint="?attr/colorIconMain"
+                tools:ignore="UseAppTint" />
+
+        </LinearLayout>
+
+        <com.ryan.wanandroid.common.widget.ClearEditText
+            android:id="@+id/accountEt"
+            style="@style/EditTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="100dp"
+            android:layout_marginEnd="60dp"
+            android:drawableStart="@drawable/ic_account"
+            android:drawablePadding="10dp"
+            android:hint="@string/hint_enter_account"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/bg1" />
+
+        <com.ryan.wanandroid.common.widget.PasswordEditText
+            android:id="@+id/pwdEt"
+            style="@style/EditTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="60dp"
+            android:drawableStart="@drawable/ic_password"
+            android:drawablePadding="10dp"
+            android:hint="@string/hint_enter_password"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/accountEt" />
+
+        <!-- 仅注册态显示，登录态 GONE -->
+        <com.ryan.wanandroid.common.widget.PasswordEditText
+            android:id="@+id/pwdAgainEt"
+            style="@style/EditTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="60dp"
+            android:drawableStart="@drawable/ic_password"
+            android:drawablePadding="10dp"
+            android:hint="@string/hint_enter_password_again"
+            android:visibility="visible"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pwdEt" />
+
+        <com.ryan.wanandroid.common.widget.SubmitButton
+            android:id="@+id/submit"
+            style="@style/ButtonMain"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="30dp"
+            android:layout_marginEnd="60dp"
+            android:background="@drawable/bg_selector_submit_btn"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pwdAgainEt" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

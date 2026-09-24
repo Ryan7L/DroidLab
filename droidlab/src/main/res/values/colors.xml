@@ -59,4 +59,7 @@
     <color name="white_alpha70">#B3FFFFFF</color>
     <color name="white_alpha80">#ccffffff</color>
 
+    <color name="colorHeartUncheckedOnMain" >@color/blue_primary</color>
+    <color name="colorHeartOuter" >@color/orange_primary</color>
+    <color name="colorHeartCenter">@color/orange_light</color>
 </resources>

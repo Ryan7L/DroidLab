@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?colorSurface"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/dialog_web_quick_tv_copy_link"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="@dimen/button_height"
+        android:background="@drawable/selector_color_surface_state"
+        android:gravity="center"
+        android:text="@string/copy_the_link"
+        android:textColor="?colorTextThird"
+        android:textSize="@dimen/text_auxiliary" />
+
+    <TextView
+        android:id="@+id/dialog_web_quick_tv_browser"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="@dimen/button_height"
+        android:background="@drawable/selector_color_surface_state"
+        android:gravity="center"
+        android:text="@string/open_it_in_a_browser"
+        android:textColor="?colorTextThird"
+        android:textSize="@dimen/text_auxiliary" />
+
+    <TextView
+        android:id="@+id/dialog_web_quick_tv_wanpwd"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="@dimen/button_height"
+        android:background="@drawable/selector_color_surface_state"
+        android:gravity="center"
+        android:text="@string/wan_watchword_website"
+        android:textColor="?colorTextThird"
+        android:textSize="@dimen/text_auxiliary" />
+
+</LinearLayout>

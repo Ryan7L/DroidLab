@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- 启动主题（夜间模式）：使用品牌色背景 -->
+    <style name="Theme.DroidLab.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/blue_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+
     <!-- 夜间主题：Material3 + 自定义语义色 -->
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
 

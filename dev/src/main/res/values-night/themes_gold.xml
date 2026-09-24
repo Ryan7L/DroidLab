@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="theme_gold_color_primary">#D5C591</color>
+    <color name="theme_gold_color_primary_a60">#99D5C591</color>
+    <color name="theme_gold_color_primary_light_a05">#11C8AF6F</color>
+    <color name="theme_gold_color_primary_dark_a60">#999A8140</color>
+    <color name="theme_gold_color_accent">#F65442</color>
+    <color name="theme_gold_color_assist">#3DF48B</color>
+
+
+    <style name="ThemeGold" parent="AppTheme">
+
+        <item name="colorPrimary">@color/theme_gold_color_primary</item>
+        <item name="colorAccent">@color/theme_gold_color_primary</item>
+
+        <item name="colorHeartOuter">@color/theme_gold_color_accent</item>
+        <item name="colorHeartCenter">@color/theme_gold_color_accent</item>
+
+        <item name="colorMain">@color/theme_gold_color_primary</item>
+        <item name="colorMainAlpha">@color/theme_gold_color_primary_a60</item>
+        <item name="colorStriking">@color/theme_gold_color_accent</item>
+        <item name="colorAssist">@color/theme_gold_color_assist</item>
+
+        <item name="colorRippleDark">@color/theme_gold_color_primary_light_a05</item>
+        <item name="colorShadowMain">@color/theme_gold_color_primary_dark_a60</item>
+        <item name="colorLauncherBackground">@color/theme_gold_color_primary</item>
+
+        <item name="colorTextMain">@color/theme_gold_color_primary</item>
+        <item name="colorTextMainAlpha">@color/theme_gold_color_primary_a60</item>
+        <item name="colorTextAccent">@color/theme_gold_color_accent</item>
+        <item name="colorTextOnShadow">@color/color_white_a70</item>
+
+        <item name="colorIconMain">@color/theme_gold_color_primary</item>
+        <item name="colorIconAccent">@color/theme_gold_color_accent</item>
+
+    </style>
+
+</resources>

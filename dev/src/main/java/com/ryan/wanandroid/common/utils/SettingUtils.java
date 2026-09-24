@@ -1,0 +1,189 @@
+package com.ryan.wanandroid.common.utils;
+
+import androidx.annotation.NonNull;
+
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils;
+import com.ryan.wanandroid.common.utils.SPUtils;
+import com.ryan.wanandroid.common.utils.ThemeMode;
+import com.ryan.wanandroid.model.HostEntity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author CuiZhen
+ * @date 2019/5/18
+ * GitHub: https://github.com/goweii
+ */
+public class SettingUtils {
+
+    private static final String SP_NAME = "setting";
+    private static final String KEY_THEME_MODE = "KEY_THEME_MODE";
+    private static final String KEY_SHOW_READ_LATER = "KEY_SHOW_READ_LATER";
+    private static final String KEY_SHOW_READ_LATER_NOTIFICATION = "KEY_SHOW_READ_LATER_NOTIFICATION";
+    private static final String KEY_SHOW_READ_RECORD = "KEY_SHOW_READ_RECORD";
+    private static final String KEY_SHOW_QA = "KEY_SHOW_QA";
+    private static final String KEY_SHOW_TOP = "KEY_SHOW_TOP";
+    private static final String KEY_SHOW_BANNER = "KEY_SHOW_BANNER";
+    private static final String KEY_HIDE_ABOUT_ME = "KEY_HIDE_ABOUT_ME";
+    private static final String KEY_HIDE_OPEN = "KEY_HIDE_OPEN";
+    private static final String KEY_WEB_SWIPE_BACK_EDGE = "KEY_WEB_SWIPE_BACK_EDGE";
+    private static final String KEY_RV_ANIM = "KEY_RV_ANIM";
+    private static final String KEY_URL_INTERCEPT_TYPE = "KEY_URL_INTERCEPT_TYPE";
+    private static final String KEY_HOST_WHITE = "KEY_HOST_WHITE";
+    private static final String KEY_HOST_BLACK = "KEY_HOST_BLACK";
+    private static final String KEY_SEARCH_HISTORY_MAX_COUNT = "KEY_SEARCH_HISTORY_MAX_COUNT";
+    private static final String KEY_UPDATE_IGNORE_DURATION = "KEY_UPDATE_IGNORE_DURATION";
+
+
+    private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
+
+    private ThemeMode mThemeMode = ThemeMode.SYSTEM;
+    private boolean mShowReadLaterNotification = true;
+    private boolean mShowQA = false;
+    private boolean mShowTop = true;
+    private boolean mShowBanner = true;
+    private int mUrlInterceptType = HostInterceptUtils.TYPE_NOTHING;
+    private final List<HostEntity> mHostWhite = new ArrayList<>();
+    private final List<HostEntity> mHostBlack = new ArrayList<>();
+    private int mSearchHistoryMaxCount = 100;
+    private long mUpdateIgnoreDuration = 1 * 24 * 60 * 60 * 1000L;
+
+    private static class Holder {
+        private static final SettingUtils INSTANCE = new SettingUtils();
+    }
+
+    public static SettingUtils getInstance() {
+        return Holder.INSTANCE;
+    }
+
+    private SettingUtils() {
+        mThemeMode = ThemeMode.fromModeId(mSPUtils.get(KEY_THEME_MODE, mThemeMode.getModeId()));
+        mShowReadLaterNotification = mSPUtils.get(KEY_SHOW_READ_LATER_NOTIFICATION, mShowReadLaterNotification);
+        mShowQA = mSPUtils.get(KEY_SHOW_QA, mShowQA);
+        mShowTop = mSPUtils.get(KEY_SHOW_TOP, mShowTop);
+        mShowBanner = mSPUtils.get(KEY_SHOW_BANNER, mShowBanner);
+        mUrlInterceptType = mSPUtils.get(KEY_URL_INTERCEPT_TYPE, mUrlInterceptType);
+        mSearchHistoryMaxCount = mSPUtils.get(KEY_SEARCH_HISTORY_MAX_COUNT, mSearchHistoryMaxCount);
+        mUpdateIgnoreDuration = mSPUtils.get(KEY_UPDATE_IGNORE_DURATION, mUpdateIgnoreDuration);
+        Gson gson = new Gson();
+        String jsonWhite = mSPUtils.get(KEY_HOST_WHITE, "");
+        try {
+            List<HostEntity> list = gson.fromJson(jsonWhite, new TypeToken<List<HostEntity>>() {
+            }.getType());
+            mHostWhite.addAll(list);
+        } catch (Exception e) {
+            for (String host : HostInterceptUtils.WHITE_HOST) {
+                mHostWhite.add(new HostEntity(host, false));
+            }
+            mSPUtils.save(KEY_HOST_WHITE, gson.toJson(mHostWhite));
+        }
+        String jsonBlack = mSPUtils.get(KEY_HOST_BLACK, "");
+        try {
+            List<HostEntity> list = gson.fromJson(jsonBlack, new TypeToken<List<HostEntity>>() {
+            }.getType());
+            mHostBlack.addAll(list);
+        } catch (Exception e) {
+            for (String host : HostInterceptUtils.BLACK_HOST) {
+                mHostBlack.add(new HostEntity(host, false));
+            }
+            mSPUtils.save(KEY_HOST_BLACK, gson.toJson(mHostBlack));
+        }
+    }
+
+    public void setThemeMode(@NonNull ThemeMode themeMode) {
+        mThemeMode = themeMode;
+        mSPUtils.save(KEY_THEME_MODE, themeMode.getModeId());
+    }
+
+    public ThemeMode getThemeMode() {
+        return mThemeMode;
+    }
+
+    public void setShowReadLaterNotification(boolean showReadLaterNotification) {
+        mShowReadLaterNotification = showReadLaterNotification;
+        mSPUtils.save(KEY_SHOW_READ_LATER_NOTIFICATION, showReadLaterNotification);
+    }
+
+    public boolean isShowReadLaterNotification() {
+        return mShowReadLaterNotification;
+    }
+
+    public void setShowTop(boolean showTop) {
+        mShowTop = showTop;
+        mSPUtils.save(KEY_SHOW_TOP, showTop);
+    }
+
+    public boolean isShowTop() {
+        return mShowTop;
+    }
+
+    public void setShowQA(boolean showQA) {
+        mShowQA = showQA;
+        mSPUtils.save(KEY_SHOW_QA, showQA);
+    }
+
+    public boolean isShowQA() {
+        return mShowQA;
+    }
+
+    public void setShowBanner(boolean showBanner) {
+        mShowBanner = showBanner;
+        mSPUtils.save(KEY_SHOW_BANNER, showBanner);
+    }
+
+    public boolean isShowBanner() {
+        return mShowBanner;
+    }
+
+    public void setUrlInterceptType(int type) {
+        mUrlInterceptType = type;
+        mSPUtils.save(KEY_URL_INTERCEPT_TYPE, type);
+    }
+
+    public int getUrlInterceptType() {
+        return mUrlInterceptType;
+    }
+
+    public void setHostWhiteIntercept(@NonNull List<HostEntity> hosts) {
+        mHostWhite.clear();
+        mHostWhite.addAll(hosts);
+        mSPUtils.save(KEY_HOST_WHITE, new Gson().toJson(mHostWhite));
+    }
+
+    @NonNull
+    public List<HostEntity> getHostWhiteIntercept() {
+        return mHostWhite;
+    }
+
+    public void setHostBlackIntercept(@NonNull List<HostEntity> hosts) {
+        mHostBlack.clear();
+        mHostBlack.addAll(hosts);
+        mSPUtils.save(KEY_HOST_BLACK, new Gson().toJson(mHostBlack));
+    }
+
+    @NonNull
+    public List<HostEntity> getHostBlackIntercept() {
+        return mHostBlack;
+    }
+
+    public void setSearchHistoryMaxCount(int count) {
+        mSearchHistoryMaxCount = count;
+        mSPUtils.save(KEY_SEARCH_HISTORY_MAX_COUNT, count);
+    }
+
+    public int getSearchHistoryMaxCount() {
+        return mSearchHistoryMaxCount;
+    }
+
+    public void setUpdateIgnoreDuration(long dur) {
+        mUpdateIgnoreDuration = dur;
+        mSPUtils.save(KEY_UPDATE_IGNORE_DURATION, dur);
+    }
+
+    public long getUpdateIgnoreDuration() {
+        return mUpdateIgnoreDuration;
+    }
+}

@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- 启动主题：Splash Screen → 完成后切换为 AppTheme -->
+    <style name="Theme.DroidLab.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/blue_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+
+
     <!-- 日间主题：Material3 + 自定义语义色 -->
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
 
@@ -104,5 +112,6 @@
         <item name="appColorIconLight">@color/white</item>
         <item name="appColorIconDark">@color/gray_60</item>
     </style>
+
 
 </resources>
