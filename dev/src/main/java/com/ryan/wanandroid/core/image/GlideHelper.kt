@@ -20,9 +20,9 @@ import com.bumptech.glide.request.target.BitmapImageViewTarget
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.ImageViewTarget
 import com.bumptech.glide.request.transition.Transition
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.core.image.progress.OnProgressListener
 import com.ryan.wanandroid.core.image.progress.ProgressInterceptor
-import com.ryan.wanandroid.common.utils.AppContextHolder
 
 /**
  * Glide 图片加载框架的帮助类（Kotlin 版）
@@ -295,6 +295,6 @@ class GlideHelper private constructor(context: Context?) {
         fun with(context: Context?): GlideHelper = GlideHelper(context)
         
         private fun checkContext(context: Context?): Context =
-            context ?: AppContextHolder.applicationContext
+            context ?: AppManager.app
     }
 }

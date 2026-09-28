@@ -3,6 +3,8 @@ package com.ryan.wanandroid.common.utils
 
 import android.app.Activity
 import android.content.Context
+import com.ryan.dev.common.utils.ActivityStackManager
+import com.ryan.dev.common.utils.AppManager
 
 /**
  * 全局应用上下文与当前 Activity 的持有者。
@@ -24,5 +26,5 @@ object AppContextHolder {
      * 未初始化时抛出 [IllegalStateException]。
      */
     val resumedActivity: Activity?
-        get() = run { ActivityStackManager.topActivity }
+        get() = run { ActivityStackManager.currentActivity}
 }

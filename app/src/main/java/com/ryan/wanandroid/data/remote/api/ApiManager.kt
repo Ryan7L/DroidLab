@@ -21,7 +21,7 @@ object ApiManager {
     )
 
     private val retrofitClient by lazy {
-        RetrofitClient.getInstance(AppContextHolder.applicationContext)
+        RetrofitClient.getInstance(AppManager.app)
     }
 
     init {

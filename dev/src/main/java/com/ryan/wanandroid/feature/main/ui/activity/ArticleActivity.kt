@@ -22,6 +22,23 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AdSize
+import com.ryan.dev.common.ext.dimension.dpToPxInt
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.invisible
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.visible
+import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.common.utils.BannerManager
+import com.ryan.wanandroid.common.utils.GoogleAdUnitIds
+import com.ryan.wanandroid.common.utils.GuideSPUtils
+import com.ryan.wanandroid.common.utils.ImageLoader
+import com.ryan.wanandroid.common.utils.ResUtils
+import com.ryan.wanandroid.common.utils.SettingUtils
+import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.wanandroid.common.utils.UrlOpenUtils
+import com.ryan.wanandroid.core.ad.BannerAdProvider
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.cdkey.CDKeyUtils
 import com.ryan.wanandroid.core.router.Router
 import com.ryan.wanandroid.core.web.core.WebViewCallbackManager
@@ -34,29 +51,13 @@ import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils
 import com.ryan.wanandroid.core.web.wan.plugin.CodeHighlightPlugin
 import com.ryan.wanandroid.core.web.wan.plugin.ReadingModePlugin
 import com.ryan.wanandroid.core.web.wan.plugin.ResCachePlugin
-import com.ryan.wanandroid.common.ext.collectIn
-import com.ryan.wanandroid.common.ext.invisible
-import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.ext.visible
-import com.ryan.wanandroid.common.utils.BannerManager
-import com.ryan.wanandroid.common.utils.ImageLoader
-import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.wanandroid.databinding.ActivityArticleBinding
 import com.ryan.wanandroid.domain.model.BannerModel
 import com.ryan.wanandroid.domain.model.WebModel
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.ad.BannerAdProvider
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.databinding.ActivityArticleBinding
 import com.ryan.wanandroid.feature.main.dialog.ArticleShareDialog
 import com.ryan.wanandroid.feature.main.dialog.ImagePreviewDialog
 import com.ryan.wanandroid.feature.main.utils.FloatIconTouchListener
 import com.ryan.wanandroid.feature.main.vm.ArticleViewModel
-import com.ryan.wanandroid.common.utils.GoogleAdUnitIds
-import com.ryan.wanandroid.common.utils.GuideSPUtils
-import com.ryan.wanandroid.common.utils.SettingUtils
-import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -621,14 +622,14 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
             vb.activityArticleFloatBtn.aivReadLater.setImageResource(R.drawable.ic_read_later_added)
             vb.activityArticleFloatBtn.aivReadLater.setColorFilter(
                 ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorIconMain
+                    vb.activityArticleFloatBtn.aivReadLater, R.attr.appColorIconPrimary
                 )
             )
         } else {
             vb.activityArticleFloatBtn.aivReadLater.setImageResource(R.drawable.ic_read_later)
             vb.activityArticleFloatBtn.aivReadLater.setColorFilter(
                 ResUtils.getThemeColor(
-                    vb.activityArticleFloatBtn.aivReadLater, R.attr.colorIconSurface
+                    vb.activityArticleFloatBtn.aivReadLater, R.attr.appColorIconOnSurface
                 )
             )
         }
@@ -652,7 +653,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     private fun showGuideBackBtnDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity).setBackgroundColorInt(
             ResUtils.getThemeColor(
-                vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
+                vb.activityArticleFloatBtn.aivReadLater, R.attr.appColorDialogScrim
             )
         ).addMapping(GuideLayer.Mapping().apply {
             setTargetView(vb.activityArticleFloatBtn.ivClose)
@@ -664,7 +665,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                             getString(R.string.long_press_the_back_button_to_have_more_shortcut_menus)
                     }
                 }
-            marginLeft = ResUtils.getDimen(R.dimen.margin_def).toInt()
+            marginLeft = 16.dpToPxInt
             horizontalAlign = GuideLayer.Align.Horizontal.TO_RIGHT
             verticalAlign = GuideLayer.Align.Vertical.CENTER
         }).addMapping(GuideLayer.Mapping().apply {
@@ -677,7 +678,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                         text = getString(R.string.next)
                     }
                 }
-            marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
+            marginBottom = 48.dpToPxInt
             setHorizontalAlign(GuideLayer.Align.Horizontal.CENTER)
             setVerticalAlign(GuideLayer.Align.Vertical.CENTER)
             addOnClickListener({ layer, _ ->
@@ -697,7 +698,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     private fun showGuideDoubleTapDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity).setBackgroundColorInt(
             ResUtils.getThemeColor(
-                vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
+                vb.activityArticleFloatBtn.aivReadLater, R.attr.appColorDialogScrim
             )
         ).addMapping(GuideLayer.Mapping().apply {
             val cx = window?.decorView?.width ?: (0 / 2)
@@ -723,7 +724,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                 }
             horizontalAlign = GuideLayer.Align.Horizontal.CENTER
             verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
-            marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
+            marginBottom = 48.dpToPxInt
             addOnClickListener(Layer.OnClickListener { layer, _ ->
                 layer.dismiss()
             }, R.id.dialog_guide_tv_btn)
@@ -740,7 +741,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
     private fun showGuidePreviewImageDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity).setBackgroundColorInt(
             ResUtils.getThemeColor(
-                vb.activityArticleFloatBtn.aivReadLater, R.attr.colorDialogBg
+                vb.activityArticleFloatBtn.aivReadLater, R.attr.appColorDialogScrim
             )
         ).addMapping(GuideLayer.Mapping().apply {
             val cx = window?.decorView?.width ?: (0 / 2)
@@ -767,7 +768,7 @@ class ArticleActivity : BaseMvvmActivity(), SwipeBackAbility.Direction, SwipeBac
                 }
             horizontalAlign = GuideLayer.Align.Horizontal.CENTER
             verticalAlign = GuideLayer.Align.Vertical.ALIGN_PARENT_BOTTOM
-            marginBottom = ResUtils.getDimen(R.dimen.margin_big).toInt()
+            marginBottom = 48.dpToPxInt
             addOnClickListener({ layer, _ ->
                 layer.dismiss()
             }, R.id.dialog_guide_tv_btn)

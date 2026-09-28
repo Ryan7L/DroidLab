@@ -67,7 +67,7 @@ enum class RouterMap(
     internal fun navigation(url: String) {
         val targetClass = clazz ?: return
         runCatching {
-            val context = AppContextHolder.applicationContext
+            val context = AppManager.app
             val intent = Intent(context, targetClass).apply {
                 putExtra(Router.PARAM_URL, url)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

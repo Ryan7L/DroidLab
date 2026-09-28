@@ -5,8 +5,8 @@ import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import com.ryan.wanandroid.common.utils.LoadingManager.Companion.MIN_BAR_SHOW_TIME
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.LoadingManager.Companion.MIN_BAR_SHOW_TIME
 import per.goweii.actionbarex.ActionBarEx
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.ktx.backgroundColorInt

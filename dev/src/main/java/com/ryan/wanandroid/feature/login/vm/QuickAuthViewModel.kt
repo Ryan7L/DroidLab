@@ -6,13 +6,13 @@ import com.ryan.wanandroid.common.ext.decodeBase64ToString
 import com.ryan.wanandroid.common.ext.encodeBase64ToBytes
 import com.ryan.wanandroid.common.ext.encodeBase64ToString
 import com.ryan.wanandroid.common.utils.SPUtils
+import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.LoginBean
 import com.ryan.wanandroid.model.LoginInfoEntity
 import com.ryan.wanandroid.model.LoginRequest
 import com.ryan.wanandroid.model.UserEntity
-import com.ryan.wanandroid.common.utils.UserUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_gravity="bottom"
-    tools:background="?colorMain">
+    tools:background="?attr/appColorPrimary">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,8 +23,8 @@
             android:id="@+id/piv_zfb_qrcode"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="@dimen/margin_def"
-            android:layout_marginBottom="@dimen/margin_def"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
             android:layout_weight="1"
             android:scaleType="fitCenter"
             app:piv_basics="height"
@@ -35,15 +35,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/click_save_to_album"
-            android:textColor="?colorOnMainOrSurfaceAlpha"
-            android:textSize="@dimen/text_notes" />
+            android:textColor="?attr/appColorOnAdaptiveAlpha"
+            android:textSize="12sp" />
 
         <per.goweii.percentimageview.percentimageview.PercentImageView
             android:id="@+id/piv_wx_qrcode"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="@dimen/margin_def"
-            android:layout_marginBottom="@dimen/margin_def"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
             android:layout_weight="1"
             android:scaleType="fitCenter"
             app:piv_basics="height"

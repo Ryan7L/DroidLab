@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorForeground"
+    android:background="?attr/appColorSurface"
     android:orientation="vertical">
 
     <TextView
@@ -12,8 +12,8 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:text="@string/popular_searches"
-        android:textColor="?colorMain"
-        android:textSize="@dimen/text_content" />
+        android:textColor="?attr/appColorPrimary"
+        android:textSize="15sp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_hot"
@@ -47,8 +47,8 @@
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="16dp"
                 android:text="@string/historical_searches"
-                android:textColor="?colorMain"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorPrimary"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tv_down"
@@ -59,8 +59,8 @@
                 android:text="@string/complete"
                 android:visibility="gone"
                 tools:visibility="visible"
-                android:textColor="?colorMain"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorPrimary"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tv_clean"
@@ -69,8 +69,8 @@
                 android:layout_gravity="center_vertical|end"
                 android:layout_marginEnd="16dp"
                 android:text="@string/clear"
-                android:textColor="?colorThird"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTertiary"
+                android:textSize="12sp" />
 
         </FrameLayout>
 

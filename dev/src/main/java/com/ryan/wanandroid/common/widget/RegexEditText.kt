@@ -7,8 +7,8 @@ import android.text.InputFilter.LengthFilter
 import android.text.Spanned
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatEditText
-import com.ryan.wanandroid.common.widget.RegexEditText.Companion.REGEX_MOBILE
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.widget.RegexEditText.Companion.REGEX_MOBILE
 import java.util.regex.Pattern
 
 /**

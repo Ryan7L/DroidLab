@@ -1,10 +1,9 @@
 package com.ryan.wanandroid.core.wanpwd
 
-import com.ryan.wanandroid.common.utils.AppContextHolder
-import com.ryan.wanandroid.common.utils.AppManager
-import com.ryan.wanandroid.common.utils.ResUtils
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.utils.AppOpenUtils
+import com.ryan.wanandroid.common.utils.ResUtils
 
 /**
  * QQ 号口令：内容中混杂着非数字字符，需要先提取出纯数字的 QQ 号，
@@ -22,8 +21,8 @@ class QQWanPwd(content: String) : IWanPwd {
     private val qq: String = content.filter { it.isDigit() }
 
     override val action: () -> Unit = {
-        if (AppManager.isInstall("com.tencent.mobileqq")) {
-            AppOpenUtils.openQQChat(AppContextHolder.applicationContext, qq)
+        if (AppManager.isAppInstalled("com.tencent.mobileqq")) {
+            AppOpenUtils.openQQChat(AppManager.app, qq)
         }
     }
 

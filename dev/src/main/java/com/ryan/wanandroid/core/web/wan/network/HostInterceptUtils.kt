@@ -1,6 +1,9 @@
 package com.ryan.wanandroid.core.web.wan.network
 
 import android.text.TextUtils
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.ResUtils
+import com.ryan.wanandroid.common.utils.SettingUtils
 import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils.BLACK_HOST
 import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils.TYPE_INTERCEPT_BLACK
 import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils.TYPE_NOTHING
@@ -8,9 +11,6 @@ import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils.TYPE_ONLY_WHI
 import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils.WHITE_HOST
 import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils.WHITE_HOST_SET
 import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils.isWhiteHost
-import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.utils.SettingUtils
 
 /**
  * Host 拦截策略工具类。

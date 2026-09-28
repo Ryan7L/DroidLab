@@ -13,8 +13,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.utils.ResUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -180,9 +180,9 @@ public class ListDialog {
                             protected void convert(BaseViewHolder helper, String item) {
                                 TextView tvName = helper.getView(R.id.basic_ui_tv_dialog_list_name);
                                 if (helper.getAdapterPosition() == currSelectPos) {
-                                    tvName.setTextColor(ResUtils.INSTANCE.getThemeColor(tvName.getContext(), R.attr.colorTextMain));
+                                    tvName.setTextColor(ResUtils.INSTANCE.getThemeColor(tvName.getContext(), R.attr.appColorTextPrimary));
                                 } else {
-                                    tvName.setTextColor(ResUtils.INSTANCE.getThemeColor(tvName.getContext(), R.attr.colorTextSurface));
+                                    tvName.setTextColor(ResUtils.INSTANCE.getThemeColor(tvName.getContext(), R.attr.appColorTextOnSurface));
                                 }
                                 tvName.setText(item);
                             }

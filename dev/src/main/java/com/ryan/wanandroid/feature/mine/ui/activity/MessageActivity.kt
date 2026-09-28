@@ -4,15 +4,15 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import androidx.activity.viewModels
-import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.MagicIndicatorUtils
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityMessageBinding
 import com.ryan.wanandroid.feature.mine.ui.fragment.MessageReadedFragment
 import com.ryan.wanandroid.feature.mine.ui.fragment.MessageUnreadFragment
 import com.ryan.wanandroid.feature.mine.vm.MessageViewModel
-import com.ryan.wanandroid.common.utils.MagicIndicatorUtils
 import per.goweii.actionbarex.common.ActionIconView
 
 /**

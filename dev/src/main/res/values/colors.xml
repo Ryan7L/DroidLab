@@ -1,55 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="color_transparent">#00000000</color>
 
-    <color name="color_blue">#4282f4</color>
-    <color name="color_blue_a60">#994282f4</color>
-    <color name="color_blue_dark_a60">#993365BD</color>
-    <color name="color_blue_light">#73a3f5</color>
-    <color name="color_blue_light_a05">#1173a3f5</color>
-    <color name="color_blue_light_a60">#9973a3f5</color>
+    <!-- ===== 基础色 ===== -->
+    <color name="transparent">#00000000</color>
+    <color name="white">#ffffff</color>
 
-    <color name="color_green">#3cdc86</color>
-    <color name="color_green_light">#67db9d</color>
+    <!-- ===== 品牌色（Blue） ===== -->
+    <color name="blue_primary">#4282f4</color>
+    <color name="blue_primary_alpha60">#994282f4</color>
+    <color name="blue_dark">#3365BD</color>
+    <color name="blue_dark_alpha60">#993365BD</color>
+    <color name="blue_light">#73a3f5</color>
+    <color name="blue_light_alpha5">#1173a3f5</color>
+    <color name="blue_light_alpha60">#9973a3f5</color>
 
-    <color name="color_orange">#f86734</color>
-    <color name="color_orange_light">#f78c65</color>
+    <!-- ===== 辅助色 ===== -->
+    <color name="green_primary">#3cdc86</color>
+    <color name="green_light">#67db9d</color>
 
-    <color name="color_black_a05">#11000000</color>
-    <color name="color_black_a08">#14000000</color>
-    <color name="color_black_a10">#1A000000</color>
-    <color name="color_black_a13">#22000000</color>
-    <color name="color_black_a30">#4D000000</color>
-    <color name="color_black_a40">#66000000</color>
-    <color name="color_black_a47">#77000000</color>
-    <color name="color_black_a50">#aa000000</color>
-    <color name="color_black_a93">#ee000000</color>
+    <color name="orange_primary">#f86734</color>
+    <color name="orange_light">#f78c65</color>
 
-    <color name="color_black_dark1">#111111</color>
-    <color name="color_black_dark1_a86">#dd111111</color>
-    <color name="color_black_dark3">#181818</color>
-    <color name="color_black_dark3_a80">#cc181818</color>
-    <color name="color_black_dark4">#222425</color>
-    <color name="color_black_dark4_a93">#EE222425</color>
-    <color name="color_black_dark5_a93">#EE363839</color>
+    <!-- ===== 中性灰阶（数字越大越深） ===== -->
+    <color name="gray_10">#f5f5f5</color>
+    <color name="gray_10_alpha80">#ccf5f5f5</color>
+    <color name="gray_20">#eaeaea</color>
+    <color name="gray_25">#cccccc</color>
+    <color name="gray_35">#999999</color>
+    <color name="gray_45">#666666</color>
+    <color name="gray_60">#333333</color>
+    <color name="gray_60_alpha50">#88333333</color>
 
-    <color name="color_gray">#eaeaea</color>
-    <color name="color_gray_light">#f5f5f5</color>
-    <color name="color_gray_light_a80">#ccf5f5f5</color>
-    <color name="color_gray_dark1">#333333</color>
-    <color name="color_gray_dark1_a50">#88333333</color>
-    <color name="color_gray_dark2">#666666</color>
-    <color name="color_gray_dark3">#999999</color>
-    <color name="color_gray_dark4">#cccccc</color>
+    <!-- ===== 深灰/近黑（暗色主题背景） ===== -->
+    <color name="gray_95">#111111</color>
+    <color name="gray_95_alpha86">#dd111111</color>
+    <color name="gray_97">#181818</color>
+    <color name="gray_97_alpha80">#cc181818</color>
+    <color name="gray_93">#222425</color>
+    <color name="gray_93_alpha93">#EE222425</color>
+    <color name="gray_90_alpha93">#EE363839</color>
 
-    <color name="color_white">#ffffff</color>
-    <color name="color_white_a05">#11ffffff</color>
-    <color name="color_white_a20">#33ffffff</color>
-    <color name="color_white_a30">#4DFFFFFF</color>
-    <color name="color_white_a33">#54ffffff</color>
-    <color name="color_white_a50">#88ffffff</color>
-    <color name="color_white_a70">#B3FFFFFF</color>
-    <color name="color_white_a80">#ccffffff</color>
-    <color name="color_blue_dark">#3365BD</color>
+    <!-- ===== 透明度变体（Black/White） ===== -->
+    <color name="black_alpha5">#11000000</color>
+    <color name="black_alpha8">#14000000</color>
+    <color name="black_alpha10">#1A000000</color>
+    <color name="black_alpha13">#22000000</color>
+    <color name="black_alpha30">#4D000000</color>
+    <color name="black_alpha40">#66000000</color>
+    <color name="black_alpha47">#77000000</color>
+    <color name="black_alpha50">#aa000000</color>
+    <color name="black_alpha93">#ee000000</color>
 
+    <color name="white_alpha5">#11ffffff</color>
+    <color name="white_alpha20">#33ffffff</color>
+    <color name="white_alpha30">#4DFFFFFF</color>
+    <color name="white_alpha33">#54ffffff</color>
+    <color name="white_alpha50">#88ffffff</color>
+    <color name="white_alpha70">#B3FFFFFF</color>
+    <color name="white_alpha80">#ccffffff</color>
+
+    <!-- ===== 品牌色（Red） ===== -->
+    <color name="red_primary">#ff2525</color>
+    <color name="red_primary_alpha60">#99ff2525</color>
+    <color name="red_light">#F3465D</color>
+    <color name="red_light_alpha5">#11F36657</color>
+    <color name="red_dark">#982A1E</color>
+    <color name="red_dark_alpha60">#99982A1E</color>
+    <color name="red_accent">#ff9f1c</color>
+    <color name="red_assist">#27AE60</color>
+
+    <!-- ===== 品牌色（Gold） ===== -->
+    <color name="gold_primary">#FFDE6D</color>
+    <color name="gold_primary_alpha60">#99FFDE6D</color>
+    <color name="gold_light_alpha5">#11D3AB47</color>
+    <color name="gold_dark">#9C7922</color>
+    <color name="gold_dark_alpha60">#999C7922</color>
+    <color name="gold_accent">#F5422F</color>
+    <color name="gold_assist">#27AE60</color>
+
+    <!-- ===== 品牌色（Green theme） ===== -->
+    <color name="green_theme_primary">#27AE60</color>
+    <color name="green_theme_primary_alpha60">#9927AE60</color>
+    <color name="green_theme_light_alpha5">#113AAF6B</color>
+    <color name="green_theme_dark">#106835</color>
+    <color name="green_theme_dark_alpha60">#99106835</color>
+    <color name="green_theme_accent">#ff9f1c</color>
+    <color name="green_theme_assist">@color/blue_primary</color>
+
+    <!-- ===== 品牌色（Pink） ===== -->
+    <color name="pink_primary">#FA6594</color>
+    <color name="pink_primary_alpha60">#99FA6594</color>
+    <color name="pink_light_alpha5">#11F89BB8</color>
+    <color name="pink_dark">#AC4666</color>
+    <color name="pink_dark_alpha60">#99AC4666</color>
+    <color name="pink_accent">#ff9f1c</color>
+    <color name="pink_assist">#27AE60</color>
+
+    <!-- ===== 业务场景色（收藏心形，固定场景，不随品牌主题切换） ===== -->
+    <color name="heart_unchecked">@color/blue_primary</color>
+    <color name="heart_outer">@color/orange_primary</color>
+    <color name="heart_center">@color/orange_light</color>
 </resources>

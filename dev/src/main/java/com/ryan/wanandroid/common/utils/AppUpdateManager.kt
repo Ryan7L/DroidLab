@@ -2,7 +2,6 @@ package com.ryan.wanandroid.common.utils
 
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.domain.model.AppVersionModel
-import com.ryan.wanandroid.common.utils.SettingUtils
 import java.util.Calendar
 
 /**
@@ -129,8 +128,8 @@ object AppUpdateManager {
     }
     
     fun isNewest(appVersionModel: AppVersionModel): Boolean {
-        val localVersionCode = AppManager.versionCode.toInt()
-        val localVersionName = AppManager.versionName
+        val localVersionCode = com.ryan.dev.common.utils.AppManager.versionCode.toInt()
+        val localVersionName = com.ryan.dev.common.utils.AppManager.versionName
         return isNewest(
             localVersionCode,
             localVersionName,
@@ -140,8 +139,8 @@ object AppUpdateManager {
     }
     
     fun isNewest(remoteVersionCode: Int, remoteVersionName: String): Boolean {
-        val localVersionCode = AppManager.versionCode.toInt()
-        val localVersionName = AppManager.versionName
+        val localVersionCode = com.ryan.dev.common.utils.AppManager.versionCode.toInt()
+        val localVersionName = com.ryan.dev.common.utils.AppManager.versionName
         return isNewest(localVersionCode, localVersionName, remoteVersionCode, remoteVersionName)
     }
     

@@ -18,6 +18,11 @@ import androidx.annotation.FloatRange
 import androidx.core.net.toUri
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
+import com.ryan.dev.common.ext.dimension.dpToPxInt
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.CookieHelper
+import com.ryan.wanandroid.common.utils.ResUtils
+import com.ryan.wanandroid.common.utils.ThemeManager
 import com.ryan.wanandroid.core.web.core.WebViewCallbackManager
 import com.ryan.wanandroid.core.web.core.model.HitResult
 import com.ryan.wanandroid.core.web.core.plugin.WebViewPluginDispatcher
@@ -25,10 +30,6 @@ import com.ryan.wanandroid.core.web.core.view.PoolableWebView
 import com.ryan.wanandroid.core.web.core.view.WebContainer
 import com.ryan.wanandroid.core.web.wan.client.WanWebChromeClient
 import com.ryan.wanandroid.core.web.wan.client.WanWebViewClient
-import com.ryan.wanandroid.common.utils.CookieHelper
-import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.utils.ThemeManager
-import com.ryan.wanandroid.R
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar
 import org.json.JSONArray
 import org.json.JSONException
@@ -100,7 +101,7 @@ class WebViewWrapper internal constructor(
 
     init {
         activity.window.setFormat(PixelFormat.TRANSLUCENT)
-        val color = ResUtils.getThemeColor(webContainer, R.attr.colorSurface)
+        val color = ResUtils.getThemeColor(webContainer, R.attr.appColorSurfaceContainer)
         webContainer.setBackgroundColor(color)
         webContainer.addView(
             webView, FrameLayout.LayoutParams(
@@ -113,7 +114,7 @@ class WebViewWrapper internal constructor(
             webContainer.addView(
                 it, FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
-                    activity.resources.getDimensionPixelSize(R.dimen.basic_ui_action_bar_loading_bar_height)
+                    2.dpToPxInt
                 )
             )
         }

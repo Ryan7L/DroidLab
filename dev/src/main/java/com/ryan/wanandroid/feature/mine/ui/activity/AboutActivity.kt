@@ -12,23 +12,23 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
-import com.ryan.wanandroid.common.ext.collectIn
-import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.AppManager
-import com.ryan.wanandroid.common.utils.AppUpdateManager
-import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.widget.LogoAnimView
-import com.ryan.wanandroid.domain.model.AppVersionModel
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.common.dialog.UpdateDialog
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.common.utils.AppUpdateManager
+import com.ryan.wanandroid.common.utils.ResUtils
+import com.ryan.wanandroid.common.utils.UrlOpenUtils
+import com.ryan.wanandroid.common.widget.LogoAnimView
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
+import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.feature.main.dialog.CardShareDialog
 import com.ryan.wanandroid.feature.main.dialog.DownloadDialog
 import com.ryan.wanandroid.feature.mine.vm.AboutViewModel
-import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.codex.encoder.CodeEncoder
@@ -141,7 +141,7 @@ class AboutActivity : BaseMvvmActivity() {
     private fun updateSuccess(data: AppVersionModel, updateType: Int) {
 //        LogUtils.i("AboutActivity", "updateSuccess")
         if (AppUpdateManager.isNewest(data)) {
-            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextMain))
+            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.appColorTextPrimary))
             tv_update.text = getString(R.string.discover_the_new_version_tips, data.versionName)
             when (updateType) {
                 UPDATE_TYPE_NOTICE -> showUpdateDialog(data, false)
@@ -157,21 +157,21 @@ class AboutActivity : BaseMvvmActivity() {
     
     private fun updateFailed() {
 //        LogUtils.i("AboutActivity", "updateFailed")
-        tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
+        tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.appColorTextTertiary))
         tv_update.text = getString(R.string.this_is_the_latest_version)
     }
     
     private fun betaUpdateSuccess(data: AppVersionModel, updateType: Int) {
 //        LogUtils.i("AboutActivity", "betaUpdateSuccess")
         if (AppUpdateManager.isNewest(data)) {
-            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextAccent))
+            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.appColorTextAccent))
             tv_update.text =
                 getString(R.string.discover_the_closed_beta_version_tips, data.versionName)
             if (updateType == UPDATE_TYPE_NOTICE) {
                 showUpdateDialog(data, true)
             }
         } else {
-            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
+            tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.appColorTextTertiary))
             tv_update.text = getString(R.string.this_is_the_latest_version)
             if (updateType == UPDATE_TYPE_NOTICE) {
                 ToastMaker.showShort(getString(R.string.this_is_the_latest_version))
@@ -181,7 +181,7 @@ class AboutActivity : BaseMvvmActivity() {
     
     private fun betaUpdateFailed(updateType: Int) {
 //        LogUtils.i("AboutActivity", "betaUpdateFailed")
-        tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.colorTextThird))
+        tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.appColorTextTertiary))
         tv_update.text = getString(R.string.this_is_the_latest_version)
         if (updateType == UPDATE_TYPE_NOTICE) {
             ToastMaker.showShort(getString(R.string.this_is_the_latest_version))

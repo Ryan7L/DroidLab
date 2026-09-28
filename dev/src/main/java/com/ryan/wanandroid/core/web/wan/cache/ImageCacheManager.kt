@@ -5,8 +5,8 @@ import android.webkit.WebResourceResponse
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.core.web.core.cache.fileExtensionOrNull
-import com.ryan.wanandroid.common.utils.AppContextHolder
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
 
@@ -35,7 +35,7 @@ object ImageCacheManager {
         if (supportedExtensions.none { it.equals(ext, true) }) return null
         
         return try {
-            Glide.with(AppContextHolder.applicationContext).asFile()
+            Glide.with(AppManager.app).asFile()
                 .apply(RequestOptions().diskCacheStrategy(DiskCacheStrategy.DATA))
                 .load(uri.toString())
                 .submit()

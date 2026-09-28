@@ -17,8 +17,8 @@
         android:ellipsize="end"
         android:paddingEnd="15dp"
         android:paddingBottom="5dp"
-        android:textColor="?colorTextThird"
-        android:textSize="@dimen/text_auxiliary"
+        android:textColor="?attr/appColorTextTertiary"
+        android:textSize="13sp"
         tools:text="@tools:sample/lorem/random" />
 
     <ImageView
@@ -31,7 +31,7 @@
         android:layout_marginEnd="-5dp"
         android:padding="3dp"
         android:src="@drawable/ic_remove"
-        android:tint="?colorIconAccent"
+        android:tint="?attr/appColorIconAccent"
         android:visibility="invisible"
         tools:visibility="visible"
         tools:ignore="UseAppTint" />

@@ -23,43 +23,43 @@
     <style name="ActionBar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">?colorMainOrSurface</item>
+        <item name="android:background">?attr/appColorAdaptive</item>
         <item name="ab_immersion">immersed</item>
         <item name="ab_statusBarMode">auto</item>
-        <item name="ab_bottomLineHeight">@dimen/action_bar_bottom_line_height</item>
+        <item name="ab_bottomLineHeight">0dp</item>
         <item name="ab_foregroundLayerLayout">@layout/basic_ui_loading_bar</item>
-        <item name="ab_statusBarColor">?colorTransparent</item>
-        <item name="ab_titleBarHeight">@dimen/action_bar_height</item>
+        <item name="ab_statusBarColor">?attr/appColorTransparent</item>
+        <item name="ab_titleBarHeight">44dp</item>
     </style>
 
     <style name="TitleBar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">?attr/colorMainOrSurface</item>
+        <item name="android:background">?attr/appColorAdaptive</item>
     </style>
     <style name="TitleBar.Common">
-        <item name="titleColor">?attr/colorOnMainOrSurface</item>
-        <item name="leftIconTint">?attr/colorOnMainOrSurface</item>
+        <item name="titleColor">?attr/appColorOnAdaptive</item>
+        <item name="leftIconTint">?attr/appColorOnAdaptive</item>
         <item name="leftIconPadding">13dp</item>
-        <item name="leftTitleColor">?attr/colorOnMainOrSurface</item>
-        <item name="rightIconTint">?attr/colorOnMainOrSurface</item>
+        <item name="leftTitleColor">?attr/appColorOnAdaptive</item>
+        <item name="rightIconTint">?attr/appColorOnAdaptive</item>
         <item name="rightIconPadding">13dp</item>
-        <item name="rightTitleColor">?attr/colorOnMainOrSurface</item>
+        <item name="rightTitleColor">?attr/appColorOnAdaptive</item>
     </style>
     <style name="TitleBar.Common.Back">
         <item name="titleSize">18sp</item>
         <item name="leftIcon">@drawable/ic_back</item>
     </style>
     <style name="ActionBar.Common">
-        <item name="abc_titleTextColor">?colorOnMainOrSurface</item>
-        <item name="abc_leftIconColor">?colorOnMainOrSurface</item>
-        <item name="abc_leftIconPadding">@dimen/basic_ui_action_bar_icon_padding</item>
-        <item name="abc_leftIconMarginLeft">@dimen/basic_ui_action_bar_icon_margin</item>
-        <item name="abc_leftTextColor">?colorOnMainOrSurface</item>
-        <item name="abc_rightIconColor">?colorOnMainOrSurface</item>
-        <item name="abc_rightIconPadding">@dimen/basic_ui_action_bar_icon_padding</item>
-        <item name="abc_rightIconMarginRight">@dimen/basic_ui_action_bar_icon_margin</item>
-        <item name="abc_rightTextColor">?colorOnMainOrSurface</item>
+        <item name="abc_titleTextColor">?attr/appColorOnAdaptive</item>
+        <item name="abc_leftIconColor">?attr/appColorOnAdaptive</item>
+        <item name="abc_leftIconPadding">13dp</item>
+        <item name="abc_leftIconMarginLeft">3dp</item>
+        <item name="abc_leftTextColor">?attr/appColorOnAdaptive</item>
+        <item name="abc_rightIconColor">?attr/appColorOnAdaptive</item>
+        <item name="abc_rightIconPadding">13dp</item>
+        <item name="abc_rightIconMarginRight">3dp</item>
+        <item name="abc_rightTextColor">?attr/appColorOnAdaptive</item>
     </style>
 
     <style name="ActionBar.Common.Back">
@@ -69,11 +69,11 @@
     </style>
 
     <style name="ActionBar.Super">
-        <item name="absuper_titleTextColor">?colorOnMainOrSurface</item>
-        <item name="absuper_iconColor">?colorOnMainOrSurface</item>
-        <item name="absuper_iconPadding">@dimen/basic_ui_action_bar_icon_padding</item>
-        <item name="android:paddingStart">@dimen/basic_ui_action_bar_icon_margin</item>
-        <item name="android:paddingEnd">@dimen/basic_ui_action_bar_icon_margin</item>
+        <item name="absuper_titleTextColor">?attr/appColorOnAdaptive</item>
+        <item name="absuper_iconColor">?attr/appColorOnAdaptive</item>
+        <item name="absuper_iconPadding">13dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
     </style>
 
     <style name="ActionBar.Super.Back">
@@ -84,7 +84,7 @@
 
     <style name="ShapeAppearanceRoundDef">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">@dimen/round_radius</item>
+        <item name="cornerSize">12dp</item>
     </style>
     <style name="EditTextStyle">
         <item name="android:background">@null</item>
@@ -115,9 +115,9 @@
     </declare-styleable>
     <style name="ButtonMain">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">@dimen/button_height</item>
-        <item name="android:textSize">@dimen/text_content</item>
-        <item name="android:textColor">?colorTextOnMain</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/appColorTextOnPrimary</item>
         <item name="android:gravity">center</item>
         <item name="android:background">@drawable/selector_circle_solid_color_main_state</item>
     </style>
@@ -125,8 +125,8 @@
         <item name="android:minHeight">1dp</item>
         <item name="android:maxHeight">5dp</item>
         <item name="mpb_showProgressBackground">false</item>
-        <item name="mpb_progressTint">?colorAssist</item>
-        <item name="mpb_indeterminateTint">?colorAssist</item>
+        <item name="mpb_progressTint">?attr/appColorAccent</item>
+        <item name="mpb_indeterminateTint">?attr/appColorAccent</item>
         <item name="mpb_progressStyle">horizontal</item>
         <item name="mpb_useIntrinsicPadding">false</item>
     </style>

@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.feature.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener

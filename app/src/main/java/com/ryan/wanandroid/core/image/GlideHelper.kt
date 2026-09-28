@@ -295,6 +295,6 @@ class GlideHelper private constructor(context: Context?) {
         fun with(context: Context?): GlideHelper = GlideHelper(context)
         
         private fun checkContext(context: Context?): Context =
-            context ?: AppContextHolder.applicationContext
+            context ?: AppManager.app
     }
 }

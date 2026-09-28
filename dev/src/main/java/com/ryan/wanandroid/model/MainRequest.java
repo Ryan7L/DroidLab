@@ -3,15 +3,15 @@ package com.ryan.wanandroid.model;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
-import com.ryan.wanandroid.common.utils.ResUtils;
-import com.ryan.wanandroid.domain.model.AppVersionModel;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.utils.ResUtils;
+import com.ryan.wanandroid.common.utils.UserUtils;
+import com.ryan.wanandroid.domain.model.AppVersionModel;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestCallback;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
-import com.ryan.wanandroid.common.utils.UserUtils;
 
 import java.util.List;
 

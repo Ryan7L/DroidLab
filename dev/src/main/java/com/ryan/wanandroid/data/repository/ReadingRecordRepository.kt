@@ -1,13 +1,13 @@
 package com.ryan.wanandroid.data.repository
 
 import androidx.room.withTransaction
+import com.ryan.wanandroid.config.Config
 import com.ryan.wanandroid.data.local.WanDb
 import com.ryan.wanandroid.data.local.dao.ReadingRecordDao
 import com.ryan.wanandroid.data.local.entity.ReadingRecordEntity
 import com.ryan.wanandroid.data.mapper.toModel
 import com.ryan.wanandroid.data.mapper.toStoredPercent
 import com.ryan.wanandroid.domain.model.ReadingRecordModel
-import com.ryan.wanandroid.config.Config
 
 class ReadingRecordRepository(private val dao: ReadingRecordDao) : BaseRepository() {
     

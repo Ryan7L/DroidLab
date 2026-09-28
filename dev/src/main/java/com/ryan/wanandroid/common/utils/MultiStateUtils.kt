@@ -6,9 +6,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import com.kennyc.view.MultiStateView
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.gone
 import com.ryan.wanandroid.common.ext.visible
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.utils.listener.OnClickListener2
 import com.ryan.wanandroid.common.utils.listener.SimpleListener
 

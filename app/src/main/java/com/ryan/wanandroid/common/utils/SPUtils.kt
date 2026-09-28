@@ -17,7 +17,7 @@ class SPUtils private constructor(sp: SharedPreferences) {
     companion object {
         
         private val context: Context
-            get() = AppContextHolder.applicationContext
+            get() = AppManager.app
         
         private const val DEFAULT_SP_NAME_SUFFIX = "_preferences"
         

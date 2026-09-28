@@ -11,7 +11,7 @@
         android:id="@+id/layout_app_qrcode_share_ll_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/color_white"
+        android:background="@color/white"
         android:clickable="true"
         android:focusable="true"
         android:orientation="vertical">
@@ -20,15 +20,15 @@
             android:id="@+id/layout_app_qrcode_share_rl_logo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/margin_middle"
-            android:layout_marginTop="@dimen/margin_middle"
-            android:layout_marginEnd="@dimen/margin_middle">
+            android:layout_marginStart="32dp"
+            android:layout_marginTop="32dp"
+            android:layout_marginEnd="32dp">
 
             <com.makeramen.roundedimageview.RoundedImageView
                 android:id="@+id/dialog_qrcode_share_riv_logo"
                 android:layout_width="80dp"
                 android:layout_height="80dp"
-                android:background="@color/color_blue"
+                android:background="@color/blue_primary"
                 android:padding="10dp"
                 android:src="@drawable/ic_logo"
                 app:riv_corner_radius="16dp"
@@ -43,8 +43,8 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="10dp"
                 android:layout_toEndOf="@+id/dialog_qrcode_share_riv_logo"
-                android:textColor="@color/color_black_a93"
-                android:textSize="@dimen/text_headline"
+                android:textColor="@color/black_alpha93"
+                android:textSize="22sp"
                 android:textStyle="bold"
                 tools:text="@string/app_label" />
 
@@ -57,8 +57,8 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginBottom="10dp"
                 android:layout_toEndOf="@+id/dialog_qrcode_share_riv_logo"
-                android:textColor="@color/color_black_a50"
-                android:textSize="@dimen/text_title"
+                android:textColor="@color/black_alpha50"
+                android:textSize="18sp"
                 tools:text="2.0.15(67)" />
 
         </RelativeLayout>
@@ -69,13 +69,13 @@
             android:layout_height="0dp"
             android:layout_below="@+id/layout_app_qrcode_share_rl_logo"
             android:layout_centerHorizontal="true"
-            android:layout_marginStart="@dimen/margin_middle"
-            android:layout_marginTop="@dimen/margin_middle"
-            android:layout_marginEnd="@dimen/margin_middle"
-            android:background="@color/color_white"
+            android:layout_marginStart="32dp"
+            android:layout_marginTop="32dp"
+            android:layout_marginEnd="32dp"
+            android:background="@color/white"
             app:piv_basics="width"
             app:piv_percent="1"
-            tools:src="?colorIconSurface" />
+            tools:src="?attr/appColorIconOnSurface" />
 
         <TextView
             android:id="@+id/layout_app_qrcode_share_tv_tip"
@@ -83,10 +83,10 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/layout_app_qrcode_share_iv_qrcode"
             android:layout_centerHorizontal="true"
-            android:layout_marginTop="@dimen/margin_def"
-            android:layout_marginBottom="@dimen/margin_middle"
-            android:textColor="@color/color_black_a50"
-            android:textSize="@dimen/text_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="32dp"
+            android:textColor="@color/black_alpha50"
+            android:textSize="15sp"
             android:text="@string/scan_the_code_to_download_and_install" />
 
     </RelativeLayout>

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:background="?colorDialogBg">
+    tools:background="?attr/appColorDialogScrim">
 
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
         android:id="@+id/dialog_article_share_srl_content"
@@ -24,14 +24,14 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="@dimen/margin_middle"
+                android:paddingTop="32dp"
                 android:paddingBottom="170dp">
 
                 <per.goweii.anylayer.widget.MaxSizeFrameLayout
                     android:id="@+id/dialog_article_share_fl_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/color_white"
+                    android:background="@color/white"
                     android:clickable="true"
                     android:focusable="true"
                     android:maxWidth="320dp">
@@ -57,13 +57,13 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_below="@+id/dialog_article_share_iv_cover"
-                            android:layout_marginStart="@dimen/margin_def"
-                            android:layout_marginTop="@dimen/margin_def"
-                            android:layout_marginEnd="@dimen/margin_def"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginTop="16dp"
+                            android:layout_marginEnd="16dp"
                             android:ellipsize="end"
                             android:maxLines="2"
-                            android:textColor="@color/color_black_a93"
-                            android:textSize="@dimen/text_content"
+                            android:textColor="@color/black_alpha93"
+                            android:textSize="15sp"
                             android:textStyle="bold"
                             tools:text="@tools:sample/lorem/random" />
 
@@ -72,22 +72,22 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_below="@+id/dialog_article_share_tv_title"
-                            android:layout_marginStart="@dimen/margin_def"
-                            android:layout_marginTop="@dimen/margin_thin"
-                            android:layout_marginEnd="@dimen/margin_def"
-                            android:layout_marginBottom="@dimen/margin_def"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginEnd="16dp"
+                            android:layout_marginBottom="16dp"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:id="@+id/dialog_article_share_tv_desc"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginEnd="@dimen/margin_small"
+                                android:layout_marginEnd="8dp"
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="3"
-                                android:textColor="@color/color_black_a50"
-                                android:textSize="@dimen/text_auxiliary"
+                                android:textColor="@color/black_alpha50"
+                                android:textSize="13sp"
                                 tools:text="@tools:sample/lorem/random" />
 
                             <ImageView
@@ -96,34 +96,34 @@
                                 android:layout_height="56dp"
                                 android:scaleType="fitCenter"
                                 tools:ignore="ContentDescription"
-                                tools:src="@color/color_black_a93" />
+                                tools:src="@color/black_alpha93" />
 
                         </LinearLayout>
 
                         <View
                             android:layout_width="match_parent"
-                            android:layout_height="@dimen/line_thin"
+                            android:layout_height="2px"
                             android:layout_below="@+id/dialog_article_share_ll_article"
-                            android:layout_marginStart="@dimen/margin_def"
-                            android:layout_marginEnd="@dimen/margin_def"
-                            android:background="@color/color_black_a08" />
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="16dp"
+                            android:background="@color/black_alpha8" />
 
                         <RelativeLayout
                             android:id="@+id/dialog_article_share_rv_app"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_below="@+id/dialog_article_share_ll_article"
-                            android:paddingStart="@dimen/margin_def"
-                            android:paddingTop="@dimen/margin_thin"
-                            android:paddingEnd="@dimen/margin_def"
-                            android:paddingBottom="@dimen/margin_thin">
+                            android:paddingStart="16dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="16dp"
+                            android:paddingBottom="6dp">
 
                             <com.makeramen.roundedimageview.RoundedImageView
                                 android:id="@+id/dialog_article_share_iv_app"
                                 android:layout_width="14dp"
                                 android:layout_height="14dp"
                                 android:layout_centerVertical="true"
-                                android:background="@color/color_blue"
+                                android:background="@color/blue_primary"
                                 android:padding="2dp"
                                 android:src="@drawable/ic_logo"
                                 app:riv_corner_radius="3dp"
@@ -136,8 +136,8 @@
                                 android:layout_marginStart="5dp"
                                 android:layout_toEndOf="@+id/dialog_article_share_iv_app"
                                 android:text="@string/generated_by_wanandroid_client"
-                                android:textColor="@color/color_black_a50"
-                                android:textSize="@dimen/text_time" />
+                                android:textColor="@color/black_alpha50"
+                                android:textSize="11sp" />
 
                         </RelativeLayout>
 
@@ -163,7 +163,7 @@
             android:layout_height="wrap_content"
             android:background="@drawable/shape_gradient_transparent_to_black_bottom"
             android:orientation="vertical"
-            android:paddingTop="@dimen/margin_def"
+            android:paddingTop="16dp"
             tools:ignore="UselessParent">
 
             <androidx.recyclerview.widget.RecyclerView
@@ -172,7 +172,7 @@
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
                 android:overScrollMode="never"
-                android:padding="@dimen/margin_thin"
+                android:padding="6dp"
                 tools:itemCount="2"
                 tools:layoutManager="LinearLayoutManager"
                 tools:listitem="@layout/rv_item_article_share_cover"
@@ -185,37 +185,37 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:paddingTop="@dimen/margin_thin"
-                android:paddingBottom="@dimen/margin_def">
+                android:paddingTop="6dp"
+                android:paddingBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/dialog_article_share_ll_album"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/button_height"
-                    android:layout_marginStart="@dimen/margin_def"
-                    android:layout_marginEnd="@dimen/margin_def"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
                     android:background="@drawable/selector_circle_solid_color_surface_state"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:paddingStart="@dimen/margin_def"
-                    android:paddingEnd="@dimen/margin_def">
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
 
                     <ImageView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:src="@drawable/ic_album"
-                        android:tint="?colorTextSurface"
+                        android:tint="?attr/appColorTextOnSurface"
                         tools:ignore="UseAppTint" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/margin_common"
+                        android:layout_marginStart="10dp"
                         android:gravity="center"
                         android:singleLine="true"
                         android:text="@string/save_to_album"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content"
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp"
                         tools:ignore="UseCompatTextViewDrawableXml" />
 
                 </LinearLayout>
@@ -223,31 +223,31 @@
                 <LinearLayout
                     android:id="@+id/dialog_article_share_ll_share"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/button_height"
-                    android:layout_marginStart="@dimen/margin_def"
-                    android:layout_marginEnd="@dimen/margin_def"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
                     android:background="@drawable/selector_circle_solid_color_surface_state"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:paddingStart="@dimen/margin_def"
-                    android:paddingEnd="@dimen/margin_def">
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
 
                     <ImageView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:src="@drawable/ic_share"
-                        android:tint="?colorTextSurface"
+                        android:tint="?attr/appColorTextOnSurface"
                         tools:ignore="UseAppTint" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/margin_common"
+                        android:layout_marginStart="10dp"
                         android:gravity="center"
                         android:singleLine="true"
                         android:text="@string/share_now"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content"
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp"
                         tools:ignore="UseCompatTextViewDrawableXml" />
 
                 </LinearLayout>

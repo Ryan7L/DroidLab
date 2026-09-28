@@ -10,13 +10,13 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils;
-import com.ryan.wanandroid.common.utils.ResUtils;
-import com.ryan.wanandroid.feature.mine.ui.activity.SettingActivity;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.feature.mine.ui.activity.HostInterruptActivity;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.common.utils.SettingUtils;
 import com.ryan.wanandroid.common.utils.UserUtils;
+import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils;
+import com.ryan.wanandroid.feature.mine.ui.activity.HostInterruptActivity;
+import com.ryan.wanandroid.feature.mine.ui.activity.SettingActivity;
 
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
@@ -170,10 +170,10 @@ public class WebMenuDialog {
 
     private static void setIconChecked(ImageView iv, boolean checked) {
         if (checked) {
-            iv.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv, R.attr.colorIconOnMain));
+            iv.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv, R.attr.appColorIconOnPrimary));
             iv.setBackgroundResource(R.drawable.selector_circle_solid_color_main_state);
         } else {
-            iv.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv, R.attr.colorIconSurface));
+            iv.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv, R.attr.appColorIconOnSurface));
             iv.setBackgroundResource(R.drawable.selector_circle_solid_color_surface_top_state);
         }
     }

@@ -16,25 +16,25 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.viewpager.widget.ViewPager
+import com.ryan.dev.common.utils.ActivityStackManager
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.ActivityStackManager
 import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.ThemeManager
 import com.ryan.wanandroid.data.local.WanDb
 import com.ryan.wanandroid.data.local.entity.BookmarkEntity
 import com.ryan.wanandroid.data.local.entity.ReadingRecordEntity
 import com.ryan.wanandroid.data.repository.MainRepository
-import com.ryan.wanandroid.domain.model.ThemeModel
-import com.ryan.wanandroid.feature.trending.ui.TrendingFragment
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.databinding.ActivityMainBinding
+import com.ryan.wanandroid.domain.model.ThemeModel
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.feature.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.feature.main.vm.MainViewModel
+import com.ryan.wanandroid.feature.trending.ui.TrendingFragment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -104,7 +104,7 @@ open class MainActivity : AppCompatActivity() {
     
     private fun initWindowConfig() {
         window.setBackgroundDrawable(
-            ResUtils.getThemeColor(this, R.attr.colorBackground).toDrawable()
+            ResUtils.getThemeColor(this, R.attr.appColorBackground).toDrawable()
         )
     }
     

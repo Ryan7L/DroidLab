@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?colorSurface">
+    android:background="?attr/appColorSurfaceContainer">
 
     <ProgressBar
         android:id="@+id/pb"
@@ -42,8 +42,8 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:includeFontPadding="false"
-                android:textColor="?colorTextSurface"
-                android:textSize="@dimen/text_auxiliary"
+                android:textColor="?attr/appColorTextOnSurface"
+                android:textSize="13sp"
                 tools:text="1" />
 
         </FrameLayout>
@@ -57,8 +57,8 @@
             android:layout_toEndOf="@+id/fl_index"
             android:includeFontPadding="false"
             android:lineSpacingExtra="0dp"
-            android:textColor="?colorTextSurface"
-            android:textSize="@dimen/text_content"
+            android:textColor="?attr/appColorTextOnSurface"
+            android:textSize="15sp"
             tools:text="g**eii" />
 
         <TextView
@@ -68,8 +68,8 @@
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:includeFontPadding="false"
-            android:textColor="?colorTextMain"
-            android:textSize="@dimen/text_content"
+            android:textColor="?attr/appColorTextPrimary"
+            android:textSize="15sp"
             tools:text="520" />
 
     </RelativeLayout>

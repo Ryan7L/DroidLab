@@ -6,36 +6,36 @@
     android:layout_gravity="bottom"
     android:background="@drawable/shape_corner_12_12_0_0_solid_color_surface"
     android:orientation="vertical"
-    android:paddingTop="@dimen/round_radius">
+    android:paddingTop="12dp">
 
     <TextView
         android:id="@+id/dialog_image_menu_tv_save"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height"
+        android:layout_height="44dp"
         android:background="@drawable/selector_color_surface_state"
         android:gravity="center"
         android:text="@string/save"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_content" />
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="15sp" />
 
     <TextView
         android:id="@+id/dialog_image_menu_tv_qrcode"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height"
+        android:layout_height="44dp"
         android:background="@drawable/selector_color_surface_state"
         android:gravity="center"
         android:text="@string/identify_the_qr_code_in_the_picture"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_content" />
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="15sp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?colorLine" />
+        android:background="?attr/appColorDivider" />
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_bar_height">
+        android:layout_height="49dp">
 
         <ImageView
             android:id="@+id/dialog_image_menu_iv_dismiss"
@@ -44,7 +44,7 @@
             android:background="@drawable/selector_color_surface_state"
             android:padding="16dp"
             android:src="@drawable/ic_close"
-            android:tint="?colorIconThird"
+            android:tint="?attr/appColorIconTertiary"
             tools:ignore="UseAppTint" />
 
     </FrameLayout>

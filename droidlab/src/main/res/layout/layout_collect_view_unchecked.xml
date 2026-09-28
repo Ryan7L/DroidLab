@@ -7,5 +7,5 @@
     app:heart_centerY="-0.5"
     app:heart_color="?attr/appColorSurfaceContainer"
     app:heart_edgeColor="?attr/appColorSurfaceContainer"
-    app:heart_strokeColor="@color/colorHeartOuter"
+    app:heart_strokeColor="@color/heart_outer"
     app:heart_strokeWidth="1dp" />

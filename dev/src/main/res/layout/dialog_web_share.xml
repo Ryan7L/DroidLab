@@ -6,17 +6,17 @@
     android:layout_gravity="bottom"
     android:background="@drawable/shape_corner_12_12_0_0_solid_color_surface"
     android:orientation="vertical"
-    android:paddingTop="@dimen/round_radius">
+    android:paddingTop="12dp">
 
     <TextView
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height"
-        android:layout_marginBottom="@dimen/round_radius"
+        android:layout_height="44dp"
+        android:layout_marginBottom="12dp"
         android:gravity="center"
         android:singleLine="true"
         android:text="@string/choose_how_you_want_to_share"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_title" />
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="18sp" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -41,7 +41,7 @@
                     android:gravity="center"
                     android:padding="13dp"
                     android:src="@drawable/ic_capture"
-                    android:tint="?colorIconSurface" />
+                    android:tint="?attr/appColorIconOnSurface" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -50,8 +50,8 @@
                     android:gravity="center"
                     android:singleLine="true"
                     android:text="@string/long_picture"
-                    android:textColor="?colorTextSurface"
-                    android:textSize="@dimen/text_notes" />
+                    android:textColor="?attr/appColorTextOnSurface"
+                    android:textSize="12sp" />
 
             </LinearLayout>
 
@@ -70,7 +70,7 @@
                     android:gravity="center"
                     android:padding="12dp"
                     android:src="@drawable/ic_qrcode"
-                    android:tint="?colorIconSurface" />
+                    android:tint="?attr/appColorIconOnSurface" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -79,8 +79,8 @@
                     android:gravity="center"
                     android:singleLine="true"
                     android:text="@string/qr_code"
-                    android:textColor="?colorTextSurface"
-                    android:textSize="@dimen/text_notes" />
+                    android:textColor="?attr/appColorTextOnSurface"
+                    android:textSize="12sp" />
 
             </LinearLayout>
 
@@ -91,12 +91,12 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="@dimen/round_radius"
-        android:background="?colorLine" />
+        android:layout_marginTop="12dp"
+        android:background="?attr/appColorDivider" />
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_bar_height">
+        android:layout_height="49dp">
 
         <ImageView
             android:id="@+id/dialog_web_share_iv_dismiss"
@@ -105,7 +105,7 @@
             android:background="@drawable/selector_color_surface_state"
             android:padding="16dp"
             android:src="@drawable/ic_close"
-            android:tint="?colorIconThird"
+            android:tint="?attr/appColorIconTertiary"
             tools:ignore="UseAppTint" />
 
     </FrameLayout>

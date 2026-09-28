@@ -22,7 +22,7 @@ object CopiedTextProcessor {
 
     /** 剪贴板管理器，懒加载获取 */
     private val clipboardManager: ClipboardManager? by lazy {
-        AppContextHolder.applicationContext
+        AppManager.app
             .getSystemService<ClipboardManager>()
     }
 

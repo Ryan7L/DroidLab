@@ -26,7 +26,7 @@ abstract class BaseDiskCache(
     private fun openLocked(): DiskLruCache? {
         diskLruCache?.let { if (it.isClosed) diskLruCache = null }
         if (diskLruCache == null) {
-            val dir = File(AppContextHolder.applicationContext.cacheDirectory, dirName)
+            val dir = File(AppManager.app.cacheDirectory, dirName)
             if (!dir.exists()) dir.mkdirs()
             diskLruCache = try {
                 DiskLruCache.open(dir, 1, 1, maxSize)

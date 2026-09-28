@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.core.wanpwd
 
-import com.ryan.wanandroid.core.router.RouterMap
-import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.ResUtils
+import com.ryan.wanandroid.core.router.RouterMap
 
 /**
  * 无法识别的口令，兜底跳转到设置页。

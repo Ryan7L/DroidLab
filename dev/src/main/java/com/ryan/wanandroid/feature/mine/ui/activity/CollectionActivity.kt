@@ -7,17 +7,17 @@ import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.viewpager.widget.ViewPager
-import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.ScrollTop
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.config.Config
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.MagicIndicatorUtils
+import com.ryan.wanandroid.common.utils.ScrollTop
+import com.ryan.wanandroid.config.Config
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityCollectionBinding
 import com.ryan.wanandroid.feature.mine.ui.fragment.CollectionArticleFragment
 import com.ryan.wanandroid.feature.mine.ui.fragment.CollectionLinkFragment
 import com.ryan.wanandroid.feature.mine.vm.CollectionViewModel
-import com.ryan.wanandroid.common.utils.MagicIndicatorUtils
 import per.goweii.actionbarex.ActionBarEx
 
 class CollectionActivity : BaseMvvmActivity() {

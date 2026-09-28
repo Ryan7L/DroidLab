@@ -26,8 +26,8 @@
             android:gravity="center"
             android:paddingStart="3dp"
             android:paddingEnd="3dp"
-            android:textColor="?colorTextMain"
-            android:textSize="@dimen/text_time"
+            android:textColor="?attr/appColorTextPrimary"
+            android:textSize="11sp"
             tools:text="@string/tag_new" />
 
         <TextView
@@ -36,8 +36,8 @@
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
             android:layout_toEndOf="@+id/tv_tag"
-            android:textColor="?colorTextSecond"
-            android:textSize="@dimen/text_notes"
+            android:textColor="?attr/appColorTextSecondary"
+            android:textSize="12sp"
             tools:text="@tools:sample/full_names" />
 
         <TextView
@@ -48,8 +48,8 @@
             android:layout_alignBottom="@+id/tv_user"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:textColor="?colorTextThird"
-            android:textSize="@dimen/text_notes"
+            android:textColor="?attr/appColorTextTertiary"
+            android:textSize="12sp"
             tools:text="2025" />
 
     </RelativeLayout>
@@ -68,8 +68,8 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:lineSpacingExtra="0dp"
-            android:textColor="?colorTextSurface"
-            android:textSize="@dimen/text_content"
+            android:textColor="?attr/appColorTextOnSurface"
+            android:textSize="15sp"
             tools:text="@tools:sample/lorem/random" />
 
         <TextView
@@ -78,9 +78,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
             android:background="@drawable/shape_corner_3_solid_color_surface_top"
-            android:padding="@dimen/margin_small"
-            android:textColor="?colorTextSecond"
-            android:textSize="@dimen/text_auxiliary"
+            android:padding="8dp"
+            android:textColor="?attr/appColorTextSecondary"
+            android:textSize="13sp"
             tools:text="@tools:sample/full_names" />
 
     </LinearLayout>

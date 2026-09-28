@@ -2,20 +2,20 @@ package com.ryan.wanandroid.feature.knowledge.ui.fragment
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.ScrollTop
-import com.ryan.wanandroid.common.utils.smoothScrollTop
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.common.utils.MultiStateUtils
+import com.ryan.wanandroid.common.utils.ScrollTop
+import com.ryan.wanandroid.common.utils.listener.SimpleListener
+import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
-import com.ryan.wanandroid.model.ChapterBean
 import com.ryan.wanandroid.feature.knowledge.adapter.KnowledgeAdapter
 import com.ryan.wanandroid.feature.knowledge.ui.activity.KnowledgeArticleActivity
 import com.ryan.wanandroid.feature.knowledge.vm.KnowledgeViewModel
-import com.ryan.wanandroid.common.utils.MultiStateUtils
-import com.ryan.wanandroid.common.utils.listener.SimpleListener
+import com.ryan.wanandroid.model.ChapterBean
 import kotlinx.coroutines.CoroutineScope
 
 /**

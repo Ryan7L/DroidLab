@@ -9,9 +9,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
 import com.chad.library.adapter4.viewholder.QuickViewHolder
 import com.daimajia.swipe.SwipeLayout
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.setSwipeListener
 import com.ryan.wanandroid.domain.model.RecordModel
-import com.ryan.wanandroid.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

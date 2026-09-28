@@ -1,14 +1,15 @@
 package com.ryan.wanandroid.feature.trending.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.data.mapper.toModel
 import com.ryan.wanandroid.data.repository.TrendingRepository
 import com.ryan.wanandroid.domain.model.TrendingModel
 import com.ryan.wanandroid.feature.trending.TrendingPlatform
-import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
 sealed interface TrendingUiState{
     data object Idle: TrendingUiState
     data class Success(val data: List<TrendingModel>): TrendingUiState

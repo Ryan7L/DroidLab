@@ -15,6 +15,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:textColor="?attr/colorTextSurface"
+        android:textColor="?attr/appColorTextOnSurface"
         tools:text="List entries"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

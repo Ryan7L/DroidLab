@@ -60,7 +60,4 @@
             format="boolean" />
     </declare-styleable>
 
-    <attr name="colorHeartUncheckedOnMain" format="reference" />
-    <attr name="colorHeartOuter" format="reference" />
-    <attr name="colorHeartCenter" format="reference" />
 </resources>

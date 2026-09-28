@@ -9,8 +9,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.wanandroid.common.ext.ViewExtKt;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.ext.ViewExtKt;
 import com.ryan.wanandroid.common.utils.listener.SimpleCallback;
 
 import per.goweii.anylayer.AnyLayer;

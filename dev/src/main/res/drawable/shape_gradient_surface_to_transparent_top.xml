@@ -2,6 +2,6 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="-90"
-        android:endColor="?attr/colorTransparent"
-        android:startColor="?attr/colorSurface" />
+        android:endColor="?attr/appColorTransparent"
+        android:startColor="?attr/appColorSurfaceContainer" />
 </shape>

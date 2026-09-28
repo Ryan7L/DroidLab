@@ -8,7 +8,7 @@ object WanDb {
     fun db(): WanRoom {
         if (database?.isOpen == true) return database!!
         database = Room.databaseBuilder(
-            AppContextHolder.applicationContext, WanRoom::class.java, WanRoom.WAN_ROOM_NAME
+            AppManager.app, WanRoom::class.java, WanRoom.WAN_ROOM_NAME
         ).build()
         return database!!
     }

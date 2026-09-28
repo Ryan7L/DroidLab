@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:background="?colorDialogBg">
+    tools:background="?attr/appColorDialogScrim">
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
@@ -13,8 +13,8 @@
         android:layout_marginBottom="76dp"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
-        app:cardBackgroundColor="?colorSurface"
-        app:cardCornerRadius="@dimen/round_radius"
+        app:cardBackgroundColor="?attr/appColorSurfaceContainer"
+        app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
         tools:context="com.ryan.wanandroid.feature.main.ui.activity.MainActivity">
 

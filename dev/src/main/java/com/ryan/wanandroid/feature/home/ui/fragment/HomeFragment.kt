@@ -16,38 +16,42 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseViewHolder
 import com.chad.library.adapter.base.entity.MultiItemEntity
-import com.ryan.wanandroid.core.image.GlideHelper
-import com.ryan.wanandroid.core.image.transformation.BlurTransformation
-import com.ryan.wanandroid.core.router.Router
+import com.ryan.dev.common.ext.dimension.dpToPx
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.gone
 import com.ryan.wanandroid.common.ext.setMultiListener
 import com.ryan.wanandroid.common.ext.toContent
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.ext.visible
+import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.BannerManager
 import com.ryan.wanandroid.common.utils.ImageLoader
+import com.ryan.wanandroid.common.utils.MultiStateUtils
 import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.ScrollTop
+import com.ryan.wanandroid.common.utils.SettingUtils
+import com.ryan.wanandroid.common.utils.SmartRefreshUtils
 import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.wanandroid.common.utils.UrlOpenUtils
+import com.ryan.wanandroid.common.utils.display.DisplayInfoUtils
+import com.ryan.wanandroid.common.utils.listener.OnClickListener2
 import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
+import com.ryan.wanandroid.core.image.GlideHelper
+import com.ryan.wanandroid.core.image.transformation.BlurTransformation
+import com.ryan.wanandroid.core.router.Router
+import com.ryan.wanandroid.databinding.FragmentHomeBinding
 import com.ryan.wanandroid.domain.model.BannerModel
 import com.ryan.wanandroid.domain.model.ThemeModel
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.wanandroid.databinding.FragmentHomeBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
-import com.ryan.wanandroid.model.ArticleBean
-import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.feature.book.ui.fragment.BookFragment
 import com.ryan.wanandroid.feature.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.feature.home.vm.HomeViewModel
@@ -55,11 +59,8 @@ import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.feature.main.dialog.WebDialog
 import com.ryan.wanandroid.feature.main.ui.activity.ScanActivity
 import com.ryan.wanandroid.feature.main.utils.BottomDrawerViewOutlineProvider
-import com.ryan.wanandroid.common.utils.MultiStateUtils
-import com.ryan.wanandroid.common.utils.SettingUtils
-import com.ryan.wanandroid.common.utils.UrlOpenUtils
-import com.ryan.wanandroid.common.utils.display.DisplayInfoUtils
-import com.ryan.wanandroid.common.utils.listener.OnClickListener2
+import com.ryan.wanandroid.model.ArticleBean
+import com.ryan.wanandroid.model.ArticleListBean
 import com.youth.banner.Banner
 import com.youth.banner.adapter.BannerImageAdapter
 import com.youth.banner.holder.BannerImageHolder
@@ -225,7 +226,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     private fun initSecondFloor() {
         val activity = activity ?: return
         val shiciRefreshHeader = vb.srl.refreshHeader as? PoetryRefreshHeader
-        shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.colorOnMainOrSurface))
+        shiciRefreshHeader?.setColor(ResUtils.getThemeColor(activity, R.attr.appColorOnAdaptive))
         
         val existingFragment = childFragmentManager.findFragmentByTag(BookFragment::class.java.name)
         bookFragment = if (existingFragment == null) {
@@ -297,7 +298,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
         }
         
         secondFloorOutlineProvider = BottomDrawerViewOutlineProvider(
-            ResUtils.getDimen(R.dimen.round_radius)
+            12.dpToPx
         ).also { it.setToView(vb.flDlContent) }
         
         vb.dl.onDragging { f ->
@@ -359,7 +360,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
                     }
                 }
             }
-        }, onHeaderReleased = { header, headerHeight, maxDragHeight ->
+        }, onHeaderReleased = { _, _, _ ->
             if (isSecondFloor) {
                 isSecondFloor = false
                 abcAnim?.cancel()
@@ -634,12 +635,12 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
             } catch (_: IllegalArgumentException) {
             }
         }
-        val color = ResUtils.getThemeColor(vb.abc, R.attr.colorMainOrSurface)
+        val color = ResUtils.getThemeColor(vb.abc, R.attr.appColorAdaptive)
         vb.abc.setBackgroundColor(color)
     }
     
     private fun setSecondFloorDefBgColor() {
-        var color = ResUtils.getThemeColor(vb.ivSecondFloorBackground, R.attr.colorMain)
+        var color = ResUtils.getThemeColor(vb.ivSecondFloorBackground, R.attr.appColorPrimary)
         color = ResUtils.changingColor(color, Color.BLACK, 0.5f)
         vb.ivSecondFloorBackground.setImageDrawable(color.toDrawable())
     }
@@ -654,7 +655,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     }
     
     private fun clearActionBarIconMode() {
-        val color = ResUtils.getThemeColor(vb.abc, R.attr.colorOnMainOrSurface)
+        val color = ResUtils.getThemeColor(vb.abc, R.attr.appColorOnAdaptive)
         vb.abc.apply {
             titleTextView.setTextColor(color)
             leftTextView.setTextColor(color)
@@ -666,9 +667,9 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     
     private fun changeActionBarMode(darkIcon: Boolean) {
         val color = if (darkIcon) {
-            ResUtils.getThemeColor(vb.abc, R.attr.colorIconDark)
+            ResUtils.getThemeColor(vb.abc, R.attr.appColorIconDark)
         } else {
-            ResUtils.getThemeColor(vb.abc, R.attr.colorIconLight)
+            ResUtils.getThemeColor(vb.abc, R.attr.appColorIconLight)
         }
         vb.abc.apply {
             titleTextView.setTextColor(color)

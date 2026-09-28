@@ -4,12 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorLoginBg">
+    android:background="?attr/appColorLoginBackground">
 
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common"
-        android:background="?attr/colorTransparent"
+        android:background="?attr/appColorTransparent"
         app:abc_leftIconClickToFinish="true"
         app:abc_leftIconRes="@drawable/ic_close"
         app:layout_constraintEnd_toEndOf="parent"
@@ -39,8 +39,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:text="@string/welcome"
-            android:textColor="?attr/colorOnMainOrSurface"
-            android:textSize="@dimen/text_headline"
+            android:textColor="?attr/appColorOnAdaptive"
+            android:textSize="22sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="@+id/logo"
             app:layout_constraintStart_toStartOf="@+id/logo"
@@ -53,8 +53,8 @@
             android:layout_gravity="center_horizontal"
             android:alpha="0.8"
             android:text="@string/this_app_is_independently_developed_by_goweii"
-            android:textColor="?attr/colorOnMainOrSurface"
-            android:textSize="@dimen/text_notes"
+            android:textColor="?attr/appColorOnAdaptive"
+            android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="@+id/welcomeTv"
             app:layout_constraintStart_toStartOf="@+id/welcomeTv"
             app:layout_constraintTop_toBottomOf="@id/welcomeTv" />
@@ -105,19 +105,19 @@
                 android:rotation="180"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_next"
-                android:tint="?attr/colorIconMain"
+                android:tint="?attr/appColorIconPrimary"
                 tools:ignore="UseAppTint" />
 
             <TextView
                 android:id="@+id/switchTv"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margin_small"
-                android:layout_marginEnd="@dimen/margin_small"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
                 android:gravity="center"
                 android:text="@string/go_to_sign_in"
-                android:textColor="?attr/colorTextMain"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorTextPrimary"
+                android:textSize="15sp" />
 
             <ImageView
                 android:id="@+id/rightBtn"
@@ -125,7 +125,7 @@
                 android:layout_height="15dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_next"
-                android:tint="?attr/colorIconMain"
+                android:tint="?attr/appColorIconPrimary"
                 tools:ignore="UseAppTint" />
 
         </LinearLayout>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="?colorDialogCard" />
+    <solid android:color="?attr/appColorDialogSurface" />
     <stroke
-        android:width="@dimen/line_very_thin"
-        android:color="?colorLine" />
-    <corners android:radius="@dimen/round_radius" />
+        android:width="1px"
+        android:color="?attr/appColorDivider" />
+    <corners android:radius="12dp" />
 </shape>

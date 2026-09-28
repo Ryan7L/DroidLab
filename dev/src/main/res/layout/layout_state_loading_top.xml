@@ -9,7 +9,7 @@
         android:layout_height="50dp"
         android:layout_gravity="center_horizontal|top"
         android:layout_marginTop="120dp"
-        android:indeterminateTint="?colorMain"
+        android:indeterminateTint="?attr/appColorPrimary"
         android:indeterminateTintMode="src_atop" />
 
 </FrameLayout>

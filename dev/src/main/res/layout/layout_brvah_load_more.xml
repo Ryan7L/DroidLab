@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/button_height">
+    android:layout_height="44dp">
 
     <LinearLayout
         android:id="@+id/load_more_loading_view"
@@ -15,15 +15,15 @@
             style="?android:attr/progressBarStyleSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/margin_thin" />
+            android:layout_marginEnd="6dp" />
 
         <TextView
             android:id="@+id/loading_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/brvah_loading"
-            android:textColor="?colorTextThird"
-            android:textSize="@dimen/text_auxiliary" />
+            android:textColor="?attr/appColorTextTertiary"
+            android:textSize="13sp" />
 
     </LinearLayout>
 
@@ -39,8 +39,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="@string/brvah_load_failed"
-            android:textColor="?colorTextThird"
-            android:textSize="@dimen/text_auxiliary" />
+            android:textColor="?attr/appColorTextTertiary"
+            android:textSize="13sp" />
 
     </FrameLayout>
 
@@ -55,8 +55,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="@string/brvah_load_end"
-            android:textColor="?colorTextThird"
-            android:textSize="@dimen/text_auxiliary" />
+            android:textColor="?attr/appColorTextTertiary"
+            android:textSize="13sp" />
 
     </FrameLayout>
 

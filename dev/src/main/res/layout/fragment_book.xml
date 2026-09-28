@@ -9,7 +9,7 @@
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common"
-        android:background="?colorTransparent"
+        android:background="?attr/appColorTransparent"
         app:abc_titleText="@string/book_tutorials" />
 
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
@@ -28,7 +28,7 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:overScrollMode="never"
-                android:padding="@dimen/margin_small"
+                android:padding="8dp"
                 android:scrollbars="vertical"
                 tools:itemCount="10"
                 tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"

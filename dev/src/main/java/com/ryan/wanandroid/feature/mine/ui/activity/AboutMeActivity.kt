@@ -17,24 +17,24 @@ import androidx.activity.viewModels
 import com.daimajia.swipe.SwipeLayout
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
-import com.ryan.wanandroid.core.image.GlideHelper
-import com.ryan.wanandroid.core.router.Router
+import com.ryan.dev.common.utils.AppManager
+import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.copy
 import com.ryan.wanandroid.common.ext.randomLetter
 import com.ryan.wanandroid.common.ext.saveToGallery
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.AppManager
-import com.ryan.wanandroid.common.utils.ImageLoader
-import com.ryan.wanandroid.BuildConfig
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
-import com.ryan.wanandroid.model.AboutMeBean
-import com.ryan.wanandroid.feature.mine.vm.AboutMeViewModel
 import com.ryan.wanandroid.common.utils.AppOpenUtils
+import com.ryan.wanandroid.common.utils.ImageLoader
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.core.image.GlideHelper
+import com.ryan.wanandroid.core.router.Router
+import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
+import com.ryan.wanandroid.feature.mine.vm.AboutMeViewModel
+import com.ryan.wanandroid.model.AboutMeBean
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.percentimageview.percentimageview.PercentImageView
@@ -265,7 +265,7 @@ class AboutMeActivity : BaseMvvmActivity() {
     
     private fun openQQChat() {
         val bean = aboutMeBean ?: return
-        if (AppManager.isInstall("com.tencent.mobileqq")) {
+        if (AppManager.isAppInstalled("com.tencent.mobileqq")) {
             if (AppOpenUtils.openQQChat(this, bean.qq)) return
         }
         bean.qq.copy()
@@ -274,7 +274,7 @@ class AboutMeActivity : BaseMvvmActivity() {
     
     private fun openQQGroup() {
         val bean = aboutMeBean ?: return
-        if (AppManager.isInstall("com.tencent.mobileqq")) {
+        if (AppManager.isAppInstalled("com.tencent.mobileqq")) {
             if (!TextUtils.isEmpty(bean.qq_group_key)) {
                 if (AppOpenUtils.joinQQGroup(this, bean.qq_group_key)) return
             }

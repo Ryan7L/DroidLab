@@ -10,8 +10,8 @@
         android:id="@+id/tv_project"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_content"
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="15sp"
         tools:text="goweii/AnyLayer" />
 
     <TextView
@@ -22,8 +22,8 @@
         android:lineSpacingExtra="0dp"
         android:layout_marginTop="5dp"
         android:layout_below="@+id/tv_project"
-        android:textColor="?colorTextSecond"
-        android:textSize="@dimen/text_auxiliary"
+        android:textColor="?attr/appColorTextSecondary"
+        android:textSize="13sp"
         tools:text="@tools:sample/lorem/random" />
 
 </RelativeLayout>

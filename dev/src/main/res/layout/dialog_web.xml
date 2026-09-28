@@ -13,7 +13,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:scrollbars="none"
-        tools:background="?colorDialogBg" />
+        tools:background="?attr/appColorDialogScrim" />
 
     <RelativeLayout
         android:id="@+id/dialog_web_rl_bottom_bar"
@@ -21,17 +21,17 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="@dimen/margin_def">
+        android:layout_marginBottom="16dp">
 
         <ImageView
             android:id="@+id/dialog_web_iv_read_later"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:layout_marginEnd="@dimen/margin_middle"
+            android:layout_marginEnd="32dp"
             android:layout_toStartOf="@+id/dialog_web_iv_close"
             android:padding="13dp"
             android:src="@drawable/ic_read_later_added"
-            android:tint="?colorOnMainOrSurface"
+            android:tint="?attr/appColorOnAdaptive"
             tools:ignore="UseAppTint" />
 
         <ImageView
@@ -42,14 +42,14 @@
             android:background="@drawable/shape_circle_solid_color_surface"
             android:padding="13dp"
             android:src="@drawable/ic_close"
-            android:tint="?colorIconSurface"
+            android:tint="?attr/appColorIconOnSurface"
             tools:ignore="UseAppTint" />
 
         <com.ryan.wanandroid.common.widget.CollectView
             android:id="@+id/dialog_web_cv_collect"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:layout_marginStart="@dimen/margin_middle"
+            android:layout_marginStart="32dp"
             android:layout_toEndOf="@+id/dialog_web_iv_close"
             android:padding="12dp" />
 

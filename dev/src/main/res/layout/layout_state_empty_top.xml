@@ -18,7 +18,7 @@
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:scaleType="fitCenter"
-            android:tint="?colorIconThird"
+            android:tint="?attr/appColorIconTertiary"
             android:src="@drawable/ic_empty"
             tools:ignore="UseAppTint" />
 
@@ -27,9 +27,9 @@
             android:gravity="center"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="@dimen/text_auxiliary"
+            android:textSize="13sp"
             android:text="@string/nothing"
-            android:textColor="?colorTextThird" />
+            android:textColor="?attr/appColorTextTertiary" />
 
     </LinearLayout>
 

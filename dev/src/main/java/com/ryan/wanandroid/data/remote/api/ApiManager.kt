@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.data.remote.api
 
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.core.network.ApiService
 import com.ryan.wanandroid.core.network.NetworkConfig
 import com.ryan.wanandroid.core.network.RetrofitClient
-import com.ryan.wanandroid.common.utils.AppContextHolder
 import okhttp3.logging.HttpLoggingInterceptor
 
 private const val POETRY_HOST = "POETRY_HOST"
@@ -21,7 +21,7 @@ object ApiManager {
     )
 
     private val retrofitClient by lazy {
-        RetrofitClient.getInstance(AppContextHolder.applicationContext)
+        RetrofitClient.getInstance(AppManager.app)
     }
 
     init {

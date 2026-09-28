@@ -9,24 +9,24 @@
     <TextView
         android:id="@+id/basic_ui_tv_dialog_list_title"
         android:layout_width="match_parent"
-        android:layout_marginTop="@dimen/round_radius"
-        android:layout_height="@dimen/button_height"
+        android:layout_marginTop="12dp"
+        android:layout_height="44dp"
         android:gravity="center"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_title"
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="18sp"
         tools:text="@string/tips" />
 
     <View
         android:id="@+id/basic_ui_v_dialog_title_line_h"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/line_thin"
-        android:background="?colorLine" />
+        android:layout_height="2px"
+        android:background="?attr/appColorDivider" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/basic_ui_rv_dialog_list"
         android:layout_width="match_parent"
-        android:paddingTop="@dimen/round_radius"
-        android:paddingBottom="@dimen/round_radius"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
         android:clipToPadding="false"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -38,13 +38,13 @@
     <View
         android:id="@+id/basic_ui_v_dialog_list_line_h"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/line_thin"
-        android:background="?colorLine" />
+        android:layout_height="2px"
+        android:background="?attr/appColorDivider" />
 
     <LinearLayout
         android:id="@+id/basic_ui_ll_dialog_list_yes_no"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height"
+        android:layout_height="44dp"
         android:orientation="horizontal">
 
         <TextView
@@ -55,14 +55,14 @@
             android:gravity="center"
             tools:text="@string/dialog_btn_no"
             android:visibility="gone"
-            android:textColor="?colorTextThird"
-            android:textSize="@dimen/text_content" />
+            android:textColor="?attr/appColorTextTertiary"
+            android:textSize="15sp" />
 
         <View
             android:id="@+id/basic_ui_v_dialog_list_line"
-            android:layout_width="@dimen/line_thin"
+            android:layout_width="2px"
             android:layout_height="match_parent"
-            android:background="?colorLine" />
+            android:background="?attr/appColorDivider" />
 
         <TextView
             android:id="@+id/basic_ui_tv_dialog_list_yes"
@@ -71,8 +71,8 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_yes"
-            android:textColor="?colorTextMain"
-            android:textSize="@dimen/text_content" />
+            android:textColor="?attr/appColorTextPrimary"
+            android:textSize="15sp" />
 
     </LinearLayout>
 

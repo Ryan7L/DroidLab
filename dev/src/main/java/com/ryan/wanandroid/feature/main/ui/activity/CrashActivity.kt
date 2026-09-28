@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.feature.main.ui.activity
 
+//import per.goweii.ponyo.crash.Crash
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,10 +10,9 @@ import android.os.Process
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
-import com.ryan.wanandroid.common.utils.ThemeManager
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.ThemeManager
 import com.ryan.wanandroid.databinding.ActivityCrashBinding
-//import per.goweii.ponyo.crash.Crash
 import per.goweii.statusbarcompat.StatusBarCompat
 import java.io.PrintWriter
 import java.io.StringWriter

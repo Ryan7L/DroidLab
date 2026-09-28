@@ -1,4 +1,4 @@
-package com.crayon.devdroid.common.utils
+package com.ryan.dev.common.utils
 
 import android.app.ActivityManager
 import android.app.Application
@@ -9,6 +9,7 @@ import android.os.Process
 import androidx.annotation.VisibleForTesting
 import java.io.BufferedReader
 import java.io.FileReader
+import kotlin.system.exitProcess
 
 /**
  * Android 进程管理工具。
@@ -189,7 +190,7 @@ object ProcessManager {
      */
     fun killCurrentProcess() {
         Process.killProcess(Process.myPid())
-        kotlin.system.exitProcess(0)
+        exitProcess(0)
     }
     
     /**

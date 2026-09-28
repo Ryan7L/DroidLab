@@ -7,10 +7,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.Interpolator
 import androidx.core.content.withStyledAttributes
+import androidx.core.view.isNotEmpty
 import androidx.core.widget.NestedScrollView
 import com.ryan.wanandroid.R
 import kotlin.math.abs
-import androidx.core.view.isNotEmpty
 
 class BounceScrollView @JvmOverloads constructor(
     context: Context,

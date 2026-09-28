@@ -2,11 +2,11 @@
 <!-- 默认按钮样式 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 禁用状态：使用品牌色系的 Fourth 灰阶，与图标专用的 colorIconFourth 解耦 -->
+    <!-- 禁用状态：使用品牌色系的 Fourth 灰阶，与图标专用的 appColorIconQuaternary 解耦 -->
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
             <corners android:radius="9999dp" />
-            <solid android:color="?attr/colorFourth" />
+            <solid android:color="?attr/appColorQuaternary" />
         </shape>
     </item>
 
@@ -14,7 +14,7 @@
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
             <corners android:radius="9999dp" />
-            <solid android:color="?attr/colorMainDark" />
+            <solid android:color="?attr/appColorPrimaryDark" />
         </shape>
     </item>
 
@@ -22,7 +22,7 @@
     <item android:state_focused="true">
         <shape android:shape="rectangle">
             <corners android:radius="9999dp" />
-            <solid android:color="?attr/colorMainDark" />
+            <solid android:color="?attr/appColorPrimaryDark" />
         </shape>
     </item>
 
@@ -30,7 +30,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="9999dp" />
-            <solid android:color="?attr/colorMain" />
+            <solid android:color="?attr/appColorPrimary" />
         </shape>
     </item>
 

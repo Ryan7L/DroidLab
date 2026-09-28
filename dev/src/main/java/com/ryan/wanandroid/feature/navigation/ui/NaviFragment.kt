@@ -2,19 +2,19 @@ package com.ryan.wanandroid.feature.navigation.ui
 
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.ScrollTop
-import com.ryan.wanandroid.common.utils.smoothScrollTop
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.common.utils.MultiStateUtils
+import com.ryan.wanandroid.common.utils.ScrollTop
+import com.ryan.wanandroid.common.utils.UrlOpenUtils
+import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
-import com.ryan.wanandroid.model.NaviBean
 import com.ryan.wanandroid.feature.navigation.adapter.NaviAdapter
 import com.ryan.wanandroid.feature.navigation.vm.NaviViewModel
-import com.ryan.wanandroid.common.utils.MultiStateUtils
-import com.ryan.wanandroid.common.utils.UrlOpenUtils
+import com.ryan.wanandroid.model.NaviBean
 import kotlinx.coroutines.CoroutineScope
 
 class NaviFragment : BaseMvvmFragment(), ScrollTop {

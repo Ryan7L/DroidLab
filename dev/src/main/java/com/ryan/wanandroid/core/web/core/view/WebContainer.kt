@@ -13,10 +13,11 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.webkit.WebView
 import android.widget.FrameLayout
+import androidx.core.content.ContextCompat
 import androidx.core.view.ScrollingView
 import com.donkingliang.consecutivescroller.IConsecutiveScroller
-import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.ResUtils
 import per.goweii.heartview.HeartView
 import java.lang.reflect.Method
 import kotlin.math.hypot
@@ -283,8 +284,8 @@ class WebContainer @JvmOverloads constructor(
         return HeartView(themeContext).apply {
             setCenter(-0.5f, -0.5f)
             setRadiusPercent(0.6F)
-            setColor(ResUtils.getThemeColor(themeContext, R.attr.colorHeartCenter))
-            setEdgeColor(ResUtils.getThemeColor(themeContext, R.attr.colorHeartOuter))
+            setColor(ContextCompat.getColor(themeContext, R.color.heart_center))
+            setEdgeColor(ContextCompat.getColor(themeContext, R.color.heart_outer))
             setStrokeWidthDp(0f)
             layoutParams = LayoutParams(size, size)  // 直接用外部算好的 size,不在 apply 作用域内访问 width
         }

@@ -4,7 +4,6 @@ import android.text.TextUtils;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.ryan.wanandroid.common.utils.SPUtils;
 
 import java.util.List;
 

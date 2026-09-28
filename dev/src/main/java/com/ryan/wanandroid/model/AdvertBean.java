@@ -1,5 +1,4 @@
 package com.ryan.wanandroid.model;
-import com.ryan.wanandroid.common.utils.DateRangeEntity;
 
 import android.text.TextUtils;
 

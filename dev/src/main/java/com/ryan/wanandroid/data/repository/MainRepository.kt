@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.data.repository
 
+import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.data.remote.api.ApiManager
 import com.ryan.wanandroid.data.remote.dto.AppVersionDto
-import com.ryan.wanandroid.common.utils.UserUtils
 
 class MainRepository() : BaseRepository() {
     

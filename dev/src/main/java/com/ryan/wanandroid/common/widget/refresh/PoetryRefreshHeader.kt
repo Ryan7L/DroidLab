@@ -7,8 +7,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
-import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.display.DisplayInfoUtils
 import com.scwang.smart.drawable.ProgressDrawable
 import com.scwang.smart.refresh.classics.ArrowDrawable
@@ -36,7 +36,7 @@ class PoetryRefreshHeader @JvmOverloads constructor(
         val padding = DisplayInfoUtils.getInstance().dp2px(20f).toInt()
         setPadding(0, padding, 0, padding)
         inflate(context, R.layout.layout_shici_refresh_header, this)
-        color = ResUtils.getThemeColor(context, R.attr.colorTextSecond)
+        color = ResUtils.getThemeColor(context, R.attr.appColorTextSecondary)
         imageView = findViewById(R.id.iv_shici_refresh_header_state)
         textView = findViewById(R.id.tv_shici_refresh_header_content)
         imageView.animate().interpolator = null

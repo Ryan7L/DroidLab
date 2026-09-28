@@ -14,7 +14,7 @@
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?colorForeground"
+        android:background="?attr/appColorSurface"
         app:srlEnablePureScrollMode="true">
 
         <ScrollView
@@ -45,8 +45,8 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/language"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_language"
@@ -55,8 +55,8 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp"
                         tools:text="@string/follow_the_system" />
 
                     <ImageView
@@ -64,7 +64,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/appColorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -86,8 +86,8 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/theme_mode"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_theme_mode"
@@ -96,8 +96,8 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp"
                         tools:text="@string/follow_the_system" />
 
                     <ImageView
@@ -105,7 +105,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/appColorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -125,8 +125,8 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/bookmark_reminders"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_show_read_later_notification_desc"
@@ -138,8 +138,8 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_read_later_notification"
                         android:text="@string/bookmark_reminders_desc"
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes" />
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/sc_show_read_later_notification"
@@ -165,8 +165,8 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/show_qa_tab"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_show_qa_desc"
@@ -178,8 +178,8 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_qa"
                         android:text="@string/show_qa_tab_desc"
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes" />
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/sc_show_qa"
@@ -205,8 +205,8 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/show_carousel"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_show_banner_desc"
@@ -218,8 +218,8 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_banner"
                         android:text="@string/show_carousel_desc"
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes" />
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/sc_show_banner"
@@ -245,8 +245,8 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/show_pinned"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_show_top_desc"
@@ -258,8 +258,8 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_show_top"
                         android:text="@string/show_pinned_desc"
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes" />
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/sc_show_top"
@@ -287,8 +287,8 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/web_blocking"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_intercept_host_desc"
@@ -300,8 +300,8 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/tv_intercept_host"
                         android:text="@string/long_press_to_customize_the_block_list"
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes" />
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tv_intercept_host"
@@ -312,8 +312,8 @@
                         android:layout_toStartOf="@+id/iv_intercept_host_next"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp"
                         tools:text="@string/do_not_intercept" />
 
                     <ImageView
@@ -324,7 +324,7 @@
                         android:layout_centerVertical="true"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/appColorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </RelativeLayout>
@@ -346,8 +346,8 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/clear_the_cache"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_cache"
@@ -356,8 +356,8 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp"
                         tools:text="100MB" />
 
                     <ImageView
@@ -365,7 +365,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/appColorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -387,8 +387,8 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/about_us"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tv_curr_version"
@@ -397,8 +397,8 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textColor="?attr/appColorTextTertiary"
+                        android:textSize="12sp"
                         tools:text="1.0.0" />
 
                     <ImageView
@@ -406,7 +406,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/appColorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -428,15 +428,15 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/privacy_policy"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <ImageView
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/appColorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -458,8 +458,8 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/sign_out"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                 </LinearLayout>
 

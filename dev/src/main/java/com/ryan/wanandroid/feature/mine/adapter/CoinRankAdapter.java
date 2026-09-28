@@ -14,8 +14,8 @@ import androidx.annotation.Nullable;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.model.CoinInfoBean;
 
 import java.util.List;
@@ -63,19 +63,31 @@ public class CoinRankAdapter extends BaseQuickAdapter<CoinInfoBean, BaseViewHold
         if (index == 1) {
             iv_index.setImageResource(R.drawable.ic_rank_1);
             tv_index.setTextColor(Color.parseColor("#ffca28"));
-            tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_auxiliary));
+            tv_index.setTextSize(
+                    TypedValue.COMPLEX_UNIT_SP,
+                    12f
+            );
         } else if (index == 2) {
             iv_index.setImageResource(R.drawable.ic_rank_2);
             tv_index.setTextColor(Color.parseColor("#cdcdcd"));
-            tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_auxiliary));
+            tv_index.setTextSize(
+                    TypedValue.COMPLEX_UNIT_SP,
+                    12f
+            );
         } else if (index == 3) {
             iv_index.setImageResource(R.drawable.ic_rank_3);
             tv_index.setTextColor(Color.parseColor("#d49682"));
-            tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_auxiliary));
+            tv_index.setTextSize(
+                    TypedValue.COMPLEX_UNIT_SP,
+                    12f
+            );
         } else {
             iv_index.setImageDrawable(new ColorDrawable(Color.TRANSPARENT));
-            tv_index.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_index.getContext(), R.attr.colorTextSecond));
-            tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_content));
+            tv_index.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_index.getContext(), R.attr.appColorTextSecondary));
+            tv_index.setTextSize(
+                    TypedValue.COMPLEX_UNIT_SP,
+                    15f
+            );
         }
     }
 

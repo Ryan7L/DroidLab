@@ -26,8 +26,8 @@
         android:layout_marginTop="15dp"
         android:layout_marginEnd="16dp"
         android:text="@string/dialog_download_state_downloading"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_content" />
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="15sp" />
 
     <ProgressBar
         android:id="@+id/pb_dialog_download"
@@ -59,8 +59,8 @@
             android:layout_centerVertical="true"
             android:gravity="center"
             tools:text="10%"
-            android:textColor="?colorTextSecond"
-            android:textSize="@dimen/text_notes" />
+            android:textColor="?attr/appColorTextSecondary"
+            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -73,8 +73,8 @@
                 android:id="@+id/tv_dialog_download_speed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="12sp"
                 tools:text="1MB/s" />
 
             <TextView
@@ -85,8 +85,8 @@
                 android:layout_marginStart="5dp"
                 android:visibility="invisible"
                 android:layout_marginEnd="5dp"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="12sp"
                 android:text="|" />
 
             <TextView
@@ -94,8 +94,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="12sp"
                 tools:text="40M" />
 
         </LinearLayout>

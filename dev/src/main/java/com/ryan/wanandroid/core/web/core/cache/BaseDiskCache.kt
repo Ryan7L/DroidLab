@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.core.web.core.cache
 
 import com.jakewharton.disklrucache.DiskLruCache
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.common.ext.cacheDirectory
 import com.ryan.wanandroid.common.ext.md5
-import com.ryan.wanandroid.common.utils.AppContextHolder
 import java.io.File
 import java.io.IOException
 
@@ -26,7 +26,7 @@ abstract class BaseDiskCache(
     private fun openLocked(): DiskLruCache? {
         diskLruCache?.let { if (it.isClosed) diskLruCache = null }
         if (diskLruCache == null) {
-            val dir = File(AppContextHolder.applicationContext.cacheDirectory, dirName)
+            val dir = File(AppManager.app.cacheDirectory, dirName)
             if (!dir.exists()) dir.mkdirs()
             diskLruCache = try {
                 DiskLruCache.open(dir, 1, 1, maxSize)

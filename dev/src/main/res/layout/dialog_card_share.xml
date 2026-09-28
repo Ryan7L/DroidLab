@@ -5,7 +5,7 @@
     android:id="@+id/dialog_card_share_rl_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:background="?colorDialogBg">
+    tools:background="?attr/appColorDialogScrim">
 
     <per.goweii.anylayer.widget.MaxSizeFrameLayout
         android:id="@+id/dialog_card_share_fl_card"
@@ -27,7 +27,7 @@
                 android:clipToPadding="false"
                 android:fillViewport="true"
                 android:overScrollMode="never"
-                android:paddingTop="@dimen/margin_middle"
+                android:paddingTop="32dp"
                 android:paddingBottom="160dp">
 
                 <LinearLayout
@@ -58,7 +58,7 @@
             android:id="@+id/dialog_card_share_ll_album"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="@dimen/margin_middle"
+            android:layout_margin="32dp"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -71,7 +71,7 @@
                 android:gravity="center"
                 android:padding="13dp"
                 android:src="@drawable/ic_album"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/appColorIconOnSurface" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -80,8 +80,8 @@
                 android:gravity="center"
                 android:singleLine="true"
                 android:text="@string/save_to_album"
-                android:textColor="?colorTextOnShadow"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTextOnOverlay"
+                android:textSize="12sp" />
 
         </LinearLayout>
 
@@ -89,7 +89,7 @@
             android:id="@+id/dialog_card_share_ll_share"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="@dimen/margin_middle"
+            android:layout_margin="32dp"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -102,7 +102,7 @@
                 android:gravity="center"
                 android:padding="13dp"
                 android:src="@drawable/ic_share"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/appColorIconOnSurface" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -111,8 +111,8 @@
                 android:gravity="center"
                 android:singleLine="true"
                 android:text="@string/share_now"
-                android:textColor="?colorTextOnShadow"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTextOnOverlay"
+                android:textSize="12sp" />
 
         </LinearLayout>
 

@@ -3,12 +3,12 @@ package com.ryan.wanandroid.core.router
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import com.ryan.wanandroid.common.utils.AppContextHolder
-import com.ryan.wanandroid.feature.mine.ui.activity.SettingActivity
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.feature.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.feature.main.ui.activity.ArticleListActivity
 import com.ryan.wanandroid.feature.main.ui.activity.WebActivity
 import com.ryan.wanandroid.feature.mine.ui.activity.AboutMeActivity
+import com.ryan.wanandroid.feature.mine.ui.activity.SettingActivity
 
 /**
  * 页面路由表：把一个"路径"映射到具体的 Activity，并负责拼装跳转 url / 发起跳转。
@@ -67,7 +67,7 @@ enum class RouterMap(
     internal fun navigation(url: String) {
         val targetClass = clazz ?: return
         runCatching {
-            val context = AppContextHolder.applicationContext
+            val context = AppManager.app
             val intent = Intent(context, targetClass).apply {
                 putExtra(Router.PARAM_URL, url)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorForeground"
+    android:background="?attr/appColorSurface"
     android:orientation="vertical">
 
     <LinearLayout
@@ -27,8 +27,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/title_of_the_article"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tv_refresh"
@@ -37,8 +37,8 @@
                 android:layout_alignTop="@+id/tv_title"
                 android:layout_alignParentEnd="true"
                 android:text="@string/refresh_the_title"
-                android:textColor="?colorTextMain"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTextPrimary"
+                android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/et_title"
@@ -46,14 +46,14 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tv_title"
                 android:layout_marginTop="10dp"
-                android:background="?colorTransparent"
+                android:background="?attr/appColorTransparent"
                 android:gravity="top"
                 android:hint="@string/up_to_100_characters"
                 android:maxLines="5"
                 android:minLines="2"
-                android:textColor="?colorTextSurface"
-                android:textColorHint="?colorTextThird"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorTextOnSurface"
+                android:textColorHint="?attr/appColorTextTertiary"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tv_link"
@@ -62,8 +62,8 @@
                 android:layout_below="@+id/et_title"
                 android:layout_marginTop="16dp"
                 android:text="@string/link_to_article"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tv_open"
@@ -72,8 +72,8 @@
                 android:layout_alignTop="@+id/tv_link"
                 android:layout_alignParentEnd="true"
                 android:text="@string/open_the_link"
-                android:textColor="?colorTextMain"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTextPrimary"
+                android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/et_link"
@@ -81,23 +81,23 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tv_link"
                 android:layout_marginTop="10dp"
-                android:background="?colorTransparent"
+                android:background="?attr/appColorTransparent"
                 android:gravity="top"
                 android:hint="@string/article_link_input_hint"
                 android:maxLines="5"
                 android:minLines="2"
-                android:textColor="?colorTextSurface"
-                android:textColorHint="?colorTextThird"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorTextOnSurface"
+                android:textColorHint="?attr/appColorTextTertiary"
+                android:textSize="15sp" />
 
         </RelativeLayout>
 
         <TextView
             android:id="@+id/tv_share"
             style="@style/ButtonMain"
-            android:layout_marginTop="@dimen/margin_def"
-            android:layout_marginStart="@dimen/margin_big"
-            android:layout_marginEnd="@dimen/margin_big"
+            android:layout_marginTop="16dp"
+            android:layout_marginStart="48dp"
+            android:layout_marginEnd="48dp"
             android:text="@string/share" />
 
     </LinearLayout>
@@ -110,8 +110,8 @@
         android:lineSpacingExtra="6sp"
         android:padding="16dp"
         android:text="@string/share_article_tips"
-        android:textColor="?colorTextThird"
-        android:textSize="@dimen/text_notes" />
+        android:textColor="?attr/appColorTextTertiary"
+        android:textSize="12sp" />
 
     <com.ryan.wanandroid.core.web.core.view.WebContainer
         android:id="@+id/wc"

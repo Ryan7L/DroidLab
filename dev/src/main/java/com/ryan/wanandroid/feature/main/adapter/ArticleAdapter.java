@@ -16,19 +16,19 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
+import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.ext.StringExtKt;
 import com.ryan.wanandroid.common.utils.ImageLoader;
-import com.ryan.wanandroid.common.widget.BravhLoadMoreView;
-import com.ryan.wanandroid.common.widget.CollectView;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
-import com.ryan.wanandroid.event.CollectionEvent;
-import com.ryan.wanandroid.model.ArticleBean;
-import com.ryan.wanandroid.model.NativeAdBean;
-import com.ryan.wanandroid.feature.home.ui.activity.UserPageActivity;
-import com.ryan.wanandroid.feature.knowledge.ui.activity.KnowledgeArticleActivity;
 import com.ryan.wanandroid.common.utils.UrlOpenUtils;
 import com.ryan.wanandroid.common.utils.listener.OnClickListener2;
+import com.ryan.wanandroid.common.widget.BravhLoadMoreView;
+import com.ryan.wanandroid.common.widget.CollectView;
+import com.ryan.wanandroid.databinding.RvItemArticleAdBinding;
+import com.ryan.wanandroid.event.CollectionEvent;
+import com.ryan.wanandroid.feature.home.ui.activity.UserPageActivity;
+import com.ryan.wanandroid.feature.knowledge.ui.activity.KnowledgeArticleActivity;
+import com.ryan.wanandroid.model.ArticleBean;
+import com.ryan.wanandroid.model.NativeAdBean;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -218,7 +218,7 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
         binding.adMedia.setMediaContent(nativeAd.getMediaContent());
         binding.adMedia.setImageScaleType(ImageView.ScaleType.CENTER_CROP);
         binding.adMedia.setClipToOutline(true);
-        final int cornerRadius = (int) mContext.getResources().getDimension(R.dimen.round_radius_small);
+        final int cornerRadius =(int) (3 * mContext.getResources().getDisplayMetrics().density);
         binding.adMedia.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {

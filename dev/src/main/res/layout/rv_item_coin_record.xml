@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?colorSurface"
+    android:background="?attr/appColorSurfaceContainer"
     android:padding="16dp">
 
     <TextView
@@ -13,8 +13,8 @@
         android:includeFontPadding="false"
         android:layout_centerVertical="true"
         android:layout_alignParentEnd="true"
-        android:textColor="?colorTextMain"
-        android:textSize="@dimen/text_content"
+        android:textColor="?attr/appColorTextPrimary"
+        android:textSize="15sp"
         tools:text="+31" />
 
     <TextView
@@ -24,8 +24,8 @@
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
         android:layout_marginTop="5dp"
-        android:textColor="?colorTextSecond"
-        android:textSize="@dimen/text_content"
+        android:textColor="?attr/appColorTextSecondary"
+        android:textSize="15sp"
         tools:text="@string/check_in_points_is" />
 
     <TextView
@@ -36,8 +36,8 @@
         android:lineSpacingExtra="0dp"
         android:layout_marginTop="5dp"
         android:layout_below="@+id/tv_title"
-        android:textColor="?colorTextThird"
-        android:textSize="@dimen/text_time"
+        android:textColor="?attr/appColorTextTertiary"
+        android:textSize="11sp"
         tools:text="2019-08-31 00:03:16" />
 
 </RelativeLayout>

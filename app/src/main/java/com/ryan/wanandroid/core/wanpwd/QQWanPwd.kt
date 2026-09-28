@@ -23,7 +23,7 @@ class QQWanPwd(content: String) : IWanPwd {
 
     override val action: () -> Unit = {
         if (AppManager.isInstall("com.tencent.mobileqq")) {
-            AppOpenUtils.openQQChat(AppContextHolder.applicationContext, qq)
+            AppOpenUtils.openQQChat(AppManager.app, qq)
         }
     }
 

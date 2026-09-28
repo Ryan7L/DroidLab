@@ -15,15 +15,15 @@ import com.ryan.wanandroid.common.ext.toError
 import com.ryan.wanandroid.common.ext.toLoading
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.utils.smoothScrollTop
+import com.ryan.wanandroid.config.Config
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.data.repository.TrendingRepository
+import com.ryan.wanandroid.databinding.FragmentTrendingBinding
 import com.ryan.wanandroid.domain.model.WebModel
+import com.ryan.wanandroid.feature.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.feature.trending.adapter.TrendingAdapter
 import com.ryan.wanandroid.feature.trending.vm.TrendingUiState
 import com.ryan.wanandroid.feature.trending.vm.TrendingViewModel
-import com.ryan.wanandroid.config.Config
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.wanandroid.databinding.FragmentTrendingBinding
-import com.ryan.wanandroid.feature.main.ui.activity.ArticleActivity
 import kotlinx.coroutines.CoroutineScope
 
 class TrendingFragment : BaseMvvmFragment() {

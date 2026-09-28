@@ -5,5 +5,5 @@
         android:bottomRightRadius="0dp"
         android:topLeftRadius="9999dp"
         android:topRightRadius="0dp" />
-    <solid android:color="?attr/colorStriking" />
+    <solid android:color="?attr/appColorAlert" />
 </shape>

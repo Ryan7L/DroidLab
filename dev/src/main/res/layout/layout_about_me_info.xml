@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipChildren="false"
-    tools:background="?colorMain">
+    tools:background="?attr/appColorPrimary">
 
     <de.hdodenhof.circleimageview.CircleImageView
         android:id="@+id/civ_icon"
@@ -15,7 +15,7 @@
         android:layout_centerHorizontal="true"
         android:layout_marginTop="100dp"
         android:scaleType="centerCrop"
-        app:civ_circle_background_color="?colorSurfaceMask" />
+        app:civ_circle_background_color="?attr/appColorSurfaceContainerOverlay" />
 
     <TextView
         android:id="@+id/tv_name"
@@ -25,8 +25,8 @@
         android:layout_centerHorizontal="true"
         android:layout_marginTop="20dp"
         android:text="Goweii"
-        android:textColor="?colorOnMainOrSurface"
-        android:textSize="@dimen/text_title" />
+        android:textColor="?attr/appColorOnAdaptive"
+        android:textSize="18sp" />
 
     <TextView
         android:id="@+id/tv_sign"
@@ -39,8 +39,8 @@
         android:paddingStart="30dp"
         android:paddingEnd="30dp"
         android:text="@string/my_signature"
-        android:textColor="?colorOnMainOrSurface"
-        android:textSize="@dimen/text_auxiliary" />
+        android:textColor="?attr/appColorOnAdaptive"
+        android:textSize="13sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -65,7 +65,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_github"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/appColorOnAdaptive"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -76,16 +76,16 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="Github"
-                android:textColor="?colorOnMainOrSurface"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorOnAdaptive"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tv_github"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorOnAdaptiveAlpha"
+                android:textSize="12sp"
                 tools:text="https://github.com/goweii" />
 
         </LinearLayout>
@@ -105,7 +105,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_jianshu"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/appColorOnAdaptive"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -116,16 +116,16 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="@string/jianshu"
-                android:textColor="?colorOnMainOrSurface"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorOnAdaptive"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tv_jianshu"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorOnAdaptiveAlpha"
+                android:textSize="12sp"
                 tools:text="https://www.jianshu.com/u/78fecab193fa" />
 
         </LinearLayout>
@@ -145,7 +145,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_qq"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/appColorOnAdaptive"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -156,16 +156,16 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="QQ"
-                android:textColor="?colorOnMainOrSurface"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorOnAdaptive"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tv_qq"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorOnAdaptiveAlpha"
+                android:textSize="12sp"
                 tools:text="302833254" />
 
         </LinearLayout>
@@ -185,7 +185,7 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_qq_group"
-                android:tint="?colorOnMainOrSurface"
+                android:tint="?attr/appColorOnAdaptive"
                 tools:ignore="UseAppTint" />
 
             <TextView
@@ -196,16 +196,16 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:text="@string/qq_group"
-                android:textColor="?colorOnMainOrSurface"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorOnAdaptive"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tv_qq_group"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:singleLine="true"
-                android:textColor="?colorOnMainOrSurfaceAlpha"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorOnAdaptiveAlpha"
+                android:textSize="12sp"
                 tools:text="147715512" />
 
         </LinearLayout>
@@ -222,8 +222,8 @@
         android:layout_marginBottom="10dp"
         android:gravity="center"
         android:text="@string/buy_you_a_coffee"
-        android:textColor="?colorOnMainOrSurfaceAlpha"
-        android:textSize="@dimen/text_auxiliary" />
+        android:textColor="?attr/appColorOnAdaptiveAlpha"
+        android:textSize="13sp" />
 
     <TextView
         android:id="@+id/tv_to_reward"
@@ -233,8 +233,8 @@
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="10dp"
         android:text="@string/swipe_up"
-        android:textColor="?colorOnMainOrSurfaceAlpha"
-        android:textSize="@dimen/text_auxiliary" />
+        android:textColor="?attr/appColorOnAdaptiveAlpha"
+        android:textSize="13sp" />
 
     <ImageView
         android:id="@+id/iv_to_reward"
@@ -247,7 +247,7 @@
         android:rotation="-90"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_enter"
-        android:tint="?colorOnMainOrSurface"
+        android:tint="?attr/appColorOnAdaptive"
         tools:ignore="UseAppTint" />
 
 </RelativeLayout>

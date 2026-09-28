@@ -1,52 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <color name="theme_gold_color_primary">#FFDE6D</color>
-    <color name="theme_gold_color_primary_a60">#99FFDE6D</color>
-    <color name="theme_gold_color_primary_light_a05">#11D3AB47</color>
-    <color name="theme_gold_color_primary_dark_a60">#999C7922</color>
-    <color name="theme_gold_color_accent">#F5422F</color>
-    <color name="theme_gold_color_assist">#27AE60</color>
-
-    <!-- 继承 AppTheme，只覆盖和金色品牌相关的差异项 -->
-    <style name="ThemeGold" parent="AppTheme">
-
-        <item name="colorPrimary">@color/theme_gold_color_primary</item>
-        <item name="colorAccent">@color/theme_gold_color_primary</item>
-
-        <item name="colorLoginBg">@color/theme_gold_color_primary</item>
-        <item name="colorHeartUncheckedOnMain">@color/color_gray_light</item>
-        <item name="colorHeartOuter">@color/theme_gold_color_accent</item>
-        <item name="colorHeartCenter">@color/theme_gold_color_accent</item>
-
-        <item name="colorMain">@color/theme_gold_color_primary</item>
-        <item name="colorMainAlpha">@color/theme_gold_color_primary_a60</item>
-        <item name="colorStriking">@color/theme_gold_color_accent</item>
-        <item name="colorAssist">@color/theme_gold_color_assist</item>
-
-        <item name="colorMainOrSurface">@color/theme_gold_color_primary</item>
-        <!-- 金色偏浅，主色背景之上用深色文字/图标才能保证可读性 -->
-        <item name="colorOnMainOrSurface">@color/color_black_a93</item>
-        <item name="colorOnMainOrSurfaceAlpha">@color/color_black_a30</item>
-
-        <item name="colorShadowMain">@color/theme_gold_color_primary_dark_a60</item>
-        <item name="colorLauncherBackground">@color/theme_gold_color_primary</item>
-
-        <item name="colorTextMain">@color/theme_gold_color_primary</item>
-        <item name="colorTextMainAlpha">@color/theme_gold_color_primary_a60</item>
-        <item name="colorTextAccent">@color/theme_gold_color_accent</item>
-        <item name="colorTextOnMain">@color/color_black_a93</item>
-
-        <item name="colorIconMain">@color/theme_gold_color_primary</item>
-        <item name="colorIconAccent">@color/theme_gold_color_accent</item>
-        <item name="colorIconOnMain">@color/color_black_a93</item>
-
-    </style>
-    <style name="ThemeGold.Starting" parent="Theme.SplashScreen">
-        <!-- 开屏背景色 -->
-        <item name="windowSplashScreenBackground">@color/theme_gold_color_primary</item>
-        <!-- 开屏中间显示的图标 -->
+    <!-- 启动主题（Gold）：Splash Screen → 完成后切换为 AppTheme.Gold -->
+    <style name="Theme.DroidLab.Splash.Gold" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/gold_primary</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/ThemeGold</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.Gold</item>
     </style>
+
+    <!-- 日间主题（Gold）：继承 AppTheme，只覆盖品牌相关差异项。
+         金色偏浅，主色背景之上用深色文字/图标才能保证可读性 -->
+    <style name="AppTheme.Gold" parent="AppTheme">
+
+        <!-- ===== Material3 标准颜色 ===== -->
+        <item name="colorPrimary">@color/gold_primary</item>
+        <item name="colorOnPrimary">@color/black_alpha93</item>
+        <item name="colorPrimaryContainer">@color/gold_primary</item>
+        <item name="colorOnPrimaryContainer">@color/gray_95</item>
+
+        <item name="colorSecondary">@color/gold_accent</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="colorError">@color/gold_accent</item>
+        <item name="colorOnError">@color/white</item>
+
+        <!-- ===== 自定义语义色 ===== -->
+
+        <!-- 品牌/强调色系 -->
+        <item name="appColorPrimary">@color/gold_primary</item>
+        <item name="appColorPrimaryAlpha">@color/gold_primary_alpha60</item>
+        <item name="appColorAlert">@color/gold_accent</item>
+        <item name="appColorAccent">@color/gold_assist</item>
+
+        <!-- 自适应色（日间使用主色） -->
+        <item name="appColorAdaptive">@color/gold_primary</item>
+        <item name="appColorOnAdaptive">@color/black_alpha93</item>
+        <item name="appColorOnAdaptiveAlpha">@color/black_alpha30</item>
+
+        <!-- 阴影 -->
+        <item name="appColorShadowPrimary">@color/gold_dark_alpha60</item>
+
+        <!-- 文字色系 -->
+        <item name="appColorTextPrimary">@color/gold_primary</item>
+        <item name="appColorTextPrimaryAlpha">@color/gold_primary_alpha60</item>
+        <item name="appColorTextAccent">@color/gold_accent</item>
+        <item name="appColorTextOnPrimary">@color/black_alpha93</item>
+
+        <!-- 图标色系 -->
+        <item name="appColorIconPrimary">@color/gold_primary</item>
+        <item name="appColorIconAccent">@color/gold_accent</item>
+        <item name="appColorIconOnPrimary">@color/black_alpha93</item>
+
+        <!-- 业务场景色 -->
+        <item name="appColorLaunch">@color/gold_primary</item>
+        <item name="appColorLoginBackground">@color/gold_primary</item>
+
+    </style>
+
 </resources>

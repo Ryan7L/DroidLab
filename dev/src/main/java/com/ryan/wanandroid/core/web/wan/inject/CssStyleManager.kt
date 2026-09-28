@@ -1,5 +1,8 @@
 package com.ryan.wanandroid.core.web.wan.inject
 
+import com.ryan.dev.common.utils.AppManager
+import com.ryan.wanandroid.common.ext.filesDirectory
+import com.ryan.wanandroid.config.Constant
 import com.ryan.wanandroid.core.web.core.network.WebHttpClient
 import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.FILE_CACHE_TTL_MS
 import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.addStyle
@@ -9,9 +12,6 @@ import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.get
 import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.getFromFile
 import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.getFromNet
 import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.memoryCache
-import com.ryan.wanandroid.common.ext.filesDirectory
-import com.ryan.wanandroid.common.utils.AppContextHolder
-import com.ryan.wanandroid.config.Constant
 import com.ryan.wanandroid.http.DeveloperHostInterceptor
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -215,7 +215,7 @@ object CssStyleManager {
     }
     
     private fun getCacheFile(name: String): File {
-        return File(AppContextHolder.applicationContext.filesDirectory, "web/css/$name.css")
+        return File(AppManager.app.filesDirectory, "web/css/$name.css")
     }
     
     /**

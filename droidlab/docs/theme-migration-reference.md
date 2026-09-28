@@ -35,6 +35,45 @@
 | `color_orange` | `orange_primary` | `#f86734` |
 | `color_orange_light` | `orange_light` | `#f78c65` |
 
+### 品牌主题色板（Red / Gold / Green / Pink）
+
+> 四套品牌主题各自的主色/强调色/辅助色。
+> 命名沿用 `{色相}_{明度}_{可选alpha}`；`_accent` 对应原 `colorStriking`（appColorAlert），`_assist` 对应原 `colorAssist`（appColorAccent）。
+> 绿色主题主色（#27AE60）与辅助绿 `green_primary`（#3cdc86）不同，为避免冲突使用 `green_theme_*` 前缀。
+> 夜间色值放 `values-night/colors.xml`。
+
+| 主题 | 旧名 | 新名 | 日间色值 | 夜间色值 |
+|------|------|------|----------|----------|
+| Red | `theme_red_color_primary` | `red_primary` | `#ff2525` | `#FF4242` |
+| Red | `theme_red_color_primary_a60` | `red_primary_alpha60` | `#99ff2525` | `#99FF4242` |
+| Red | `theme_red_color_primary_light` | `red_light` | `#F3465D` | `#FF677B` |
+| Red | `theme_red_color_primary_light_a05` | `red_light_alpha5` | `#11F36657` | `#11FF877A` |
+| Red | `theme_red_color_primary_dark`（由 dark_a60 还原） | `red_dark` | `#982A1E` | `#AF372A` |
+| Red | `theme_red_color_primary_dark_a60` | `red_dark_alpha60` | `#99982A1E` | `#99AF372A` |
+| Red | `theme_red_color_accent` | `red_accent` | `#ff9f1c` | `#C8A753` |
+| Red | `theme_red_color_assist` | `red_assist` | `#27AE60` | `#3DF48B` |
+| Gold | `theme_gold_color_primary` | `gold_primary` | `#FFDE6D` | `#D5C591` |
+| Gold | `theme_gold_color_primary_a60` | `gold_primary_alpha60` | `#99FFDE6D` | `#99D5C591` |
+| Gold | `theme_gold_color_primary_light_a05` | `gold_light_alpha5` | `#11D3AB47` | `#11C8AF6F` |
+| Gold | `theme_gold_color_primary_dark`（由 dark_a60 还原） | `gold_dark` | `#9C7922` | `#9A8140` |
+| Gold | `theme_gold_color_primary_dark_a60` | `gold_dark_alpha60` | `#999C7922` | `#999A8140` |
+| Gold | `theme_gold_color_accent` | `gold_accent` | `#F5422F` | `#F65442` |
+| Gold | `theme_gold_color_assist` | `gold_assist` | `#27AE60` | `#3DF48B` |
+| Green | `theme_green_color_primary` | `green_theme_primary` | `#27AE60` | `#3DF48B` |
+| Green | `theme_green_color_primary_a60` | `green_theme_primary_alpha60` | `#9927AE60` | `#993DF48B` |
+| Green | `theme_green_color_primary_light_a05` | `green_theme_light_alpha5` | `#113AAF6B` | `#1173F8AB` |
+| Green | `theme_green_color_primary_dark`（由 dark_a60 还原） | `green_theme_dark` | `#106835` | `#2CA861` |
+| Green | `theme_green_color_primary_dark_a60` | `green_theme_dark_alpha60` | `#99106835` | `#992CA861` |
+| Green | `theme_green_color_accent` | `green_theme_accent` | `#ff9f1c` | `#C8A753` |
+| Green | `theme_green_color_assist` | `green_theme_assist` | `@color/blue_primary` | `@color/blue_light` |
+| Pink | `theme_pink_color_primary` | `pink_primary` | `#FA6594` | `#FA85AA` |
+| Pink | `theme_pink_color_primary_a60` | `pink_primary_alpha60` | `#99FA6594` | `#99FA85AA` |
+| Pink | `theme_pink_color_primary_light_a05` | `pink_light_alpha5` | `#11F89BB8` | `#11FAA9C2` |
+| Pink | `theme_pink_color_primary_dark`（由 dark_a60 还原） | `pink_dark` | `#AC4666` | `#AC5B75` |
+| Pink | `theme_pink_color_primary_dark_a60` | `pink_dark_alpha60` | `#99AC4666` | `#99AC5B75` |
+| Pink | `theme_pink_color_accent` | `pink_accent` | `#ff9f1c` | `#C8A753` |
+| Pink | `theme_pink_color_assist` | `pink_assist` | `#27AE60` | `#3DF48B` |
+
 ### 中性灰阶（数字越大越深）
 
 | 旧名 | 新名 | 色值 |
@@ -213,9 +252,17 @@
 | `colorMineBlurOverlay` | `appColorMineBlurOverlay` | 我的页模糊遮罩 |
 | `colorAboutMeBlurOverlay` | `appColorAboutBlurOverlay` | 关于页模糊遮罩 |
 | `colorScrollbar` | `appColorScrollbar` | 滚动条 |
-| `colorHeartUncheckedOnMain` | `appColorHeartUnchecked` | 未收藏 |
-| `colorHeartOuter` | `appColorHeartOuter` | 收藏外圈 |
-| `colorHeartCenter` | `appColorHeartCenter` | 收藏中心 |
+
+### 收藏心形色（场景色，放 colors.xml 而非主题 attr）
+
+> 心形/收藏是具体业务场景，不随品牌主题切换，因此不进主题 attr，
+> 直接作为颜色资源放在 `colors.xml`（夜间差异放 `values-night/colors.xml`）。
+
+| 旧名（主题 attr） | 新名（color 资源） | 说明 |
+|------|------|------|
+| `colorHeartUncheckedOnMain` | `heart_unchecked` | 未收藏 |
+| `colorHeartOuter` | `heart_outer` | 收藏外圈 |
+| `colorHeartCenter` | `heart_center` | 收藏中心 |
 
 ---
 
@@ -224,6 +271,26 @@
 | 旧 parent | 新 parent |
 |-----------|-----------|
 | `Theme.AppCompat.DayNight.NoActionBar` | `Theme.Material3.DayNight.NoActionBar` |
+
+### 主题 Style 命名
+
+| 旧名 | 新名 | 文件 |
+|------|------|------|
+| `AppTheme` | `AppTheme` | `themes.xml` |
+| `AppTheme.Starting` | `Theme.DroidLab.Splash` | `themes.xml` |
+| `ThemeRed` | `AppTheme.Red` | `themes_red.xml` |
+| `ThemeRed.Starting` | `Theme.DroidLab.Splash.Red` | `themes_red.xml` |
+| `ThemeGold` | `AppTheme.Gold` | `themes_gold.xml` |
+| `ThemeGold.Starting` | `Theme.DroidLab.Splash.Gold` | `themes_gold.xml` |
+| `ThemeGreen` | `AppTheme.Green` | `themes_green.xml` |
+| `ThemeGreen.Starting` | `Theme.DroidLab.Splash.Green` | `themes_green.xml` |
+| `ThemePink` | `AppTheme.Pink` | `themes_pink.xml` |
+| `ThemePink.Starting` | `Theme.DroidLab.Splash.Pink` | `themes_pink.xml` |
+
+> 四套品牌主题均继承 `AppTheme`，只覆盖品牌差异项（主色/强调色/文字/图标/阴影等）。
+> `colorLoginBg`、`colorLauncherBackground`、心形色等场景色不进主题：启动页背景由各 `Theme.DroidLab.Splash.*` 的 `windowSplashScreenBackground` 承担；
+> 登录页背景直接引用 `appColorPrimary` / `appColorAdaptive`；心形色见「收藏心形色」小节。
+> 夜间主题不覆盖 `appColorAdaptive` 系列（夜间自适应色统一用表面色）。
 
 ### 移除的 AppCompat 专属属性
 

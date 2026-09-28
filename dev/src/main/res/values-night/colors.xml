@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ===== 品牌色（Red） ===== -->
+    <color name="red_primary">#FF4242</color>
+    <color name="red_primary_alpha60">#99FF4242</color>
+    <color name="red_light">#FF677B</color>
+    <color name="red_light_alpha5">#11FF877A</color>
+    <color name="red_dark">#AF372A</color>
+    <color name="red_dark_alpha60">#99AF372A</color>
+    <color name="red_accent">#C8A753</color>
+    <color name="red_assist">#3DF48B</color>
+
+    <!-- ===== 品牌色（Gold） ===== -->
+    <color name="gold_primary">#D5C591</color>
+    <color name="gold_primary_alpha60">#99D5C591</color>
+    <color name="gold_light_alpha5">#11C8AF6F</color>
+    <color name="gold_dark">#9A8140</color>
+    <color name="gold_dark_alpha60">#999A8140</color>
+    <color name="gold_accent">#F65442</color>
+    <color name="gold_assist">#3DF48B</color>
+
+    <!-- ===== 品牌色（Green theme） ===== -->
+    <color name="green_theme_primary">#3DF48B</color>
+    <color name="green_theme_primary_alpha60">#993DF48B</color>
+    <color name="green_theme_light_alpha5">#1173F8AB</color>
+    <color name="green_theme_dark">#2CA861</color>
+    <color name="green_theme_dark_alpha60">#992CA861</color>
+    <color name="green_theme_accent">#C8A753</color>
+    <color name="green_theme_assist">@color/blue_light</color>
+
+    <!-- ===== 品牌色（Pink） ===== -->
+    <color name="pink_primary">#FA85AA</color>
+    <color name="pink_primary_alpha60">#99FA85AA</color>
+    <color name="pink_light_alpha5">#11FAA9C2</color>
+    <color name="pink_dark">#AC5B75</color>
+    <color name="pink_dark_alpha60">#99AC5B75</color>
+    <color name="pink_accent">#C8A753</color>
+    <color name="pink_assist">#3DF48B</color>
+
+    <!-- ===== 业务场景色（收藏心形，固定场景，不随品牌主题切换） ===== -->
+    <color name="heart_unchecked">@color/gray_97</color>
+    <color name="heart_outer">@color/orange_light</color>
+    <color name="heart_center">@color/orange_light</color>
+</resources>

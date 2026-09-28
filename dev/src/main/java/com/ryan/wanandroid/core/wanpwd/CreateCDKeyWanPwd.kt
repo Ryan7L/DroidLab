@@ -1,12 +1,12 @@
 package com.ryan.wanandroid.core.wanpwd
 
-import com.ryan.wanandroid.core.cdkey.CDKeyUtils
-import com.ryan.wanandroid.common.ext.copy
-import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.ext.copy
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.UserUtils
+import com.ryan.wanandroid.core.cdkey.CDKeyUtils
 
 /**
  * 生成激活码口令：仅限开发者账号使用，生成后自动复制到剪贴板。

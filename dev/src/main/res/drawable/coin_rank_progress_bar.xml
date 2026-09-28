@@ -4,14 +4,14 @@
     <item android:id="@android:id/background">
         <shape>
             <corners android:radius="0dip" />
-            <solid android:color="?attr/colorTransparent" />
+            <solid android:color="?attr/appColorTransparent" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape>
                 <corners android:radius="0dip" />
-                <solid android:color="?attr/colorMain" />
+                <solid android:color="?attr/appColorPrimary" />
             </shape>
         </clip>
     </item>

@@ -101,7 +101,7 @@ fun File.getSize(): Long {
     }
 }
 
-fun File.toCompatUri(context: Context = AppContextHolder.applicationContext): Uri{
+fun File.toCompatUri(context: Context = AppManager.app): Uri{
     return FileProvider.getUriForFile(context,"${context.packageName}.fileprovider",this)
 }
 

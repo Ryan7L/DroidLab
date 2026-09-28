@@ -4,15 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorForeground">
+    android:background="?attr/appColorSurface">
 
     <ImageView
         android:id="@+id/iv_blur"
         android:layout_width="match_parent"
         android:layout_height="260dp"
-        android:background="?colorMainOrSurface"
+        android:background="?attr/appColorAdaptive"
         android:scaleType="centerCrop"
-        android:tint="?colorMineBlurOverlay"
+        android:tint="?attr/appColorMineBlurOverlay"
         tools:ignore="UseAppTint" />
 
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
@@ -27,7 +27,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingBottom="@dimen/bottom_bar_height"
+            android:paddingBottom="49dp"
             android:scrollbars="none">
 
             <LinearLayout
@@ -46,7 +46,7 @@
                         android:layout_height="80dp"
                         android:layout_centerHorizontal="true"
                         android:layout_marginTop="80dp"
-                        android:background="?colorSurfaceMask"
+                        android:background="?attr/appColorSurfaceContainerOverlay"
                         android:scaleType="centerCrop"
                         app:riv_corner_radius="80dp"
                         app:riv_mutate_background="true" />
@@ -58,8 +58,8 @@
                         android:layout_below="@+id/civ_user_icon"
                         android:layout_centerHorizontal="true"
                         android:layout_marginTop="10dp"
-                        android:textColor="?colorOnMainOrSurface"
-                        android:textSize="@dimen/text_headline"
+                        android:textColor="?attr/appColorOnAdaptive"
+                        android:textSize="22sp"
                         tools:text="GOWEII" />
 
                     <LinearLayout
@@ -81,15 +81,15 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/level_with_colon"
-                                android:textColor="?colorOnMainOrSurface"
-                                android:textSize="@dimen/text_notes" />
+                                android:textColor="?attr/appColorOnAdaptive"
+                                android:textSize="12sp" />
 
                             <TextView
                                 android:id="@+id/tv_user_level"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?colorOnMainOrSurface"
-                                android:textSize="@dimen/text_notes"
+                                android:textColor="?attr/appColorOnAdaptive"
+                                android:textSize="12sp"
                                 tools:text="15" />
 
                         </LinearLayout>
@@ -108,15 +108,15 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/ranking_with_colon"
-                                android:textColor="?colorOnMainOrSurface"
-                                android:textSize="@dimen/text_notes" />
+                                android:textColor="?attr/appColorOnAdaptive"
+                                android:textSize="12sp" />
 
                             <TextView
                                 android:id="@+id/tv_user_ranking"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?colorOnMainOrSurface"
-                                android:textSize="@dimen/text_notes"
+                                android:textColor="?attr/appColorOnAdaptive"
+                                android:textSize="12sp"
                                 tools:text="71" />
 
                         </LinearLayout>
@@ -145,7 +145,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_coin"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -156,8 +156,8 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/my_points"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <TextView
                             android:id="@+id/tv_coin"
@@ -166,8 +166,8 @@
                             android:layout_marginEnd="5dp"
                             android:singleLine="true"
                             android:text=""
-                            android:textColor="?colorTextSecond"
-                            android:textSize="@dimen/text_notes"
+                            android:textColor="?attr/appColorTextSecondary"
+                            android:textSize="12sp"
                             tools:text="520" />
 
                         <ImageView
@@ -175,7 +175,7 @@
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird"
+                            android:tint="?attr/appColorIconTertiary"
                             tools:ignore="UseAppTint" />
 
                     </LinearLayout>
@@ -195,7 +195,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_share_article"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -206,15 +206,15 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/my_sharing"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird"
+                            android:tint="?attr/appColorIconTertiary"
                             tools:ignore="UseAppTint" />
 
                     </LinearLayout>
@@ -234,7 +234,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_collect"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -245,15 +245,15 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/my_collections"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird"
+                            android:tint="?attr/appColorIconTertiary"
                             tools:ignore="UseAppTint" />
 
                     </LinearLayout>
@@ -273,7 +273,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_read_later"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -284,15 +284,15 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/my_bookmarks"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird"
+                            android:tint="?attr/appColorIconTertiary"
                             tools:ignore="UseAppTint" />
 
                     </LinearLayout>
@@ -312,7 +312,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_read_record"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -323,15 +323,15 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/reading_history"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird"
+                            android:tint="?attr/appColorIconTertiary"
                             tools:ignore="UseAppTint" />
 
                     </LinearLayout>
@@ -351,7 +351,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_github"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -362,15 +362,15 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/open_source_projects"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird"
+                            android:tint="?attr/appColorIconTertiary"
                             tools:ignore="UseAppTint" />
 
                     </LinearLayout>
@@ -390,7 +390,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_about"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -401,8 +401,8 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/about_the_author"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -410,15 +410,15 @@
                             android:layout_marginEnd="5dp"
                             android:singleLine="true"
                             android:text="@string/buy_him_a_coffee"
-                            android:textColor="?colorTextAccent"
-                            android:textSize="@dimen/text_notes" />
+                            android:textColor="?attr/appColorTextAccent"
+                            android:textSize="12sp" />
 
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird"
+                            android:tint="?attr/appColorIconTertiary"
                             tools:ignore="UseAppTint" />
 
                     </LinearLayout>
@@ -438,7 +438,7 @@
                             android:layout_height="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_setting"
-                            android:tint="?colorIconMain"
+                            android:tint="?attr/appColorIconPrimary"
                             tools:ignore="UseAppTint" />
 
                         <TextView
@@ -449,15 +449,15 @@
                             android:layout_weight="1"
                             android:singleLine="true"
                             android:text="@string/settings"
-                            android:textColor="?colorTextSurface"
-                            android:textSize="@dimen/text_content" />
+                            android:textColor="?attr/appColorTextOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_enter"
-                            android:tint="?colorIconThird" />
+                            android:tint="?attr/appColorIconTertiary" />
 
                     </LinearLayout>
 
@@ -472,7 +472,7 @@
     <per.goweii.actionbarex.ActionBarEx
         android:id="@+id/ab"
         style="@style/ActionBar"
-        android:background="?colorTransparent"
+        android:background="?attr/appColorTransparent"
         app:ab_titleBarLayout="@layout/action_bar_mine" />
 
 </FrameLayout>

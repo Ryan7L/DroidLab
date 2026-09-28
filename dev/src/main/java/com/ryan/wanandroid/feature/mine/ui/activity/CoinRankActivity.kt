@@ -9,15 +9,15 @@ import com.chad.library.adapter.base.BaseQuickAdapter
 import com.kennyc.view.MultiStateView
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.MultiStateUtils
 import com.ryan.wanandroid.common.widget.BravhLoadMoreView
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityCoinRankBinding
-import com.ryan.wanandroid.model.CoinInfoBean
-import com.ryan.wanandroid.model.CoinRankBean
 import com.ryan.wanandroid.feature.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.feature.mine.adapter.CoinRankAdapter
 import com.ryan.wanandroid.feature.mine.vm.CoinRankViewModel
-import com.ryan.wanandroid.common.utils.MultiStateUtils
+import com.ryan.wanandroid.model.CoinInfoBean
+import com.ryan.wanandroid.model.CoinRankBean
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 

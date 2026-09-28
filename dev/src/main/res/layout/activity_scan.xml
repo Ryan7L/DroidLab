@@ -23,8 +23,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="invisible"
-        app:finderResultPointInnerColor="?colorMain"
-        app:finderScanLineColor="?colorMain" />
+        app:finderResultPointInnerColor="?attr/appColorPrimary"
+        app:finderScanLineColor="?attr/appColorPrimary" />
 
     <LinearLayout
         android:id="@+id/llTip"
@@ -42,79 +42,79 @@
             android:alpha="0.9"
             android:gravity="center"
             android:textColor="#FFFFFFFF"
-            android:textSize="@dimen/text_title"
+            android:textSize="18sp"
             tools:text="@string/didn_t_get_permission_to_get_the_camera" />
 
         <TextView
             android:id="@+id/tvTipBtnSure"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_common"
+            android:layout_marginTop="10dp"
             android:alpha="0.5"
             android:gravity="center"
             android:textColor="#FFFFFFFF"
-            android:textSize="@dimen/text_content"
+            android:textSize="15sp"
             tools:text="@string/click_try_again" />
 
         <TextView
             android:id="@+id/tvTipBtnCancel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_def"
+            android:layout_marginTop="16dp"
             android:alpha="0.5"
             android:background="@drawable/shape_circle_stroke_white"
             android:gravity="center"
-            android:paddingStart="@dimen/margin_def"
-            android:paddingTop="@dimen/margin_thin"
-            android:paddingEnd="@dimen/margin_def"
-            android:paddingBottom="@dimen/margin_thin"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="6dp"
             android:scaleType="fitCenter"
             android:textColor="#FFFFFFFF"
-            android:textSize="@dimen/text_auxiliary"
+            android:textSize="13sp"
             tools:text="@string/return_to_scan_the_code" />
 
     </LinearLayout>
 
     <ImageView
         android:id="@+id/ivTorch"
-        android:layout_width="@dimen/button_height"
-        android:layout_height="@dimen/button_height"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:layout_alignParentStart="true"
         android:layout_alignParentBottom="true"
-        android:layout_marginStart="@dimen/margin_middle"
-        android:layout_marginBottom="@dimen/margin_middle"
+        android:layout_marginStart="32dp"
+        android:layout_marginBottom="32dp"
         android:background="@drawable/shape_circle_solid_color_surface_top_alpha"
         android:scaleType="centerInside"
         android:src="@drawable/selector_flush"
-        android:tint="?colorIconSurface"
+        android:tint="?attr/appColorIconOnSurface"
         tools:ignore="UseAppTint" />
 
     <ImageView
         android:id="@+id/ivClose"
-        android:layout_width="@dimen/button_height"
-        android:layout_height="@dimen/button_height"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:layout_centerHorizontal="true"
         android:layout_alignParentBottom="true"
-        android:layout_marginEnd="@dimen/margin_middle"
-        android:layout_marginBottom="@dimen/margin_middle"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="32dp"
         android:background="@drawable/shape_circle_solid_color_surface_top_alpha"
         android:scaleType="centerInside"
         android:src="@drawable/ic_close"
-        android:tint="?colorIconSurface"
+        android:tint="?attr/appColorIconOnSurface"
         tools:ignore="UseAppTint" />
 
     <ImageView
         android:id="@+id/ivAlbum"
-        android:layout_width="@dimen/button_height"
-        android:layout_height="@dimen/button_height"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:layout_marginEnd="@dimen/margin_middle"
-        android:layout_marginBottom="@dimen/margin_middle"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="32dp"
         android:background="@drawable/shape_circle_solid_color_surface_top_alpha"
         android:scaleType="centerInside"
         android:src="@drawable/ic_album"
-        android:tint="?colorIconSurface"
+        android:tint="?attr/appColorIconOnSurface"
         tools:ignore="UseAppTint" />
 
 </RelativeLayout>

@@ -403,7 +403,7 @@ object ThemeManager {
                     return
                 }
                 iconUpdatePending = false
-                updateLauncher(AppContextHolder.applicationContext, getThemeStyleName())
+                updateLauncher(AppManager.app, getThemeStyleName())
             }
         })
     }

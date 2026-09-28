@@ -5,10 +5,10 @@
         <shape>
             <corners android:radius="9999dp" />
             <gradient
-                android:startColor="?colorLine"
-                android:centerColor="?colorLine"
+                android:startColor="?attr/appColorDivider"
+                android:centerColor="?attr/appColorDivider"
                 android:centerY="0"
-                android:endColor="?colorLine"
+                android:endColor="?attr/appColorDivider"
                 android:angle="270" />
         </shape>
     </item>
@@ -18,10 +18,10 @@
             <shape>
                 <corners android:radius="9999dp" />
                 <gradient
-                    android:startColor="?colorLine"
-                    android:centerColor="?colorLine"
+                    android:startColor="?attr/appColorDivider"
+                    android:centerColor="?attr/appColorDivider"
                     android:centerY="0"
-                    android:endColor="?colorLine"
+                    android:endColor="?attr/appColorDivider"
                     android:angle="270" />
             </shape>
         </clip>
@@ -32,10 +32,10 @@
             <shape>
                 <corners android:radius="9999dp" />
                 <gradient
-                    android:startColor="?colorMain"
-                    android:centerColor="?colorMain"
+                    android:startColor="?attr/appColorPrimary"
+                    android:centerColor="?attr/appColorPrimary"
                     android:centerY="0"
-                    android:endColor="?colorMain"
+                    android:endColor="?attr/appColorPrimary"
                     android:angle="270" />
             </shape>
         </clip>

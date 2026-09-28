@@ -7,7 +7,7 @@ import com.ryan.wanandroid.common.utils.AppContextHolder
  *
  */
 fun String.copy(){
-    AppContextHolder.applicationContext.copy(this)
+    AppManager.app.copy(this)
 }
 
 /**

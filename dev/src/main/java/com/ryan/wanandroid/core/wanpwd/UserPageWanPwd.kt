@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.core.wanpwd
 
+import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.core.router.Param
 import com.ryan.wanandroid.core.router.RouterMap
-import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.R
 
 /**
  * 用户主页口令：内容中提取出纯数字的用户 id，点击后跳转到该用户的个人主页。

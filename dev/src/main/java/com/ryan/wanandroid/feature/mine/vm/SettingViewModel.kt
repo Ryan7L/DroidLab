@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.feature.mine.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.common.ext.clearCacheDir
 import com.ryan.wanandroid.common.ext.getCacheDirSize
-import com.ryan.wanandroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanCache
@@ -59,7 +59,7 @@ class SettingViewModel: BaseViewModel() {
 
     fun getCacheSize() {
         Observable.create<String> { emitter ->
-            val size = AppContextHolder.applicationContext.getCacheDirSize()
+            val size = AppManager.app.getCacheDirSize()
             if (!emitter.isDisposed) emitter.onNext(size)
         }
             .subscribeOn(Schedulers.io())
@@ -80,8 +80,8 @@ class SettingViewModel: BaseViewModel() {
 
     fun clearCache() {
         Observable.create<String> { emitter ->
-            AppContextHolder.applicationContext.clearCacheDir()
-            val size = AppContextHolder.applicationContext.getCacheDirSize()
+            AppManager.app.clearCacheDir()
+            val size = AppManager.app.getCacheDirSize()
             WanCache.getInstance().openDiskLruCache()
             if (!emitter.isDisposed) emitter.onNext(size)
         }

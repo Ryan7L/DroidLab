@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.core.wanpwd
 
-import com.ryan.wanandroid.core.router.Router
-import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.utils.ResUtils
+import com.ryan.wanandroid.core.router.Router
 import java.net.URLDecoder
 
 /**

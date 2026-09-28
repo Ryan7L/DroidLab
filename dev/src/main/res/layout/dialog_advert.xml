@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="@dimen/margin_middle">
+        android:layout_marginBottom="32dp">
 
         <me.zhanghai.android.materialprogressbar.MaterialProgressBar
             android:id="@+id/dialog_advert_pb_close"
@@ -37,7 +37,7 @@
             android:max="100"
             app:mpb_determinateCircularProgressStyle="normal"
             app:mpb_progressStyle="circular"
-            app:mpb_progressTint="?colorMain"
+            app:mpb_progressTint="?attr/appColorPrimary"
             app:mpb_showProgressBackground="false"
             app:mpb_useIntrinsicPadding="false"
             tools:progress="30" />
@@ -47,19 +47,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:hl_cornerRadius="22dp"
-            app:hl_layoutBackground="@color/color_transparent"
-            app:hl_shadowColor="?colorShadow"
+            app:hl_layoutBackground="@color/transparent"
+            app:hl_shadowColor="?attr/appColorShadow"
             app:hl_shadowLimit="8dp"
             app:hl_shadowOffsetY="2dp">
 
             <ImageView
                 android:id="@+id/dialog_advert_iv_close"
-                android:layout_width="@dimen/button_height"
-                android:layout_height="@dimen/button_height"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/shape_circle_solid_color_surface"
                 android:padding="13dp"
                 android:src="@drawable/ic_close"
-                android:tint="?colorIconSurface"
+                android:tint="?attr/appColorIconOnSurface"
                 tools:ignore="ContentDescription,UseAppTint" />
 
         </com.lihang.ShadowLayout>

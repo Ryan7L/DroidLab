@@ -13,8 +13,8 @@ import android.view.View.OnFocusChangeListener
 import android.view.View.OnTouchListener
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
-import com.ryan.wanandroid.common.widget.RegexEditText.Companion.REGEX_PASSWORD
 import com.ryan.wanandroid.R
+import com.ryan.wanandroid.common.widget.RegexEditText.Companion.REGEX_PASSWORD
 
 /**
  * 带密码显示/隐藏切换功能的输入框。

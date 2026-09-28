@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackground"
+    android:background="?attr/appColorBackground"
     android:orientation="vertical"
     tools:context="com.ryan.wanandroid.feature.main.ui.activity.MainActivity">
 
@@ -23,12 +23,12 @@
         android:id="@+id/fl_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorSurface"
+        android:background="?attr/appColorSurfaceContainer"
         android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/bottom_bar_height"
+            android:layout_height="49dp"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -36,42 +36,42 @@
                 android:id="@+id/iv_back"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/margin_def"
-                android:layout_marginEnd="@dimen/margin_def"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:background="@drawable/selector_circle_solid_color_surface_state"
                 android:padding="15.5dp"
                 android:src="@drawable/ic_close"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/appColorIconOnSurface" />
 
             <per.goweii.actionbarex.common.ActionIconView
                 android:id="@+id/iv_menu"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/margin_def"
-                android:layout_marginEnd="@dimen/margin_def"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:background="@drawable/selector_circle_solid_color_surface_state"
                 android:padding="15.5dp"
                 android:src="@drawable/ic_menu"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/appColorIconOnSurface" />
 
             <per.goweii.actionbarex.common.ActionIconView
                 android:id="@+id/iv_forward"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/margin_def"
-                android:layout_marginEnd="@dimen/margin_def"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:background="@drawable/selector_circle_solid_color_surface_state"
                 android:padding="15.5dp"
                 android:rotation="180"
                 android:src="@drawable/ic_back"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/appColorIconOnSurface" />
 
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="@dimen/line_thin"
-            android:background="?colorLine" />
+            android:layout_height="2px"
+            android:background="?attr/appColorDivider" />
 
     </FrameLayout>
 

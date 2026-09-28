@@ -1,5 +1,6 @@
 package com.ryan.wanandroid.feature.main.utils
 
+import com.ryan.wanandroid.common.utils.listener.SimpleCallback
 import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.data.local.WanDb
 import com.ryan.wanandroid.data.repository.BookmarkRepository
@@ -7,7 +8,6 @@ import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.MainRequest
-import com.ryan.wanandroid.common.utils.listener.SimpleCallback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

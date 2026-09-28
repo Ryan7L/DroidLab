@@ -7,19 +7,19 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.net.toUri
 import androidx.core.widget.addTextChangedListener
-import com.ryan.wanandroid.core.web.core.WebViewPool
-import com.ryan.wanandroid.core.web.wan.WebViewWrapper
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.hideKeyboard
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
-import com.ryan.wanandroid.databinding.ActivityShareArticleBinding
-import com.ryan.wanandroid.feature.main.vm.ShareArticleViewModel
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.common.utils.listener.OnClickListener2
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.core.web.core.WebViewPool
+import com.ryan.wanandroid.core.web.wan.WebViewWrapper
+import com.ryan.wanandroid.databinding.ActivityShareArticleBinding
+import com.ryan.wanandroid.feature.main.vm.ShareArticleViewModel
 import kotlinx.coroutines.CoroutineScope
 
 /**

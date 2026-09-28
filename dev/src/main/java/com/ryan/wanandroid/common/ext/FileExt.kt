@@ -7,7 +7,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
-import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.dev.common.utils.AppManager
 import java.io.File
 
 /**
@@ -101,7 +101,7 @@ fun File.getSize(): Long {
     }
 }
 
-fun File.toCompatUri(context: Context = AppContextHolder.applicationContext): Uri{
+fun File.toCompatUri(context: Context = AppManager.app): Uri{
     return FileProvider.getUriForFile(context,"${context.packageName}.fileprovider",this)
 }
 

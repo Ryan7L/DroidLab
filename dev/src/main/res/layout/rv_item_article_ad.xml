@@ -37,8 +37,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
                         android:text="@string/tag_new"
-                        android:textColor="?colorTextMain"
-                        android:textSize="@dimen/text_notes" />
+                        android:textColor="?attr/appColorTextPrimary"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
 
@@ -50,7 +50,7 @@
                     android:layout_marginEnd="5dp"
                     android:layout_toEndOf="@+id/ll_new"
                     android:textColor="@color/selector_text_color_article_author"
-                    android:textSize="@dimen/text_notes" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -65,7 +65,7 @@
                     android:paddingEnd="3dp"
                     android:text="@string/ad"
                     android:textColor="@color/selector_text_color_article_tag"
-                    android:textSize="@dimen/text_time" />
+                    android:textSize="11sp" />
 
             </RelativeLayout>
 
@@ -98,8 +98,8 @@
                         android:lineSpacingExtra="0dp"
                         android:maxLines="3"
                         android:singleLine="false"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content"
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp"
                         tools:singleLine="true"
                         tools:text="@tools:sample/full_names" />
 
@@ -112,8 +112,8 @@
                         android:includeFontPadding="true"
                         android:lineSpacingExtra="0dp"
                         android:maxLines="4"
-                        android:textColor="?colorTextSecond"
-                        android:textSize="@dimen/text_auxiliary"
+                        android:textColor="?attr/appColorTextSecondary"
+                        android:textSize="13sp"
                         android:visibility="gone"
                         tools:text="@tools:sample/lorem/random"
                         tools:visibility="visible" />
@@ -148,8 +148,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
                     android:text="@string/tag_top"
-                    android:textColor="?colorTextAccent"
-                    android:textSize="@dimen/text_notes" />
+                    android:textColor="?attr/appColorTextAccent"
+                    android:textSize="12sp" />
 
             </LinearLayout>
 
@@ -167,15 +167,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
-                    android:textColor="?colorTextAccent"
-                    android:textSize="@dimen/text_notes" />
+                    android:textColor="?attr/appColorTextAccent"
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/ad_store"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/selector_text_color_article_chapter"
-                    android:textSize="@dimen/text_notes" />
+                    android:textSize="12sp" />
 
             </LinearLayout>
 
@@ -186,7 +186,7 @@
                 android:layout_alignBottom="@+id/ll_chapter"
                 android:layout_alignParentEnd="true"
                 android:src="@drawable/ic_download"
-                android:tint="?attr/colorTextAccent" />
+                android:tint="?attr/appColorTextAccent" />
 
         </RelativeLayout>
     </com.google.android.gms.ads.nativead.NativeAdView>

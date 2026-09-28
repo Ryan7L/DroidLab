@@ -22,8 +22,8 @@
         android:layout_toEndOf="@+id/sc_enable"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_content"
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="15sp"
         tools:text="www.wanandroid.com" />
 
     <ImageView
@@ -34,7 +34,7 @@
         android:layout_centerVertical="true"
         android:padding="10dp"
         android:src="@drawable/ic_close"
-        android:tint="?colorIconThird"
+        android:tint="?attr/appColorIconTertiary"
         tools:ignore="UseAppTint" />
 
 </RelativeLayout>

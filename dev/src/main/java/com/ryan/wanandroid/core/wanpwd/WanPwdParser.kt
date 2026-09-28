@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.core.wanpwd
 
-import com.ryan.wanandroid.core.wanpwd.WanPwdParser.match
 import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.core.wanpwd.WanPwdParser.match
 
 /**
  * 口令类型枚举。

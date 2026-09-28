@@ -11,6 +11,8 @@ import android.os.Build
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.getSystemService
+import com.ryan.dev.common.utils.AppManager
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.utils.ThemeManager.applyThemeMode
 import com.ryan.wanandroid.common.utils.ThemeManager.clearInstallPending
 import com.ryan.wanandroid.common.utils.ThemeManager.getThemeStyleId
@@ -25,8 +27,6 @@ import com.ryan.wanandroid.common.utils.ThemeManager.spUtils
 import com.ryan.wanandroid.common.utils.ThemeManager.themeModel
 import com.ryan.wanandroid.common.utils.ThemeManager.updateLauncher
 import com.ryan.wanandroid.domain.model.ThemeModel
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.utils.SettingUtils
 import kotlinx.serialization.json.Json
 
 /**
@@ -394,8 +394,9 @@ object ThemeManager {
      *   不做也没必要做的事，不如干脆用一个永不失效的哨兵。
      */
     private val foregroundListener by lazy {
-        AppManager.addForegroundListener(object : AppManager.ForegroundListener {
+        AppManager.addForegroundListener(object : com.ryan.dev.common.utils.AppManager.ForegroundListener {
             override fun onBackground() {
+                super.onBackground()
                 if (!iconUpdatePending) return
                 if (isInstallPending()) {
                     // 安装流程可能正在跑，本次先不切图标，保留 pending 状态，
@@ -403,9 +404,10 @@ object ThemeManager {
                     return
                 }
                 iconUpdatePending = false
-                updateLauncher(AppContextHolder.applicationContext, getThemeStyleName())
+                updateLauncher(AppManager.app, getThemeStyleName())
             }
         })
+       
     }
     
     /**
@@ -456,10 +458,10 @@ enum class ThemeMode(val modeId: Int) {
  */
 enum class ThemeStyle(val displayName: String, val themeId: Int, val launcherActivityName: String) {
     DEFAULT("default", 0, "com.ryan.wanandroid.feature.main.ui.activity.MainActivity"),
-    RED("red", R.style.ThemeRed, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityRed"),
-    GREEN("green", R.style.ThemeGreen, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityGreen"),
-    PINK("pink", R.style.ThemePink, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityPink"),
-    GOLD("gold", R.style.ThemeGold, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityGold")
+    RED("red", R.style.AppTheme_Red, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityRed"),
+    GREEN("green", R.style.AppTheme_Green, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityGreen"),
+    PINK("pink", R.style.AppTheme_Pink, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityPink"),
+    GOLD("gold", R.style.AppTheme_Gold, "com.ryan.wanandroid.feature.main.ui.activity.MainActivityGold")
 }
 
 /**

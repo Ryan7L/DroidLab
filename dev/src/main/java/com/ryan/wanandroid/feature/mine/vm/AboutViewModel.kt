@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.feature.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.MainRequest
 import kotlinx.coroutines.flow.MutableSharedFlow

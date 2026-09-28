@@ -270,4 +270,11 @@ object AppManager : DefaultLifecycleObserver {
      * @return `true` 表示全部已授权，否则返回 `false`
      */
     fun hasPermissions(vararg permissions: String): Boolean = permissions.all { hasPermission(it) }
+    
+    fun isAppInstalled(pkgName: String) = try {
+        AppManager.app.packageManager.getPackageInfo(pkgName,0)
+        true
+    }catch (e: Exception){
+        false
+    }
 }

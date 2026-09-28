@@ -12,13 +12,12 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.wanandroid.common.utils.AppManager;
-import com.ryan.wanandroid.config.Constant;
-import com.ryan.wanandroid.common.utils.ResUtils;
+import com.ryan.dev.common.utils.ProcessManager;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.config.Constant;
 import com.ryan.wanandroid.common.utils.GuideSPUtils;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.common.utils.UrlOpenUtils;
+import com.ryan.wanandroid.config.Constant;
 
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
@@ -68,7 +67,8 @@ public class PrivacyPolicyDialog extends DialogLayer {
         addOnClickToDismissListener(new OnClickListener() {
             @Override
             public void onClick(@NonNull Layer layer, @NonNull View v) {
-                AppManager.INSTANCE.exit();
+                ProcessManager.INSTANCE.killCurrentProcess();
+
             }
         }, R.id.dialog_privacy_policy_tv_no);
     }
@@ -108,7 +108,7 @@ public class PrivacyPolicyDialog extends DialogLayer {
 
         @Override
         public void updateDrawState(TextPaint ds) {
-            ds.setColor(ResUtils.INSTANCE.getThemeColor(getActivity(), R.attr.colorMain));
+            ds.setColor(ResUtils.INSTANCE.getThemeColor(getActivity(), R.attr.appColorPrimary));
             ds.setUnderlineText(false);
         }
     }

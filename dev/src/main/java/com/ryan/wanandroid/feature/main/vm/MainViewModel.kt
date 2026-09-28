@@ -2,6 +2,7 @@ package com.ryan.wanandroid.feature.main.vm
 
 import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.data.local.WanDb
 import com.ryan.wanandroid.data.mapper.toModel
 import com.ryan.wanandroid.data.repository.BookmarkRepository
@@ -9,7 +10,6 @@ import com.ryan.wanandroid.data.repository.MainRepository
 import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.domain.model.ThemeModel
-import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.model.AdvertBean
 import com.ryan.wanandroid.model.MainRequest

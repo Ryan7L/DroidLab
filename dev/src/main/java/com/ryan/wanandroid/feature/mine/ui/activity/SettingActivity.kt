@@ -4,32 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatDelegate
-import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.L10nManager
-import com.ryan.wanandroid.common.utils.ThemeManager
-import com.ryan.wanandroid.common.utils.ThemeMode
-import com.ryan.wanandroid.feature.recreate_anim.RecreateAnimation
-import java.util.Locale
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.config.Constant
-import com.ryan.wanandroid.common.dialog.ListDialog
-import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.common.utils.SettingUtils
+import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivitySettingBinding
 import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
-import com.ryan.wanandroid.feature.mine.ui.activity.AboutActivity
-import com.ryan.wanandroid.feature.mine.ui.activity.HostInterruptActivity
 import com.ryan.wanandroid.feature.mine.vm.SettingViewModel
-import com.ryan.wanandroid.common.utils.SettingUtils
-import com.ryan.wanandroid.common.utils.UrlOpenUtils
-import com.ryan.wanandroid.common.utils.UserUtils
 import kotlinx.coroutines.CoroutineScope
-import java.util.Objects
 
 /**
  * 设置界面

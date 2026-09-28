@@ -8,17 +8,17 @@ import androidx.fragment.app.activityViewModels
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.flexbox.FlexboxLayoutManager
-import com.ryan.wanandroid.common.ext.collectIn
-import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
+import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.SettingUtils
+import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentSearchHistoryBinding
-import com.ryan.wanandroid.model.HotKeyBean
 import com.ryan.wanandroid.feature.home.ui.activity.SearchActivity
 import com.ryan.wanandroid.feature.home.vm.SearchViewModel
-import com.ryan.wanandroid.common.utils.SettingUtils
+import com.ryan.wanandroid.model.HotKeyBean
 import kotlinx.coroutines.CoroutineScope
 
 /**

@@ -215,7 +215,7 @@ object CssStyleManager {
     }
     
     private fun getCacheFile(name: String): File {
-        return File(AppContextHolder.applicationContext.filesDirectory, "web/css/$name.css")
+        return File(AppManager.app.filesDirectory, "web/css/$name.css")
     }
     
     /**

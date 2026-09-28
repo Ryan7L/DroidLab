@@ -3,6 +3,7 @@ package com.ryan.wanandroid.common.utils
 import com.franmontiel.persistentcookiejar.PersistentCookieJar
 import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.core.network.NetworkConfig
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -17,7 +18,7 @@ object CookieHelper {
 
      val cookieJar: PersistentCookieJar by lazy {
         NetworkConfig.getInstance().cookieJar ?: PersistentCookieJar(
-            SetCookieCache(), SharedPrefsCookiePersistor(AppContextHolder.applicationContext)
+            SetCookieCache(), SharedPrefsCookiePersistor(AppManager.app)
         )
     }
     /**

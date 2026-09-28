@@ -9,15 +9,15 @@
         android:id="@+id/iv_blur"
         android:layout_width="match_parent"
         android:layout_height="260dp"
-        android:background="?colorMainOrSurface"
+        android:background="?attr/appColorAdaptive"
         android:scaleType="centerCrop"
-        android:tint="?colorMineBlurOverlay"
+        android:tint="?attr/appColorMineBlurOverlay"
         tools:ignore="UseAppTint" />
 
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common.Back"
-        android:background="?colorTransparent"
+        android:background="?attr/appColorTransparent"
         app:abc_titleText="@string/personal_data" />
 
     <com.makeramen.roundedimageview.RoundedImageView
@@ -26,7 +26,7 @@
         android:layout_height="80dp"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="110dp"
-        android:background="?colorSurfaceMask"
+        android:background="?attr/appColorSurfaceContainerOverlay"
         android:scaleType="centerCrop"
         app:riv_corner_radius="80dp"
         app:riv_mutate_background="true" />
@@ -35,7 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/iv_blur"
-        android:background="?colorForeground"
+        android:background="?attr/appColorSurface"
         app:srlEnablePureScrollMode="true">
 
         <ScrollView
@@ -51,10 +51,10 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/line_thin"
-                    android:layout_marginStart="@dimen/margin_def"
-                    android:layout_marginEnd="@dimen/margin_def"
-                    android:background="?colorLine" />
+                    android:layout_height="2px"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="?attr/appColorDivider" />
 
                 <LinearLayout
                     android:id="@+id/ll_user_id"
@@ -71,14 +71,14 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/wan_id"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <View
                         android:layout_width="0dp"
                         android:layout_height="0dp"
-                        android:layout_marginStart="@dimen/margin_small"
-                        android:layout_marginEnd="@dimen/margin_small"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1" />
 
                     <TextView
@@ -104,14 +104,14 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/username"
-                        android:textColor="?colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textColor="?attr/appColorTextOnSurface"
+                        android:textSize="15sp" />
 
                     <View
                         android:layout_width="0dp"
                         android:layout_height="0dp"
-                        android:layout_marginStart="@dimen/margin_small"
-                        android:layout_marginEnd="@dimen/margin_small"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1" />
 
                     <TextView

@@ -3,8 +3,8 @@ package com.ryan.wanandroid.model;
 import android.text.TextUtils;
 
 import com.chad.library.adapter.base.entity.MultiItemEntity;
-import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter;
 
 import java.util.List;

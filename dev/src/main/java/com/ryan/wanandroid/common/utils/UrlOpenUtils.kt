@@ -2,9 +2,9 @@ package com.ryan.wanandroid.common.utils
 
 import android.content.Context
 import com.ryan.wanandroid.domain.model.WebModel
-import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.feature.main.ui.activity.ArticleActivity
 import com.ryan.wanandroid.feature.main.ui.activity.WebActivity
+import com.ryan.wanandroid.model.ArticleBean
 
 /**
  * @author CuiZhen

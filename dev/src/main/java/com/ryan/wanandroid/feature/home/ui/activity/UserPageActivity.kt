@@ -10,28 +10,28 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.google.android.material.appbar.AppBarLayout
-import com.ryan.wanandroid.core.router.Router
+import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.copy
 import com.ryan.wanandroid.common.ext.randomLetter
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.ImageLoader
-import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.widget.CollectView
-import com.ryan.wanandroid.BuildConfig
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.common.utils.ImageLoader
+import com.ryan.wanandroid.common.utils.MultiStateUtils
+import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
+import com.ryan.wanandroid.common.utils.UrlOpenUtils
+import com.ryan.wanandroid.common.utils.listener.SimpleListener
+import com.ryan.wanandroid.common.widget.CollectView
+import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
+import com.ryan.wanandroid.core.router.Router
 import com.ryan.wanandroid.databinding.ActivityUserPageBinding
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.LoginEvent
-import com.ryan.wanandroid.model.UserPageBean
 import com.ryan.wanandroid.feature.home.vm.UserPageViewModel
 import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter
-import com.ryan.wanandroid.common.utils.MultiStateUtils
-import com.ryan.wanandroid.common.utils.UrlOpenUtils
-import com.ryan.wanandroid.common.utils.listener.SimpleListener
+import com.ryan.wanandroid.model.UserPageBean
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.api.RefreshLayout
@@ -225,11 +225,11 @@ class UserPageActivity : BaseMvvmActivity() {
         vb.abl.addOnOffsetChangedListener(AppBarLayout.OnOffsetChangedListener { abl, offset ->
             if (Math.abs(offset) == abl.totalScrollRange) {
                 vb.abc.titleTextView.alpha = 1f
-                vb.abc.setBackgroundColor(ResUtils.getThemeColor(vb.abc, R.attr.colorMainOrSurface))
+                vb.abc.setBackgroundColor(ResUtils.getThemeColor(vb.abc, R.attr.appColorAdaptive))
                 vb.rlUserInfo.alpha = 1f
             } else {
                 vb.abc.titleTextView.alpha = 0f
-                vb.abc.setBackgroundColor(ResUtils.getThemeColor(vb.abc, R.attr.colorTransparent))
+                vb.abc.setBackgroundColor(ResUtils.getThemeColor(vb.abc, R.attr.appColorTransparent))
                 vb.rlUserInfo.alpha =
                     1f - (Math.abs(offset).toFloat() / abl.totalScrollRange.toFloat())
             }

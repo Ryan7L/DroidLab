@@ -1,7 +1,5 @@
 package com.ryan.wanandroid.common.utils;
 
-import com.ryan.wanandroid.common.utils.SPUtils;
-
 /**
  * @author CuiZhen
  * @date 2019/5/18

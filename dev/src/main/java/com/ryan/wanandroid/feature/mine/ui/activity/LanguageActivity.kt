@@ -6,11 +6,11 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.utils.L10nManager
-import com.ryan.wanandroid.feature.recreate_anim.RecreateAnimation
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.ActivityLanguageBinding
 import com.ryan.wanandroid.feature.mine.adapter.LanguageAdapter
+import com.ryan.wanandroid.feature.recreate_anim.RecreateAnimation
 import java.util.Locale
 
 class LanguageActivity : BaseMvvmActivity() {

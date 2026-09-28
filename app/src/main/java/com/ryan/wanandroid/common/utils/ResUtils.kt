@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
 object ResUtils {
 
     private val context: Context
-        get() = (AppContextHolder.resumedActivity ?: AppContextHolder.applicationContext)
+        get() = (AppContextHolder.resumedActivity ?: AppManager.app)
 
     private val resources: Resources
         get() = context.resources

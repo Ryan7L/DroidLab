@@ -9,9 +9,9 @@ import com.ryan.wanandroid.common.utils.ImageLoader
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityUserInfoBinding
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
-import com.ryan.wanandroid.model.UserEntity
 import com.ryan.wanandroid.feature.login.ui.activity.AuthActivity
 import com.ryan.wanandroid.feature.mine.vm.UserInfoViewModel
+import com.ryan.wanandroid.model.UserEntity
 import kotlinx.coroutines.CoroutineScope
 
 /**

@@ -93,7 +93,12 @@ dependencies {
     //noinspection UseTomlInstead
     implementation("com.makeramen:roundedimageview:2.3.0")
     implementation(libs.cropimageview)
-    implementation(libs.heartview)
+    implementation(libs.heartview){
+        exclude(
+            group = "org.jetbrains.kotlin",
+            module = "kotlin-android-extensions-runtime"
+        )
+    }
     
     
 }

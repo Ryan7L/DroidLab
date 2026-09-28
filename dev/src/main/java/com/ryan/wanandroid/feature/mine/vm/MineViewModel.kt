@@ -1,15 +1,16 @@
 package com.ryan.wanandroid.feature.mine.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.MineRequest
 import com.ryan.wanandroid.model.UserInfoBean
-import com.ryan.wanandroid.common.utils.UserUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import per.goweii.rxhttp.request.exception.ExceptionHandle
+
 class MineViewModel: BaseViewModel() {
 
     private val _userInfoState = MutableStateFlow<Result<UserInfoBean>?>(null)

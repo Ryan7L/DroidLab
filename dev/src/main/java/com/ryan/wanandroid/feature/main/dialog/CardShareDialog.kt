@@ -10,9 +10,9 @@ import android.view.View
 import android.view.ViewGroup
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.saveToGallery
 import com.ryan.wanandroid.common.ext.share
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper

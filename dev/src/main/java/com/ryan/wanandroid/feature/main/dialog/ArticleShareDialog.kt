@@ -19,13 +19,13 @@ import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
-import com.ryan.wanandroid.core.image.GlideHelper
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.saveToGallery
 import com.ryan.wanandroid.common.ext.share
+import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.ImageLoader
 import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.toast.ToastMaker
+import com.ryan.wanandroid.core.image.GlideHelper
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.utils.Utils
@@ -206,7 +206,7 @@ class ArticleShareDialog(
             if (TextUtils.equals(url, curCover)) {
                 holder.rl_cover.setBackgroundResource(R.drawable.shape_corner_12_solid_color_main)
             } else {
-                holder.rl_cover.setBackgroundResource(R.color.color_transparent)
+                holder.rl_cover.setBackgroundResource(R.color.transparent)
             }
         }
 

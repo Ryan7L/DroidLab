@@ -2,6 +2,7 @@ package com.ryan.wanandroid.common.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.ryan.dev.common.utils.AppManager
 
 /**
  * 共享参数类
@@ -17,7 +18,7 @@ class SPUtils private constructor(sp: SharedPreferences) {
     companion object {
         
         private val context: Context
-            get() = AppContextHolder.applicationContext
+            get() = AppManager.app
         
         private const val DEFAULT_SP_NAME_SUFFIX = "_preferences"
         

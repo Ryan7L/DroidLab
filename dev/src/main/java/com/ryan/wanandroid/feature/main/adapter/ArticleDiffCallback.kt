@@ -3,7 +3,6 @@ package com.ryan.wanandroid.feature.main.adapter
 import com.chad.library.adapter.base.entity.MultiItemEntity
 import com.ryan.wanandroid.model.ArticleBean
 import com.ryan.wanandroid.model.NativeAdBean
-import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter
 
 /**
  * @author CuiZhen

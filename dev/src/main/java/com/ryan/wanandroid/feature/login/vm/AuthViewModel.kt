@@ -1,12 +1,12 @@
 package com.ryan.wanandroid.feature.login.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.LoginBean
 import com.ryan.wanandroid.model.LoginRequest
 import com.ryan.wanandroid.model.UserEntity
-import com.ryan.wanandroid.common.utils.UserUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

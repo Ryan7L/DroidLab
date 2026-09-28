@@ -14,7 +14,7 @@ object GrayFilterHelper {
     
     
     fun refresh() {
-        ActivityStackManager.activityStack.forEach {
+        com.ryan.dev.common.utils.ActivityStackManager.activityStack.forEach {
             it.get()?.let { activity -> refresh(activity) }
         }
     }

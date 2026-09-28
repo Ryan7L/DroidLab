@@ -3,6 +3,7 @@ package com.ryan.wanandroid.common.utils
 import android.content.ClipboardManager
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.core.wanpwd.IWanPwd
 import com.ryan.wanandroid.core.wanpwd.WanPwdParser
 
@@ -22,7 +23,7 @@ object CopiedTextProcessor {
 
     /** 剪贴板管理器，懒加载获取 */
     private val clipboardManager: ClipboardManager? by lazy {
-        AppContextHolder.applicationContext
+        AppManager.app
             .getSystemService<ClipboardManager>()
     }
 

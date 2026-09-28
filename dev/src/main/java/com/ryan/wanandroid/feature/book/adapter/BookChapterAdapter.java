@@ -10,8 +10,8 @@ import androidx.annotation.NonNull;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.model.BookChapterBean;
 
 import java.text.SimpleDateFormat;
@@ -40,7 +40,7 @@ public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseVi
         if (item.getTime() == 0) {
             ll_state.setVisibility(View.VISIBLE);
             tv_state.setText(R.string.not_learned);
-            tv_state.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_state, R.attr.colorTextThird));
+            tv_state.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_state, R.attr.appColorTextTertiary));
             pb_percent.setVisibility(View.INVISIBLE);
             tv_time.setVisibility(View.INVISIBLE);
         } else {
@@ -49,13 +49,13 @@ public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseVi
             tv_time.setText(sdf.format(new Date(item.getTime())));
             if (item.getPercent() >= 0.98) {
                 tv_state.setText(R.string.already_learned);
-                tv_state.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_state, R.attr.colorTextAccent));
+                tv_state.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_state, R.attr.appColorTextAccent));
                 pb_percent.setVisibility(View.INVISIBLE);
             } else {
                 ll_state.setVisibility(View.VISIBLE);
                 int p = (int) (item.getPercent() * 100);
                 tv_state.setText(mContext.getString(R.string.learned_n_percent, p));
-                tv_state.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_state, R.attr.colorTextMain));
+                tv_state.setTextColor(ResUtils.INSTANCE.getThemeColor(tv_state, R.attr.appColorTextPrimary));
                 pb_percent.setVisibility(View.VISIBLE);
             }
         }

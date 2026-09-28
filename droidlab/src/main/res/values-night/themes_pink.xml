@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 夜间主题（Pink）：继承 AppTheme（values-night 自动解析为夜间版），只覆盖品牌差异项。
+         注意：夜间不覆盖 appColorAdaptive 系列（夜间自适应色统一用表面色，见 AppTheme 夜间版） -->
+    <style name="AppTheme.Pink" parent="AppTheme">
+
+        <!-- ===== Material3 标准颜色 ===== -->
+        <item name="colorPrimary">@color/pink_primary</item>
+        <item name="colorOnPrimary">@color/gray_95</item>
+        <item name="colorPrimaryContainer">@color/pink_dark</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+
+        <item name="colorSecondary">@color/pink_accent</item>
+        <item name="colorOnSecondary">@color/gray_95</item>
+
+        <item name="colorError">@color/pink_accent</item>
+        <item name="colorOnError">@color/gray_95</item>
+
+        <!-- ===== 自定义语义色 ===== -->
+
+        <!-- 品牌/强调色系 -->
+        <item name="appColorPrimary">@color/pink_primary</item>
+        <item name="appColorPrimaryAlpha">@color/pink_primary_alpha60</item>
+        <item name="appColorAlert">@color/pink_accent</item>
+        <item name="appColorAccent">@color/pink_assist</item>
+
+        <!-- 交互反馈 -->
+        <item name="appColorRippleDark">@color/pink_light_alpha5</item>
+
+        <!-- 阴影 -->
+        <item name="appColorShadowPrimary">@color/pink_dark_alpha60</item>
+
+        <!-- 文字色系 -->
+        <item name="appColorTextPrimary">@color/pink_primary</item>
+        <item name="appColorTextPrimaryAlpha">@color/pink_primary_alpha60</item>
+        <item name="appColorTextAccent">@color/pink_accent</item>
+        <item name="appColorTextOnOverlay">@color/white_alpha70</item>
+
+        <!-- 图标色系 -->
+        <item name="appColorIconPrimary">@color/pink_primary</item>
+        <item name="appColorIconAccent">@color/pink_accent</item>
+
+    </style>
+
+</resources>

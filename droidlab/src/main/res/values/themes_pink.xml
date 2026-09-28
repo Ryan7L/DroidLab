@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 启动主题（Pink）：Splash Screen → 完成后切换为 AppTheme.Pink -->
+    <style name="Theme.DroidLab.Splash.Pink" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/pink_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.Pink</item>
+    </style>
+
+    <!-- 日间主题（Pink）：继承 AppTheme，只覆盖品牌相关差异项 -->
+    <style name="AppTheme.Pink" parent="AppTheme">
+
+        <!-- ===== Material3 标准颜色 ===== -->
+        <item name="colorPrimary">@color/pink_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/pink_primary</item>
+        <item name="colorOnPrimaryContainer">@color/gray_95</item>
+
+        <item name="colorSecondary">@color/pink_accent</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="colorError">@color/pink_accent</item>
+        <item name="colorOnError">@color/white</item>
+
+        <!-- ===== 自定义语义色 ===== -->
+
+        <!-- 品牌/强调色系 -->
+        <item name="appColorPrimary">@color/pink_primary</item>
+        <item name="appColorPrimaryAlpha">@color/pink_primary_alpha60</item>
+        <item name="appColorAlert">@color/pink_accent</item>
+        <item name="appColorAccent">@color/pink_assist</item>
+
+        <!-- 自适应色（日间使用主色） -->
+        <item name="appColorAdaptive">@color/pink_primary</item>
+        <item name="appColorOnAdaptive">@color/white</item>
+        <item name="appColorOnAdaptiveAlpha">@color/white_alpha50</item>
+
+        <!-- 阴影 -->
+        <item name="appColorShadowPrimary">@color/pink_dark_alpha60</item>
+
+        <!-- 文字色系 -->
+        <item name="appColorTextPrimary">@color/pink_primary</item>
+        <item name="appColorTextPrimaryAlpha">@color/pink_primary_alpha60</item>
+        <item name="appColorTextAccent">@color/pink_accent</item>
+        <item name="appColorTextOnPrimary">@color/white</item>
+
+        <!-- 图标色系 -->
+        <item name="appColorIconPrimary">@color/pink_primary</item>
+        <item name="appColorIconAccent">@color/pink_accent</item>
+        <item name="appColorIconOnPrimary">@color/white</item>
+
+    </style>
+
+</resources>

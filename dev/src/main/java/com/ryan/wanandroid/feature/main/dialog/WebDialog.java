@@ -258,9 +258,9 @@ public class WebDialog extends DialogLayer {
     private void switchIvReadLaterState(boolean checked) {
         final ImageView iv_read_later = requireView(R.id.dialog_web_iv_read_later);
         if (checked) {
-            iv_read_later.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_read_later, R.attr.colorIconMain));
+            iv_read_later.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_read_later, R.attr.appColorIconPrimary));
         } else {
-            iv_read_later.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_read_later, R.attr.colorOnMainOrSurface));
+            iv_read_later.setColorFilter(ResUtils.INSTANCE.getThemeColor(iv_read_later, R.attr.appColorOnAdaptive));
         }
     }
 

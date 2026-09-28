@@ -6,7 +6,6 @@ import com.ryan.wanandroid.data.remote.api.DeveloperApi
 import com.ryan.wanandroid.data.remote.api.WanApi
 import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto
 import com.ryan.wanandroid.data.remote.dto.WanBannerDto
-import com.ryan.wanandroid.data.repository.BaseRepository
 import com.ryan.wanandroid.domain.model.BannerModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

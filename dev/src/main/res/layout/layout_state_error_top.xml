@@ -18,7 +18,7 @@
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:scaleType="fitCenter"
-            android:tint="?colorIconThird"
+            android:tint="?attr/appColorIconTertiary"
             android:src="@drawable/ic_error"
             tools:ignore="UseAppTint" />
 
@@ -26,10 +26,10 @@
             android:id="@+id/tv_error"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="@dimen/text_auxiliary"
+            android:textSize="13sp"
             android:gravity="center"
             android:text="@string/how_did_it_go_wrong_again"
-            android:textColor="?colorTextThird" />
+            android:textColor="?attr/appColorTextTertiary" />
 
     </LinearLayout>
 

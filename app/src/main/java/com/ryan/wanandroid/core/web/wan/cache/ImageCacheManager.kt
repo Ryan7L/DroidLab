@@ -35,7 +35,7 @@ object ImageCacheManager {
         if (supportedExtensions.none { it.equals(ext, true) }) return null
         
         return try {
-            Glide.with(AppContextHolder.applicationContext).asFile()
+            Glide.with(AppManager.app).asFile()
                 .apply(RequestOptions().diskCacheStrategy(DiskCacheStrategy.DATA))
                 .load(uri.toString())
                 .submit()

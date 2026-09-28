@@ -5,21 +5,21 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import androidx.viewpager.widget.ViewPager
-import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.adapter.TabFragmentPagerAdapter
+import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.utils.SettingUtils
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.databinding.FragmentMainBinding
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
-import com.ryan.wanandroid.model.TabEntity
 import com.ryan.wanandroid.feature.home.ui.fragment.HomeFragment
 import com.ryan.wanandroid.feature.main.adapter.MainTabAdapter
 import com.ryan.wanandroid.feature.mine.ui.fragment.MineFragment
 import com.ryan.wanandroid.feature.question.ui.QuestionFragment
-import com.ryan.wanandroid.common.utils.SettingUtils
+import com.ryan.wanandroid.model.TabEntity
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 

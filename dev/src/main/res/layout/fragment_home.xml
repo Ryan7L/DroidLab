@@ -4,14 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackground"
+    android:background="?attr/appColorBackground"
     android:orientation="vertical">
 
     <per.goweii.cropimageview.CropImageView
         android:id="@+id/iv_second_floor_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="?attr/colorMainOrSurface"
+        android:src="?attr/appColorAdaptive"
         tools:ignore="ContentDescription" />
 
     <FrameLayout
@@ -35,7 +35,7 @@
             android:id="@+id/dl"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:bdl_closeHeight="@dimen/bottom_bar_height"
+            app:bdl_closeHeight="49dp"
             app:bdl_enable="true"
             app:bdl_open="true"
             app:bdl_openTopMargin="0dp"
@@ -58,7 +58,7 @@
                     <com.kennyc.view.MultiStateView
                         android:id="@+id/msv"
                         style="@style/StateView_Center"
-                        android:background="?colorBackground">
+                        android:background="?attr/appColorBackground">
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rv"
@@ -66,7 +66,7 @@
                             android:layout_height="match_parent"
                             android:clipToPadding="false"
                             android:overScrollMode="never"
-                            android:paddingBottom="@dimen/bottom_bar_height"
+                            android:paddingBottom="49dp"
                             android:scrollbars="vertical"
                             tools:layoutmanager="LinearLayoutManager"
                             tools:listitem="@layout/rv_item_article" />
@@ -85,12 +85,12 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:alpha="0"
-                        android:background="?attr/colorSurface" />
+                        android:background="?attr/appColorSurfaceContainer" />
 
                     <FrameLayout
                         android:id="@+id/v_dl_content_handle"
                         android:layout_width="wrap_content"
-                        android:layout_height="@dimen/bottom_bar_height"
+                        android:layout_height="49dp"
                         android:layout_gravity="center_horizontal"
                         android:alpha="0">
 
@@ -101,7 +101,7 @@
                             android:layout_marginStart="16dp"
                             android:layout_marginEnd="16dp"
                             android:background="@drawable/shape_circle_solid_color_foreground_top"
-                            android:backgroundTint="?colorIconThird"
+                            android:backgroundTint="?attr/appColorIconTertiary"
                             android:padding="15dp" />
 
                     </FrameLayout>

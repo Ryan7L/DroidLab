@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:id="@+id/root"
-    tools:background="?colorBackground"
+    tools:background="?attr/appColorBackground"
     tools:context="com.ryan.wanandroid.feature.main.ui.activity.MainActivity">
 
     <androidx.viewpager.widget.ViewPager
@@ -19,19 +19,19 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="?colorSurface">
+        android:background="?attr/appColorSurfaceContainer">
 
         <LinearLayout
             android:id="@+id/ll_bottom_bar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/bottom_bar_height"
+            android:layout_height="49dp"
             android:baselineAligned="false"
             android:orientation="horizontal" />
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="@dimen/line_thin"
-            android:background="?colorLine" />
+            android:layout_height="2px"
+            android:background="?attr/appColorDivider" />
 
     </FrameLayout>
 

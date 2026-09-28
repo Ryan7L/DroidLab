@@ -2,6 +2,8 @@ package com.ryan.wanandroid.feature.home.vm
 
 import androidx.annotation.IntRange
 import androidx.lifecycle.viewModelScope
+import com.ryan.wanandroid.common.utils.SearchHistoryUtils
+import com.ryan.wanandroid.common.utils.SettingUtils
 import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.event.CollectionEvent
@@ -11,8 +13,6 @@ import com.ryan.wanandroid.model.ArticleListBean
 import com.ryan.wanandroid.model.HomeRequest
 import com.ryan.wanandroid.model.HotKeyBean
 import com.ryan.wanandroid.model.MainRequest
-import com.ryan.wanandroid.common.utils.SearchHistoryUtils
-import com.ryan.wanandroid.common.utils.SettingUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch

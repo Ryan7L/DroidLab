@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="bottom"
-    android:padding="@dimen/margin_def"
+    android:padding="16dp"
     android:orientation="vertical">
 
     <LinearLayout
@@ -26,21 +26,21 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/the_title_of_the_website"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_auxiliary" />
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/dialog_edit_collect_link_et_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?colorTransparent"
+                android:background="?attr/appColorTransparent"
                 android:gravity="top"
                 android:maxLines="5"
                 android:minLines="1"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:textColor="?colorTextSurface"
-                android:textSize="@dimen/text_content"
+                android:textColor="?attr/appColorTextOnSurface"
+                android:textSize="15sp"
                 tools:text="wanandroid" />
 
             <TextView
@@ -48,21 +48,21 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="@string/links_to_the_site"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_auxiliary" />
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/dialog_edit_collect_link_et_link"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?colorTransparent"
+                android:background="?attr/appColorTransparent"
                 android:gravity="top"
                 android:maxLines="5"
                 android:minLines="1"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:textColor="?colorTextSurface"
-                android:textSize="@dimen/text_content"
+                android:textColor="?attr/appColorTextOnSurface"
+                android:textSize="15sp"
                 tools:text="https://www.wanandroid.com" />
 
         </LinearLayout>
@@ -70,7 +70,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="?colorLine" />
+            android:background="?attr/appColorDivider" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -84,13 +84,13 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/cancel"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="15sp" />
 
             <View
                 android:layout_width="1dp"
                 android:layout_height="match_parent"
-                android:background="?colorBackground" />
+                android:background="?attr/appColorBackground" />
 
             <TextView
                 android:id="@+id/dialog_edit_collect_link_tv_yes"
@@ -99,8 +99,8 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/ok"
-                android:textColor="?colorTextMain"
-                android:textSize="@dimen/text_content" />
+                android:textColor="?attr/appColorTextPrimary"
+                android:textSize="15sp" />
 
         </LinearLayout>
 

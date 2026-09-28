@@ -1,18 +1,18 @@
 package com.ryan.wanandroid.core.init
 
+//import per.goweii.ponyo.crash.Crash
 import android.app.Application
-import com.ryan.wanandroid.core.web.wan.cache.ReadingModeManager
-import com.ryan.wanandroid.common.utils.ActivityStackManager
+import com.ryan.dev.common.utils.ActivityStackManager
 import com.ryan.wanandroid.common.utils.CookieHelper
 import com.ryan.wanandroid.common.utils.ThemeManager
-import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
-import com.ryan.wanandroid.http.RxHttpRequestSetting
-import com.ryan.wanandroid.http.WanCache
 import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.common.utils.listener.SimpleCallback
+import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
+import com.ryan.wanandroid.core.web.wan.cache.ReadingModeManager
+import com.ryan.wanandroid.http.RxHttpRequestSetting
+import com.ryan.wanandroid.http.WanCache
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
-//import per.goweii.ponyo.crash.Crash
 import per.goweii.rxhttp.core.RxHttp
 import per.goweii.swipeback.SwipeBack
 import per.goweii.swipeback.SwipeBackDirection
@@ -45,7 +45,7 @@ class SmartRefreshInitTask : SyncInitTask() {
 class NightModeInitTask : SyncInitTask() {
     override fun init(application: Application) {
         ThemeManager.applyThemeMode(application)
-        ActivityStackManager.addListener(onCreated = {activity ,bundle->
+        ActivityStackManager.addListener(onCreated = { activity, bundle->
             val themeId = ThemeManager.getThemeStyleId()
             if (themeId > 0) {
                 activity.setTheme(themeId)

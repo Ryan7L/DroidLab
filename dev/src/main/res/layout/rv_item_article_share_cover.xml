@@ -5,7 +5,7 @@
     android:id="@+id/rl_cover"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/margin_very_thin"
+    android:layout_margin="4dp"
     android:background="@drawable/shape_corner_12_solid_color_main"
     android:padding="3dp">
 
@@ -13,9 +13,9 @@
         android:id="@+id/iv_cover"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:background="?colorSurfaceTop"
+        android:background="?attr/appColorSurfaceContainerHigh"
         android:scaleType="centerCrop"
-        app:riv_corner_radius="@dimen/round_radius"
+        app:riv_corner_radius="12dp"
         app:riv_mutate_background="true"
         tools:src="@tools:sample/backgrounds/scenic" />
 

@@ -30,8 +30,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
                 android:text="@string/tag_new"
-                android:textColor="?colorTextMain"
-                android:textSize="@dimen/text_notes" />
+                android:textColor="?attr/appColorTextPrimary"
+                android:textSize="12sp" />
 
         </LinearLayout>
 
@@ -42,7 +42,7 @@
             android:layout_centerVertical="true"
             android:layout_toEndOf="@+id/ll_new"
             android:textColor="@color/selector_text_color_article_author"
-            android:textSize="@dimen/text_notes"
+            android:textSize="12sp"
             tools:text="@tools:sample/full_names" />
 
         <TextView
@@ -59,7 +59,7 @@
             android:paddingStart="3dp"
             android:paddingEnd="3dp"
             android:textColor="@color/selector_text_color_article_tag"
-            android:textSize="@dimen/text_time"
+            android:textSize="11sp"
             tools:text="TAG" />
 
         <TextView
@@ -70,8 +70,8 @@
             android:layout_alignBottom="@+id/tv_author"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:textColor="?colorTextThird"
-            android:textSize="@dimen/text_notes"
+            android:textColor="?attr/appColorTextTertiary"
+            android:textSize="12sp"
             tools:text="2025-06-16" />
 
     </RelativeLayout>
@@ -89,10 +89,10 @@
             android:layout_width="120dp"
             android:layout_height="120dp"
             android:layout_marginEnd="10dp"
-            android:background="?colorBackground"
+            android:background="?attr/appColorBackground"
             android:scaleType="centerCrop"
             android:visibility="gone"
-            app:riv_corner_radius="@dimen/round_radius_small"
+            app:riv_corner_radius="12dp"
             app:riv_mutate_background="true"
             tools:src="@drawable/image_holder"
             tools:visibility="gone" />
@@ -111,8 +111,8 @@
                 android:lineSpacingExtra="0dp"
                 android:maxLines="3"
                 android:singleLine="false"
-                android:textColor="?colorTextSurface"
-                android:textSize="@dimen/text_content"
+                android:textColor="?attr/appColorTextOnSurface"
+                android:textSize="15sp"
                 tools:singleLine="true"
                 tools:text="@tools:sample/full_names" />
 
@@ -125,8 +125,8 @@
                 android:includeFontPadding="true"
                 android:lineSpacingExtra="0dp"
                 android:maxLines="5"
-                android:textColor="?colorTextSecond"
-                android:textSize="@dimen/text_auxiliary"
+                android:textColor="?attr/appColorTextSecondary"
+                android:textSize="13sp"
                 android:visibility="gone"
                 tools:text="@tools:sample/lorem/random"
                 tools:visibility="visible" />
@@ -150,8 +150,8 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="5dp"
             android:text="@string/tag_top"
-            android:textColor="?colorTextAccent"
-            android:textSize="@dimen/text_notes" />
+            android:textColor="?attr/appColorTextAccent"
+            android:textSize="12sp" />
 
     </LinearLayout>
 
@@ -169,7 +169,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/selector_text_color_article_chapter"
-            android:textSize="@dimen/text_notes"
+            android:textSize="12sp"
             tools:text="Animation·Lottie" />
 
     </LinearLayout>

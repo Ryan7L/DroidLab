@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/action_bar_height"
+    android:layout_height="44dp"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="?colorMainOrSurface">
+    android:background="?attr/appColorAdaptive">
 
     <net.lucode.hackware.magicindicator.MagicIndicator
         android:id="@+id/mi"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="center"
-        android:background="?colorTransparent"
+        android:background="?attr/appColorTransparent"
         android:overScrollMode="never"
         android:scrollbars="none" />
 
@@ -20,7 +20,7 @@
         android:visibility="gone"
         tools:visibility="visible"
         android:src="@drawable/ic_back"
-        android:tint="?colorOnMainOrSurface"
+        android:tint="?attr/appColorOnAdaptive"
         android:padding="13dp"/>
 
 </FrameLayout>

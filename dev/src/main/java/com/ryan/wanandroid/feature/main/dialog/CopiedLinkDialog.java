@@ -5,9 +5,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.ryan.wanandroid.core.router.Router;
-import com.ryan.wanandroid.common.utils.CopiedTextProcessor;
 import com.ryan.wanandroid.R;
+import com.ryan.wanandroid.common.utils.CopiedTextProcessor;
+import com.ryan.wanandroid.core.router.Router;
 
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.popup.PopupLayer;

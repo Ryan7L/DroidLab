@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 启动主题（Gold）：Splash Screen → 完成后切换为 AppTheme.Gold -->
+    <style name="Theme.DroidLab.Splash.Gold" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/gold_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.Gold</item>
+    </style>
+
+    <!-- 日间主题（Gold）：继承 AppTheme，只覆盖品牌相关差异项。
+         金色偏浅，主色背景之上用深色文字/图标才能保证可读性 -->
+    <style name="AppTheme.Gold" parent="AppTheme">
+
+        <!-- ===== Material3 标准颜色 ===== -->
+        <item name="colorPrimary">@color/gold_primary</item>
+        <item name="colorOnPrimary">@color/black_alpha93</item>
+        <item name="colorPrimaryContainer">@color/gold_primary</item>
+        <item name="colorOnPrimaryContainer">@color/gray_95</item>
+
+        <item name="colorSecondary">@color/gold_accent</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="colorError">@color/gold_accent</item>
+        <item name="colorOnError">@color/white</item>
+
+        <!-- ===== 自定义语义色 ===== -->
+
+        <!-- 品牌/强调色系 -->
+        <item name="appColorPrimary">@color/gold_primary</item>
+        <item name="appColorPrimaryAlpha">@color/gold_primary_alpha60</item>
+        <item name="appColorAlert">@color/gold_accent</item>
+        <item name="appColorAccent">@color/gold_assist</item>
+
+        <!-- 自适应色（日间使用主色） -->
+        <item name="appColorAdaptive">@color/gold_primary</item>
+        <item name="appColorOnAdaptive">@color/black_alpha93</item>
+        <item name="appColorOnAdaptiveAlpha">@color/black_alpha30</item>
+
+        <!-- 阴影 -->
+        <item name="appColorShadowPrimary">@color/gold_dark_alpha60</item>
+
+        <!-- 文字色系 -->
+        <item name="appColorTextPrimary">@color/gold_primary</item>
+        <item name="appColorTextPrimaryAlpha">@color/gold_primary_alpha60</item>
+        <item name="appColorTextAccent">@color/gold_accent</item>
+        <item name="appColorTextOnPrimary">@color/black_alpha93</item>
+
+        <!-- 图标色系 -->
+        <item name="appColorIconPrimary">@color/gold_primary</item>
+        <item name="appColorIconAccent">@color/gold_accent</item>
+        <item name="appColorIconOnPrimary">@color/black_alpha93</item>
+
+    </style>
+
+</resources>

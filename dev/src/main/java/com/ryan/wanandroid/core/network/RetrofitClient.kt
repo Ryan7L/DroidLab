@@ -1,7 +1,6 @@
 package com.ryan.wanandroid.core.network
 
 import android.content.Context
-import com.ryan.wanandroid.core.network.TrustAllCerts
 import com.ryan.wanandroid.core.network.event.OkHttpEventListener
 import com.ryan.wanandroid.core.network.interceptor.NoNetworkInterceptor
 import kotlinx.serialization.json.Json

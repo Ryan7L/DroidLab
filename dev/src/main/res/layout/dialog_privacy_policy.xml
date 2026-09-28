@@ -4,8 +4,8 @@
     android:layout_height="wrap_content"
     android:layout_gravity="center"
     android:gravity="center_horizontal"
-    android:layout_margin="@dimen/margin_big"
-    android:padding="@dimen/margin_def"
+    android:layout_margin="48dp"
+    android:padding="16dp"
     android:background="@drawable/shape_corner_12_solid_color_surface"
     android:orientation="vertical">
 
@@ -13,14 +13,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_title"
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="18sp"
         android:text="@string/privacy_policy" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_def"
+        android:layout_marginTop="16dp"
         android:overScrollMode="never"
         android:scrollbarSize="3dp"
         android:scrollbarStyle="insideOverlay"
@@ -30,8 +30,8 @@
             android:id="@+id/dialog_privacy_policy_tv_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?colorTextSurface"
-            android:textSize="@dimen/text_content"
+            android:textColor="?attr/appColorTextOnSurface"
+            android:textSize="15sp"
             android:text="@string/privacy_policy_content" />
 
     </ScrollView>
@@ -39,17 +39,17 @@
     <TextView
         android:id="@+id/dialog_privacy_policy_tv_yes"
         style="@style/ButtonMain"
-        android:layout_marginTop="@dimen/margin_middle"
+        android:layout_marginTop="32dp"
         android:text="@string/agree" />
 
     <TextView
         android:id="@+id/dialog_privacy_policy_tv_no"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_def"
+        android:layout_marginTop="16dp"
         android:gravity="center"
-        android:textSize="@dimen/text_content"
-        android:textColor="?colorTextThird"
+        android:textSize="15sp"
+        android:textColor="?attr/appColorTextTertiary"
         android:text="@string/quit_the_app" />
 
 </LinearLayout>

@@ -265,7 +265,7 @@ class WebViewPool private constructor(private val application: Application) {
          */
         @JvmStatic
         val instance: WebViewPool by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-            WebViewPool(AppContextHolder.applicationContext as Application)
+            WebViewPool(AppManager.app as Application)
         }
     }
 }

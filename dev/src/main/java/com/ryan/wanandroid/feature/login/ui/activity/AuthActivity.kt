@@ -12,21 +12,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.isVisible
+import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.dpToPx
 import com.ryan.wanandroid.common.ext.hideKeyboard
 import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.InputTextManager
 import com.ryan.wanandroid.common.utils.KeyboardOverlapHelper
 import com.ryan.wanandroid.common.utils.ParallaxHelper
-import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
 import com.ryan.wanandroid.event.LoginEvent
-import com.ryan.wanandroid.model.LoginInfoEntity
 import com.ryan.wanandroid.feature.login.vm.AuthResult
 import com.ryan.wanandroid.feature.login.vm.AuthViewModel
+import com.ryan.wanandroid.model.LoginInfoEntity
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 

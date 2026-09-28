@@ -59,7 +59,7 @@ class SettingViewModel: BaseViewModel() {
 
     fun getCacheSize() {
         Observable.create<String> { emitter ->
-            val size = AppContextHolder.applicationContext.getCacheDirSize()
+            val size = AppManager.app.getCacheDirSize()
             if (!emitter.isDisposed) emitter.onNext(size)
         }
             .subscribeOn(Schedulers.io())
@@ -80,8 +80,8 @@ class SettingViewModel: BaseViewModel() {
 
     fun clearCache() {
         Observable.create<String> { emitter ->
-            AppContextHolder.applicationContext.clearCacheDir()
-            val size = AppContextHolder.applicationContext.getCacheDirSize()
+            AppManager.app.clearCacheDir()
+            val size = AppManager.app.getCacheDirSize()
             WanCache.getInstance().openDiskLruCache()
             if (!emitter.isDisposed) emitter.onNext(size)
         }

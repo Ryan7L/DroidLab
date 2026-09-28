@@ -6,8 +6,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.daimajia.swipe.SwipeLayout;
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.model.ArticleBean;
 import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter;
+import com.ryan.wanandroid.model.ArticleBean;
 
 import java.util.ArrayList;
 import java.util.List;

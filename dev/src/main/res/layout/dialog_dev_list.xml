@@ -12,7 +12,7 @@
         android:layout_height="44dp"
         android:layout_marginTop="12dp"
         android:gravity="center"
-        android:textColor="?attr/colorTextSurface"
+        android:textColor="?attr/appColorTextOnSurface"
         android:textSize="18sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -23,7 +23,7 @@
         android:id="@+id/divider1"
         android:layout_width="0dp"
         android:layout_height="2px"
-        android:background="?attr/colorLine"
+        android:background="?attr/appColorDivider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/title" />
@@ -49,7 +49,7 @@
         android:id="@+id/divider2"
         android:layout_width="0dp"
         android:layout_height="2px"
-        android:background="?attr/colorLine"
+        android:background="?attr/appColorDivider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/rv" />
@@ -70,7 +70,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:textColor="?attr/colorTextThird"
+            android:textColor="?attr/appColorTextTertiary"
             android:textSize="15sp"
             tools:text="@string/dialog_btn_no" />
 
@@ -78,7 +78,7 @@
             android:id="@+id/divider3"
             android:layout_width="2px"
             android:layout_height="match_parent"
-            android:background="?attr/colorLine" />
+            android:background="?attr/appColorDivider" />
 
         <TextView
             android:id="@+id/positiveBtn"
@@ -86,7 +86,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:textColor="?attr/colorTextMain"
+            android:textColor="?attr/appColorTextPrimary"
             android:textSize="15sp"
             tools:text="@string/dialog_btn_yes" />
     </LinearLayout>

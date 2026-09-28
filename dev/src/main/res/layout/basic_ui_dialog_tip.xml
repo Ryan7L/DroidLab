@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center"
-    android:layout_margin="@dimen/margin_big"
-    android:paddingTop="@dimen/margin_def"
+    android:layout_margin="48dp"
+    android:paddingTop="16dp"
     android:background="@drawable/shape_corner_12_solid_color_surface"
     android:orientation="vertical">
 
@@ -16,8 +16,8 @@
         android:gravity="center"
         android:visibility="gone"
         tools:visibility="visible"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_title"
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="18sp"
         tools:text="@string/tips" />
 
     <TextView
@@ -25,22 +25,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:paddingStart="@dimen/margin_middle"
-        android:paddingTop="@dimen/margin_def"
-        android:paddingEnd="@dimen/margin_middle"
-        android:paddingBottom="@dimen/margin_middle"
-        android:textColor="?colorTextSurface"
-        android:textSize="@dimen/text_content"
+        android:paddingStart="32dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="32dp"
+        android:textColor="?attr/appColorTextOnSurface"
+        android:textSize="15sp"
         tools:text="@tools:sample/lorem/random" />
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/line_thin"
-        android:background="?colorLine" />
+        android:layout_height="2px"
+        android:background="?attr/appColorDivider" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height"
+        android:layout_height="44dp"
         android:orientation="horizontal">
 
         <TextView
@@ -50,14 +50,14 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_no"
-            android:textColor="?colorTextThird"
-            android:textSize="@dimen/text_content" />
+            android:textColor="?attr/appColorTextTertiary"
+            android:textSize="15sp" />
 
         <View
             android:id="@+id/basic_ui_v_dialog_tip_line"
-            android:layout_width="@dimen/line_thin"
+            android:layout_width="2px"
             android:layout_height="match_parent"
-            android:background="?colorLine" />
+            android:background="?attr/appColorDivider" />
 
         <TextView
             android:id="@+id/basic_ui_tv_dialog_tip_yes"
@@ -66,8 +66,8 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_yes"
-            android:textColor="?colorTextMain"
-            android:textSize="@dimen/text_content" />
+            android:textColor="?attr/appColorTextPrimary"
+            android:textSize="15sp" />
 
     </LinearLayout>
 

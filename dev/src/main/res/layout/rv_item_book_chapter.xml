@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/selector_color_surface_state"
     android:orientation="horizontal"
-    android:padding="@dimen/margin_def">
+    android:padding="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,15 +17,15 @@
             android:id="@+id/tv_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?colorTextSurface"
-            android:textSize="@dimen/text_content"
+            android:textColor="?attr/appColorTextOnSurface"
+            android:textSize="15sp"
             tools:text="@tools:sample/lorem/random" />
 
         <LinearLayout
             android:id="@+id/ll_state"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_small"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -33,17 +33,17 @@
                 android:id="@+id/tv_state"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/margin_small"
+                android:layout_marginEnd="8dp"
                 android:minWidth="50dp"
-                android:textColor="?colorTextMain"
-                android:textSize="@dimen/text_notes"
+                android:textColor="?attr/appColorTextPrimary"
+                android:textSize="12sp"
                 tools:text="@string/learned_n_percent" />
 
             <androidx.cardview.widget.CardView
                 android:layout_width="0dp"
                 android:layout_height="5dp"
                 android:layout_weight="1"
-                app:cardBackgroundColor="?colorTransparent"
+                app:cardBackgroundColor="?attr/appColorTransparent"
                 app:cardCornerRadius="2.5dp"
                 app:cardElevation="0dp"
                 app:cardUseCompatPadding="false">
@@ -66,9 +66,9 @@
                 android:id="@+id/tv_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margin_def"
-                android:textColor="?colorTextThird"
-                android:textSize="@dimen/text_time"
+                android:layout_marginStart="16dp"
+                android:textColor="?attr/appColorTextTertiary"
+                android:textSize="11sp"
                 android:gravity="end"
                 tools:text="2022-03-27 14:39" />
 

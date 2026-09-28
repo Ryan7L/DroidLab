@@ -9,7 +9,7 @@
     android:orientation="vertical"
     android:paddingTop="6dp"
     android:paddingBottom="4dp"
-    tools:layout_height="@dimen/bottom_bar_height">
+    tools:layout_height="49dp">
 
     <per.goweii.percentimageview.percentimageview.PercentImageView
         android:id="@+id/iv_tab_icon"
@@ -21,7 +21,7 @@
         android:layout_centerVertical="true"
         android:layout_marginBottom="4dp"
         android:scaleType="fitCenter"
-        android:tint="?colorIconThird"
+        android:tint="?attr/appColorIconTertiary"
         app:piv_basics="height"
         app:piv_percent="1"
         tools:src="@drawable/ic_bottom_bar_mine" />
@@ -33,7 +33,7 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:includeFontPadding="false"
-        android:textColor="?colorTextThird"
+        android:textColor="?attr/appColorTextTertiary"
         android:textSize="10dp"
         tools:text="@string/mine" />
 
@@ -57,7 +57,7 @@
             android:minWidth="15dp"
             android:paddingEnd="3dp"
             android:background="@drawable/shape_circle_solid_color_striking"
-            android:textColor="?colorTextOnMain"
+            android:textColor="?attr/appColorTextOnPrimary"
             android:textSize="10dp"
             android:visibility="gone"
             tools:text="9"

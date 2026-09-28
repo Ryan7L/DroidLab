@@ -12,11 +12,13 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.FloatRange
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
+import com.ryan.dev.common.utils.ActivityStackManager
+import com.ryan.dev.common.utils.AppManager
 
 object ResUtils {
 
     private val context: Context
-        get() = (AppContextHolder.resumedActivity ?: AppContextHolder.applicationContext)
+        get() = (ActivityStackManager.currentActivity ?: AppManager.app)
 
     private val resources: Resources
         get() = context.resources

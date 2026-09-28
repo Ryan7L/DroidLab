@@ -22,8 +22,8 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextSecond"
-        android:textSize="@dimen/text_content"
+        android:textColor="?attr/appColorTextSecondary"
+        android:textSize="15sp"
         tools:text="@string/follow_the_system" />
 
     <TextView
@@ -34,8 +34,8 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextThird"
-        android:textSize="@dimen/text_auxiliary"
+        android:textColor="?attr/appColorTextTertiary"
+        android:textSize="13sp"
         tools:text="@string/follow_the_system" />
 
 </RelativeLayout>

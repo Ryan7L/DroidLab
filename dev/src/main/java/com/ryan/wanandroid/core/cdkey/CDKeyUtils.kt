@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.core.cdkey
 
-import com.ryan.wanandroid.common.utils.SPUtils
 import com.ryan.wanandroid.BuildConfig
+import com.ryan.wanandroid.common.utils.SPUtils
 import com.ryan.wanandroid.common.utils.UserUtils
 
 /**

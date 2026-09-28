@@ -1,110 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-
-        <item name="android:windowBackground">@color/color_gray_light</item>
-
-        <item name="colorPrimary">@color/color_blue</item>
-        <item name="colorPrimaryDark">@color/color_transparent</item>
-        <item name="colorAccent">@color/color_blue</item>
-
-        <!-- 主题颜色 -->
-
-        <item name="colorTransparent">@color/color_transparent</item>
-
-        <!-- ===== 品牌/强调色系 ===== -->
-        <item name="colorMain">@color/color_blue</item>
-        <item name="colorMainAlpha">@color/color_blue_a60</item>
-        <item name="colorMainDark">@color/color_blue_dark</item>
-        <item name="colorStriking">@color/color_orange</item>
-        <item name="colorAssist">@color/color_green</item>
-        <item name="colorSecond">@color/color_gray_dark2</item>
-        <item name="colorThird">@color/color_gray_dark3</item>
-        <item name="colorFourth">@color/color_gray_dark4</item>
-        <item name="colorInvert">@color/color_gray_dark1</item>
-        <item name="colorInvertAlpha">@color/color_black_a05</item>
-
-        <!-- ===== 背景色系 ===== -->
-        <item name="colorBackground">@color/color_gray_light</item>
-        <item name="colorBackgroundAlpha">@color/color_gray_light_a80</item>
-        <item name="colorBackgroundMask">@color/color_black_a05</item>
-
-        <!-- ===== 前景色系 ===== -->
-        <item name="colorForeground">@color/color_white</item>
-        <item name="colorForegroundAlpha">@color/color_white_a80</item>
-        <item name="colorForegroundMask">@color/color_white_a80</item>
-        <item name="colorForegroundTop">@color/color_gray_light</item>
-
-        <!-- ===== Surface 色系 ===== -->
-        <item name="colorSurface">@color/color_white</item>
-        <item name="colorSurfaceAlpha">@color/color_white_a80</item>
-        <item name="colorSurfaceMask">@color/color_black_a05</item>
-        <item name="colorSurfaceTop">@color/color_gray_light</item>
-        <item name="colorSurfaceTopAlpha">@color/color_gray_light_a80</item>
-        <item name="colorSurfaceTopMask">@color/color_black_a05</item>
-
-        <item name="colorMainOrSurface">@color/color_blue</item>
-
-        <item name="colorOnMainOrSurface">@color/color_white</item>
-        <item name="colorOnMainOrSurfaceAlpha">@color/color_white_a50</item>
-
-        <!-- ===== 交互反馈色 ===== -->
-        <item name="colorRippleDark">@color/color_black_a05</item>
-        <item name="colorRippleLight">@color/color_white_a05</item>
-
-        <!-- ===== 阴影色 ===== -->
-        <item name="colorShadow">@color/color_black_a08</item>
-        <item name="colorShadowMain">@color/color_blue_dark_a60</item>
-
-        <!-- ===== 分割线 ===== -->
-        <item name="colorLine">@color/color_gray</item>
-
-        <!-- ===== 特定场景背景色 ===== -->
-        <item name="colorLauncherBackground">@color/color_blue</item>
-        <item name="colorDialogBg">@color/color_black_a50</item>
-        <item name="colorToastBg">@color/color_black_dark3_a80</item>
-        <item name="colorDialogCard">@color/color_white</item>
-
-        <!-- ===== 文字色系 ===== -->
-        <item name="colorTextMain">@color/color_blue</item>
-        <item name="colorTextMainAlpha">@color/color_blue_a60</item>
-        <item name="colorTextAccent">@color/color_orange</item>
-        <item name="colorTextSurface">@color/color_gray_dark1</item>
-        <item name="colorTextSurfaceAlpha">@color/color_gray_dark1_a50</item>
-        <item name="colorTextSecond">@color/color_gray_dark2</item>
-        <item name="colorTextThird">@color/color_gray_dark3</item>
-        <item name="colorTextFourth">@color/color_gray_dark4</item>
-        <item name="colorTextInvert">@color/color_white</item>
-        <item name="colorTextInvertAlpha">@color/color_white_a50</item>
-        <item name="colorTextOnMain">@color/color_white</item>
-        <item name="colorTextOnShadow">@color/color_white</item>
-        <item name="colorTextToast">@color/color_white</item>
-
-        <!-- ===== 图标色系 ===== -->
-        <item name="colorIconMain">@color/color_blue</item>
-        <item name="colorIconAccent">@color/color_orange</item>
-        <item name="colorIconSurface">@color/color_gray_dark1</item>
-        <item name="colorIconSecond">@color/color_gray_dark2</item>
-        <item name="colorIconThird">@color/color_gray_dark3</item>
-        <item name="colorIconFourth">@color/color_gray_dark4</item>
-        <item name="colorIconInvert">@color/color_white</item>
-        <item name="colorIconOnMain">@color/color_white</item>
-        <item name="colorIconLight">@color/color_white</item>
-        <item name="colorIconDark">@color/color_gray_dark1</item>
+    <!-- 启动主题：Splash Screen → 完成后切换为 AppTheme -->
+    <style name="Theme.DroidLab.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/blue_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
 
 
-        <item name="colorLoginBg">@color/color_blue</item>
-        <item name="colorBottomBarOverlay">@color/color_gray_light_a80</item>
-        <item name="colorMineBlurOverlay">@color/color_black_a05</item>
-        <item name="colorAboutMeBlurOverlay">@color/color_black_a05</item>
-        <item name="colorScrollbar">@color/color_black_a13</item>
-        <item name="colorHeartUncheckedOnMain">@color/color_blue</item>
-        <item name="colorHeartOuter">@color/color_orange</item>
-        <item name="colorHeartCenter">@color/color_orange_light</item>
+    <!-- 日间主题：Material3 + 自定义语义色 -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- ===== Material3 标准颜色 ===== -->
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/blue_light</item>
+        <item name="colorOnPrimaryContainer">@color/gray_95</item>
+
+        <item name="colorSecondary">@color/orange_primary</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/gray_60</item>
+        <item name="colorSurfaceVariant">@color/gray_20</item>
+        <item name="colorOnSurfaceVariant">@color/gray_45</item>
+
+        <item name="android:colorBackground">@color/gray_10</item>
+        <item name="colorOnBackground">@color/gray_60</item>
+
+        <item name="colorError">@color/orange_primary</item>
+        <item name="colorOnError">@color/white</item>
+
+        <item name="colorOutline">@color/gray_25</item>
+        <item name="colorOutlineVariant">@color/gray_20</item>
+
+        <!-- ===== 自定义语义色 ===== -->
+
+        <!-- 基础 -->
+        <item name="appColorTransparent">@color/transparent</item>
+
+        <!-- 品牌/强调色系 -->
+        <item name="appColorPrimary">@color/blue_primary</item>
+        <item name="appColorPrimaryAlpha">@color/blue_primary_alpha60</item>
+        <item name="appColorPrimaryDark">@color/blue_dark</item>
+        <item name="appColorAlert">@color/orange_primary</item>
+        <item name="appColorAccent">@color/green_primary</item>
+        <item name="appColorSecondary">@color/gray_45</item>
+        <item name="appColorTertiary">@color/gray_35</item>
+        <item name="appColorQuaternary">@color/gray_25</item>
+        <item name="appColorInverse">@color/gray_60</item>
+        <item name="appColorInverseAlpha">@color/black_alpha5</item>
+
+        <!-- 背景色系 -->
+        <item name="appColorBackground">@color/gray_10</item>
+        <item name="appColorBackgroundAlpha">@color/gray_10_alpha80</item>
+        <item name="appColorBackgroundOverlay">@color/black_alpha5</item>
+
+        <!-- Surface 色系 -->
+        <item name="appColorSurface">@color/white</item>
+        <item name="appColorSurfaceAlpha">@color/white_alpha80</item>
+        <item name="appColorSurfaceOverlay">@color/black_alpha5</item>
+        <item name="appColorSurfaceBright">@color/gray_10</item>
+        <item name="appColorSurfaceContainer">@color/white</item>
+        <item name="appColorSurfaceContainerAlpha">@color/white_alpha80</item>
+        <item name="appColorSurfaceContainerOverlay">@color/black_alpha5</item>
+        <item name="appColorSurfaceContainerHigh">@color/gray_10</item>
+        <item name="appColorSurfaceContainerHighAlpha">@color/gray_10_alpha80</item>
+        <item name="appColorSurfaceContainerHighOverlay">@color/black_alpha5</item>
+
+        <!-- 自适应色 -->
+        <item name="appColorAdaptive">@color/blue_primary</item>
+        <item name="appColorOnAdaptive">@color/white</item>
+        <item name="appColorOnAdaptiveAlpha">@color/white_alpha50</item>
+
+        <!-- 交互反馈 -->
+        <item name="appColorRippleDark">@color/black_alpha5</item>
+        <item name="appColorRippleLight">@color/white_alpha5</item>
+
+        <!-- 阴影 -->
+        <item name="appColorShadow">@color/black_alpha8</item>
+        <item name="appColorShadowPrimary">@color/blue_dark_alpha60</item>
+
+        <!-- 分割线 -->
+        <item name="appColorDivider">@color/gray_20</item>
+
+        <!-- 文字色系 -->
+        <item name="appColorTextPrimary">@color/blue_primary</item>
+        <item name="appColorTextPrimaryAlpha">@color/blue_primary_alpha60</item>
+        <item name="appColorTextAccent">@color/orange_primary</item>
+        <item name="appColorTextOnSurface">@color/gray_60</item>
+        <item name="appColorTextOnSurfaceAlpha">@color/gray_60_alpha50</item>
+        <item name="appColorTextSecondary">@color/gray_45</item>
+        <item name="appColorTextTertiary">@color/gray_35</item>
+        <item name="appColorTextQuaternary">@color/gray_25</item>
+        <item name="appColorTextInverse">@color/white</item>
+        <item name="appColorTextInverseAlpha">@color/white_alpha50</item>
+        <item name="appColorTextOnPrimary">@color/white</item>
+        <item name="appColorTextOnOverlay">@color/white</item>
+        <item name="appColorTextOnToast">@color/white</item>
+
+        <!-- 图标色系 -->
+        <item name="appColorIconPrimary">@color/blue_primary</item>
+        <item name="appColorIconAccent">@color/orange_primary</item>
+        <item name="appColorIconOnSurface">@color/gray_60</item>
+        <item name="appColorIconSecondary">@color/gray_45</item>
+        <item name="appColorIconTertiary">@color/gray_35</item>
+        <item name="appColorIconQuaternary">@color/gray_25</item>
+        <item name="appColorIconInverse">@color/white</item>
+        <item name="appColorIconOnPrimary">@color/white</item>
+        <item name="appColorIconLight">@color/white</item>
+        <item name="appColorIconDark">@color/gray_60</item>
+
+        <!-- 业务场景色 -->
+        <item name="appColorLaunch">@color/blue_primary</item>
+        <item name="appColorDialogScrim">@color/black_alpha50</item>
+        <item name="appColorDialogSurface">@color/white</item>
+        <item name="appColorToastBackground">@color/gray_97_alpha80</item>
+        <item name="appColorLoginBackground">@color/blue_primary</item>
+        <item name="appColorBottomBarOverlay">@color/gray_10_alpha80</item>
+        <item name="appColorMineBlurOverlay">@color/black_alpha5</item>
+        <item name="appColorAboutBlurOverlay">@color/black_alpha5</item>
+        <item name="appColorScrollbar">@color/black_alpha13</item>
 
     </style>
 
+    <!-- 路由专用主题：透明窗口 + 无动画，用于中间跳转 Activity -->
     <style name="AppTheme.Router">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
@@ -116,6 +137,7 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
+    <!-- 重建动画主题：透明窗口 + 导航栏透明，用于主题切换等场景 -->
     <style name="AppTheme.RecreateAnim">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
@@ -128,20 +150,14 @@
         <item name="android:windowTranslucentNavigation">true</item>
     </style>
 
+    <!-- 普通页面主题：带右进左出动画 -->
     <style name="AppTheme.Normal">
         <item name="android:windowAnimationStyle">@style/SwipeBackActivityAnimRightInAlphaOut</item>
     </style>
 
+    <!-- 登录页主题：带底部弹出动画 -->
     <style name="AppTheme.Login">
         <item name="android:windowAnimationStyle">@style/SwipeBackActivityAnimBottomInAlphaOut</item>
-    </style>
-
-    <style name="AppTheme.Starting" parent="Theme.SplashScreen">
-        <!-- 开屏背景色 -->
-        <item name="windowSplashScreenBackground">@color/color_blue</item>
-        <!-- 开屏中间显示的图标 -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/AppTheme</item>
     </style>
 
 </resources>

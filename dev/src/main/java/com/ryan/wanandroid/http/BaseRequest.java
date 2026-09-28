@@ -3,8 +3,8 @@ package com.ryan.wanandroid.http;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.wanandroid.core.receiver.LoginReceiver;
 import com.ryan.wanandroid.common.utils.UserUtils;
+import com.ryan.wanandroid.core.receiver.LoginReceiver;
 
 import java.util.List;
 

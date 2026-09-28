@@ -4,12 +4,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Environment;
 
 import androidx.core.content.FileProvider;
-
-import com.ryan.wanandroid.common.utils.AppManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -49,13 +46,9 @@ public class DownloadUtils {
         }
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            Uri apkUri = FileProvider.getUriForFile(context, AppManager.INSTANCE.getPackageName()+ ".fileprovider", file);
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
-        } else {
-            intent.setDataAndType(Uri.fromFile(file), "application/vnd.android.package-archive");
-        }
+        Uri apkUri = FileProvider.getUriForFile(context, com.ryan.dev.common.utils.AppManager.INSTANCE.getPackageName() + ".fileprovider", file);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
         context.startActivity(intent);
     }
 
@@ -86,7 +79,7 @@ public class DownloadUtils {
             try {
                 URL url = new URL(params[0]);
                 try {
-                    final String fileName = AppManager.INSTANCE.getPackageName() + ".apk";
+                    final String fileName = com.ryan.dev.common.utils.AppManager.INSTANCE.getPackageName() + ".apk";
                     String parentPath;
                     if (Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED)) {
                         parentPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath();

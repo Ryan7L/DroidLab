@@ -13,10 +13,11 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
 import androidx.core.graphics.drawable.toDrawable
+import com.ryan.dev.common.utils.AppManager
+import com.ryan.wanandroid.common.utils.AppContextHolder
 import com.ryan.wanandroid.core.web.core.view.PoolableWebView
 import com.ryan.wanandroid.core.web.core.view.WebContainer
 import com.ryan.wanandroid.core.web.wan.WebViewWrapper
-import com.ryan.wanandroid.common.utils.AppContextHolder
 
 /**
  * WebView 实例池，同时也是 [WebViewWrapper] 的创建/释放入口。
@@ -265,7 +266,7 @@ class WebViewPool private constructor(private val application: Application) {
          */
         @JvmStatic
         val instance: WebViewPool by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-            WebViewPool(AppContextHolder.applicationContext as Application)
+            WebViewPool(AppManager.app as Application)
         }
     }
 }

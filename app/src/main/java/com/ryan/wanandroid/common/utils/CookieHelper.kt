@@ -17,7 +17,7 @@ object CookieHelper {
 
      val cookieJar: PersistentCookieJar by lazy {
         NetworkConfig.getInstance().cookieJar ?: PersistentCookieJar(
-            SetCookieCache(), SharedPrefsCookiePersistor(AppContextHolder.applicationContext)
+            SetCookieCache(), SharedPrefsCookiePersistor(AppManager.app)
         )
     }
     /**

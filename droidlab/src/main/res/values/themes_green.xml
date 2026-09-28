@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 启动主题（Green）：Splash Screen → 完成后切换为 AppTheme.Green -->
+    <style name="Theme.DroidLab.Splash.Green" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/green_theme_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.Green</item>
+    </style>
+
+    <!-- 日间主题（Green）：继承 AppTheme，只覆盖品牌相关差异项。
+         品牌绿（#27AE60）与辅助绿 green_primary（#3cdc86）不同，
+         因此主题色板使用 green_theme_* 前缀避免命名冲突 -->
+    <style name="AppTheme.Green" parent="AppTheme">
+
+        <!-- ===== Material3 标准颜色 ===== -->
+        <item name="colorPrimary">@color/green_theme_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/green_theme_primary</item>
+        <item name="colorOnPrimaryContainer">@color/gray_95</item>
+
+        <item name="colorSecondary">@color/green_theme_accent</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="colorError">@color/green_theme_accent</item>
+        <item name="colorOnError">@color/white</item>
+
+        <!-- ===== 自定义语义色 ===== -->
+
+        <!-- 品牌/强调色系 -->
+        <item name="appColorPrimary">@color/green_theme_primary</item>
+        <item name="appColorPrimaryAlpha">@color/green_theme_primary_alpha60</item>
+        <item name="appColorAlert">@color/green_theme_accent</item>
+        <item name="appColorAccent">@color/green_theme_assist</item>
+
+        <!-- 自适应色（日间使用主色） -->
+        <item name="appColorAdaptive">@color/green_theme_primary</item>
+        <item name="appColorOnAdaptive">@color/white</item>
+        <item name="appColorOnAdaptiveAlpha">@color/white_alpha50</item>
+
+        <!-- 阴影 -->
+        <item name="appColorShadowPrimary">@color/green_theme_dark_alpha60</item>
+
+        <!-- 文字色系 -->
+        <item name="appColorTextPrimary">@color/green_theme_primary</item>
+        <item name="appColorTextPrimaryAlpha">@color/green_theme_primary_alpha60</item>
+        <item name="appColorTextAccent">@color/green_theme_accent</item>
+        <item name="appColorTextOnPrimary">@color/white</item>
+
+        <!-- 图标色系 -->
+        <item name="appColorIconPrimary">@color/green_theme_primary</item>
+        <item name="appColorIconAccent">@color/green_theme_accent</item>
+        <item name="appColorIconOnPrimary">@color/white</item>
+
+    </style>
+
+</resources>
