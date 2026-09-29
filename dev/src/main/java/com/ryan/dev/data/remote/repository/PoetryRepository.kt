@@ -2,7 +2,7 @@ package com.ryan.dev.data.remote.repository
 
 import com.ryan.dev.common.network.token.TokenManager
 import com.ryan.dev.data.remote.api.PoetryApi
-import com.ryan.dev.data.remote.dto.SentenceDataDto
+import com.ryan.dev.data.remote.dto.poetrydto.SentenceDataDto
 import com.ryan.dev.data.remote.response.PoetryResponse
 
 /**

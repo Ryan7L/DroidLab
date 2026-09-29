@@ -2,13 +2,13 @@ package com.ryan.dev.data.remote.api
 
 
 import com.ryan.dev.common.network.ApiService
-import com.ryan.dev.data.remote.dto.AdvertDto
-import com.ryan.dev.data.remote.dto.AppVersionDto
-import com.ryan.dev.data.remote.dto.BetaUserDto
-import com.ryan.dev.data.remote.dto.DeveloperInfoDto
-import com.ryan.dev.data.remote.dto.GrayConfigDto
-import com.ryan.dev.data.remote.dto.HomePageDto
-import com.ryan.dev.data.remote.dto.ReaderRuleDto
+import com.ryan.dev.data.remote.dto.devdto.AdvertDto
+import com.ryan.dev.data.remote.dto.devdto.AppVersionDto
+import com.ryan.dev.data.remote.dto.devdto.BetaUserDto
+import com.ryan.dev.data.remote.dto.devdto.DeveloperInfoDto
+import com.ryan.dev.data.remote.dto.devdto.GrayConfigDto
+import com.ryan.dev.data.remote.dto.devdto.HomePageDto
+import com.ryan.dev.data.remote.dto.devdto.ReaderRuleDto
 import com.ryan.dev.data.remote.dto.devdto.RecommendDto
 import com.ryan.dev.data.remote.response.DevResponse
 import retrofit2.http.GET

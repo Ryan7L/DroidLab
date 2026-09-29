@@ -1,8 +1,8 @@
 package com.ryan.dev.data.remote.api
 
 import com.ryan.dev.common.network.ApiService
-import com.ryan.dev.data.remote.dto.TrendingDto
-import com.ryan.dev.data.remote.dto.WebsiteMetaDto
+import com.ryan.dev.data.remote.dto.trendingdto.TrendingDto
+import com.ryan.dev.data.remote.dto.trendingdto.WebsiteMetaDto
 import com.ryan.dev.data.remote.dto.trendingdto.TrendingPlatform
 import com.ryan.dev.data.remote.response.TrendingResponse
 import com.ryan.dev.data.remote.response.WebsiteMetaResponse

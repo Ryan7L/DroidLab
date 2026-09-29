@@ -1,6 +1,6 @@
 package com.ryan.dev.common.base.paging
 
-import com.ryan.dev.data.remote.dto.PageDto
+import com.ryan.dev.data.remote.dto.wandto.PageDto
 
 /**
  * WanAndroid 分页页码起始约定。

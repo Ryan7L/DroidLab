@@ -1,6 +1,6 @@
 package com.ryan.wanandroid.data.remote.api
 
-import com.ryan.dev.data.remote.dto.AppVersionDto
+import com.ryan.dev.data.remote.dto.devdto.AppVersionDto
 import com.ryan.wanandroid.config.HEADER_USER_AGENT
 import com.ryan.wanandroid.core.network.ApiService
 import com.ryan.wanandroid.data.remote.dto.BetaUserDto

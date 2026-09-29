@@ -1,9 +1,9 @@
 package com.ryan.dev.data.mapper
 
-import com.ryan.dev.data.remote.dto.AppVersionDto
-import com.ryan.dev.data.remote.dto.BannerDto
+import com.ryan.dev.data.remote.dto.devdto.AppVersionDto
+import com.ryan.dev.data.remote.dto.wandto.BannerDto
 import com.ryan.dev.data.remote.dto.devdto.RecommendDto
-import com.ryan.dev.data.remote.dto.TrendingDto
+import com.ryan.dev.data.remote.dto.trendingdto.TrendingDto
 import com.ryan.dev.domain.model.AppVersionModel
 import com.ryan.dev.domain.model.BannerModel
 import com.ryan.dev.domain.model.TrendingModel

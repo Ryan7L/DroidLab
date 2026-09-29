@@ -1,7 +1,7 @@
 package com.ryan.dev.data.remote.api
 
 import com.ryan.dev.common.network.ApiService
-import com.ryan.dev.data.remote.dto.SentenceDataDto
+import com.ryan.dev.data.remote.dto.poetrydto.SentenceDataDto
 import com.ryan.dev.data.remote.response.PoetryResponse
 import retrofit2.http.GET
 

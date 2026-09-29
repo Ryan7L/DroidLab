@@ -1,4 +1,4 @@
-package com.ryan.dev.data.remote.dto
+package com.ryan.dev.data.remote.dto.wandto
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement

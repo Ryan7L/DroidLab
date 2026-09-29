@@ -2,7 +2,7 @@ package com.ryan.wanandroid.data.remote.response
 
 import com.ryan.dev.common.base.BaseRepository
 import com.ryan.dev.data.remote.api.ApiManager
-import com.ryan.dev.data.remote.dto.AppVersionDto
+import com.ryan.dev.data.remote.dto.devdto.AppVersionDto
 import com.ryan.dev.data.remote.response.toWanResponse
 import com.ryan.dev.utils.session.UserSessionManager
 

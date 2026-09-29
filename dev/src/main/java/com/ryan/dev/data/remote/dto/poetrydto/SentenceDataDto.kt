@@ -1,4 +1,4 @@
-package com.ryan.dev.data.remote.dto
+package com.ryan.dev.data.remote.dto.poetrydto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
