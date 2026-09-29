@@ -22,7 +22,7 @@ import com.ryan.dev.common.ext.dimension.dpToPxInt
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.utils.CookieHelper
 import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.core.web.core.WebViewCallbackManager
 import com.ryan.wanandroid.core.web.core.model.HitResult
 import com.ryan.wanandroid.core.web.core.plugin.WebViewPluginDispatcher

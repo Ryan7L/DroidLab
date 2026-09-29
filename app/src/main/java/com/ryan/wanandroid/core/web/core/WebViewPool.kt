@@ -17,6 +17,7 @@ import com.ryan.wanandroid.core.web.core.view.PoolableWebView
 import com.ryan.wanandroid.core.web.core.view.WebContainer
 import com.ryan.wanandroid.core.web.wan.WebViewWrapper
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 
 /**
  * WebView 实例池，同时也是 [WebViewWrapper] 的创建/释放入口。

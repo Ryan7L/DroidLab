@@ -5,7 +5,7 @@ import com.ryan.wanandroid.core.network.ApiService
 import com.ryan.wanandroid.data.remote.dto.AppVersionDto
 import com.ryan.wanandroid.data.remote.dto.BetaUserDto
 import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto
-import com.ryan.wanandroid.data.remote.dto.ThemeDto
+import com.ryan.wanandroid.data.remote.dto.ThemeConfigDto
 import com.ryan.wanandroid.data.remote.response.WanResponse
 import retrofit2.http.GET
 import retrofit2.http.Headers
@@ -23,7 +23,7 @@ interface DeveloperApi : ApiService {
     suspend fun getBetaUsers(): WanResponse<List<BetaUserDto>>
     @GET("config/config.json")
     @Headers(HEADER_USER_AGENT)
-    suspend fun getThemeConfig(): WanResponse<ThemeDto>
+    suspend fun getThemeConfig(): WanResponse<ThemeConfigDto>
     @GET("advert/recommend.json")
     @Headers(HEADER_USER_AGENT)
     suspend fun getBanner(): WanResponse<DeveloperBannerDto>

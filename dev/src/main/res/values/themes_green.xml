@@ -30,6 +30,7 @@
         <!-- 品牌/强调色系 -->
         <item name="appColorPrimary">@color/green_theme_primary</item>
         <item name="appColorPrimaryAlpha">@color/green_theme_primary_alpha60</item>
+        <item name="appColorPrimaryDark">@color/green_theme_dark</item>
         <item name="appColorAlert">@color/green_theme_accent</item>
         <item name="appColorAccent">@color/green_theme_assist</item>
 

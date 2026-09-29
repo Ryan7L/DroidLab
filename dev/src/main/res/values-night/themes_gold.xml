@@ -22,6 +22,7 @@
         <!-- 品牌/强调色系 -->
         <item name="appColorPrimary">@color/gold_primary</item>
         <item name="appColorPrimaryAlpha">@color/gold_primary_alpha60</item>
+        <item name="appColorPrimaryDark">@color/gold_dark</item>
         <item name="appColorAlert">@color/gold_accent</item>
         <item name="appColorAccent">@color/gold_assist</item>
 

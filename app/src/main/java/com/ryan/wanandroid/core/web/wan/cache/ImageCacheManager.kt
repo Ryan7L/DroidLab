@@ -7,6 +7,7 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.ryan.wanandroid.core.web.core.cache.fileExtensionOrNull
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
 

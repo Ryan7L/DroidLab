@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 import com.ryan.wanandroid.feature.mine.ui.activity.SettingActivity
 import com.ryan.wanandroid.feature.home.ui.activity.UserPageActivity
 import com.ryan.wanandroid.feature.main.ui.activity.ArticleListActivity

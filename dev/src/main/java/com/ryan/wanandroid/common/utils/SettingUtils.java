@@ -18,7 +18,6 @@ import java.util.List;
 public class SettingUtils {
 
     private static final String SP_NAME = "setting";
-    private static final String KEY_THEME_MODE = "KEY_THEME_MODE";
     private static final String KEY_SHOW_READ_LATER = "KEY_SHOW_READ_LATER";
     private static final String KEY_SHOW_READ_LATER_NOTIFICATION = "KEY_SHOW_READ_LATER_NOTIFICATION";
     private static final String KEY_SHOW_READ_RECORD = "KEY_SHOW_READ_RECORD";
@@ -38,7 +37,6 @@ public class SettingUtils {
 
     private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
 
-    private ThemeMode mThemeMode = ThemeMode.SYSTEM;
     private boolean mShowReadLaterNotification = true;
     private boolean mShowQA = false;
     private boolean mShowTop = true;
@@ -58,7 +56,6 @@ public class SettingUtils {
     }
 
     private SettingUtils() {
-        mThemeMode = ThemeMode.fromModeId(mSPUtils.get(KEY_THEME_MODE, mThemeMode.getModeId()));
         mShowReadLaterNotification = mSPUtils.get(KEY_SHOW_READ_LATER_NOTIFICATION, mShowReadLaterNotification);
         mShowQA = mSPUtils.get(KEY_SHOW_QA, mShowQA);
         mShowTop = mSPUtils.get(KEY_SHOW_TOP, mShowTop);
@@ -89,15 +86,6 @@ public class SettingUtils {
             }
             mSPUtils.save(KEY_HOST_BLACK, gson.toJson(mHostBlack));
         }
-    }
-
-    public void setThemeMode(@NonNull ThemeMode themeMode) {
-        mThemeMode = themeMode;
-        mSPUtils.save(KEY_THEME_MODE, themeMode.getModeId());
-    }
-
-    public ThemeMode getThemeMode() {
-        return mThemeMode;
     }
 
     public void setShowReadLaterNotification(boolean showReadLaterNotification) {

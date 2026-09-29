@@ -32,7 +32,8 @@ import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.ScrollTop
 import com.ryan.wanandroid.common.utils.SettingUtils
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.dev.utils.ThemeManager
+import com.ryan.wanandroid.domain.model.ThemeConfig
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import com.ryan.wanandroid.common.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.common.utils.listener.OnClickListener2
@@ -45,7 +46,6 @@ import com.ryan.wanandroid.core.image.transformation.BlurTransformation
 import com.ryan.wanandroid.core.router.Router
 import com.ryan.wanandroid.databinding.FragmentHomeBinding
 import com.ryan.wanandroid.domain.model.BannerModel
-import com.ryan.wanandroid.domain.model.ThemeModel
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.CollectionEvent
@@ -384,16 +384,14 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     
     private fun showWebDialog(position: Int) {
         mWebDialog = WebDialog.create(context, null, mAdapter.articleData, position).apply {
-            setOnPageChangedListener(object : WebDialog.OnPageChangedListener {
-                override fun onPageChanged(pos: Int, data: ArticleBean) {
-                    val headerCount = mAdapter.headerLayoutCount
-                    var currItemPos =
-                        mAdapter.data.indexOfFirst { it is ArticleBean && it.id == data.id }
-                            .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
-                    currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
-                    vb.rv.smoothScrollToPosition(currItemPos)
-                }
-            })
+            setOnPageChangedListener { pos, data ->
+                val headerCount = mAdapter.headerLayoutCount
+                var currItemPos =
+                    mAdapter.data.indexOfFirst { it is ArticleBean && it.id == data.id }
+                        .takeIf { it >= 0 }?.let { it + headerCount } ?: 0
+                currItemPos = currItemPos.coerceIn(0, mAdapter.itemCount - 1)
+                vb.rv.smoothScrollToPosition(currItemPos)
+            }
             addOnDismissListener(object : Layer.OnDismissListener {
                 override fun onPreDismiss(layer: Layer) {}
                 override fun onPostDismiss(layer: Layer) {
@@ -405,7 +403,7 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     }
     
     override fun loadData() {
-        val themeModel: ThemeModel = ThemeManager.themeModel
+        val themeModel = ThemeConfig.current
         val event = if (themeModel.enableAtNow) {
             HomeActionBarEvent(
                 themeModel.homePageTitle,

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 import java.io.File
 
 /**

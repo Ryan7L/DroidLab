@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.ryan.wanandroid.common.ext.clearCacheDir
 import com.ryan.wanandroid.common.ext.getCacheDirSize
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.http.WanCache

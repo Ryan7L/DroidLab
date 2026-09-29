@@ -6,6 +6,7 @@ import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.ryan.dev.common.network.NetworkConfig
 import com.ryan.dev.common.network.interceptor.TokenInterceptor
 import com.ryan.dev.common.network.token.TokenManager
+import com.ryan.wanandroid.http.WanCache
 import okhttp3.logging.HttpLoggingInterceptor
 
 /**
@@ -18,7 +19,6 @@ class NetworkConfigInitializer : Initializer<Unit> {
     
     override fun create(context: Context) {
         val tokenManager = TokenManager(context)
-        
         NetworkConfig.init {
             cookieJar(
                 com.ryan.dev.common.network.cookie.PersistentCookieJar(
@@ -34,18 +34,8 @@ class NetworkConfigInitializer : Initializer<Unit> {
             logLevel(HttpLoggingInterceptor.Level.BODY)
             debug(true)
         }
+        WanCache.init()
         
-//        com.ryan.wanandroid.core.network.NetworkConfig.init {
-//            cookieJar(
-//                com.franmontiel.persistentcookiejar.PersistentCookieJar(
-//                    SetCookieCache(),
-//                    com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor(
-//                        context
-//                    )
-//                )
-//            )
-//            logLevel(HttpLoggingInterceptor.Level.BASIC)
-//        }
     }
     
     override fun dependencies(): List<Class<out Initializer<*>>> =

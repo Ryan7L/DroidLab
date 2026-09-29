@@ -7,7 +7,7 @@ import com.ryan.wanandroid.data.remote.dto.AppVersionDto
 import com.ryan.wanandroid.data.remote.dto.AuthDto
 import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto
 import com.ryan.wanandroid.data.remote.dto.PoetryDataDto
-import com.ryan.wanandroid.data.remote.dto.ThemeDto
+import com.ryan.wanandroid.data.remote.dto.ThemeConfigDto
 import com.ryan.wanandroid.data.remote.dto.TrendingDto
 import com.ryan.wanandroid.data.remote.dto.WanBannerDto
 import com.ryan.wanandroid.data.remote.response.PoetryResponse
@@ -18,7 +18,7 @@ import com.ryan.wanandroid.domain.model.AuthModel
 import com.ryan.wanandroid.domain.model.BannerModel
 import com.ryan.wanandroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.domain.model.ReadingRecordModel
-import com.ryan.wanandroid.domain.model.ThemeModel
+import com.ryan.wanandroid.domain.model.ThemeConfigModel
 import com.ryan.wanandroid.domain.model.TrendingModel
 
 fun AppVersionDto.toModel() = AppVersionModel(
@@ -33,10 +33,23 @@ fun AppVersionDto.toModel() = AppVersionModel(
     time = time
 )
 
-fun ThemeDto.toModel(testTheme: String? = null, enable: Boolean? = null) =
-    ThemeModel(
+/**
+ * ThemeDto.theme 是服务端下发的字符串（"red"/"green"/"gold"/"pink"/""等），
+ * ThemeModel.theme 已改为 Int（对应 ThemeSkin.code）。
+ * 在此处做转换，保持 ThemeManager / GrayFilterManager 不依赖字符串。
+ */
+private fun themeNameToCode(name: String?): Int = when (name?.trim()?.lowercase()) {
+    "red" -> 1
+    "green" -> 2
+    "gold" -> 3
+    "pink" -> 4
+    else -> 0  // "default" / "" / null / 未知值 → 默认皮肤
+}
+
+fun ThemeConfigDto.toModel(testTheme: String? = null, enable: Boolean? = null) =
+    ThemeConfigModel(
         grayEnable = grayEnable,
-        theme = testTheme ?: theme,
+        theme = themeNameToCode(testTheme ?: theme),
         homePageTitle = homePageTitle ?: "首页",
         actionBarBgColor = actionBarBgColor,
         actionBarBgImageUrl = actionBarBgImageUrl,
@@ -51,7 +64,6 @@ fun ThemeDto.toModel(testTheme: String? = null, enable: Boolean? = null) =
                 DateRangeEntity.parse(enableAtDate)?.any { it.containsNow() } ?: false
             }
         }
-    
     )
 
 /**

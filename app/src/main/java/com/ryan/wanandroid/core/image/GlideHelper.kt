@@ -23,6 +23,7 @@ import com.bumptech.glide.request.transition.Transition
 import com.ryan.wanandroid.core.image.progress.OnProgressListener
 import com.ryan.wanandroid.core.image.progress.ProgressInterceptor
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 
 /**
  * Glide 图片加载框架的帮助类（Kotlin 版）

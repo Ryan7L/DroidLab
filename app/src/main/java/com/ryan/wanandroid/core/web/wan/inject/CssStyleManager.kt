@@ -11,6 +11,7 @@ import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.getFromNet
 import com.ryan.wanandroid.core.web.wan.inject.CssStyleManager.memoryCache
 import com.ryan.wanandroid.common.ext.filesDirectory
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 import com.ryan.wanandroid.config.Constant
 import com.ryan.wanandroid.http.DeveloperHostInterceptor
 import java.io.File

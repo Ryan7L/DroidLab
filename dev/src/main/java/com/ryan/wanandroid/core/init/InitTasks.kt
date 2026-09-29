@@ -1,153 +1,145 @@
-package com.ryan.wanandroid.core.init
-
-//import per.goweii.ponyo.crash.Crash
-import android.app.Application
-import com.ryan.dev.common.utils.ActivityStackManager
-import com.ryan.wanandroid.common.utils.CookieHelper
-import com.ryan.wanandroid.common.utils.ThemeManager
-import com.ryan.wanandroid.common.utils.UserUtils
-import com.ryan.wanandroid.common.utils.listener.SimpleCallback
-import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
-import com.ryan.wanandroid.core.web.wan.cache.ReadingModeManager
-import com.ryan.wanandroid.http.RxHttpRequestSetting
-import com.ryan.wanandroid.http.WanCache
-import com.scwang.smart.refresh.footer.ClassicsFooter
-import com.scwang.smart.refresh.layout.SmartRefreshLayout
-import per.goweii.rxhttp.core.RxHttp
-import per.goweii.swipeback.SwipeBack
-import per.goweii.swipeback.SwipeBackDirection
-
-/**
- * @author CuiZhen
- * @date 2020/2/20
- */
-
-class SmartRefreshInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        SmartRefreshLayout.setDefaultRefreshHeaderCreator { context, _ ->
-            PoetryRefreshHeader(
-                context
-            )
-        }
-        SmartRefreshLayout.setDefaultRefreshFooterCreator { context, _ -> ClassicsFooter(context) }
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
-
-
-class NightModeInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        ThemeManager.applyThemeMode(application)
-        ActivityStackManager.addListener(onCreated = { activity, bundle->
-            val themeId = ThemeManager.getThemeStyleId()
-            if (themeId > 0) {
-                activity.setTheme(themeId)
-            }
-        })
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
-class SwipeBackInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        SwipeBack.getInstance().init(application)
-        SwipeBack.getInstance().swipeBackDirection = SwipeBackDirection.RIGHT
-        SwipeBack.getInstance().swipeBackTransformer = null
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
-
-class RxHttpInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        RxHttp.init(application)
-        RxHttp.initRequest(RxHttpRequestSetting(CookieHelper.cookieJar))
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
-
-
-class WanCacheInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        WanCache.init()
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
-
-class CoreInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-        CoreInit.getInstance().onGoLoginCallback = SimpleCallback { data ->
-            UserUtils.getInstance().doIfLogin(data)
-        }
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
-
-class CrashInitTask : SyncInitTask() {
-    override fun init(application: Application) {
-//        Crash.initialize(application)
-//        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.feature.main.ui.activity.CrashActivity::class.java)
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return false
-    }
-    
-    override fun level(): Int {
-        return 0
-    }
-}
-
-class ReadingModeTask : AsyncInitTask() {
-    override fun init(application: Application) {
-        ReadingModeManager.setup()
-    }
-    
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-    
-    override fun level(): Int {
-        return 3
-    }
-}
+//package com.ryan.wanandroid.core.init
+//
+////import per.goweii.ponyo.crash.Crash
+//import android.app.Application
+//import com.ryan.wanandroid.common.utils.CookieHelper
+//import com.ryan.wanandroid.common.utils.UserUtils
+//import com.ryan.wanandroid.common.utils.listener.SimpleCallback
+//import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
+//import com.ryan.wanandroid.core.web.wan.cache.ReadingModeManager
+//import com.ryan.wanandroid.http.RxHttpRequestSetting
+//import com.ryan.wanandroid.http.WanCache
+//import com.scwang.smart.refresh.footer.ClassicsFooter
+//import com.scwang.smart.refresh.layout.SmartRefreshLayout
+//import per.goweii.rxhttp.core.RxHttp
+//import per.goweii.swipeback.SwipeBack
+//import per.goweii.swipeback.SwipeBackDirection
+//
+///**
+// * @author CuiZhen
+// * @date 2020/2/20
+// */
+//
+//class SmartRefreshInitTask : SyncInitTask() {
+//    override fun init(application: Application) {
+//        SmartRefreshLayout.setDefaultRefreshHeaderCreator { context, _ ->
+//            PoetryRefreshHeader(
+//                context
+//            )
+//        }
+//        SmartRefreshLayout.setDefaultRefreshFooterCreator { context, _ -> ClassicsFooter(context) }
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return true
+//    }
+//
+//    override fun level(): Int {
+//        return 0
+//    }
+//}
+//
+//
+//class NightModeInitTask : SyncInitTask() {
+//    override fun init(application: Application) {
+//        com.ryan.dev.utils.ThemeManager.init(application)
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return true
+//    }
+//
+//    override fun level(): Int {
+//        return 0
+//    }
+//}
+//class SwipeBackInitTask : SyncInitTask() {
+//    override fun init(application: Application) {
+//        SwipeBack.getInstance().init(application)
+//        SwipeBack.getInstance().swipeBackDirection = SwipeBackDirection.RIGHT
+//        SwipeBack.getInstance().swipeBackTransformer = null
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return true
+//    }
+//
+//    override fun level(): Int {
+//        return 0
+//    }
+//}
+//
+//class RxHttpInitTask : SyncInitTask() {
+//    override fun init(application: Application) {
+//        RxHttp.init(application)
+//        RxHttp.initRequest(RxHttpRequestSetting(CookieHelper.cookieJar))
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return true
+//    }
+//
+//    override fun level(): Int {
+//        return 0
+//    }
+//}
+//
+//
+//class WanCacheInitTask : SyncInitTask() {
+//    override fun init(application: Application) {
+//        WanCache.init()
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return true
+//    }
+//
+//    override fun level(): Int {
+//        return 0
+//    }
+//}
+//
+//class CoreInitTask : SyncInitTask() {
+//    override fun init(application: Application) {
+//        CoreInit.getInstance().onGoLoginCallback = SimpleCallback { data ->
+//            UserUtils.getInstance().doIfLogin(data)
+//        }
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return true
+//    }
+//
+//    override fun level(): Int {
+//        return 0
+//    }
+//}
+//
+//class CrashInitTask : SyncInitTask() {
+//    override fun init(application: Application) {
+////        Crash.initialize(application)
+////        Crash.setCrashActivity(_root_ide_package_.com.ryan.wanandroid.feature.main.ui.activity.CrashActivity::class.java)
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return false
+//    }
+//
+//    override fun level(): Int {
+//        return 0
+//    }
+//}
+//
+//class ReadingModeTask : AsyncInitTask() {
+//    override fun init(application: Application) {
+//        ReadingModeManager.setup()
+//    }
+//
+//    override fun onlyMainProcess(): Boolean {
+//        return true
+//    }
+//
+//    override fun level(): Int {
+//        return 3
+//    }
+//}

@@ -28,6 +28,7 @@
         <!-- 品牌/强调色系 -->
         <item name="appColorPrimary">@color/pink_primary</item>
         <item name="appColorPrimaryAlpha">@color/pink_primary_alpha60</item>
+        <item name="appColorPrimaryDark">@color/pink_dark</item>
         <item name="appColorAlert">@color/pink_accent</item>
         <item name="appColorAccent">@color/pink_assist</item>
 

@@ -35,7 +35,7 @@ import com.ryan.wanandroid.common.utils.GuideSPUtils
 import com.ryan.wanandroid.common.utils.ImageLoader
 import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.SettingUtils
-import com.ryan.wanandroid.common.utils.ThemeManager
+import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import com.ryan.wanandroid.core.ad.BannerAdProvider
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity

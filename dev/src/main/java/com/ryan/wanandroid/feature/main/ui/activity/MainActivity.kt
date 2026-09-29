@@ -8,7 +8,6 @@ import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -16,19 +15,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.viewpager.widget.ViewPager
-import com.ryan.dev.common.utils.ActivityStackManager
-import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.utils.ThemeManager
-import com.ryan.wanandroid.data.local.WanDb
-import com.ryan.wanandroid.data.local.entity.BookmarkEntity
-import com.ryan.wanandroid.data.local.entity.ReadingRecordEntity
+import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.data.repository.MainRepository
 import com.ryan.wanandroid.databinding.ActivityMainBinding
-import com.ryan.wanandroid.domain.model.ThemeModel
+import com.ryan.wanandroid.domain.model.ThemeConfigModel
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
@@ -85,7 +78,6 @@ open class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             ThemeManager.clearInstallPending()
         }
-        initWindowConfig()
         setContentView(vb.vp)
         initViews()
         loadData()
@@ -100,12 +92,6 @@ open class MainActivity : AppCompatActivity() {
                 addObserver(this)
             }
         }
-    }
-    
-    private fun initWindowConfig() {
-        window.setBackgroundDrawable(
-            ResUtils.getThemeColor(this, R.attr.appColorBackground).toDrawable()
-        )
     }
     
     private fun initViews() {
@@ -139,31 +125,6 @@ open class MainActivity : AppCompatActivity() {
                 }
             }
         })
-        //TODO: TEST
-        lifecycleScope.launch {
-            val bookmarkList = mutableListOf<BookmarkEntity>()
-            val readingRecordList = mutableListOf<ReadingRecordEntity>()
-            repeat(100) {
-                bookmarkList.add(
-                    BookmarkEntity(
-                        it.toString(), it.toString(), System.currentTimeMillis()
-                    )
-                )
-                readingRecordList.add(
-                    ReadingRecordEntity(
-                        it.toString(),
-                        it.toString(),
-                        System.currentTimeMillis(),
-                        System.currentTimeMillis(),
-                        it
-                    )
-                )
-            }
-            WanDb.db().bookmarkDao().insertAll(
-                bookmarkList
-            )
-            WanDb.db().readingRecordDao().insertAll(readingRecordList)
-        }
     }
     
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -215,9 +176,6 @@ open class MainActivity : AppCompatActivity() {
                 getConfigSuccess(data)
             }
         }
-        vm.themeChangedEvent.collectIn(scope) {
-            ActivityStackManager.recreateAll()
-        }
         vm.adEvent.collectIn(scope) {
             it.onSuccess { data -> startupCoordinator.onAdvertSuccess(data) }
                 .onFailure { startupCoordinator.onAdvertFailed() }
@@ -228,14 +186,14 @@ open class MainActivity : AppCompatActivity() {
         }
     }
     
-    private fun getConfigSuccess(themeModel: ThemeModel) {
-        if (themeModel.enableAtNow) {
+    private fun getConfigSuccess(themeConfigModel: ThemeConfigModel) {
+        if (themeConfigModel.enableAtNow) {
             HomeActionBarEvent(
-                themeModel.homePageTitle,
-                themeModel.actionBarBgColor,
-                themeModel.actionBarBgImageUrl,
-                themeModel.secondFloorBgImageUrl,
-                themeModel.secondFloorBgImageBlurPercent
+                themeConfigModel.homePageTitle,
+                themeConfigModel.actionBarBgColor,
+                themeConfigModel.actionBarBgImageUrl,
+                themeConfigModel.secondFloorBgImageUrl,
+                themeConfigModel.secondFloorBgImageBlurPercent
             ).postSticky()
         } else {
             HomeActionBarEvent().postSticky()

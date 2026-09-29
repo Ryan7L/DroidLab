@@ -2,10 +2,10 @@
 <resources>
 
     <!-- ===== 品牌色（Red） ===== -->
-    <color name="red_primary">#FF4242</color>
-    <color name="red_primary_alpha60">#99FF4242</color>
-    <color name="red_light">#FF677B</color>
-    <color name="red_light_alpha5">#11FF877A</color>
+    <color name="red_primary">#FF6B6B</color>
+    <color name="red_primary_alpha60">#99FF6B6B</color>
+    <color name="red_light">#FF8A9A</color>
+    <color name="red_light_alpha5">#11FF8A9A</color>
     <color name="red_dark">#AF372A</color>
     <color name="red_dark_alpha60">#99AF372A</color>
     <color name="red_accent">#C8A753</color>
@@ -21,8 +21,8 @@
     <color name="gold_assist">#3DF48B</color>
 
     <!-- ===== 品牌色（Green theme） ===== -->
-    <color name="green_theme_primary">#3DF48B</color>
-    <color name="green_theme_primary_alpha60">#993DF48B</color>
+    <color name="green_theme_primary">#5AE89A</color>
+    <color name="green_theme_primary_alpha60">#995AE89A</color>
     <color name="green_theme_light_alpha5">#1173F8AB</color>
     <color name="green_theme_dark">#2CA861</color>
     <color name="green_theme_dark_alpha60">#992CA861</color>

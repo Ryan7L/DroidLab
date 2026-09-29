@@ -60,4 +60,7 @@ object ApiManager {
         }
         PoetryRepository(poetryApi, tokenManager)
     }
+    val developerApi: DeveloperApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        createApi(POETRY_HOST)
+    }
 }

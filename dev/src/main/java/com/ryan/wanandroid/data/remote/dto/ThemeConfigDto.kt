@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
  *
  */
 @Serializable
-data class ThemeDto(
+data class ThemeConfigDto(
     @SerialName("grayFilter")
     val grayEnable: Boolean,
     val theme: String,

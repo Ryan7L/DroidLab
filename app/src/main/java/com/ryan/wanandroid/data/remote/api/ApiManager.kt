@@ -4,6 +4,7 @@ import com.ryan.wanandroid.core.network.ApiService
 import com.ryan.wanandroid.core.network.NetworkConfig
 import com.ryan.wanandroid.core.network.RetrofitClient
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 import okhttp3.logging.HttpLoggingInterceptor
 
 private const val POETRY_HOST = "POETRY_HOST"

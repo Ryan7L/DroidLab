@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.common.ext
 
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 
 /**
  * 复制字符串到剪贴板

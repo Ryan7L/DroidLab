@@ -4,6 +4,7 @@ import com.jakewharton.disklrucache.DiskLruCache
 import com.ryan.wanandroid.common.ext.cacheDirectory
 import com.ryan.wanandroid.common.ext.md5
 import com.ryan.wanandroid.common.utils.AppContextHolder
+import com.ryan.wanandroid.common.utils.AppManager
 import java.io.File
 import java.io.IOException
 
