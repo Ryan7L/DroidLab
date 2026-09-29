@@ -14,7 +14,6 @@ import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.utils.biometric.BiometricHelper
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityQuickLoginBinding
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.feature.login.vm.QuickAuthViewModel
 import com.ryan.wanandroid.model.LoginInfoEntity
 import com.ryan.wanandroid.model.UserEntity
@@ -182,7 +181,6 @@ class QuickLoginActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
     }
     
     private fun loginSuccess(data: UserEntity) {
-        LoginEvent(true).post()
         finishWithSuccess()
     }
     

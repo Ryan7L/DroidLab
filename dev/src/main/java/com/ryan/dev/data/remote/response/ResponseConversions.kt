@@ -65,3 +65,9 @@ fun <T> WebsiteMetaResponse<T>.toWanResponse(): WanResponse<T> = WanResponse(
     code = if (status == "200") 0 else -1,
     message = msg
 )
+
+fun<T> DevResponse<T>.toWanResponse(): WanResponse<T> = WanResponse(
+    data = data,
+    code = code,
+    message = msg
+)

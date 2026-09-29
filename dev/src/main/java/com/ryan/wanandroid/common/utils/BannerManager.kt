@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.common.utils
 
 import android.util.Log
+import com.ryan.dev.domain.model.BannerModel
 import com.ryan.wanandroid.data.remote.api.ApiManager
 import com.ryan.wanandroid.data.repository.BannerRepository
-import com.ryan.wanandroid.domain.model.BannerModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

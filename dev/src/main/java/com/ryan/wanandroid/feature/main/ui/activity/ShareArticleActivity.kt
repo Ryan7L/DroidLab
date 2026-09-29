@@ -13,7 +13,7 @@ import com.ryan.wanandroid.common.ext.hideKeyboard
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
-import com.ryan.wanandroid.common.utils.UserUtils
+import com.ryan.dev.utils.session.LoginGate
 import com.ryan.wanandroid.common.utils.listener.OnClickListener2
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.web.core.WebViewPool
@@ -48,7 +48,7 @@ class ShareArticleActivity : BaseMvvmActivity() {
         
         @JvmStatic
         fun start(context: Context, title: String, link: String) {
-            if (!UserUtils.getInstance().doIfLogin(context)) return
+            if (!LoginGate.requireLogin(context)) return
             val intent = Intent(context, ShareArticleActivity::class.java).apply {
                 putExtra("title", title)
                 putExtra("link", link)

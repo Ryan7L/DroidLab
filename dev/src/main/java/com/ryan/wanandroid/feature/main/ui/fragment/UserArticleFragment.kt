@@ -21,7 +21,6 @@ import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentUserArticleBinding
 import com.ryan.wanandroid.event.ArticleShareEvent
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.feature.main.ui.activity.ShareArticleActivity
 import com.ryan.wanandroid.feature.main.vm.UserArticleViewModel
@@ -60,9 +59,8 @@ class UserArticleFragment : BaseMvvmFragment(), ScrollTop {
         mAdapter.notifyCollectionEvent(event)
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onLoginEvent(event: LoginEvent) {
-        if (event.isLogin) {
+    override fun onLoginStateChanged(loggedIn: Boolean) {
+        if (loggedIn) {
             currPage = PAGE_START
             getProjectArticleList(true)
         } else {

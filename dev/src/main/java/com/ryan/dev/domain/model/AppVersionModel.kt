@@ -1,4 +1,4 @@
-package com.ryan.wanandroid.domain.model
+package com.ryan.dev.domain.model
 
 data class AppVersionModel(
     /** 新版本 APK 主下载地址 */

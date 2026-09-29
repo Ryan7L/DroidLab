@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseViewHolder
 import com.chad.library.adapter.base.entity.MultiItemEntity
 import com.ryan.dev.common.ext.dimension.dpToPx
+import com.ryan.dev.domain.model.BannerModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.gone
@@ -45,12 +46,10 @@ import com.ryan.wanandroid.core.image.GlideHelper
 import com.ryan.wanandroid.core.image.transformation.BlurTransformation
 import com.ryan.wanandroid.core.router.Router
 import com.ryan.wanandroid.databinding.FragmentHomeBinding
-import com.ryan.wanandroid.domain.model.BannerModel
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.CollectionEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.feature.book.ui.fragment.BookFragment
 import com.ryan.wanandroid.feature.home.ui.activity.SearchActivity
@@ -135,10 +134,9 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
         }
     }
     
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onLoginEvent(event: LoginEvent) {
+    override fun onLoginStateChanged(loggedIn: Boolean) {
         if (isDetached) return
-        if (event.isLogin) {
+        if (loggedIn) {
             if (SettingUtils.getInstance().isShowTop) {
                 vm.getTopArticleList(true)
             }

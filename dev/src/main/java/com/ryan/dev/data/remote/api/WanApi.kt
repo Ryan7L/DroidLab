@@ -13,9 +13,9 @@ import com.ryan.dev.data.remote.dto.NaviDto
 import com.ryan.dev.data.remote.dto.PageDto
 import com.ryan.dev.data.remote.dto.ShareArticlesDto
 import com.ryan.dev.data.remote.dto.ToolDto
-import com.ryan.dev.data.remote.dto.UserInfoDto
 import com.ryan.dev.common.base.paging.PageStart
 import com.ryan.dev.common.base.paging.WanPagingCursor
+import com.ryan.dev.data.remote.dto.wandto.UserInfoDto
 import com.ryan.dev.data.remote.response.WanResponse
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded

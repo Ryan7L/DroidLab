@@ -23,7 +23,6 @@ import com.ryan.wanandroid.common.utils.KeyboardOverlapHelper
 import com.ryan.wanandroid.common.utils.ParallaxHelper
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.feature.login.vm.AuthResult
 import com.ryan.wanandroid.feature.login.vm.AuthViewModel
 import com.ryan.wanandroid.model.LoginInfoEntity
@@ -231,7 +230,6 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
     
     private fun loginSuccess(data: AuthResult) {
         vb.submit.showSucceed()
-        LoginEvent(true).post()
         if (data.isBiometric) {
             finish()
         } else {
@@ -241,7 +239,6 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
     
     private fun registerSuccess(data: AuthResult) {
         vb.submit.showSucceed()
-        LoginEvent(true).post()
         tryOpenLoginByBiometric(data.userName, data.pwd)
     }
     

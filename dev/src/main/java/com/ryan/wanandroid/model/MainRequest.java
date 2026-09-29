@@ -3,10 +3,10 @@ package com.ryan.wanandroid.model;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
+import com.ryan.dev.domain.model.AppVersionModel;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.utils.ResUtils;
-import com.ryan.wanandroid.common.utils.UserUtils;
-import com.ryan.wanandroid.domain.model.AppVersionModel;
+import com.ryan.dev.utils.session.UserSessionManager;
 import com.ryan.wanandroid.http.BaseRequest;
 import com.ryan.wanandroid.http.RequestCallback;
 import com.ryan.wanandroid.http.RequestListener;
@@ -65,9 +65,9 @@ public class MainRequest extends BaseRequest {
             @Override
             public void onSuccess(int code, List<BetaUserBean> data) {
                 boolean isBetaUser = false;
-                if (UserUtils.getInstance().isLogin()) {
+                if (UserSessionManager.get().isLoggedIn()) {
                     for (BetaUserBean betaUserBean : data) {
-                        if (betaUserBean.getUserId() == UserUtils.getInstance().getWanId()) {
+                        if (betaUserBean.getUserId() == UserSessionManager.get().getWanId()) {
                             isBetaUser = true;
                             break;
                         }

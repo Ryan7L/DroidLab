@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import com.ryan.dev.common.utils.AppManager
+import com.ryan.dev.domain.model.AppVersionModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.TipDialog
 import com.ryan.wanandroid.common.dialog.UpdateDialog
@@ -25,7 +26,6 @@ import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import com.ryan.wanandroid.common.widget.LogoAnimView
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAboutBinding
-import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.feature.main.dialog.CardShareDialog
 import com.ryan.wanandroid.feature.main.dialog.DownloadDialog
 import com.ryan.wanandroid.feature.mine.vm.AboutViewModel
@@ -140,7 +140,7 @@ class AboutActivity : BaseMvvmActivity() {
     
     private fun updateSuccess(data: AppVersionModel, updateType: Int) {
 //        LogUtils.i("AboutActivity", "updateSuccess")
-        if (AppUpdateManager.isNewest(data)) {
+        if (AppUpdateManager.isRemoteNewer(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.appColorTextPrimary))
             tv_update.text = getString(R.string.discover_the_new_version_tips, data.versionName)
             when (updateType) {
@@ -163,7 +163,7 @@ class AboutActivity : BaseMvvmActivity() {
     
     private fun betaUpdateSuccess(data: AppVersionModel, updateType: Int) {
 //        LogUtils.i("AboutActivity", "betaUpdateSuccess")
-        if (AppUpdateManager.isNewest(data)) {
+        if (AppUpdateManager.isRemoteNewer(data)) {
             tv_update.setTextColor(ResUtils.getThemeColor(this, R.attr.appColorTextAccent))
             tv_update.text =
                 getString(R.string.discover_the_closed_beta_version_tips, data.versionName)

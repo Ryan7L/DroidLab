@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.feature.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.MineRequest
 import com.ryan.wanandroid.model.UserInfoBean
@@ -55,7 +55,7 @@ class MineViewModel: BaseViewModel() {
     }
 
     fun getMessageUnreadCount() {
-        if (!UserUtils.getInstance().isLogin()) {
+        if (!UserSessionManager.get().isLoggedIn) {
             viewModelScope.launch {
                 _unreadMsgCountState.value = 0
             }

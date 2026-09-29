@@ -13,11 +13,11 @@ import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.utils.ImageLoader
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.wanandroid.common.utils.UserUtils
+import com.ryan.dev.utils.session.UserSessionManager
+import com.ryan.dev.utils.session.requireLogin
 import com.ryan.wanandroid.config.Config
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentMineBinding
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.MessageCountEvent
 import com.ryan.wanandroid.event.MessageUpdateEvent
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
@@ -53,18 +53,17 @@ class MineFragment : BaseMvvmFragment() {
         fun create() = MineFragment()
     }
     
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onLoginEvent(event: LoginEvent) {
+    override fun onLoginStateChanged(loggedIn: Boolean) {
         if (isDetached) return
-        
-        if (!UserUtils.getInstance().isLogin()) {
+
+        if (!loggedIn) {
             vm.logout()
             userInfoBean = null   // ⭐ 必须清本地缓存
             refreshUserInfo()
             setRefresh()
             return
         }
-        
+
         // 登录
         setRefresh()
         refreshUserInfo()
@@ -103,7 +102,7 @@ class MineFragment : BaseMvvmFragment() {
         vb.llShare.setOnClickListener(this)
         
         aiv_notification.setOnClickListener {
-            if (UserUtils.getInstance().doIfLogin(context)) {
+            requireContext().requireLogin {
                 MessageActivity.start(requireContext())
                 loadNotificationCount()
             }
@@ -148,7 +147,7 @@ class MineFragment : BaseMvvmFragment() {
     }
     
     private fun setRefresh() {
-        if (UserUtils.getInstance().isLogin()) {
+        if (UserSessionManager.get().isLoggedIn) {
             mSmartRefreshUtils.setRefreshListener {
                 loadUserInfo()
                 loadNotificationCount()
@@ -165,7 +164,7 @@ class MineFragment : BaseMvvmFragment() {
     }
     
     private fun loadUserInfo() {
-        if (UserUtils.getInstance().isLogin()) {
+        if (UserSessionManager.get().isLoggedIn) {
             vm.getUserInfo()
         }
     }
@@ -179,8 +178,8 @@ class MineFragment : BaseMvvmFragment() {
     
     @SuppressLint("SetTextI18n")
     private fun refreshUserInfo() {
-        if (UserUtils.getInstance().isLogin()) {
-            val bean = UserUtils.getInstance().getLoginUser()
+        if (UserSessionManager.get().isLoggedIn) {
+            val bean = UserSessionManager.get().loginUser ?: return
             ImageLoader.userIcon(vb.civUserIcon, bean.avatar)
             ImageLoader.userBlur(vb.ivBlur, bean.cover)
             vb.tvUserName.text = bean.username
@@ -207,27 +206,27 @@ class MineFragment : BaseMvvmFragment() {
     
     override fun onSingleClick(v: View?) {
         when (v?.id) {
-            R.id.ll_coin -> if (UserUtils.getInstance()
-                    .doIfLogin(requireContext())
-            ) CoinActivity.start(requireContext())
-            
-            R.id.civ_user_icon, R.id.tv_user_name -> if (UserUtils.getInstance()
-                    .doIfLogin(requireContext())
-            ) UserInfoActivity.start(requireContext())
-            
-            R.id.ll_share -> if (UserUtils.getInstance()
-                    .doIfLogin(requireContext())
-            ) MineShareActivity.start(requireContext())
-            
-            R.id.ll_collect -> if (UserUtils.getInstance()
-                    .doIfLogin(requireContext())
-            ) CollectionActivity.start(requireContext())
-            
+            R.id.ll_coin -> requireContext().requireLogin {
+                CoinActivity.start(requireContext())
+            }
+
+            R.id.civ_user_icon, R.id.tv_user_name -> requireContext().requireLogin {
+                UserInfoActivity.start(requireContext())
+            }
+
+            R.id.ll_share -> requireContext().requireLogin {
+                MineShareActivity.start(requireContext())
+            }
+
+            R.id.ll_collect -> requireContext().requireLogin {
+                CollectionActivity.start(requireContext())
+            }
+
             R.id.ll_read_later -> RecordActivity.start(requireContext(), true)
             R.id.ll_read_record -> RecordActivity.start(requireContext(), false)
             R.id.ll_about_me -> AboutMeActivity.start(requireContext())
             R.id.ll_open -> OpenActivity.start(requireContext())
-            R.id.ll_setting -> SettingActivity.start(requireContext())//SettingActivity.start(requireContext())
+            R.id.ll_setting -> SettingActivity.start(requireContext())
         }
     }
     
@@ -236,7 +235,7 @@ class MineFragment : BaseMvvmFragment() {
         
         vm.userInfoState.collectIn(scope) {
             // ⭐ 关键：拦截未登录状态
-            if (!UserUtils.getInstance().isLogin()) return@collectIn
+            if (!UserSessionManager.get().isLoggedIn) return@collectIn
             
             it?.onSuccess { data ->
                 userInfoBean = data
@@ -248,7 +247,7 @@ class MineFragment : BaseMvvmFragment() {
         
         vm.unreadMsgCountState.collectIn(scope) {
             // ⭐ 关键：未登录直接清0
-            if (!UserUtils.getInstance().isLogin()) {
+            if (!UserSessionManager.get().isLoggedIn) {
                 getMessageUnreadCountSuccess(0)
                 return@collectIn
             }

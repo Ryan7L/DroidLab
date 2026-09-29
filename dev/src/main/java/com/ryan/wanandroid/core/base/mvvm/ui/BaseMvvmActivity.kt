@@ -15,8 +15,9 @@ import com.ryan.wanandroid.common.utils.ClickHelper
 import com.ryan.wanandroid.common.utils.LoadingBarManager
 import com.ryan.wanandroid.core.base.mvvm.LoadingState
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.core.init.CoreInit
-import com.ryan.wanandroid.core.receiver.LoginReceiver
+import com.ryan.dev.utils.session.AuthEvent
+import com.ryan.dev.utils.session.LoginGate
+import com.ryan.dev.utils.session.UserSessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
@@ -41,7 +42,7 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
         initWindowConfig()
         runCatching { setContentView(vb.root) }
         registerEventBus()
-        registerLoginReceiver()
+        observeAuth()
         initViews()
         loadData()
         observeData()
@@ -156,29 +157,56 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
     protected open fun onSingleClick(v: View?) {}
 
     // -------------------------------------------------------------------------
-    // Login Receiver
+    // Auth
     // -------------------------------------------------------------------------
 
+    private var lastUserId: Int? = UserSessionManager.get().loginUser?.wanid
+
     /**
-     * 使用 [DefaultLifecycleObserver] 替代手动重写 onResume/onPause。
-     * 注册/注销逻辑内聚，子类无需关心，也不会因忘记 super 调用而产生内存泄漏。
+     * 跟踪登录态变化：
+     * - 用 [userId] 而非布尔判断，换账号（A 登出 → B 登入）也会触发回调
+     * - 事件流无 replay，STOPPED 期间的「踢下线」会丢，STARTED 时用 pending 标志补跳
      */
-    private fun registerLoginReceiver() {
-        var loginReceiver: LoginReceiver? = null
-        lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onResume(owner: LifecycleOwner) {
-                loginReceiver = LoginReceiver.register(this@BaseMvvmActivity) { type ->
-                    if (type == LoginReceiver.NOT_LOGIN) {
-                        CoreInit.getInstance().onGoLoginCallback?.onResult(this@BaseMvvmActivity)
+    private fun observeAuth() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // 补上 STOPPED 期间错过的踢下线
+                dispatchSessionExpiredIfNeeded()
+                launch {
+                    UserSessionManager.get().user.collect { user ->
+                        val userId = user?.wanid
+                        if (userId == lastUserId) return@collect
+                        lastUserId = userId
+                        onLoginStateChanged(userId != null)
+                    }
+                }
+                launch {
+                    UserSessionManager.get().events.collect { event ->
+                        if (event == AuthEvent.SessionExpired) {
+                            dispatchSessionExpiredIfNeeded()
+                        }
                     }
                 }
             }
+        }
+    }
 
-            override fun onPause(owner: LifecycleOwner) {
-                loginReceiver?.unregister()
-                loginReceiver = null
-            }
-        })
+    /**
+     * 原子消费 pending 标志，保证一次踢下线只跳一次登录页。
+     * 子类重写 [onSessionExpired] 时也应通过本方法分发，避免重复触发。
+     */
+    private fun dispatchSessionExpiredIfNeeded() {
+        if (!UserSessionManager.get().consumeSessionExpiredRedirect()) return
+        if (isFinishing || isDestroyed) return
+        onSessionExpired()
+    }
+
+    /** 登录态发生翻转时回调（登录成功 / 登出 / 会话失效清空 / 换账号）。 */
+    protected open fun onLoginStateChanged(loggedIn: Boolean) {}
+
+    /** 服务端会话失效时回调，默认跳转登录页，子类可重写自定义行为。 */
+    protected open fun onSessionExpired() {
+        LoginGate.requireLogin(this)
     }
 
     // -------------------------------------------------------------------------

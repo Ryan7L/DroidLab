@@ -10,6 +10,7 @@ import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.domain.model.ThemeModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.wanandroid.data.mapper.toModelList
 import com.ryan.wanandroid.http.RequestCallback
 import com.ryan.wanandroid.model.AdvertBean
 import com.ryan.wanandroid.model.MainRequest

@@ -23,6 +23,7 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AdSize
 import com.ryan.dev.common.ext.dimension.dpToPxInt
+import com.ryan.dev.domain.model.BannerModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.invisible
@@ -52,7 +53,6 @@ import com.ryan.wanandroid.core.web.wan.plugin.CodeHighlightPlugin
 import com.ryan.wanandroid.core.web.wan.plugin.ReadingModePlugin
 import com.ryan.wanandroid.core.web.wan.plugin.ResCachePlugin
 import com.ryan.wanandroid.databinding.ActivityArticleBinding
-import com.ryan.wanandroid.domain.model.BannerModel
 import com.ryan.wanandroid.domain.model.WebModel
 import com.ryan.wanandroid.feature.main.dialog.ArticleShareDialog
 import com.ryan.wanandroid.feature.main.dialog.ImagePreviewDialog

@@ -1,4 +1,4 @@
-package com.ryan.dev.data.remote.dto
+package com.ryan.dev.data.remote.dto.trendingdto
 
 /**
  * 每日热点新闻平台枚举

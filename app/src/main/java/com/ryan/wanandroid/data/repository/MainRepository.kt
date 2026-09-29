@@ -53,5 +53,9 @@ class MainRepository() : BaseRepository() {
     suspend fun getThemeConfig() = execute {
         devApi.getThemeConfig()
     }
+    
+    suspend fun getAdvert() = execute {
+        devApi.getBanner()
+    }
 }
     

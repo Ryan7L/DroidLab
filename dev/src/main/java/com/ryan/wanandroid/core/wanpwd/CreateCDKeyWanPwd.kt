@@ -5,8 +5,8 @@ import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.copy
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.cdkey.CDKeyUtils
+import com.ryan.dev.utils.session.UserSessionManager
 
 /**
  * 生成激活码口令：仅限开发者账号使用，生成后自动复制到剪贴板。
@@ -20,9 +20,9 @@ import com.ryan.wanandroid.core.cdkey.CDKeyUtils
 class CreateCDKeyWanPwd(private val content: String) : IWanPwd {
 
     override val action: () -> Unit = {
-        val id = UserUtils.getInstance().wanId
+        val id = UserSessionManager.get().wanId
         when {
-            !UserUtils.getInstance().isLogin ->
+            !UserSessionManager.get().isLoggedIn ->
                 ToastMaker.showShort(ResUtils.getString(R.string.please_sign_in_to_use_this_feature))
 
             id.toString() != BuildConfig.DEVELOPER_ID ->

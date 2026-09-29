@@ -28,7 +28,6 @@ import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.core.router.Router
 import com.ryan.wanandroid.databinding.ActivityUserPageBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.feature.home.vm.UserPageViewModel
 import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter
 import com.ryan.wanandroid.model.UserPageBean
@@ -76,9 +75,8 @@ class UserPageActivity : BaseMvvmActivity() {
         mAdapter.notifyCollectionEvent(event)
     }
     
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onLoginEvent(event: LoginEvent) {
-        if (event.isLogin) {
+    override fun onLoginStateChanged(loggedIn: Boolean) {
+        if (loggedIn) {
             currPage = PAGE_START
             getUserPage(true)
         } else {

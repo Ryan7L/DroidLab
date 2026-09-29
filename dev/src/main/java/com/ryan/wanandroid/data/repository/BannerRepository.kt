@@ -1,14 +1,15 @@
 package com.ryan.wanandroid.data.repository
 
+import com.ryan.dev.domain.model.BannerModel
 import com.ryan.wanandroid.data.mapper.toModel
 import com.ryan.wanandroid.data.mapper.toModelList
 import com.ryan.wanandroid.data.remote.api.DeveloperApi
 import com.ryan.wanandroid.data.remote.api.WanApi
 import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto
 import com.ryan.wanandroid.data.remote.dto.WanBannerDto
-import com.ryan.wanandroid.domain.model.BannerModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlin.let
 
 class BannerRepository(
     private val devApi: DeveloperApi, private val wanApi: WanApi

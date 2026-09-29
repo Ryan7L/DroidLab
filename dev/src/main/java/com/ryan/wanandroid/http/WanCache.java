@@ -11,7 +11,7 @@ import com.jakewharton.disklrucache.DiskLruCache;
 import com.ryan.dev.common.utils.AppManager;
 import com.ryan.wanandroid.common.ext.ContextExtKt;
 import com.ryan.wanandroid.common.ext.EncodingExtKt;
-import com.ryan.wanandroid.common.utils.UserUtils;
+import com.ryan.dev.utils.session.UserSessionManager;
 import com.ryan.wanandroid.common.utils.listener.SimpleListener;
 
 import java.io.File;
@@ -236,7 +236,7 @@ public class WanCache {
         public static final String BOOK_LIST = "chapter/547/sublist/json";
 
         private static String addUserId(String key) {
-            int userId = UserUtils.getInstance().getWanId();
+            int userId = UserSessionManager.get().getWanId();
             return userId + "@" + key;
         }
 

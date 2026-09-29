@@ -2,29 +2,73 @@ package com.ryan.dev.data.remote.api
 
 
 import com.ryan.dev.common.network.ApiService
-import com.ryan.dev.data.remote.response.WanResponse
-import com.ryan.wanandroid.data.remote.dto.AppVersionDto
-import com.ryan.wanandroid.data.remote.dto.BetaUserDto
-import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto
-import com.ryan.wanandroid.data.remote.dto.ThemeConfigDto
+import com.ryan.dev.data.remote.dto.AdvertDto
+import com.ryan.dev.data.remote.dto.AppVersionDto
+import com.ryan.dev.data.remote.dto.BetaUserDto
+import com.ryan.dev.data.remote.dto.DeveloperInfoDto
+import com.ryan.dev.data.remote.dto.GrayConfigDto
+import com.ryan.dev.data.remote.dto.HomePageDto
+import com.ryan.dev.data.remote.dto.ReaderRuleDto
+import com.ryan.dev.data.remote.dto.devdto.RecommendDto
+import com.ryan.dev.data.remote.response.DevResponse
 import retrofit2.http.GET
-import retrofit2.http.Headers
+
 
 interface DeveloperApi : ApiService {
-    @GET("update/update.json")
-    @Headers(HEADER_USER_AGENT)
-    suspend fun getAppVersion(): WanResponse<AppVersionDto>
-    @GET("beta/update.json")
-    @Headers(HEADER_USER_AGENT)
-    suspend fun getAppVersionBeta(): WanResponse<AppVersionDto>
-
-    @GET("update/beta/users.json")
-    @Headers(HEADER_USER_AGENT)
-    suspend fun getBetaUsers(): WanResponse<List<BetaUserDto>>
-    @GET("config/config.json")
-    @Headers(HEADER_USER_AGENT)
-    suspend fun getThemeConfig(): WanResponse<ThemeConfigDto>
-    @GET("advert/recommend.json")
-    @Headers(HEADER_USER_AGENT)
-    suspend fun getBanner(): WanResponse<DeveloperBannerDto>
+    
+    /**
+     * 获取广告弹窗
+     */
+    @GET("config/ad_popup.json")
+    suspend fun getAdvert(): DevResponse<AdvertDto>
+    
+    /**
+     * 获取灰色配置
+     */
+    @GET("config/appearance.json")
+    suspend fun getGrayConfig(): DevResponse<GrayConfigDto>
+    
+    /**
+     * 获取测试用户列表
+     */
+    @GET("config/beta_users.json")
+    suspend fun getBetaUsers(): DevResponse<List<BetaUserDto>>
+    
+    /**
+     * 获取应用版本信息
+     */
+    @GET("config/stable_version.json")
+    suspend fun getAppVersion(): DevResponse<AppVersionDto>
+    
+    /**
+     * 获取应用测试版本信息
+     */
+    @GET("config/beta_version.json")
+    suspend fun getBetaAppVersion(): DevResponse<AppVersionDto>
+    
+    /**
+     * 获取开发者信息
+     */
+    @GET("config/developer.json")
+    suspend fun getDeveloperInfo(): DevResponse<DeveloperInfoDto>
+    
+    /**
+     * 获取首页配置
+     */
+    @GET("config/home.json")
+    suspend fun getHomePageConfig(): DevResponse<HomePageDto>
+    
+    /**
+     * 获取阅读模式正则规则
+     */
+    @GET("config/reader_rules.json")
+    suspend fun getReaderRules(): DevResponse<List<ReaderRuleDto>>
+    
+    /**
+     * 获取开发者推荐banner
+     */
+    @GET("config/recommend.json")
+    suspend fun getRecommends(): DevResponse<RecommendDto>
+    
+    
 }

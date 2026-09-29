@@ -18,7 +18,7 @@ object ApiManager {
     private val baseHostMap = mapOf(
         POETRY_HOST to "https://v2.jinrishici.com/",
         WAN_ANDROID_HOST to "https://wanandroid.com/",
-        DEVELOPER_HOST to "https://gitee.com/goweii/WanAndroidServer/raw/master/",
+        DEVELOPER_HOST to "https://cdn.jsdelivr.net/gh/Ryan7L/DroidLabServer@main/",
         TRENDING_HOST to "https://news.orz.ai/api/v1/",
     )
 

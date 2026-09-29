@@ -287,9 +287,6 @@
                 android:name="com.ryan.dev.common.startup.ActivityStackManagerInitializer"
                 android:value="androidx.startup" />
             <meta-data
-                android:name="com.ryan.dev.common.startup.CoreInititializer"
-                android:value="androidx.startup" />
-            <meta-data
                 android:name="com.ryan.dev.common.startup.RxHttpInitializer"
                 android:value="androidx.startup" />
             <meta-data

@@ -18,7 +18,6 @@ import com.ryan.wanandroid.common.widget.CollectView
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.databinding.FragmentKnowledgeArticleBinding
 import com.ryan.wanandroid.event.CollectionEvent
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.ScrollTopEvent
 import com.ryan.wanandroid.feature.knowledge.vm.KnowledgeArticleViewModel
 import com.ryan.wanandroid.feature.main.adapter.ArticleAdapter
@@ -64,10 +63,9 @@ class KnowledgeArticleFragment : BaseMvvmFragment() {
         mAdapter.notifyCollectionEvent(event)
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onLoginEvent(event: LoginEvent) {
+    override fun onLoginStateChanged(loggedIn: Boolean) {
         if (isDetached) return
-        if (event.isLogin) {
+        if (loggedIn) {
             currPage = PAGE_START
             getKnowledgeArticleList(true)
         } else {

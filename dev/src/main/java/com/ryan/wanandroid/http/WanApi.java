@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.http;
 
+import com.ryan.dev.domain.model.AppVersionModel;
 import com.ryan.wanandroid.config.Constant;
-import com.ryan.wanandroid.domain.model.AppVersionModel;
 import com.ryan.wanandroid.model.AboutMeBean;
 import com.ryan.wanandroid.model.AdvertBean;
 import com.ryan.wanandroid.model.ArticleBean;

@@ -6,8 +6,8 @@ import com.ryan.wanandroid.common.ext.decodeBase64ToString
 import com.ryan.wanandroid.common.ext.encodeBase64ToBytes
 import com.ryan.wanandroid.common.ext.encodeBase64ToString
 import com.ryan.wanandroid.common.utils.SPUtils
-import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.LoginBean
 import com.ryan.wanandroid.model.LoginInfoEntity
@@ -81,14 +81,14 @@ class QuickAuthViewModel : BaseViewModel() {
             }
             
             override fun onSuccess(code: Int, data: LoginBean) {
-                UserUtils.getInstance().login(data)
+                UserSessionManager.get().onLoginSuccess(data)
                 viewModelScope.launch {
-                    _loginEvent.emit(Result.success(UserUtils.getInstance().loginUser))
+                    _loginEvent.emit(Result.success(UserSessionManager.get().loginUser!!))
                 }
             }
-            
+
             override fun onFailed(code: Int, msg: String) {
-                UserUtils.getInstance().logout()
+                UserSessionManager.get().logout()
                 viewModelScope.launch {
                     _loginEvent.emit(Result.failure(Exception(msg)))
                 }

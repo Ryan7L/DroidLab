@@ -27,4 +27,7 @@ interface DeveloperApi : ApiService {
     @GET("advert/recommend.json")
     @Headers(HEADER_USER_AGENT)
     suspend fun getBanner(): WanResponse<DeveloperBannerDto>
+    @GET("advert/advert.json")
+    suspend fun getAdvert()
+    
 }

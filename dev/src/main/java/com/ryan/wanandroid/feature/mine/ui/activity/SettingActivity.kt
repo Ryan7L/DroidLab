@@ -8,10 +8,9 @@ import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.SettingUtils
-import com.ryan.wanandroid.common.utils.UserUtils
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivitySettingBinding
-import com.ryan.wanandroid.event.LoginEvent
 import com.ryan.wanandroid.event.SettingChangeEvent
 import com.ryan.wanandroid.feature.mine.vm.SettingViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -223,8 +222,7 @@ class SettingActivity : BaseMvvmActivity() {
     }
 
     private fun logoutSuccess() {
-        UserUtils.getInstance().logout()
-        LoginEvent(false).post()
+        UserSessionManager.get().logout()
         finish()
     }
 

@@ -6,7 +6,7 @@ import android.util.AttributeSet;
 import android.view.View;
 
 import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.common.utils.UserUtils;
+import com.ryan.dev.utils.session.LoginGate;
 
 import per.goweii.heartview.HeartView;
 import per.goweii.reveallayout.RevealLayout;
@@ -73,7 +73,7 @@ public class CollectView extends RevealLayout {
         setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (UserUtils.getInstance().doIfLogin(v.getContext())) {
+                if (LoginGate.requireLogin(v.getContext())) {
                     if (mOnClickListener != null) {
                         mOnClickListener.onClick(CollectView.this);
                     }

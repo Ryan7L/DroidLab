@@ -3,8 +3,7 @@ package com.ryan.wanandroid.http;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.ryan.wanandroid.common.utils.UserUtils;
-import com.ryan.wanandroid.core.receiver.LoginReceiver;
+import com.ryan.dev.utils.session.UserSessionManager;
 
 import java.util.List;
 
@@ -60,8 +59,7 @@ public class BaseRequest {
             @Override
             public void onFailed(int code, String msg) {
                 if (code == WanApi.ApiCode.FAILED_NOT_LOGIN) {
-                    UserUtils.getInstance().logout();
-                    LoginReceiver.sendNotLogin();
+                    UserSessionManager.get().onSessionExpired();
                 }
                 listener.onFailed(code, msg);
             }

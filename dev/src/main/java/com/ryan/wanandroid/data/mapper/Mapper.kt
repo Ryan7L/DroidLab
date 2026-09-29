@@ -1,9 +1,9 @@
 package com.ryan.wanandroid.data.mapper
 
+import com.ryan.dev.domain.model.BannerModel
 import com.ryan.wanandroid.common.utils.DateRangeEntity
 import com.ryan.wanandroid.data.local.entity.BookmarkEntity
 import com.ryan.wanandroid.data.local.entity.ReadingRecordEntity
-import com.ryan.wanandroid.data.remote.dto.AppVersionDto
 import com.ryan.wanandroid.data.remote.dto.AuthDto
 import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto
 import com.ryan.wanandroid.data.remote.dto.PoetryDataDto
@@ -13,25 +13,11 @@ import com.ryan.wanandroid.data.remote.dto.WanBannerDto
 import com.ryan.wanandroid.data.remote.response.PoetryResponse
 import com.ryan.wanandroid.data.remote.response.TrendingResponse
 import com.ryan.wanandroid.data.remote.response.WanResponse
-import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.domain.model.AuthModel
-import com.ryan.wanandroid.domain.model.BannerModel
 import com.ryan.wanandroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.domain.model.ReadingRecordModel
 import com.ryan.wanandroid.domain.model.ThemeConfigModel
 import com.ryan.wanandroid.domain.model.TrendingModel
-
-fun AppVersionDto.toModel() = AppVersionModel(
-    url = url,
-    urlBackup = urlBackup,
-    versionName = versionName,
-    versionCode = versionCode,
-    lastForceVersionName = lastForceVersionName,
-    lastForceVersionCode = lastForceVersionCode,
-    force = force,
-    desc = desc,
-    time = time
-)
 
 /**
  * ThemeDto.theme 是服务端下发的字符串（"red"/"green"/"gold"/"pink"/""等），

@@ -1,5 +1,7 @@
-package com.ryan.dev.data.remote.dto
+package com.ryan.dev.data.remote.dto.wandto
 
+import com.ryan.dev.data.remote.dto.AuthDto
+import com.ryan.dev.data.remote.dto.CoinInfoDto
 import kotlinx.serialization.Serializable
 
 /**

@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.feature.login.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.http.RequestListener
 import com.ryan.wanandroid.model.LoginBean
 import com.ryan.wanandroid.model.LoginRequest
@@ -28,17 +28,17 @@ class AuthViewModel: BaseViewModel() {
             }
 
             override fun onSuccess(code: Int, data: LoginBean) {
-                UserUtils.getInstance().login(data)
+                UserSessionManager.get().onLoginSuccess(data)
                 viewModelScope.launch {
                     _loginState.value = Result.success(
-                        AuthResult(UserUtils.getInstance().loginUser,username,password,isBiometric)
+                        AuthResult(UserSessionManager.get().loginUser!!,username,password,isBiometric)
                     )
                 }
                 dismissLoadingDialog()
             }
 
             override fun onFailed(code: Int, msg: String) {
-                UserUtils.getInstance().logout()
+                UserSessionManager.get().logout()
                 viewModelScope.launch {
                     _loginState.value = Result.failure(Exception(msg))
                 }
@@ -59,10 +59,10 @@ class AuthViewModel: BaseViewModel() {
             }
 
             override fun onSuccess(code: Int, data: LoginBean) {
-                UserUtils.getInstance().login(data)
+                UserSessionManager.get().onLoginSuccess(data)
                 viewModelScope.launch {
                     _registerState.value =   Result.success(
-                        AuthResult(UserUtils.getInstance().loginUser,username,password,false)
+                        AuthResult(UserSessionManager.get().loginUser!!,username,password,false)
                     )
                 }
 
@@ -70,7 +70,7 @@ class AuthViewModel: BaseViewModel() {
             }
 
             override fun onFailed(code: Int, msg: String) {
-                UserUtils.getInstance().logout()
+                UserSessionManager.get().logout()
                 viewModelScope.launch {
                     _registerState.value = Result.failure(Exception(msg))
                 }

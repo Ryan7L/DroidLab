@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
+import com.ryan.dev.domain.model.AppVersionModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.common.utils.ADUtils
@@ -12,11 +13,10 @@ import com.ryan.wanandroid.common.utils.AppUpdateManager
 import com.ryan.wanandroid.common.utils.CopiedTextProcessor
 import com.ryan.wanandroid.common.utils.SettingUtils
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
-import com.ryan.wanandroid.common.utils.UserUtils
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.common.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.core.init.PredefinedTaskQueen
 import com.ryan.wanandroid.core.wanpwd.IWanPwd
-import com.ryan.wanandroid.domain.model.AppVersionModel
 import com.ryan.wanandroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.feature.main.dialog.AdvertDialog
 import com.ryan.wanandroid.feature.main.dialog.CopiedLinkDialog
@@ -177,7 +177,7 @@ class MainStartupCoordinator(private val host: MainActivity) {
                         queen.get(TASK_DOWNLOAD).completeIfUnclaimed()
                     }.show()
             } else {
-                if (!AppUpdateManager.isNewest(data) && UserUtils.getInstance().isLogin()) {
+                if (!AppUpdateManager.isRemoteNewer(data) && UserSessionManager.get().isLoggedIn) {
                     host.requestBetaUpdateForCoordinator()
                 } else {
                     queen.get(TASK_UPDATE_BETA).skip()

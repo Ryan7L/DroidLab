@@ -2,7 +2,7 @@ package com.ryan.wanandroid.core.cdkey
 
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.common.utils.SPUtils
-import com.ryan.wanandroid.common.utils.UserUtils
+import com.ryan.dev.utils.session.UserSessionManager
 
 /**
  * 激活码工具类：负责激活码的生成、校验、以及本地持久化（谁激活的、激活码是什么）。
@@ -32,21 +32,21 @@ object CDKeyUtils {
     
     /** 当前登录用户是否已经激活（本地保存的激活码是否对得上当前登录用户） */
     fun isActive(): Boolean {
-        val id = UserUtils.getInstance().wanId.toString()
+        val id = UserSessionManager.get().wanId.toString()
         return check(id, get())
     }
     
     /** 保存激活状态：记录"是哪个用户"用了"哪个激活码"，两者要配套校验，防止换号后沿用旧激活码 */
     fun set(cdKey: String) {
-        val id = UserUtils.getInstance().wanId.toString()
+        val id = UserSessionManager.get().wanId.toString()
         SPUtils.newInstance(SP_NAME).save(KEY_USERID, id).save(KEY_CDKEY, cdKey)
     }
     
     /** 读取本地保存的激活码；未登录，或本地记录的用户和当前登录用户不一致，都视为"没有" */
     fun get(): String {
-        if (!UserUtils.getInstance().isLogin) return ""
+        if (!UserSessionManager.get().isLoggedIn) return ""
         
-        val currId = UserUtils.getInstance().wanId.toString()
+        val currId = UserSessionManager.get().wanId.toString()
         val savedId = SPUtils.newInstance(SP_NAME).get(KEY_USERID, "")
         if (currId != savedId) return ""
         

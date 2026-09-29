@@ -3,8 +3,8 @@ package com.ryan.wanandroid.core.wanpwd
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.ResUtils
-import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.cdkey.CDKeyUtils
+import com.ryan.dev.utils.session.UserSessionManager
 
 /**
  * 激活码口令：校验内容是否为合法激活码，合法则写入本地并提示成功。
@@ -15,10 +15,10 @@ import com.ryan.wanandroid.core.cdkey.CDKeyUtils
 class CDKeyWanPwd(private val content: String) : IWanPwd {
 
     override val action: () -> Unit = {
-        if (!UserUtils.getInstance().isLogin) {
+        if (!UserSessionManager.get().isLoggedIn) {
             ToastMaker.showShort(ResUtils.getString(R.string.please_sign_in_first))
         } else {
-            val id = UserUtils.getInstance().wanId
+            val id = UserSessionManager.get().wanId
             if (CDKeyUtils.check(id.toString(), content)) {
                 CDKeyUtils.set(content)
                 ToastMaker.showShort(ResUtils.getString(R.string.the_activation_was_successful))

@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.feature.mine.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.wanandroid.common.utils.UserUtils
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.model.UserEntity
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,14 +21,14 @@ class UserInfoViewModel: BaseViewModel() {
     val userInfoState = _userInfoState.asStateFlow()
 
     fun getUserInfo(){
-        if (!UserUtils.getInstance().isLogin) {
+        if (!UserSessionManager.get().isLoggedIn) {
             viewModelScope.launch {
                 _goLoginEvent.emit(Unit)
             }
             return
 
         }
-        UserUtils.getInstance().loginUser.let {
+        UserSessionManager.get().loginUser.let {
             viewModelScope.launch {
                 _userInfoState.value = it
             }

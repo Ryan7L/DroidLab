@@ -1,6 +1,11 @@
 package com.ryan.dev.data.mapper
 
+import com.ryan.dev.data.remote.dto.AppVersionDto
+import com.ryan.dev.data.remote.dto.BannerDto
+import com.ryan.dev.data.remote.dto.devdto.RecommendDto
 import com.ryan.dev.data.remote.dto.TrendingDto
+import com.ryan.dev.domain.model.AppVersionModel
+import com.ryan.dev.domain.model.BannerModel
 import com.ryan.dev.domain.model.TrendingModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -15,3 +20,28 @@ fun TrendingDto.toModel() = TrendingModel(
     content = content,
     publishTime = publishTime ?: dateFormat.format(Date()),
 )
+
+fun AppVersionDto.toModel() = AppVersionModel(
+    url = downloadUrl,
+    urlBackup = backupUrl,
+    versionName = versionName,
+    versionCode = versionCode,
+    lastForceVersionName = lastForcedName,
+    lastForceVersionCode = lastForcedCode,
+    force = forceUpdate,
+    desc = description,
+    time = releaseDate
+)
+
+fun BannerDto.toModel() = BannerModel(
+    imgUrl = imagePath, title = title, route = url
+)
+
+fun RecommendDto.toModelList(): List<BannerModel> {
+    val list = mutableListOf<BannerModel>()
+    banners.forEach {
+        list.add(BannerModel(imgUrl = it.imageUrl, title = it.title, route = it.route, isDeveloperBanner = true))
+    }
+    list.add(BannerModel(imgUrl = articleFooter.imageUrl, title = articleFooter.title, route = articleFooter.route, isDeveloperBanner = true, isFooter = true))
+    return list
+}
