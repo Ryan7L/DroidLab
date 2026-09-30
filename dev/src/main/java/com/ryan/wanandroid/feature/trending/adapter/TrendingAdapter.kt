@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.chad.library.adapter4.BaseQuickAdapter
 import com.chad.library.adapter4.viewholder.QuickViewHolder
+import com.ryan.dev.domain.model.TrendingModel
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.domain.model.TrendingModel
 
 class TrendingAdapter : BaseQuickAdapter<TrendingModel, QuickViewHolder>(TrendingDiffCallback()) {
     override fun onCreateViewHolder(

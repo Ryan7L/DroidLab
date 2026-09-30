@@ -7,3 +7,4 @@ data class TrendingModel(
     val content: String?,
     val publishTime: String
 )
+

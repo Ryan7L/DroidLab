@@ -18,6 +18,7 @@ import com.daimajia.swipe.SwipeLayout
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import com.ryan.dev.common.utils.AppManager
+import com.ryan.dev.domain.model.DeveloperInfoMode
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
@@ -34,7 +35,6 @@ import com.ryan.wanandroid.core.image.GlideHelper
 import com.ryan.wanandroid.core.router.Router
 import com.ryan.wanandroid.databinding.ActivityAboutMeBinding
 import com.ryan.wanandroid.feature.mine.vm.AboutMeViewModel
-import com.ryan.wanandroid.model.AboutMeBean
 import kotlinx.coroutines.CoroutineScope
 import per.goweii.actionbarex.common.ActionBarCommon
 import per.goweii.percentimageview.percentimageview.PercentImageView
@@ -72,9 +72,7 @@ class AboutMeActivity : BaseMvvmActivity() {
     private lateinit var piv_zfb_qrcode: PercentImageView
     private lateinit var piv_wx_qrcode: PercentImageView
     
-    private var aboutMeBean: AboutMeBean? = null
-    
-    
+    private var developerInfo: DeveloperInfoMode? = null
     
     
     override fun initViews() {
@@ -121,7 +119,7 @@ class AboutMeActivity : BaseMvvmActivity() {
     }
     
     override fun loadData() {
-        vm.getAboutMe()
+        vm.getDeveloperInfo()
         
         val uri = Router.getUriFrom(intent)
         if (uri != null) {
@@ -134,7 +132,7 @@ class AboutMeActivity : BaseMvvmActivity() {
     
     override fun onSingleClick(v: View?) {
         when (v?.id) {
-            R.id.ll_github -> UrlOpenUtils.Companion.with(tv_github.text.toString())
+            R.id.ll_github -> UrlOpenUtils.with(tv_github.text.toString())
                 .title(tv_name.text.toString()).open(this)
             
             R.id.ll_jianshu -> UrlOpenUtils.Companion.with(tv_jianshu.text.toString())
@@ -203,8 +201,8 @@ class AboutMeActivity : BaseMvvmActivity() {
         vm.aboutMeState.collectIn(scope) {
             it?.onSuccess { data ->
 //                LogUtils.i(this::class.java.name,"getAboutMeSuccess")
-                aboutMeBean = data
-                getAboutMeSuccess(data)
+                developerInfo = data
+                getDeveloperInfoSuccess(data)
             }?.onFailure { e ->
 //                LogUtils.i(this::class.java.name,"getAboutMeFailed")
                 getAboutMeFailed(e.message ?: getString(R.string.unknown_error))
@@ -212,13 +210,13 @@ class AboutMeActivity : BaseMvvmActivity() {
         }
     }
     
-    private fun getAboutMeSuccess(data: AboutMeBean) {
-        ImageLoader.image(piv_zfb_qrcode, data.zfb_qrcode)
-        ImageLoader.image(piv_wx_qrcode, data.wx_qrcode)
+    private fun getDeveloperInfoSuccess(data: DeveloperInfoMode) {
+        ImageLoader.image(piv_zfb_qrcode, data.alipayQrUrl)
+        ImageLoader.image(piv_wx_qrcode, data.wechatQrUrl)
         
-        GlideHelper.with(this).asBitmap().load(data.icon).getBitmap(onSuccess = {
-            ImageLoader.userIcon(civ_icon, data.icon)
-            ImageLoader.userBlur(iv_blur, data.icon)
+        GlideHelper.with(this).asBitmap().load(data.avatar).getBitmap(onSuccess = {
+            ImageLoader.userIcon(civ_icon, data.avatar)
+            ImageLoader.userBlur(iv_blur, data.avatar)
             iv_blur.alpha = 0f
             iv_blur.post {
                 changeViewAlpha(iv_blur, 0f, 1f, 600)
@@ -236,20 +234,20 @@ class AboutMeActivity : BaseMvvmActivity() {
             tv_sign.text = data.desc
             targets.add(tv_sign)
         }
-        if (!TextUtils.isEmpty(data.github)) {
-            tv_github.text = data.github
+        if (!TextUtils.isEmpty(data.githubUrl)) {
+            tv_github.text = data.githubUrl
             targets.add(ll_github)
         }
-        if (!TextUtils.isEmpty(data.jianshu)) {
-            tv_jianshu.text = data.jianshu
+        if (!TextUtils.isEmpty(data.jianshuUrl)) {
+            tv_jianshu.text = data.jianshuUrl
             targets.add(ll_jianshu)
         }
         if (!TextUtils.isEmpty(data.qq)) {
             tv_qq.text = data.qq
             targets.add(ll_qq)
         }
-        if (!TextUtils.isEmpty(data.qq_group)) {
-            tv_qq_group.text = data.qq_group
+        if (!TextUtils.isEmpty(data.qqGroup)) {
+            tv_qq_group.text = data.qqGroup
             targets.add(ll_qq_group)
         }
         
@@ -264,7 +262,7 @@ class AboutMeActivity : BaseMvvmActivity() {
     }
     
     private fun openQQChat() {
-        val bean = aboutMeBean ?: return
+        val bean = developerInfo ?: return
         if (AppManager.isAppInstalled("com.tencent.mobileqq")) {
             if (AppOpenUtils.openQQChat(this, bean.qq)) return
         }
@@ -273,13 +271,13 @@ class AboutMeActivity : BaseMvvmActivity() {
     }
     
     private fun openQQGroup() {
-        val bean = aboutMeBean ?: return
+        val bean = developerInfo ?: return
         if (AppManager.isAppInstalled("com.tencent.mobileqq")) {
-            if (!TextUtils.isEmpty(bean.qq_group_key)) {
-                if (AppOpenUtils.joinQQGroup(this, bean.qq_group_key)) return
+            if (!TextUtils.isEmpty(bean.qqGroupKey)) {
+                if (AppOpenUtils.joinQQGroup(this, bean.qqGroupKey)) return
             }
         }
-        bean.qq_group.copy()
+        bean.qqGroup.copy()
         ToastMaker.showShort(getString(R.string.copied))
     }
     
@@ -289,12 +287,12 @@ class AboutMeActivity : BaseMvvmActivity() {
     
     
     private fun saveQrCode(type: QrCodeType) {
-        val data = aboutMeBean ?: return
+        val data = developerInfo ?: return
         fun saveBitmap() {
             val (url, action) = when (type) {
-                QrCodeType.WX_QRCODE -> data.wx_qrcode to { AppOpenUtils.openWechatQRCode(this) }
-                QrCodeType.ZFB_QRCODE -> data.zfb_qrcode to { AppOpenUtils.openZFBScan(this) }
-                QrCodeType.QQ_QRCODE -> data.qq_qrcode to { AppOpenUtils.openQQ(this) }
+                QrCodeType.WX_QRCODE -> data.wechatQrUrl to { AppOpenUtils.openWechatQRCode(this) }
+                QrCodeType.ZFB_QRCODE -> data.alipayQrUrl to { AppOpenUtils.openZFBScan(this) }
+                QrCodeType.QQ_QRCODE -> data.qqQrUrl to { AppOpenUtils.openQQ(this) }
             }
             GlideHelper.with(this).asBitmap().load(url).getBitmap(onSuccess = {
                 it.saveToGallery(
@@ -308,8 +306,7 @@ class AboutMeActivity : BaseMvvmActivity() {
             })
         }
         if (!XXPermissions.isGrantedPermission(
-                this,
-                PermissionLists.getManageExternalStoragePermission()
+                this, PermissionLists.getManageExternalStoragePermission()
             )
         ) {
             XXPermissions.with(this)

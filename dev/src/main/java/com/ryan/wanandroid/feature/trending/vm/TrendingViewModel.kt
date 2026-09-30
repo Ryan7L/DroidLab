@@ -1,10 +1,10 @@
 package com.ryan.wanandroid.feature.trending.vm
 
 import androidx.lifecycle.viewModelScope
+import com.ryan.dev.data.mapper.toModel
+import com.ryan.dev.data.repository.TrendingRepo
+import com.ryan.dev.domain.model.TrendingModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.data.mapper.toModel
-import com.ryan.wanandroid.data.repository.TrendingRepository
-import com.ryan.wanandroid.domain.model.TrendingModel
 import com.ryan.wanandroid.feature.trending.TrendingPlatform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +15,7 @@ sealed interface TrendingUiState{
     data class Success(val data: List<TrendingModel>): TrendingUiState
     data class Failure(val error: Throwable,val lastData: List<TrendingModel>?): TrendingUiState
 }
-class TrendingViewModel(private val repo: TrendingRepository) : BaseViewModel() {
+class TrendingViewModel : BaseViewModel() {
     
     private val _trendingState = MutableStateFlow<TrendingUiState>(TrendingUiState.Idle)
     val trendingState = _trendingState.asStateFlow()
@@ -23,7 +23,7 @@ class TrendingViewModel(private val repo: TrendingRepository) : BaseViewModel() 
 
     fun getTrending(platform: String = TrendingPlatform.randomTechPlatform().code) {
         viewModelScope.launch {
-            val result = repo.getTrending(platform).map { it.map { dto -> dto.toModel() } }
+            val result = TrendingRepo.getTrending(platform).map { it.map { dto -> dto.toModel() } }
             
             // 取出"当前界面上正在展示的数据"，作为判断这次结果是否可信的参照物。
             // 只有当前状态确实是 Success 时才有意义取出 data；

@@ -18,7 +18,7 @@ object ApiManager {
     private val baseHostMap = mapOf(
         POETRY_HOST to "https://v2.jinrishici.com/",
         WAN_ANDROID_HOST to "https://wanandroid.com/",
-        DEVELOPER_HOST to "https://cdn.jsdelivr.net/gh/Ryan7L/DroidLabServer@main/",
+        DEVELOPER_HOST to "https://raw.giteeusercontent.com/li-2931378099/DroidLabServer/raw/main/",
         TRENDING_HOST to "https://news.orz.ai/api/v1/",
     )
 
@@ -61,6 +61,6 @@ object ApiManager {
         PoetryRepository(poetryApi, tokenManager)
     }
     val developerApi: DeveloperApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        createApi(POETRY_HOST)
+        createApi(DEVELOPER_HOST)
     }
 }

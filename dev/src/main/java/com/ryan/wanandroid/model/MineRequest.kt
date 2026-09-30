@@ -110,16 +110,16 @@ object MineRequest : BaseRequest() {
     @JvmStatic
     fun logout(listener: RequestListener<BaseBean>): Disposable =
         request(WanApi.api().logout(), listener)
-    @JvmStatic
-    fun getAboutMe(rxLife: RxLife, listener: RequestListener<AboutMeBean>) {
-        cacheAndNetBean(
-            rxLife,
-            WanApi.api().getAboutMe(),
-            WanCache.CacheKey.ABOUT_ME,
-            AboutMeBean::class.java,
-            listener
-        )
-    }
+//    @JvmStatic
+//    fun getAboutMe(rxLife: RxLife, listener: RequestListener<AboutMeBean>) {
+//        cacheAndNetBean(
+//            rxLife,
+//            WanApi.api().getAboutMe(),
+//            WanCache.CacheKey.ABOUT_ME,
+//            AboutMeBean::class.java,
+//            listener
+//        )
+//    }
     @JvmStatic
     fun getCoin(listener: RequestListener<Int>): Disposable =
         request(WanApi.api().getCoin(), listener)

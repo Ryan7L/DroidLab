@@ -17,7 +17,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.chad.library.adapter.base.BaseViewHolder
 import com.chad.library.adapter.base.entity.MultiItemEntity
 import com.ryan.dev.common.ext.dimension.dpToPx
+import com.ryan.dev.data.repository.DevRepo
 import com.ryan.dev.domain.model.BannerModel
+import com.ryan.dev.ui.refreshheader.PoetryRefreshHeader
+import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.gone
@@ -33,14 +36,11 @@ import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.ScrollTop
 import com.ryan.wanandroid.common.utils.SettingUtils
 import com.ryan.wanandroid.common.utils.SmartRefreshUtils
-import com.ryan.dev.utils.ThemeManager
-import com.ryan.wanandroid.domain.model.ThemeConfig
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import com.ryan.wanandroid.common.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.common.utils.listener.OnClickListener2
 import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.common.widget.CollectView
-import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
 import com.ryan.wanandroid.core.image.GlideHelper
 import com.ryan.wanandroid.core.image.transformation.BlurTransformation
@@ -401,14 +401,14 @@ class HomeFragment : BaseMvvmFragment(), ScrollTop {
     }
     
     override fun loadData() {
-        val themeModel = ThemeConfig.current
-        val event = if (themeModel.enableAtNow) {
+        val themeModel = DevRepo.homeConfig
+        val event = if (themeModel?.enableAtNow == true) {
             HomeActionBarEvent(
-                themeModel.homePageTitle,
-                themeModel.actionBarBgColor,
-                themeModel.actionBarBgImageUrl,
-                themeModel.secondFloorBgImageUrl,
-                themeModel.secondFloorBgImageBlurPercent
+                themeModel.homeTitle,
+                themeModel.toolbarBgColor,
+                themeModel.toolbarBgUrl,
+                themeModel.secondFloorBgUrl,
+                themeModel.secondFloorBgBlur.toFloat()
             )
         } else {
             HomeActionBarEvent()

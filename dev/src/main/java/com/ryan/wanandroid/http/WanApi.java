@@ -2,8 +2,6 @@ package com.ryan.wanandroid.http;
 
 import com.ryan.dev.domain.model.AppVersionModel;
 import com.ryan.wanandroid.config.Constant;
-import com.ryan.wanandroid.model.AboutMeBean;
-import com.ryan.wanandroid.model.AdvertBean;
 import com.ryan.wanandroid.model.ArticleBean;
 import com.ryan.wanandroid.model.ArticleListBean;
 import com.ryan.wanandroid.model.BannerBean;
@@ -22,7 +20,6 @@ import com.ryan.wanandroid.model.NaviBean;
 import com.ryan.wanandroid.model.RecommendBean;
 import com.ryan.wanandroid.model.UserInfoBean;
 import com.ryan.wanandroid.model.UserPageBean;
-import com.ryan.wanandroid.model.WebArticleUrlRegexBean;
 
 import java.util.List;
 
@@ -64,37 +61,23 @@ public class WanApi extends Api {
     }
 
     public interface ApiService {
-        @GET("https://goweii/web/article.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<List<WebArticleUrlRegexBean>>> getWebArticleUrlRegex();
+//        @GET("https://goweii/web/article.json")
+//        @retrofit2.http.Headers({HEADER_USER_AGENT})
+//        Observable<WanResponse<List<WebArticleUrlRegexBean>>> getWebArticleUrlRegex();
 
-        @GET("https://goweii/update/update.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AppVersionModel>> update();
 
-        @GET("https://goweii/about/about_me.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AboutMeBean>> getAboutMe();
 
-        @GET("https://goweii/config/config.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<ConfigBean>> getConfig();
-
-        @GET("https://goweii/advert/advert.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AdvertBean>> getAdvert();
+//        @GET("https://goweii/config/config.json")
+//        @retrofit2.http.Headers({HEADER_USER_AGENT})
+//        Observable<WanResponse<ConfigBean>> getConfig();
+//
+//        @GET("https://goweii/advert/advert.json")
+//        @retrofit2.http.Headers({HEADER_USER_AGENT})
+//        Observable<WanResponse<AdvertBean>> getAdvert();
 
         @GET("https://goweii/advert/recommend.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
         Observable<WanResponse<RecommendBean>> getRecommend();
-
-        @GET("https://goweii/update/beta/update.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AppVersionModel>> betaUpdate();
-
-        @GET("https://goweii/update/beta/users.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<List<BetaUserBean>>> betaUsers();
 
         /**
          * 登录

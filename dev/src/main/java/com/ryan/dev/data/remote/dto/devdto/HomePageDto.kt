@@ -22,5 +22,5 @@ data class HomePageDto(
     val toolbarBgUrl: String,
     val secondFloorBgUrl: String,
     val secondFloorBgBlur: Double,
-    val enableDateRanges: List<String>
+    val enableDateRanges: List<String>?
 )

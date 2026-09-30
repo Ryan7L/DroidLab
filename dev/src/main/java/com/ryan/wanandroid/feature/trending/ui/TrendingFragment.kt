@@ -1,8 +1,6 @@
 package com.ryan.wanandroid.feature.trending.ui
 
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.onRefreshFailed
@@ -17,7 +15,6 @@ import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.utils.smoothScrollTop
 import com.ryan.wanandroid.config.Config
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmFragment
-import com.ryan.wanandroid.data.repository.TrendingRepository
 import com.ryan.wanandroid.databinding.FragmentTrendingBinding
 import com.ryan.wanandroid.domain.model.WebModel
 import com.ryan.wanandroid.feature.main.ui.activity.ArticleActivity
@@ -28,13 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 
 class TrendingFragment : BaseMvvmFragment() {
     override val vb: FragmentTrendingBinding by viewBinding(FragmentTrendingBinding::inflate)
-    override val vm: TrendingViewModel by viewModels {
-        viewModelFactory {
-            initializer {
-                TrendingViewModel(TrendingRepository())
-            }
-        }
-    }
+    override val vm: TrendingViewModel by viewModels()
     private var adapter: TrendingAdapter? = null
     
     private var lastClickTime: Long = -1L
@@ -53,7 +44,10 @@ class TrendingFragment : BaseMvvmFragment() {
         adapter = TrendingAdapter().apply {
             setOnItemClickListener { adapter, view, i ->
                 val data = adapter.getItem(i)
-                ArticleActivity.start(requireActivity(), WebModel(url = data.url, title = data.title))
+                ArticleActivity.start(
+                    requireActivity(),
+                    WebModel(url = data.url, title = data.title)
+                )
             }
         }
         vb.rv.layoutManager = LinearLayoutManager(requireContext())

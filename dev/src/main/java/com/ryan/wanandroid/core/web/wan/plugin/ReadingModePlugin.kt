@@ -63,7 +63,7 @@ class ReadingModePlugin : WebViewPlugin {
         html ?: return null
 
         if (html.isNotEmpty()) {
-            html = CssStyleManager.addStyle(html, urlRegexBean.name)
+            html = CssStyleManager.addStyle(html, urlRegexBean.platform)
         }
 
         return WebResponse(

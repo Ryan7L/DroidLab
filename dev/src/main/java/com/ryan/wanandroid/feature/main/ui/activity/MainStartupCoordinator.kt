@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
+import com.ryan.dev.domain.model.AdvertModel
 import com.ryan.dev.domain.model.AppVersionModel
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.UpdateDialog
@@ -23,7 +24,6 @@ import com.ryan.wanandroid.feature.main.dialog.CopiedLinkDialog
 import com.ryan.wanandroid.feature.main.dialog.DownloadDialog
 import com.ryan.wanandroid.feature.main.dialog.PasswordDialog
 import com.ryan.wanandroid.feature.main.dialog.PrivacyPolicyDialog
-import com.ryan.wanandroid.model.AdvertBean
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.notification.NotificationLayer
 
@@ -244,13 +244,13 @@ class MainStartupCoordinator(private val host: MainActivity) {
 
     // ---------------- Advert ----------------
 
-    fun onAdvertSuccess(advertBean: AdvertBean) {
-        if (!ADUtils.getInstance().shouldShowAD(advertBean)) {
+    fun onAdvertSuccess(advertModel: AdvertModel) {
+        if (!ADUtils.getInstance().shouldShowAD(advertModel)) {
             queen.get(TASK_ADVERT).skip()
             return
         }
         queen.get(TASK_ADVERT).bind { t ->
-            AdvertDialog(host).setAdvertBean(advertBean)
+            AdvertDialog(host).setAdvertModel(advertModel)
                 .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
                     override fun onShow(layer: Layer) {
                         ADUtils.getInstance().setAdShown()

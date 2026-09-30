@@ -10,6 +10,6 @@ class ReadingModeInitializer : Initializer<Unit> {
     }
     
     override fun dependencies(): List<Class<out Initializer<*>?>?> = listOf(
-        AppManagerInitializer::class.java, RxHttpInitializer::class.java
+        AppManagerInitializer::class.java, NetworkConfigInitializer::class.java
     )
 }

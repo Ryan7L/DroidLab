@@ -1,7 +1,7 @@
 package com.ryan.wanandroid.feature.trending.adapter
 
 import androidx.recyclerview.widget.DiffUtil
-import com.ryan.wanandroid.domain.model.TrendingModel
+import com.ryan.dev.domain.model.TrendingModel
 
 class TrendingDiffCallback : DiffUtil.ItemCallback<TrendingModel>() {
     /**

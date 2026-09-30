@@ -1,12 +1,21 @@
 package com.ryan.dev.data.mapper
 
+import com.ryan.dev.data.remote.dto.devdto.AdvertDto
 import com.ryan.dev.data.remote.dto.devdto.AppVersionDto
-import com.ryan.dev.data.remote.dto.wandto.BannerDto
+import com.ryan.dev.data.remote.dto.devdto.DeveloperInfoDto
+import com.ryan.dev.data.remote.dto.devdto.HomePageDto
+import com.ryan.dev.data.remote.dto.devdto.ReaderRuleDto
 import com.ryan.dev.data.remote.dto.devdto.RecommendDto
 import com.ryan.dev.data.remote.dto.trendingdto.TrendingDto
+import com.ryan.dev.data.remote.dto.wandto.BannerDto
+import com.ryan.dev.domain.model.AdvertModel
 import com.ryan.dev.domain.model.AppVersionModel
 import com.ryan.dev.domain.model.BannerModel
+import com.ryan.dev.domain.model.DeveloperInfoMode
+import com.ryan.dev.domain.model.HomeConfigModel
+import com.ryan.dev.domain.model.ReaderRuleModel
 import com.ryan.dev.domain.model.TrendingModel
+import com.ryan.wanandroid.common.utils.DateRangeEntity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -40,8 +49,69 @@ fun BannerDto.toModel() = BannerModel(
 fun RecommendDto.toModelList(): List<BannerModel> {
     val list = mutableListOf<BannerModel>()
     banners.forEach {
-        list.add(BannerModel(imgUrl = it.imageUrl, title = it.title, route = it.route, isDeveloperBanner = true))
+        list.add(
+            BannerModel(
+                imgUrl = it.imageUrl, title = it.title, route = it.route, isDeveloperBanner = true
+            )
+        )
     }
-    list.add(BannerModel(imgUrl = articleFooter.imageUrl, title = articleFooter.title, route = articleFooter.route, isDeveloperBanner = true, isFooter = true))
+    list.add(
+        BannerModel(
+            imgUrl = articleFooter.imageUrl,
+            title = articleFooter.title,
+            route = articleFooter.route,
+            isDeveloperBanner = true,
+            isFooter = true
+        )
+    )
     return list
 }
+
+fun DeveloperInfoDto.toModel() = DeveloperInfoMode(
+    avatar,
+    name,
+    desc,
+    githubUrl,
+    jianshuUrl,
+    qq,
+    qqGroup,
+    qqGroupKey,
+    qqQrUrl,
+    wechatQrUrl,
+    alipayQrUrl
+)
+
+fun ReaderRuleDto.toModel() = ReaderRuleModel(
+    platform, domain, urlRegex
+)
+
+fun HomePageDto.toModel() = HomeConfigModel(
+    homeTitle,
+    toolbarBgColor,
+    toolbarBgUrl,
+    secondFloorBgUrl,
+    secondFloorBgBlur,
+    if (enableDateRanges == null) {
+        true
+    } else {
+        if (enableDateRanges.isEmpty()) {
+            false
+        } else {
+            DateRangeEntity.parse(enableDateRanges)?.any { it.containsNow() } ?: false
+        }
+    })
+
+fun AdvertDto.toModel() = AdvertModel(
+    displayMode = displayMode,
+    route = route,
+    imageUrl = imageUrl,
+    duration = duration,
+    enable = if (showDateRanges == null) {
+        true
+    } else {
+        if (showDateRanges.isEmpty()) {
+            false
+        } else {
+            DateRangeEntity.parse(showDateRanges)?.any { it.containsNow() } ?: false
+        }
+    })

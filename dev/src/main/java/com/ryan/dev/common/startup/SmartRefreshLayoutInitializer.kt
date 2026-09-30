@@ -2,7 +2,7 @@ package com.ryan.dev.common.startup
 
 import android.content.Context
 import androidx.startup.Initializer
-import com.ryan.wanandroid.common.widget.refresh.PoetryRefreshHeader
+import com.ryan.dev.ui.refreshheader.PoetryRefreshHeader
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 

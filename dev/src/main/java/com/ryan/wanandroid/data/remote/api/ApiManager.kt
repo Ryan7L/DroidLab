@@ -40,16 +40,6 @@ object ApiManager {
     val wanApi: WanApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         createApi(WAN_ANDROID_HOST)
     }
-
-    val developerApi: DeveloperApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        createApi(DEVELOPER_HOST)
-    }
     
-    val trendingApi: TrendingApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        createApi(TRENDING_HOST)
-    }
-
-    val poetryApi: PoetryApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        createApi(POETRY_HOST)
-    }
+    
 }

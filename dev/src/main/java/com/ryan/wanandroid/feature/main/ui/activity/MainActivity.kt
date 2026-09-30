@@ -12,16 +12,14 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.viewpager.widget.ViewPager
+import com.ryan.dev.domain.model.HomeConfigModel
+import com.ryan.dev.utils.GrayFilterManager
+import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
-import com.ryan.dev.utils.ThemeManager
-import com.ryan.wanandroid.data.repository.MainRepository
 import com.ryan.wanandroid.databinding.ActivityMainBinding
-import com.ryan.wanandroid.domain.model.ThemeConfigModel
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
 import com.ryan.wanandroid.event.HomeActionBarEvent
@@ -35,13 +33,7 @@ open class MainActivity : AppCompatActivity() {
     
     private val vb: ActivityMainBinding by viewBinding(ActivityMainBinding::inflate)
     
-    private val vm: MainViewModel by viewModels {
-        viewModelFactory {
-            initializer {
-                MainViewModel(MainRepository())
-            }
-        }
-    }
+    private val vm: MainViewModel by viewModels()
     
     companion object {
         /**
@@ -136,7 +128,8 @@ open class MainActivity : AppCompatActivity() {
     }
     
     private fun loadData() {
-        vm.getConfig()
+        vm.getHomePageConfig()
+        vm.getGrayConfig()
         vm.getAdvert()
         vm.update()
         window.decorView.postDelayed({
@@ -171,9 +164,19 @@ open class MainActivity : AppCompatActivity() {
                 startupCoordinator.onBetaUpdateFailed()
             }
         }
-        vm.themeConfigState.collectIn(scope) {
+        
+        vm.homeConfigState.collectIn(scope) {
             it.onSuccess { data ->
                 getConfigSuccess(data)
+            }
+        }
+        vm.grayConfigState.collectIn(scope){
+            it.onSuccess { enable->
+                if (enable){
+                    GrayFilterManager.enable()
+                }else{
+                    GrayFilterManager.disable()
+                }
             }
         }
         vm.adEvent.collectIn(scope) {
@@ -186,14 +189,14 @@ open class MainActivity : AppCompatActivity() {
         }
     }
     
-    private fun getConfigSuccess(themeConfigModel: ThemeConfigModel) {
-        if (themeConfigModel.enableAtNow) {
+    private fun getConfigSuccess(homeConfigModel: HomeConfigModel) {
+        if (homeConfigModel.enableAtNow) {
             HomeActionBarEvent(
-                themeConfigModel.homePageTitle,
-                themeConfigModel.actionBarBgColor,
-                themeConfigModel.actionBarBgImageUrl,
-                themeConfigModel.secondFloorBgImageUrl,
-                themeConfigModel.secondFloorBgImageBlurPercent
+                homeConfigModel.homeTitle,
+                homeConfigModel.toolbarBgColor,
+                homeConfigModel.toolbarBgUrl,
+                homeConfigModel.secondFloorBgUrl,
+                homeConfigModel.secondFloorBgBlur.toFloat()
             ).postSticky()
         } else {
             HomeActionBarEvent().postSticky()

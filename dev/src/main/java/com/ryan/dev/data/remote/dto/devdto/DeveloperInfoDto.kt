@@ -13,11 +13,11 @@ import kotlinx.serialization.Serializable
  * 		        "qq": "",
  * 		        "qqGroup": "147715512",
  * 		        "qqGroupKey": "JmCQm5bb3okRTF3XHl_yyWQCwfcIKkfJ",
- * 		        "qqQrUrl": "https://cdn.jsdelivr.net/gh/Ryan7L/DroidLabServer@main/img/qq_qrcode.png",
- * 		        "wechatQrUrl": "https://cdn.jsdelivr.net/gh/Ryan7L/DroidLabServer@main/img/wx_qrcode.png",
- * 		        "alipayQrUrl": "https://cdn.jsdelivr.net/gh/Ryan7L/DroidLabServer@main/img/zfb_qrcode.png"
+ * 		        "qqQrUrl": "https://raw.giteeusercontent.com/li-2931378099/DroidLabServer/raw/main/img/qq_qrcode.png",
+ * 		        "wechatQrUrl": "https://raw.giteeusercontent.com/li-2931378099/DroidLabServer/raw/main/img/wx_qrcode.png",
+ * 		        "alipayQrUrl": "https://raw.giteeusercontent.com/li-2931378099/DroidLabServer/raw/main/img/zfb_qrcode.png"
  *
- * 	}
+ * 	    }
  *
  */
 @Serializable

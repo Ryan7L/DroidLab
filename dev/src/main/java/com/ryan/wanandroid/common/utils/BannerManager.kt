@@ -2,8 +2,7 @@ package com.ryan.wanandroid.common.utils
 
 import android.util.Log
 import com.ryan.dev.domain.model.BannerModel
-import com.ryan.wanandroid.data.remote.api.ApiManager
-import com.ryan.wanandroid.data.repository.BannerRepository
+import com.ryan.dev.data.repository.BannerRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,9 +20,7 @@ object BannerManager {
     
     var isLoaded = false
         private set
-    private val bannerRepository = BannerRepository(
-        ApiManager.developerApi, ApiManager.wanApi
-    )
+
     
     private val _homeBanners = MutableStateFlow<List<BannerModel>>(emptyList())
     val homeBanners: StateFlow<List<BannerModel>> = _homeBanners.asStateFlow()
@@ -31,7 +28,7 @@ object BannerManager {
     private val _footerBanner = MutableStateFlow<BannerModel?>(null)
     val footerBanner: StateFlow<BannerModel?> = _footerBanner.asStateFlow()
     
-    suspend fun fetchBanner() = bannerRepository.getBanner().onSuccess { list ->
+    suspend fun fetchBanner() = BannerRepo.getBanner().onSuccess { list ->
         _homeBanners.value = list.filter { !it.isFooter }
         _footerBanner.value = list.firstOrNull { it.isFooter }
     }.onFailure {

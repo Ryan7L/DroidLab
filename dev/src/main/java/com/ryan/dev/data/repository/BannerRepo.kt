@@ -1,26 +1,23 @@
-package com.ryan.wanandroid.data.repository
+package com.ryan.dev.data.repository
 
+import com.ryan.dev.common.base.BaseRepository
+import com.ryan.dev.data.mapper.toModel
+import com.ryan.dev.data.mapper.toModelList
+import com.ryan.dev.data.remote.api.ApiManager
+import com.ryan.dev.data.remote.dto.devdto.RecommendDto
+import com.ryan.dev.data.remote.dto.wandto.BannerDto
+import com.ryan.dev.data.remote.response.toWanResponse
 import com.ryan.dev.domain.model.BannerModel
-import com.ryan.wanandroid.data.mapper.toModel
-import com.ryan.wanandroid.data.mapper.toModelList
-import com.ryan.wanandroid.data.remote.api.DeveloperApi
-import com.ryan.wanandroid.data.remote.api.WanApi
-import com.ryan.wanandroid.data.remote.dto.DeveloperBannerDto
-import com.ryan.wanandroid.data.remote.dto.WanBannerDto
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlin.let
 
-class BannerRepository(
-    private val devApi: DeveloperApi, private val wanApi: WanApi
-) : BaseRepository() {
-    
+object BannerRepo : BaseRepository() {
     private suspend fun getDeveloperBanner() = execute {
-        devApi.getBanner()
+        ApiManager.developerApi.getRecommends().toWanResponse()
     }
     
     private suspend fun getWanBanner() = execute {
-        wanApi.getBanner()
+        ApiManager.wanApi.getBanners()
     }
     
     /**
@@ -41,8 +38,7 @@ class BannerRepository(
      * 不需要每次都通过协程 + 网络层触发。
      */
     private fun mergeBannerResults(
-        wanResult: Result<List<WanBannerDto>>,
-        devResult: Result<DeveloperBannerDto>
+        wanResult: Result<List<BannerDto>>, devResult: Result<RecommendDto>
     ): Result<List<BannerModel>> {
         if (wanResult.isFailure && devResult.isFailure) {
             return Result.failure(
@@ -56,7 +52,7 @@ class BannerRepository(
             // dev banner 放前面
             devResult.getOrNull()?.let { addAll(it.toModelList()) }
             // wan banner 放后面
-            wanResult.getOrNull()?.let { addAll(it.map { d->d.toModel() }) }
+            wanResult.getOrNull()?.let { addAll(it.map { d -> d.toModel() }) }
         }
         
         return Result.success(bannerList)
@@ -67,6 +63,5 @@ class BannerRepository(
  * wan 与 developer 两个 banner 数据源均获取失败时抛出，携带双方的原始异常方便排查。
  */
 class BothBannerFailedException(
-    val wanException: Throwable,
-    val devException: Throwable
+    wanException: Throwable, devException: Throwable
 ) : Exception("两个 banner 数据源均获取失败: wan=${wanException.message}, dev=${devException.message}")

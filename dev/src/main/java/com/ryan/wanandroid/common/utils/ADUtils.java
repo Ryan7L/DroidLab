@@ -1,6 +1,7 @@
 package com.ryan.wanandroid.common.utils;
 
-import com.ryan.wanandroid.model.AdvertBean;
+
+import com.ryan.dev.domain.model.AdvertModel;
 
 import java.util.Date;
 
@@ -26,22 +27,21 @@ public class ADUtils {
     private ADUtils() {
     }
 
-    public boolean shouldShowAD(AdvertBean advertBean) {
-        AdvertBean.ShowMode showMode = AdvertBean.ShowMode.from(advertBean.getShowMode());
+    public boolean shouldShowAD(AdvertModel model) {
         boolean shouldShow = false;
-        switch (showMode) {
-            case DO_NOT_SHOW:
+        switch (model.getDisplayMode()){
+            case 0:
                 shouldShow = false;
                 break;
-            case ONCE_OF_DAY:
+            case 1:
                 shouldShow = !ADUtils.getInstance().isADShownToday();
                 break;
-            case EVERY_TIME:
+            case 2:
                 shouldShow = true;
                 break;
         }
         if (shouldShow) {
-            shouldShow = advertBean.shouldShowAtNow();
+            shouldShow = model.getEnable();
         }
         return shouldShow;
     }
