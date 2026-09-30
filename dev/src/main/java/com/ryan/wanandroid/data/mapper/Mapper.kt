@@ -2,8 +2,6 @@ package com.ryan.wanandroid.data.mapper
 
 import com.ryan.wanandroid.data.local.entity.BookmarkEntity
 import com.ryan.wanandroid.data.local.entity.ReadingRecordEntity
-import com.ryan.wanandroid.data.remote.dto.AuthDto
-import com.ryan.wanandroid.domain.model.AuthModel
 import com.ryan.wanandroid.domain.model.BookmarkModel
 import com.ryan.wanandroid.domain.model.ReadingRecordModel
 
@@ -24,6 +22,4 @@ fun ReadingRecordEntity.toModel() = ReadingRecordModel(
 internal fun Float.toStoredPercent(): Int =
     (coerceIn(0f, 1f) * ReadingRecordEntity.PERCENT_SCALE).toInt()
 
-fun AuthDto.toModel() = AuthModel(
-    email = email, username = username, password = password, avatar = icon, id = id
-)
+
