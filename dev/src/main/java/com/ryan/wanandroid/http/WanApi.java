@@ -14,7 +14,6 @@ import com.ryan.wanandroid.model.ListBean;
 import com.ryan.wanandroid.model.LoginBean;
 import com.ryan.wanandroid.model.MessageBean;
 import com.ryan.wanandroid.model.NaviBean;
-import com.ryan.wanandroid.model.RecommendBean;
 import com.ryan.wanandroid.model.UserInfoBean;
 import com.ryan.wanandroid.model.UserPageBean;
 
@@ -58,36 +57,6 @@ public class WanApi extends Api {
     }
 
     public interface ApiService {
-        /**
-         * 登录
-         * 方法： POST
-         * 参数：
-         * username，password
-         * 登录后会在cookie中返回账号密码，只要在客户端做cookie持久化存储即可自动登录验证。
-         */
-        @FormUrlEncoded
-        @POST("user/login")
-        Observable<WanResponse<LoginBean>> login(@Field("username") String username, @Field("password") String password);
-
-        /**
-         * 注册
-         * 方法： POST
-         * 参数：
-         * username，password,repassword
-         */
-        @FormUrlEncoded
-        @POST("user/register")
-        Observable<WanResponse<LoginBean>> register(@Field("username") String username, @Field("password") String password, @Field("repassword") String repassword);
-
-        /**
-         * 退出
-         * 方法： GET
-         * 访问了 logout 后，服务端会让客户端清除 Cookie（即cookie max-Age=0），
-         * 如果客户端 Cookie 实现合理，可以实现自动清理，如果本地做了用户账号密码和保存，及时清理。
-         */
-        @GET("user/logout/json")
-        Observable<WanResponse<BaseBean>> logout();
-
 
 
         /**

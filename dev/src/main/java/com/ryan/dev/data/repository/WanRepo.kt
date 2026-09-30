@@ -12,4 +12,12 @@ object WanRepo : BaseRepository() {
     suspend fun register(userName: String, password: String, repassword: String) = execute {
         api.register(userName, password, repassword)
     }
+
+    /**
+     * 退出登录：服务端置 Cookie max-Age=0。
+     * 接口 data 恒为 null，用 [executeNullable] 再归一为 [Unit]。
+     */
+    suspend fun logout(): Result<Unit> = executeNullable {
+        api.logout()
+    }.map { }
 }

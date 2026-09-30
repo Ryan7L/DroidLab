@@ -29,3 +29,21 @@ object LoginUseCase {
             .onFailure { UserSessionManager.get().logout() }
     }
 }
+
+/**
+ * 退出登录用例。
+ *
+ * 顺序：服务端注销（使 Cookie 失效）→ 本地会话 + Cookie 清理。
+ * 服务端失败也会清本地，避免停在「半登录」状态。
+ *
+ * TODO: 旧栈 `MineRequest.logout` 已废弃，统一走 [WanRepo.logout]。
+ *       双网络栈 Cookie 清理见 `UserSessionManager.registerLogoutCleaner`。
+ */
+object LogoutUseCase {
+
+    suspend fun logout(): Result<Unit> {
+        val server = WanRepo.logout().map { }
+        UserSessionManager.get().logout()
+        return server
+    }
+}

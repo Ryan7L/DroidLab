@@ -107,9 +107,9 @@ object MineRequest : BaseRequest() {
         link: String,
         listener: RequestListener<CollectionLinkBean>
     ): Disposable = request(WanApi.api().updateCollectLink(id, name, link), listener)
-    @JvmStatic
-    fun logout(listener: RequestListener<BaseBean>): Disposable =
-        request(WanApi.api().logout(), listener)
+//    @JvmStatic
+//    fun logout(listener: RequestListener<BaseBean>): Disposable =
+//        request(WanApi.api().logout(), listener)
 //    @JvmStatic
 //    fun getAboutMe(rxLife: RxLife, listener: RequestListener<AboutMeBean>) {
 //        cacheAndNetBean(

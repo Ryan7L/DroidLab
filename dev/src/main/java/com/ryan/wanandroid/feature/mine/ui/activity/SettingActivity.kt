@@ -4,8 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import androidx.activity.viewModels
-import com.ryan.dev.utils.session.UserSessionManager
+import com.ryan.dev.common.base.BaseActivity
 import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.collectResult
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.SettingUtils
@@ -18,7 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 /**
  * 设置界面
  */
-class SettingActivity : BaseMvvmActivity() {
+class SettingActivity : BaseActivity() {
 
     override val vb: ActivitySettingBinding by viewBinding(ActivitySettingBinding::inflate)
 
@@ -109,10 +110,10 @@ class SettingActivity : BaseMvvmActivity() {
         vm.getCacheSize()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        postSettingChangedEvent()
-    }
+//    override fun onDestroy() {
+//        super.onDestroy()
+//        postSettingChangedEvent()
+//    }
 
     private fun postSettingChangedEvent() {
         val showQAChanged = mShowQA != SettingUtils.getInstance().isShowQA
@@ -129,8 +130,8 @@ class SettingActivity : BaseMvvmActivity() {
     }
 
 
-    override fun onSingleClick(v: View?) {
-        when (v?.id) {
+//    override fun onSingleClick(v: View?) {
+//        when (v?.id) {
 //            R.id.siv_language -> {
 //                val locales = mutableListOf<Locale?>(null)
 //                locales.addAll(L10nManager.getSupportedLocales(this))
@@ -208,21 +209,21 @@ class SettingActivity : BaseMvvmActivity() {
 //                TipDialog.with(this).message(R.string.are_you_sure_you_want_to_log_out)
 //                    .onYes { vm.logout() }.show()
 //            }
-        }
-    }
+//        }
+//    }
 
     override fun addObserver(scope: CoroutineScope) {
         super.addObserver(scope)
-        vm.logoutEvent.collectIn(scope) {
-            it.onSuccess { logoutSuccess() }.onFailure { e -> logoutFailed(e.message ?: "") }
+        vm.logoutEvent.collectResult(scope, onError = { logoutFailed(it.displayMessage) }) {
+            logoutSuccess()
         }
         vm.cacheSizeState.collectIn(scope) {
             getCacheSizeSuccess(it)
         }
     }
 
+    /** 退出成功：本地会话与 Cookie 已由 LogoutUseCase 清理。 */
     private fun logoutSuccess() {
-        UserSessionManager.get().logout()
         finish()
     }
 
