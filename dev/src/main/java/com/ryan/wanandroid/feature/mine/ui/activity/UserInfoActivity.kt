@@ -11,7 +11,7 @@ import com.ryan.wanandroid.databinding.ActivityUserInfoBinding
 import com.ryan.wanandroid.event.UserInfoUpdateEvent
 import com.ryan.wanandroid.feature.login.ui.activity.AuthActivity
 import com.ryan.wanandroid.feature.mine.vm.UserInfoViewModel
-import com.ryan.wanandroid.model.UserEntity
+import com.ryan.dev.domain.model.AuthModel
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -46,16 +46,16 @@ class UserInfoActivity : BaseMvvmActivity() {
     }
 
     private fun gotoLogin() {
-        AuthActivity.Companion.startQuickLogin(this)
+        AuthActivity.startLogin(this)
         finish()
     }
 
-    private fun mineInfoSuccess(userEntity: UserEntity?) {
-        userEntity ?: return
+    private fun mineInfoSuccess(user: AuthModel?) {
+        user ?: return
         UserInfoUpdateEvent().post()
-        ImageLoader.userIcon(vb.civUserIcon, userEntity.avatar ?: "")
-        ImageLoader.userBlur(vb.ivBlur, userEntity.cover ?: "")
-        vb.tvUserName.text = userEntity.username
-        vb.tvUserId.text = userEntity.wanid.toString()
+        ImageLoader.userIcon(vb.civUserIcon, user.avatar ?: "")
+        ImageLoader.userBlur(vb.ivBlur, user.cover ?: "")
+        vb.tvUserName.text = user.username
+        vb.tvUserId.text = user.id.toString()
     }
 }

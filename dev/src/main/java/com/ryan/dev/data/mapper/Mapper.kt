@@ -7,9 +7,11 @@ import com.ryan.dev.data.remote.dto.devdto.HomePageDto
 import com.ryan.dev.data.remote.dto.devdto.ReaderRuleDto
 import com.ryan.dev.data.remote.dto.devdto.RecommendDto
 import com.ryan.dev.data.remote.dto.trendingdto.TrendingDto
+import com.ryan.dev.data.remote.dto.wandto.AuthDto
 import com.ryan.dev.data.remote.dto.wandto.BannerDto
 import com.ryan.dev.domain.model.AdvertModel
 import com.ryan.dev.domain.model.AppVersionModel
+import com.ryan.dev.domain.model.AuthModel
 import com.ryan.dev.domain.model.BannerModel
 import com.ryan.dev.domain.model.DeveloperInfoMode
 import com.ryan.dev.domain.model.HomeConfigModel
@@ -115,3 +117,13 @@ fun AdvertDto.toModel() = AdvertModel(
             DateRangeEntity.parse(showDateRanges)?.any { it.containsNow() } ?: false
         }
     })
+
+fun AuthDto.toModel() = AuthModel(
+    email = email,
+    username = username,
+    id = id,
+    sex = 0,
+    signature = null,
+    avatar = icon,
+    cover = null
+)

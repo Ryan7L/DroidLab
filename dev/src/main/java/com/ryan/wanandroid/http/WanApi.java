@@ -58,24 +58,6 @@ public class WanApi extends Api {
     }
 
     public interface ApiService {
-//        @GET("https://goweii/web/article.json")
-//        @retrofit2.http.Headers({HEADER_USER_AGENT})
-//        Observable<WanResponse<List<WebArticleUrlRegexBean>>> getWebArticleUrlRegex();
-
-
-
-//        @GET("https://goweii/config/config.json")
-//        @retrofit2.http.Headers({HEADER_USER_AGENT})
-//        Observable<WanResponse<ConfigBean>> getConfig();
-//
-//        @GET("https://goweii/advert/advert.json")
-//        @retrofit2.http.Headers({HEADER_USER_AGENT})
-//        Observable<WanResponse<AdvertBean>> getAdvert();
-
-        @GET("https://goweii/advert/recommend.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<RecommendBean>> getRecommend();
-
         /**
          * 登录
          * 方法： POST

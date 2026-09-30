@@ -29,9 +29,11 @@ import kotlinx.coroutines.launch
  * 3. **ViewModel** — [vm] 为可选属性。基类本身不使用 [vm]，仅为子类提供
  *    统一的存放位置和文档约定。子类在 [addObserver] 中通过 `vm` 访问数据流。
  *
- * 4. **生命周期模板** — 提供标准的初始化钩子顺序：
- *    `onCreate → enableEdgeToEdge → setContentView → applyInsets → initViews → observeData → loadData`
- *    子类按需 override 各钩子，无需 override [onCreate]。
+ * 4. **生命周期模板** — 所有生命周期方法均为 `final override`，子类通过
+ *    `onBeforeSuperXxx` / `onAfterSuperXxx` 成对钩子插入逻辑，无需 override 生命周期方法本身。
+ *    - `onCreate` 额外串联初始化链：
+ *      `onBeforeSuperCreate → super.onCreate → onAfterSuperCreate → enableEdgeToEdge → setContentView → applyInsets → initViews → observeData → loadData`
+ *    - 其余生命周期：`onBeforeSuperXxx → super.onXxx → onAfterSuperXxx`
  *
  * ## 使用示例
  *
@@ -79,8 +81,9 @@ import kotlinx.coroutines.launch
  *
  * ## 注意事项
  *
- * - 子类 **不应** override [onCreate]。需要在 [setContentView] 之前执行逻辑，
- *   请使用 [onPreCreate]。
+ * - 子类 **不应** override 生命周期方法（[onCreate] / [onStart] / [onResume] /
+ *   [onPause] / [onStop] / [onDestroy]），它们均为 `final override`。
+ *   需要插入逻辑时使用对应的 `onBeforeSuperXxx` / `onAfterSuperXxx` 钩子。
  * - [applyInsets] 默认对 [vb] 的根 View 应用四边系统栏避让。
  *   需要精细控制（如仅避让状态栏、或作用于特定子 View）时 override 即可。
  * - IME（软键盘）避让、窗口尺寸适配（分屏/平板）不在本类范围内，
@@ -141,9 +144,11 @@ abstract class BaseActivity : AppCompatActivity() {
      *
      * 执行顺序：
      * ```
+     * onBeforeSuperCreate()        ← super 之前，如 installSplashScreen()
+     *   ↓
      * super.onCreate()
      *   ↓
-     * onPreCreate()                ← 子类可在此做 setContentView 之前的准备工作
+     * onAfterSuperCreate()         ← super 之后立刻执行
      *   ↓
      * enableEdgeToEdge()           ← 开启 Edge-to-Edge，系统栏透明
      *   ↓
@@ -160,9 +165,10 @@ abstract class BaseActivity : AppCompatActivity() {
      * loadData()                   ← 子类触发首次网络请求或数据库查询
      * ```
      */
-    override fun onCreate(savedInstanceState: Bundle?) {
+    final override fun onCreate(savedInstanceState: Bundle?) {
+        onBeforeSuperCreate(savedInstanceState)
         super.onCreate(savedInstanceState)
-        onPreCreate()
+        onAfterSuperCreate(savedInstanceState)
         enableEdgeToEdge()
         configureStatusBarIcons()
         vb?.let {
@@ -174,13 +180,83 @@ abstract class BaseActivity : AppCompatActivity() {
         loadData()
     }
 
+    final override fun onStart() {
+        onBeforeSuperStart()
+        super.onStart()
+        onAfterSuperStart()
+    }
+
+    final override fun onResume() {
+        onBeforeSuperResume()
+        super.onResume()
+        onAfterSuperResume()
+    }
+
+    final override fun onPause() {
+        onBeforeSuperPause()
+        super.onPause()
+        onAfterSuperPause()
+    }
+
+    final override fun onStop() {
+        onBeforeSuperStop()
+        super.onStop()
+        onAfterSuperStop()
+    }
+
+    final override fun onDestroy() {
+        onBeforeSuperDestroy()
+        super.onDestroy()
+        onAfterSuperDestroy()
+    }
+
+    // ==================== 生命周期钩子（super 之前 / 之后） ====================
+
     /**
-     * 在 [setContentView] 之前调用。
+     * 在 `super.onCreate()` 之前调用。
      *
-     * 适用场景：全屏 Flags、透明状态栏等需要在 View 创建前设置的 Window 属性。
-     * 默认空实现。
+     * 适用场景：必须在 super 之前的调用，如 `installSplashScreen()`；
+     * 或需要在框架恢复状态前拦截的逻辑。
      */
-    protected open fun onPreCreate() {}
+    protected open fun onBeforeSuperCreate(savedInstanceState: Bundle?) {}
+
+    /**
+     * 在 `super.onCreate()` 之后立刻调用，早于 [enableEdgeToEdge] 与 [setContentView]。
+     *
+     * 适用场景：依赖框架 `onCreate` 完成、但需要在 View 创建前执行的准备工作，
+     * 如全屏 Flags、透明状态栏等 Window 属性；或根据 [savedInstanceState] 判断冷启动/恢复。
+     */
+    protected open fun onAfterSuperCreate(savedInstanceState: Bundle?) {}
+
+    /** 在 `super.onStart()` 之前调用。 */
+    protected open fun onBeforeSuperStart() {}
+
+    /** 在 `super.onStart()` 之后立刻调用。 */
+    protected open fun onAfterSuperStart() {}
+
+    /** 在 `super.onResume()` 之前调用。 */
+    protected open fun onBeforeSuperResume() {}
+
+    /** 在 `super.onResume()` 之后立刻调用。 */
+    protected open fun onAfterSuperResume() {}
+
+    /** 在 `super.onPause()` 之前调用。适合「先停业务，再交还系统」的顺序。 */
+    protected open fun onBeforeSuperPause() {}
+
+    /** 在 `super.onPause()` 之后立刻调用。适合「先交还系统，再停业务」的顺序。 */
+    protected open fun onAfterSuperPause() {}
+
+    /** 在 `super.onStop()` 之前调用。 */
+    protected open fun onBeforeSuperStop() {}
+
+    /** 在 `super.onStop()` 之后立刻调用。 */
+    protected open fun onAfterSuperStop() {}
+
+    /** 在 `super.onDestroy()` 之前调用。适合需要在框架销毁前释放的资源。 */
+    protected open fun onBeforeSuperDestroy() {}
+
+    /** 在 `super.onDestroy()` 之后立刻调用。 */
+    protected open fun onAfterSuperDestroy() {}
 
     /**
      * 配置状态栏和导航栏图标颜色。

@@ -1,35 +1,25 @@
 package com.ryan.dev.utils.session
 
-import android.content.Context
-import android.content.SharedPreferences
-import com.google.gson.Gson
-import com.ryan.wanandroid.model.UserEntity
+import com.ryan.dev.domain.model.AuthModel
+import com.ryan.dev.utils.Prefs
 
 /**
  * 登录会话持久化。独立 SP 文件，只负责会话字段的读写与清理。
  */
-class UserSessionStore(context: Context) {
+class UserSessionStore() {
 
-    private val sp: SharedPreferences =
-        context.applicationContext.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
+    private val prefs = Prefs.named(SP_NAME)
 
-    private val gson = Gson()
-
-    fun load(): UserEntity? {
-        val json = sp.getString(KEY_USER, null)?.takeIf { it.isNotEmpty() } ?: return null
-        return try {
-            gson.fromJson(json, UserEntity::class.java)
-        } catch (_: Exception) {
-            null
-        }
+    fun load(): AuthModel? {
+        return prefs.getObjectOrNull<AuthModel>(KEY_USER)
     }
 
-    fun save(entity: UserEntity) {
-        sp.edit().putString(KEY_USER, gson.toJson(entity)).apply()
+    fun save(model: AuthModel) {
+        prefs.putObject(KEY_USER, model)
     }
 
     fun clear() {
-        sp.edit().remove(KEY_USER).apply()
+        prefs.remove(KEY_USER)
     }
 
     private companion object {

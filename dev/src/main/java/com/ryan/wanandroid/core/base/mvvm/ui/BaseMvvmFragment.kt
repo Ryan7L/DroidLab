@@ -35,7 +35,7 @@ abstract class BaseMvvmFragment : Fragment(), View.OnClickListener {
 
     private var loadingBarManager: LoadingBarManager? = null
 
-    private var lastUserId: Int? = UserSessionManager.get().loginUser?.wanid
+    private var lastUserId: Int? = UserSessionManager.get().loginUser?.id
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -120,7 +120,7 @@ abstract class BaseMvvmFragment : Fragment(), View.OnClickListener {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 UserSessionManager.get().user.collect { user ->
-                    val userId = user?.wanid
+                    val userId = user?.id
                     if (userId == lastUserId) return@collect
                     lastUserId = userId
                     onLoginStateChanged(userId != null)

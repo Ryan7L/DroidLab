@@ -38,3 +38,18 @@ class ApiException : Throwable {
         return "ApiException(code=$code, displayMessage='$displayMessage', message='$message')"
     }
 }
+
+/**
+ * 业务语义异常基类。
+ *
+ * 与 [ApiException]（服务端 code ≠ 0）区分：这类异常在发起请求前
+ * 或编排过程中产生，携带可分支的类型而非纯字符串。
+ */
+sealed class BusinessException(message: String) : Exception(message) {
+
+    /** 未登录 */
+    class NotLoggedIn : BusinessException("未登录")
+
+    /** 不在内测名单内 */
+    class NotBetaUser : BusinessException("当前用户不在测试名单内")
+}

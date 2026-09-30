@@ -11,9 +11,15 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import com.ryan.dev.common.base.BaseActivity
+import com.ryan.dev.common.network.AppError
+import com.ryan.dev.domain.model.AuthModel
+import com.ryan.dev.domain.model.LoginCredentials
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.ext.collectIn
+import com.ryan.wanandroid.common.ext.collectResult
 import com.ryan.wanandroid.common.ext.dpToPx
 import com.ryan.wanandroid.common.ext.hideKeyboard
 import com.ryan.wanandroid.common.ext.viewBinding
@@ -21,15 +27,14 @@ import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.InputTextManager
 import com.ryan.wanandroid.common.utils.KeyboardOverlapHelper
 import com.ryan.wanandroid.common.utils.ParallaxHelper
-import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivityAuthBinding
-import com.ryan.wanandroid.feature.login.vm.AuthResult
+import com.ryan.wanandroid.feature.login.LoginCredentialsHolder
 import com.ryan.wanandroid.feature.login.vm.AuthViewModel
-import com.ryan.wanandroid.model.LoginInfoEntity
+import kotlinx.coroutines.CoroutineScope
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 
-class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
+class AuthActivity : BaseActivity(), SwipeBackAbility.Direction {
     
     override val vb: ActivityAuthBinding by viewBinding(ActivityAuthBinding::inflate)
     override val vm: AuthViewModel by viewModels()
@@ -37,6 +42,16 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
     companion object {
         private const val FADE_DURATION = 200L
         
+        /**
+         * 统一登录入口：优先快捷登录（生物认证），失败回落密码登录页。
+         * [LoginGate.loginStarter] 默认指向此方法。
+         */
+        @JvmStatic
+        fun startLogin(context: Context) {
+            QuickLoginActivity.startForUse(context, fallbackToPasswordLogin = true)
+        }
+        
+        /** 仅打开密码登录/注册页。 */
         @JvmStatic
         fun startPasswordLogin(context: Context) {
             context.startActivity(Intent(context, AuthActivity::class.java))
@@ -47,11 +62,6 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
                     exitAnim = R.anim.swipeback_activity_open_alpha_out
                 )
             }
-        }
-        
-        @JvmStatic
-        fun startQuickLogin(context: Context) {
-            QuickLoginActivity.startForUse(context, true)
         }
         
         /** 统一处理 Activity 转场动画的版本兼容写法 */
@@ -92,16 +102,13 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
             finish()
         }
     
-    /** 「使用快捷登录」结果回调：成功则提示并结束页面，失败则提示失败 */
-    private val useQuickLoginLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == RESULT_OK) {
-                ToastMaker.showShort(getString(R.string.quick_sign_in_successful))
-                finish()
-            } else {
-                ToastMaker.showShort(getString(R.string.quick_sign_in_failed))
-            }
+    override fun applyInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(vb.titleBar) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+            v.setPadding(0, bars.top, 0, 0)
+            insets
         }
+    }
     
     @SwipeBackDirection
     override fun swipeBackDirection() = SwipeBackDirection.BOTTOM
@@ -139,23 +146,34 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
     }
     
     
-    override fun addObserver(scope: kotlinx.coroutines.CoroutineScope) {
-        super.addObserver(scope)
-        vm.loginState.collectIn(scope) { result ->
-            handleAuthResult(result, ::loginSuccess)
+    override fun addObserver(scope: CoroutineScope) {
+        vm.loginEvent.collectResult(scope, onError = ::onAuthFailed) {
+            onAuthSuccess(it)
         }
-        vm.registerState.collectIn(scope) { result ->
-            handleAuthResult(result, ::registerSuccess)
+        vm.registerEvent.collectResult(scope, onError = ::onAuthFailed) {
+            onAuthSuccess(it)
         }
     }
     
-    /** 统一处理登录/注册结果：成功执行对应回调，失败统一展示错误态 + Toast */
-    private fun <T> handleAuthResult(result: Result<T>?, onSuccess: (T) -> Unit) {
-        result?.onSuccess { data -> onSuccess(data) }?.onFailure { e ->
-                vb.submit.showError(1500L)
-                ToastMaker.showShort(e.message ?: getString(R.string.unknown_error))
-            }
+    /** 登录/注册成功：按钮打勾；未开启快捷登录时引导开启。 */
+    private fun onAuthSuccess(user: AuthModel) {
+        vb.submit.showSucceed()
+        if (vm.isQuickLoginEnabled) {
+            finish()
+        } else {
+            tryOpenLoginByBiometric(currentUsername(), currentPassword())
+        }
     }
+    
+    /** 登录/注册失败：按钮错误态 + Toast。 */
+    private fun onAuthFailed(error: AppError) {
+        vb.submit.showError(1500L)
+        ToastMaker.showShort(error.displayMessage)
+    }
+    
+    private fun currentUsername() = vb.accountEt.text.toString().trim()
+    
+    private fun currentPassword() = vb.pwdEt.text.toString()
     
     private fun setupParallax() {
         val parallaxTargets = listOf(
@@ -221,29 +239,11 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
         
         vb.submit.showProgress()
         if (mode == Mode.LOGIN) {
-            vm.login(username, password, false)
+            vm.login(username, password)
         } else {
             val repassword = vb.pwdAgainEt.text.toString()
             vm.register(username, password, repassword)
         }
-    }
-    
-    private fun loginSuccess(data: AuthResult) {
-        vb.submit.showSucceed()
-        if (data.isBiometric) {
-            finish()
-        } else {
-            tryOpenLoginByBiometric(data.userName, data.pwd)
-        }
-    }
-    
-    private fun registerSuccess(data: AuthResult) {
-        vb.submit.showSucceed()
-        tryOpenLoginByBiometric(data.userName, data.pwd)
-    }
-    
-    fun loginByBiometric(username: String, password: String) {
-        vm.login(username, password, true)
     }
     
     override fun finish() {
@@ -261,13 +261,8 @@ class AuthActivity : BaseMvvmActivity(), SwipeBackAbility.Direction {
     }
     
     private fun tryOpenLoginByBiometric(username: String, password: String) {
-        val intent = QuickLoginActivity.buildOpenIntent(this, LoginInfoEntity(username, password))
-        openQuickLoginLauncher.launch(intent)
-    }
-    
-    fun tryUseLoginByBiometric() {
-        val intent = QuickLoginActivity.buildUseIntentForResult(this, false)
-        useQuickLoginLauncher.launch(intent)
+        LoginCredentialsHolder.set(LoginCredentials(username, password))
+        openQuickLoginLauncher.launch(QuickLoginActivity.buildEnableIntent(this))
     }
     
     private fun doEyeAnim(close: Boolean) {

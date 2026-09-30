@@ -6,15 +6,14 @@
     android:layout_height="match_parent"
     android:background="?attr/appColorLoginBackground">
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common"
-        android:background="?attr/appColorTransparent"
-        app:abc_leftIconClickToFinish="true"
-        app:abc_leftIconRes="@drawable/ic_close"
+    <com.hjq.bar.TitleBar
+        android:id="@+id/titleBar"
+        style="@style/TitleBar.Common"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:leftIcon="@drawable/ic_close" />
+
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/container"
@@ -23,7 +22,7 @@
         android:clipToPadding="false"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/abc">
+        app:layout_constraintTop_toBottomOf="@id/titleBar">
 
         <com.ryan.wanandroid.common.widget.LogoAnimView
             android:id="@+id/logo"

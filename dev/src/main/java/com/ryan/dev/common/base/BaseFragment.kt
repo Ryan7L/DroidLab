@@ -255,9 +255,18 @@ abstract class BaseFragment : Fragment() {
      * 此方法之后 [vb] 不可访问，直到下一次 [onCreateView] 被调用。
      */
     final override fun onDestroyView() {
+        onBeforeDestroyView()
         super.onDestroyView()
         _vb = null
     }
+
+    /**
+     * 在 `super.onDestroyView()` 之前调用，此时 [vb] 仍可安全访问。
+     *
+     * 适用场景：解绑 adapter、移除 listener、取消针对 View 的动画等
+     * 需要 View 尚存活时完成的清理。默认空实现。
+     */
+    protected open fun onBeforeDestroyView() {}
 
     /**
      * 为根布局应用系统栏 Insets 避让。

@@ -160,7 +160,7 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
     // Auth
     // -------------------------------------------------------------------------
 
-    private var lastUserId: Int? = UserSessionManager.get().loginUser?.wanid
+    private var lastUserId: Int? = UserSessionManager.get().loginUser?.id
 
     /**
      * 跟踪登录态变化：
@@ -174,7 +174,7 @@ abstract class BaseMvvmActivity : AppCompatActivity(), View.OnClickListener {
                 dispatchSessionExpiredIfNeeded()
                 launch {
                     UserSessionManager.get().user.collect { user ->
-                        val userId = user?.wanid
+                        val userId = user?.id
                         if (userId == lastUserId) return@collect
                         lastUserId = userId
                         onLoginStateChanged(userId != null)

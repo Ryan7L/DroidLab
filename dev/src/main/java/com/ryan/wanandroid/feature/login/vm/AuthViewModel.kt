@@ -1,88 +1,37 @@
 package com.ryan.wanandroid.feature.login.vm
 
 import androidx.lifecycle.viewModelScope
-import com.ryan.dev.utils.session.UserSessionManager
-import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.LoginBean
-import com.ryan.wanandroid.model.LoginRequest
-import com.ryan.wanandroid.model.UserEntity
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.ryan.dev.common.base.BaseViewModel
+import com.ryan.dev.common.base.eventSource
+import com.ryan.dev.domain.model.AuthModel
+import com.ryan.wanandroid.feature.login.LoginUseCase
+import com.ryan.wanandroid.feature.login.QuickLoginStore
 import kotlinx.coroutines.launch
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 
-class AuthViewModel: BaseViewModel() {
+/**
+ * 密码登录 / 注册。
+ *
+ * 结果只携带 [AuthModel]（会话用户）；「是否开启快捷登录」是 UI 流程分支，
+ * 由页面根据入口决定，不塞进结果。
+ */
+class AuthViewModel : BaseViewModel() {
 
-    private val _loginState = MutableStateFlow<Result<AuthResult>?>(null)
-    val loginState = _loginState.asStateFlow()
+    val loginEvent = eventSource<Result<AuthModel>>()
 
-    private val _registerState = MutableStateFlow<Result<AuthResult>?>(null)
-    val registerState = _registerState.asStateFlow()
+    val registerEvent = eventSource<Result<AuthModel>>()
 
+    /** 是否已开启快捷登录，用于登录成功后决定是否再引导。 */
+    val isQuickLoginEnabled: Boolean get() = QuickLoginStore.isEnabled
 
-    fun login(username: String, password: String, isBiometric: Boolean) {
-        addToRxLife(LoginRequest.login(username, password, object : RequestListener<LoginBean> {
-            override fun onStart() {
-                showLoadingDialog()
-            }
-
-            override fun onSuccess(code: Int, data: LoginBean) {
-                UserSessionManager.get().onLoginSuccess(data)
-                viewModelScope.launch {
-                    _loginState.value = Result.success(
-                        AuthResult(UserSessionManager.get().loginUser!!,username,password,isBiometric)
-                    )
-                }
-                dismissLoadingDialog()
-            }
-
-            override fun onFailed(code: Int, msg: String) {
-                UserSessionManager.get().logout()
-                viewModelScope.launch {
-                    _loginState.value = Result.failure(Exception(msg))
-                }
-
-                dismissLoadingDialog()
-            }
-
-            override fun onError(handle: ExceptionHandle) {}
-
-            override fun onFinish() {}
-        }))
+    fun login(username: String, password: String) {
+        viewModelScope.launch {
+            loginEvent.send(LoginUseCase.login(username, password))
+        }
     }
 
     fun register(username: String, password: String, repassword: String) {
-        addToRxLife(LoginRequest.register(username, password, repassword, object : RequestListener<LoginBean> {
-            override fun onStart() {
-                showLoadingDialog()
-            }
-
-            override fun onSuccess(code: Int, data: LoginBean) {
-                UserSessionManager.get().onLoginSuccess(data)
-                viewModelScope.launch {
-                    _registerState.value =   Result.success(
-                        AuthResult(UserSessionManager.get().loginUser!!,username,password,false)
-                    )
-                }
-
-                dismissLoadingDialog()
-            }
-
-            override fun onFailed(code: Int, msg: String) {
-                UserSessionManager.get().logout()
-                viewModelScope.launch {
-                    _registerState.value = Result.failure(Exception(msg))
-                }
-                dismissLoadingDialog()
-            }
-
-            override fun onError(handle: ExceptionHandle) {}
-
-            override fun onFinish() {}
-        }))
+        viewModelScope.launch {
+            registerEvent.send(LoginUseCase.register(username, password, repassword))
+        }
     }
-
 }
-
-data class AuthResult(val data: UserEntity,val userName: String,val pwd: String,val isBiometric: Boolean)

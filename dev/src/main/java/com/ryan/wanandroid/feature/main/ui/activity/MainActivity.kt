@@ -7,18 +7,14 @@ import android.os.Bundle
 import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager.widget.ViewPager
+import com.ryan.dev.common.base.BaseActivity
 import com.ryan.dev.domain.model.HomeConfigModel
 import com.ryan.dev.utils.GrayFilterManager
 import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.common.adapter.FixedFragmentPagerAdapter
-import com.ryan.wanandroid.common.ext.collectIn
-import com.ryan.wanandroid.common.ext.viewBinding
+import com.ryan.wanandroid.common.ext.collectResult
 import com.ryan.wanandroid.databinding.ActivityMainBinding
 import com.ryan.wanandroid.event.BannerAutoSwitchEnableEvent
 import com.ryan.wanandroid.event.CloseSecondFloorEvent
@@ -27,13 +23,13 @@ import com.ryan.wanandroid.feature.main.ui.fragment.MainFragment
 import com.ryan.wanandroid.feature.main.vm.MainViewModel
 import com.ryan.wanandroid.feature.trending.ui.TrendingFragment
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
 
-open class MainActivity : AppCompatActivity() {
+open class MainActivity : BaseActivity() {
     
-    private val vb: ActivityMainBinding by viewBinding(ActivityMainBinding::inflate)
+    override val vb: ActivityMainBinding by lazy { ActivityMainBinding.inflate(layoutInflater) }
     
-    private val vm: MainViewModel by viewModels()
+    override val vm: MainViewModel by viewModels()
     
     companion object {
         /**
@@ -64,29 +60,22 @@ open class MainActivity : AppCompatActivity() {
     private lateinit var pagerAdapter: FixedFragmentPagerAdapter
     private val startupCoordinator = MainStartupCoordinator(this)
     
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onBeforeSuperCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
-        super.onCreate(savedInstanceState)
+    }
+    
+    override fun onAfterSuperCreate(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
             ThemeManager.clearInstallPending()
         }
-        setContentView(vb.vp)
-        initViews()
-        loadData()
-        observeData()
-        
     }
     
-    private fun observeData() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                
-                addObserver(this)
-            }
-        }
-    }
+    /**
+     * ViewPager 铺满全屏，Insets 由各 Fragment 自行处理。
+     */
+    override fun applyInsets() = Unit
     
-    private fun initViews() {
+    override fun initViews() {
         vb.vp.offscreenPageLimit = 1
         pagerAdapter = FixedFragmentPagerAdapter(supportFragmentManager)
         vb.vp.adapter = pagerAdapter
@@ -127,7 +116,7 @@ open class MainActivity : AppCompatActivity() {
         return super.dispatchTouchEvent(ev)
     }
     
-    private fun loadData() {
+    override fun loadData() {
         vm.getHomePageConfig()
         vm.getGrayConfig()
         vm.getAdvert()
@@ -137,55 +126,41 @@ open class MainActivity : AppCompatActivity() {
         }, 500L)
     }
     
-    override fun onStart() {
-        super.onStart()
+    override fun onAfterSuperStart() {
         vb.vp.postDelayed({
             startupCoordinator.processCopiedText()
         }, 500L)
     }
     
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onBeforeSuperDestroy() {
         startupCoordinator.release()
     }
     
-    private fun addObserver(scope: CoroutineScope) {
-        vm.appVersionEvent.collectIn(scope) {
-            it.onSuccess { data ->
-                startupCoordinator.onUpdateSuccess(data)
-            }.onFailure {
-                startupCoordinator.onUpdateFailed()
-            }
+    override fun addObserver(scope: CoroutineScope) {
+        vm.appVersionEvent.collectResult(scope, onError = { startupCoordinator.onUpdateFailed() }) {
+            startupCoordinator.onUpdateSuccess(it)
         }
-        vm.appVersionBetaEvent.collectIn(scope) {
-            it.onSuccess { data ->
-                startupCoordinator.onBetaUpdateSuccess(data)
-            }.onFailure {
-                startupCoordinator.onBetaUpdateFailed()
-            }
+        vm.appVersionBetaEvent.collectResult(
+            scope,
+            onError = { startupCoordinator.onBetaUpdateFailed() }) {
+            startupCoordinator.onBetaUpdateSuccess(it)
         }
         
-        vm.homeConfigState.collectIn(scope) {
-            it.onSuccess { data ->
-                getConfigSuccess(data)
-            }
+        // 首页配置 / 灰色配置：可恢复状态，失败静默
+        vm.homeConfigState.filterNotNull().collectResult(scope) {
+            getConfigSuccess(it)
         }
-        vm.grayConfigState.collectIn(scope){
-            it.onSuccess { enable->
-                if (enable){
-                    GrayFilterManager.enable()
-                }else{
-                    GrayFilterManager.disable()
-                }
-            }
+        vm.grayConfigState.filterNotNull().collectResult(scope) { enable ->
+            if (enable) GrayFilterManager.enable() else GrayFilterManager.disable()
         }
-        vm.adEvent.collectIn(scope) {
-            it.onSuccess { data -> startupCoordinator.onAdvertSuccess(data) }
-                .onFailure { startupCoordinator.onAdvertFailed() }
+        
+        vm.adEvent.collectResult(scope, onError = { startupCoordinator.onAdvertFailed() }) {
+            startupCoordinator.onAdvertSuccess(it)
         }
-        vm.readLaterEvent.collectIn(scope) {
-            it.onSuccess { data -> startupCoordinator.onReadLaterSuccess(data) }
-                .onFailure { startupCoordinator.onReadLaterFailed() }
+        vm.readLaterEvent.collectResult(
+            scope,
+            onError = { startupCoordinator.onReadLaterFailed() }) {
+            startupCoordinator.onReadLaterSuccess(it)
         }
     }
     

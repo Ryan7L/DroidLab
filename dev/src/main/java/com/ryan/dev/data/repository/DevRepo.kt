@@ -1,6 +1,7 @@
 package com.ryan.dev.data.repository
 
 import com.ryan.dev.common.base.BaseRepository
+import com.ryan.dev.common.network.BusinessException
 import com.ryan.dev.data.mapper.toModel
 import com.ryan.dev.data.remote.api.ApiManager
 import com.ryan.dev.data.remote.dto.devdto.AppVersionDto
@@ -43,20 +44,20 @@ object DevRepo : BaseRepository() {
      */
     suspend fun getBetaAppVersion(): Result<AppVersionDto> {
         if (!UserSessionManager.get().isLoggedIn) {
-            return Result.failure(Exception("未登录"))
+            return Result.failure(BusinessException.NotLoggedIn())
         }
-        
+
         val curUserId = UserSessionManager.get().wanId
-        
+
         val betaUsers = getBetaUsers().getOrElse { e ->
             return Result.failure(e)
         }
-        
+
         val isBetaUser = betaUsers.any { it.userId == curUserId.toLong() }
         if (!isBetaUser) {
-            return Result.failure(Exception("当前用户不在测试名单内"))
+            return Result.failure(BusinessException.NotBetaUser())
         }
-        
+
         return execute {
             api.getBetaAppVersion().toWanResponse()
         }

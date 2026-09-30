@@ -3,7 +3,7 @@ package com.ryan.wanandroid.http;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.franmontiel.persistentcookiejar.PersistentCookieJar;
+import com.ryan.dev.common.network.cookie.PersistentCookieJar;
 import com.ryan.wanandroid.common.utils.DebugUtils;
 import com.ryan.wanandroid.config.Config;
 

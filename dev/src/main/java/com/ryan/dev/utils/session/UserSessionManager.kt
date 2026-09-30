@@ -1,8 +1,6 @@
 package com.ryan.dev.utils.session
 
-import com.ryan.dev.common.utils.AppManager
-import com.ryan.wanandroid.model.LoginBean
-import com.ryan.wanandroid.model.UserEntity
+import com.ryan.dev.domain.model.AuthModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -12,7 +10,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 登录会话事件。一次性动作，用 SharedFlow 广播。
+ * 登录会话事件。一次性动作。
+ *
+ * UI 侧**不要直接 collect**，使用 [AuthWatcher] 统一挂载
+ * （已处理 replay 缺失、踢下线去重、生命周期启停）。
  */
 sealed interface AuthEvent {
     data object LoggedIn : AuthEvent
@@ -29,15 +30,17 @@ sealed interface AuthEvent {
 /**
  * 登录态唯一数据源。
  *
- * - [user] 当前登录用户，null 表示未登录
- * - [events] 登录/登出/会话失效事件
+ * - [user] 当前登录用户，null 表示未登录（可恢复状态，用 StateFlow）
+ * - [events] 登录/登出/会话失效事件（一次性动作）
+ *
+ * 用户模型统一为 [AuthModel]；UI 观察请用 [AuthWatcher] / `Activity.watchAuth()`。
  */
 class UserSessionManager private constructor(
     private val store: UserSessionStore,
 ) {
 
     private val _user = MutableStateFlow(store.load())
-    val user: StateFlow<UserEntity?> = _user.asStateFlow()
+    val user: StateFlow<AuthModel?> = _user.asStateFlow()
 
     private val _events = MutableSharedFlow<AuthEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<AuthEvent> = _events.asSharedFlow()
@@ -48,24 +51,33 @@ class UserSessionManager private constructor(
      */
     private val sessionExpiredRedirectPending = AtomicBoolean(false)
 
+    private val logoutCleaners = mutableListOf<() -> Unit>()
+
     val isLoggedIn: Boolean get() = _user.value != null
 
-    val wanId: Int get() = _user.value?.wanid ?: 0
+    /** 玩友号（兼容旧命名，等价于 [AuthModel.id]）。 */
+    val wanId: Int get() = _user.value?.id ?: 0
 
-    val loginUser: UserEntity? get() = _user.value
+    val loginUser: AuthModel? get() = _user.value
 
-    fun onLoginSuccess(entity: UserEntity) {
-        store.save(entity)
-        _user.value = entity
+    fun onLoginSuccess(model: AuthModel) {
+        store.save(model)
+        _user.value = model
         _events.tryEmit(AuthEvent.LoggedIn)
-    }
-
-    fun onLoginSuccess(loginBean: LoginBean) {
-        onLoginSuccess(loginBean.toUserEntity())
     }
 
     fun logout() {
         clear(AuthEvent.LoggedOut)
+    }
+
+    /**
+     * 注册会话清理时的额外清理（通常是 Cookie），在 logout / 会话失效时执行。
+     *
+     * TODO: 当前存在两套网络栈（wanandroid/http 与 dev/common/network），
+     *       两套 CookieJar 都要清。网络栈合并后只保留 common/network 一处注册。
+     */
+    fun registerLogoutCleaner(cleaner: () -> Unit) {
+        logoutCleaners += cleaner
     }
 
     /**
@@ -82,35 +94,26 @@ class UserSessionManager private constructor(
      */
     fun consumeSessionExpiredRedirect(): Boolean = sessionExpiredRedirectPending.getAndSet(false)
 
-    fun update(entity: UserEntity) {
-        store.save(entity)
-        _user.value = entity
+    fun update(model: AuthModel) {
+        store.save(model)
+        _user.value = model
     }
 
     private fun clear(event: AuthEvent) {
         store.clear()
         _user.value = null
+        // 会话失效/登出都要清 Cookie 等残留，避免接口仍带旧会话
+        logoutCleaners.forEach { runCatching(it) }
         _events.tryEmit(event)
     }
-
-    private fun LoginBean.toUserEntity() = UserEntity(
-        email = email,
-        username = username,
-        wanid = id,
-        sex = 0,
-        signature = null,
-        avatar = icon,
-        cover = null,
-    )
 
     companion object {
         @Volatile
         private var instance: UserSessionManager? = null
 
         @JvmStatic
-        fun get(): UserSessionManager =
-            instance ?: synchronized(this) {
-                instance ?: UserSessionManager(UserSessionStore(AppManager.app)).also { instance = it }
-            }
+        fun get(): UserSessionManager = instance ?: synchronized(this) {
+            instance ?: UserSessionManager(UserSessionStore()).also { instance = it }
+        }
     }
 }
