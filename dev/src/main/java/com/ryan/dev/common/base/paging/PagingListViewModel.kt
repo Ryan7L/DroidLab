@@ -3,8 +3,6 @@ package com.ryan.dev.common.base.paging
 import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.ryan.dev.common.base.BaseViewModel
-import com.ryan.dev.common.base.paging.PagingCursor
-import com.ryan.dev.common.base.paging.PagingUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

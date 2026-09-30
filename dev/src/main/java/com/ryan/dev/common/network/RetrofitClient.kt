@@ -3,7 +3,6 @@ package com.ryan.dev.common.network
 import android.content.Context
 import com.ryan.dev.common.network.event.OkHttpEventListener
 import com.ryan.dev.common.network.interceptor.NoNetworkInterceptor
-import com.ryan.dev.common.network.mock.MockInterceptor
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
 import okhttp3.ConnectionPool

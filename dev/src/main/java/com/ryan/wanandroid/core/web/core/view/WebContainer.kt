@@ -17,7 +17,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ScrollingView
 import com.donkingliang.consecutivescroller.IConsecutiveScroller
 import com.ryan.wanandroid.R
-import com.ryan.wanandroid.common.utils.ResUtils
 import per.goweii.heartview.HeartView
 import java.lang.reflect.Method
 import kotlin.math.hypot

@@ -2,8 +2,8 @@ package com.ryan.dev.common.network.cookie
 
 import android.content.Context
 import android.content.SharedPreferences
-import okhttp3.Cookie
 import androidx.core.content.edit
+import okhttp3.Cookie
 
 class SharedPrefsCookiePersistor(context: Context) : CookiePersistor {
 

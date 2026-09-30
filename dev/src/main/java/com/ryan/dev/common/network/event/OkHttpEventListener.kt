@@ -1,5 +1,6 @@
 package com.ryan.dev.common.network.event
 
+import com.ryan.dev.common.network.event.OkHttpEventListener.Companion.FACTORY
 import com.ryan.dev.common.utils.log.Log
 import okhttp3.Call
 import okhttp3.Connection

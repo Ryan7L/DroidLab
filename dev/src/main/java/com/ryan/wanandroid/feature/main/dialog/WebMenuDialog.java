@@ -10,10 +10,10 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.ryan.dev.utils.session.LoginGate;
 import com.ryan.wanandroid.R;
 import com.ryan.wanandroid.common.utils.ResUtils;
 import com.ryan.wanandroid.common.utils.SettingUtils;
-import com.ryan.dev.utils.session.LoginGate;
 import com.ryan.wanandroid.core.web.wan.network.HostInterceptUtils;
 import com.ryan.wanandroid.feature.mine.ui.activity.HostInterruptActivity;
 import com.ryan.wanandroid.feature.mine.ui.activity.SettingActivity;

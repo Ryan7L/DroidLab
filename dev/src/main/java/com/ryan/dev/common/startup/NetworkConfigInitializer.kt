@@ -2,7 +2,6 @@ package com.ryan.dev.common.startup
 
 import android.content.Context
 import androidx.startup.Initializer
-import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.ryan.dev.common.network.NetworkConfig
 import com.ryan.dev.common.network.interceptor.TokenInterceptor
 import com.ryan.dev.common.network.token.TokenManager

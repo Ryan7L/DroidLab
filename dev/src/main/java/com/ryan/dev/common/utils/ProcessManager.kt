@@ -7,6 +7,8 @@ import android.content.Intent
 import android.os.Build
 import android.os.Process
 import androidx.annotation.VisibleForTesting
+import com.ryan.dev.common.utils.ProcessManager.getCurrentProcessName
+import com.ryan.dev.common.utils.ProcessManager.processNameCache
 import java.io.BufferedReader
 import java.io.FileReader
 import kotlin.system.exitProcess

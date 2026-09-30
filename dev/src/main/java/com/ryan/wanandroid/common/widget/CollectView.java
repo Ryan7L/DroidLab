@@ -5,8 +5,8 @@ import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.View;
 
-import com.ryan.wanandroid.R;
 import com.ryan.dev.utils.session.LoginGate;
+import com.ryan.wanandroid.R;
 
 import per.goweii.heartview.HeartView;
 import per.goweii.reveallayout.RevealLayout;

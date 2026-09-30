@@ -3,13 +3,13 @@ package com.ryan.dev.utils.session
 import com.ryan.dev.common.utils.AppManager
 import com.ryan.wanandroid.model.LoginBean
 import com.ryan.wanandroid.model.UserEntity
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 登录会话事件。一次性动作，用 SharedFlow 广播。

@@ -4,11 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import androidx.activity.viewModels
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.viewBinding
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.SettingUtils
-import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity
 import com.ryan.wanandroid.databinding.ActivitySettingBinding
 import com.ryan.wanandroid.event.SettingChangeEvent

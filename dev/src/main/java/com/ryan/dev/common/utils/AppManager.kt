@@ -8,6 +8,11 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.ryan.dev.common.utils.AppManager.app
+import com.ryan.dev.common.utils.AppManager.init
+import com.ryan.dev.common.utils.AppManager.isForeground
+import com.ryan.dev.common.utils.AppManager.onStart
+import com.ryan.dev.common.utils.AppManager.onStop
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**

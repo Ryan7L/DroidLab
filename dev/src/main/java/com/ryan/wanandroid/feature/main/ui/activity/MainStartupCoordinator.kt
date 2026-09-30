@@ -7,6 +7,7 @@ import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import com.ryan.dev.domain.model.AdvertModel
 import com.ryan.dev.domain.model.AppVersionModel
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.dialog.UpdateDialog
 import com.ryan.wanandroid.common.utils.ADUtils
@@ -14,7 +15,6 @@ import com.ryan.wanandroid.common.utils.AppUpdateManager
 import com.ryan.wanandroid.common.utils.CopiedTextProcessor
 import com.ryan.wanandroid.common.utils.SettingUtils
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
-import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.common.utils.display.DisplayInfoUtils
 import com.ryan.wanandroid.core.init.PredefinedTaskQueen
 import com.ryan.wanandroid.core.wanpwd.IWanPwd

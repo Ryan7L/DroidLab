@@ -1,5 +1,7 @@
 package com.ryan.dev.common.network
 
+import com.ryan.dev.common.network.NetworkConfig.Companion.getInstance
+import com.ryan.dev.common.network.NetworkConfig.Companion.init
 import com.ryan.dev.common.network.cookie.PersistentCookieJar
 import com.ryan.dev.common.network.token.TokenManager
 import okhttp3.Interceptor

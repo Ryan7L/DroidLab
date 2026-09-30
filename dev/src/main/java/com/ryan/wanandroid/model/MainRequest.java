@@ -3,22 +3,14 @@ package com.ryan.wanandroid.model;
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 
-import com.ryan.dev.domain.model.AppVersionModel;
-import com.ryan.wanandroid.R;
-import com.ryan.wanandroid.common.utils.ResUtils;
-import com.ryan.dev.utils.session.UserSessionManager;
 import com.ryan.wanandroid.http.BaseRequest;
-import com.ryan.wanandroid.http.RequestCallback;
 import com.ryan.wanandroid.http.RequestListener;
 import com.ryan.wanandroid.http.WanApi;
 import com.ryan.wanandroid.http.WanCache;
 
-import java.util.List;
-
 import io.reactivex.disposables.Disposable;
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.rxhttp.request.exception.ExceptionHandle;
 
 /**
  * @author CuiZhen

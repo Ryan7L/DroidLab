@@ -1,10 +1,10 @@
 package com.ryan.wanandroid.core.wanpwd
 
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.toast.ToastMaker
 import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.core.cdkey.CDKeyUtils
-import com.ryan.dev.utils.session.UserSessionManager
 
 /**
  * 激活码口令：校验内容是否为合法激活码，合法则写入本地并提示成功。

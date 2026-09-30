@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AdSize
 import com.ryan.dev.common.ext.dimension.dpToPxInt
 import com.ryan.dev.domain.model.BannerModel
+import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.R
 import com.ryan.wanandroid.common.ext.collectIn
 import com.ryan.wanandroid.common.ext.invisible
@@ -36,7 +37,6 @@ import com.ryan.wanandroid.common.utils.GuideSPUtils
 import com.ryan.wanandroid.common.utils.ImageLoader
 import com.ryan.wanandroid.common.utils.ResUtils
 import com.ryan.wanandroid.common.utils.SettingUtils
-import com.ryan.dev.utils.ThemeManager
 import com.ryan.wanandroid.common.utils.UrlOpenUtils
 import com.ryan.wanandroid.core.ad.BannerAdProvider
 import com.ryan.wanandroid.core.base.mvvm.ui.BaseMvvmActivity

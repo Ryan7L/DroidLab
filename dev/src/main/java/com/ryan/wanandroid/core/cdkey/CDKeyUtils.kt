@@ -1,8 +1,8 @@
 package com.ryan.wanandroid.core.cdkey
 
+import com.ryan.dev.utils.session.UserSessionManager
 import com.ryan.wanandroid.BuildConfig
 import com.ryan.wanandroid.common.utils.SPUtils
-import com.ryan.dev.utils.session.UserSessionManager
 
 /**
  * 激活码工具类：负责激活码的生成、校验、以及本地持久化（谁激活的、激活码是什么）。

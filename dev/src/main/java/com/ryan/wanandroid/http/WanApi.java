@@ -1,17 +1,14 @@
 package com.ryan.wanandroid.http;
 
-import com.ryan.dev.domain.model.AppVersionModel;
 import com.ryan.wanandroid.config.Constant;
 import com.ryan.wanandroid.model.ArticleBean;
 import com.ryan.wanandroid.model.ArticleListBean;
 import com.ryan.wanandroid.model.BannerBean;
-import com.ryan.wanandroid.model.BetaUserBean;
 import com.ryan.wanandroid.model.BookBean;
 import com.ryan.wanandroid.model.ChapterBean;
 import com.ryan.wanandroid.model.CoinRankBean;
 import com.ryan.wanandroid.model.CoinRecordBean;
 import com.ryan.wanandroid.model.CollectionLinkBean;
-import com.ryan.wanandroid.model.ConfigBean;
 import com.ryan.wanandroid.model.HotKeyBean;
 import com.ryan.wanandroid.model.ListBean;
 import com.ryan.wanandroid.model.LoginBean;

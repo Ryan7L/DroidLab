@@ -11,6 +11,13 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.getSystemService
 import com.ryan.dev.common.utils.ActivityStackManager
 import com.ryan.dev.common.utils.AppManager
+import com.ryan.dev.utils.ThemeManager.applyThemeMode
+import com.ryan.dev.utils.ThemeManager.getThemeStyleId
+import com.ryan.dev.utils.ThemeManager.isNightMode
+import com.ryan.dev.utils.ThemeManager.requestLauncherIconUpdate
+import com.ryan.dev.utils.ThemeManager.themeMode
+import com.ryan.dev.utils.ThemeManager.themeSkin
+import com.ryan.dev.utils.ThemeManager.updateLauncher
 import com.ryan.wanandroid.R
 
 private const val SP_NAME = "ThemeConfig"

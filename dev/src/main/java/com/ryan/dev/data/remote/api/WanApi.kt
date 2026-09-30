@@ -1,5 +1,7 @@
 package com.ryan.dev.data.remote.api
 
+import com.ryan.dev.common.base.paging.PageStart
+import com.ryan.dev.common.base.paging.WanPagingCursor
 import com.ryan.dev.common.network.ApiService
 import com.ryan.dev.data.remote.dto.wandto.ArticleDto
 import com.ryan.dev.data.remote.dto.wandto.AuthDto
@@ -13,8 +15,6 @@ import com.ryan.dev.data.remote.dto.wandto.NaviDto
 import com.ryan.dev.data.remote.dto.wandto.PageDto
 import com.ryan.dev.data.remote.dto.wandto.ShareArticlesDto
 import com.ryan.dev.data.remote.dto.wandto.ToolDto
-import com.ryan.dev.common.base.paging.PageStart
-import com.ryan.dev.common.base.paging.WanPagingCursor
 import com.ryan.dev.data.remote.dto.wandto.UserInfoDto
 import com.ryan.dev.data.remote.response.WanResponse
 import retrofit2.http.Field

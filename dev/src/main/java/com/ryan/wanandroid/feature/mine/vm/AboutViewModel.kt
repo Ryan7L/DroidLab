@@ -5,12 +5,9 @@ import com.ryan.dev.data.mapper.toModel
 import com.ryan.dev.data.repository.DevRepo
 import com.ryan.dev.domain.model.AppVersionModel
 import com.ryan.wanandroid.core.base.mvvm.vm.BaseViewModel
-import com.ryan.wanandroid.http.RequestListener
-import com.ryan.wanandroid.model.MainRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import per.goweii.rxhttp.request.exception.ExceptionHandle
 
 class AboutViewModel : BaseViewModel() {
 
