@@ -6,15 +6,15 @@
     android:gravity="center_horizontal"
     android:layout_margin="@dimen/margin_big"
     android:padding="@dimen/margin_def"
-    android:background="@drawable/bg_solid_round_color_surface_radius_def"
+    android:background="@drawable/bg_round_medium"
+    android:backgroundTint="?attr/colorSurface"
     android:orientation="vertical">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:textColor="?attr/colorTextSurface"
-        android:textSize="@dimen/text_title"
+        android:textAppearance="@style/TextAppearance.DroidLab.Title"
         android:text="@string/privacy_policy" />
 
     <ScrollView
@@ -30,15 +30,14 @@
             android:id="@+id/dialog_privacy_policy_tv_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?attr/colorTextSurface"
-            android:textSize="@dimen/text_content"
+            android:textAppearance="@style/TextAppearance.DroidLab.Body"
             android:text="@string/privacy_policy_content" />
 
     </ScrollView>
 
     <TextView
         android:id="@+id/dialog_privacy_policy_tv_yes"
-        style="@style/ButtonMain"
+        style="@style/Widget.DroidLab.Button.Primary"
         android:layout_marginTop="@dimen/margin_middle"
         android:text="@string/agree" />
 
@@ -48,8 +47,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/margin_def"
         android:gravity="center"
-        android:textSize="@dimen/text_content"
-        android:textColor="?attr/colorTextThird"
+        android:textAppearance="@style/TextAppearance.DroidLab.Body.Tertiary"
         android:text="@string/quit_the_app" />
 
 </LinearLayout>

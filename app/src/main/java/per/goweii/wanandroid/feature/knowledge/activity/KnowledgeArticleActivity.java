@@ -9,21 +9,16 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.viewpager.widget.ViewPager;
 
-import com.kennyc.view.MultiStateView;
-
-import net.lucode.hackware.magicindicator.MagicIndicator;
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator;
 
 import java.util.List;
 
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.core.adapter.MultiFragmentPagerAdapter;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.util.listener.SimpleCallback;
-import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Config;
+import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.databinding.ActivityKnowledgeArticleBinding;
 import per.goweii.wanandroid.event.ScrollTopEvent;
 import per.goweii.wanandroid.feature.knowledge.fragment.KnowledgeArticleFragment;
@@ -33,7 +28,6 @@ import per.goweii.wanandroid.feature.main.model.ArticleBean;
 import per.goweii.wanandroid.feature.main.model.ChapterBean;
 import per.goweii.wanandroid.utils.MagicIndicatorUtils;
 import per.goweii.wanandroid.utils.MultiStateUtils;
-import per.goweii.wanandroid.core.router.Router;
 
 /**
  * @author CuiZhen

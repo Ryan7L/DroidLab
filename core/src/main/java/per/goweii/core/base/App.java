@@ -195,8 +195,15 @@ class App extends Application implements Application.ActivityLifecycleCallbacks 
     }
 
     public static void recreate() {
+        recreateExcept(null);
+    }
+
+    public static void recreateExcept(@Nullable Class<? extends Activity> excluded) {
         if (!activities.isEmpty()) {
-            for (Activity activity : activities) {
+            for (Activity activity : new ArrayList<>(activities)) {
+                if (excluded != null && excluded.isInstance(activity)) {
+                    continue;
+                }
                 activity.recreate();
             }
         }

@@ -7,11 +7,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import per.goweii.wanandroid.utils.SettingUtils
 import per.goweii.wanandroid.core.ai.AiClient
 import per.goweii.wanandroid.core.ai.AssistantMessage
 import per.goweii.wanandroid.core.ai.UserMessage
 import per.goweii.wanandroid.core.web.utils.WebReadability
+import per.goweii.wanandroid.utils.SettingUtils
 
 class TtsPlayable(
     val source: TtsSource,

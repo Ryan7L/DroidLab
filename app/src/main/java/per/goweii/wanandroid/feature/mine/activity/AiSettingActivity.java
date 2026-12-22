@@ -6,11 +6,9 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CompoundButton;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SwitchCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,11 +18,11 @@ import per.goweii.core.base.BasePresenter;
 import per.goweii.core.ui.dialog.ListDialog;
 import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.ai.AiModel;
+import per.goweii.wanandroid.core.ai.AiProvider;
 import per.goweii.wanandroid.databinding.ActivityAiSettingBinding;
 import per.goweii.wanandroid.feature.mine.dialog.InfoEditDialog;
 import per.goweii.wanandroid.utils.SettingUtils;
-import per.goweii.wanandroid.core.ai.AiModel;
-import per.goweii.wanandroid.core.ai.AiProvider;
 
 public class AiSettingActivity extends BaseActivity<BasePresenter, ActivityAiSettingBinding> {
     private boolean mAiEnabled;

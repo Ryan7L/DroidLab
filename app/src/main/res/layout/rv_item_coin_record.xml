@@ -13,8 +13,7 @@
         android:includeFontPadding="false"
         android:layout_centerVertical="true"
         android:layout_alignParentEnd="true"
-        android:textColor="?attr/colorTextMain"
-        android:textSize="@dimen/text_content"
+        android:textAppearance="@style/TextAppearance.DroidLab.Body.Brand"
         tools:text="+31" />
 
     <TextView
@@ -24,8 +23,7 @@
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
         android:layout_marginTop="5dp"
-        android:textColor="?attr/colorTextSecond"
-        android:textSize="@dimen/text_content"
+        android:textAppearance="@style/TextAppearance.DroidLab.Body.Secondary"
         tools:text="@string/check_in_points_is" />
 
     <TextView
@@ -36,7 +34,7 @@
         android:lineSpacingExtra="0dp"
         android:layout_marginTop="5dp"
         android:layout_below="@+id/tv_title"
-        android:textColor="?attr/colorTextThird"
+        android:textColor="?attr/colorTextTertiary"
         android:textSize="@dimen/text_time"
         tools:text="2019-08-31 00:03:16" />
 

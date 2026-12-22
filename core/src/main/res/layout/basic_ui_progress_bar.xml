@@ -7,10 +7,10 @@
     android:layout_height="@dimen/basic_ui_action_bar_loading_bar_height"
     android:layout_gravity="top"
     android:indeterminate="false"
-    android:background="?attr/colorTransparent"
+    android:background="@android:color/transparent"
     app:mpb_showProgressBackground="false"
     tools:progress="50"
-    app:mpb_progressTint="?attr/colorAssist"
-    app:mpb_indeterminateTint="?attr/colorAssist"
+    app:mpb_progressTint="?attr/colorSecondary"
+    app:mpb_indeterminateTint="?attr/colorSecondary"
     app:mpb_progressStyle="horizontal"
     app:mpb_useIntrinsicPadding="false" />

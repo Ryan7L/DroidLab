@@ -9,10 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import per.goweii.core.util.SPUtils;
-import per.goweii.wanandroid.feature.explore.DailyNewsPlatform;
-import per.goweii.wanandroid.feature.mine.model.HostEntity;
 import per.goweii.wanandroid.core.ai.DeepSeek;
 import per.goweii.wanandroid.core.web.HostInterceptUtils;
+import per.goweii.wanandroid.feature.explore.DailyNewsPlatform;
+import per.goweii.wanandroid.feature.mine.model.HostEntity;
 
 /**
  * @author CuiZhen
@@ -23,6 +23,7 @@ public class SettingUtils {
 
     private static final String SP_NAME = "setting";
     private static final String KEY_THEME_MODE = "KEY_THEME_MODE";
+    private static final String KEY_SKIN = "KEY_SKIN";
     @Deprecated
     private static final String KEY_SYSTEM_THEME = "KEY_SYSTEM_THEME";
     @Deprecated
@@ -72,6 +73,7 @@ public class SettingUtils {
     private final SPUtils mSPUtils = SPUtils.newInstance(SP_NAME);
 
     private ThemeMode mThemeMode = ThemeMode.FOLLOW_SYSTEM;
+    private String mSkinKey = "";
     private boolean mShowReadLaterNotification = true;
     private boolean mShowQA = false;
     private boolean mShowTop = true;
@@ -107,6 +109,7 @@ public class SettingUtils {
                 mThemeMode = ThemeMode.LIGHT;
             }
         }
+        mSkinKey = mSPUtils.get(KEY_SKIN, mSkinKey);
         mShowReadLaterNotification = mSPUtils.get(KEY_SHOW_READ_LATER_NOTIFICATION, mShowReadLaterNotification);
         mShowQA = mSPUtils.get(KEY_SHOW_QA, mShowQA);
         mShowTop = mSPUtils.get(KEY_SHOW_TOP, mShowTop);
@@ -151,6 +154,16 @@ public class SettingUtils {
 
     public ThemeMode getThemeMode() {
         return mThemeMode;
+    }
+
+    public void setSkinKey(@NonNull String skinKey) {
+        mSkinKey = skinKey;
+        mSPUtils.save(KEY_SKIN, skinKey);
+    }
+
+    @NonNull
+    public String getSkinKey() {
+        return mSkinKey;
     }
 
     public void setShowReadLaterNotification(boolean showReadLaterNotification) {

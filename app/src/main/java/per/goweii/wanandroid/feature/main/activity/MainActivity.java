@@ -26,12 +26,13 @@ import per.goweii.core.base.BaseActivity;
 import per.goweii.core.permission.PermissionUtils;
 import per.goweii.core.ui.dialog.UpdateDialog;
 import per.goweii.core.util.LogUtils;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.core.util.display.DisplayInfoUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.WanApp;
-import per.goweii.wanandroid.databinding.ActivityMainBinding;
+import per.goweii.wanandroid.core.wanpwd.WanPwdParser;
 import per.goweii.wanandroid.data.local.model.ReadLaterModel;
+import per.goweii.wanandroid.databinding.ActivityMainBinding;
 import per.goweii.wanandroid.event.BannerAutoSwitchEnableEvent;
 import per.goweii.wanandroid.event.CloseSecondFloorEvent;
 import per.goweii.wanandroid.event.HomeActionBarEvent;
@@ -42,23 +43,21 @@ import per.goweii.wanandroid.feature.main.dialog.DownloadDialog;
 import per.goweii.wanandroid.feature.main.dialog.PasswordDialog;
 import per.goweii.wanandroid.feature.main.dialog.PrivacyPolicyDialog;
 import per.goweii.wanandroid.feature.main.fragment.MainFragment;
-import per.goweii.wanandroid.feature.main.fragment.UserArticleFragment;
 import per.goweii.wanandroid.feature.main.model.AdvertBean;
 import per.goweii.wanandroid.feature.main.model.ConfigBean;
 import per.goweii.wanandroid.feature.main.model.UpdateBean;
 import per.goweii.wanandroid.feature.main.presenter.MainPresenter;
 import per.goweii.wanandroid.feature.main.view.MainView;
 import per.goweii.wanandroid.utils.ADUtils;
-import per.goweii.wanandroid.utils.ConfigUtils;
 import per.goweii.wanandroid.utils.CopiedTextProcessor;
 import per.goweii.wanandroid.utils.PredefinedTaskQueen;
 import per.goweii.wanandroid.utils.RecommendManager;
 import per.goweii.wanandroid.utils.SettingUtils;
-import per.goweii.wanandroid.utils.ThemeUtils;
+import per.goweii.wanandroid.core.theme.LauncherIconManager;
+import per.goweii.wanandroid.core.theme.SkinManager;
 import per.goweii.wanandroid.utils.UpdateUtils;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
 import per.goweii.wanandroid.utils.UserUtils;
-import per.goweii.wanandroid.core.wanpwd.WanPwdParser;
 
 public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBinding> implements MainView {
 
@@ -89,15 +88,15 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) {
-            LogUtils.d("ThemeUtils", "MainActivity onCreate setNotInstall");
-            ThemeUtils.setNotInstall();
+            LogUtils.d("LauncherIconManager", "MainActivity onCreate setNotInstall");
+            LauncherIconManager.setInstallationPending(false);
         }
     }
 
     @Override
     protected void initWindow() {
         super.initWindow();
-        getWindow().setBackgroundDrawable(new ColorDrawable(ResUtils.getThemeColor(this, R.attr.colorBackground)));
+        getWindow().setBackgroundDrawable(new ColorDrawable(ThemeResources.themeColor(this, android.R.attr.colorBackground)));
     }
 
     @Nullable
@@ -231,8 +230,8 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
     protected void onDestroy() {
         super.onDestroy();
         if (isFinishing()) {
-            if (!ThemeUtils.isWillInstall()) {
-                ThemeUtils.updateLauncher(getApplicationContext(), ConfigUtils.getInstance().getThemeName());
+            if (!LauncherIconManager.getInstallationPending()) {
+                LauncherIconManager.update(getApplicationContext(), SkinManager.current());
             }
         }
     }
@@ -501,7 +500,7 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
     }
 
     @Override
-    public void newThemeFounded() {
+    public void onSkinChanged() {
         WanApp.recreate();
     }
 

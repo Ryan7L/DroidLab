@@ -14,8 +14,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        android:textColor="?attr/colorTextSecond"
-        android:textSize="@dimen/text_content"
+        android:textAppearance="@style/TextAppearance.DroidLab.Body.Secondary"
         tools:text="@tools:sample/full_names" />
 
     <com.google.android.flexbox.FlexboxLayout

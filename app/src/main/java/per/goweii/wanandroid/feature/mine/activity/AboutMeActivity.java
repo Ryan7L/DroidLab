@@ -13,10 +13,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,7 +22,6 @@ import com.daimajia.swipe.SwipeLayout;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import per.goweii.anypermission.RequestListener;
 import per.goweii.anypermission.RuntimeRequester;
@@ -38,16 +33,15 @@ import per.goweii.core.util.CopyUtils;
 import per.goweii.core.util.LogUtils;
 import per.goweii.core.util.RandomUtils;
 import per.goweii.core.util.listener.SimpleCallback;
-import per.goweii.percentimageview.percentimageview.PercentImageView;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.databinding.ActivityAboutMeBinding;
 import per.goweii.wanandroid.feature.mine.model.AboutMeBean;
 import per.goweii.wanandroid.feature.mine.presenter.AboutMePresenter;
 import per.goweii.wanandroid.feature.mine.view.AboutMeView;
 import per.goweii.wanandroid.utils.ImageLoader;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
-import per.goweii.wanandroid.core.router.Router;
 
 /**
  * @author CuiZhen

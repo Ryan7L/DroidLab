@@ -5,22 +5,17 @@ import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CompoundButton;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.appcompat.widget.SwitchCompat;
-import androidx.core.os.LocaleListCompat;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 import per.goweii.core.base.BaseActivity;
+import per.goweii.core.l10n.L10nManager;
 import per.goweii.core.ui.dialog.ListDialog;
 import per.goweii.core.ui.dialog.TipDialog;
 import per.goweii.core.ui.toast.ToastMaker;
@@ -28,19 +23,21 @@ import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Constant;
+import per.goweii.wanandroid.core.ai.AiModel;
+import per.goweii.wanandroid.core.ai.AiProvider;
+import per.goweii.wanandroid.core.recreate_anim.RecreateAnimation;
+import per.goweii.wanandroid.core.web.HostInterceptUtils;
 import per.goweii.wanandroid.databinding.ActivitySettingBinding;
 import per.goweii.wanandroid.event.LoginEvent;
 import per.goweii.wanandroid.event.SettingChangeEvent;
 import per.goweii.wanandroid.feature.mine.presenter.SettingPresenter;
 import per.goweii.wanandroid.feature.mine.view.SettingView;
-import per.goweii.wanandroid.utils.DarkModeUtils;
+import per.goweii.wanandroid.core.theme.Skin;
+import per.goweii.wanandroid.core.theme.SkinManager;
+import per.goweii.wanandroid.core.theme.ThemeModeManager;
 import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
 import per.goweii.wanandroid.utils.UserUtils;
-import per.goweii.wanandroid.core.ai.AiModel;
-import per.goweii.wanandroid.core.ai.AiProvider;
-import per.goweii.wanandroid.core.recreate_anim.RecreateAnimation;
-import per.goweii.wanandroid.core.web.HostInterceptUtils;
 
 /**
  * @author CuiZhen
@@ -76,6 +73,7 @@ public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySett
         binding.llLanguage.setOnClickListener(this);
         binding.rlInterceptHost.setOnClickListener(this);
         binding.llThemeMode.setOnClickListener(this);
+        binding.llSkin.setOnClickListener(this);
         binding.llAi.setOnClickListener(this);
         binding.llCache.setOnClickListener(this);
         binding.llAbout.setOnClickListener(this);
@@ -84,6 +82,7 @@ public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySett
         binding.rlInterceptHost.setOnLongClickListener(v -> { HostInterruptActivity.start(getContext()); return true; });
         updateLanguage();
         updateThemeModeUI();
+        updateSkinUI();
         mShowQA = SettingUtils.getInstance().isShowQA();
         binding.scShowQa.setChecked(mShowQA);
         mShowTop = SettingUtils.getInstance().isShowTop();
@@ -126,12 +125,9 @@ public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySett
     }
 
     private void updateLanguage() {
-        LocaleListCompat applicationLocales = AppCompatDelegate.getApplicationLocales();
-        if (!applicationLocales.isEmpty()) {
-            Locale locale = applicationLocales.get(0);
-            Objects.requireNonNull(locale);
-            String displayName = locale.getDisplayLanguage();
-            binding.tvLanguage.setText(displayName);
+        Locale locale = L10nManager.getApplicationLocale();
+        if (locale != null) {
+            binding.tvLanguage.setText(L10nManager.getDisplayName(locale));
         } else {
             binding.tvLanguage.setText(R.string.follow_the_system);
         }
@@ -150,6 +146,10 @@ public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySett
                 binding.tvThemeMode.setText(getString(R.string.dark_mode));
                 break;
         }
+    }
+
+    private void updateSkinUI() {
+        binding.tvSkin.setText(SkinManager.current().getLabelRes());
     }
 
     @Override
@@ -246,10 +246,52 @@ public class SettingActivity extends BaseActivity<SettingPresenter, ActivitySett
                                 new RecreateAnimation(SettingActivity.this, new Runnable() {
                                     @Override
                                     public void run() {
-                                        DarkModeUtils.initDarkMode(SettingActivity.this);
+                                        ThemeModeManager.applyMode(SettingActivity.this);
                                     }
                                 }
                                 ).start();
+                            }
+                        })
+                        .show();
+        } else if (id == R.id.ll_skin) {
+                final List<Skin> skins = Arrays.asList(Skin.values());
+                final List<String> nameList = new ArrayList<>(skins.size());
+                for (Skin skin : skins) {
+                    nameList.add(getString(skin.getLabelRes()));
+                }
+                final Skin selectedSkin = SkinManager.current();
+                final int selectedPos = skins.indexOf(selectedSkin);
+
+                ListDialog.with(getContext())
+                        .cancelable(true)
+                        .title(getString(R.string.skin))
+                        .datas(nameList)
+                        .currSelectPos(selectedPos)
+                        .onItemSelectedListener(new ListDialog.OnItemSelectedListener() {
+                            @Override
+                            public void onSelect(String data, int pos) {
+                                if (selectedPos == pos) {
+                                    return;
+                                }
+                                SkinManager.select(skins.get(pos));
+                            }
+                        })
+                        .onDismissListener(new ListDialog.OnDismissListener() {
+                            @Override
+                            public void onPreDismiss(String data, int pos) {
+                            }
+
+                            @Override
+                            public void onPostDismiss(String data, int pos) {
+                                if (selectedSkin == SkinManager.current()) {
+                                    return;
+                                }
+                                new RecreateAnimation(SettingActivity.this, new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        SkinManager.recreateActivities();
+                                    }
+                                }).start();
                             }
                         })
                         .show();

@@ -22,7 +22,7 @@
             <shape android:shape="oval">
                 <stroke
                     android:width="5dp"
-                    android:color="?attr/colorMain" />
+                    android:color="?attr/colorPrimary" />
             </shape>
         </clip>
     </item>

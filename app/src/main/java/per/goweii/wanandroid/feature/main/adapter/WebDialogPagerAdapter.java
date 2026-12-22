@@ -12,9 +12,9 @@ import androidx.viewpager.widget.PagerAdapter;
 import java.util.List;
 
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.feature.main.model.ArticleBean;
 import per.goweii.wanandroid.core.web.WebHolder;
 import per.goweii.wanandroid.core.web.view.WebContainer;
+import per.goweii.wanandroid.feature.main.model.ArticleBean;
 
 /**
  * @author CuiZhen

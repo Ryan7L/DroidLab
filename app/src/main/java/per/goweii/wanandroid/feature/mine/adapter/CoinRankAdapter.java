@@ -17,7 +17,7 @@ import com.chad.library.adapter.base.BaseViewHolder;
 
 import java.util.List;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.feature.main.model.CoinInfoBean;
 
@@ -63,19 +63,19 @@ public class CoinRankAdapter extends BaseQuickAdapter<CoinInfoBean, BaseViewHold
         TextView tv_index = helper.getView(R.id.tv_index);
         if (index == 1) {
             iv_index.setImageResource(R.drawable.ic_rank_1);
-            tv_index.setTextColor(Color.parseColor("#ffca28"));
+            tv_index.setTextColor(tv_index.getContext().getColor(R.color.rank_gold));
             tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_auxiliary));
         } else if (index == 2) {
             iv_index.setImageResource(R.drawable.ic_rank_2);
-            tv_index.setTextColor(Color.parseColor("#cdcdcd"));
+            tv_index.setTextColor(tv_index.getContext().getColor(R.color.rank_silver));
             tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_auxiliary));
         } else if (index == 3) {
             iv_index.setImageResource(R.drawable.ic_rank_3);
-            tv_index.setTextColor(Color.parseColor("#d49682"));
+            tv_index.setTextColor(tv_index.getContext().getColor(R.color.rank_bronze));
             tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_auxiliary));
         } else {
             iv_index.setImageDrawable(new ColorDrawable(Color.TRANSPARENT));
-            tv_index.setTextColor(ResUtils.getThemeColor(tv_index.getContext(), R.attr.colorTextSecond));
+            tv_index.setTextColor(ThemeResources.themeColor(tv_index.getContext(), R.attr.colorTextSecondary));
             tv_index.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv_index.getContext().getResources().getDimension(R.dimen.text_content));
         }
     }

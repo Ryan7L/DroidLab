@@ -299,4 +299,10 @@
 
     <string name="tts_notification_channel_name">Чтение статей</string>
     <string name="tts_notification_channel_desc">Голосовое чтение статей с быстрым управлением воспроизведением.</string>
+    <string name="skin">Цветовая тема</string>
+    <string name="skin_default">Синий по умолчанию</string>
+    <string name="skin_red">Красный</string>
+    <string name="skin_green">Зелёный</string>
+    <string name="skin_pink">Розовый</string>
+    <string name="skin_gold">Золотой</string>
 </resources>

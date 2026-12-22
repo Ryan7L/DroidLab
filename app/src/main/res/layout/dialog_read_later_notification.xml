@@ -14,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:hl_cornerRadius="@dimen/round_radius"
-        app:hl_layoutBackground="?attr/colorTransparent"
+        app:hl_layoutBackground="@android:color/transparent"
         app:hl_shadowColor="?attr/colorShadow"
         app:hl_shadowLimit="@dimen/margin_small"
         app:hl_shadowSymmetry="false"
@@ -38,8 +38,7 @@
                 android:layout_marginBottom="6dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?attr/colorTextSurface"
-                android:textSize="@dimen/text_content"
+                android:textAppearance="@style/TextAppearance.DroidLab.Body"
                 android:textStyle="bold"
                 tools:text="@tools:sample/lorem/random" />
 
@@ -49,8 +48,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="3"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_auxiliary"
+                android:textAppearance="@style/TextAppearance.DroidLab.Label"
                 tools:text="@tools:sample/lorem/random" />
 
         </LinearLayout>

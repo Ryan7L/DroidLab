@@ -12,6 +12,16 @@ import per.goweii.core.util.listener.SimpleCallback;
  */
 public class CoreInit {
 
+    private SimpleCallback<Activity> themeInitializer;
+
+    public void setThemeInitializer(SimpleCallback<Activity> initializer) {
+        themeInitializer = initializer;
+    }
+
+    public void initializeTheme(Activity activity) {
+        if (themeInitializer != null) themeInitializer.onResult(activity);
+    }
+
     private SimpleCallback<Activity> mOnGoLoginCallback = null;
 
     private static class Holder {

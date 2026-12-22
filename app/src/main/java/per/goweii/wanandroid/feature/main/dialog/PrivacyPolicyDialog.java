@@ -14,7 +14,7 @@ import androidx.annotation.NonNull;
 
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Constant;
 import per.goweii.wanandroid.common.WanApp;
@@ -106,7 +106,7 @@ public class PrivacyPolicyDialog extends DialogLayer {
 
         @Override
         public void updateDrawState(TextPaint ds) {
-            ds.setColor(ResUtils.getThemeColor(getActivity(), R.attr.colorMain));
+            ds.setColor(ThemeResources.themeColor(getActivity(), R.attr.colorPrimary));
             ds.setUnderlineText(false);
         }
     }

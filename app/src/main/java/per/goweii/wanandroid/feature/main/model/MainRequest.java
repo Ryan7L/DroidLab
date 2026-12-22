@@ -11,7 +11,6 @@ import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.common.WanApp;
 import per.goweii.wanandroid.data.remote.BaseRequest;
 import per.goweii.wanandroid.data.remote.RequestCallback;
 import per.goweii.wanandroid.data.remote.RequestListener;

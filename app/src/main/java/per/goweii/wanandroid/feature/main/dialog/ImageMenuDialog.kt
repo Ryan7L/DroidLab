@@ -11,13 +11,13 @@ import com.github.chrisbanes.photoview.PhotoView
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.widget.SwipeLayout
 import per.goweii.anypermission.RequestListener
+import per.goweii.codex.decoder.CodeDecoder
+import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import per.goweii.core.permission.PermissionUtils
 import per.goweii.core.ui.toast.ToastMaker
 import per.goweii.core.util.bitmap.BitmapUtils
 import per.goweii.core.util.ext.gone
 import per.goweii.core.util.ext.visible
-import per.goweii.codex.decoder.CodeDecoder
-import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.utils.UrlOpenUtils
 import kotlin.math.max

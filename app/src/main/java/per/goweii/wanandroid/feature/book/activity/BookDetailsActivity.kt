@@ -9,10 +9,10 @@ import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import per.goweii.core.base.BaseActivity
-import per.goweii.core.util.ResUtils
+import per.goweii.core.theme.themeColor
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.databinding.ActivityBookDetailsBinding
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
+import per.goweii.wanandroid.databinding.ActivityBookDetailsBinding
 import per.goweii.wanandroid.event.ReadRecordAddedEvent
 import per.goweii.wanandroid.event.ReadRecordUpdateEvent
 import per.goweii.wanandroid.feature.book.adapter.BookChapterAdapter
@@ -80,12 +80,12 @@ class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetai
         binding.abl.addOnOffsetChangedListener(OnOffsetChangedListener { abl, offset ->
             if (abs(offset) == abl.totalScrollRange) {
                 binding.abc.titleTextView.alpha = 1f
-                val color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface)
+                val color = binding.abc.themeColor(R.attr.colorHeaderBackground)
                 binding.abc.setBackgroundColor(color)
                 binding.llTop.alpha = 1F
             } else {
                 binding.abc.titleTextView.alpha = 0f
-                val color = ResUtils.getThemeColor(binding.abc, R.attr.colorTransparent)
+                val color = android.graphics.Color.TRANSPARENT
                 binding.abc.setBackgroundColor(color)
                 binding.llTop.alpha = 1f - (abs(offset).toFloat() / abl.totalScrollRange.toFloat())
             }

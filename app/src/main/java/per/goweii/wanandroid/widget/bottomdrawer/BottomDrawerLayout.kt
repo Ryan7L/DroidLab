@@ -10,7 +10,11 @@ import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.Scroller
-import androidx.core.view.*
+import androidx.core.view.NestedScrollingChild
+import androidx.core.view.NestedScrollingParent2
+import androidx.core.view.NestedScrollingParentHelper
+import androidx.core.view.ScrollingView
+import androidx.core.view.ViewCompat
 import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.wanandroid.R
 import java.lang.ref.WeakReference

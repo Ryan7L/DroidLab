@@ -7,7 +7,7 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 
 /**
@@ -53,7 +53,7 @@ public class EmailInputView extends InputView {
         mIvDeleteIcon = new ImageView(getContext());
         mIvDeleteIcon.setVisibility(INVISIBLE);
         mIvDeleteIcon.setPadding(padding, padding, padding, padding);
-        mIvDeleteIcon.setColorFilter(ResUtils.getThemeColor(getContext(), R.attr.colorIconThird));
+        mIvDeleteIcon.setColorFilter(ThemeResources.themeColor(getContext(), R.attr.colorIconTertiary));
         mIvDeleteIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         mIvDeleteIcon.setImageResource(R.drawable.ic_delete);
         mIvDeleteIcon.setOnClickListener(new OnClickListener() {

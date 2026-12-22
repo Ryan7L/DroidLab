@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TextAppearance.DroidLab.Body" parent="">
+        <item name="android:textColor">?attr/colorTextPrimary</item>
+        <item name="android:textSize">@dimen/text_content</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Body.Secondary" parent="TextAppearance.DroidLab.Body">
+        <item name="android:textColor">?attr/colorTextSecondary</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Body.Tertiary" parent="TextAppearance.DroidLab.Body">
+        <item name="android:textColor">?attr/colorTextTertiary</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Body.Brand" parent="TextAppearance.DroidLab.Body">
+        <item name="android:textColor">?attr/colorTextBrand</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Title" parent="">
+        <item name="android:textColor">?attr/colorTextPrimary</item>
+        <item name="android:textSize">@dimen/text_title</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Label" parent="">
+        <item name="android:textColor">?attr/colorTextSecondary</item>
+        <item name="android:textSize">@dimen/text_auxiliary</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Label.Muted" parent="TextAppearance.DroidLab.Label">
+        <item name="android:textColor">?attr/colorTextTertiary</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Caption" parent="">
+        <item name="android:textColor">?attr/colorTextTertiary</item>
+        <item name="android:textSize">@dimen/text_notes</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Caption.Primary" parent="TextAppearance.DroidLab.Caption">
+        <item name="android:textColor">?attr/colorTextPrimary</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Caption.Secondary" parent="TextAppearance.DroidLab.Caption">
+        <item name="android:textColor">?attr/colorTextSecondary</item>
+    </style>
+
+    <style name="TextAppearance.DroidLab.Caption.Header" parent="TextAppearance.DroidLab.Caption">
+        <item name="android:textColor">?attr/colorHeaderContent</item>
+    </style>
+</resources>

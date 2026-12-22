@@ -6,10 +6,10 @@ import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 import per.goweii.wanandroid.data.local.executor.ReadLaterExecutor
 import per.goweii.wanandroid.data.local.executor.ReadRecordExecutor
+import per.goweii.wanandroid.data.remote.RequestListener
 import per.goweii.wanandroid.event.CollectionEvent
 import per.goweii.wanandroid.event.ReadRecordAddedEvent
 import per.goweii.wanandroid.event.ReadRecordUpdateEvent
-import per.goweii.wanandroid.data.remote.RequestListener
 import per.goweii.wanandroid.feature.main.model.CollectionLinkBean
 import per.goweii.wanandroid.feature.main.model.MainRequest
 import per.goweii.wanandroid.feature.main.view.ArticleView

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ThemeOverlay.DroidLab.Skin" parent="">
+        <item name="colorSecondary">@color/skin_common_secondary</item>
+        <item name="colorEmphasis">@color/skin_common_emphasis</item>
+        <item name="colorHeartUnchecked">@color/skin_heart_unchecked</item>
+        <item name="colorHeartOuter">?attr/colorEmphasis</item>
+        <item name="colorHeartCenter">?attr/colorEmphasis</item>
+        <item name="colorTextOnShadow">@color/skin_text_on_shadow</item>
+    </style>
+
+    <style name="ThemeOverlay.DroidLab.Skin.Red" parent="ThemeOverlay.DroidLab.Skin">
+        <item name="colorPrimary">@color/skin_red_primary</item>
+        <item name="colorPrimaryAlpha">@color/skin_red_primary_alpha</item>
+        <item name="colorPrimaryShadow">@color/skin_red_shadow</item>
+        <item name="colorControlHighlight">@color/skin_red_ripple</item>
+        <item name="colorHeartOuter">@color/skin_red_heart_outer</item>
+        <item name="colorHeartCenter">@color/skin_red_heart_center</item>
+    </style>
+
+    <style name="ThemeOverlay.DroidLab.Skin.Pink" parent="ThemeOverlay.DroidLab.Skin">
+        <item name="colorPrimary">@color/skin_pink_primary</item>
+        <item name="colorPrimaryAlpha">@color/skin_pink_primary_alpha</item>
+        <item name="colorPrimaryShadow">@color/skin_pink_shadow</item>
+        <item name="colorControlHighlight">@color/skin_pink_ripple</item>
+    </style>
+
+    <style name="ThemeOverlay.DroidLab.Skin.Green" parent="ThemeOverlay.DroidLab.Skin">
+        <item name="colorPrimary">@color/skin_green_primary</item>
+        <item name="colorPrimaryAlpha">@color/skin_green_primary_alpha</item>
+        <item name="colorSecondary">@color/skin_green_secondary</item>
+        <item name="colorPrimaryShadow">@color/skin_green_shadow</item>
+        <item name="colorControlHighlight">@color/skin_green_ripple</item>
+    </style>
+
+    <style name="ThemeOverlay.DroidLab.Skin.Gold" parent="ThemeOverlay.DroidLab.Skin">
+        <item name="colorPrimary">@color/skin_gold_primary</item>
+        <item name="colorPrimaryAlpha">@color/skin_gold_primary_alpha</item>
+        <item name="colorEmphasis">@color/skin_gold_emphasis</item>
+        <item name="colorPrimaryShadow">@color/skin_gold_shadow</item>
+        <item name="colorControlHighlight">@color/skin_gold_ripple</item>
+        <item name="colorTextBrand">@color/skin_gold_content</item>
+        <item name="colorOnPrimary">@color/black_a93</item>
+        <item name="colorHeaderContentMuted">@color/skin_gold_header_muted</item>
+    </style>
+</resources>

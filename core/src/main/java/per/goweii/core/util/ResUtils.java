@@ -3,8 +3,6 @@ package per.goweii.core.util;
 import android.content.Context;
 import android.content.res.AssetManager;
 import android.content.res.Resources;
-import android.content.res.TypedArray;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 
@@ -55,22 +53,11 @@ public class ResUtils {
     }
 
     public static int getColor(@NonNull Context context, @ColorRes int id) {
-        return context.getResources().getColor(id);
+        return ContextCompat.getColor(context, id);
     }
 
     public static int getColor(@NonNull View view, @ColorRes int id) {
-        return view.getContext().getResources().getColor(id);
-    }
-
-    public static int getThemeColor(@NonNull View view, @AttrRes int id) {
-        return getThemeColor(view.getContext(), id);
-    }
-
-    public static int getThemeColor(Context context, @AttrRes int id) {
-        TypedArray typedArray = context.obtainStyledAttributes(new int[]{id});
-        int color = typedArray.getColor(0, Color.TRANSPARENT);
-        typedArray.recycle();
-        return color;
+        return ContextCompat.getColor(view.getContext(), id);
     }
 
     public static float getDimens(@DimenRes int id) {

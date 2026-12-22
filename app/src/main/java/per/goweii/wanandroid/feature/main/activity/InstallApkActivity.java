@@ -15,10 +15,10 @@ import per.goweii.anypermission.AnyPermission;
 import per.goweii.anypermission.RequestListener;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.base.BasePresenter;
-import per.goweii.core.mvp.MvpPresenter;
 import per.goweii.core.util.LogUtils;
 import per.goweii.wanandroid.common.WanApp;
-import per.goweii.wanandroid.utils.ThemeUtils;
+import per.goweii.wanandroid.core.theme.LauncherIconManager;
+import per.goweii.wanandroid.core.theme.Skin;
 
 public class InstallApkActivity extends BaseActivity<BasePresenter, ViewBinding> {
     private static final String APK_PATH = "apk_path";
@@ -72,18 +72,18 @@ public class InstallApkActivity extends BaseActivity<BasePresenter, ViewBinding>
                 .request(new RequestListener() {
                     @Override
                     public void onSuccess() {
-                        LogUtils.d("ThemeUtils", "installApk");
-                        ThemeUtils.setWillInstall();
-                        if (!ThemeUtils.isDefLauncher(getApplicationContext())) {
+                        LogUtils.d("LauncherIconManager", "installApk");
+                        LauncherIconManager.setInstallationPending(true);
+                        if (!LauncherIconManager.isDefault(getApplicationContext())) {
                             WanApp.finishAllActivity();
-                            ThemeUtils.resetLauncher(getApplicationContext());
+                            LauncherIconManager.update(getApplicationContext(), Skin.DEFAULT);
                             InstallApkActivity.start(InstallApkActivity.this, apkFile);
                         }
                     }
 
                     @Override
                     public void onFailed() {
-                        ThemeUtils.setNotInstall();
+                        LauncherIconManager.setInstallationPending(false);
                         finish();
                     }
                 });

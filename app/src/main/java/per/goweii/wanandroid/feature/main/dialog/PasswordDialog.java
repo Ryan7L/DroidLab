@@ -16,8 +16,8 @@ import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
 import per.goweii.anylayer.utils.AnimatorHelper;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.utils.CopiedTextProcessor;
 import per.goweii.wanandroid.core.wanpwd.WanPwdParser;
+import per.goweii.wanandroid.utils.CopiedTextProcessor;
 
 /**
  * @author CuiZhen

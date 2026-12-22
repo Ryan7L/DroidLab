@@ -3,7 +3,6 @@ package per.goweii.wanandroid.feature.main.fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -98,7 +97,6 @@ public class MainFragment extends BaseFragment<BasePresenter, FragmentMainBindin
             }
         });
         //bvef.setShowDebugInfo(false);
-        //bvef.setOverlayColor(ResUtils.getThemeColor(bvef, R.attr.colorBottomBarOverlay));
         //bvef.setSimpleSize(8);
         //bvef.setVisualEffect(new RSBlurEffect(getContext(), 8));
 

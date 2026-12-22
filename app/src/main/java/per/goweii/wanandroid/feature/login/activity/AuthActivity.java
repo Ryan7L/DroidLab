@@ -4,15 +4,12 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
-import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.viewpager.widget.ViewPager;
 
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.core.adapter.FixedFragmentPagerAdapter;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.ui.toast.ToastMaker;
@@ -27,8 +24,6 @@ import per.goweii.wanandroid.feature.login.fragment.RegisterFragment;
 import per.goweii.wanandroid.feature.login.model.LoginInfoEntity;
 import per.goweii.wanandroid.feature.login.presenter.AuthPresenter;
 import per.goweii.wanandroid.feature.login.view.AuthView;
-import per.goweii.wanandroid.widget.LogoAnimView;
-import per.goweii.wanandroid.widget.ParallaxStackLayout;
 
 /**
  * @author CuiZhen

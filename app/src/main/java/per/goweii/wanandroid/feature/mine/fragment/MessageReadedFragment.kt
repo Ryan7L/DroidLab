@@ -9,8 +9,8 @@ import com.chad.library.adapter.base.BaseQuickAdapter
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import per.goweii.core.base.BaseFragment
-import per.goweii.core.utils.SmartRefreshUtils
 import per.goweii.core.util.listener.SimpleListener
+import per.goweii.core.utils.SmartRefreshUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.databinding.FragmentMessageReadedBinding
 import per.goweii.wanandroid.event.MessageDeleteEvent

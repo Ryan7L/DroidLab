@@ -9,19 +9,15 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.base.BasePresenter;
-import per.goweii.core.mvp.MvpPresenter;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.ActivityOpenBinding;
 import per.goweii.wanandroid.feature.mine.model.OpenEntity;

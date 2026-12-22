@@ -6,14 +6,15 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/margin_very_thin"
-    android:background="@drawable/bg_solid_round_color_main_radius_def"
+    android:background="@drawable/bg_round_medium"
+    android:backgroundTint="@color/selector_cover_background"
     android:padding="3dp">
 
     <com.makeramen.roundedimageview.RoundedImageView
         android:id="@+id/iv_cover"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:background="?attr/colorSurfaceTop"
+        android:background="?attr/colorSurfaceVariant"
         android:scaleType="centerCrop"
         app:riv_corner_radius="@dimen/round_radius"
         app:riv_mutate_background="true"
@@ -26,6 +27,7 @@
         android:padding="10dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_none"
+        android:tint="?attr/colorIconPrimary"
         android:visibility="gone" />
 
 </RelativeLayout>

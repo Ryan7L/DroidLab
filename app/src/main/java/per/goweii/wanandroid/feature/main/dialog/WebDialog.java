@@ -17,7 +17,7 @@ import java.util.List;
 
 import per.goweii.anylayer.dialog.DialogLayer;
 import per.goweii.anylayer.utils.AnimatorHelper;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.core.util.display.DisplayInfoUtils;
 import per.goweii.core.util.listener.OnClickListener2;
 import per.goweii.core.util.listener.SimpleCallback;
@@ -262,9 +262,9 @@ public class WebDialog extends DialogLayer implements WebDialogView {
     private void switchIvReadLaterState(boolean checked) {
         final ImageView iv_read_later = requireView(R.id.dialog_web_iv_read_later);
         if (checked) {
-            iv_read_later.setColorFilter(ResUtils.getThemeColor(iv_read_later, R.attr.colorIconMain));
+            iv_read_later.setColorFilter(ThemeResources.themeColor(iv_read_later, R.attr.colorIconBrand));
         } else {
-            iv_read_later.setColorFilter(ResUtils.getThemeColor(iv_read_later, R.attr.colorOnMainOrSurface));
+            iv_read_later.setColorFilter(ThemeResources.themeColor(iv_read_later, R.attr.colorHeaderContent));
         }
     }
 

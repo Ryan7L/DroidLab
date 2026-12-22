@@ -24,6 +24,7 @@ import java.util.List;
 import per.goweii.core.util.StringUtils;
 import per.goweii.core.util.listener.OnClickListener2;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.web.cache.HtmlCacheManager;
 import per.goweii.wanandroid.databinding.RvItemArticleAdBinding;
 import per.goweii.wanandroid.event.CollectionEvent;
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity;
@@ -33,7 +34,6 @@ import per.goweii.wanandroid.feature.main.model.NativeAdBean;
 import per.goweii.wanandroid.utils.ArticleAndAdDiffCallback;
 import per.goweii.wanandroid.utils.ImageLoader;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
-import per.goweii.wanandroid.core.web.cache.HtmlCacheManager;
 import per.goweii.wanandroid.widget.BravhLoadMoreView;
 import per.goweii.wanandroid.widget.CollectView;
 

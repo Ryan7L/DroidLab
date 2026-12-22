@@ -18,48 +18,48 @@
             android:id="@+id/tv_copy"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?attr/colorThird"
+            android:background="?attr/colorNeutral"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/copy_the_link"
-            android:textColor="?attr/colorTextInvert"
+            android:textColor="?attr/colorTextInverse"
             android:textSize="@dimen/text_content" />
 
         <TextView
             android:id="@+id/tv_open"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?attr/colorAssist"
+            android:background="?attr/colorSecondary"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/open_it_in_a_browser"
-            android:textColor="?attr/colorTextInvert"
+            android:textColor="?attr/colorOnSecondary"
             android:textSize="@dimen/text_content" />
 
         <TextView
             android:id="@+id/tv_edit"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?attr/colorMain"
+            android:background="?attr/colorPrimary"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/edit"
-            android:textColor="?attr/colorTextInvert"
+            android:textColor="?attr/colorOnPrimary"
             android:textSize="@dimen/text_content" />
 
         <TextView
             android:id="@+id/tv_delete"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?attr/colorStriking"
+            android:background="?attr/colorEmphasis"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/delete"
-            android:textColor="?attr/colorTextInvert"
+            android:textColor="?attr/colorOnEmphasis"
             android:textSize="@dimen/text_content" />
 
     </LinearLayout>
@@ -79,8 +79,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
-            android:textColor="?attr/colorTextSurface"
-            android:textSize="@dimen/text_content"
+            android:textAppearance="@style/TextAppearance.DroidLab.Body"
             tools:text="@tools:sample/lorem/random" />
 
         <TextView
@@ -93,8 +92,7 @@
             android:layout_marginEnd="16dp"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="?attr/colorTextSecond"
-            android:textSize="@dimen/text_notes"
+            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
             tools:text="@tools:sample/lorem/random" />
 
     </RelativeLayout>

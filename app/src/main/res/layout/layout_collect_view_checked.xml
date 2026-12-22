@@ -7,5 +7,5 @@
     app:heart_centerY="-0.5"
     app:heart_color="?attr/colorHeartOuter"
     app:heart_edgeColor="?attr/colorHeartOuter"
-    app:heart_strokeColor="?attr/colorTransparent"
+    app:heart_strokeColor="@android:color/transparent"
     app:heart_strokeWidth="0dp" />

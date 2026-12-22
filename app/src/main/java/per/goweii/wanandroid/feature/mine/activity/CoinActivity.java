@@ -4,23 +4,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.kennyc.view.MultiStateView;
 
-import per.goweii.actionbarex.common.ActionBarSuper;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.ui.toast.ToastMaker;
 import per.goweii.core.util.AnimatorUtils;
 import per.goweii.core.util.listener.OnClickListener2;
 import per.goweii.core.util.listener.SimpleListener;
-import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.ActivityCoinBinding;
 import per.goweii.wanandroid.feature.main.dialog.WebDialog;
 import per.goweii.wanandroid.feature.mine.adapter.CoinRecordAdapter;

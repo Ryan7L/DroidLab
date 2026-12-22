@@ -17,8 +17,7 @@
         android:ellipsize="end"
         android:paddingEnd="15dp"
         android:paddingBottom="5dp"
-        android:textColor="?attr/colorTextThird"
-        android:textSize="@dimen/text_auxiliary"
+        android:textAppearance="@style/TextAppearance.DroidLab.Label.Muted"
         tools:text="@tools:sample/lorem/random" />
 
     <ImageView
@@ -31,7 +30,7 @@
         android:layout_marginEnd="-5dp"
         android:padding="3dp"
         android:src="@drawable/ic_remove"
-        android:tint="?attr/colorIconAccent"
+        android:tint="?attr/colorEmphasis"
         android:visibility="invisible"
         tools:visibility="visible"
         tools:ignore="UseAppTint" />

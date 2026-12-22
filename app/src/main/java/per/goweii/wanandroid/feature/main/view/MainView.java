@@ -24,7 +24,7 @@ public interface MainView extends BaseView {
 
     void getConfigFailed(int code, String msg);
 
-    void newThemeFounded();
+    void onSkinChanged();
 
     void getAdvertSuccess(int code, AdvertBean advertBean);
 

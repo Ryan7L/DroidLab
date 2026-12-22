@@ -12,15 +12,14 @@
         android:layout_marginTop="@dimen/round_radius"
         android:layout_height="@dimen/button_height"
         android:gravity="center"
-        android:textColor="?attr/colorTextSurface"
-        android:textSize="@dimen/text_title"
+        android:textAppearance="@style/TextAppearance.DroidLab.Title"
         tools:text="@string/tips" />
 
     <View
         android:id="@+id/basic_ui_v_dialog_title_line_h"
         android:layout_width="match_parent"
         android:layout_height="@dimen/line_thin"
-        android:background="?attr/colorLine" />
+        android:background="?attr/colorDivider" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/basic_ui_rv_dialog_list"
@@ -39,7 +38,7 @@
         android:id="@+id/basic_ui_v_dialog_list_line_h"
         android:layout_width="match_parent"
         android:layout_height="@dimen/line_thin"
-        android:background="?attr/colorLine" />
+        android:background="?attr/colorDivider" />
 
     <LinearLayout
         android:id="@+id/basic_ui_ll_dialog_list_yes_no"
@@ -54,14 +53,13 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_no"
-            android:textColor="?attr/colorTextThird"
-            android:textSize="@dimen/text_content" />
+            android:textAppearance="@style/TextAppearance.DroidLab.Body.Tertiary" />
 
         <View
             android:id="@+id/basic_ui_v_dialog_list_line"
             android:layout_width="@dimen/line_thin"
             android:layout_height="match_parent"
-            android:background="?attr/colorLine" />
+            android:background="?attr/colorDivider" />
 
         <TextView
             android:id="@+id/basic_ui_tv_dialog_list_yes"
@@ -70,8 +68,7 @@
             android:layout_weight="1"
             android:gravity="center"
             tools:text="@string/dialog_btn_yes"
-            android:textColor="?attr/colorTextMain"
-            android:textSize="@dimen/text_content" />
+            android:textAppearance="@style/TextAppearance.DroidLab.Body.Brand" />
 
     </LinearLayout>
 

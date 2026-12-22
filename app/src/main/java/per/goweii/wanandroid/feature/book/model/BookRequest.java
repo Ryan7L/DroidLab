@@ -10,9 +10,7 @@ import per.goweii.wanandroid.data.remote.BaseRequest;
 import per.goweii.wanandroid.data.remote.RequestListener;
 import per.goweii.wanandroid.data.remote.WanApi;
 import per.goweii.wanandroid.data.remote.WanCache;
-import per.goweii.wanandroid.feature.knowledge.model.KnowledgeRequest;
 import per.goweii.wanandroid.feature.main.model.ArticleListBean;
-import per.goweii.wanandroid.feature.main.model.ChapterBean;
 
 public class BookRequest extends BaseRequest {
     public static void getBookList(RxLife rxLife, @NonNull RequestListener<List<BookBean>> listener) {

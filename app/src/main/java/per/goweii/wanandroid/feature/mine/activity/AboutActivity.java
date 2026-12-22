@@ -18,19 +18,18 @@ import androidx.core.view.WindowInsetsCompat;
 
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import per.goweii.anypermission.RequestListener;
 import per.goweii.anypermission.RuntimeRequester;
+import per.goweii.codex.encoder.CodeEncoder;
+import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.permission.PermissionUtils;
 import per.goweii.core.ui.dialog.TipDialog;
 import per.goweii.core.ui.dialog.UpdateDialog;
 import per.goweii.core.ui.toast.ToastMaker;
 import per.goweii.core.util.AppInfoUtils;
-import per.goweii.core.util.ResUtils;
-import per.goweii.codex.encoder.CodeEncoder;
-import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.ActivityAboutBinding;
 import per.goweii.wanandroid.feature.main.dialog.CardShareDialog;
@@ -40,7 +39,6 @@ import per.goweii.wanandroid.feature.mine.presenter.AboutPresenter;
 import per.goweii.wanandroid.feature.mine.view.AboutView;
 import per.goweii.wanandroid.utils.UpdateUtils;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
-import per.goweii.wanandroid.widget.LogoAnimView;
 
 /**
  * @author CuiZhen
@@ -156,7 +154,7 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
     @Override
     public void updateSuccess(int code, UpdateBean data, int updateType) {
         if (UpdateUtils.getInstance().isNewest(data)) {
-            binding.tvUpdate.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextMain));
+            binding.tvUpdate.setTextColor(ThemeResources.themeColor(getContext(), R.attr.colorTextBrand));
             binding.tvUpdate.setText(getString(R.string.discover_the_new_version_tips, data.getVersion_name()));
             switch (updateType) {
                 case UPDATE_TYPE_REFRESH:
@@ -189,14 +187,14 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
 
     @Override
     public void updateFailed(int code, String msg, int updateType) {
-        binding.tvUpdate.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextThird));
+        binding.tvUpdate.setTextColor(ThemeResources.themeColor(getContext(), R.attr.colorTextTertiary));
         binding.tvUpdate.setText(getString(R.string.this_is_the_latest_version));
     }
 
     @Override
     public void betaUpdateSuccess(int code, UpdateBean data, int updateType) {
         if (UpdateUtils.getInstance().isNewest(data)) {
-            binding.tvUpdate.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextAccent));
+            binding.tvUpdate.setTextColor(ThemeResources.themeColor(getContext(), R.attr.colorEmphasis));
             binding.tvUpdate.setText(getString(R.string.discover_the_closed_beta_version_tips, data.getVersion_name()));
             switch (updateType) {
                 case UPDATE_TYPE_REFRESH:
@@ -210,7 +208,7 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
                     break;
             }
         } else {
-            binding.tvUpdate.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextThird));
+            binding.tvUpdate.setTextColor(ThemeResources.themeColor(getContext(), R.attr.colorTextTertiary));
             binding.tvUpdate.setText(getString(R.string.this_is_the_latest_version));
             switch (updateType) {
                 case UPDATE_TYPE_REFRESH:
@@ -228,7 +226,7 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
 
     @Override
     public void betaUpdateFailed(int code, String msg, int updateType) {
-        binding.tvUpdate.setTextColor(ResUtils.getThemeColor(getContext(), R.attr.colorTextThird));
+        binding.tvUpdate.setTextColor(ThemeResources.themeColor(getContext(), R.attr.colorTextTertiary));
         binding.tvUpdate.setText(getString(R.string.this_is_the_latest_version));
         switch (updateType) {
             case UPDATE_TYPE_REFRESH:

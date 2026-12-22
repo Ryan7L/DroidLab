@@ -9,7 +9,7 @@
     android:layout_marginEnd="@dimen/margin_small"
     android:layout_marginBottom="@dimen/margin_small"
     android:elevation="1dp"
-    app:cardBackgroundColor="?attr/colorTransparent"
+    app:cardBackgroundColor="@android:color/transparent"
     app:cardCornerRadius="@dimen/round_radius_small"
     app:cardElevation="0dp">
 

@@ -64,16 +64,11 @@ public class ConfigUtils {
     }
 
     @Nullable
-    public String getThemeName() {
+    public String getSkinName() {
         ConfigBean configBean = getConfig();
         if (configBean.isEnableAtNow() && !TextUtils.isEmpty(configBean.getTheme())) {
             return configBean.getTheme();
         }
         return null;
     }
-
-    public int getTheme() {
-        return ThemeUtils.getTheme(getThemeName());
-    }
-
 }

@@ -12,12 +12,6 @@ import android.view.animation.DecelerateInterpolator
 import per.goweii.anypermission.AnyPermission
 import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester
-import per.goweii.core.base.BaseActivity
-import per.goweii.core.util.LogUtils
-import per.goweii.core.util.bitmap.BitmapUtils
-import per.goweii.core.util.ext.gone
-import per.goweii.core.util.ext.invisible
-import per.goweii.core.util.ext.visible
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.decorator.beep.BeepDecorator
 import per.goweii.codex.decorator.gesture.GestureDecorator
@@ -26,6 +20,12 @@ import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import per.goweii.codex.processor.zxing.ZXingMultiScanQRCodeProcessor
 import per.goweii.codex.scanner.CameraProxy
 import per.goweii.codex.scanner.CodeScanner
+import per.goweii.core.base.BaseActivity
+import per.goweii.core.util.LogUtils
+import per.goweii.core.util.bitmap.BitmapUtils
+import per.goweii.core.util.ext.gone
+import per.goweii.core.util.ext.invisible
+import per.goweii.core.util.ext.visible
 import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection

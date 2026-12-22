@@ -6,16 +6,12 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.kennyc.view.MultiStateView;
 
 import java.util.List;
 
 import per.goweii.core.base.BaseFragment;
 import per.goweii.core.ui.toast.ToastMaker;
 import per.goweii.core.util.listener.SimpleListener;
-import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding;
 import per.goweii.wanandroid.feature.main.model.ArticleBean;
 import per.goweii.wanandroid.feature.navigation.adapter.NaviAdapter;

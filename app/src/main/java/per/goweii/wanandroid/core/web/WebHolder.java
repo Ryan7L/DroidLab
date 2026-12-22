@@ -51,16 +51,16 @@ import okhttp3.Cookie;
 import per.goweii.anylayer.DecorLayer;
 import per.goweii.anylayer.ext.NullAnimatorCreator;
 import per.goweii.core.util.LogUtils;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.WanApp;
-import per.goweii.wanandroid.feature.main.dialog.ImagePreviewDialog;
-import per.goweii.wanandroid.utils.CookieUtils;
-import per.goweii.wanandroid.utils.DarkModeUtils;
-import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.core.web.js.JsInjector;
 import per.goweii.wanandroid.core.web.view.ResuableWebView;
 import per.goweii.wanandroid.core.web.view.WebContainer;
+import per.goweii.wanandroid.feature.main.dialog.ImagePreviewDialog;
+import per.goweii.wanandroid.utils.CookieUtils;
+import per.goweii.wanandroid.core.theme.ThemeModeManager;
+import per.goweii.wanandroid.utils.SettingUtils;
 
 /**
  * @author CuiZhen
@@ -144,7 +144,7 @@ public class WebHolder {
         activity.getWindow().setFormat(PixelFormat.TRANSLUCENT);
         mActivity = activity;
         mWebContainer = container;
-        int color = ResUtils.getThemeColor(mWebContainer, R.attr.colorSurface);
+        int color = ThemeResources.themeColor(mWebContainer, R.attr.colorSurface);
         mWebContainer.setBackgroundColor(color);
         Resources.Theme theme = mActivity.getTheme();
         ContextThemeWrapper contextThemeWrapper = new ContextThemeWrapper(mActivity, theme);
@@ -218,7 +218,7 @@ public class WebHolder {
         });
         WebSettings webSetting = mWebView.getSettings();
         mUserAgentString = webSetting.getUserAgentString();
-        boolean isAppDarkMode = DarkModeUtils.isDarkMode(activity);
+        boolean isAppDarkMode = ThemeModeManager.isDarkMode(activity);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(webSetting, isAppDarkMode);
         }

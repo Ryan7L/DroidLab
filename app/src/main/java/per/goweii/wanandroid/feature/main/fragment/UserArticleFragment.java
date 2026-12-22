@@ -7,14 +7,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
-import com.google.android.gms.ads.nativead.NativeAd;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -24,16 +20,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import per.goweii.core.base.BaseFragment;
-import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.core.util.listener.SimpleListener;
-import per.goweii.wanandroid.utils.GoogleAdUnitIds;
-import per.goweii.wanandroid.core.ad.NativeAdProvider;
-import per.goweii.wanandroid.R;
+import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.wanandroid.common.Config;
 import per.goweii.wanandroid.databinding.FragmentUserArticleBinding;
 import per.goweii.wanandroid.event.ArticleShareEvent;
@@ -49,7 +40,6 @@ import per.goweii.wanandroid.feature.main.view.UserArticleView;
 import per.goweii.wanandroid.utils.MultiStateUtils;
 import per.goweii.wanandroid.utils.RvScrollTopUtils;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
-import per.goweii.wanandroid.core.cdkey.CDKeyUtils;
 import per.goweii.wanandroid.widget.CollectView;
 
 /**

@@ -4,8 +4,8 @@ import androidx.room.withTransaction
 import per.goweii.core.util.listener.SimpleCallback
 import per.goweii.core.util.listener.SimpleListener
 import per.goweii.wanandroid.common.Config
-import per.goweii.wanandroid.db.WanDb.db
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
+import per.goweii.wanandroid.db.WanDb.db
 
 /**
  * @author CuiZhen

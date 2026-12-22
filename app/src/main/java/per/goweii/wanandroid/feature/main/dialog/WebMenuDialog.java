@@ -13,13 +13,13 @@ import androidx.annotation.NonNull;
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.widget.SwipeLayout;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.web.HostInterceptUtils;
 import per.goweii.wanandroid.feature.mine.activity.HostInterruptActivity;
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity;
 import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.utils.UserUtils;
-import per.goweii.wanandroid.core.web.HostInterceptUtils;
 
 /**
  * @author CuiZhen
@@ -175,10 +175,10 @@ public class WebMenuDialog {
 
     private static void setIconChecked(ImageView iv, boolean checked) {
         if (checked) {
-            iv.setColorFilter(ResUtils.getThemeColor(iv, R.attr.colorIconOnMain));
+            iv.setColorFilter(ThemeResources.themeColor(iv, R.attr.colorOnPrimary));
             iv.setBackgroundResource(R.drawable.bg_press_color_main_radius_max);
         } else {
-            iv.setColorFilter(ResUtils.getThemeColor(iv, R.attr.colorIconSurface));
+            iv.setColorFilter(ThemeResources.themeColor(iv, R.attr.colorIconPrimary));
             iv.setBackgroundResource(R.drawable.bg_press_color_surface_top_radius_max);
         }
     }

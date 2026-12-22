@@ -5,7 +5,7 @@
     android:id="@+id/fl"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@android:color/black"
     android:orientation="vertical">
 
     <per.goweii.codex.scanner.CodeScanner
@@ -23,14 +23,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="invisible"
-        app:finderResultPointInnerColor="?attr/colorMain"
-        app:finderScanLineColor="?attr/colorMain" />
+        app:finderResultPointInnerColor="?attr/colorPrimary"
+        app:finderScanLineColor="?attr/colorPrimary" />
 
     <LinearLayout
         android:id="@+id/llTip"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#88000000"
+        android:background="@color/scan_mask"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="invisible">
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:alpha="0.9"
             android:gravity="center"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@android:color/white"
             android:textSize="@dimen/text_title"
             tools:text="@string/didn_t_get_permission_to_get_the_camera" />
 
@@ -52,7 +52,7 @@
             android:layout_marginTop="@dimen/margin_common"
             android:alpha="0.5"
             android:gravity="center"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@android:color/white"
             android:textSize="@dimen/text_content"
             tools:text="@string/click_try_again" />
 
@@ -69,7 +69,7 @@
             android:paddingEnd="@dimen/margin_def"
             android:paddingBottom="@dimen/margin_thin"
             android:scaleType="fitCenter"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@android:color/white"
             android:textSize="@dimen/text_auxiliary"
             tools:text="@string/return_to_scan_the_code" />
 
@@ -83,10 +83,11 @@
         android:layout_alignParentBottom="true"
         android:layout_marginStart="@dimen/margin_middle"
         android:layout_marginBottom="@dimen/margin_middle"
-        android:background="@drawable/bg_solid_round_color_surface_top_alpha_radius_max"
+        android:background="@drawable/bg_round_full"
+        android:backgroundTint="?attr/colorSurfaceVariantAlpha"
         android:scaleType="centerInside"
         android:src="@drawable/selector_flush"
-        android:tint="?attr/colorIconSurface"
+        android:tint="?attr/colorIconPrimary"
         tools:ignore="UseAppTint" />
 
     <ImageView
@@ -97,10 +98,11 @@
         android:layout_alignParentBottom="true"
         android:layout_marginEnd="@dimen/margin_middle"
         android:layout_marginBottom="@dimen/margin_middle"
-        android:background="@drawable/bg_solid_round_color_surface_top_alpha_radius_max"
+        android:background="@drawable/bg_round_full"
+        android:backgroundTint="?attr/colorSurfaceVariantAlpha"
         android:scaleType="centerInside"
         android:src="@drawable/ic_close"
-        android:tint="?attr/colorIconSurface"
+        android:tint="?attr/colorIconPrimary"
         tools:ignore="UseAppTint" />
 
     <ImageView
@@ -111,10 +113,11 @@
         android:layout_alignParentBottom="true"
         android:layout_marginEnd="@dimen/margin_middle"
         android:layout_marginBottom="@dimen/margin_middle"
-        android:background="@drawable/bg_solid_round_color_surface_top_alpha_radius_max"
+        android:background="@drawable/bg_round_full"
+        android:backgroundTint="?attr/colorSurfaceVariantAlpha"
         android:scaleType="centerInside"
         android:src="@drawable/ic_album"
-        android:tint="?attr/colorIconSurface"
+        android:tint="?attr/colorIconPrimary"
         tools:ignore="UseAppTint" />
 
 </RelativeLayout>

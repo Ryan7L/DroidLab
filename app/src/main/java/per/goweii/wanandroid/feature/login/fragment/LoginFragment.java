@@ -19,9 +19,7 @@ import per.goweii.wanandroid.feature.login.activity.AuthActivity;
 import per.goweii.wanandroid.feature.login.model.UserEntity;
 import per.goweii.wanandroid.feature.login.presenter.LoginPresenter;
 import per.goweii.wanandroid.feature.login.view.LoginView;
-import per.goweii.wanandroid.widget.InputView;
 import per.goweii.wanandroid.widget.PasswordInputView;
-import per.goweii.wanandroid.widget.SubmitView;
 
 /**
  * @author CuiZhen

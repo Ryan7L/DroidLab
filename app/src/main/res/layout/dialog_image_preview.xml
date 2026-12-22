@@ -21,7 +21,7 @@
                 android:layout_gravity="center"
                 android:gravity="center"
                 android:text="@string/loading"
-                android:textColor="#66ffffff"
+                android:textColor="@color/preview_caption"
                 android:textSize="@dimen/text_content"
                 android:visibility="gone"
                 tools:visibility="visible" />
@@ -30,7 +30,7 @@
                 android:id="@+id/dialog_image_preview_pv"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:src="?attr/colorTransparent" />
+                android:src="@android:color/transparent" />
 
         </per.goweii.wanandroid.widget.ImagePreviewContainer>
 
@@ -57,10 +57,11 @@
                 android:padding="@dimen/margin_very_thin"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="@dimen/margin_def"
-                android:background="@drawable/bg_solid_round_color_surface_top_alpha_radius_max"
+                android:background="@drawable/bg_round_full"
+                android:backgroundTint="?attr/colorSurfaceVariantAlpha"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_close"
-                android:tint="?attr/colorIconSurface"
+                android:tint="?attr/colorIconPrimary"
                 tools:ignore="ContentDescription,UseAppTint" />
 
         </FrameLayout>

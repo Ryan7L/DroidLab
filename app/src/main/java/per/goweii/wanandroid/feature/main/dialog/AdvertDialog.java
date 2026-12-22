@@ -27,10 +27,10 @@ import per.goweii.core.glide.GlideHelper;
 import per.goweii.core.util.ResUtils;
 import per.goweii.core.util.display.DisplayInfoUtils;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.feature.home.model.ImageBean;
 import per.goweii.wanandroid.feature.main.model.AdvertBean;
 import per.goweii.wanandroid.utils.ImageLoader;
-import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.widget.ParallaxStackLayout;
 
 public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {

@@ -9,8 +9,8 @@ import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.popup.PopupLayer;
 import per.goweii.anylayer.widget.SwipeLayout;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.utils.CopiedTextProcessor;
 import per.goweii.wanandroid.core.router.Router;
+import per.goweii.wanandroid.utils.CopiedTextProcessor;
 
 /**
  * @author CuiZhen

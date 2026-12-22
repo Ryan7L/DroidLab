@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="@dimen/action_bar_height"
     android:orientation="horizontal"
-    tools:background="?attr/colorMainOrSurface">
+    tools:background="?attr/colorHeaderBackground">
 
     <per.goweii.actionbarex.common.ActionIconView
         android:id="@+id/aiv_notification"
@@ -15,7 +15,7 @@
         android:padding="12dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_notification"
-        android:tint="?attr/colorOnMainOrSurface" />
+        android:tint="?attr/colorHeaderContent" />
 
     <FrameLayout
         android:layout_width="0dp"
@@ -27,17 +27,9 @@
         android:layout_marginTop="8dp">
 
         <TextView
+            style="@style/Widget.DroidLab.Badge"
             android:id="@+id/tv_notification"
-            android:layout_width="wrap_content"
-            android:layout_height="15dp"
             android:layout_gravity="center"
-            android:background="@drawable/bg_solid_round_color_accent_radius_max"
-            android:gravity="center"
-            android:minWidth="15dp"
-            android:paddingStart="3dp"
-            android:paddingEnd="3dp"
-            android:textColor="?attr/colorTextOnMain"
-            android:textSize="10dp"
             android:visibility="gone"
             tools:text="1"
             tools:visibility="visible" />

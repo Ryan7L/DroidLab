@@ -9,13 +9,10 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.viewpager.widget.ViewPager;
 
-import per.goweii.actionbarex.ActionBarEx;
 import per.goweii.core.adapter.FixedFragmentPagerAdapter;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.base.BasePresenter;
-import per.goweii.core.mvp.MvpPresenter;
 import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Config;

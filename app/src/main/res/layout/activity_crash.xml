@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorForeground"
+    android:background="?attr/colorPanel"
     android:orientation="vertical">
 
     <per.goweii.core.ui.widget.StatusBarView
@@ -23,7 +23,7 @@
             android:layout_marginStart="15dp"
             android:gravity="center"
             android:text="@string/something_went_wrong"
-            android:textColor="?attr/colorTextSurface"
+            android:textColor="?attr/colorTextPrimary"
             android:textSize="36sp"
             android:typeface="monospace" />
 
@@ -37,7 +37,7 @@
             android:paddingBottom="5dp"
             android:layout_marginBottom="10dp"
             android:text="@string/copy_the_logs"
-            android:textColor="?attr/colorTextMain"
+            android:textColor="?attr/colorTextBrand"
             android:textSize="15sp"
             android:typeface="monospace" />
 
@@ -53,7 +53,7 @@
                 android:id="@+id/tv_error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorTextSurfaceAlpha"
+                android:textColor="?attr/colorTextPrimaryMuted"
                 android:textSize="12sp"
                 tools:text="log"
                 android:typeface="monospace" />
@@ -77,7 +77,7 @@
                 android:background="@drawable/bg_crash_exit"
                 android:gravity="center"
                 android:text="@string/close"
-                android:textColor="?attr/colorTextInvert" />
+                android:textColor="?attr/colorTextInverse" />
 
             <TextView
                 android:id="@+id/btn_restart"
@@ -87,7 +87,7 @@
                 android:background="@drawable/bg_crash_restart"
                 android:gravity="center"
                 android:text="@string/reboot"
-                android:textColor="?attr/colorTextInvert"
+                android:textColor="?attr/colorTextInverse"
                 android:textSize="15sp" />
 
         </LinearLayout>

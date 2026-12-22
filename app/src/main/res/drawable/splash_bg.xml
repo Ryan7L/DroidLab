@@ -7,7 +7,7 @@
             <size
                 tools:height="360dp"
                 tools:width="360dp" />
-            <solid android:color="?attr/colorMain" />
+            <solid android:color="?attr/colorSplashBackground" />
         </shape>
     </item>
 

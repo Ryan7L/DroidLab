@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.core.R;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 
 /**
  * 版本更新弹窗
@@ -110,10 +110,10 @@ public class UpdateDialog {
                         final TextView tvTime = layer.requireView(R.id.basic_ui_tv_dialog_update_time);
                         final TextView tvDescription = layer.requireView(R.id.basic_ui_tv_dialog_update_description);
                         if (mTest) {
-                            tvTitle.setTextColor(ResUtils.getThemeColor(tvTitle.getContext(), R.attr.colorTextAccent));
+                            tvTitle.setTextColor(ThemeResources.themeColor(tvTitle.getContext(), R.attr.colorEmphasis));
                             tvTitle.setText(R.string.dialog_update_test_title);
                         } else {
-                            tvTitle.setTextColor(ResUtils.getThemeColor(tvTitle.getContext(), R.attr.colorTextMain));
+                            tvTitle.setTextColor(ThemeResources.themeColor(tvTitle.getContext(), R.attr.colorTextBrand));
                             tvTitle.setText(R.string.dialog_update_title);
                         }
                         if (TextUtils.isEmpty(mVersionName)) {

@@ -6,22 +6,14 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.google.android.material.appbar.AppBarLayout;
-import com.google.android.material.appbar.CollapsingToolbarLayout;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 import com.scwang.smart.refresh.layout.api.RefreshFooter;
 import com.scwang.smart.refresh.layout.api.RefreshHeader;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
@@ -33,18 +25,19 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.Random;
 
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import per.goweii.core.base.BaseActivity;
-import per.goweii.core.util.RandomUtils;
-import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.core.ui.toast.ToastMaker;
 import per.goweii.core.util.CopyUtils;
 import per.goweii.core.util.LogUtils;
+import per.goweii.core.util.RandomUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.core.util.ResUtils;
 import per.goweii.core.util.listener.SimpleListener;
+import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.databinding.ActivityUserPageBinding;
 import per.goweii.wanandroid.event.CollectionEvent;
 import per.goweii.wanandroid.event.LoginEvent;
@@ -56,7 +49,6 @@ import per.goweii.wanandroid.feature.main.model.UserPageBean;
 import per.goweii.wanandroid.utils.ImageLoader;
 import per.goweii.wanandroid.utils.MultiStateUtils;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
-import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.widget.CollectView;
 
 /**
@@ -248,12 +240,12 @@ public class UserPageActivity extends BaseActivity<UserPagePresenter, ActivityUs
             public void onOffsetChanged(AppBarLayout abl, int offset) {
                 if (Math.abs(offset) == abl.getTotalScrollRange()) {
                     binding.abc.getTitleTextView().setAlpha(1F);
-                    int color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface);
+                    int color = ThemeResources.themeColor(binding.abc, R.attr.colorHeaderBackground);
                     binding.abc.setBackgroundColor(color);
                     binding.rlUserInfo.setAlpha(1f);
                 } else {
                     binding.abc.getTitleTextView().setAlpha(0F);
-                    int color = ResUtils.getThemeColor(binding.abc, R.attr.colorTransparent);
+                    int color = android.graphics.Color.TRANSPARENT;
                     binding.abc.setBackgroundColor(color);
                     binding.rlUserInfo.setAlpha(1f - ((float) Math.abs(offset) / (float) abl.getTotalScrollRange()));
                 }

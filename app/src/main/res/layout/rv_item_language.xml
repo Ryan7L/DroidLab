@@ -22,8 +22,7 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?attr/colorTextSecond"
-        android:textSize="@dimen/text_content"
+        android:textAppearance="@style/TextAppearance.DroidLab.Body.Secondary"
         tools:text="@string/follow_the_system" />
 
     <TextView
@@ -34,8 +33,7 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?attr/colorTextThird"
-        android:textSize="@dimen/text_auxiliary"
+        android:textAppearance="@style/TextAppearance.DroidLab.Label.Muted"
         tools:text="@string/follow_the_system" />
 
 </RelativeLayout>

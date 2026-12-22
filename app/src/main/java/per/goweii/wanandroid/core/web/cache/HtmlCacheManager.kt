@@ -1,7 +1,11 @@
 package per.goweii.wanandroid.core.web.cache
 
 import com.jakewharton.disklrucache.DiskLruCache
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import per.goweii.core.util.coder.MD5Coder
 import per.goweii.core.util.file.CacheUtils
 import per.goweii.wanandroid.core.web.interceptor.WebHttpClient

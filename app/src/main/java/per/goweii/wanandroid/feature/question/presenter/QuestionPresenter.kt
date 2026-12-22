@@ -3,8 +3,8 @@ package per.goweii.wanandroid.feature.question.presenter
 import per.goweii.core.base.BasePresenter
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
-import per.goweii.wanandroid.event.CollectionEvent
 import per.goweii.wanandroid.data.remote.RequestListener
+import per.goweii.wanandroid.event.CollectionEvent
 import per.goweii.wanandroid.feature.main.model.ArticleBean
 import per.goweii.wanandroid.feature.main.model.ArticleListBean
 import per.goweii.wanandroid.feature.main.model.MainRequest

@@ -11,9 +11,9 @@ import org.greenrobot.eventbus.EventBus;
 import per.goweii.core.CoreInit;
 import per.goweii.core.mvp.MvpActivity;
 import per.goweii.core.receiver.LoginReceiver;
-import per.goweii.core.utils.LoadingBarManager;
 import per.goweii.core.ui.dialog.LoadingDialog;
 import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.core.utils.LoadingBarManager;
 
 /**
  * @author Cuizhen
@@ -34,6 +34,8 @@ public abstract class BaseActivity<P extends BasePresenter, V extends ViewBindin
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Resolve overlays before AppCompat restores fragments and inflates views.
+        CoreInit.getInstance().initializeTheme(this);
         super.onCreate(savedInstanceState);
     }
 

@@ -3,6 +3,6 @@
     android:id="@+id/mi"
     android:layout_width="match_parent"
     android:layout_height="@dimen/action_bar_height"
-    android:background="?attr/colorMainOrSurface"
+    android:background="?attr/colorHeaderBackground"
     android:overScrollMode="never"
     android:scrollbars="none" />

@@ -22,7 +22,7 @@ import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.widget.SwipeLayout;
 import per.goweii.core.R;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 
 /**
  * @author CuiZhen
@@ -180,9 +180,9 @@ public class ListDialog {
                             protected void convert(BaseViewHolder helper, String item) {
                                 TextView tvName = helper.getView(R.id.basic_ui_tv_dialog_list_name);
                                 if (helper.getAdapterPosition() == currSelectPos) {
-                                    tvName.setTextColor(ResUtils.getThemeColor(tvName.getContext(), R.attr.colorTextMain));
+                                    tvName.setTextColor(ThemeResources.themeColor(tvName.getContext(), R.attr.colorTextBrand));
                                 } else {
-                                    tvName.setTextColor(ResUtils.getThemeColor(tvName.getContext(), R.attr.colorTextSurface));
+                                    tvName.setTextColor(ThemeResources.themeColor(tvName.getContext(), R.attr.colorTextPrimary));
                                 }
                                 tvName.setText(item);
                             }

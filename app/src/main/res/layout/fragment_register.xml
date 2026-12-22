@@ -20,7 +20,7 @@
             android:rotation="180"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_next"
-            android:tint="?attr/colorIconMain"
+            android:tint="?attr/colorIconBrand"
             tools:ignore="UseAppTint" />
 
         <TextView
@@ -29,8 +29,7 @@
             android:layout_marginStart="10dp"
             android:layout_marginEnd="10dp"
             android:text="@string/go_to_sign_in"
-            android:textColor="?attr/colorTextMain"
-            android:textSize="@dimen/text_content" />
+            android:textAppearance="@style/TextAppearance.DroidLab.Body.Brand" />
 
         <ImageView
             android:layout_width="15dp"
@@ -38,7 +37,7 @@
             android:rotation="0"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_next"
-            android:tint="?attr/colorIconMain"
+            android:tint="?attr/colorIconBrand"
             android:visibility="invisible"
             tools:ignore="UseAppTint" />
 
@@ -72,7 +71,7 @@
 
     <per.goweii.wanandroid.widget.SubmitView
         android:id="@+id/sv_register"
-        style="@style/ButtonMain"
+        style="@style/Widget.DroidLab.Button.Primary"
         android:layout_below="@+id/piv_register_password_again"
         android:layout_marginStart="60dp"
         android:layout_marginTop="30dp"

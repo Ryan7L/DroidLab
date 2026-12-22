@@ -28,17 +28,15 @@ import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.utils.Utils
 import per.goweii.anypermission.RequestListener
 import per.goweii.anypermission.RuntimeRequester
+import per.goweii.codex.encoder.CodeEncoder
+import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
 import per.goweii.core.glide.GlideHelper
 import per.goweii.core.permission.PermissionUtils
 import per.goweii.core.ui.toast.ToastMaker
 import per.goweii.core.util.ShareUtils
 import per.goweii.core.util.bitmap.BitmapUtils
-import per.goweii.codex.encoder.CodeEncoder
-import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
-import per.goweii.core.util.ResUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.utils.ImageLoader
-import java.util.*
 
 class ArticleShareDialog(
         context: Context,
@@ -199,11 +197,7 @@ class ArticleShareDialog(
                 holder.iv_none.isVisible = true
                 holder.iv_cover.setImageBitmap(null)
             }
-            if (TextUtils.equals(url, curCover)) {
-                holder.rl_cover.setBackgroundResource(R.drawable.bg_solid_round_color_main_radius_def)
-            } else {
-                holder.rl_cover.setBackgroundResource(R.color.color_transparent)
-            }
+            holder.rl_cover.isSelected = TextUtils.equals(url, curCover)
         }
 
         private inner class CoverHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -212,7 +206,6 @@ class ArticleShareDialog(
             val iv_none = itemView.findViewById<ImageView>(R.id.iv_none)
 
             init {
-                iv_none.setColorFilter(ResUtils.getThemeColor(activity, R.attr.colorOnSurface))
                 rl_cover.setOnClickListener {
                     curCover = allCovers[adapterPosition]
                     notifyDataSetChanged()

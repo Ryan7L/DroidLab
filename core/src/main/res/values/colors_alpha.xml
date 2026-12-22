@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="blue_500_a60">#994282F4</color>
+    <color name="blue_700_a60">#993365BD</color>
+    <color name="blue_300_a07">#1173A3F5</color>
+    <color name="blue_300_a60">#9973A3F5</color>
+    <color name="black_a07">#11000000</color>
+    <color name="black_a08">#14000000</color>
+    <color name="black_a13">#22000000</color>
+    <color name="black_a30">#4D000000</color>
+    <color name="black_a40">#66000000</color>
+    <color name="black_a67">#AA000000</color>
+    <color name="black_a93">#EE000000</color>
+    <color name="gray_950_a87">#DD111111</color>
+    <color name="gray_900_a80">#CC181818</color>
+    <color name="gray_850_a93">#EE222425</color>
+    <color name="gray_800_a93">#EE363839</color>
+    <color name="gray_50_a80">#CCF5F5F5</color>
+    <color name="gray_750_a53">#88333333</color>
+    <color name="white_a07">#11FFFFFF</color>
+    <color name="white_a20">#33FFFFFF</color>
+    <color name="white_a30">#4DFFFFFF</color>
+    <color name="white_a33">#54FFFFFF</color>
+    <color name="white_a53">#88FFFFFF</color>
+    <color name="white_a70">#B3FFFFFF</color>
+    <color name="white_a80">#CCFFFFFF</color>
+</resources>

@@ -5,8 +5,8 @@ import androidx.viewbinding.ViewBinding;
 import org.greenrobot.eventbus.EventBus;
 
 import per.goweii.core.mvp.MvpFragment;
-import per.goweii.core.utils.LoadingBarManager;
 import per.goweii.core.ui.dialog.LoadingDialog;
+import per.goweii.core.utils.LoadingBarManager;
 
 /**
  * @author Cuizhen

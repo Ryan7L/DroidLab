@@ -1,89 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="BaseAppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:forceDarkAllowed">false</item>
-
-        <item name="android:windowBackground">@color/color_black_dark1</item>
-
-        <item name="colorPrimary">@color/color_blue_light</item>
-        <item name="colorPrimaryDark">@color/color_transparent</item>
-        <item name="colorAccent">@color/color_blue_light</item>
-
-
-        <!-- 主题颜色 -->
-
-        <item name="colorTransparent">@color/color_transparent</item>
-
-        <item name="colorMain">@color/color_blue_light</item>
-        <item name="colorMainAlpha">@color/color_blue_light_a60</item>
-        <item name="colorStriking">@color/color_orange_light</item>
-        <item name="colorAssist">@color/color_green_light</item>
-        <item name="colorSecond">@color/color_white_a50</item>
-        <item name="colorThird">@color/color_white_a33</item>
-        <item name="colorFourth">@color/color_white_a20</item>
-        <item name="colorInvert">@color/color_white_a70</item>
-        <item name="colorInvertAlpha">@color/color_white_a05</item>
-
-        <item name="colorBackground">@color/color_black_dark1</item>
-        <item name="colorBackgroundAlpha">@color/color_black_dark1_a86</item>
-        <item name="colorBackgroundMask">@color/color_white_a05</item>
-
-        <item name="colorForeground">@color/color_black_dark1</item>
-        <item name="colorForegroundAlpha">@color/color_black_dark1_a86</item>
-        <item name="colorForegroundMask">@color/color_white_a05</item>
-        <item name="colorForegroundTop">@color/color_black_dark3</item>
-
-        <item name="colorSurface">@color/color_black_dark3</item>
-        <item name="colorSurfaceAlpha">@color/color_black_dark3_a80</item>
-        <item name="colorSurfaceMask">@color/color_white_a05</item>
-        <item name="colorSurfaceTop">@color/color_black_dark4</item>
-        <item name="colorSurfaceTopAlpha">@color/color_black_dark4_a93</item>
-        <item name="colorSurfaceTopMask">@color/color_white_a05</item>
-
-        <item name="colorMainOrSurface">@color/color_black_dark3</item>
-
-        <item name="colorOnMainOrSurface">@color/color_white_a70</item>
-        <item name="colorOnMainOrSurfaceAlpha">@color/color_white_a30</item>
-
-        <item name="colorRippleDark">@color/color_blue_light_a05</item>
-        <item name="colorRippleLight">@color/color_white_a20</item>
-
-        <item name="colorShadow">@color/color_black_a40</item>
-        <item name="colorShadowMain">@color/color_blue_dark_a60</item>
-
-        <item name="colorLine">@color/color_black_dark1</item>
-
-        <item name="colorLauncherBackground">@color/color_blue</item>
-        <item name="colorDialogBg">@color/color_black_a50</item>
-        <item name="colorToastBg">@color/color_black_dark5_a93</item>
-        <item name="colorDialogCard">@color/color_black_dark4</item>
-
-        <item name="colorTextMain">@color/color_blue_light</item>
-        <item name="colorTextMainAlpha">@color/color_blue_light_a60</item>
-        <item name="colorTextAccent">@color/color_orange_light</item>
-        <item name="colorTextSurface">@color/color_white_a70</item>
-        <item name="colorTextSurfaceAlpha">@color/color_white_a30</item>
-        <item name="colorTextSecond">@color/color_white_a50</item>
-        <item name="colorTextThird">@color/color_white_a33</item>
-        <item name="colorTextFourth">@color/color_white_a20</item>
-        <item name="colorTextInvert">@color/color_black_a93</item>
-        <item name="colorTextInvertAlpha">@color/color_black_a47</item>
-        <item name="colorTextOnMain">@color/color_black_a93</item>
-        <item name="colorTextOnShadow">@color/color_white_a80</item>
-        <item name="colorTextToast">@color/color_white_a70</item>
-
-        <item name="colorIconMain">@color/color_blue_light</item>
-        <item name="colorIconAccent">@color/color_orange_light</item>
-        <item name="colorIconSurface">@color/color_white_a70</item>
-        <item name="colorIconSecond">@color/color_white_a50</item>
-        <item name="colorIconThird">@color/color_white_a33</item>
-        <item name="colorIconFourth">@color/color_white_a20</item>
-        <item name="colorIconInvert">@color/color_black_a93</item>
-        <item name="colorIconOnMain">@color/color_black_a10</item>
-        <item name="colorIconLight">@color/color_white_a70</item>
-        <item name="colorIconDark">@color/color_black_a93</item>
-
+    <style name="Theme.DroidLab" parent="Theme.DroidLab.Base">
+        <item name="colorPrimary">@color/blue_300</item>
+        <item name="colorPrimaryAlpha">@color/blue_300_a60</item>
+        <item name="colorOnPrimary">@color/black_a93</item>
+        <item name="colorSecondary">@color/green_300</item>
+        <item name="colorEmphasis">@color/orange_300</item>
+        <item name="colorControlHighlight">@color/blue_300_a07</item>
+        <item name="android:colorBackground">@color/gray_950</item>
+        <item name="colorBackgroundAlpha">@color/gray_950_a87</item>
+        <item name="colorPanel">@color/gray_950</item>
+        <item name="colorPanelVariant">@color/gray_900</item>
+        <item name="colorSurface">@color/gray_900</item>
+        <item name="colorSurfaceOverlay">@color/white_a07</item>
+        <item name="colorSurfaceVariant">@color/gray_850</item>
+        <item name="colorSurfaceVariantAlpha">@color/gray_850_a93</item>
+        <item name="colorShadow">@color/black_a40</item>
+        <item name="colorDivider">@color/gray_950</item>
+        <item name="colorTextPrimary">@color/white_a70</item>
+        <item name="colorTextPrimaryMuted">@color/white_a30</item>
+        <item name="colorTextSecondary">@color/white_a53</item>
+        <item name="colorTextTertiary">@color/white_a33</item>
+        <item name="colorTextFaint">@color/white_a20</item>
+        <item name="colorTextInverse">@color/black_a93</item>
+        <item name="colorTextOnShadow">@color/white_a80</item>
+        <item name="colorIconLight">@color/white_a70</item>
+        <item name="colorIconDark">@color/black_a93</item>
+        <item name="colorHeaderContentMuted">@color/white_a30</item>
+        <item name="colorDialogBackground">@color/gray_850</item>
+        <item name="colorToastBackground">@color/gray_800_a93</item>
+        <item name="colorToastContent">@color/white_a70</item>
+        <item name="colorHeaderBackground">?attr/colorSurface</item>
+        <item name="colorHeaderContent">?attr/colorTextPrimary</item>
     </style>
-
 </resources>

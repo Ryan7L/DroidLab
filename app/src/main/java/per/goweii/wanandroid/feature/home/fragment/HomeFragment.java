@@ -13,7 +13,6 @@ import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -22,14 +21,10 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.chad.library.adapter.base.entity.MultiItemEntity;
-import com.google.android.gms.ads.nativead.NativeAd;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 import com.scwang.smart.refresh.layout.api.RefreshHeader;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.constant.RefreshState;
@@ -48,25 +43,24 @@ import java.util.List;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import per.goweii.anylayer.Layer;
 import per.goweii.core.base.BaseFragment;
 import per.goweii.core.glide.GlideHelper;
 import per.goweii.core.glide.transformation.BlurTransformation;
-import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.core.ui.toast.ToastMaker;
 import per.goweii.core.util.ColorUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.core.util.ResUtils;
 import per.goweii.core.util.display.DisplayInfoUtils;
 import per.goweii.core.util.listener.OnClickListener2;
 import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.core.util.listener.SimpleListener;
-import per.goweii.wanandroid.utils.GoogleAdUnitIds;
-import per.goweii.wanandroid.core.ad.NativeAdProvider;
+import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.cropimageview.CropImageView;
 import per.goweii.statusbarcompat.utils.LuminanceUtils;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.databinding.FragmentHomeBinding;
 import per.goweii.wanandroid.event.BannerAutoSwitchEnableEvent;
 import per.goweii.wanandroid.event.CloseSecondFloorEvent;
@@ -85,21 +79,17 @@ import per.goweii.wanandroid.feature.main.dialog.WebDialog;
 import per.goweii.wanandroid.feature.main.model.ArticleBean;
 import per.goweii.wanandroid.feature.main.model.ArticleListBean;
 import per.goweii.wanandroid.feature.main.model.ConfigBean;
-import per.goweii.wanandroid.feature.main.model.NativeAdBean;
 import per.goweii.wanandroid.feature.main.model.RecommendBean;
 import per.goweii.wanandroid.feature.main.utils.BottomDrawerViewOutlineProvider;
 import per.goweii.wanandroid.utils.ConfigUtils;
-import per.goweii.wanandroid.utils.DarkModeUtils;
+import per.goweii.wanandroid.core.theme.ThemeModeManager;
 import per.goweii.wanandroid.utils.ImageLoader;
 import per.goweii.wanandroid.utils.MultiStateUtils;
 import per.goweii.wanandroid.utils.RecommendManager;
 import per.goweii.wanandroid.utils.RvScrollTopUtils;
 import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
-import per.goweii.wanandroid.core.cdkey.CDKeyUtils;
-import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.widget.CollectView;
-import per.goweii.wanandroid.widget.bottomdrawer.BottomDrawerLayout;
 import per.goweii.wanandroid.widget.refresh.ShiciRefreshHeader;
 import per.goweii.wanandroid.widget.refresh.SimpleOnMultiListener;
 
@@ -308,7 +298,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
         if (getActivity() == null) return;
         ShiciRefreshHeader shiciRefreshHeader = (ShiciRefreshHeader) binding.srl.getRefreshHeader();
         if (shiciRefreshHeader != null) {
-            shiciRefreshHeader.setColor(ResUtils.getThemeColor(getActivity(), R.attr.colorOnMainOrSurface));
+            shiciRefreshHeader.setColor(ThemeResources.themeColor(getActivity(), R.attr.colorHeaderContent));
         }
         Fragment fragment = getChildFragmentManager().findFragmentByTag(BookFragment.class.getName());
         if (fragment == null) {
@@ -891,13 +881,13 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
             } catch (IllegalArgumentException ignore) {
             }
         }
-        int color = ResUtils.getThemeColor(binding.abc, R.attr.colorMainOrSurface);
+        int color = ThemeResources.themeColor(binding.abc, R.attr.colorHeaderBackground);
         binding.abc.setBackgroundColor(color);
     }
 
     private void setSecondFloorDefBgColor() {
         if (binding.ivSecondFloorBackground == null) return;
-        int color = ResUtils.getThemeColor(binding.ivSecondFloorBackground, R.attr.colorMain);
+        int color = ThemeResources.themeColor(binding.ivSecondFloorBackground, R.attr.colorPrimary);
         color = ColorUtils.changingColor(color, Color.BLACK, 0.5F);
         binding.ivSecondFloorBackground.setImageDrawable(new ColorDrawable(color));
     }
@@ -906,7 +896,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
         double lumi = LuminanceUtils.calcLuminance(color);
         Context context = getContext();
         if (context != null) {
-            if (DarkModeUtils.isDarkMode(context)) {
+            if (ThemeModeManager.isDarkMode(context)) {
                 return lumi > 0.1F;
             }
         }
@@ -914,7 +904,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     }
 
     private void clearActionBarIconMode() {
-        int color = ResUtils.getThemeColor(binding.abc, R.attr.colorOnMainOrSurface);
+        int color = ThemeResources.themeColor(binding.abc, R.attr.colorHeaderContent);
         binding.abc.getTitleTextView().setTextColor(color);
         binding.abc.getLeftTextView().setTextColor(color);
         binding.abc.getRightTextView().setTextColor(color);
@@ -925,9 +915,9 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
     private void changeActionBarMode(boolean darkIcon) {
         int color;
         if (darkIcon) {
-            color = ResUtils.getThemeColor(binding.abc, R.attr.colorIconDark);
+            color = ThemeResources.themeColor(binding.abc, R.attr.colorIconDark);
         } else {
-            color = ResUtils.getThemeColor(binding.abc, R.attr.colorIconLight);
+            color = ThemeResources.themeColor(binding.abc, R.attr.colorIconLight);
         }
         binding.abc.getTitleTextView().setTextColor(color);
         binding.abc.getLeftTextView().setTextColor(color);

@@ -5,13 +5,11 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.viewpager.widget.ViewPager;
 
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator;
 
 import java.util.List;
 
-import per.goweii.actionbarex.ActionBarEx;
 import per.goweii.core.adapter.MultiFragmentPagerAdapter;
 import per.goweii.core.base.BaseFragment;
 import per.goweii.core.ui.toast.ToastMaker;

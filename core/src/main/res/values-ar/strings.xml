@@ -299,4 +299,10 @@
 
     <string name="tts_notification_channel_name">قراءة المقال</string>
     <string name="tts_notification_channel_desc">قراءة صوتية للمقالات مع عناصر تحكم سريعة في التشغيل.</string>
+    <string name="skin">المظهر</string>
+    <string name="skin_default">الأزرق الافتراضي</string>
+    <string name="skin_red">أحمر</string>
+    <string name="skin_green">أخضر</string>
+    <string name="skin_pink">وردي</string>
+    <string name="skin_gold">ذهبي</string>
 </resources>

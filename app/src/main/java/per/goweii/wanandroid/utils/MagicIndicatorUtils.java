@@ -18,6 +18,7 @@ import net.lucode.hackware.magicindicator.buildins.commonnavigator.abs.IPagerTit
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.titles.SimplePagerTitleView;
 
 import per.goweii.core.adapter.MultiFragmentPagerAdapter;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.core.util.ResUtils;
 import per.goweii.core.util.display.DisplayInfoUtils;
 import per.goweii.core.util.listener.SimpleCallback;
@@ -49,8 +50,8 @@ public class MagicIndicatorUtils {
                 SimplePagerTitleView simplePagerTitleView = new SimplePagerTitleView(context);
                 simplePagerTitleView.setText(Html.fromHtml(adapter.getPageTitle(index).toString()));
                 simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.getDimens(R.dimen.actionbarex_common_title_bar_text_size_def));
-                simplePagerTitleView.setSelectedColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurface));
-                simplePagerTitleView.setNormalColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurfaceAlpha));
+                simplePagerTitleView.setSelectedColor(ThemeResources.themeColor(context, R.attr.colorHeaderContent));
+                simplePagerTitleView.setNormalColor(ThemeResources.themeColor(context, R.attr.colorHeaderContentMuted));
                 int paddingH = (int) DisplayInfoUtils.getInstance().dp2px(8);
                 int paddingV = (int) DisplayInfoUtils.getInstance().dp2px(5);
                 simplePagerTitleView.setPadding(paddingH, paddingV, paddingH, paddingV);
@@ -95,8 +96,8 @@ public class MagicIndicatorUtils {
                 SimplePagerTitleView simplePagerTitleView = new SimplePagerTitleView(context);
                 simplePagerTitleView.setText(Html.fromHtml(adapter.getPageTitle(index).toString()));
                 simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.getDimens(R.dimen.actionbarex_common_title_bar_title_text_size_def));
-                simplePagerTitleView.setSelectedColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurface));
-                simplePagerTitleView.setNormalColor(ResUtils.getThemeColor(context, R.attr.colorOnMainOrSurfaceAlpha));
+                simplePagerTitleView.setSelectedColor(ThemeResources.themeColor(context, R.attr.colorHeaderContent));
+                simplePagerTitleView.setNormalColor(ThemeResources.themeColor(context, R.attr.colorHeaderContentMuted));
                 int paddingH = (int) DisplayInfoUtils.getInstance().dp2px(8);
                 int paddingV = (int) DisplayInfoUtils.getInstance().dp2px(5);
                 simplePagerTitleView.setPadding(paddingH, paddingV, paddingH, paddingV);

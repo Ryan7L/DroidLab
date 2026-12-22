@@ -4,14 +4,12 @@ import android.content.Context;
 import android.content.MutableContextWrapper;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
-import android.view.View;
 import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ScrollingView;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 

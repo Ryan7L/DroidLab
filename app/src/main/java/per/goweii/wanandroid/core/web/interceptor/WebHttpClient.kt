@@ -3,7 +3,6 @@ package per.goweii.wanandroid.core.web.interceptor
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import per.goweii.rxhttp.core.RxHttp
 import per.goweii.wanandroid.http.GoweiiHostInterceptor
 
 /**

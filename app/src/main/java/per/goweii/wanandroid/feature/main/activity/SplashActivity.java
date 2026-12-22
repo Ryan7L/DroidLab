@@ -9,7 +9,6 @@ import androidx.viewbinding.ViewBinding;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.mvp.MvpPresenter;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.databinding.ActivitySplashBinding;
 
 /**
  * @author CuiZhen

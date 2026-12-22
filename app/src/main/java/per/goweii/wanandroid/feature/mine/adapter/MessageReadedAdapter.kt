@@ -10,7 +10,6 @@ import com.daimajia.swipe.SwipeLayout.SwipeListener
 import per.goweii.core.util.StringUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.mine.model.MessageBean
-import java.util.*
 
 /**
  * @author CuiZhen

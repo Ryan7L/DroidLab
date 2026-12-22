@@ -9,30 +9,26 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.List;
 
-import per.goweii.actionbarex.common.ActionBarCommon;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import per.goweii.core.base.BaseActivity;
-import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.core.ui.dialog.TipDialog;
 import per.goweii.core.ui.toast.ToastMaker;
 import per.goweii.core.util.CopyUtils;
 import per.goweii.core.util.IntentUtils;
 import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.core.util.listener.SimpleListener;
+import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.databinding.ActivityReadLaterBinding;
 import per.goweii.wanandroid.data.local.model.ReadLaterModel;
+import per.goweii.wanandroid.databinding.ActivityReadLaterBinding;
 import per.goweii.wanandroid.event.ReadLaterEvent;
 import per.goweii.wanandroid.feature.mine.adapter.ReadLaterAdapter;
 import per.goweii.wanandroid.feature.mine.presenter.ReadLaterPresenter;

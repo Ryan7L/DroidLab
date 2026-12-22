@@ -35,13 +35,12 @@ android {
     }
 
     resourcePrefix = ""
-
-    androidResources {
-        generateLocaleConfig = true
-    }
 }
 
 dependencies {
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("junit:junit:4.13.2")
+
     implementation(libs.androidx.startup)
     implementation(libs.androidx.cardview)
     implementation(libs.flexbox)

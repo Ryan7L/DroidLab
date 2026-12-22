@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:background="?attr/colorBackground"
+    tools:background="?android:attr/colorBackground"
     tools:context=".module.main.activity.MainActivity">
 
     <androidx.viewpager.widget.ViewPager
@@ -31,7 +31,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/line_thin"
-            android:background="?attr/colorLine" />
+            android:background="?attr/colorDivider" />
 
     </FrameLayout>
 

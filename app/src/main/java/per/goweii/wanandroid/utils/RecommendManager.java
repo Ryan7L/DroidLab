@@ -6,7 +6,6 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import per.goweii.wanandroid.data.remote.RequestListener;

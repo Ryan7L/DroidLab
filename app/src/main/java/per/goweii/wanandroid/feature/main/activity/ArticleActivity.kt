@@ -24,25 +24,15 @@ import per.goweii.anylayer.Layer
 import per.goweii.anylayer.guide.GuideLayer
 import per.goweii.core.base.BaseActivity
 import per.goweii.core.ui.toast.ToastMaker
+import per.goweii.core.theme.themeColor
 import per.goweii.core.util.ResUtils
 import per.goweii.core.util.ext.invisible
 import per.goweii.core.util.ext.visible
-import per.goweii.wanandroid.core.ad.BannerAdProvider
 import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.databinding.ActivityArticleBinding
-import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
-import per.goweii.wanandroid.feature.main.presenter.ArticlePresenter
-import per.goweii.wanandroid.feature.main.utils.FloatIconTouchListener
-import per.goweii.wanandroid.feature.main.view.ArticleView
-import per.goweii.wanandroid.utils.DarkModeUtils
-import per.goweii.wanandroid.utils.GoogleAdUnitIds
-import per.goweii.wanandroid.utils.GuideSPUtils
-import per.goweii.wanandroid.utils.ImageLoader
-import per.goweii.wanandroid.utils.RecommendManager
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.ad.BannerAdProvider
 import per.goweii.wanandroid.core.cdkey.CDKeyUtils
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.tts.TtsManager
@@ -52,6 +42,17 @@ import per.goweii.wanandroid.core.web.WebHolder.with
 import per.goweii.wanandroid.core.web.cache.ReadingModeManager
 import per.goweii.wanandroid.core.web.interceptor.WebReadingModeInterceptor
 import per.goweii.wanandroid.core.web.interceptor.WebResUrlInterceptor
+import per.goweii.wanandroid.databinding.ActivityArticleBinding
+import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
+import per.goweii.wanandroid.feature.main.presenter.ArticlePresenter
+import per.goweii.wanandroid.feature.main.utils.FloatIconTouchListener
+import per.goweii.wanandroid.feature.main.view.ArticleView
+import per.goweii.wanandroid.core.theme.ThemeModeManager
+import per.goweii.wanandroid.utils.GoogleAdUnitIds
+import per.goweii.wanandroid.utils.GuideSPUtils
+import per.goweii.wanandroid.utils.ImageLoader
+import per.goweii.wanandroid.utils.RecommendManager
+import per.goweii.wanandroid.utils.UrlOpenUtils
 
 /**
  * @author CuiZhen
@@ -143,7 +144,7 @@ class ArticleActivity : BaseActivity<ArticlePresenter, ActivityArticleBinding>()
     override fun initPresenter(): ArticlePresenter = ArticlePresenter()
 
     override fun initView() {
-        StatusBarCompat.setIconMode(this, !DarkModeUtils.isDarkMode(this))
+        StatusBarCompat.setIconMode(this, !ThemeModeManager.isDarkMode(this))
         intent?.let {
             presenter.articleUrl = it.getStringExtra("url") ?: ""
             presenter.articleTitle = it.getStringExtra("title") ?: ""
@@ -600,18 +601,12 @@ class ArticleActivity : BaseActivity<ArticlePresenter, ActivityArticleBinding>()
         if (presenter.readLater) {
             binding.activityArticleFloatBtn.aivReadLater.setImageResource(R.drawable.ic_read_later_added)
             binding.activityArticleFloatBtn.aivReadLater.setColorFilter(
-                ResUtils.getThemeColor(
-                    binding.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorIconMain
-                )
+                binding.activityArticleFloatBtn.aivReadLater.themeColor(R.attr.colorIconBrand)
             )
         } else {
             binding.activityArticleFloatBtn.aivReadLater.setImageResource(R.drawable.ic_read_later)
             binding.activityArticleFloatBtn.aivReadLater.setColorFilter(
-                ResUtils.getThemeColor(
-                    binding.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorIconSurface
-                )
+                binding.activityArticleFloatBtn.aivReadLater.themeColor(R.attr.colorIconPrimary)
             )
         }
     }
@@ -634,10 +629,7 @@ class ArticleActivity : BaseActivity<ArticlePresenter, ActivityArticleBinding>()
     private fun showGuideBackBtnDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity)
             .setBackgroundColorInt(
-                ResUtils.getThemeColor(
-                    binding.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorDialogBg
-                )
+                binding.activityArticleFloatBtn.aivReadLater.themeColor(R.attr.colorDialogScrim)
             )
             .addMapping(GuideLayer.Mapping().apply {
                 setTargetView(binding.activityArticleFloatBtn.ivClose)
@@ -685,10 +677,7 @@ class ArticleActivity : BaseActivity<ArticlePresenter, ActivityArticleBinding>()
     private fun showGuideDoubleTapDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity)
             .setBackgroundColorInt(
-                ResUtils.getThemeColor(
-                    binding.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorDialogBg
-                )
+                binding.activityArticleFloatBtn.aivReadLater.themeColor(R.attr.colorDialogScrim)
             )
             .addMapping(GuideLayer.Mapping().apply {
                 val cx = window?.decorView?.width ?: 0 / 2
@@ -734,10 +723,7 @@ class ArticleActivity : BaseActivity<ArticlePresenter, ActivityArticleBinding>()
     private fun showGuidePreviewImageDialog(onDismiss: () -> Unit) {
         GuideLayer(this@ArticleActivity)
             .setBackgroundColorInt(
-                ResUtils.getThemeColor(
-                    binding.activityArticleFloatBtn.aivReadLater,
-                    R.attr.colorDialogBg
-                )
+                binding.activityArticleFloatBtn.aivReadLater.themeColor(R.attr.colorDialogScrim)
             )
             .addMapping(GuideLayer.Mapping().apply {
                 val cx = window?.decorView?.width ?: 0 / 2

@@ -11,9 +11,9 @@ import per.goweii.wanandroid.databinding.FragmentBookBinding
 import per.goweii.wanandroid.event.CloseSecondFloorEvent
 import per.goweii.wanandroid.feature.book.activity.BookDetailsActivity
 import per.goweii.wanandroid.feature.book.adapter.BookAdapter
-import per.goweii.wanandroid.feature.book.model.BookBean
 import per.goweii.wanandroid.feature.book.contract.BookPresenter
 import per.goweii.wanandroid.feature.book.contract.BookView
+import per.goweii.wanandroid.feature.book.model.BookBean
 import per.goweii.wanandroid.utils.MultiStateUtils
 import per.goweii.wanandroid.utils.RvConfigUtils
 import per.goweii.wanandroid.widget.refresh.SimpleOnMultiListener

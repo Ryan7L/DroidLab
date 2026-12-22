@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
                 android:text="@string/tag_new"
-                android:textColor="?attr/colorTextMain"
+                android:textColor="?attr/colorTextBrand"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -70,8 +70,7 @@
             android:layout_alignBottom="@+id/tv_author"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:textColor="?attr/colorTextThird"
-            android:textSize="@dimen/text_notes"
+            android:textAppearance="@style/TextAppearance.DroidLab.Caption"
             tools:text="2025-06-16" />
 
     </RelativeLayout>
@@ -89,7 +88,7 @@
             android:layout_width="120dp"
             android:layout_height="120dp"
             android:layout_marginEnd="10dp"
-            android:background="?attr/colorBackground"
+            android:background="?android:attr/colorBackground"
             android:scaleType="centerCrop"
             android:visibility="gone"
             app:riv_corner_radius="@dimen/round_radius_small"
@@ -111,8 +110,7 @@
                 android:lineSpacingExtra="0dp"
                 android:maxLines="3"
                 android:singleLine="false"
-                android:textColor="?attr/colorTextSurface"
-                android:textSize="@dimen/text_content"
+                android:textAppearance="@style/TextAppearance.DroidLab.Body"
                 tools:singleLine="true"
                 tools:text="@tools:sample/full_names" />
 
@@ -125,8 +123,7 @@
                 android:includeFontPadding="true"
                 android:lineSpacingExtra="0dp"
                 android:maxLines="5"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_auxiliary"
+                android:textAppearance="@style/TextAppearance.DroidLab.Label"
                 android:visibility="gone"
                 tools:text="@tools:sample/lorem/random"
                 tools:visibility="visible" />
@@ -150,7 +147,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="5dp"
             android:text="@string/tag_top"
-            android:textColor="?attr/colorTextAccent"
+            android:textColor="?attr/colorEmphasis"
             android:textSize="@dimen/text_notes" />
 
     </LinearLayout>

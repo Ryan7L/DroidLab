@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rank_gold">#FFCA28</color>
+    <color name="rank_silver">#CDCDCD</color>
+    <color name="rank_bronze">#D49682</color>
+    <color name="share_card_brand">@color/blue_500</color>
+    <color name="scan_mask">#88000000</color>
+    <color name="preview_caption">#66FFFFFF</color>
+</resources>

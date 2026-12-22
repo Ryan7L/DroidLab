@@ -28,12 +28,9 @@ val keystoreFilePassword = if (hasLocalProps) localProps.getProperty("KEYSTORE_F
 val keystoreAlias = if (hasLocalProps) localProps.getProperty("KEYSTORE_ALIAS") else "demo"
 val keystoreAliasPassword = if (hasLocalProps) localProps.getProperty("KEYSTORE_ALIAS_PASSWORD") else "123456"
 
-val googleAdAppId = prop("GOOGLE_AD_APP_ID")
-
 fun ApplicationProductFlavor.applyCommonFields(enableInAppUpdate: Boolean) {
     manifestPlaceholders["REQUEST_INSTALL_PACKAGES_PERMISSION"] =
         if (enableInAppUpdate) "android.permission.REQUEST_INSTALL_PACKAGES" else "android.permission.INTERNET"
-    manifestPlaceholders["GOOGLE_AD_APP_ID"] = googleAdAppId
 
     buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "$enableInAppUpdate")
     buildConfigField("String", "WANPWD_FORMAT", "\"${prop("WANPWD_FORMAT")}\"")
@@ -97,12 +94,15 @@ android {
 
     buildTypes {
         release {
+            manifestPlaceholders["GOOGLE_AD_APP_ID"] = prop("GOOGLE_AD_APP_ID")
             isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
+            // Official sample app ID: https://developers.google.com/admob/android/quick-start
+            manifestPlaceholders["GOOGLE_AD_APP_ID"] = "ca-app-pub-3940256099942544~3347511713"
             isDebuggable = true
             isMinifyEnabled = false
             isShrinkResources = false

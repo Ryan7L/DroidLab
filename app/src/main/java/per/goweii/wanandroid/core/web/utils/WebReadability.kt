@@ -5,7 +5,6 @@ import com.vladsch.flexmark.util.data.MutableDataSet
 import net.dankito.readability4j.Article
 import net.dankito.readability4j.extended.Readability4JExtended
 import org.jsoup.Jsoup
-import kotlin.text.replace
 
 class WebReadability(
     val url: String,

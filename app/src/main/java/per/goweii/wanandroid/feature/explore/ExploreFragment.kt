@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter.base.BaseQuickAdapter
@@ -18,9 +17,9 @@ import per.goweii.anylayer.ktx.onBindData
 import per.goweii.anylayer.ktx.vertical
 import per.goweii.anylayer.popup.PopupLayer
 import per.goweii.core.base.BaseFragment
+import per.goweii.core.theme.themeColor
 import per.goweii.core.util.ResUtils
 import per.goweii.core.utils.SmartRefreshUtils
-import per.goweii.core.util.ext.gone
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.databinding.FragmentExploreBinding
 import per.goweii.wanandroid.feature.main.activity.ArticleActivity
@@ -44,7 +43,7 @@ class ExploreFragment : BaseFragment<ExplorePresenter, FragmentExploreBinding>()
 
     override fun initView() {
         val arrowDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)!!
-        arrowDrawable.setTint(ResUtils.getThemeColor(requireContext(), R.attr.colorTextOnMain))
+        arrowDrawable.setTint(requireContext().themeColor(R.attr.colorHeaderContent))
         arrowDrawable.setBounds(0, 0, arrowDrawable.intrinsicWidth, arrowDrawable.intrinsicHeight)
         binding.abc.titleTextView.compoundDrawablePadding =
             ResUtils.getDimens(R.dimen.margin_very_thin).toInt()

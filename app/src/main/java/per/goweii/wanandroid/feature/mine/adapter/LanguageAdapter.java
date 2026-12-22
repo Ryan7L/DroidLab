@@ -2,15 +2,13 @@ package per.goweii.wanandroid.feature.mine.adapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.app.LocaleManagerCompat;
-import androidx.core.os.LocaleListCompat;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 
 import java.util.Locale;
 
+import per.goweii.core.l10n.L10nManager;
 import per.goweii.wanandroid.R;
 
 public class LanguageAdapter extends BaseQuickAdapter<Locale, BaseViewHolder> {
@@ -33,13 +31,13 @@ public class LanguageAdapter extends BaseQuickAdapter<Locale, BaseViewHolder> {
                 helper.setVisible(R.id.tv_subtitle, false);
             } else {
                 helper.setVisible(R.id.tv_subtitle, true);
-                helper.setText(R.id.tv_subtitle, mSysLocale.getDisplayLanguage(mSysLocale));
+                helper.setText(R.id.tv_subtitle, L10nManager.getNativeDisplayName(mSysLocale));
             }
             helper.setVisible(R.id.iv_checked, mAppLocale == null);
         } else {
-            helper.setText(R.id.tv_title, item.getDisplayLanguage());
-            helper.setText(R.id.tv_subtitle, item.getDisplayLanguage(item));
-            helper.setVisible(R.id.iv_checked, item.equals(mAppLocale));
+            helper.setText(R.id.tv_title, L10nManager.getDisplayName(item));
+            helper.setText(R.id.tv_subtitle, L10nManager.getNativeDisplayName(item));
+            helper.setVisible(R.id.iv_checked, L10nManager.isSameLocale(item, mAppLocale));
         }
     }
 }

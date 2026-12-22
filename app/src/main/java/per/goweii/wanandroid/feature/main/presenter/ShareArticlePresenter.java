@@ -3,8 +3,8 @@ package per.goweii.wanandroid.feature.main.presenter;
 import per.goweii.core.base.BasePresenter;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import per.goweii.wanandroid.event.ArticleShareEvent;
 import per.goweii.wanandroid.data.remote.RequestListener;
+import per.goweii.wanandroid.event.ArticleShareEvent;
 import per.goweii.wanandroid.feature.main.model.MainRequest;
 import per.goweii.wanandroid.feature.main.view.ShareArticleView;
 

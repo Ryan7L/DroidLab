@@ -17,8 +17,7 @@
             android:id="@+id/tv_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?attr/colorTextSurface"
-            android:textSize="@dimen/text_content"
+            android:textAppearance="@style/TextAppearance.DroidLab.Body"
             tools:text="@tools:sample/lorem/random" />
 
         <LinearLayout
@@ -35,7 +34,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/margin_small"
                 android:minWidth="50dp"
-                android:textColor="?attr/colorTextMain"
+                android:textColor="?attr/colorTextBrand"
                 android:textSize="@dimen/text_notes"
                 tools:text="@string/learned_n_percent" />
 
@@ -43,7 +42,7 @@
                 android:layout_width="0dp"
                 android:layout_height="5dp"
                 android:layout_weight="1"
-                app:cardBackgroundColor="?attr/colorTransparent"
+                app:cardBackgroundColor="@android:color/transparent"
                 app:cardCornerRadius="2.5dp"
                 app:cardElevation="0dp"
                 app:cardUseCompatPadding="false">
@@ -67,7 +66,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/margin_def"
-                android:textColor="?attr/colorTextThird"
+                android:textColor="?attr/colorTextTertiary"
                 android:textSize="@dimen/text_time"
                 android:gravity="end"
                 tools:text="2022-03-27 14:39" />

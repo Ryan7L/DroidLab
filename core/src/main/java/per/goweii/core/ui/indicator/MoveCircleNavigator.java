@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import per.goweii.core.R;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 
 /**
  * ViewPager指示器 圆点
@@ -57,8 +57,8 @@ public class MoveCircleNavigator extends View implements IPagerNavigator {
         mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         mRadius = UIUtil.dip2px(context, 3);
         mCircleSpacing = UIUtil.dip2px(context, 12);
-        mColorNormal = ResUtils.getThemeColor(context, R.attr.colorInvert);
-        mColorSelected = ResUtils.getThemeColor(context, R.attr.colorMain);
+        mColorNormal = ThemeResources.themeColor(context, R.attr.colorTextPrimary);
+        mColorSelected = ThemeResources.themeColor(context, R.attr.colorPrimary);
     }
 
     @Override

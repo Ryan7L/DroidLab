@@ -1,27 +1,23 @@
 package per.goweii.wanandroid.feature.mine.fragment;
 
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
-import com.kennyc.view.MultiStateView;
-import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import per.goweii.core.base.BaseFragment;
-import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.core.ui.toast.ToastMaker;
 import per.goweii.core.util.listener.SimpleListener;
-import per.goweii.wanandroid.R;
+import per.goweii.core.utils.SmartRefreshUtils;
 import per.goweii.wanandroid.databinding.FragmentCollectionArticleBinding;
 import per.goweii.wanandroid.event.CollectionEvent;
 import per.goweii.wanandroid.feature.main.adapter.ArticleAdapter;

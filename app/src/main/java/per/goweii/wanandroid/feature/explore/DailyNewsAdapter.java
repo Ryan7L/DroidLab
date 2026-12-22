@@ -16,8 +16,8 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import java.util.List;
 
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.core.web.cache.HtmlCacheManager;
+import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.widget.BravhLoadMoreView;
 import per.goweii.wanandroid.widget.CollectView;
 

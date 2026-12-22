@@ -15,10 +15,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.feature.book.model.BookChapterBean;
-import per.goweii.wanandroid.feature.main.model.ArticleBean;
 
 public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseViewHolder> {
     @SuppressLint("SimpleDateFormat")
@@ -41,7 +40,7 @@ public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseVi
         if (item.getTime() == 0) {
             ll_state.setVisibility(View.VISIBLE);
             tv_state.setText(R.string.not_learned);
-            tv_state.setTextColor(ResUtils.getThemeColor(tv_state, R.attr.colorTextThird));
+            tv_state.setTextColor(ThemeResources.themeColor(tv_state, R.attr.colorTextTertiary));
             pb_percent.setVisibility(View.INVISIBLE);
             tv_time.setVisibility(View.INVISIBLE);
         } else {
@@ -50,13 +49,13 @@ public class BookChapterAdapter extends BaseQuickAdapter<BookChapterBean, BaseVi
             tv_time.setText(sdf.format(new Date(item.getTime())));
             if (item.getPercent() >= 0.98) {
                 tv_state.setText(R.string.already_learned);
-                tv_state.setTextColor(ResUtils.getThemeColor(tv_state, R.attr.colorTextAccent));
+                tv_state.setTextColor(ThemeResources.themeColor(tv_state, R.attr.colorEmphasis));
                 pb_percent.setVisibility(View.INVISIBLE);
             } else {
                 ll_state.setVisibility(View.VISIBLE);
                 int p = (int) (item.getPercent() * 100);
                 tv_state.setText(mContext.getString(R.string.learned_n_percent, p));
-                tv_state.setTextColor(ResUtils.getThemeColor(tv_state, R.attr.colorTextMain));
+                tv_state.setTextColor(ThemeResources.themeColor(tv_state, R.attr.colorTextBrand));
                 pb_percent.setVisibility(View.VISIBLE);
             }
         }

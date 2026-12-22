@@ -9,7 +9,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_solid_round_color_surface_radius_def"
+        android:background="@drawable/bg_round_medium"
+        android:backgroundTint="?attr/colorSurface"
         android:orientation="vertical">
 
         <LinearLayout
@@ -25,7 +26,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/domain_name"
-                android:textColor="?attr/colorTextSecond"
+                android:textColor="?attr/colorTextSecondary"
                 android:textSize="@dimen/text_title" />
 
             <EditText
@@ -33,11 +34,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_small"
-                android:background="?attr/colorTransparent"
+                android:background="@android:color/transparent"
                 android:gravity="center_vertical"
                 android:paddingTop="@dimen/margin_common"
                 android:paddingBottom="@dimen/margin_common"
-                android:textColor="?attr/colorTextSurface"
+                android:textColor="?attr/colorTextPrimary"
                 android:textSize="@dimen/text_content"
                 android:hint="@string/host_input_hint" />
 
@@ -46,7 +47,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/line"
-            android:background="?attr/colorLine" />
+            android:background="?attr/colorDivider" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -60,13 +61,12 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/cancel"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_content" />
+                android:textAppearance="@style/TextAppearance.DroidLab.Body.Secondary" />
 
             <View
                 android:layout_width="1dp"
                 android:layout_height="match_parent"
-                android:background="?attr/colorBackground" />
+                android:background="?android:attr/colorBackground" />
 
             <TextView
                 android:id="@+id/dialog_add_host_tv_yes"
@@ -75,8 +75,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/ok"
-                android:textColor="?attr/colorTextMain"
-                android:textSize="@dimen/text_content" />
+                android:textAppearance="@style/TextAppearance.DroidLab.Body.Brand" />
 
         </LinearLayout>
 

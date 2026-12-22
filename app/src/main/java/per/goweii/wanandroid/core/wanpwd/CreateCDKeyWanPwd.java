@@ -9,8 +9,8 @@ import per.goweii.core.util.CopyUtils;
 import per.goweii.core.util.ResUtils;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.utils.UserUtils;
 import per.goweii.wanandroid.core.cdkey.CDKeyUtils;
+import per.goweii.wanandroid.utils.UserUtils;
 
 /**
  * @author CuiZhen

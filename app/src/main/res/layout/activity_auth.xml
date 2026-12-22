@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorLoginBg">
+    android:background="?attr/colorLoginBackground">
 
     <per.goweii.wanandroid.widget.ParallaxStackLayout
         android:id="@+id/rl_input"
@@ -20,7 +20,8 @@
             android:layout_marginTop="170dp"
             android:layout_marginEnd="-170dp"
             android:alpha="0.8"
-            android:background="@drawable/bg_solid_round_color_surface_radius_max"
+            android:background="@drawable/bg_round_full"
+            android:backgroundTint="?attr/colorSurface"
             app:layout_parallaxDeviationX="-40dp"
             app:layout_parallaxDeviationY="-20dp"
             app:piv_basics="width"
@@ -34,7 +35,8 @@
             android:layout_marginTop="170dp"
             android:layout_marginEnd="-170dp"
             android:alpha="0.8"
-            android:background="@drawable/bg_solid_round_color_surface_radius_max"
+            android:background="@drawable/bg_round_full"
+            android:backgroundTint="?attr/colorSurface"
             app:layout_parallaxDeviationX="40dp"
             app:layout_parallaxDeviationY="-20dp"
             app:piv_basics="width"
@@ -54,7 +56,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="100dp"
             android:text="@string/welcome"
-            android:textColor="?attr/colorOnMainOrSurface"
+            android:textColor="?attr/colorHeaderContent"
             android:textSize="@dimen/text_headline"
             android:textStyle="bold"
             app:layout_parallaxDeviationX="20dp"
@@ -67,8 +69,7 @@
             android:layout_marginTop="135dp"
             android:alpha="0.8"
             android:text="@string/this_app_is_independently_developed_by_goweii"
-            android:textColor="?attr/colorOnMainOrSurface"
-            android:textSize="@dimen/text_notes"
+            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header"
             app:layout_parallaxDeviationX="10dp"
             app:layout_parallaxDeviationY="5dp" />
 
@@ -85,7 +86,7 @@
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common"
-        android:background="?attr/colorTransparent"
+        android:background="@android:color/transparent"
         app:abc_leftIconClickToFinish="true"
         app:abc_leftIconRes="@drawable/ic_close" />
 

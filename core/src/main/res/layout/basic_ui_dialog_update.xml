@@ -9,7 +9,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="50dp"
-        android:background="@drawable/bg_solid_round_color_surface_radius_def"
+        android:background="@drawable/bg_round_medium"
+        android:backgroundTint="?attr/colorSurface"
         android:orientation="vertical"
         android:paddingTop="80dp">
 
@@ -20,7 +21,7 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:text="@string/dialog_update_title"
-            android:textColor="?attr/colorTextSurface"
+            android:textColor="?attr/colorTextPrimary"
             android:textSize="@dimen/text_headline" />
 
         <TextView
@@ -29,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
-            android:textColor="?attr/colorTextSecond"
+            android:textColor="?attr/colorTextSecondary"
             android:textSize="@dimen/text_title"
             tools:text="2.1.1" />
 
@@ -40,8 +41,7 @@
             android:layout_marginStart="@dimen/margin_def"
             android:layout_marginTop="@dimen/margin_thin"
             android:gravity="center"
-            android:textColor="?attr/colorTextSecond"
-            android:textSize="@dimen/text_auxiliary"
+            android:textAppearance="@style/TextAppearance.DroidLab.Label"
             tools:text="2019-03-15" />
 
         <per.goweii.anylayer.widget.MaxSizeFrameLayout
@@ -67,8 +67,7 @@
                     android:gravity="start"
                     android:lineSpacingExtra="4dp"
                     android:includeFontPadding="false"
-                    android:textColor="?attr/colorTextSecond"
-                    android:textSize="@dimen/text_auxiliary"
+                    android:textAppearance="@style/TextAppearance.DroidLab.Label"
                     tools:text="@tools:sample/lorem/random" />
 
             </ScrollView>
@@ -95,7 +94,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/line_thin"
-                android:background="?attr/colorLine" />
+                android:background="?attr/colorDivider" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -109,14 +108,13 @@
                     android:layout_weight="1"
                     android:gravity="center"
                     android:text="@string/dialog_update_no"
-                    android:textColor="?attr/colorTextThird"
-                    android:textSize="@dimen/text_content" />
+                    android:textAppearance="@style/TextAppearance.DroidLab.Body.Tertiary" />
 
                 <View
                     android:id="@+id/basic_ui_v_dialog_update_line"
                     android:layout_width="@dimen/line_thin"
                     android:layout_height="match_parent"
-                    android:background="?attr/colorLine" />
+                    android:background="?attr/colorDivider" />
 
                 <TextView
                     android:id="@+id/basic_ui_tv_dialog_update_yes"
@@ -125,8 +123,7 @@
                     android:layout_weight="1"
                     android:gravity="center"
                     android:text="@string/dialog_update_yes"
-                    android:textColor="?attr/colorTextMain"
-                    android:textSize="@dimen/text_content" />
+                    android:textAppearance="@style/TextAppearance.DroidLab.Body.Brand" />
 
             </LinearLayout>
 

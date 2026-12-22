@@ -15,6 +15,8 @@ import per.goweii.wanandroid.feature.main.model.ConfigBean;
 import per.goweii.wanandroid.feature.main.model.MainRequest;
 import per.goweii.wanandroid.feature.main.model.UpdateBean;
 import per.goweii.wanandroid.feature.main.view.MainView;
+import per.goweii.wanandroid.core.theme.Skin;
+import per.goweii.wanandroid.core.theme.SkinManager;
 import per.goweii.wanandroid.utils.ConfigUtils;
 
 /**
@@ -85,12 +87,12 @@ public class MainPresenter extends BasePresenter<MainView> {
                 if (isAttach()) {
                     getBaseView().getConfigSuccess(data);
                 }
-                int oldTheme = ConfigUtils.getInstance().getTheme();
+                Skin oldSkin = SkinManager.current();
                 ConfigUtils.getInstance().setConfig(data);
-                int newTheme = ConfigUtils.getInstance().getTheme();
-                if (oldTheme != newTheme) {
+                Skin newSkin = SkinManager.current();
+                if (oldSkin != newSkin) {
                     if (isAttach()) {
-                        getBaseView().newThemeFounded();
+                        getBaseView().onSkinChanged();
                     }
                 }
             }

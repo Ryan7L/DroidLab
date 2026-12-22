@@ -19,13 +19,12 @@ import per.goweii.core.util.listener.OnClickListener2;
 import per.goweii.core.util.listener.SimpleTextWatcher;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.web.WebHolder;
 import per.goweii.wanandroid.databinding.ActivityShareArticleBinding;
 import per.goweii.wanandroid.feature.main.presenter.ShareArticlePresenter;
 import per.goweii.wanandroid.feature.main.view.ShareArticleView;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
 import per.goweii.wanandroid.utils.UserUtils;
-import per.goweii.wanandroid.core.web.WebHolder;
-import per.goweii.wanandroid.core.web.view.WebContainer;
 
 /**
  * @author CuiZhen

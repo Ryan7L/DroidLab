@@ -19,7 +19,7 @@ import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.constant.RefreshState;
 import com.scwang.smart.refresh.layout.simple.SimpleComponent;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.core.util.display.DisplayInfoUtils;
 import per.goweii.wanandroid.R;
 
@@ -77,7 +77,7 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
         int padding = (int) DisplayInfoUtils.getInstance().dp2px(20);
         setPadding(0, padding, 0, padding);
         View.inflate(context, R.layout.layout_shici_refresh_header, this);
-        color = ResUtils.getThemeColor(context, R.attr.colorTextSecond);
+        color = ThemeResources.themeColor(context, R.attr.colorTextSecondary);
         imageView = findViewById(R.id.iv_shici_refresh_header_state);
         textView = findViewById(R.id.tv_shici_refresh_header_content);
         imageView.animate().setInterpolator(null);
@@ -86,9 +86,9 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
         arrowDrawable.setColor(color);
         progressDrawable = new ProgressDrawable();
         progressDrawable.setColor(color);
-        successDrawable = ResUtils.getDrawable(R.drawable.ic_success);
+        successDrawable = context.getDrawable(R.drawable.ic_success).mutate();
         successDrawable.setTint(color);
-        failureDrawable = ResUtils.getDrawable(R.drawable.ic_failure);
+        failureDrawable = context.getDrawable(R.drawable.ic_failure).mutate();
         failureDrawable.setTint(color);
         setColor(color);
         setAlpha(0.4F);

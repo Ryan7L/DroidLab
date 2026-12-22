@@ -21,7 +21,7 @@
         android:layout_centerVertical="true"
         android:layout_marginBottom="4dp"
         android:scaleType="fitCenter"
-        android:tint="?attr/colorIconThird"
+        android:tint="@color/selector_tab_icon"
         app:piv_basics="height"
         app:piv_percent="1"
         tools:src="@drawable/ic_bottom_bar_mine" />
@@ -33,8 +33,8 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:includeFontPadding="false"
-        android:textColor="?attr/colorTextThird"
-        android:textSize="10dp"
+        android:textColor="@color/selector_tab_text"
+        android:textSize="@dimen/text_badge"
         tools:text="@string/mine" />
 
     <FrameLayout
@@ -48,17 +48,9 @@
         android:layout_alignEnd="@+id/iv_tab_icon">
 
         <TextView
+            style="@style/Widget.DroidLab.Badge"
             android:id="@+id/tv_tab_msg"
-            android:layout_width="wrap_content"
-            android:layout_height="15dp"
-            android:gravity="center"
             android:layout_gravity="center"
-            android:paddingStart="3dp"
-            android:minWidth="15dp"
-            android:paddingEnd="3dp"
-            android:background="@drawable/bg_solid_round_color_accent_radius_max"
-            android:textColor="?attr/colorTextOnMain"
-            android:textSize="10dp"
             android:visibility="gone"
             tools:text="9"
             tools:visibility="visible" />

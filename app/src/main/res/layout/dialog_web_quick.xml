@@ -16,8 +16,7 @@
         android:paddingHorizontal="@dimen/margin_def"
         android:paddingVertical="@dimen/margin_common"
         android:text="@string/copy_the_link"
-        android:textColor="?attr/colorTextThird"
-        android:textSize="@dimen/text_auxiliary" />
+        android:textAppearance="@style/TextAppearance.DroidLab.Label.Muted" />
 
     <TextView
         android:id="@+id/dialog_web_quick_tv_browser"
@@ -30,8 +29,7 @@
         android:paddingHorizontal="@dimen/margin_def"
         android:paddingVertical="@dimen/margin_common"
         android:text="@string/open_it_in_a_browser"
-        android:textColor="?attr/colorTextThird"
-        android:textSize="@dimen/text_auxiliary" />
+        android:textAppearance="@style/TextAppearance.DroidLab.Label.Muted" />
 
     <TextView
         android:id="@+id/dialog_web_quick_tv_wanpwd"
@@ -44,7 +42,6 @@
         android:paddingHorizontal="@dimen/margin_def"
         android:paddingVertical="@dimen/margin_common"
         android:text="@string/wan_watchword_website"
-        android:textColor="?attr/colorTextThird"
-        android:textSize="@dimen/text_auxiliary" />
+        android:textAppearance="@style/TextAppearance.DroidLab.Label.Muted" />
 
 </LinearLayout>

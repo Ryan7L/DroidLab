@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.common
 
-import android.app.Activity
 import android.app.Application
-import android.os.Bundle
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import per.goweii.core.CoreInit
@@ -13,16 +11,16 @@ import per.goweii.ponyo.crash.Crash
 import per.goweii.rxhttp.core.RxHttp
 import per.goweii.swipeback.SwipeBack
 import per.goweii.swipeback.SwipeBackDirection
+import per.goweii.wanandroid.core.web.cache.ReadingModeManager
 import per.goweii.wanandroid.data.remote.RxHttpRequestSetting
 import per.goweii.wanandroid.data.remote.WanCache
+import per.goweii.wanandroid.db.WanDb
 import per.goweii.wanandroid.feature.main.activity.CrashActivity
-import per.goweii.wanandroid.utils.ConfigUtils
+import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.utils.CookieUtils
-import per.goweii.wanandroid.utils.DarkModeUtils
+import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.utils.GrayFilterHelper
 import per.goweii.wanandroid.utils.UserUtils
-import per.goweii.wanandroid.core.web.cache.ReadingModeManager
-import per.goweii.wanandroid.db.WanDb
 import per.goweii.wanandroid.widget.refresh.ShiciRefreshHeader
 
 /**
@@ -59,9 +57,9 @@ class CookieManagerInitTask : SyncInitTask() {
     }
 }
 
-class NightModeInitTask : SyncInitTask() {
+class ThemeModeInitTask : SyncInitTask() {
     override fun init(application: Application) {
-        DarkModeUtils.initDarkMode(application)
+        ThemeModeManager.applyMode(application)
     }
 
     override fun onlyMainProcess(): Boolean {
@@ -70,45 +68,6 @@ class NightModeInitTask : SyncInitTask() {
 
     override fun level(): Int {
         return 0
-    }
-}
-
-class ThemeInitTask : SyncInitTask(), Application.ActivityLifecycleCallbacks {
-    override fun init(application: Application) {
-        application.registerActivityLifecycleCallbacks(this)
-    }
-
-    override fun onlyMainProcess(): Boolean {
-        return true
-    }
-
-    override fun level(): Int {
-        return 0
-    }
-
-    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        val themeId = ConfigUtils.getInstance().theme
-        if (themeId > 0) {
-            activity.setTheme(themeId)
-        }
-    }
-
-    override fun onActivityStarted(activity: Activity) {
-    }
-
-    override fun onActivityResumed(activity: Activity) {
-    }
-
-    override fun onActivityPaused(activity: Activity) {
-    }
-
-    override fun onActivityStopped(activity: Activity) {
-    }
-
-    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {
-    }
-
-    override fun onActivityDestroyed(activity: Activity) {
     }
 }
 
@@ -187,6 +146,7 @@ class WanCacheInitTask : SyncInitTask() {
 
 class CoreInitTask : SyncInitTask() {
     override fun init(application: Application) {
+        CoreInit.getInstance().setThemeInitializer(SkinManager::applyTo)
         CoreInit.getInstance().onGoLoginCallback = SimpleCallback { data ->
             UserUtils.getInstance().doIfLogin(data)
         }

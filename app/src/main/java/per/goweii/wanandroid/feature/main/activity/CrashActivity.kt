@@ -13,7 +13,7 @@ import per.goweii.ponyo.crash.Crash
 import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.databinding.ActivityCrashBinding
-import per.goweii.wanandroid.utils.DarkModeUtils
+import per.goweii.wanandroid.core.theme.ThemeModeManager
 import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.system.exitProcess
@@ -28,8 +28,8 @@ class CrashActivity : AppCompatActivity() {
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
         window.statusBarColor = Color.TRANSPARENT
-        DarkModeUtils.initDarkMode(this)
-        StatusBarCompat.setIconMode(this, !DarkModeUtils.isDarkMode(this))
+        ThemeModeManager.applyMode(this)
+        StatusBarCompat.setIconMode(this, !ThemeModeManager.isDarkMode(this))
         binding = ActivityCrashBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.tvCopyLog.setOnClickListener {

@@ -19,8 +19,8 @@
                 <gradient
                     android:angle="0"
                     android:centerY="0.5"
-                    android:endColor="?attr/colorThird"
-                    android:startColor="?attr/colorThird" />
+                    android:endColor="?attr/colorNeutral"
+                    android:startColor="?attr/colorNeutral" />
             </shape>
         </clip>
     </item>
@@ -33,8 +33,8 @@
                 <gradient
                     android:angle="0"
                     android:centerY="0.5"
-                    android:endColor="?attr/colorMain"
-                    android:startColor="?attr/colorMain" />
+                    android:endColor="?attr/colorPrimary"
+                    android:startColor="?attr/colorPrimary" />
             </shape>
         </clip>
     </item>

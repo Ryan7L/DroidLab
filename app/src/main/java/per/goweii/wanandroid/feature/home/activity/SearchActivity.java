@@ -10,7 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -22,7 +21,6 @@ import androidx.fragment.app.FragmentTransaction;
 import per.goweii.actionbarex.common.ActionIconView;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.base.BasePresenter;
-import per.goweii.core.mvp.MvpPresenter;
 import per.goweii.core.util.EditTextUtils;
 import per.goweii.core.util.InputMethodUtils;
 import per.goweii.wanandroid.R;

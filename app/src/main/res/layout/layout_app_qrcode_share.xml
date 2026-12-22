@@ -11,7 +11,7 @@
         android:id="@+id/layout_app_qrcode_share_ll_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/color_white"
+        android:background="@color/white"
         android:clickable="true"
         android:focusable="true"
         android:orientation="vertical">
@@ -28,7 +28,7 @@
                 android:id="@+id/dialog_qrcode_share_riv_logo"
                 android:layout_width="80dp"
                 android:layout_height="80dp"
-                android:background="@color/color_blue"
+                android:background="@color/share_card_brand"
                 android:padding="10dp"
                 android:src="@drawable/logo"
                 app:riv_corner_radius="16dp"
@@ -43,7 +43,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="10dp"
                 android:layout_toEndOf="@+id/dialog_qrcode_share_riv_logo"
-                android:textColor="@color/color_black_a93"
+                android:textColor="@color/black_a93"
                 android:textSize="@dimen/text_headline"
                 android:textStyle="bold"
                 tools:text="@string/app_label" />
@@ -57,7 +57,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginBottom="10dp"
                 android:layout_toEndOf="@+id/dialog_qrcode_share_riv_logo"
-                android:textColor="@color/color_black_a50"
+                android:textColor="@color/black_a67"
                 android:textSize="@dimen/text_title"
                 tools:text="2.0.15(67)" />
 
@@ -72,10 +72,10 @@
             android:layout_marginStart="@dimen/margin_middle"
             android:layout_marginTop="@dimen/margin_middle"
             android:layout_marginEnd="@dimen/margin_middle"
-            android:background="@color/color_white"
+            android:background="@color/white"
             app:piv_basics="width"
             app:piv_percent="1"
-            tools:src="?attr/colorIconSurface" />
+            tools:src="?attr/colorIconPrimary" />
 
         <TextView
             android:id="@+id/layout_app_qrcode_share_tv_tip"
@@ -85,7 +85,7 @@
             android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/margin_def"
             android:layout_marginBottom="@dimen/margin_middle"
-            android:textColor="@color/color_black_a50"
+            android:textColor="@color/black_a67"
             android:textSize="@dimen/text_content"
             android:text="@string/scan_the_code_to_download_and_install" />
 

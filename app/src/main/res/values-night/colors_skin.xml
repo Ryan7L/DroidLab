@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="skin_common_secondary">#3DF48B</color>
+    <color name="skin_common_emphasis">#C8A753</color>
+    <color name="skin_heart_unchecked">@color/gray_900</color>
+    <color name="skin_text_on_shadow">@color/white_a70</color>
+
+    <color name="skin_red_primary">#FF4242</color>
+    <color name="skin_red_primary_alpha">#99FF4242</color>
+    <color name="skin_red_shadow">#99AF372A</color>
+    <color name="skin_red_ripple">#11FF877A</color>
+    <color name="skin_red_heart_outer">@color/skin_common_emphasis</color>
+    <color name="skin_red_heart_center">@color/skin_common_emphasis</color>
+
+    <color name="skin_pink_primary">#FA85AA</color>
+    <color name="skin_pink_primary_alpha">#99FA85AA</color>
+    <color name="skin_pink_shadow">#99AC5B75</color>
+    <color name="skin_pink_ripple">#11FAA9C2</color>
+
+    <color name="skin_green_primary">#3DF48B</color>
+    <color name="skin_green_primary_alpha">#993DF48B</color>
+    <color name="skin_green_secondary">#73A3F5</color>
+    <color name="skin_green_shadow">#992CA861</color>
+    <color name="skin_green_ripple">#1173F8AB</color>
+
+    <color name="skin_gold_primary">#D5C591</color>
+    <color name="skin_gold_primary_alpha">#99D5C591</color>
+    <color name="skin_gold_emphasis">#F65442</color>
+    <color name="skin_gold_shadow">#999A8140</color>
+    <color name="skin_gold_ripple">#11C8AF6F</color>
+    <color name="skin_gold_content">@color/skin_gold_primary</color>
+    <color name="skin_gold_header_muted">@color/white_a30</color>
+</resources>

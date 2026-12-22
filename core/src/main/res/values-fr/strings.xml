@@ -299,4 +299,10 @@
 
     <string name="tts_notification_channel_name">Lecture d\'article</string>
     <string name="tts_notification_channel_desc">Lecture vocale des articles avec commandes de lecture rapides.</string>
+    <string name="skin">Thème de couleur</string>
+    <string name="skin_default">Bleu par défaut</string>
+    <string name="skin_red">Rouge</string>
+    <string name="skin_green">Vert</string>
+    <string name="skin_pink">Rose</string>
+    <string name="skin_gold">Or</string>
 </resources>

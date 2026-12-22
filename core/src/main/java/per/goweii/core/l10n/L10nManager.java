@@ -2,6 +2,7 @@ package per.goweii.core.l10n;
 
 import android.content.Context;
 import android.content.res.XmlResourceParser;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -57,6 +58,38 @@ public class L10nManager {
         AppCompatDelegate.setApplicationLocales(appLocale);
     }
 
+    /**
+     * Compare two locales safely by language and optional country, ignoring script differences
+     * (e.g. zh-Hans-CN returned by Android 13+ system settings vs zh-CN from locale_config.xml).
+     */
+    public static boolean isSameLocale(@Nullable Locale a, @Nullable Locale b) {
+        if (a == b) return true;
+        if (a == null || b == null) return false;
+        if (!TextUtils.equals(a.getLanguage(), b.getLanguage())) {
+            return false;
+        }
+        String countryA = a.getCountry();
+        String countryB = b.getCountry();
+        if (TextUtils.isEmpty(countryA) || TextUtils.isEmpty(countryB)) {
+            return true;
+        }
+        return TextUtils.equals(countryA, countryB);
+    }
+
+    @NonNull
+    public static String getDisplayName(@NonNull Locale locale) {
+        return TextUtils.isEmpty(locale.getCountry())
+                ? locale.getDisplayLanguage()
+                : locale.getDisplayName();
+    }
+
+    @NonNull
+    public static String getNativeDisplayName(@NonNull Locale locale) {
+        return TextUtils.isEmpty(locale.getCountry())
+                ? locale.getDisplayLanguage(locale)
+                : locale.getDisplayName(locale);
+    }
+
     @NonNull
     public static List<Locale> getSupportedLocales(@NonNull Context context) {
         try (XmlResourceParser parser = context.getResources().getXml(R.xml.locale_config)) {
@@ -66,7 +99,9 @@ public class L10nManager {
                 if (parser.getEventType() == XmlResourceParser.START_TAG) {
                     if ("locale".equals(parser.getName())) {
                         String name = parser.getAttributeValue(ANDROID_NAMESPACE, "name");
-                        locales.add(Locale.forLanguageTag(name));
+                        if (!TextUtils.isEmpty(name)) {
+                            locales.add(Locale.forLanguageTag(name));
+                        }
                     }
                 }
                 event = parser.next();

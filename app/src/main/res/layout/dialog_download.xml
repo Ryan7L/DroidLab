@@ -5,7 +5,8 @@
     android:layout_height="wrap_content"
     android:layout_margin="46dp"
     android:layout_gravity="center"
-    android:background="@drawable/bg_solid_round_color_surface_radius_def"
+    android:background="@drawable/bg_round_medium"
+    android:backgroundTint="?attr/colorSurface"
     android:orientation="vertical">
 
     <ImageView
@@ -26,8 +27,7 @@
         android:layout_marginTop="15dp"
         android:layout_marginEnd="16dp"
         android:text="@string/dialog_download_state_downloading"
-        android:textColor="?attr/colorTextSurface"
-        android:textSize="@dimen/text_content" />
+        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
 
     <ProgressBar
         android:id="@+id/pb_dialog_download"
@@ -59,8 +59,7 @@
             android:layout_centerVertical="true"
             android:gravity="center"
             tools:text="10%"
-            android:textColor="?attr/colorTextSecond"
-            android:textSize="@dimen/text_notes" />
+            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -73,8 +72,7 @@
                 android:id="@+id/tv_dialog_download_speed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_notes"
+                android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
                 tools:text="1MB/s" />
 
             <TextView
@@ -85,8 +83,7 @@
                 android:layout_marginStart="5dp"
                 android:visibility="invisible"
                 android:layout_marginEnd="5dp"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_notes"
+                android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
                 android:text="|" />
 
             <TextView
@@ -94,8 +91,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_notes"
+                android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
                 tools:text="40M" />
 
         </LinearLayout>

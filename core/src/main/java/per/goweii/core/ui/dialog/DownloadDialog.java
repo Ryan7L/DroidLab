@@ -14,7 +14,7 @@ import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.core.R;
 import per.goweii.core.util.DownloadUtils;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.core.util.file.FileUtils;
 
 
@@ -144,7 +144,7 @@ public class DownloadDialog {
         if (progress >= 100) {
             if (tvState != null) {
                 tvState.setText(R.string.dialog_download_state_install);
-                tvState.setTextColor(ResUtils.getThemeColor(mActivity, R.attr.colorTextMain));
+                tvState.setTextColor(ThemeResources.themeColor(mActivity, R.attr.colorTextBrand));
             }
         }
     }

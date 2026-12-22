@@ -22,7 +22,6 @@ import java.net.URLEncoder;
 import java.util.Arrays;
 import java.util.List;
 
-import per.goweii.actionbarex.ActionBarEx;
 import per.goweii.anylayer.Layer;
 import per.goweii.core.base.BaseActivity;
 import per.goweii.core.ui.toast.ToastMaker;
@@ -34,8 +33,13 @@ import per.goweii.core.util.listener.OnClickListener2;
 import per.goweii.swipeback.SwipeBackAbility;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.databinding.ActivityWebBinding;
+import per.goweii.wanandroid.core.router.Router;
+import per.goweii.wanandroid.core.tts.TtsManager;
+import per.goweii.wanandroid.core.tts.TtsSource;
+import per.goweii.wanandroid.core.web.WebHolder;
+import per.goweii.wanandroid.core.web.view.WebContainer;
 import per.goweii.wanandroid.data.local.model.ReadLaterModel;
+import per.goweii.wanandroid.databinding.ActivityWebBinding;
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog;
 import per.goweii.wanandroid.feature.main.dialog.WebGuideDialog;
 import per.goweii.wanandroid.feature.main.dialog.WebMenuDialog;
@@ -43,12 +47,7 @@ import per.goweii.wanandroid.feature.main.dialog.WebQuickDialog;
 import per.goweii.wanandroid.feature.main.model.CollectArticleEntity;
 import per.goweii.wanandroid.feature.main.presenter.WebPresenter;
 import per.goweii.wanandroid.utils.GuideSPUtils;
-import per.goweii.wanandroid.core.router.Router;
-import per.goweii.wanandroid.core.tts.TtsManager;
-import per.goweii.wanandroid.core.tts.TtsSource;
-import per.goweii.wanandroid.core.web.WebHolder;
 import per.goweii.wanandroid.widget.CollectView;
-import per.goweii.wanandroid.core.web.view.WebContainer;
 
 /**
  * @author CuiZhen
@@ -626,7 +625,6 @@ public class WebActivity extends BaseActivity<WebPresenter, ActivityWebBinding> 
 
     @Override
     public void isAddedReadLaterSuccess(ReadLaterModel data) {
-        if (TextUtils.equals(data.getLink(), mWebHolder.getUrl())) {
-        }
+        TextUtils.equals(data.getLink(), mWebHolder.getUrl());
     }
 }

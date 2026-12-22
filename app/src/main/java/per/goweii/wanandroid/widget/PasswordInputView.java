@@ -10,7 +10,7 @@ import android.view.View;
 import android.widget.ImageView;
 
 import per.goweii.core.util.EditTextUtils;
-import per.goweii.core.util.ResUtils;
+import per.goweii.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 
 /**
@@ -66,7 +66,7 @@ public class PasswordInputView extends InputView {
         mIvDeleteIcon.setVisibility(INVISIBLE);
         mIvDeleteIcon.setPadding(paddingDelete, paddingDelete, paddingDelete, paddingDelete);
         mIvDeleteIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        mIvDeleteIcon.setColorFilter(ResUtils.getThemeColor(getContext(), R.attr.colorIconThird));
+        mIvDeleteIcon.setColorFilter(ThemeResources.themeColor(getContext(), R.attr.colorIconTertiary));
         mIvDeleteIcon.setImageResource(R.drawable.ic_delete);
         mIvDeleteIcon.setOnClickListener(new OnClickListener() {
             @Override
@@ -79,7 +79,7 @@ public class PasswordInputView extends InputView {
         mIcEyeIcon.setVisibility(INVISIBLE);
         mIcEyeIcon.setPadding(paddingEye, paddingEye, paddingEye, paddingEye);
         mIcEyeIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        mIcEyeIcon.setColorFilter(ResUtils.getThemeColor(getContext(), R.attr.colorIconThird));
+        mIcEyeIcon.setColorFilter(ThemeResources.themeColor(getContext(), R.attr.colorIconTertiary));
         mIcEyeIcon.setImageResource(R.drawable.ic_eye_normal);
         mIcEyeIcon.setOnClickListener(new OnClickListener() {
             @Override

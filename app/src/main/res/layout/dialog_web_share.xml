@@ -15,8 +15,7 @@
         android:gravity="center"
         android:singleLine="true"
         android:text="@string/choose_how_you_want_to_share"
-        android:textColor="?attr/colorTextSurface"
-        android:textSize="@dimen/text_title" />
+        android:textAppearance="@style/TextAppearance.DroidLab.Title" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -41,7 +40,7 @@
                     android:gravity="center"
                     android:padding="13dp"
                     android:src="@drawable/ic_capture"
-                    android:tint="?attr/colorIconSurface" />
+                    android:tint="?attr/colorIconPrimary" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -50,8 +49,7 @@
                     android:gravity="center"
                     android:singleLine="true"
                     android:text="@string/long_picture"
-                    android:textColor="?attr/colorTextSurface"
-                    android:textSize="@dimen/text_notes" />
+                    android:textAppearance="@style/TextAppearance.DroidLab.Caption.Primary" />
 
             </LinearLayout>
 
@@ -70,7 +68,7 @@
                     android:gravity="center"
                     android:padding="12dp"
                     android:src="@drawable/ic_qrcode"
-                    android:tint="?attr/colorIconSurface" />
+                    android:tint="?attr/colorIconPrimary" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -79,8 +77,7 @@
                     android:gravity="center"
                     android:singleLine="true"
                     android:text="@string/qr_code"
-                    android:textColor="?attr/colorTextSurface"
-                    android:textSize="@dimen/text_notes" />
+                    android:textAppearance="@style/TextAppearance.DroidLab.Caption.Primary" />
 
             </LinearLayout>
 
@@ -92,7 +89,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="@dimen/round_radius"
-        android:background="?attr/colorLine" />
+        android:background="?attr/colorDivider" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -105,7 +102,7 @@
             android:background="@drawable/bg_press_color_surface"
             android:padding="16dp"
             android:src="@drawable/ic_close"
-            android:tint="?attr/colorIconThird"
+            android:tint="?attr/colorIconTertiary"
             tools:ignore="UseAppTint" />
 
     </FrameLayout>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="?attr/colorRippleDark">
+    android:color="?attr/colorControlHighlight">
     <!--去掉此item内容就是无界效果-->
     <item>
         <shape>

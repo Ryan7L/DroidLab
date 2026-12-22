@@ -10,7 +10,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_solid_round_color_surface_radius_def"
+        android:background="@drawable/bg_round_medium"
+        android:backgroundTint="?attr/colorSurface"
         android:orientation="vertical">
 
         <LinearLayout
@@ -26,20 +27,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/the_title_of_the_website"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_auxiliary" />
+                android:textAppearance="@style/TextAppearance.DroidLab.Label" />
 
             <EditText
                 android:id="@+id/dialog_edit_collect_link_et_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/colorTransparent"
+                android:background="@android:color/transparent"
                 android:gravity="top"
                 android:maxLines="5"
                 android:minLines="1"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:textColor="?attr/colorTextSurface"
+                android:textColor="?attr/colorTextPrimary"
                 android:textSize="@dimen/text_content"
                 tools:text="wanandroid" />
 
@@ -48,20 +48,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="@string/links_to_the_site"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_auxiliary" />
+                android:textAppearance="@style/TextAppearance.DroidLab.Label" />
 
             <EditText
                 android:id="@+id/dialog_edit_collect_link_et_link"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/colorTransparent"
+                android:background="@android:color/transparent"
                 android:gravity="top"
                 android:maxLines="5"
                 android:minLines="1"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:textColor="?attr/colorTextSurface"
+                android:textColor="?attr/colorTextPrimary"
                 android:textSize="@dimen/text_content"
                 tools:text="https://wanandroid.com" />
 
@@ -70,7 +69,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="?attr/colorLine" />
+            android:background="?attr/colorDivider" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -84,13 +83,12 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/cancel"
-                android:textColor="?attr/colorTextSecond"
-                android:textSize="@dimen/text_content" />
+                android:textAppearance="@style/TextAppearance.DroidLab.Body.Secondary" />
 
             <View
                 android:layout_width="1dp"
                 android:layout_height="match_parent"
-                android:background="?attr/colorBackground" />
+                android:background="?android:attr/colorBackground" />
 
             <TextView
                 android:id="@+id/dialog_edit_collect_link_tv_yes"
@@ -99,8 +97,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/ok"
-                android:textColor="?attr/colorTextMain"
-                android:textSize="@dimen/text_content" />
+                android:textAppearance="@style/TextAppearance.DroidLab.Body.Brand" />
 
         </LinearLayout>
 

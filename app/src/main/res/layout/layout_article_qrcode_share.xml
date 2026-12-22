@@ -11,7 +11,7 @@
         android:id="@+id/dialog_qrcode_share_rl_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/color_white">
+        android:background="@color/white">
 
         <ImageView
             android:id="@+id/dialog_qrcode_share_iv_cover"
@@ -31,7 +31,7 @@
             android:layout_marginEnd="@dimen/margin_def"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/color_black_a93"
+            android:textColor="@color/black_a93"
             android:textSize="@dimen/text_content"
             android:textStyle="bold"
             tools:text="@tools:sample/lorem/random" />
@@ -55,7 +55,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="3"
-                android:textColor="@color/color_black_a50"
+                android:textColor="@color/black_a67"
                 android:textSize="@dimen/text_auxiliary"
                 tools:text="@tools:sample/lorem/random" />
 
@@ -66,7 +66,7 @@
                 android:scaleType="fitCenter"
                 app:piv_basics="width"
                 app:piv_percent="1"
-                tools:src="@color/color_black_a93" />
+                tools:src="@color/black_a93" />
 
         </LinearLayout>
 
@@ -76,7 +76,7 @@
             android:layout_below="@+id/dialog_qrcode_share_ll_article"
             android:layout_marginStart="@dimen/margin_def"
             android:layout_marginEnd="@dimen/margin_def"
-            android:background="@color/color_black_a08" />
+            android:background="@color/black_a08" />
 
         <RelativeLayout
             android:id="@+id/dialog_qrcode_share_rv_app"
@@ -93,7 +93,7 @@
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:layout_centerVertical="true"
-                android:background="@color/color_blue"
+                android:background="@color/share_card_brand"
                 android:padding="2dp"
                 android:src="@drawable/logo"
                 app:riv_corner_radius="3dp"
@@ -106,7 +106,7 @@
                 android:layout_marginStart="5dp"
                 android:layout_toEndOf="@+id/dialog_qrcode_share_iv_app"
                 android:text="@string/generated_by_wanandroid_client"
-                android:textColor="@color/color_black_a50"
+                android:textColor="@color/black_a67"
                 android:textSize="@dimen/text_time" />
 
         </RelativeLayout>

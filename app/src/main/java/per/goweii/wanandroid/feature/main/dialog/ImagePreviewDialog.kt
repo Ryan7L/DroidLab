@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import per.goweii.anylayer.dialog.DialogLayer
-import per.goweii.anylayer.ktx.interceptKeyEvent
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.widget.SwipeLayout
 import per.goweii.core.glide.GlideHelper

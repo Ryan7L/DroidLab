@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.Splash">
+        <item name="android:windowBackground">@drawable/splash_bg</item>
+    </style>
+
+    <style name="AppTheme.Router">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="AppTheme.RecreateAnim" parent="AppTheme.Router">
+        <item name="android:windowTranslucentNavigation">true</item>
+    </style>
+
+    <style name="AppTheme.Main" parent="AppTheme.Splash" />
+
+    <style name="AppTheme.Normal">
+        <item name="android:windowAnimationStyle">@style/SwipeBackActivityAnimRightInAlphaOut</item>
+    </style>
+
+    <style name="AppTheme.Login">
+        <item name="android:windowAnimationStyle">@style/SwipeBackActivityAnimBottomInAlphaOut</item>
+    </style>
+
+    <!-- The launcher window is drawn before the runtime overlay is applied. -->
+    <style name="AppTheme.Main.Red" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/skin_red_primary</item>
+    </style>
+    <style name="AppTheme.Main.Pink" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/skin_pink_primary</item>
+    </style>
+    <style name="AppTheme.Main.Green" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/skin_green_primary</item>
+    </style>
+    <style name="AppTheme.Main.Gold" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/skin_gold_primary</item>
+    </style>
+</resources>

@@ -14,7 +14,7 @@
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorForeground"
+        android:background="?attr/colorPanel"
         app:srlEnablePureScrollMode="true">
 
         <ScrollView
@@ -43,8 +43,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/enable_ai_title"
-                        android:textColor="?attr/colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
 
                     <TextView
                         android:id="@+id/tv_enable_ai_desc"
@@ -56,8 +55,7 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_enable_ai"
                         android:text="@string/enable_ai_desc"
-                        android:textColor="?attr/colorTextThird"
-                        android:textSize="@dimen/text_notes" />
+                        android:textAppearance="@style/TextAppearance.DroidLab.Caption" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/sc_enable_ai"
@@ -85,8 +83,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/ai_provider"
-                        android:textColor="?attr/colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
 
                     <TextView
                         android:id="@+id/tv_ai_provider"
@@ -95,8 +92,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?attr/colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
                         tools:text="DeepSeek" />
 
                     <ImageView
@@ -104,7 +100,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconThird"
+                        android:tint="?attr/colorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -126,8 +122,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/ai_api_key"
-                        android:textColor="?attr/colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
 
                     <TextView
                         android:id="@+id/tv_ai_api_key"
@@ -136,8 +131,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text="***"
-                        android:textColor="?attr/colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
                         tools:text="***" />
 
                     <ImageView
@@ -145,7 +139,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconThird"
+                        android:tint="?attr/colorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -167,8 +161,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/ai_model"
-                        android:textColor="?attr/colorTextSurface"
-                        android:textSize="@dimen/text_content" />
+                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
 
                     <TextView
                         android:id="@+id/tv_ai_model"
@@ -177,8 +170,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?attr/colorTextThird"
-                        android:textSize="@dimen/text_notes"
+                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
                         tools:text="deepseek" />
 
                     <ImageView
@@ -186,7 +178,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconThird"
+                        android:tint="?attr/colorIconTertiary"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
