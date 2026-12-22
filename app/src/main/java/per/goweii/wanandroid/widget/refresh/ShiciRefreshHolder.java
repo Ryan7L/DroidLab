@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import per.goweii.rxhttp.core.RxLife;
-import per.goweii.wanandroid.http.RequestCallback;
-import per.goweii.wanandroid.module.main.model.JinrishiciBean;
-import per.goweii.wanandroid.module.main.model.MainRequest;
+import per.goweii.wanandroid.data.remote.RequestCallback;
+import per.goweii.wanandroid.feature.main.model.JinrishiciBean;
+import per.goweii.wanandroid.feature.main.model.MainRequest;
 
 /**
  * @author CuiZhen

@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.common;
 
-import per.goweii.basic.core.base.BaseApp;
-import per.goweii.basic.utils.InitTaskRunner;
+import per.goweii.core.base.BaseApp;
+import per.goweii.core.util.InitTaskRunner;
 
 /**
  * @author CuiZhen

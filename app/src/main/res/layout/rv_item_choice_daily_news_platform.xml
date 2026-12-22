@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:gravity="start"
             android:singleLine="true"
-            android:textColor="?colorTextSurface"
+            android:textColor="?attr/colorTextSurface"
             android:textSize="@dimen/text_content"
             tools:text="@tools:sample/full_names" />
 
@@ -33,7 +33,7 @@
             android:gravity="start"
             android:maxLines="3"
             android:singleLine="true"
-            android:textColor="?colorTextSecond"
+            android:textColor="?attr/colorTextSecond"
             android:textSize="@dimen/text_auxiliary"
             tools:text="@tools:sample/lorem" />
 
@@ -45,7 +45,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:layout_marginStart="@dimen/margin_common"
-        android:tint="?colorMain"
+        android:tint="?attr/colorMain"
         android:src="@drawable/ic_check"/>
 
 </LinearLayout>

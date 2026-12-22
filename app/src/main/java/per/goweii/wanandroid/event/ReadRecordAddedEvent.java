@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.event;
 
 import io.reactivex.annotations.NonNull;
-import per.goweii.wanandroid.db.model.ReadRecordModel;
+import per.goweii.wanandroid.data.local.model.ReadRecordModel;
 
 /**
  * @author CuiZhen

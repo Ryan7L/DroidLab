@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:paddingTop="20dp"
     android:paddingBottom="20dp"
-    tools:background="?colorBackground"
+    tools:background="?attr/colorBackground"
     tools:parentTag="android.widget.RelativeLayout">
 
     <ImageView
@@ -16,7 +16,7 @@
         android:layout_marginEnd="@dimen/margin_small"
         android:layout_toStartOf="@+id/tv_shici_refresh_header_content"
         android:contentDescription="@android:string/untitled"
-        android:tint="?colorIconSecond"
+        android:tint="?attr/colorIconSecond"
         tools:ignore="UseAppTint"
         tools:src="@drawable/ic_success" />
 
@@ -27,7 +27,7 @@
         android:layout_centerInParent="true"
         android:gravity="center"
         android:maxWidth="300dp"
-        android:textColor="?colorTextSecond"
+        android:textColor="?attr/colorTextSecond"
         android:textSize="@dimen/text_auxiliary"
         tools:text="@tools:sample/lorem/random" />
 

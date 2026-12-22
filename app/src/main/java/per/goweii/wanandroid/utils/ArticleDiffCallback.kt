@@ -3,9 +3,9 @@ package per.goweii.wanandroid.utils
 import com.chad.library.adapter.base.diff.BaseQuickDiffCallback
 import com.chad.library.adapter.base.entity.MultiItemEntity
 import com.google.android.gms.ads.nativead.NativeAd
-import per.goweii.wanandroid.module.main.adapter.ArticleAdapter
-import per.goweii.wanandroid.module.main.model.NativeAdBean
-import per.goweii.wanandroid.module.main.model.ArticleBean
+import per.goweii.wanandroid.feature.main.adapter.ArticleAdapter
+import per.goweii.wanandroid.feature.main.model.NativeAdBean
+import per.goweii.wanandroid.feature.main.model.ArticleBean
 
 /**
  * @author CuiZhen

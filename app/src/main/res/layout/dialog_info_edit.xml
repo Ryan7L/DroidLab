@@ -21,13 +21,13 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
             android:text="@string/please_enter"
-            android:textColor="?colorTextSecond"
+            android:textColor="?attr/colorTextSecond"
             android:textSize="@dimen/text_title" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/line"
-            android:background="?colorLine"/>
+            android:background="?attr/colorLine"/>
 
         <EditText
             android:id="@+id/dialog_info_edit_et_input"
@@ -37,18 +37,18 @@
             android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
-            android:background="?colorTransparent"
+            android:background="?attr/colorTransparent"
             android:gravity="start"
             android:paddingTop="@dimen/margin_common"
             android:paddingBottom="@dimen/margin_common"
-            android:textColor="?colorTextSurface"
+            android:textColor="?attr/colorTextSurface"
             android:textSize="@dimen/text_content"
             android:hint="@string/please_enter" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/line"
-            android:background="?colorLine" />
+            android:background="?attr/colorLine" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -62,13 +62,13 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/cancel"
-                android:textColor="?colorTextSecond"
+                android:textColor="?attr/colorTextSecond"
                 android:textSize="@dimen/text_content" />
 
             <View
                 android:layout_width="1dp"
                 android:layout_height="match_parent"
-                android:background="?colorBackground" />
+                android:background="?attr/colorBackground" />
 
             <TextView
                 android:id="@+id/dialog_info_edit_tv_yes"
@@ -77,7 +77,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/ok"
-                android:textColor="?colorTextMain"
+                android:textColor="?attr/colorTextMain"
                 android:textSize="@dimen/text_content" />
 
         </LinearLayout>

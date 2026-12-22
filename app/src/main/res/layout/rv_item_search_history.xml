@@ -17,7 +17,7 @@
         android:ellipsize="end"
         android:paddingEnd="15dp"
         android:paddingBottom="5dp"
-        android:textColor="?colorTextThird"
+        android:textColor="?attr/colorTextThird"
         android:textSize="@dimen/text_auxiliary"
         tools:text="@tools:sample/lorem/random" />
 
@@ -31,7 +31,7 @@
         android:layout_marginEnd="-5dp"
         android:padding="3dp"
         android:src="@drawable/ic_remove"
-        android:tint="?colorIconAccent"
+        android:tint="?attr/colorIconAccent"
         android:visibility="invisible"
         tools:visibility="visible"
         tools:ignore="UseAppTint" />

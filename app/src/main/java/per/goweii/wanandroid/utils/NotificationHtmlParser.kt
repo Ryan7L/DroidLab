@@ -4,7 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import per.goweii.wanandroid.module.mine.model.NotificationBean
+import per.goweii.wanandroid.feature.mine.model.NotificationBean
 
 /**
  * @author CuiZhen

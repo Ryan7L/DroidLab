@@ -7,7 +7,7 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
-import per.goweii.basic.utils.ResUtils;
+import per.goweii.core.util.ResUtils;
 import per.goweii.wanandroid.R;
 
 /**

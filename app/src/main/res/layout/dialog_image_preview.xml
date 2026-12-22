@@ -30,7 +30,7 @@
                 android:id="@+id/dialog_image_preview_pv"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:src="?colorTransparent" />
+                android:src="?attr/colorTransparent" />
 
         </per.goweii.wanandroid.widget.ImagePreviewContainer>
 
@@ -42,7 +42,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <per.goweii.basic.ui.widget.StatusBarView
+        <per.goweii.core.ui.widget.StatusBarView
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 

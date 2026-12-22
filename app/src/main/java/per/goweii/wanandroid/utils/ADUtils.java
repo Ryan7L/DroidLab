@@ -2,8 +2,8 @@ package per.goweii.wanandroid.utils;
 
 import java.util.Date;
 
-import per.goweii.basic.utils.SPUtils;
-import per.goweii.wanandroid.module.main.model.AdvertBean;
+import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.feature.main.model.AdvertBean;
 
 /**
  * @author CuiZhen

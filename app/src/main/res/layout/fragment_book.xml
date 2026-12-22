@@ -9,7 +9,7 @@
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common"
-        android:background="?colorTransparent"
+        android:background="?attr/colorTransparent"
         app:abc_titleText="@string/book_tutorials" />
 
     <com.scwang.smart.refresh.layout.SmartRefreshLayout

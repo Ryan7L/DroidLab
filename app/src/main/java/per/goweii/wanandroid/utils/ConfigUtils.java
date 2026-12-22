@@ -8,8 +8,8 @@ import androidx.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 
-import per.goweii.basic.utils.SPUtils;
-import per.goweii.wanandroid.module.main.model.ConfigBean;
+import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.feature.main.model.ConfigBean;
 
 /**
  * @author CuiZhen

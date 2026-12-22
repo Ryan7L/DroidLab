@@ -7,7 +7,7 @@
             <size
                 tools:height="360dp"
                 tools:width="360dp" />
-            <solid android:color="?colorMain" />
+            <solid android:color="?attr/colorMain" />
         </shape>
     </item>
 

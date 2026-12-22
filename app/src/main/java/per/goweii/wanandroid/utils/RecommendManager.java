@@ -6,12 +6,12 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.basic.utils.listener.SimpleCallback;
+import per.goweii.core.util.listener.SimpleCallback;
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
-import per.goweii.wanandroid.http.RequestListener;
-import per.goweii.wanandroid.module.main.model.MainRequest;
-import per.goweii.wanandroid.module.main.model.RecommendBean;
+import per.goweii.wanandroid.data.remote.RequestListener;
+import per.goweii.wanandroid.feature.main.model.MainRequest;
+import per.goweii.wanandroid.feature.main.model.RecommendBean;
 
 public class RecommendManager {
     private static volatile RecommendManager sInstance;

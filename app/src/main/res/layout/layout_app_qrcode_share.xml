@@ -75,7 +75,7 @@
             android:background="@color/color_white"
             app:piv_basics="width"
             app:piv_percent="1"
-            tools:src="?colorIconSurface" />
+            tools:src="?attr/colorIconSurface" />
 
         <TextView
             android:id="@+id/layout_app_qrcode_share_tv_tip"

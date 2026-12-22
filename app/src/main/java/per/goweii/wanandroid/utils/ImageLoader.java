@@ -8,9 +8,9 @@ import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
 
-import per.goweii.basic.core.glide.GlideHelper;
-import per.goweii.basic.core.glide.transformation.BlurTransformation;
-import per.goweii.basic.core.glide.transformation.RoundTransformation;
+import per.goweii.core.glide.GlideHelper;
+import per.goweii.core.glide.transformation.BlurTransformation;
+import per.goweii.core.glide.transformation.RoundTransformation;
 import per.goweii.wanandroid.R;
 
 /**

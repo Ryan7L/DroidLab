@@ -17,7 +17,7 @@
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:scaleType="fitCenter"
-            android:tint="?colorIconThird"
+            android:tint="?attr/colorIconThird"
             android:src="@drawable/ic_error"
             tools:ignore="UseAppTint" />
 
@@ -28,7 +28,7 @@
             android:textSize="@dimen/text_auxiliary"
             android:gravity="center"
             android:text="@string/how_did_it_go_wrong_again"
-            android:textColor="?colorTextThird" />
+            android:textColor="?attr/colorTextThird" />
 
     </LinearLayout>
 

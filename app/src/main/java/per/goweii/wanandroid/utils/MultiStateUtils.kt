@@ -6,10 +6,10 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import com.kennyc.view.MultiStateView
-import per.goweii.basic.utils.ext.gone
-import per.goweii.basic.utils.ext.visible
-import per.goweii.basic.utils.listener.OnClickListener2
-import per.goweii.basic.utils.listener.SimpleListener
+import per.goweii.core.util.ext.gone
+import per.goweii.core.util.ext.visible
+import per.goweii.core.util.listener.OnClickListener2
+import per.goweii.core.util.listener.SimpleListener
 import per.goweii.wanandroid.R
 
 /**

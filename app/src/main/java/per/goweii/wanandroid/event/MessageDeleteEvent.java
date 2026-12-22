@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.event;
 
-import per.goweii.wanandroid.module.mine.model.MessageBean;
+import per.goweii.wanandroid.feature.mine.model.MessageBean;
 
 /**
  * @author CuiZhen

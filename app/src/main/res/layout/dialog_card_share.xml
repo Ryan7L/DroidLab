@@ -5,7 +5,7 @@
     android:id="@+id/dialog_card_share_rl_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:background="?colorDialogBg">
+    tools:background="?attr/colorDialogBg">
 
     <per.goweii.anylayer.widget.MaxSizeFrameLayout
         android:id="@+id/dialog_card_share_fl_card"
@@ -71,7 +71,7 @@
                 android:gravity="center"
                 android:padding="13dp"
                 android:src="@drawable/ic_album"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -80,7 +80,7 @@
                 android:gravity="center"
                 android:singleLine="true"
                 android:text="@string/save_to_album"
-                android:textColor="?colorTextOnShadow"
+                android:textColor="?attr/colorTextOnShadow"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -102,7 +102,7 @@
                 android:gravity="center"
                 android:padding="13dp"
                 android:src="@drawable/ic_share"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -111,7 +111,7 @@
                 android:gravity="center"
                 android:singleLine="true"
                 android:text="@string/share_now"
-                android:textColor="?colorTextOnShadow"
+                android:textColor="?attr/colorTextOnShadow"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>

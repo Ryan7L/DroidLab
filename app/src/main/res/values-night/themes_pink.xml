@@ -9,6 +9,10 @@
     <color name="theme_pink_color_accent">#C8A753</color>
     <color name="theme_pink_color_assist">#3DF48B</color>
 
+    <style name="AppTheme.Main.Pink">
+        <item name="android:windowBackground">@drawable/splash_bg</item>
+    </style>
+
     <style name="ThemePink">
         <item name="colorPrimary">@color/theme_pink_color_primary</item>
         <item name="colorAccent">@color/theme_pink_color_primary</item>

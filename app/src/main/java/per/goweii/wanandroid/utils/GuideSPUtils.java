@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.utils;
 
-import per.goweii.basic.utils.SPUtils;
+import per.goweii.core.util.SPUtils;
 
 /**
  * @author CuiZhen

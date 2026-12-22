@@ -4,15 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackground">
+    android:background="?attr/colorBackground">
 
     <ImageView
         android:id="@+id/iv_blur"
         android:layout_width="match_parent"
         android:layout_height="260dp"
-        android:background="?colorMainOrSurface"
+        android:background="?attr/colorMainOrSurface"
         android:scaleType="centerCrop"
-        android:tint="?colorMineBlurOverlay"
+        android:tint="?attr/colorMineBlurOverlay"
         tools:ignore="UseAppTint" />
 
     <com.kennyc.view.MultiStateView
@@ -34,20 +34,20 @@
                     android:id="@+id/cl"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="?colorTransparent">
+                    android:background="?attr/colorTransparent">
 
                     <com.google.android.material.appbar.AppBarLayout
                         android:id="@+id/abl"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="?colorTransparent"
+                        android:background="?attr/colorTransparent"
                         app:elevation="0dp">
 
                         <com.google.android.material.appbar.CollapsingToolbarLayout
                             android:id="@+id/ctbl"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            app:contentScrim="?colorTransparent"
+                            app:contentScrim="?attr/colorTransparent"
                             app:layout_scrollFlags="scroll|exitUntilCollapsed">
 
                             <RelativeLayout
@@ -64,7 +64,7 @@
                                     android:layout_height="80dp"
                                     android:layout_centerHorizontal="true"
                                     android:layout_marginTop="80dp"
-                                    android:background="?colorSurfaceMask"
+                                    android:background="?attr/colorSurfaceMask"
                                     android:scaleType="centerCrop"
                                     app:riv_corner_radius="80dp"
                                     app:riv_mutate_background="true" />
@@ -77,7 +77,7 @@
                                     android:layout_centerHorizontal="true"
                                     android:layout_marginTop="10dp"
                                     android:text="-----"
-                                    android:textColor="?colorOnMainOrSurface"
+                                    android:textColor="?attr/colorOnMainOrSurface"
                                     android:textSize="@dimen/text_headline" />
 
                                 <LinearLayout
@@ -101,7 +101,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="ID:"
-                                            android:textColor="?colorOnMainOrSurface"
+                                            android:textColor="?attr/colorOnMainOrSurface"
                                             android:textSize="@dimen/text_notes" />
 
                                         <TextView
@@ -109,7 +109,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="-----"
-                                            android:textColor="?colorOnMainOrSurface"
+                                            android:textColor="?attr/colorOnMainOrSurface"
                                             android:textSize="@dimen/text_notes" />
 
                                     </LinearLayout>
@@ -128,7 +128,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="@string/points_with_colon"
-                                            android:textColor="?colorOnMainOrSurface"
+                                            android:textColor="?attr/colorOnMainOrSurface"
                                             android:textSize="@dimen/text_notes" />
 
                                         <TextView
@@ -136,7 +136,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="--"
-                                            android:textColor="?colorOnMainOrSurface"
+                                            android:textColor="?attr/colorOnMainOrSurface"
                                             android:textSize="@dimen/text_notes" />
 
                                     </LinearLayout>
@@ -155,7 +155,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="@string/ranking_with_colon"
-                                            android:textColor="?colorOnMainOrSurface"
+                                            android:textColor="?attr/colorOnMainOrSurface"
                                             android:textSize="@dimen/text_notes" />
 
                                         <TextView
@@ -163,7 +163,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="--"
-                                            android:textColor="?colorOnMainOrSurface"
+                                            android:textColor="?attr/colorOnMainOrSurface"
                                             android:textSize="@dimen/text_notes" />
 
                                     </LinearLayout>
@@ -181,7 +181,7 @@
                         style="@style/StateView_Center"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="?colorBackground"
+                        android:background="?attr/colorBackground"
                         app:layout_behavior="@string/appbar_scrolling_view_behavior"
                         app:msv_viewState="empty">
 
@@ -189,7 +189,7 @@
                             android:id="@+id/rv"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:background="?colorBackground"
+                            android:background="?attr/colorBackground"
                             android:overScrollMode="never"
                             android:scrollbars="none"
                             tools:layoutmanager="LinearLayoutManager"
@@ -208,7 +208,7 @@
     <per.goweii.actionbarex.common.ActionBarCommon
         android:id="@+id/abc"
         style="@style/ActionBar.Common.Back"
-        android:background="?colorTransparent"
+        android:background="?attr/colorTransparent"
         app:abc_rightText="@string/wan_watchword" />
 
 </FrameLayout>

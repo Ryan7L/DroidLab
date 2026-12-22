@@ -1,0 +1,18 @@
+# Modern R8 keep rules (AGP 9.3+ source-set convention).
+# Files in src/<variant>/keepRules/*.keep are picked up automatically by AGP.
+#
+# Legacy global ProGuard flags (-optimizationpasses, -dontpreverify, -ignorewarnings,
+# -printmapping, etc.) and rules already covered by proguard-android-optimize.txt,
+# AAPT2, or library consumer rules (Gson, OkHttp, Room, Glide, AndroidX, Coroutines)
+# have been intentionally removed.
+
+# Preserve Serializable contracts for data models / IPC if used.
+-keepclassmembers class * implements java.io.Serializable {
+    static final long serialVersionUID;
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    !static !transient <fields>;
+    private void writeObject(java.io.ObjectOutputStream);
+    private void readObject(java.io.ObjectInputStream);
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}

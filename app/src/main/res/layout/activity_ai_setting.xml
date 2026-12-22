@@ -14,7 +14,7 @@
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?colorForeground"
+        android:background="?attr/colorForeground"
         app:srlEnablePureScrollMode="true">
 
         <ScrollView
@@ -43,7 +43,7 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:text="@string/enable_ai_title"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -56,7 +56,7 @@
                         android:layout_marginEnd="32dp"
                         android:layout_toStartOf="@+id/sc_enable_ai"
                         android:text="@string/enable_ai_desc"
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -85,7 +85,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/ai_provider"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -95,7 +95,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="DeepSeek" />
 
@@ -104,7 +104,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -126,7 +126,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/ai_api_key"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -136,7 +136,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text="***"
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="***" />
 
@@ -145,7 +145,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>
@@ -167,7 +167,7 @@
                         android:layout_weight="1"
                         android:singleLine="true"
                         android:text="@string/ai_model"
-                        android:textColor="?colorTextSurface"
+                        android:textColor="?attr/colorTextSurface"
                         android:textSize="@dimen/text_content" />
 
                     <TextView
@@ -177,7 +177,7 @@
                         android:layout_marginEnd="5dp"
                         android:singleLine="true"
                         android:text=""
-                        android:textColor="?colorTextThird"
+                        android:textColor="?attr/colorTextThird"
                         android:textSize="@dimen/text_notes"
                         tools:text="deepseek" />
 
@@ -186,7 +186,7 @@
                         android:layout_height="16dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_enter"
-                        android:tint="?colorIconThird"
+                        android:tint="?attr/colorIconThird"
                         tools:ignore="UseAppTint" />
 
                 </LinearLayout>

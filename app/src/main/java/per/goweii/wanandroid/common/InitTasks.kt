@@ -5,24 +5,24 @@ import android.app.Application
 import android.os.Bundle
 import com.scwang.smart.refresh.footer.ClassicsFooter
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
-import per.goweii.basic.core.CoreInit
-import per.goweii.basic.utils.AsyncInitTask
-import per.goweii.basic.utils.SyncInitTask
-import per.goweii.basic.utils.listener.SimpleCallback
+import per.goweii.core.CoreInit
+import per.goweii.core.util.AsyncInitTask
+import per.goweii.core.util.SyncInitTask
+import per.goweii.core.util.listener.SimpleCallback
 import per.goweii.ponyo.crash.Crash
 import per.goweii.rxhttp.core.RxHttp
 import per.goweii.swipeback.SwipeBack
 import per.goweii.swipeback.SwipeBackDirection
-import per.goweii.wanandroid.db.WanDb
-import per.goweii.wanandroid.http.RxHttpRequestSetting
-import per.goweii.wanandroid.http.WanCache
-import per.goweii.wanandroid.module.main.activity.CrashActivity
+import per.goweii.wanandroid.data.remote.RxHttpRequestSetting
+import per.goweii.wanandroid.data.remote.WanCache
+import per.goweii.wanandroid.feature.main.activity.CrashActivity
 import per.goweii.wanandroid.utils.ConfigUtils
 import per.goweii.wanandroid.utils.CookieUtils
 import per.goweii.wanandroid.utils.DarkModeUtils
 import per.goweii.wanandroid.utils.GrayFilterHelper
 import per.goweii.wanandroid.utils.UserUtils
-import per.goweii.wanandroid.utils.web.cache.ReadingModeManager
+import per.goweii.wanandroid.core.web.cache.ReadingModeManager
+import per.goweii.wanandroid.db.WanDb
 import per.goweii.wanandroid.widget.refresh.ShiciRefreshHeader
 
 /**

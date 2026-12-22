@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="10dp"
-    tools:background="?colorForeground"
+    tools:background="?attr/colorForeground"
     tools:layout_width="100dp">
 
     <per.goweii.percentimageview.percentimageview.PercentImageView
@@ -17,7 +17,7 @@
         android:gravity="center"
         android:padding="10dp"
         android:src="@drawable/ic_share_article"
-        android:tint="?colorIconMain" />
+        android:tint="?attr/colorIconMain" />
 
     <TextView
         android:layout_width="match_parent"
@@ -25,7 +25,7 @@
         android:layout_marginTop="8dp"
         android:gravity="center"
         android:singleLine="true"
-        android:textColor="?colorTextThird"
+        android:textColor="?attr/colorTextThird"
         android:textSize="@dimen/text_notes"
         tools:text="@string/open_it_in_a_browser" />
 

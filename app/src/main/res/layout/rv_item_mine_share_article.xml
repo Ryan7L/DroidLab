@@ -17,12 +17,12 @@
             android:id="@+id/tv_delete"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?colorStriking"
+            android:background="?attr/colorStriking"
             android:gravity="center"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/delete"
-            android:textColor="?colorTextInvert"
+            android:textColor="?attr/colorTextInvert"
             android:textSize="@dimen/text_content" />
 
     </LinearLayout>

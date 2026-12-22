@@ -22,7 +22,7 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextSecond"
+        android:textColor="?attr/colorTextSecond"
         android:textSize="@dimen/text_content"
         tools:text="@string/follow_the_system" />
 
@@ -34,7 +34,7 @@
         android:layout_marginTop="5dp"
         android:includeFontPadding="false"
         android:lineSpacingExtra="0dp"
-        android:textColor="?colorTextThird"
+        android:textColor="?attr/colorTextThird"
         android:textSize="@dimen/text_auxiliary"
         tools:text="@string/follow_the_system" />
 

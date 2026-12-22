@@ -2,9 +2,9 @@ package per.goweii.wanandroid.utils
 
 import android.content.Context
 import android.net.Uri
-import per.goweii.wanandroid.module.main.activity.ArticleActivity
-import per.goweii.wanandroid.module.main.activity.WebActivity
-import per.goweii.wanandroid.module.main.model.ArticleBean
+import per.goweii.wanandroid.feature.main.activity.ArticleActivity
+import per.goweii.wanandroid.feature.main.activity.WebActivity
+import per.goweii.wanandroid.feature.main.model.ArticleBean
 import androidx.core.net.toUri
 
 /**

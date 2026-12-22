@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="@dimen/action_bar_height"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="?colorMainOrSurface"
+    android:background="?attr/colorMainOrSurface"
     android:orientation="horizontal">
 
     <per.goweii.actionbarex.common.ActionIconView
@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:padding="@dimen/basic_ui_action_bar_icon_padding"
         android:src="@drawable/ic_back"
-        android:tint="?colorOnMainOrSurface" />
+        android:tint="?attr/colorOnMainOrSurface" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -30,15 +30,15 @@
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/margin_def"
             android:layout_weight="1"
-            android:background="?colorTransparent"
+            android:background="?attr/colorTransparent"
             android:ellipsize="end"
             android:singleLine="true"
             android:maxLines="1"
             android:hint="@string/use_spaces_to_separate_multiple_keywords"
             android:imeOptions="actionSearch"
             android:lines="1"
-            android:textColor="?colorOnMainOrSurface"
-            android:textColorHint="?colorOnMainOrSurfaceAlpha"
+            android:textColor="?attr/colorOnMainOrSurface"
+            android:textColorHint="?attr/colorOnMainOrSurfaceAlpha"
             android:textSize="@dimen/text_content" />
 
         <per.goweii.actionbarex.common.ActionIconView
@@ -51,7 +51,7 @@
             android:alpha="0.8"
             android:padding="8dp"
             android:src="@drawable/ic_remove"
-            android:tint="?colorOnMainOrSurface" />
+            android:tint="?attr/colorOnMainOrSurface" />
 
     </LinearLayout>
 
@@ -63,6 +63,6 @@
         android:layout_marginEnd="@dimen/basic_ui_action_bar_icon_margin"
         android:padding="@dimen/basic_ui_action_bar_icon_padding"
         android:src="@drawable/ic_search"
-        android:tint="?colorOnMainOrSurface" />
+        android:tint="?attr/colorOnMainOrSurface" />
 
 </LinearLayout>

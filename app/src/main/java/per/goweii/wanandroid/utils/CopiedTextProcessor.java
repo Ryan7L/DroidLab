@@ -8,9 +8,9 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import per.goweii.basic.utils.LogUtils;
-import per.goweii.basic.utils.Utils;
-import per.goweii.wanandroid.utils.wanpwd.WanPwdParser;
+import per.goweii.core.util.LogUtils;
+import per.goweii.core.util.Utils;
+import per.goweii.wanandroid.core.wanpwd.WanPwdParser;
 
 /**
  * @author CuiZhen

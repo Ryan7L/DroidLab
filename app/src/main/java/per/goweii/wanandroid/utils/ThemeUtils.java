@@ -10,13 +10,13 @@ import androidx.annotation.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.basic.utils.SPUtils;
+import per.goweii.core.util.SPUtils;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.module.main.activity.MainActivity;
-import per.goweii.wanandroid.module.main.activity.theme.MainActivityGold;
-import per.goweii.wanandroid.module.main.activity.theme.MainActivityGreen;
-import per.goweii.wanandroid.module.main.activity.theme.MainActivityPink;
-import per.goweii.wanandroid.module.main.activity.theme.MainActivityRed;
+import per.goweii.wanandroid.feature.main.activity.MainActivity;
+import per.goweii.wanandroid.feature.main.activity.theme.MainActivityGold;
+import per.goweii.wanandroid.feature.main.activity.theme.MainActivityGreen;
+import per.goweii.wanandroid.feature.main.activity.theme.MainActivityPink;
+import per.goweii.wanandroid.feature.main.activity.theme.MainActivityRed;
 
 public class ThemeUtils {
     private static final String THEME_NAME_RED = "red";

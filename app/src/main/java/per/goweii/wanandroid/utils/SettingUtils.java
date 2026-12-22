@@ -8,11 +8,11 @@ import com.google.gson.reflect.TypeToken;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.basic.utils.SPUtils;
-import per.goweii.wanandroid.module.explore.DailyNewsPlatform;
-import per.goweii.wanandroid.module.mine.model.HostEntity;
-import per.goweii.wanandroid.utils.ai.DeepSeek;
-import per.goweii.wanandroid.utils.web.HostInterceptUtils;
+import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.feature.explore.DailyNewsPlatform;
+import per.goweii.wanandroid.feature.mine.model.HostEntity;
+import per.goweii.wanandroid.core.ai.DeepSeek;
+import per.goweii.wanandroid.core.web.HostInterceptUtils;
 
 /**
  * @author CuiZhen

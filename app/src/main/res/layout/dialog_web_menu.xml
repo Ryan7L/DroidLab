@@ -15,7 +15,7 @@
         android:layout_marginBottom="@dimen/margin_common"
         android:alpha="0.3"
         android:gravity="center"
-        android:textColor="?colorTextSecond"
+        android:textColor="?attr/colorTextSecond"
         android:textSize="@dimen/text_notes"
         android:visibility="gone"
         tools:text="@string/this_webpage_is_provided_by"
@@ -42,7 +42,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_share"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -50,7 +50,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/share"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -72,7 +72,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_share_article"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -80,7 +80,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/share_to_square"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -102,7 +102,7 @@
                 android:gravity="center"
                 android:padding="13dp"
                 android:src="@drawable/ic_collect"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:id="@+id/dialog_web_menu_tv_collect"
@@ -111,7 +111,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/collect"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -133,7 +133,7 @@
                 android:gravity="center"
                 android:padding="13dp"
                 android:src="@drawable/ic_read_later"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -141,7 +141,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/bookmark"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -169,7 +169,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_browser"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -177,7 +177,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/open_it_in_a_browser"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -199,7 +199,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_listen"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -207,7 +207,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/listen"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -229,7 +229,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_http_interrupt"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:id="@+id/dialog_web_menu_tv_interrupt"
@@ -238,7 +238,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/web_blocking"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -260,7 +260,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_setting"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -268,7 +268,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/settings"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -296,7 +296,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_home"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -304,7 +304,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/back_to_the_home_page"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -326,7 +326,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_refresh"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -334,7 +334,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/refresh"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -357,7 +357,7 @@
                 android:padding="12dp"
                 android:rotation="90"
                 android:src="@drawable/ic_go_left"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -365,7 +365,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/back_to_top"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -387,7 +387,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:src="@drawable/ic_exit"
-                android:tint="?colorIconSurface" />
+                android:tint="?attr/colorIconSurface" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -395,7 +395,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/exit"
-                android:textColor="?colorTextSurface"
+                android:textColor="?attr/colorTextSurface"
                 android:textSize="@dimen/text_notes" />
 
         </LinearLayout>
@@ -406,7 +406,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/line_thin"
         android:layout_marginTop="@dimen/round_radius"
-        android:background="?colorLine" />
+        android:background="?attr/colorLine" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -419,7 +419,7 @@
             android:background="@drawable/bg_press_color_surface"
             android:padding="16dp"
             android:src="@drawable/ic_close"
-            android:tint="?colorIconSurface"
+            android:tint="?attr/colorIconSurface"
             tools:ignore="UseAppTint" />
 
         <LinearLayout
@@ -438,7 +438,7 @@
 <!--                    android:layout_gravity="center"-->
 <!--                    android:padding="16dp"-->
 <!--                    android:src="@drawable/ic_share"-->
-<!--                    android:tint="?colorIconSurface"-->
+<!--                    android:tint="?attr/colorIconSurface"-->
 <!--                    tools:ignore="UseAppTint" />-->
 
 <!--            </FrameLayout>-->
@@ -460,7 +460,7 @@
 <!--                    android:layout_gravity="center"-->
 <!--                    android:padding="16dp"-->
 <!--                    android:src="@drawable/ic_setting"-->
-<!--                    android:tint="?colorIconSurface"-->
+<!--                    android:tint="?attr/colorIconSurface"-->
 <!--                    tools:ignore="UseAppTint" />-->
 
 <!--            </FrameLayout>-->

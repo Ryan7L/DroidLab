@@ -9,6 +9,10 @@
     <color name="theme_green_color_accent">#C8A753</color>
     <color name="theme_green_color_assist">#73a3f5</color>
 
+    <style name="AppTheme.Main.Green">
+        <item name="android:windowBackground">@drawable/splash_bg</item>
+    </style>
+
     <style name="ThemeGreen">
         <item name="colorPrimary">@color/theme_green_color_primary</item>
         <item name="colorAccent">@color/theme_green_color_primary</item>

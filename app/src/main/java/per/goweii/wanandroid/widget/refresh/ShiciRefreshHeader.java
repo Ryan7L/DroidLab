@@ -19,8 +19,8 @@ import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.constant.RefreshState;
 import com.scwang.smart.refresh.layout.simple.SimpleComponent;
 
-import per.goweii.basic.utils.ResUtils;
-import per.goweii.basic.utils.display.DisplayInfoUtils;
+import per.goweii.core.util.ResUtils;
+import per.goweii.core.util.display.DisplayInfoUtils;
 import per.goweii.wanandroid.R;
 
 public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader {
