@@ -11,14 +11,14 @@ import androidx.viewbinding.ViewBinding;
 
 import java.io.File;
 
-import per.goweii.anypermission.AnyPermission;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.base.BasePresenter;
-import per.goweii.core.util.LogUtils;
 import per.goweii.wanandroid.common.WanApp;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.permission.PermissionUtils;
 import per.goweii.wanandroid.core.theme.LauncherIconManager;
 import per.goweii.wanandroid.core.theme.Skin;
+import per.goweii.wanandroid.core.util.DownloadUtils;
+import per.goweii.wanandroid.core.util.LogUtils;
 
 public class InstallApkActivity extends BaseActivity<BasePresenter, ViewBinding> {
     private static final String APK_PATH = "apk_path";
@@ -30,6 +30,7 @@ public class InstallApkActivity extends BaseActivity<BasePresenter, ViewBinding>
     }
 
     private File apkFile;
+    private boolean hasRequestedInstall = false;
 
     @Nullable
     @Override
@@ -63,29 +64,34 @@ public class InstallApkActivity extends BaseActivity<BasePresenter, ViewBinding>
     @Override
     protected void onResume() {
         super.onResume();
-        if (!apkFile.exists()) {
+        if (apkFile == null || !apkFile.exists()) {
             finish();
             return;
         }
-        AnyPermission.with(this)
-                .install(apkFile)
-                .request(new RequestListener() {
-                    @Override
-                    public void onSuccess() {
-                        LogUtils.d("LauncherIconManager", "installApk");
-                        LauncherIconManager.setInstallationPending(true);
-                        if (!LauncherIconManager.isDefault(getApplicationContext())) {
-                            WanApp.finishAllActivity();
-                            LauncherIconManager.update(getApplicationContext(), Skin.DEFAULT);
-                            InstallApkActivity.start(InstallApkActivity.this, apkFile);
-                        }
-                    }
+        if (hasRequestedInstall) {
+            return;
+        }
+        hasRequestedInstall = true;
+        PermissionUtils.requestInstallPackages(this, new PermissionUtils.PermissionCallback() {
+            @Override
+            public void onGranted() {
+                LogUtils.d("LauncherIconManager", "installApk");
+                LauncherIconManager.setInstallationPending(true);
+                if (!LauncherIconManager.isDefault(getApplicationContext())) {
+                    WanApp.finishAllActivity();
+                    LauncherIconManager.update(getApplicationContext(), Skin.DEFAULT);
+                    InstallApkActivity.start(InstallApkActivity.this, apkFile);
+                } else {
+                    DownloadUtils.installApk(InstallApkActivity.this, apkFile);
+                    finish();
+                }
+            }
 
-                    @Override
-                    public void onFailed() {
-                        LauncherIconManager.setInstallationPending(false);
-                        finish();
-                    }
-                });
+            @Override
+            public void onDenied() {
+                LauncherIconManager.setInstallationPending(false);
+                finish();
+            }
+        });
     }
 }

@@ -15,7 +15,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
-import per.goweii.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.feature.book.model.BookChapterBean;
 

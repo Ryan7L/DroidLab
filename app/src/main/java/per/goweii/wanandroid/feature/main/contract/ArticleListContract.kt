@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.main.contract
 
-import per.goweii.core.base.BasePresenter
-import per.goweii.core.base.BaseView
+import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.wanandroid.core.base.BaseView
 
 /**
  * @author CuiZhen

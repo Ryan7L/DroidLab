@@ -22,12 +22,12 @@ import androidx.core.view.updatePadding
 import com.google.android.gms.ads.AdSize
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.guide.GuideLayer
-import per.goweii.core.base.BaseActivity
-import per.goweii.core.ui.toast.ToastMaker
-import per.goweii.core.theme.themeColor
-import per.goweii.core.util.ResUtils
-import per.goweii.core.util.ext.invisible
-import per.goweii.core.util.ext.visible
+import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.util.ResUtils
+import per.goweii.wanandroid.core.util.ext.invisible
+import per.goweii.wanandroid.core.util.ext.visible
 import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
@@ -152,12 +152,6 @@ class ArticleActivity : BaseActivity<ArticlePresenter, ActivityArticleBinding>()
             presenter.collected = it.getBooleanExtra("collected", false)
             presenter.userName = it.getStringExtra("user_name") ?: ""
             presenter.userId = it.getIntExtra("user_id", 0)
-        }
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            binding.root.updatePadding(bottom = b)
-            insets
         }
 
         switchCollectView(false)

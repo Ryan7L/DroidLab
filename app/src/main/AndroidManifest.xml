@@ -6,6 +6,12 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
     <uses-permission
         android:name="${REQUEST_INSTALL_PACKAGES_PERMISSION}"
         tools:node="replace" />
@@ -250,6 +256,16 @@
         <receiver
             android:name=".core.tts.TtsNotificationReceiver"
             android:exported="false" />
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="per.goweii.refactory.startup.AppStartupInitializer"
+                android:value="androidx.startup" />
+        </provider>
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -1,0 +1,93 @@
+package per.goweii.refactory.di
+
+import android.app.Application
+import androidx.startup.AppInitializer
+import per.goweii.refactory.auth.AuthManager
+import per.goweii.refactory.data.remote.ApiManager
+import per.goweii.refactory.data.remote.api.DeveloperApi
+import per.goweii.refactory.data.remote.api.PoetryApi
+import per.goweii.refactory.data.remote.api.TrendingApi
+import per.goweii.refactory.data.remote.api.WanApi
+import per.goweii.refactory.data.repository.HomeRepository
+import per.goweii.refactory.data.repository.MineRepository
+import per.goweii.refactory.data.repository.PoetryRepository
+import per.goweii.refactory.data.repository.ReadLaterRepository
+import per.goweii.refactory.data.repository.ReadRecordRepository
+import per.goweii.refactory.data.repository.TutorialRepository
+import per.goweii.refactory.network.NetworkConfig
+import per.goweii.refactory.network.NetworkMonitor
+import per.goweii.refactory.network.RetrofitClient
+import per.goweii.refactory.startup.NetworkInitializer
+import per.goweii.refactory.startup.NetworkMonitorInitializer
+import per.goweii.refactory.web.wan.reader.WanArticleStore
+import per.goweii.refactory.web.wan.reader.WanReaderRepository
+import per.goweii.refactory.web.wan.reader.rules.WanReaderRuleRegistry
+import per.goweii.refactory.web.wan.reader.rules.WanReaderRuleStore
+
+/**
+ * 轻量手动依赖注入容器（零反射、零额外编译插件，单模块内统一装配全部核心依赖）。
+ *
+ * 所有组件均按需惰性初始化，冷启动零额外阻塞；单元测试可直接通过构造参数替换任意依赖。
+ */
+class AppContainer(
+    private val application: Application,
+) {
+    val networkMonitor: NetworkMonitor by lazy {
+        AppInitializer.getInstance(application)
+            .initializeComponent(NetworkMonitorInitializer::class.java)
+    }
+
+    val retrofitClient: RetrofitClient by lazy {
+        AppInitializer.getInstance(application)
+            .initializeComponent(NetworkInitializer::class.java)
+    }
+
+    val wanApi: WanApi get() = ApiManager.wanApi
+    val poetryApi: PoetryApi get() = ApiManager.poetryApi
+    val trendingApi: TrendingApi get() = ApiManager.trendingApi
+    val developerApi: DeveloperApi get() = ApiManager.developerApi
+
+    val authManager: AuthManager by lazy {
+        retrofitClient
+        AuthManager.getInstance()
+    }
+
+    val homeRepository: HomeRepository by lazy {
+        HomeRepository(wanApi = wanApi, developerApi = developerApi)
+    }
+
+    val mineRepository: MineRepository by lazy {
+        MineRepository(authManager = authManager, wanApi = wanApi)
+    }
+
+    val poetryRepository: PoetryRepository by lazy {
+        retrofitClient
+        val tokenManager = checkNotNull(NetworkConfig.getInstance().tokenManager) {
+            "TokenManager must be configured in NetworkInitializer"
+        }
+        PoetryRepository(poetryApi = poetryApi, tokenManager = tokenManager)
+    }
+
+    val tutorialRepository: TutorialRepository by lazy {
+        TutorialRepository(wanApi = wanApi)
+    }
+
+    val readLaterRepository: ReadLaterRepository by lazy {
+        ReadLaterRepository()
+    }
+
+    val readRecordRepository: ReadRecordRepository by lazy {
+        ReadRecordRepository()
+    }
+
+    val readerRuleRegistry: WanReaderRuleRegistry by lazy {
+        WanReaderRuleRegistry(store = WanReaderRuleStore(application))
+    }
+
+    val readerRepository: WanReaderRepository by lazy {
+        WanReaderRepository(
+            store = WanArticleStore(application),
+            ruleRegistry = readerRuleRegistry,
+        )
+    }
+}

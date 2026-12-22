@@ -5,10 +5,10 @@ import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import per.goweii.actionbarex.common.ActionIconView
-import per.goweii.core.adapter.FixedFragmentPagerAdapter
-import per.goweii.core.base.BaseActivity
-import per.goweii.core.base.BasePresenter
-import per.goweii.core.base.BaseView
+import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.wanandroid.core.base.BaseView
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.databinding.ActivityMessageBinding
 import per.goweii.wanandroid.feature.mine.fragment.MessageReadedFragment

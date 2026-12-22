@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.feature.main.view;
 
-import per.goweii.core.base.BaseView;
+import per.goweii.wanandroid.core.base.BaseView;
 import per.goweii.wanandroid.data.local.model.ReadLaterModel;
 import per.goweii.wanandroid.feature.main.model.CollectArticleEntity;
 

@@ -16,8 +16,8 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.base.BasePresenter;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.base.BasePresenter;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.ActivityOpenBinding;
 import per.goweii.wanandroid.feature.mine.model.OpenEntity;

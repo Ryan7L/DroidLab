@@ -4,10 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
 import androidx.recyclerview.widget.LinearLayoutManager
-import per.goweii.core.base.BaseActivity
-import per.goweii.core.base.BasePresenter
-import per.goweii.core.l10n.L10nManager
-import per.goweii.core.util.LogUtils
+import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.wanandroid.core.l10n.L10nManager
+import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.core.recreate_anim.RecreateAnimation
 import per.goweii.wanandroid.databinding.ActivityLanguageBinding
 import per.goweii.wanandroid.feature.mine.adapter.LanguageAdapter

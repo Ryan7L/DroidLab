@@ -13,7 +13,7 @@ import androidx.annotation.NonNull;
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.widget.SwipeLayout;
-import per.goweii.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.web.HostInterceptUtils;
 import per.goweii.wanandroid.feature.mine.activity.HostInterruptActivity;

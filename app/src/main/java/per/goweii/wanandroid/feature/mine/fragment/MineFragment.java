@@ -18,8 +18,8 @@ import com.scwang.smart.refresh.layout.simple.SimpleMultiListener;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.utils.SmartRefreshUtils;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.util.SmartRefreshUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Config;
 import per.goweii.wanandroid.databinding.FragmentMineBinding;

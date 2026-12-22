@@ -8,8 +8,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import per.goweii.core.base.BaseActivity
-import per.goweii.core.theme.themeColor
+import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
 import per.goweii.wanandroid.databinding.ActivityBookDetailsBinding

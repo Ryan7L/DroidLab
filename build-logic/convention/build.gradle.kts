@@ -11,6 +11,5 @@ java {
 
 dependencies {
     implementation(libs.android.gradlePlugin)
-    implementation(libs.android.legacy.kapt.gradlePlugin)
     implementation(libs.kotlin.gradlePlugin)
 }

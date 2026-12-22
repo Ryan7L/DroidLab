@@ -12,9 +12,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
 
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.mvp.MvpPresenter;
-import per.goweii.core.util.LogUtils;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.mvp.MvpPresenter;
+import per.goweii.wanandroid.core.util.LogUtils;
 import per.goweii.swipeback.SwipeBackAbility;
 import per.goweii.swipeback.SwipeBackDirection;
 import per.goweii.wanandroid.common.WanApp;

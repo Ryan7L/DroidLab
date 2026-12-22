@@ -11,12 +11,12 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.InputMethodUtils;
-import per.goweii.core.util.LogUtils;
-import per.goweii.core.util.listener.OnClickListener2;
-import per.goweii.core.util.listener.SimpleTextWatcher;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.InputMethodUtils;
+import per.goweii.wanandroid.core.util.LogUtils;
+import per.goweii.wanandroid.core.util.listener.OnClickListener2;
+import per.goweii.wanandroid.core.util.listener.SimpleTextWatcher;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.web.WebHolder;

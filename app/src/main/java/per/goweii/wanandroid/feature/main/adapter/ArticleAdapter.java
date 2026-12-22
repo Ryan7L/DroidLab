@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import per.goweii.core.util.StringUtils;
-import per.goweii.core.util.listener.OnClickListener2;
+import per.goweii.wanandroid.core.util.StringUtils;
+import per.goweii.wanandroid.core.util.listener.OnClickListener2;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.web.cache.HtmlCacheManager;
 import per.goweii.wanandroid.databinding.RvItemArticleAdBinding;

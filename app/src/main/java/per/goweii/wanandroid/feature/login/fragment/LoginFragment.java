@@ -9,9 +9,9 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.InputMethodUtils;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.InputMethodUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.FragmentLoginBinding;
 import per.goweii.wanandroid.event.LoginEvent;

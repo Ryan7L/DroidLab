@@ -1,27 +1,20 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorSet
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
 import per.goweii.anylayer.Layer
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
-import per.goweii.core.permission.PermissionUtils
-import per.goweii.core.ui.toast.ToastMaker
-import per.goweii.core.util.ShareUtils
-import per.goweii.core.util.bitmap.BitmapUtils
+import per.goweii.wanandroid.core.permission.PermissionUtils
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.ShareUtils
+import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.R
 
 class CardShareDialog(
@@ -29,9 +22,6 @@ class CardShareDialog(
         private var layoutId: Int,
         private var bindData: (View) -> Unit
 ) : DialogLayer(context), Layer.AnimatorCreator {
-    private val reqCodePermission = 99
-    private var runtimeRequester: RuntimeRequester? = null
-    private var permissionFragment: PermissionFragment? = null
 
     init {
         setContentView(R.layout.dialog_card_share)
@@ -97,7 +87,6 @@ class CardShareDialog(
         super.onDetach()
         val fl_card = requireView<ViewGroup>(R.id.dialog_card_share_ll_card)
         fl_card.removeAllViews()
-        permissionFragment?.removeFromActivity(activity)
     }
 
     private fun createCardBitmap(): Bitmap? {
@@ -115,8 +104,8 @@ class CardShareDialog(
     }
 
     private fun saveBitmap(bitmap: Bitmap) {
-        runtimeRequester = PermissionUtils.request(object : RequestListener {
-            override fun onSuccess() {
+        PermissionUtils.requestStorage(activity, object : PermissionUtils.PermissionCallback {
+            override fun onGranted() {
                 if (BitmapUtils.saveGallery(bitmap, "wanandroid_app_" + System.currentTimeMillis())) {
                     ToastMaker.showShort(activity.getString(R.string.save_successful))
                 } else {
@@ -125,43 +114,10 @@ class CardShareDialog(
                 bitmap.recycle()
             }
 
-            override fun onFailed() {
+            override fun onDenied() {
                 ToastMaker.showShort(activity.getString(R.string.authorization_failed))
                 bitmap.recycle()
             }
-        }, activity, reqCodePermission, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        permissionFragment = PermissionFragment.findOrAddToActivity(activity)
-        permissionFragment?.onActivityResult = {
-            runtimeRequester?.onActivityResult(it)
-        }
-    }
-
-    private class PermissionFragment : Fragment() {
-        var onActivityResult: ((requestCode: Int) -> Unit)? = null
-
-        companion object {
-            fun findOrAddToActivity(activity: Activity): PermissionFragment {
-                activity as AppCompatActivity
-                activity.supportFragmentManager.findFragmentByTag(PermissionFragment::class.java.name)
-                        ?.let { return it as PermissionFragment }
-                return PermissionFragment().also { fg ->
-                    activity.supportFragmentManager.beginTransaction().apply {
-                        add(fg, PermissionFragment::class.java.name)
-                    }.commitNowAllowingStateLoss()
-                }
-            }
-        }
-
-        fun removeFromActivity(activity: Activity) {
-            activity as AppCompatActivity
-            activity.supportFragmentManager.beginTransaction().apply {
-                remove(this@PermissionFragment)
-            }.commitNowAllowingStateLoss()
-        }
-
-        override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-            super.onActivityResult(requestCode, resultCode, data)
-            onActivityResult?.invoke(requestCode)
-        }
+        })
     }
 }

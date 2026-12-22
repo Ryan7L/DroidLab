@@ -7,7 +7,6 @@ import java.util.Properties
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.parcelize")
-    id("com.android.legacy-kapt")
 }
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -69,7 +68,6 @@ android {
 
     buildFeatures {
         viewBinding = true
-        dataBinding = true
         buildConfig = true
     }
 
@@ -146,10 +144,12 @@ android {
 }
 
 dependencies {
-    "implementation"(project(":core"))
     "implementation"(libs.findLibrary("androidx-core").get())
     "implementation"(libs.findLibrary("androidx-core-ktx").get())
+    "implementation"(libs.findLibrary("androidx-activity-ktx").get())
+    "implementation"(libs.findLibrary("androidx-fragment-ktx").get())
     "implementation"(libs.findLibrary("kotlin-reflect").get())
     "implementation"(libs.findLibrary("kotlinx-coroutines-core").get())
     "implementation"(libs.findLibrary("kotlinx-coroutines-android").get())
+    "implementation"(libs.findLibrary("kotlinx-serialization-json").get())
 }

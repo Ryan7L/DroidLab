@@ -10,11 +10,11 @@ import androidx.annotation.Nullable;
 
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
-import per.goweii.core.adapter.FixedFragmentPagerAdapter;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.SoftInputHelper;
-import per.goweii.core.util.display.DisplayInfoUtils;
+import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.SoftInputHelper;
+import per.goweii.wanandroid.core.util.display.DisplayInfoUtils;
 import per.goweii.swipeback.SwipeBackAbility;
 import per.goweii.swipeback.SwipeBackDirection;
 import per.goweii.wanandroid.R;

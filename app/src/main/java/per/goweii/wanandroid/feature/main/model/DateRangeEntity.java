@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import per.goweii.core.base.BaseEntity;
+import per.goweii.wanandroid.core.base.BaseEntity;
 
 public class DateRangeEntity extends BaseEntity {
     private final Date from;

@@ -15,10 +15,10 @@ import androidx.annotation.Size
 import androidx.core.content.getSystemService
 import androidx.core.content.res.use
 import androidx.core.view.isVisible
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.OnLifecycleEvent
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import per.goweii.wanandroid.R
 
 @Suppress("DEPRECATION")
@@ -29,7 +29,7 @@ class ParallaxStackLayout @JvmOverloads constructor(
     private val gyroscopeSensor: Sensor? = sensorManager?.getDefaultSensor(Sensor.TYPE_ORIENTATION)
     private var sensorEventListener: SensorEventListener? = null
 
-    private var lifecycleObserver: LifecycleObserver? = null
+    private var lifecycleObserver: DefaultLifecycleObserver? = null
     private var lifecycle: Lifecycle? = null
         set(value) {
             lifecycleObserver?.let { field?.removeObserver(it) }
@@ -48,11 +48,8 @@ class ParallaxStackLayout @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        findActivity()?.let {
-            if (it is LifecycleOwner) {
-                lifecycle = it.lifecycle
-            }
-        }
+        val owner = findViewTreeLifecycleOwner() ?: (findActivity() as? LifecycleOwner)
+        lifecycle = owner?.lifecycle
         registerSensorIfNeeded()
     }
 
@@ -208,14 +205,12 @@ class ParallaxStackLayout @JvmOverloads constructor(
         }
     }
 
-    inner class LifecycleObserverImpl : LifecycleObserver {
-        @OnLifecycleEvent(Lifecycle.Event.ON_RESUME)
-        fun onResume() {
+    inner class LifecycleObserverImpl : DefaultLifecycleObserver {
+        override fun onResume(owner: LifecycleOwner) {
             isEnabled = true
         }
 
-        @OnLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-        fun onPause() {
+        override fun onPause(owner: LifecycleOwner) {
             isEnabled = false
         }
     }

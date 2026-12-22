@@ -1,51 +1,58 @@
 [versions]
 agp = "9.5.3"
 kotlin = "2.5.0"
-coroutines = "1.7.1"
+ksp = "2.3.16"
+coroutines = "1.11.0"
+kotlinxSerialization = "1.13.0"
 
 # AndroidX
-androidxCore = "1.10.1"
-androidxAppcompat = "1.7.1"
-androidxAnnotation = "1.9.1"
-androidxMultidex = "2.0.1"
-androidxLifecycle = "2.9.1"
+androidxCore = "1.20.0"
+androidxActivity = "1.13.1"
+androidxFragment = "1.9.2"
+androidxAppcompat = "1.8.0"
+androidxAnnotation = "1.11.0"
+androidxLifecycle = "2.11.1"
 androidxRoom = "2.8.5"
 androidxRecyclerview = "1.4.0"
+androidxViewpager2 = "1.1.0"
 androidxCardview = "1.0.0"
-androidxPalette = "1.0.0"
-androidxBiometric = "1.4.0-alpha04"
-androidxLocalbroadcastmanager = "1.1.0"
+androidxPalette = "1.1.0"
+androidxBiometric = "1.4.0"
 androidxStartup = "1.2.0"
-androidxWebkit = "1.14.0"
-sqliteJdbc = "3.34.0"
+androidxWebkit = "1.18.0"
+sqliteJdbc = "3.55.0.0"
 
 # Google / Material
-material = "1.0.0"
+material = "1.14.0"
 flexbox = "1.0.0"
 playServicesAds = "25.6.0"
 
-# Core / Legacy (pending refactor)
+# Networking, Serialization & Image Loading
+okhttp = "5.5.1"
+retrofit = "3.0.0"
+glide = "5.0.10"
+deviceCompat = "2.6"
+xxPermissions = "28.3"
+
+# Core / Legacy (pending full migration removal)
 eventbus = "3.3.1"
-gson = "2.8.5"
-okhttp = "3.11.0"
-glide = "4.11.0"
+gson = "2.15.0"
 rxHttp = "2.2.12"
-persistentCookieJar = "v1.0.1"
 disklrucache = "2.0.2"
 
 # UI & Widgets
 bravh = "2.9.50"
+bravh4 = "4.4.2"
 smartRefreshLayout = "2.0.3"
-anyPermission = "1.1.2"
 anyLayer = "5.0.0-alpha02"
 actionBarEx = "3.3.0"
 percentImageView = "1.0.2"
 roundedimageview = "2.3.0"
-circleimageview = "2.2.0"
+circleimageview = "3.1.0"
 cropImageView = "1.2.1"
-magicIndicator = "1.6.0"
+magicIndicator = "1.7.0"
 photoView = "2.1.3"
-materialProgressBar = "1.4.2"
+materialProgressBar = "1.6.1"
 banner = "1.4.10"
 revealLayout = "1.3.4"
 keyboardCompat = "1.0.0"
@@ -54,7 +61,7 @@ multiStateView = "1.3.2"
 swipeBack = "3.1.0-beta"
 lazyfragment = "1.1.2"
 heartView = "1.0.0"
-shadowLayout = "3.1.7"
+shadowLayout = "3.4.5"
 bounceScrollView = "1.5-androidx"
 consecutiveScroller = "4.6.4"
 
@@ -62,33 +69,44 @@ consecutiveScroller = "4.6.4"
 jsoup = "1.24.1"
 readability4j = "1.0.8"
 flexmark = "0.64.8"
+xlog = "1.11.1"
 ponyo = "1.0.0"
 codex = "1.0.0"
+
+# Testing
+junit = "4.13.2"
+robolectric = "4.18.1"
+androidxTestCore = "1.7.0"
+turbine = "1.2.1"
 
 [libraries]
 # Build Logic
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
-android-legacy-kapt-gradlePlugin = { module = "com.android.legacy-kapt:com.android.legacy-kapt.gradle.plugin", version.ref = "agp" }
+androidx-runner = { module = "androidx.test:runner", version.ref = "androidxTestCore" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 
-# Kotlin & Coroutines
+# Kotlin, Coroutines & Serialization
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 # AndroidX
 androidx-core = { module = "androidx.core:core", version.ref = "androidxCore" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
+androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidxActivity" }
+androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "androidxFragment" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidxAppcompat" }
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "androidxAnnotation" }
-androidx-multidex = { module = "androidx.multidex:multidex", version.ref = "androidxMultidex" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidxLifecycle" }
-androidx-lifecycle-compiler = { module = "androidx.lifecycle:lifecycle-compiler", version.ref = "androidxLifecycle" }
+androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidxLifecycle" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidxLifecycle" }
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidxRecyclerview" }
+androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "androidxViewpager2" }
 androidx-cardview = { module = "androidx.cardview:cardview", version.ref = "androidxCardview" }
 androidx-palette = { module = "androidx.palette:palette", version.ref = "androidxPalette" }
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "androidxBiometric" }
-androidx-localbroadcastmanager = { module = "androidx.localbroadcastmanager:localbroadcastmanager", version.ref = "androidxLocalbroadcastmanager" }
 androidx-startup = { module = "androidx.startup:startup-runtime", version.ref = "androidxStartup" }
 androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidxWebkit" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "androidxRoom" }
@@ -101,25 +119,31 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 flexbox = { module = "com.google.android:flexbox", version.ref = "flexbox" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
 
-# Core / Legacy (pending refactor)
-eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
-gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+# Networking, Image Loading & Permissions
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp-sse = { module = "com.squareup.okhttp3:okhttp-sse", version.ref = "okhttp" }
+okhttp-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+retrofit-converter-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
 glide-okhttp3 = { module = "com.github.bumptech.glide:okhttp3-integration", version.ref = "glide" }
+device-compat = { module = "com.github.getActivity:DeviceCompat", version.ref = "deviceCompat" }
+xxpermissions = { module = "com.github.getActivity:XXPermissions", version.ref = "xxPermissions" }
+
+# Core / Legacy (pending full migration removal)
+eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 rxhttp = { module = "com.github.goweii:RxHttp", version.ref = "rxHttp" }
-persistent-cookie-jar = { module = "com.github.franmontiel:PersistentCookieJar", version.ref = "persistentCookieJar" }
 disklrucache = { module = "com.jakewharton:disklrucache", version.ref = "disklrucache" }
 
 # UI & Widgets
 bravh = { module = "com.github.CymChad:BaseRecyclerViewAdapterHelper", version.ref = "bravh" }
+bravh4 = { module = "io.github.cymchad:BaseRecyclerViewAdapterHelper4", version.ref = "bravh4" }
 smart-refresh-kernel = { module = "com.scwang.smart:refresh-layout-kernel", version.ref = "smartRefreshLayout" }
 smart-refresh-header-classics = { module = "com.scwang.smart:refresh-header-classics", version.ref = "smartRefreshLayout" }
 smart-refresh-header-two-level = { module = "com.scwang.smart:refresh-header-two-level", version.ref = "smartRefreshLayout" }
 smart-refresh-footer-classics = { module = "com.scwang.smart:refresh-footer-classics", version.ref = "smartRefreshLayout" }
-any-permission = { module = "com.github.goweii:AnyPermission", version.ref = "anyPermission" }
 any-layer = { module = "com.github.goweii:AnyLayer", version.ref = "anyLayer" }
 action-bar-ex = { module = "com.github.goweii:ActionBarEx", version.ref = "actionBarEx" }
 percent-image-view = { module = "com.github.goweii:PercentImageView", version.ref = "percentImageView" }
@@ -145,6 +169,7 @@ consecutive-scroller = { module = "com.github.donkingliang:ConsecutiveScroller",
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 readability4j = { module = "net.dankito.readability4j:readability4j", version.ref = "readability4j" }
 flexmark-all = { module = "com.vladsch.flexmark:flexmark-all", version.ref = "flexmark" }
+xlog = { module = "com.elvishew:xlog", version.ref = "xlog" }
 ponyo-log = { module = "per.goweii.ponyo:ponyo-log", version.ref = "ponyo" }
 ponyo-crash = { module = "per.goweii.ponyo:ponyo-crash", version.ref = "ponyo" }
 codex-core = { module = "per.goweii.codex:core", version.ref = "codex" }
@@ -155,7 +180,21 @@ codex-decorator-frozen = { module = "per.goweii.codex:decorator-frozen", version
 codex-decorator-vibrate = { module = "per.goweii.codex:decorator-vibrate", version.ref = "codex" }
 codex-processor-zxing = { module = "per.goweii.codex:processor-zxing", version.ref = "codex" }
 
+# Testing
+junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+androidx-test-core-ktx = { module = "androidx.test:core-ktx", version.ref = "androidxTestCore" }
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+
 [bundles]
+retrofit = [
+    "retrofit",
+    "retrofit-converter-kotlinx-serialization",
+]
+xxpermissions = [
+    "device-compat",
+    "xxpermissions",
+]
 codex = [
     "codex-core",
     "codex-decorator-gesture",
@@ -175,5 +214,6 @@ smart-refresh = [
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-android-legacy-kapt = { id = "com.android.legacy-kapt", version.ref = "agp" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

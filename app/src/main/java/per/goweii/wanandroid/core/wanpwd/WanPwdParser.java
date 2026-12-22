@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import per.goweii.core.util.LogUtils;
+import per.goweii.wanandroid.core.util.LogUtils;
 import per.goweii.wanandroid.BuildConfig;
 
 /**

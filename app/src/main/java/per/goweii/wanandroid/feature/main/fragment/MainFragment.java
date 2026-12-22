@@ -17,9 +17,10 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.core.adapter.TabFragmentPagerAdapter;
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.base.BasePresenter;
+import per.goweii.wanandroid.core.adapter.TabFragmentPagerAdapter;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.FragmentMainBinding;
 import per.goweii.wanandroid.event.CloseSecondFloorEvent;
@@ -100,15 +101,7 @@ public class MainFragment extends BaseFragment<BasePresenter, FragmentMainBindin
         //bvef.setSimpleSize(8);
         //bvef.setVisualEffect(new RSBlurEffect(getContext(), 8));
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.flBottomBar, new OnApplyWindowInsetsListener() {
-            @NonNull
-            @Override
-            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
-                final int b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-                binding.flBottomBar.setPadding(0, 0, 0, b);
-                return insets;
-            }
-        });
+        EdgeToEdgeUtils.applyBottomSystemBarInset(binding.flBottomBar);
     }
 
     @NonNull

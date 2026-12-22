@@ -1,0 +1,188 @@
+# DroidLab 现代化重构详细计划
+
+> **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3（Phase 5 独立验证）+ 全面生命周期感知。
+>
+> **当前总进度**：✅ **Phase 0 ~ Phase 2 全部完成并编译验证通过** ｜ ⏳ 下一阶段：**Phase 3（`feature/question` 全链路试点 + BRVAH 4 公共文章组件）**
+
+---
+
+## 一、核心原则与节奏设计
+
+1. **先稳基线，再扩架构**：每个 Step 结束后都必须满足 **编译通过 + 真机/模拟器冒烟可用**，绝不把多个高风险替换混在同一步。
+2. **依赖升级分两批**：无强业务耦合的基建依赖在 Phase 1 一次性升完；强耦合旧库（`RxHttp`、`BRVAH 2`、`EventBus`、`Gson`、`LazyFragment`）随业务重构自然替换或退场。
+3. **工具类/管理类分 4 级重构**（避免提前重写待淘汰工具类）：
+   - **A 类（核心状态/业务管理类）**：在 Phase 2 底座期优先迁为 `AppContainer` 托管的 Store / Repository。
+   - **B 类（绑定旧库/旧架构的辅助类）**：在 Phase 3~4 随业务迁移自然淘汰。
+   - **C 类（死代码 & 被 Kotlin/KTX 淘汰类）**：Phase 1 先删零引用死代码，其余在转 Kotlin 过程中自然替换。
+   - **D 类（稳定纯函数工具类）**：放 Phase 6 按需整理为 Kotlin 扩展。
+4. **图片库（Glide → Coil 3）独立成专门阶段（Phase 5）**：与业务 MVVM 迁移解耦，逐场景做真机验证（列表、Banner、高斯模糊、大图进度、WebView 缓存、通知栏封面、硬件位图保存）后再移除 Glide。
+5. **Edge-to-Edge 渐进式兼容策略（方案 A）**：
+   - **过渡期统一默认行为**：新基类 `per.goweii.refactory.base.BaseActivity` 默认 `enableEdgeToEdgeByDefault = false` + `applyDefaultBottomSystemBarInset = true`（通过 `EdgeToEdgeUtils.applyBottomSystemBarInset` 为根布局自动叠加底部系统导航栏高度），与旧 `BaseActivity.java` 行为 100% 对齐——既避免在 Android 7~14 上与现有 `ActionBarEx` 顶栏/状态栏图标色冲突，又确保在 Android 15~17（`targetSdk = 37` 强制边到边）下底栏不遮挡内容。
+   - **单页按需开启**：已移除 `ActionBarEx`、改用 `MaterialToolbar` 或全屏自定义顶栏的新页面，重写 `enableEdgeToEdgeByDefault = true`，在 `applyInsets()` 中显式适配 `statusBars` / `navigationBars` / `ime` 并按当前皮肤顶栏亮度配置 `SystemBarStyle`。
+   - **自定义底栏/全屏页**：如 `MainActivity`、`WebActivity`、`ScanActivity` 等重写 `applyDefaultBottomSystemBarInset = false`，将底部安全边距加在具体底栏或内容容器上。
+   - **终态切换**：待 Phase 6 全面替换掉 `ActionBarEx` 后，再将新 `BaseActivity.enableEdgeToEdgeByDefault` 统一切换为 `true`。
+
+---
+
+## 二、目标架构与模块结构
+
+```mermaid
+flowchart TD
+    STARTUP["Jetpack App Startup DAG (AppStartupInitializer)"]
+    UI["View 层 (XML + ViewBinding + BRVAH 4)"]
+    VM["ViewModel 层 (BaseViewModel + StateFlow / SharedFlow)"]
+    BUS["全局状态/事件中心 (AuthManager / AppEventBus)"]
+    REPO["Repository 层 (Home / Mine / Poetry / Tutorial / ReadLater / ReadRecord)"]
+    NET["Remote (Retrofit 3 + OkHttp 5 + kotlinx.serialization + PersistentCookieJar)"]
+    DB["Local (Room KSP suspend/Flow + SharedPrefsHelper)"]
+    DI["AppContainer (轻量手动 DI + viewModelFactory)"]
+
+    STARTUP --> NET
+    STARTUP --> BUS
+    UI -- "用户操作" --> VM
+    VM -- "collectWhenStarted / repeatOnLifecycle" --> UI
+    VM --> REPO
+    VM --> BUS
+    REPO --> NET
+    REPO --> DB
+    REPO --> BUS
+    DI -. 注入 .-> VM
+    DI -. 注入 .-> REPO
+```
+
+### 模块结构
+- [x] `:app`：主应用模块（含旧 `per.goweii.wanandroid.*` 与新底座 `per.goweii.refactory.*`，渐进迁移完成后统一收口）
+- [x] `:refresh-layout-kernel`：纯 Kotlin 刷新布局内核（已导入并迁移 `rules.keep`，待 Phase 4 迁移旧 SmartRefreshLayout 时接入 `:app`）
+- [x] `:refresh-layout-ktx`：刷新布局协程/Flow 扩展（已导入并迁移 `rules.keep`，待接入 `:app`）
+- [x] `:web-core`：现代 WebView 与阅读模式核心模块（已导入、迁移 `rules.keep` 并接入 `:app`，供 `per.goweii.refactory.web.wan.*` 使用）
+
+---
+
+## 三、Phase 0：构建基建与基础替换 ✅（已完成）
+
+- [x] **Step 0.1 Gradle 与构建基建**：Kotlin DSL + `gradle/libs.versions.toml` + `build-logic`；AGP `9.5.3` / Gradle `9.6.0` / Kotlin `2.5.0` / JDK 17 / `minSdk = 24` / `compileSdk = 37`。
+- [x] **Step 0.2 单模块整理与资源规范化**：完成主题/皮肤切换（DayNight + 5 套皮肤）、默认简体中文多语言规范化、AGP 9.3+ `src/main/keepRules/rules.keep` 迁移；彻底移除 ButterKnife 与 `dataBinding`，全量 ViewBinding。
+- [x] **Step 0.3 彻底移除 `legacy-kapt`**：Room `2.8.5` 切换至 **KSP `2.3.16`**，Glide 使用原生 Java `annotationProcessor`（零 kapt），移除 `lifecycle-compiler`。
+- [x] **Step 0.4 权限库现代化**：AnyPermission（9 文件）全量替换为 **XXPermissions `28.3`** + `DeviceCompat 2.6`。
+- [x] **Step 0.5 生命周期与旧异步清理**：`@OnLifecycleEvent` → `DefaultLifecycleObserver`；`LocalBroadcastManager` → `LoginNotifier`（`SharedFlow` + `repeatOnLifecycle`）；`AsyncTask` → 协程。
+
+---
+
+## 四、Phase 1：依赖升级 + SDK 37 适配 + 死代码清理 + 自研模块导入 ✅（已完成）
+
+- [x] **Step 1.1 依赖全面升级**
+  - 完成 AndroidX 全系（`core 1.20.0`、`activity 1.13.1`、`fragment 1.9.2`、`appcompat 1.8.0`、`webkit 1.18.0`、`biometric 1.4.0`、`lifecycle 2.11.1`）、`okhttp 5.5.1`、`retrofit 3.0.0`、`kotlinx-serialization 1.13.0`、`bravh4 4.4.2`、`glide 5.0.10`、`gson 2.15.0`、`xlog 1.11.1`、`material 1.14.0` 等升级与 Version Catalog 统一管理。
+- [x] **Step 1.2 `targetSdk = 37` 核验与 Edge-to-Edge 适配**
+  - 完成 Android 14~17 运行态风险审计（`PendingIntent` 全量 `FLAG_IMMUTABLE`，无动态 `registerReceiver` 风险）。
+  - 实现 `EdgeToEdgeUtils`，在 `BaseActivity` 中默认启用底部 `systemBars` 安全边距（保留原有 padding），`MainActivity`/`WebActivity`/`ScanActivity` 保留自定义处理。
+- [x] **Step 1.3 清理 C 类零引用死代码工具类**
+  - 删除 20 个经静态扫描 + 语义复核零引用的旧工具/模型文件（含 `CountDownTimer` 4 类、`DeviceIdUtils`/`DeviceUtils`、`NotificationHtmlParser`/`NotificationBean`、`MosaicUtils`/`WatermarkUtils`、`NotchScreenUtils`、`CaptureUtils`、`DoubleBackUtils`、`IOUtils`、`NetUtils`、`RegexUtils`、`ViewUtils`、`AnimatorListenerWrapper`、`KeyboardHelper`、`TaskQueen`）。
+- [x] **Step 1.4 导入自研库模块并迁移 `rules.keep`**
+  - 导入 `:refresh-layout-kernel`、`:refresh-layout-ktx`、`:web-core` 三个模块，对齐 `JavaVersion.VERSION_17`，并将三模块的旧 `.pro` 文件迁移为 AGP 9.3+ `src/main/keepRules/rules.keep`。
+
+---
+
+## 五、Phase 2：MVVM 底座 + 手动 DI + 新网络/认证层 + Jetpack App Startup ✅（已完成）
+
+- [x] **Step 2.1 引入并修复 `per.goweii.refactory` 现代架构底座**
+  - 完成 113 个 Kotlin 文件的包名迁移、缺失辅助类/Domain Model 补齐（`FlowExt`、`SharedPrefsHelper`、`ArticleModel`/`BannerModel`/`ChapterModel`/`PageModel`/`ReaderRuleModel`）、资源映射（`HostInterceptUtils` 复用 6 语言词条，`Material3WebThemeSource` 对接 DroidLab 5 套皮肤语义色）。
+  - 完整就绪：`BaseActivity`/`BaseBindingActivity`/`BaseFragment`/`BaseBindingFragment`/`BaseDialogFragment`/`BaseBottomSheetDialogFragment`/`BaseViewModel`、`RetrofitClient`/`NetworkConfig`/`NetworkMonitor`/`TokenManager`、`WanApi`/`PoetryApi`/`TrendingApi`/`DeveloperApi` + 全套 `@Serializable` DTO + `WanMappers`、`AppEventBus`、`AppResult`、`AuthManager`（含生物识别）、`AppManager`/`ActivityStackManager`/`ProcessManager`、`web/wan` 适配层。
+- [x] **Step 2.2 统一 `PersistentCookieJar`、边到边过渡策略与事件桥接**
+  - 新旧网络层（`RetrofitClient` 与旧 `RxHttp`/`CookieUtils`/`WebHolder`）共用同一个自研纯 Kotlin `PersistentCookieJar`，**彻底移除 `franmontiel/PersistentCookieJar` 依赖**。
+  - `refactory/base/BaseActivity` 默认接入 `SkinManager` 主题覆盖，并按方案 A 配置 `enableEdgeToEdgeByDefault = false` + `applyDefaultBottomSystemBarInset = true`（对接 `EdgeToEdgeUtils`），与旧页面保持一致；新增 `LegacyEventBridge` 在过渡期内将 `AppEventBus` 关键事件同步至旧 EventBus / `LoginNotifier`。
+- [x] **Step 2.3 轻量手动 DI 容器（`AppContainer`）与 Room `Flow` 仓库**
+  - 新增 `per/goweii/refactory/di/AppContainer.kt` 与 `ViewModelFactoryExt.kt`，挂接于 `WanApp.getAppContainer()`，零反射统一装配网络、认证、Repository 与阅读器依赖。
+  - 为 `ReadLaterDao` / `ReadRecordDao` 补齐 `Flow` 响应式查询，新增 `ReadLaterRepository` / `ReadRecordRepository`。
+- [x] **Step 2.4 初始化全面迁移至 Jetpack App Startup**
+  - 建立 6 节点拓扑初始化 DAG（`LoggerInitializer` → `AppLifecycleInitializer` / `NetworkMonitorInitializer` → `NetworkInitializer` → `LegacyInfraInitializer` → `AppStartupInitializer`），统一在 `AndroidManifest.xml` 中注册 `InitializationProvider`（兼顾 `:error_activity` 辅助进程）。
+  - 删除旧 `InitTaskRunner` / `InitTasks.kt` / `InitTask.kt`，并通过全量编译验证。
+
+---
+
+## 六、Phase 3：单模块全链路试点（`feature/question` + BRVAH 4 公共文章组件）⏳（待执行）
+
+> **目标**：以最小纯 Kotlin 模块（`feature/question`，4 个文件、1 个 Presenter）跑通完整新架构样板，并沉淀全项目复用的 **BRVAH 4** 文章列表组件。
+
+- [ ] **Step 3.1 问答仓库与共享收藏能力**
+  - 在 `per.goweii.refactory.data.repository` 中新增 `ArticleRepository`（复用 `WanApi.getWendaList` / `collectArticle` / `uncollectArticle` + `AppEventBus.tryPost(AppEvent.ArticleCollectChanged)`），纳入 `AppContainer`。
+- [ ] **Step 3.2 BRVAH 4 公共文章列表适配器**
+  - 新增基于 `com.chad.library.adapter4.BaseQuickAdapter<ArticleModel, QuickViewHolder>` + `DiffUtil` + `QuickAdapterHelper`（加载更多/空态）的公共 `ArticleListAdapter`。
+  - 与旧 BRVAH 2 `ArticleAdapter.java` 包名天然隔离并存，供后续 6+ 个文章列表页直接复用。
+- [ ] **Step 3.3 重构 `feature/question`**
+  - 新增 `QuestionUiState` + `QuestionViewModel`（继承 `BaseViewModel`，`StateFlow` 驱动列表/刷新/分页/局部收藏更新，订阅 `AppEventBus` 的 `ArticleCollectChanged` & `AuthStateChanged`）。
+  - 改造 `QuestionFragment` 继承 `BaseBindingFragment<FragmentQuestionBinding>`，使用 `collectWhenStarted` 与 `ArticleListAdapter`。
+  - 删除 `QuestionPresenter.kt`、`QuestionView.kt`、`QuestionRequest.kt`。
+- [ ] **Step 3.4 试点验收**：编译通过；真机验证问答 Tab 列表加载、刷新、分页、收藏同步（与旧页面互通）、双击置顶全部正常。
+
+---
+
+## 七、Phase 4：按业务模块 3 波次渐进迁移（+ B 类辅助类淘汰）⏳（待执行）
+
+> 每完成 1~2 个 Step 即执行全量编译与冒烟验证，确保随时可回滚、零积压风险。
+
+### Wave 1：中小型独立模块（共 ~48 文件）
+- [ ] **Step 4.1 `feature/navigation`**（6 Java 文件，1 Presenter）：接入 `WanApi.getNavigationList` + `NaviViewModel` + Kotlin 化 `NaviFragment` + BRVAH 4。
+- [ ] **Step 4.2 `feature/wxarticle`**（7 Java 文件，2 Presenters）：接入 `WanApi` 公众号接口 + `WxViewModel` / `WxArticleViewModel` + 复用 `ArticleListAdapter`（BRVAH 4）。
+- [ ] **Step 4.3 `feature/project`**（7 Java 文件，2 Presenters）：接入 `WanApi` 项目接口 + `ProjectViewModel` / `ProjectArticleViewModel` + 复用 `ArticleListAdapter`。
+- [ ] **Step 4.4 `feature/knowledge`**（10 Java 文件，2 Presenters）：接入 `WanApi` 体系接口 + `KnowledgeViewModel` / `KnowledgeArticleViewModel` + BRVAH 4 树形列表 + 复用 `ArticleListAdapter`。
+- [ ] **Step 4.5 `feature/book`**（9 文件）：直接复用 `AppContainer.tutorialRepository` + `BookViewModel` / `BookDetailsViewModel` + BRVAH 4。
+- [ ] **Step 4.6 `feature/explore`**（9 文件，1 Presenter）：直接复用 `TrendingApi` + `ExploreViewModel` + BRVAH 4。
+
+### Wave 2：核心账号与首页模块（共 ~35 文件）
+- [ ] **Step 4.7 `feature/login`**（16 文件，4 Presenters）：全面接入 `AppContainer.authManager`（含硬件生物识别登录）+ `LoginViewModel` / `RegisterViewModel`，淘汰旧 `UserUtils` 写路径与 `LoginEvent`。
+- [ ] **Step 4.8a `feature/home`（搜索 & 用户主页）**：`SearchActivity` / `SearchHistoryFragment` / `SearchResultFragment` / `UserPageActivity`（BRVAH 4 + `ArticleListAdapter`）。
+- [ ] **Step 4.8b `feature/home`（首页主视图）**：`HomeFragment`（直接复用 `AppContainer.homeRepository` + `AppContainer.poetryRepository`，引入 `MainSharedViewModel` 替代 `HomeActionBarEvent` / `CloseSecondFloorEvent` / `BannerAutoSwitchEnableEvent` / `ScrollTopEvent`）。
+
+### Wave 3：大型综合模块（共 ~144 文件，拆分为 7 个独立子步）
+- [ ] **Step 4.9 `feature/mine` 批次 A（个人主页 & 积分）**：`MineFragment`（复用 `AppContainer.mineRepository`）、`UserInfoActivity`、`CoinActivity`、`CoinRankActivity` + BRVAH 4。
+- [ ] **Step 4.10 `feature/mine` 批次 B（收藏 & 我的分享）**：`CollectionActivity`、`CollectionArticleFragment`、`CollectionLinkFragment`、`MineShareActivity` + BRVAH 4。
+- [ ] **Step 4.11 `feature/mine` 批次 C（阅读记录 & 稍后阅读 & 站内消息）**：`ReadLaterActivity`、`ReadRecordActivity`、`MessageActivity`（全面切到 `ReadLaterRepository` / `ReadRecordRepository` 的 Room `Flow`，删除 `ReadLaterExecutor` / `ReadRecordExecutor` / `DbExecutor`）。
+- [ ] **Step 4.12 `feature/mine` 批次 D（设置 & 关于 & 拦截配置 & 语言）**：`SettingActivity`、`AiSettingActivity`、`AboutActivity`、`AboutMeActivity`、`OpenActivity`、`HostInterruptActivity`（切换至 `refactory/web/wan/policy/HostInterceptUtils`）、`LanguageActivity`。
+- [ ] **Step 4.13 `feature/main` 批次 A（主框架 & 广场 & 书签 & 发布分享）**：`MainActivity`、`MainFragment`、`KnowledgeNavigationFragment`、`UserArticleFragment`、`BookmarkFragment`、`ShareArticleActivity`、`ArticleListActivity`。
+- [ ] **Step 4.14 `feature/main` 批次 B（文章阅读 & WebView）**：基于已导入的 `:web-core` + `refactory/web/wan/*` 重构 `ArticleActivity`、`WebActivity`，接入 `WanReaderRepository`、`ReadLaterRepository`、`ReadRecordRepository`。
+- [ ] **Step 4.15 `feature/main` 批次 C（启动 & 路由 & 刷新库切换 & 下载 & 扫码）**：
+  - 在 `:app` 接入已导入的 `:refresh-layout-kernel` + `:refresh-layout-ktx`，移除旧 `com.scwang.smart:refresh-*:2.0.3`。
+  - `SplashActivity`、`RouterActivity`、`ScanActivity`（替换旧 `PictureSelector` 为 Activity Result `PickVisualMedia`）。
+  - `DownloadDialog`：使用 OkHttp + 协程流式下载替换 `RxDownload`。
+  - 清理 B 类退役辅助类（`RvConfigUtils`、`ArticleDiffCallback`、`SmartRefreshUtils`、`MultiStateUtils` 等）。
+
+---
+
+## 八、Phase 5：图片库独立专场迁移（Glide → Coil 3）⏳（待执行）
+
+> **目标**：与核心业务重构解耦，逐场景真机排查并彻底解决 Coil 3 运行问题后再移除 Glide。
+
+- [ ] **Step 5.1**：引入 `coil`、`coil-network-okhttp`、`coil-gif`（共享 `RetrofitClient.getSharedOkHttpClient()`），封装为独立 `CoilInitializer` 接入 Jetpack App Startup DAG。
+- [ ] **Step 5.2**：逐场景切换并真机验证：普通列表/封面、Banner、`BlurTransformation`（`allowHardware(false)`）、大图预览进度条、TTS 通知封面（软位图不手动 recycle）、WebView 图片缓存。
+- [ ] **Step 5.3**：全部场景真机验证通过后，删除 `core/glide/` 及 `glide` / `glide-compiler` / `glide-okhttp3`。
+
+---
+
+## 九、Phase 6：旧框架退场、包结构收口、去 Jetifier 与单元测试 ⏳（待执行）
+
+- [ ] **Step 6.1 清除全部退役框架与依赖**
+  - 删除 `core/mvp/`、旧 `BaseActivity.java` / `BaseFragment.java`、旧 `WanApi.java` / `BaseRequest.java` / `WanCache.java` / `event/` / `LegacyEventBridge`。
+  - 从 `libs.versions.toml` 与 `app/build.gradle.kts` 移除 `rxhttp`、`bravh`（v2）、`eventbus`、`gson`、`lazyfragment`、`disklrucache`。
+  - 将 `AiClient.kt` 的 JSON 解析切至 `kotlinx.serialization`。
+- [ ] **Step 6.2 包名统一收口 & D 类工具类 Kotlin 扩展化**
+  - 将 `per.goweii.refactory.*` 与保留的 `per.goweii.wanandroid.*` 统一收口到单一包层级。
+  - 清理源码弃用警告（`kotlinx.android.parcel` → `kotlinx.parcelize`、`overridePendingTransition` 等），整理 D 类稳定工具类为简洁 Kotlin 扩展。
+- [ ] **Step 6.3 老旧 UI 库治理、全面边到边与去 Jetifier（可选进阶，适配 AGP 10）**
+  - 评估替换 Support 时代组件：`ActionBarEx` → `MaterialToolbar`（替换完成后将 `BaseActivity.enableEdgeToEdgeByDefault` 统一切换为 `true` 并配合皮肤配置 `SystemBarStyle`）、`Banner 1.4.10` → ViewPager2 / Banner 2、`SwipeLayout`、`MultiStateView`、`SwipeBack`（→ Predictive Back）、`AnyLayer`（→ Material 3 Dialog/BottomSheet）。
+  - 目标：关闭 `gradle.properties` 中的 `android.enableJetifier=true` 与 `android.nonTransitiveRClass=false`。
+- [ ] **Step 6.4 补齐核心单元测试**
+  - 使用已配置的 `junit`、`robolectric`、`kotlinx-coroutines-test`、`turbine` 为 `Repository`、`AuthManager`、`AppEventBus` 与核心 `ViewModel` 补齐本地 JVM 单测。
+
+---
+
+## 十、执行进度总览
+
+| 阶段 | 核心产出 | 状态 |
+|---|---|---|
+| **Phase 0** | AGP 9.5 + KSP + ViewBinding + XXPermissions + 主题/皮肤/多语言 + 生命周期基础清理 | ✅ 已完成 |
+| **Phase 1** | 依赖升级 + SDK 37 Edge-to-Edge 适配 + 清理 20 个死代码 + 导入 3 个自研模块 & `rules.keep` | ✅ 已完成 |
+| **Phase 2** | `per/goweii/refactory` 底座修复 + 手动 DI `AppContainer` + 统一 `PersistentCookieJar` + Room Flow 仓库 + Jetpack App Startup | ✅ 已完成 |
+| **Phase 3** | `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ⏳ 待执行 |
+| **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 接入 `:web-core` / `:refresh-layout-*` | ⏳ 待执行 |
+| **Phase 5** | Glide → Coil 3 独立专场迁移与逐场景真机验证 | ⏳ 待执行 |
+| **Phase 6** | 旧框架退场 + 包结构收口 + D 类工具类 Kotlin 化 + 去 Jetifier（可选）+ 单元测试 | ⏳ 待执行 |

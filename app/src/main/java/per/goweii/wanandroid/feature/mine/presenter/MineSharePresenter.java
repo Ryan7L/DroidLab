@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.mine.presenter;
 
-import per.goweii.core.base.BasePresenter;
-import per.goweii.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import per.goweii.wanandroid.data.remote.RequestListener;

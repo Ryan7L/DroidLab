@@ -7,8 +7,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import per.goweii.core.base.BasePresenter
-import per.goweii.core.base.BaseView
+import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.wanandroid.core.base.BaseView
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 import per.goweii.wanandroid.data.local.executor.ReadRecordExecutor
 import per.goweii.wanandroid.data.local.model.ReadRecordModel

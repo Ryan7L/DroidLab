@@ -39,7 +39,7 @@ object WebHttpClient {
         return try {
             val response = execute()
             if (response.isSuccessful) {
-                response.body()?.string()
+                response.body?.string()
             } else {
                 null
             }

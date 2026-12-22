@@ -6,7 +6,7 @@
     android:background="?attr/colorPanel"
     android:orientation="vertical">
 
-    <per.goweii.core.ui.widget.StatusBarView
+    <per.goweii.wanandroid.core.ui.widget.StatusBarView
         android:id="@+id/sbv"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />

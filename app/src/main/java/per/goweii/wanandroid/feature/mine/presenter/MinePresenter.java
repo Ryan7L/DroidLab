@@ -19,7 +19,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import okhttp3.Cookie;
-import per.goweii.core.base.BasePresenter;
+import per.goweii.wanandroid.core.base.BasePresenter;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import per.goweii.wanandroid.data.remote.RequestListener;
 import per.goweii.wanandroid.feature.mine.model.MineRequest;

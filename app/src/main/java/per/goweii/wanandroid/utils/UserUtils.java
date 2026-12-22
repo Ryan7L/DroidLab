@@ -5,7 +5,7 @@ import android.text.TextUtils;
 
 import com.google.gson.Gson;
 
-import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.feature.login.activity.AuthActivity;
 import per.goweii.wanandroid.feature.login.model.LoginBean;
 import per.goweii.wanandroid.feature.login.model.UserEntity;

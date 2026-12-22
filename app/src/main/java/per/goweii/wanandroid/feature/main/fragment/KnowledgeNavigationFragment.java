@@ -7,10 +7,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import per.goweii.core.adapter.FixedFragmentPagerAdapter;
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.base.BasePresenter;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Config;
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationBinding;

@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.book.contract
 
-import per.goweii.core.base.BasePresenter
-import per.goweii.core.base.BaseView
+import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.wanandroid.core.base.BaseView
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 import per.goweii.wanandroid.data.remote.RequestListener
 import per.goweii.wanandroid.feature.book.model.BookBean

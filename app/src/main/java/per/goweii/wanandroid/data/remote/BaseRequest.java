@@ -7,9 +7,9 @@ import java.util.List;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
-import per.goweii.core.receiver.LoginReceiver;
-import per.goweii.core.util.LogUtils;
-import per.goweii.core.utils.JsonFormatUtils;
+import per.goweii.wanandroid.core.receiver.LoginNotifier;
+import per.goweii.wanandroid.core.util.LogUtils;
+import per.goweii.wanandroid.core.util.JsonFormatUtils;
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.RxRequest;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
@@ -67,7 +67,7 @@ public class BaseRequest {
                     public void onFailed(int code, String msg) {
                         if (code == WanApi.ApiCode.FAILED_NOT_LOGIN) {
                             UserUtils.getInstance().logout();
-                            LoginReceiver.sendNotLogin();
+                            LoginNotifier.sendNotLogin();
                         }
                         listener.onFailed(code, msg);
                     }

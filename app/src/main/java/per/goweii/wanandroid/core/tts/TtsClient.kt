@@ -3,8 +3,8 @@ package per.goweii.wanandroid.core.tts
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import per.goweii.core.util.LogUtils
-import per.goweii.core.util.Utils
+import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.util.Utils
 import java.util.Locale
 import java.util.UUID
 

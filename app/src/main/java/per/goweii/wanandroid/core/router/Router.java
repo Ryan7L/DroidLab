@@ -6,7 +6,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import per.goweii.core.util.LogUtils;
+import per.goweii.wanandroid.core.util.LogUtils;
 
 /**
  * @author CuiZhen

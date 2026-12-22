@@ -1,9 +1,9 @@
 package per.goweii.wanandroid.feature.main.activity
 
 import android.view.LayoutInflater
-import per.goweii.core.base.BaseActivity
-import per.goweii.core.base.BasePresenter
-import per.goweii.core.base.BaseView
+import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.wanandroid.core.base.BaseView
 import per.goweii.wanandroid.databinding.ActivityArticleListBinding
 import per.goweii.wanandroid.feature.main.model.ChapterBean
 

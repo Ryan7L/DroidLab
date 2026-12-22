@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.feature.mine.model;
 
-import per.goweii.core.base.BaseEntity;
+import per.goweii.wanandroid.core.base.BaseEntity;
 
 /**
  * @author CuiZhen

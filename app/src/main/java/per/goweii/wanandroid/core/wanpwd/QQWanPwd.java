@@ -2,10 +2,10 @@ package per.goweii.wanandroid.core.wanpwd;
 
 import androidx.annotation.Nullable;
 
-import per.goweii.core.util.AppInfoUtils;
-import per.goweii.core.util.AppOpenUtils;
-import per.goweii.core.util.ResUtils;
-import per.goweii.core.util.Utils;
+import per.goweii.wanandroid.core.util.AppInfoUtils;
+import per.goweii.wanandroid.core.util.AppOpenUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.Utils;
 import per.goweii.wanandroid.R;
 
 /**

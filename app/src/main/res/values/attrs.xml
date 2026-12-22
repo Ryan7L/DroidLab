@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <declare-styleable name="SubmitView">
         <attr name="sv_bindEditText1" format="reference" />
         <attr name="sv_bindEditText2" format="reference" />
         <attr name="sv_bindEditText3" format="reference" />
     </declare-styleable>
+
     <declare-styleable name="CollectView">
         <attr name="cv_uncheckedColor" format="color|reference" />
     </declare-styleable>
+
     <declare-styleable name="BottomDrawerLayout">
         <attr name="bdl_enable" format="boolean|reference" />
         <attr name="bdl_open" format="boolean|reference" />
@@ -15,6 +17,7 @@
         <attr name="bdl_openTopMargin" format="dimension|reference" />
         <attr name="bdl_openTopMarginStatusBarHeight" format="boolean|reference" />
     </declare-styleable>
+
     <declare-styleable name="ColorCircleBackgroundView">
         <attr name="ccbv_color1" format="color" />
         <attr name="ccbv_color2" format="color" />
@@ -22,11 +25,25 @@
         <attr name="ccbv_color4" format="color" />
         <attr name="ccbv_color5" format="color" />
     </declare-styleable>
+
     <declare-styleable name="ParallaxStackLayout_Layout">
         <attr name="layout_parallaxDeviationX" format="dimension" />
         <attr name="layout_parallaxDeviationY" format="dimension" />
         <attr name="layout_parallaxRotationX" format="float" />
         <attr name="layout_parallaxRotationY" format="float" />
         <attr name="layout_parallaxRotationZ" format="float" />
+    </declare-styleable>
+
+    <declare-styleable name="StatusBarView" tools:ignore="ResourceName">
+        <attr name="sbv_transparent">
+            <enum name="unchanged" value="0" />
+            <enum name="transparent" value="1" />
+            <enum name="unTransparent" value="2" />
+        </attr>
+        <attr name="sbv_iconMode">
+            <enum name="unchanged" value="0" />
+            <enum name="darkIcon" value="1" />
+            <enum name="lightIcon" value="2" />
+        </attr>
     </declare-styleable>
 </resources>

@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.data.local.executor
 
-import per.goweii.core.util.listener.SimpleCallback
-import per.goweii.core.util.listener.SimpleListener
+import per.goweii.wanandroid.core.util.listener.SimpleCallback
+import per.goweii.wanandroid.core.util.listener.SimpleListener
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.db.WanDb.db
 

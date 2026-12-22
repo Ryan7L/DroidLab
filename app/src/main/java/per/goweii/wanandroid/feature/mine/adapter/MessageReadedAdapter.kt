@@ -7,7 +7,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
 import com.daimajia.swipe.SwipeLayout
 import com.daimajia.swipe.SwipeLayout.SwipeListener
-import per.goweii.core.util.StringUtils
+import per.goweii.wanandroid.core.util.StringUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.mine.model.MessageBean
 

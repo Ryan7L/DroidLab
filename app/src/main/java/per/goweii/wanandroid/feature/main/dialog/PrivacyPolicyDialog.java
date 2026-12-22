@@ -14,7 +14,7 @@ import androidx.annotation.NonNull;
 
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
-import per.goweii.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Constant;
 import per.goweii.wanandroid.common.WanApp;

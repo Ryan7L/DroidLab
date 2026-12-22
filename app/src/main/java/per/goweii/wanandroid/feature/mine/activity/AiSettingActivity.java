@@ -13,10 +13,10 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.base.BasePresenter;
-import per.goweii.core.ui.dialog.ListDialog;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.ui.dialog.ListDialog;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.ai.AiModel;
 import per.goweii.wanandroid.core.ai.AiProvider;

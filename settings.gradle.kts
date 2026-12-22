@@ -27,4 +27,6 @@ dependencyResolutionManagement {
 rootProject.name = "DroidLab"
 
 include(":app")
-include(":core")
+include(":refresh-layout-kernel")
+include(":refresh-layout-ktx")
+include(":web-core")

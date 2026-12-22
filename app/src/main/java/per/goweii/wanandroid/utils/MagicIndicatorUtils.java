@@ -17,11 +17,11 @@ import net.lucode.hackware.magicindicator.buildins.commonnavigator.abs.IPagerInd
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.abs.IPagerTitleView;
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.titles.SimplePagerTitleView;
 
-import per.goweii.core.adapter.MultiFragmentPagerAdapter;
-import per.goweii.core.theme.ThemeResources;
-import per.goweii.core.util.ResUtils;
-import per.goweii.core.util.display.DisplayInfoUtils;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.adapter.MultiFragmentPagerAdapter;
+import per.goweii.wanandroid.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.display.DisplayInfoUtils;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 
 /**

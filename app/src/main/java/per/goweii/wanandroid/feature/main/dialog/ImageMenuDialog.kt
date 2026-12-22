@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -10,14 +9,13 @@ import android.widget.TextView
 import com.github.chrisbanes.photoview.PhotoView
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.widget.SwipeLayout
-import per.goweii.anypermission.RequestListener
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
-import per.goweii.core.permission.PermissionUtils
-import per.goweii.core.ui.toast.ToastMaker
-import per.goweii.core.util.bitmap.BitmapUtils
-import per.goweii.core.util.ext.gone
-import per.goweii.core.util.ext.visible
+import per.goweii.wanandroid.core.permission.PermissionUtils
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
+import per.goweii.wanandroid.core.util.ext.gone
+import per.goweii.wanandroid.core.util.ext.visible
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.utils.UrlOpenUtils
 import kotlin.math.max
@@ -93,16 +91,14 @@ class ImageMenuDialog(
     }
 
     private fun saveBitmap(bitmap: Bitmap) {
-        PermissionUtils.request(object : RequestListener {
-            override fun onSuccess() {
+        PermissionUtils.requestStorage(context, object : PermissionUtils.PermissionCallback {
+            override fun onGranted() {
                 if (BitmapUtils.saveGallery(bitmap, "wanandroid_article_image_${System.currentTimeMillis()}")) {
                     ToastMaker.showShort(activity.getString(R.string.save_successful))
                 } else {
                     ToastMaker.showShort(activity.getString(R.string.save_failed))
                 }
             }
-
-            override fun onFailed() {}
-        }, context, 0, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        })
     }
 }

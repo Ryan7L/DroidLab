@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Base Palette -->
+    <color name="blue_500">#4282F4</color>
+    <color name="blue_300">#73A3F5</color>
+    <color name="green_500">#3CDC86</color>
+    <color name="green_300">#67DB9D</color>
+    <color name="orange_500">#F86734</color>
+    <color name="orange_300">#F78C65</color>
+    <color name="gray_950">#111111</color>
+    <color name="gray_900">#181818</color>
+    <color name="gray_850">#222425</color>
+    <color name="gray_100">#EAEAEA</color>
+    <color name="gray_50">#F5F5F5</color>
+    <color name="gray_750">#333333</color>
+    <color name="gray_600">#666666</color>
+    <color name="gray_500">#999999</color>
+    <color name="gray_300">#CCCCCC</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- Fixed Feature Colors -->
     <color name="rank_gold">#FFCA28</color>
     <color name="rank_silver">#CDCDCD</color>
     <color name="rank_bronze">#D49682</color>

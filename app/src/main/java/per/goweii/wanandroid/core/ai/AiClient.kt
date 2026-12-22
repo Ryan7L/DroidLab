@@ -4,15 +4,15 @@ import com.google.gson.Gson
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
 import okhttp3.sse.EventSources
-import per.goweii.core.util.LogUtils
+import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.utils.SettingUtils
 import java.util.concurrent.TimeUnit
 
@@ -29,7 +29,7 @@ object AiClient {
         .writeTimeout(60, TimeUnit.SECONDS)
         .build()
 
-    private val mediaType = MediaType.get("application/json; charset=utf-8")
+    private val mediaType = "application/json; charset=utf-8".toMediaType()
 
     @JvmStatic
     fun stream(messages: List<AiMessage>): Flow<String> = callbackFlow {
@@ -44,19 +44,17 @@ object AiClient {
             .addHeader("Authorization", "Bearer ${settings.aiApiKey}")
             .addHeader("Accept", "text/event-stream")
             .post(
-                RequestBody.create(
-                    mediaType,
-                    gson.toJson(
-                        mapOf(
-                            "model" to aiModel.id,
-                            "stream" to true,
-                            "messages" to messages.map { it.toMap() }
-                        )
-                    ))
+                gson.toJson(
+                    mapOf(
+                        "model" to aiModel.id,
+                        "stream" to true,
+                        "messages" to messages.map { it.toMap() }
+                    )
+                ).toRequestBody(mediaType)
             )
             .build()
 
-        LogUtils.d(TAG, "Url: ${request.url()}")
+        LogUtils.d(TAG, "Url: ${request.url}")
 
         val factory = EventSources.createFactory(client)
         val eventSource = factory.newEventSource(request, object : EventSourceListener() {

@@ -2,7 +2,7 @@ package per.goweii.wanandroid.feature.home.view;
 
 import java.util.List;
 
-import per.goweii.core.base.BaseView;
+import per.goweii.wanandroid.core.base.BaseView;
 import per.goweii.wanandroid.feature.home.model.BannerBean;
 import per.goweii.wanandroid.feature.main.model.ArticleBean;
 import per.goweii.wanandroid.feature.main.model.ArticleListBean;

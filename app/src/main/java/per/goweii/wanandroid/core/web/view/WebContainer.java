@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import per.goweii.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.heartview.HeartView;
 import per.goweii.wanandroid.R;
 

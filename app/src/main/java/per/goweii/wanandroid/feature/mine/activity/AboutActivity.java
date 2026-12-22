@@ -19,17 +19,15 @@ import androidx.core.view.WindowInsetsCompat;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.anypermission.RuntimeRequester;
 import per.goweii.codex.encoder.CodeEncoder;
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.permission.PermissionUtils;
-import per.goweii.core.ui.dialog.TipDialog;
-import per.goweii.core.ui.dialog.UpdateDialog;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.AppInfoUtils;
-import per.goweii.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.permission.PermissionUtils;
+import per.goweii.wanandroid.core.ui.dialog.TipDialog;
+import per.goweii.wanandroid.core.ui.dialog.UpdateDialog;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.AppInfoUtils;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.ActivityAboutBinding;
 import per.goweii.wanandroid.feature.main.dialog.CardShareDialog;
@@ -49,10 +47,6 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
     private static final int UPDATE_TYPE_REFRESH = 1;
     private static final int UPDATE_TYPE_NOTICE = 2;
     private static final int UPDATE_TYPE_SHARE = 3;
-
-    private static final int REQ_CODE_PERMISSION = 1;
-
-    private RuntimeRequester mRuntimeRequester;
 
     public static void start(Context context) {
         Intent intent = new Intent(context, AboutActivity.class);
@@ -82,16 +76,6 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
             @Override
             public void onClick(View v) {
                 presenter.update(UPDATE_TYPE_SHARE);
-            }
-        });
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), new OnApplyWindowInsetsListener() {
-            @NonNull
-            @Override
-            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
-                final int b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-                binding.getRoot().setPadding(0, 0, 0, b);
-                return insets;
             }
         });
     }
@@ -140,14 +124,6 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
                         .yesText(getString(R.string.i_know))
                         .singleYesBtn()
                         .show();
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (mRuntimeRequester != null) {
-            mRuntimeRequester.onActivityResult(requestCode);
         }
     }
 
@@ -270,16 +246,16 @@ public class AboutActivity extends BaseActivity<AboutPresenter, ActivityAboutBin
     }
 
     private void download(final String url, final String urlBackup, final boolean isForce) {
-        mRuntimeRequester = PermissionUtils.request(new RequestListener() {
+        PermissionUtils.requestStorage(getContext(), new PermissionUtils.PermissionCallback() {
             @Override
-            public void onSuccess() {
+            public void onGranted() {
                 DownloadDialog.with(getActivity(), isForce, url, urlBackup, null);
             }
 
             @Override
-            public void onFailed() {
+            public void onDenied() {
             }
-        }, getContext(), REQ_CODE_PERMISSION, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE);
+        });
     }
 
     private void showShareDialog(@NonNull UpdateBean data) {

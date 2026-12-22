@@ -1,0 +1,484 @@
+package com.crayon.web.browser
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.annotation.RequiresApi
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import com.crayon.web.theme.WebThemeSource
+import com.crayon.web.util.ContentUtils
+
+/**
+ * 单个页面会话拥有的唯一可见 WebView 宿主。
+ *
+ * 负责安全默认配置、主题应用、导航策略、页面生命周期、全屏视频与渲染进程崩溃自动重建；
+ * 不包含任何业务站点规则、网络抓取或阅读解析逻辑。
+ */
+class WebPageHost(
+    private val activity: Activity,
+    private val container: ViewGroup,
+    private val config: WebViewConfig,
+    private val themeSource: WebThemeSource,
+    var navigationPolicy: WebNavigationPolicy = WebNavigationPolicy.HTTP_ONLY,
+    private val requestInterceptors: List<WebRequestInterceptor> = emptyList(),
+    private val assetHost: WebAssetHost? = null,
+    private val pageLifecycle: WebPageLifecycle? = null,
+) {
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** 当前挂载的 WebView；在 [release] 后或渲染进程崩溃重建间隙为 `null`。 */
+    var webView: WebView? = null
+        private set
+
+    private var isReleased = false
+    private var observedOwner: LifecycleOwner? = null
+    private var lifecycleObserver: DefaultLifecycleObserver? = null
+    private var lastLoad: WebPageLoad? = null
+
+    private var fullscreenContainer: FrameLayout? = null
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private var previousOrientation: Int = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+
+    init {
+        createWebView()
+    }
+
+    /** 将 WebView 的 resume / pause / release 绑定到 [owner] 生命周期；重复调用会替换旧观察者。 */
+    fun attachTo(owner: LifecycleOwner) {
+        if (isReleased) return
+        detachLifecycleObserver()
+        val observer = object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
+                resume()
+            }
+
+            override fun onPause(owner: LifecycleOwner) {
+                pause()
+            }
+
+            override fun onDestroy(owner: LifecycleOwner) {
+                release()
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        observedOwner = owner
+        lifecycleObserver = observer
+        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            resume()
+        }
+    }
+
+    /** 加载远程 URL，并记录用于渲染进程异常退出后的自动恢复。 */
+    fun loadUrl(url: String): WebPageHost {
+        if (isReleased) return this
+        lastLoad = WebPageLoad.Url(url)
+        webView?.loadUrl(url)
+        return this
+    }
+
+    /** 以指定安全来源 [baseUrl] 加载本地生成的 HTML 字符串，并记录用于崩溃重建恢复。 */
+    fun loadHtml(html: String, baseUrl: String): WebPageHost {
+        if (isReleased) return this
+        lastLoad = WebPageLoad.Html(html, baseUrl)
+        webView?.loadDataWithBaseURL(baseUrl, html, "text/html", "utf-8", null)
+        return this
+    }
+
+    fun reload(): WebPageHost {
+        webView?.reload()
+        return this
+    }
+
+    /** 尝试回退 WebView 历史记录，无法回退时返回 `false`。 */
+    fun goBack(): Boolean {
+        val view = webView ?: return false
+        if (!view.canGoBack()) return false
+        view.goBack()
+        return true
+    }
+
+    /** 尝试前进 WebView 历史记录，无法前进时返回 `false`。 */
+    fun goForward(): Boolean {
+        val view = webView ?: return false
+        if (!view.canGoForward()) return false
+        view.goForward()
+        return true
+    }
+
+    fun stopLoading() {
+        webView?.stopLoading()
+    }
+
+    /** 优先退出视频全屏，其次回退网页历史；均未消费时返回 `false` 交由宿主关闭页面。 */
+    fun handleBackPressed(): Boolean = exitFullscreen() || goBack()
+
+    /**
+     * 同步当前页面主题到容器背景与 WebView 深色策略。
+     *
+     * 阅读模式关闭算法暗黑化以避免破坏自研 Material 3 CSS 对比度；原网页模式按主题开关委托内核处理。
+     */
+    fun applyTheme() {
+        if (isReleased) return
+        val theme = themeSource.resolve(activity)
+        val view = webView ?: return
+        container.setBackgroundColor(theme.colors.surface)
+        view.setBackgroundColor(theme.colors.surface)
+        val settings = view.settings
+        if (config.profile == WebPageProfile.READER) {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
+            } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+                @Suppress("DEPRECATION")
+                WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
+            }
+        } else if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, theme.isDark)
+        } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+            @Suppress("DEPRECATION")
+            WebSettingsCompat.setForceDark(
+                settings,
+                if (theme.isDark) WebSettingsCompat.FORCE_DARK_ON else WebSettingsCompat.FORCE_DARK_OFF,
+            )
+        }
+    }
+
+    fun refreshTheme() = applyTheme()
+
+    fun resume() {
+        webView?.onResume()
+    }
+
+    fun pause() {
+        // 不调用 pauseTimers()：它是进程级全局开关，会冻结其他存活页面中的 WebView 定时器。
+        webView?.onPause()
+    }
+
+    /** 幂等释放 WebView、全屏覆盖层、延迟重建任务与生命周期监听。 */
+    fun release() {
+        if (isReleased) return
+        isReleased = true
+        detachLifecycleObserver()
+        mainHandler.removeCallbacksAndMessages(null)
+        exitFullscreen()
+        val view = webView
+        webView = null
+        if (view != null) {
+            pageLifecycle?.onWebViewReleasing(view)
+            try {
+                view.stopLoading()
+            } catch (_: Exception) {
+                // 渲染进程已退出时 stopLoading 可能抛异常，销毁流程必须继续。
+            }
+            view.setDownloadListener(null)
+            (view.parent as? ViewGroup)?.removeView(view)
+            try {
+                view.destroy()
+            } catch (_: Exception) {
+                // 销毁异常不能阻断宿主释放。
+            }
+        }
+        fullscreenCallback = null
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun createWebView() {
+        val view = WebView(activity)
+        view.overScrollMode = View.OVER_SCROLL_NEVER
+        view.isFocusable = true
+        view.isFocusableInTouchMode = true
+        view.settings.apply {
+            javaScriptEnabled = config.javaScriptEnabled
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            domStorageEnabled = config.domStorageEnabled
+            allowFileAccess = config.fileAccessEnabled
+            allowContentAccess = config.contentAccessEnabled
+            mixedContentMode = config.mixedContentMode
+            setSupportZoom(config.supportZoom)
+            builtInZoomControls = false
+            displayZoomControls = false
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            // 阅读模式禁用 TEXT_AUTOSIZING，避免 WebView 二次放大自研 CSS 设定的字号。
+            layoutAlgorithm = if (config.profile == WebPageProfile.READER) {
+                WebSettings.LayoutAlgorithm.NORMAL
+            } else {
+                WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING
+            }
+            setGeolocationEnabled(false)
+            cacheMode = config.cacheMode
+            mediaPlaybackRequiresUserGesture = config.mediaPlaybackRequiresUserGesture
+            blockNetworkLoads = config.blockNetworkLoads
+            config.userAgent?.takeIf { it.isNotBlank() }?.let { userAgentString = it }
+        }
+        CookieManager.getInstance()
+            .setAcceptThirdPartyCookies(view, config.thirdPartyCookiesEnabled)
+
+        view.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest,
+            ): Boolean = interceptNavigation(request)
+
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest,
+            ): WebResourceResponse? = interceptRequest(request)
+
+            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                // 仅在 URL 模式下跟随跳转更新恢复点，避免覆盖本地阅读 HTML 快照。
+                if (lastLoad is WebPageLoad.Url && ContentUtils.isHttpOrHttps(url)) {
+                    lastLoad = WebPageLoad.Url(url)
+                }
+                pageLifecycle?.onPageStarted(url)
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                super.onPageFinished(view, url)
+                pageLifecycle?.onPageFinished(url)
+                pageLifecycle?.onHistoryChanged(view.canGoBack(), view.canGoForward())
+            }
+
+            override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                pageLifecycle?.onHistoryChanged(view.canGoBack(), view.canGoForward())
+            }
+
+            override fun onReceivedError(
+                view: WebView,
+                request: WebResourceRequest,
+                error: WebResourceError,
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request.isForMainFrame) {
+                    pageLifecycle?.onPageError(
+                        error.errorCode,
+                        error.description?.toString().orEmpty(),
+                        request.url.toString(),
+                    )
+                }
+            }
+
+            @RequiresApi(Build.VERSION_CODES.O)
+            override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail,
+            ): Boolean {
+                pageLifecycle?.onWebViewReleasing(view)
+                (view.parent as? ViewGroup)?.removeView(view)
+                view.setDownloadListener(null)
+                try {
+                    view.destroy()
+                } catch (_: Exception) {
+                    // 渲染进程已异常退出，销毁失败时仍允许宿主重建新实例。
+                }
+                webView = null
+                pageLifecycle?.onRenderProcessGone(detail.didCrash())
+                recreateAfterRendererGone()
+                // 返回 true 表明已接管崩溃恢复，阻止系统直接杀掉宿主进程。
+                return true
+            }
+        }
+
+        view.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, newProgress: Int) {
+                super.onProgressChanged(view, newProgress)
+                pageLifecycle?.onProgressChanged(newProgress)
+            }
+
+            override fun onReceivedTitle(view: WebView, title: String) {
+                super.onReceivedTitle(view, title)
+                pageLifecycle?.onTitleChanged(title)
+            }
+
+            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                enterFullscreen(view, callback)
+            }
+
+            override fun onHideCustomView() {
+                exitFullscreen()
+            }
+        }
+
+        view.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
+            pageLifecycle?.onDownloadRequested(
+                WebDownloadRequest(url, userAgent, contentDisposition, mimeType, contentLength),
+            )
+        }
+
+        val layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+        )
+        container.addView(view, layoutParams)
+        webView = view
+        applyTheme()
+        pageLifecycle?.onWebViewReady(view)
+    }
+
+    private fun interceptNavigation(request: WebResourceRequest): Boolean {
+        val decision = runCatching {
+            navigationPolicy.onNavigation(
+                WebNavigationRequest(
+                    url = request.url.toString(),
+                    isForMainFrame = request.isForMainFrame,
+                    isRedirect = request.isRedirect,
+                    hasGesture = request.hasGesture(),
+                ),
+            )
+        }.getOrDefault(WebNavigationDecision.BLOCK)
+        return when (decision) {
+            WebNavigationDecision.ALLOW -> false
+            WebNavigationDecision.BLOCK -> true
+            WebNavigationDecision.OPEN_EXTERNAL -> {
+                openExternally(request.url)
+                true
+            }
+        }
+    }
+
+    private fun interceptRequest(request: WebResourceRequest): WebResourceResponse? {
+        val uri = request.url
+        // 本地安全资源优先于外部拦截器，避免业务规则误拦阅读运行时脚本/字体。
+        assetHost?.shouldInterceptRequest(uri)?.let { return it }
+        val requestInfo = WebResourceRequestInfo(
+            url = uri,
+            method = request.method.orEmpty(),
+            requestHeaders = request.requestHeaders.orEmpty(),
+            isForMainFrame = request.isForMainFrame,
+        )
+        for (interceptor in requestInterceptors) {
+            val response = runCatching { interceptor.intercept(requestInfo) }.getOrNull()
+            if (response != null) return response
+        }
+        return null
+    }
+
+    private fun openExternally(uri: Uri) {
+        try {
+            activity.startActivity(
+                Intent(Intent.ACTION_VIEW, uri).apply {
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                },
+            )
+        } catch (_: Exception) {
+            // 无可用外部应用处理该 scheme 时静默停留当前页，避免异常逃逸到 WebView 回调。
+        }
+    }
+
+    private fun recreateAfterRendererGone() {
+        val pendingLoad = lastLoad
+        mainHandler.post {
+            if (isReleased || activity.isFinishing || activity.isDestroyed) return@post
+            createWebView()
+            when (pendingLoad) {
+                is WebPageLoad.Url -> webView?.loadUrl(pendingLoad.url)
+                is WebPageLoad.Html -> webView?.loadDataWithBaseURL(
+                    pendingLoad.baseUrl,
+                    pendingLoad.html,
+                    "text/html",
+                    "utf-8",
+                    null,
+                )
+
+                null -> Unit
+            }
+        }
+    }
+
+    private fun detachLifecycleObserver() {
+        val owner = observedOwner
+        val observer = lifecycleObserver
+        if (owner != null && observer != null) {
+            owner.lifecycle.removeObserver(observer)
+        }
+        observedOwner = null
+        lifecycleObserver = null
+    }
+
+    private fun enterFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
+        if (fullscreenContainer != null) {
+            callback.onCustomViewHidden()
+            return
+        }
+        val decorView = activity.window.decorView as? ViewGroup ?: run {
+            callback.onCustomViewHidden()
+            return
+        }
+        val overlayContainer = FrameLayout(activity).apply {
+            setBackgroundColor(Color.BLACK)
+            isClickable = true
+            isFocusable = true
+            addView(
+                view,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ),
+            )
+        }
+        decorView.addView(
+            overlayContainer,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        fullscreenContainer = overlayContainer
+        fullscreenCallback = callback
+        previousOrientation = activity.requestedOrientation
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        val insetsController = WindowCompat.getInsetsController(activity.window, decorView)
+        insetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        insetsController.hide(WindowInsetsCompat.Type.systemBars())
+        pageLifecycle?.onFullscreenChanged(true)
+    }
+
+    private fun exitFullscreen(): Boolean {
+        val overlayContainer = fullscreenContainer ?: return false
+        fullscreenContainer = null
+        (overlayContainer.parent as? ViewGroup)?.removeView(overlayContainer)
+        fullscreenCallback?.onCustomViewHidden()
+        fullscreenCallback = null
+        activity.requestedOrientation = previousOrientation
+        val insetsController =
+            WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+        insetsController.show(WindowInsetsCompat.Type.systemBars())
+        pageLifecycle?.onFullscreenChanged(false)
+        return true
+    }
+}
+
+/** 记录最近一次加载参数，供渲染进程异常退出重建 WebView 后自动恢复。 */
+private sealed interface WebPageLoad {
+    data class Url(val url: String) : WebPageLoad
+    data class Html(val html: String, val baseUrl: String) : WebPageLoad
+}

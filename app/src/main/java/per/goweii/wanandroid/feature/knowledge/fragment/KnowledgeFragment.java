@@ -9,9 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import java.util.List;
 
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.listener.SimpleListener;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.listener.SimpleListener;
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding;
 import per.goweii.wanandroid.feature.knowledge.activity.KnowledgeArticleActivity;
 import per.goweii.wanandroid.feature.knowledge.adapter.KnowledgeAdapter;

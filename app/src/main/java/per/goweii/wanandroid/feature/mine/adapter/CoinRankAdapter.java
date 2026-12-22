@@ -17,7 +17,7 @@ import com.chad.library.adapter.base.BaseViewHolder;
 
 import java.util.List;
 
-import per.goweii.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.feature.main.model.CoinInfoBean;
 

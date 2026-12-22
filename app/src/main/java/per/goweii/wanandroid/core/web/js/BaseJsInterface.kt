@@ -1,8 +1,8 @@
 package per.goweii.wanandroid.core.web.js
 
 import android.webkit.WebView
-import per.goweii.core.util.DebugUtils
-import per.goweii.core.util.Utils
+import per.goweii.wanandroid.core.util.DebugUtils
+import per.goweii.wanandroid.core.util.Utils
 
 /**
  * @author CuiZhen

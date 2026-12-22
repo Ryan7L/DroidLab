@@ -19,15 +19,13 @@ import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.notification.NotificationLayer;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.anypermission.RuntimeRequester;
-import per.goweii.core.adapter.FixedFragmentPagerAdapter;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.permission.PermissionUtils;
-import per.goweii.core.ui.dialog.UpdateDialog;
-import per.goweii.core.util.LogUtils;
-import per.goweii.core.theme.ThemeResources;
-import per.goweii.core.util.display.DisplayInfoUtils;
+import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.permission.PermissionUtils;
+import per.goweii.wanandroid.core.ui.dialog.UpdateDialog;
+import per.goweii.wanandroid.core.util.LogUtils;
+import per.goweii.wanandroid.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.util.display.DisplayInfoUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.WanApp;
 import per.goweii.wanandroid.core.wanpwd.WanPwdParser;
@@ -73,7 +71,6 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
     private static final String sTaskReadLater = "ReadLater";
 
     private FixedFragmentPagerAdapter mPagerAdapter;
-    private RuntimeRequester mRuntimeRequester;
     private CopiedLinkDialog mCopiedLinkDialog = null;
     private PasswordDialog mPasswordDialog = null;
 
@@ -91,6 +88,11 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
             LogUtils.d("LauncherIconManager", "MainActivity onCreate setNotInstall");
             LauncherIconManager.setInstallationPending(false);
         }
+    }
+
+    @Override
+    protected boolean applyDefaultBottomSystemBarInset() {
+        return false;
     }
 
     @Override
@@ -322,14 +324,6 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (mRuntimeRequester != null) {
-            mRuntimeRequester.onActivityResult(requestCode);
-        }
-    }
-
-    @Override
     public void onBackPressed() {
         if (binding.vp.getCurrentItem() == 1) {
             super.onBackPressed();
@@ -455,9 +449,9 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
         task.runnable(new Function1<PredefinedTaskQueen.Completion, Unit>() {
             @Override
             public Unit invoke(PredefinedTaskQueen.Completion completion) {
-                mRuntimeRequester = PermissionUtils.request(new RequestListener() {
+                PermissionUtils.requestStorage(getContext(), new PermissionUtils.PermissionCallback() {
                     @Override
-                    public void onSuccess() {
+                    public void onGranted() {
                         DownloadDialog.with(getActivity(), isForce, url, urlBackup, new DownloadDialog.OnDismissListener() {
                             @Override
                             public void onDismiss() {
@@ -467,14 +461,14 @@ public class MainActivity extends BaseActivity<MainPresenter, ActivityMainBindin
                     }
 
                     @Override
-                    public void onFailed() {
+                    public void onDenied() {
                         if (isForce) {
                             download(url, urlBackup, true);
                         } else {
                             completion.complete();
                         }
                     }
-                }, getContext(), REQ_CODE_PERMISSION, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE);
+                });
                 return null;
             }
         });

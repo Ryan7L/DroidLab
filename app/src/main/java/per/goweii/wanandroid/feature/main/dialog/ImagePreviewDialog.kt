@@ -12,10 +12,10 @@ import androidx.core.content.ContextCompat
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.widget.SwipeLayout
-import per.goweii.core.glide.GlideHelper
-import per.goweii.core.glide.transformation.ScaleDownTransformation
-import per.goweii.core.util.ext.gone
-import per.goweii.core.util.ext.visible
+import per.goweii.wanandroid.core.glide.GlideHelper
+import per.goweii.wanandroid.core.glide.transformation.ScaleDownTransformation
+import per.goweii.wanandroid.core.util.ext.gone
+import per.goweii.wanandroid.core.util.ext.visible
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.widget.ImagePreviewView
 

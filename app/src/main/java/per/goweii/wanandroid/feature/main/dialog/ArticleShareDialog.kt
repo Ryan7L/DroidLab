@@ -1,11 +1,8 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorSet
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.text.TextUtils
@@ -16,9 +13,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
-import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -26,15 +21,13 @@ import per.goweii.anylayer.Layer
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.utils.Utils
-import per.goweii.anypermission.RequestListener
-import per.goweii.anypermission.RuntimeRequester
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
-import per.goweii.core.glide.GlideHelper
-import per.goweii.core.permission.PermissionUtils
-import per.goweii.core.ui.toast.ToastMaker
-import per.goweii.core.util.ShareUtils
-import per.goweii.core.util.bitmap.BitmapUtils
+import per.goweii.wanandroid.core.glide.GlideHelper
+import per.goweii.wanandroid.core.permission.PermissionUtils
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.ShareUtils
+import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.utils.ImageLoader
 
@@ -45,9 +38,6 @@ class ArticleShareDialog(
         private var desc: String,
         private var url: String
 ) : DialogLayer(context), Layer.AnimatorCreator {
-    private val reqCodePermission = 99
-    private var runtimeRequester: RuntimeRequester? = null
-    private var permissionFragment: PermissionFragment? = null
 
     private val allCovers = arrayListOf<String?>().apply {
         add(null)
@@ -128,11 +118,6 @@ class ArticleShareDialog(
         Utils.setViewPaddingBottom(ll_card, ll_bottom.height)
     }
 
-    override fun onDetach() {
-        super.onDetach()
-        permissionFragment?.removeFromActivity(activity)
-    }
-
     private fun bindCurCover() {
         val iv_cover = requireView<ImageView>(R.id.dialog_article_share_iv_cover)
         if (curCover.isNullOrBlank()) {
@@ -158,8 +143,8 @@ class ArticleShareDialog(
     }
 
     private fun saveBitmap(bitmap: Bitmap) {
-        runtimeRequester = PermissionUtils.request(object : RequestListener {
-            override fun onSuccess() {
+        PermissionUtils.requestStorage(activity, object : PermissionUtils.PermissionCallback {
+            override fun onGranted() {
                 if (BitmapUtils.saveGallery(bitmap, "wanandroid_app_" + System.currentTimeMillis())) {
                     ToastMaker.showShort(activity.getString(R.string.save_successful))
                 } else {
@@ -168,15 +153,11 @@ class ArticleShareDialog(
                 bitmap.recycle()
             }
 
-            override fun onFailed() {
+            override fun onDenied() {
                 ToastMaker.showShort(activity.getString(R.string.authorization_failed))
                 bitmap.recycle()
             }
-        }, activity, reqCodePermission, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        permissionFragment = PermissionFragment.findOrAddToActivity(activity)
-        permissionFragment?.onActivityResult = {
-            runtimeRequester?.onActivityResult(it)
-        }
+        })
     }
 
     private inner class CoverAdapter : RecyclerView.Adapter<CoverAdapter.CoverHolder>() {
@@ -212,35 +193,6 @@ class ArticleShareDialog(
                     bindCurCover()
                 }
             }
-        }
-    }
-
-    private class PermissionFragment : Fragment() {
-        var onActivityResult: ((requestCode: Int) -> Unit)? = null
-
-        companion object {
-            fun findOrAddToActivity(activity: Activity): PermissionFragment {
-                activity as AppCompatActivity
-                activity.supportFragmentManager.findFragmentByTag(PermissionFragment::class.java.name)
-                        ?.let { return it as PermissionFragment }
-                return PermissionFragment().also { fg ->
-                    activity.supportFragmentManager.beginTransaction().apply {
-                        add(fg, PermissionFragment::class.java.name)
-                    }.commitNowAllowingStateLoss()
-                }
-            }
-        }
-
-        fun removeFromActivity(activity: Activity) {
-            activity as AppCompatActivity
-            activity.supportFragmentManager.beginTransaction().apply {
-                remove(this@PermissionFragment)
-            }.commitNowAllowingStateLoss()
-        }
-
-        override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-            super.onActivityResult(requestCode, resultCode, data)
-            onActivityResult?.invoke(requestCode)
         }
     }
 }

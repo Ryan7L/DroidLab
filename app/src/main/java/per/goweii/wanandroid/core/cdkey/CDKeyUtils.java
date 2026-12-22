@@ -5,7 +5,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.utils.UserUtils;
 

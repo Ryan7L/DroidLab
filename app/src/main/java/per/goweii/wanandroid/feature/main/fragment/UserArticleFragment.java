@@ -21,10 +21,10 @@ import java.util.List;
 import java.util.Map;
 
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.listener.SimpleListener;
-import per.goweii.core.utils.SmartRefreshUtils;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.listener.SimpleListener;
+import per.goweii.wanandroid.core.util.SmartRefreshUtils;
 import per.goweii.wanandroid.common.Config;
 import per.goweii.wanandroid.databinding.FragmentUserArticleBinding;
 import per.goweii.wanandroid.event.ArticleShareEvent;

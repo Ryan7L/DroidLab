@@ -6,8 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import per.goweii.core.util.coder.MD5Coder
-import per.goweii.core.util.file.CacheUtils
+import per.goweii.wanandroid.core.util.coder.MD5Coder
+import per.goweii.wanandroid.core.util.file.CacheUtils
 import per.goweii.wanandroid.core.web.interceptor.WebHttpClient
 import per.goweii.wanandroid.core.web.interceptor.WebHttpClient.stringRespBody
 import java.io.File

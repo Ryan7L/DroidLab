@@ -9,8 +9,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
-import per.goweii.core.util.EditTextUtils;
-import per.goweii.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.util.EditTextUtils;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
 
 /**

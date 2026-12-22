@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
 
 /**
@@ -42,4 +43,10 @@ interface ReadRecordDao {
     @Query("""DELETE FROM ReadRecordModel WHERE link NOT IN 
         (SELECT link FROM ReadRecordModel ORDER BY lastTime DESC LIMIT 0, :maxCount)""")
     suspend fun deleteIfMaxCount(maxCount: Int)
+
+    @Query("SELECT * FROM ReadRecordModel ORDER BY lastTime DESC")
+    fun observeAll(): Flow<List<ReadRecordModel>>
+
+    @Query("SELECT * FROM ReadRecordModel WHERE link = :link LIMIT 1")
+    fun observeByLink(link: String): Flow<ReadRecordModel?>
 }

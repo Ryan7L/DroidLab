@@ -4,7 +4,7 @@ import android.text.TextUtils;
 
 import java.util.List;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.feature.mine.model.HostEntity;
 import per.goweii.wanandroid.utils.SettingUtils;

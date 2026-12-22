@@ -8,10 +8,10 @@ import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
 
-import per.goweii.core.glide.GlideHelper;
-import per.goweii.core.glide.transformation.BlurTransformation;
-import per.goweii.core.glide.transformation.RoundTransformation;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.glide.GlideHelper;
+import per.goweii.wanandroid.core.glide.transformation.BlurTransformation;
+import per.goweii.wanandroid.core.glide.transformation.RoundTransformation;
 
 /**
  * @author CuiZhen
@@ -102,8 +102,6 @@ public class ImageLoader {
 
     public static void userBlur(ImageView imageView, int res) {
         GlideHelper.with(imageView.getContext())
-//                .errorHolder(R.drawable.image_holder)
-//                .placeHolder(R.drawable.image_holder)
                 .cache(true)
                 .load(res)
                 .transformation(new BlurTransformation(0.2F))

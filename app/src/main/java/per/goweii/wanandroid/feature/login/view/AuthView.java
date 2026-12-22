@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.feature.login.view;
 
-import per.goweii.core.base.BaseView;
+import per.goweii.wanandroid.core.base.BaseView;
 
 /**
  * @author CuiZhen

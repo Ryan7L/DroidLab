@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.feature.wxarticle.view;
 
-import per.goweii.core.base.BaseView;
+import per.goweii.wanandroid.core.base.BaseView;
 import per.goweii.wanandroid.feature.main.model.ArticleListBean;
 
 /**

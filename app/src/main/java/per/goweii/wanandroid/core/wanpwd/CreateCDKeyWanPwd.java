@@ -4,9 +4,9 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.CopyUtils;
-import per.goweii.core.util.ResUtils;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.CopyUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.cdkey.CDKeyUtils;

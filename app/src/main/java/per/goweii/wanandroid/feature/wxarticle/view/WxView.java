@@ -2,7 +2,7 @@ package per.goweii.wanandroid.feature.wxarticle.view;
 
 import java.util.List;
 
-import per.goweii.core.base.BaseView;
+import per.goweii.wanandroid.core.base.BaseView;
 import per.goweii.wanandroid.feature.main.model.ChapterBean;
 
 /**

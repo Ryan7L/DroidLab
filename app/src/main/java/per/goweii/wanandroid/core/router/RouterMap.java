@@ -7,7 +7,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import per.goweii.core.util.Utils;
+import per.goweii.wanandroid.core.util.Utils;
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity;
 import per.goweii.wanandroid.feature.main.activity.ArticleListActivity;
 import per.goweii.wanandroid.feature.main.activity.WebActivity;

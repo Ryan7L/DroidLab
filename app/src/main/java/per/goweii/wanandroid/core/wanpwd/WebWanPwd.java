@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 import java.net.URLDecoder;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.router.Router;
 

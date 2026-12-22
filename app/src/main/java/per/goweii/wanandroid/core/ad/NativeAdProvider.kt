@@ -10,8 +10,8 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
-import per.goweii.core.util.LogUtils
-import per.goweii.core.util.listener.SimpleCallback
+import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.util.listener.SimpleCallback
 
 class NativeAdProvider(
     private val context: Context,

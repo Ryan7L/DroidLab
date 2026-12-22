@@ -4,7 +4,7 @@ import androidx.annotation.IntRange;
 
 import java.util.List;
 
-import per.goweii.core.base.BasePresenter;
+import per.goweii.wanandroid.core.base.BasePresenter;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import per.goweii.wanandroid.data.remote.RequestListener;

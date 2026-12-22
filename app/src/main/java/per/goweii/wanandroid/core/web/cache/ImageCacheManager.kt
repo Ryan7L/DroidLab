@@ -5,7 +5,7 @@ import android.webkit.WebResourceResponse
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
-import per.goweii.core.util.Utils
+import per.goweii.wanandroid.core.util.Utils
 import java.io.InputStream
 
 object ImageCacheManager {

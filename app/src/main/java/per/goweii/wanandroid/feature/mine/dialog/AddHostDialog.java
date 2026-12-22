@@ -10,8 +10,8 @@ import androidx.annotation.NonNull;
 import per.goweii.anylayer.AnyLayer;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.widget.SwipeLayout;
-import per.goweii.core.util.InputMethodUtils;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.util.InputMethodUtils;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 
 /**

@@ -8,7 +8,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
-import per.goweii.core.adapter.TabFragmentPagerAdapter;
+import per.goweii.wanandroid.core.adapter.TabFragmentPagerAdapter;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Config;
 import per.goweii.wanandroid.feature.main.model.TabEntity;

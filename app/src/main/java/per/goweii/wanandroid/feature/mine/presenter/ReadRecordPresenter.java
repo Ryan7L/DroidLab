@@ -2,9 +2,9 @@ package per.goweii.wanandroid.feature.mine.presenter;
 
 import java.util.List;
 
-import per.goweii.core.base.BasePresenter;
-import per.goweii.core.util.listener.SimpleCallback;
-import per.goweii.core.util.listener.SimpleListener;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.util.listener.SimpleListener;
 import per.goweii.wanandroid.data.local.executor.ReadRecordExecutor;
 import per.goweii.wanandroid.data.local.model.ReadRecordModel;
 import per.goweii.wanandroid.feature.mine.view.ReadRecordView;

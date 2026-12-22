@@ -1,0 +1,3 @@
+# Modern R8 consumer keep rules (AGP 9.3+ source-set convention).
+# Files in src/<variant>/keepRules/*.keep are picked up automatically by AGP.
+# Keep public WebView bridge types if @JavascriptInterface methods are added later.

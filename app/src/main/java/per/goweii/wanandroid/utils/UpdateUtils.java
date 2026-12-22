@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 
 import java.util.Date;
 
-import per.goweii.core.util.AppInfoUtils;
-import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.core.util.AppInfoUtils;
+import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.feature.main.model.UpdateBean;
 

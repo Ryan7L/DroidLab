@@ -14,9 +14,9 @@ import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigat
 
 import java.util.List;
 
-import per.goweii.core.adapter.MultiFragmentPagerAdapter;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.adapter.MultiFragmentPagerAdapter;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.common.Config;
 import per.goweii.wanandroid.core.router.Router;
 import per.goweii.wanandroid.databinding.ActivityKnowledgeArticleBinding;

@@ -7,7 +7,7 @@ import com.chad.library.adapter.base.entity.MultiItemEntity;
 import java.util.List;
 import java.util.Objects;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.feature.main.adapter.ArticleAdapter;

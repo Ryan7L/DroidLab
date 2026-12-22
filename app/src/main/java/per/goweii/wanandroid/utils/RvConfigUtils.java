@@ -3,7 +3,7 @@ package per.goweii.wanandroid.utils;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.widget.BravhLoadMoreView;
 

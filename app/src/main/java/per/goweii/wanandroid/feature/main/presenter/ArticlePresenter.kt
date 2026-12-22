@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.main.presenter
 
 import android.text.TextUtils
-import per.goweii.core.base.BasePresenter
+import per.goweii.wanandroid.core.base.BasePresenter
 import per.goweii.rxhttp.request.base.BaseBean
 import per.goweii.rxhttp.request.exception.ExceptionHandle
 import per.goweii.wanandroid.data.local.executor.ReadLaterExecutor

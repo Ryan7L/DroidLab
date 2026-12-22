@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.feature.mine.presenter;
 
-import per.goweii.core.base.BasePresenter;
+import per.goweii.wanandroid.core.base.BasePresenter;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;
 import per.goweii.wanandroid.data.remote.RequestListener;
 import per.goweii.wanandroid.feature.mine.model.CoinRecordBean;

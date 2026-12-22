@@ -11,7 +11,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.admanager.AdManagerAdRequest
-import per.goweii.core.util.LogUtils
+import per.goweii.wanandroid.core.util.LogUtils
 
 
 class BannerAdProvider(

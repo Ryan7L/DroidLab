@@ -19,10 +19,10 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import per.goweii.actionbarex.common.ActionIconView;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.base.BasePresenter;
-import per.goweii.core.util.EditTextUtils;
-import per.goweii.core.util.InputMethodUtils;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.util.EditTextUtils;
+import per.goweii.wanandroid.core.util.InputMethodUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.ActivitySearchBinding;
 import per.goweii.wanandroid.feature.home.fragment.SearchHistoryFragment;

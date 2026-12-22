@@ -2,7 +2,7 @@ package per.goweii.wanandroid.feature.main.fragment
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import per.goweii.core.base.BaseFragment
+import per.goweii.wanandroid.core.base.BaseFragment
 import per.goweii.wanandroid.databinding.FragmentArticleListBinding
 import per.goweii.wanandroid.feature.main.contract.ArticleListPresenter
 import per.goweii.wanandroid.feature.main.contract.ArticleListView

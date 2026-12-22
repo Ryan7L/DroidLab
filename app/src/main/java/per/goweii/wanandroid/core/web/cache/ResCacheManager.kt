@@ -4,8 +4,8 @@ import android.net.Uri
 import android.util.LruCache
 import android.webkit.WebResourceResponse
 import com.jakewharton.disklrucache.DiskLruCache
-import per.goweii.core.util.coder.MD5Coder
-import per.goweii.core.util.file.CacheUtils
+import per.goweii.wanandroid.core.util.coder.MD5Coder
+import per.goweii.wanandroid.core.util.file.CacheUtils
 import per.goweii.wanandroid.core.web.interceptor.WebHttpClient
 import per.goweii.wanandroid.core.web.interceptor.WebResUrlInterceptor.resp
 import java.io.File

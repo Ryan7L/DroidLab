@@ -4,7 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
-import per.goweii.core.util.SPUtils
+import per.goweii.wanandroid.core.util.SPUtils
 import per.goweii.wanandroid.feature.main.activity.MainActivity
 import per.goweii.wanandroid.feature.main.activity.theme.MainActivityGold
 import per.goweii.wanandroid.feature.main.activity.theme.MainActivityGreen

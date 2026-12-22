@@ -16,9 +16,9 @@ import com.google.android.flexbox.FlexboxLayoutManager;
 
 import java.util.List;
 
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.ui.dialog.TipDialog;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.ui.dialog.TipDialog;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.FragmentSearchHistoryBinding;
 import per.goweii.wanandroid.feature.home.activity.SearchActivity;

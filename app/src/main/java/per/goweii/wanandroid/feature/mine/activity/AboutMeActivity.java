@@ -23,16 +23,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.anypermission.RequestListener;
-import per.goweii.anypermission.RuntimeRequester;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.glide.GlideHelper;
-import per.goweii.core.permission.PermissionUtils;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.CopyUtils;
-import per.goweii.core.util.LogUtils;
-import per.goweii.core.util.RandomUtils;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.glide.GlideHelper;
+import per.goweii.wanandroid.core.permission.PermissionUtils;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.CopyUtils;
+import per.goweii.wanandroid.core.util.LogUtils;
+import per.goweii.wanandroid.core.util.RandomUtils;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.router.Router;
@@ -49,10 +47,6 @@ import per.goweii.wanandroid.utils.UrlOpenUtils;
  * GitHub: https://github.com/goweii
  */
 public class AboutMeActivity extends BaseActivity<AboutMePresenter, ActivityAboutMeBinding> implements AboutMeView {
-
-    private static final int REQUEST_CODE_PERMISSION = 1;
-
-    private RuntimeRequester mRuntimeRequester;
 
     public static void start(Context context) {
         Intent intent = new Intent(context, AboutMeActivity.class);
@@ -131,35 +125,27 @@ public class AboutMeActivity extends BaseActivity<AboutMePresenter, ActivityAbou
         } else if (id == R.id.ll_qq_group) {
                 presenter.openQQGroup();
         } else if (id == R.id.piv_zfb_qrcode) {
-                mRuntimeRequester = PermissionUtils.request(new RequestListener() {
-                    @Override
-                    public void onSuccess() {
-                        presenter.saveZFBQrcode();
-                    }
+            PermissionUtils.requestStorage(getContext(), new PermissionUtils.PermissionCallback() {
+                @Override
+                public void onGranted() {
+                    presenter.saveZFBQrcode();
+                }
 
-                    @Override
-                    public void onFailed() {
-                    }
-                }, getContext(), REQUEST_CODE_PERMISSION, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE);
+                @Override
+                public void onDenied() {
+                }
+            });
         } else if (id == R.id.piv_wx_qrcode) {
-                mRuntimeRequester = PermissionUtils.request(new RequestListener() {
-                    @Override
-                    public void onSuccess() {
-                        presenter.saveWXQrcode();
-                    }
+            PermissionUtils.requestStorage(getContext(), new PermissionUtils.PermissionCallback() {
+                @Override
+                public void onGranted() {
+                    presenter.saveWXQrcode();
+                }
 
-                    @Override
-                    public void onFailed() {
-                    }
-                }, getContext(), REQUEST_CODE_PERMISSION, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE);
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (mRuntimeRequester != null) {
-            mRuntimeRequester.onActivityResult(requestCode);
+                @Override
+                public void onDenied() {
+                }
+            });
         }
     }
 

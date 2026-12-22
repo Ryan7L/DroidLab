@@ -4,7 +4,7 @@ import android.text.Html
 import android.text.TextUtils
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.BaseViewHolder
-import per.goweii.core.util.StringUtils
+import per.goweii.wanandroid.core.util.StringUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.mine.model.MessageBean
 

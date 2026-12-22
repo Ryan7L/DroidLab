@@ -3,18 +3,16 @@ package per.goweii.wanandroid.data.remote;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.franmontiel.persistentcookiejar.PersistentCookieJar;
-
 import java.util.HashMap;
 import java.util.Map;
 
 import okhttp3.CacheControl;
+import okhttp3.CookieJar;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
-import per.goweii.core.common.Config;
-import per.goweii.core.util.DebugUtils;
+import per.goweii.wanandroid.core.common.Config;
+import per.goweii.wanandroid.core.util.DebugUtils;
 import per.goweii.rxhttp.request.setting.DefaultRequestSetting;
-import per.goweii.rxhttp.request.utils.HttpsCompat;
 import per.goweii.wanandroid.http.GoweiiHostInterceptor;
 
 /**
@@ -25,9 +23,9 @@ import per.goweii.wanandroid.http.GoweiiHostInterceptor;
  */
 public class RxHttpRequestSetting extends DefaultRequestSetting {
 
-    private final PersistentCookieJar mCookieJar;
+    private final CookieJar mCookieJar;
 
-    public RxHttpRequestSetting(PersistentCookieJar cookieJar) {
+    public RxHttpRequestSetting(CookieJar cookieJar) {
         mCookieJar = cookieJar;
     }
 
@@ -68,8 +66,6 @@ public class RxHttpRequestSetting extends DefaultRequestSetting {
     @Override
     public void setOkHttpClient(OkHttpClient.Builder builder) {
         super.setOkHttpClient(builder);
-        HttpsCompat.enableTls12ForOkHttp(builder);
-        HttpsCompat.enableTls12ForHttpsURLConnection();
         builder.cookieJar(mCookieJar);
     }
 

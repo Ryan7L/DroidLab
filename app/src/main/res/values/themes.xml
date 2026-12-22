@@ -1,5 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Base Theme -->
+    <style name="Base.Theme.DroidLab" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+        <item name="colorPrimaryDark">@android:color/transparent</item>
+        <item name="colorAccent">?attr/colorPrimary</item>
+        <item name="colorTextBrand">?attr/colorPrimary</item>
+        <item name="colorIconBrand">?attr/colorTextBrand</item>
+        <item name="colorOnSurface">?attr/colorTextPrimary</item>
+        <item name="colorIconPrimary">?attr/colorOnSurface</item>
+        <item name="colorIconSecondary">?attr/colorTextSecondary</item>
+        <item name="colorIconTertiary">?attr/colorTextTertiary</item>
+        <item name="colorNeutral">?attr/colorTextTertiary</item>
+        <item name="colorDialogScrim">@color/black_a67</item>
+        <item name="colorPrimaryShadow">@color/blue_700_a60</item>
+        <item name="colorOnEmphasis">@color/black_a93</item>
+        <item name="colorOnSecondary">@color/black_a93</item>
+    </style>
+
+    <style name="Theme.DroidLab.Base" parent="Base.Theme.DroidLab" />
+
+    <!-- Day Palette -->
+    <style name="Theme.DroidLab" parent="Theme.DroidLab.Base">
+        <item name="colorPrimary">@color/blue_500</item>
+        <item name="colorPrimaryAlpha">@color/blue_500_a60</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/green_500</item>
+        <item name="colorEmphasis">@color/orange_500</item>
+        <item name="colorControlHighlight">@color/black_a07</item>
+        <item name="android:colorBackground">@color/gray_50</item>
+        <item name="colorBackgroundAlpha">@color/gray_50_a80</item>
+        <item name="colorPanel">@color/white</item>
+        <item name="colorPanelVariant">@color/gray_50</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceOverlay">@color/black_a07</item>
+        <item name="colorSurfaceVariant">@color/gray_50</item>
+        <item name="colorSurfaceVariantAlpha">@color/gray_50_a80</item>
+        <item name="colorShadow">@color/black_a08</item>
+        <item name="colorDivider">@color/gray_100</item>
+        <item name="colorTextPrimary">@color/gray_750</item>
+        <item name="colorTextPrimaryMuted">@color/gray_750_a53</item>
+        <item name="colorTextSecondary">@color/gray_600</item>
+        <item name="colorTextTertiary">@color/gray_500</item>
+        <item name="colorTextFaint">@color/gray_300</item>
+        <item name="colorTextInverse">@color/white</item>
+        <item name="colorTextOnShadow">@color/white</item>
+        <item name="colorIconLight">@color/white</item>
+        <item name="colorIconDark">@color/gray_750</item>
+        <item name="colorHeaderContentMuted">@color/white_a53</item>
+        <item name="colorDialogBackground">@color/white</item>
+        <item name="colorToastBackground">@color/gray_900_a80</item>
+        <item name="colorToastContent">@color/white</item>
+        <item name="colorHeaderBackground">?attr/colorPrimary</item>
+        <item name="colorHeaderContent">?attr/colorOnPrimary</item>
+    </style>
+
+    <!-- App Theme -->
     <style name="AppTheme.Base" parent="Theme.DroidLab">
         <item name="colorSplashBackground">?attr/colorPrimary</item>
         <item name="colorAboutBlurOverlay">?attr/colorMineBlurOverlay</item>

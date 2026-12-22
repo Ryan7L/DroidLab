@@ -13,10 +13,10 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.base.BasePresenter;
-import per.goweii.core.util.listener.OnClickListener2;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.base.BasePresenter;
+import per.goweii.wanandroid.core.util.listener.OnClickListener2;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.databinding.FragmentHostInterruptBinding;
 import per.goweii.wanandroid.feature.mine.adapter.HostInterruptAdapter;

@@ -23,13 +23,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import per.goweii.anylayer.Layer;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.CopyUtils;
-import per.goweii.core.util.InputMethodUtils;
-import per.goweii.core.util.IntentUtils;
-import per.goweii.core.util.LogUtils;
-import per.goweii.core.util.listener.OnClickListener2;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.CopyUtils;
+import per.goweii.wanandroid.core.util.InputMethodUtils;
+import per.goweii.wanandroid.core.util.IntentUtils;
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils;
+import per.goweii.wanandroid.core.util.LogUtils;
+import per.goweii.wanandroid.core.util.listener.OnClickListener2;
 import per.goweii.swipeback.SwipeBackAbility;
 import per.goweii.wanandroid.BuildConfig;
 import per.goweii.wanandroid.R;
@@ -217,15 +218,12 @@ public class WebActivity extends BaseActivity<WebPresenter, ActivityWebBinding> 
             }
         });
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.flBottomBar, new OnApplyWindowInsetsListener() {
-            @NonNull
-            @Override
-            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
-                final int b = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-                binding.flBottomBar.setPadding(0, 0, 0, b);
-                return insets;
-            }
-        });
+        EdgeToEdgeUtils.applyBottomSystemBarInset(binding.flBottomBar);
+    }
+
+    @Override
+    protected boolean applyDefaultBottomSystemBarInset() {
+        return false;
     }
 
     @Override

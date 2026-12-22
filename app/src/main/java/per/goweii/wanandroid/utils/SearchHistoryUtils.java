@@ -7,7 +7,7 @@ import com.google.gson.reflect.TypeToken;
 
 import java.util.List;
 
-import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.core.util.SPUtils;
 
 /**
  * @author CuiZhen

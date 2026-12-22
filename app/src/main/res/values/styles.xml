@@ -1,5 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Buttons -->
+    <style name="Widget.DroidLab.Button.Primary" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:textSize">@dimen/text_content</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_press_color_main_radius_max</item>
+    </style>
 
+    <!-- State Views -->
     <style name="StateView_Center">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
@@ -20,6 +31,7 @@
         <item name="msv_viewState">content</item>
     </style>
 
+    <!-- Action Bar -->
     <style name="ActionBar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -64,6 +76,20 @@
         <item name="absuper_left1IconClickToFinish">true</item>
     </style>
 
+    <!-- Loading Bars -->
+    <style name="basic_ui_LoadingBarH" parent="Widget.MaterialProgressBar.ProgressBar.Horizontal.NoPadding">
+        <item name="android:minHeight">1dp</item>
+        <item name="android:maxHeight">5dp</item>
+        <item name="mpb_showProgressBackground">false</item>
+        <item name="mpb_progressTint">?attr/colorSecondary</item>
+        <item name="mpb_indeterminateTint">?attr/colorSecondary</item>
+        <item name="mpb_progressStyle">horizontal</item>
+        <item name="mpb_useIntrinsicPadding">false</item>
+    </style>
+
+    <style name="basic_ui_LoadingBarC" parent="Widget.AppCompat.ProgressBar" />
+
+    <!-- Shapes -->
     <style name="ShapeAppearanceRoundDef">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/round_radius</item>

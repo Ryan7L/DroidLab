@@ -14,12 +14,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.l10n.L10nManager;
-import per.goweii.core.ui.dialog.ListDialog;
-import per.goweii.core.ui.dialog.TipDialog;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.l10n.L10nManager;
+import per.goweii.wanandroid.core.ui.dialog.ListDialog;
+import per.goweii.wanandroid.core.ui.dialog.TipDialog;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.common.Constant;

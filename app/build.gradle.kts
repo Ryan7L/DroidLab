@@ -1,5 +1,7 @@
 plugins {
     id("droidlab.android.application")
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -8,11 +10,6 @@ android {
     defaultConfig {
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-        }
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments["room.incremental"] = "true"
-            }
         }
     }
 
@@ -38,14 +35,63 @@ android {
 }
 
 dependencies {
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("junit:junit:4.13.2")
+    androidTestImplementation(libs.androidx.runner)
+    androidTestImplementation(libs.junit)
 
-    implementation(libs.androidx.startup)
+    // AndroidX & Lifecycle
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.cardview)
+    implementation(libs.androidx.palette)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.startup)
+    implementation(libs.androidx.webkit)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // Material & Google
+    implementation(libs.material)
     implementation(libs.flexbox)
+    implementation(libs.play.services.ads)
+
+    // Modern Stack: OkHttp, Retrofit, Glide (Java APT), XXPermissions, BRVAH 4
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.sse)
+    implementation(libs.okhttp.logging.interceptor)
+    implementation(libs.bundles.retrofit)
+    implementation(libs.glide)
+    annotationProcessor(libs.glide.compiler)
+    implementation(libs.glide.okhttp3) {
+        isTransitive = false
+    }
+    implementation(libs.bundles.xxpermissions)
+    implementation(libs.bravh4)
+
+    // Legacy (to be retired during feature MVVM migration)
+    implementation(libs.bravh)
+    implementation(libs.eventbus)
+    implementation(libs.gson)
+    implementation(libs.rxhttp) {
+        exclude(group = "com.google.code.gson")
+    }
+    implementation(libs.disklrucache)
+
+    // UI & Widgets
+    implementation(libs.bundles.smart.refresh)
+    implementation(libs.any.layer)
+    implementation(libs.action.bar.ex)
+    implementation(libs.percent.image.view)
+    implementation(libs.roundedimageview)
+    implementation(libs.circleimageview)
+    implementation(libs.crop.image.view)
+    implementation(libs.magic.indicator)
+    implementation(libs.photo.view)
+    implementation(libs.material.progress.bar)
     implementation(libs.banner)
-    implementation(libs.persistent.cookie.jar)
     implementation(libs.reveal.layout)
     implementation(libs.keyboard.compat)
     implementation(libs.swipelayout) {
@@ -53,25 +99,22 @@ dependencies {
             type = "aar"
         }
     }
-    implementation(libs.disklrucache)
     implementation(libs.multi.state.view)
+    implementation(libs.swipe.back)
+    implementation(libs.lazyfragment)
     implementation(libs.heart.view)
-    implementation(libs.androidx.webkit)
-    implementation(libs.photo.view)
-    implementation(libs.androidx.room.runtime)
-    kapt(libs.androidx.room.compiler)
-    implementation(libs.androidx.room.ktx)
-    implementation(libs.jsoup)
-    implementation(libs.bundles.codex)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    kapt(libs.androidx.lifecycle.compiler)
-    implementation(libs.androidx.palette)
-    implementation(libs.crop.image.view)
-    implementation(libs.androidx.biometric)
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.sse)
+    implementation(libs.shadow.layout)
+    implementation(libs.bounce.scroll.view)
     implementation(libs.consecutive.scroller)
-    implementation(libs.play.services.ads)
+
+    // Parsing & Tools
+    implementation(libs.jsoup)
     implementation(libs.readability4j)
     implementation(libs.flexmark.all)
+    implementation(libs.xlog)
+    implementation(libs.ponyo.log)
+    implementation(libs.ponyo.crash)
+    implementation(libs.bundles.codex)
+
+    implementation(project(":web-core"))
 }

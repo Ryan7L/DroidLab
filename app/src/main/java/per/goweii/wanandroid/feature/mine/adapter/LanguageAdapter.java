@@ -8,7 +8,7 @@ import com.chad.library.adapter.base.BaseViewHolder;
 
 import java.util.Locale;
 
-import per.goweii.core.l10n.L10nManager;
+import per.goweii.wanandroid.core.l10n.L10nManager;
 import per.goweii.wanandroid.R;
 
 public class LanguageAdapter extends BaseQuickAdapter<Locale, BaseViewHolder> {

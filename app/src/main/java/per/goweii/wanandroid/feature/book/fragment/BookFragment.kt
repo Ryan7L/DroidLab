@@ -5,8 +5,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
-import per.goweii.core.base.BaseFragment
-import per.goweii.core.utils.SmartRefreshUtils
+import per.goweii.wanandroid.core.base.BaseFragment
+import per.goweii.wanandroid.core.util.SmartRefreshUtils
 import per.goweii.wanandroid.databinding.FragmentBookBinding
 import per.goweii.wanandroid.event.CloseSecondFloorEvent
 import per.goweii.wanandroid.feature.book.activity.BookDetailsActivity

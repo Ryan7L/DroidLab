@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.core.web.css
 
-import per.goweii.core.util.file.CacheUtils
+import per.goweii.wanandroid.core.util.file.CacheUtils
 import per.goweii.wanandroid.common.Constant
 import per.goweii.wanandroid.core.web.interceptor.WebHttpClient
 import java.io.File
@@ -189,7 +189,7 @@ document.addEventListener('DOMSubtreeModified', function(e) {
         return try {
             val response = call.execute()
             if (response.isSuccessful) {
-                response.body()?.string()
+                response.body?.string()
             } else {
                 null
             }

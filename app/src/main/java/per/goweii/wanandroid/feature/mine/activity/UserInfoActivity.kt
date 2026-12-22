@@ -3,7 +3,7 @@ package per.goweii.wanandroid.feature.mine.activity
 import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
-import per.goweii.core.base.BaseActivity
+import per.goweii.wanandroid.core.base.BaseActivity
 import per.goweii.wanandroid.databinding.ActivityUserInfoBinding
 import per.goweii.wanandroid.event.UserInfoUpdateEvent
 import per.goweii.wanandroid.feature.login.activity.AuthActivity

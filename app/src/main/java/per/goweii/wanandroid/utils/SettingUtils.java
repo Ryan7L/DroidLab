@@ -8,7 +8,7 @@ import com.google.gson.reflect.TypeToken;
 import java.util.ArrayList;
 import java.util.List;
 
-import per.goweii.core.util.SPUtils;
+import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.core.ai.DeepSeek;
 import per.goweii.wanandroid.core.web.HostInterceptUtils;
 import per.goweii.wanandroid.feature.explore.DailyNewsPlatform;

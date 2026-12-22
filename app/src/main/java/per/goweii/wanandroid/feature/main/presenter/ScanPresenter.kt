@@ -4,8 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import per.goweii.core.base.BasePresenter
-import per.goweii.core.util.bitmap.BitmapUtils
+import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.feature.main.view.ScanView
 import kotlin.math.min
 

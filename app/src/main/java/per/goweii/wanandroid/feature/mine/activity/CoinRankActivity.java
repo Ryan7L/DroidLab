@@ -12,8 +12,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.util.listener.SimpleListener;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.util.listener.SimpleListener;
 import per.goweii.wanandroid.databinding.ActivityCoinRankBinding;
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity;
 import per.goweii.wanandroid.feature.main.model.CoinInfoBean;

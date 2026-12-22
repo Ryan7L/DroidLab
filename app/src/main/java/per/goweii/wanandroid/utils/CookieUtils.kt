@@ -1,27 +1,33 @@
 package per.goweii.wanandroid.utils
 
 import android.content.Context
-import com.franmontiel.persistentcookiejar.PersistentCookieJar
-import com.franmontiel.persistentcookiejar.cache.SetCookieCache
-import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
 import okhttp3.Cookie
-import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import per.goweii.refactory.network.cookie.PersistentCookieJar
+import per.goweii.refactory.network.cookie.SharedPrefsCookiePersistor
 
+/**
+ * 统一 Cookie 访问入口：底层与新网络层 [per.goweii.refactory.network.NetworkConfig] 共用同一个
+ * [PersistentCookieJar] 实例，保证新旧网络层（Retrofit / RxHttp / WebView）登录态实时互通。
+ */
 object CookieUtils {
     lateinit var cookieJar: PersistentCookieJar
+        private set
 
     fun init(context: Context) {
-        cookieJar = PersistentCookieJar(SetCookieCache(),
-                SharedPrefsCookiePersistor(context.applicationContext))
+        if (!this::cookieJar.isInitialized) {
+            cookieJar = PersistentCookieJar(SharedPrefsCookiePersistor(context.applicationContext))
+        }
+    }
+
+    fun init(sharedCookieJar: PersistentCookieJar) {
+        cookieJar = sharedCookieJar
     }
 
     fun loadForUrl(url: String): MutableList<Cookie> {
-        if (url.isBlank()) {
+        if (url.isBlank() || !this::cookieJar.isInitialized) {
             return arrayListOf()
         }
-        if (!this::cookieJar.isInitialized) {
-            return arrayListOf()
-        }
-        return cookieJar.loadForRequest(HttpUrl.get(url))
+        return cookieJar.loadForRequest(url.toHttpUrl()).toMutableList()
     }
 }

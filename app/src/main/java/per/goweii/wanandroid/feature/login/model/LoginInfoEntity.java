@@ -5,7 +5,7 @@ import android.text.TextUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import per.goweii.core.base.BaseEntity;
+import per.goweii.wanandroid.core.base.BaseEntity;
 
 public class LoginInfoEntity extends BaseEntity {
     private final String username;

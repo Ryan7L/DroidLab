@@ -4,7 +4,7 @@ import android.text.TextUtils;
 
 import java.util.Objects;
 
-import per.goweii.core.base.BaseEntity;
+import per.goweii.wanandroid.core.base.BaseEntity;
 
 /**
  * @author CuiZhen

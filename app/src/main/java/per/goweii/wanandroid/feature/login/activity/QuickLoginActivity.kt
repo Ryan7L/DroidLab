@@ -8,8 +8,8 @@ import android.os.Build
 import android.text.TextUtils
 import android.view.LayoutInflater
 import androidx.annotation.RequiresApi
-import per.goweii.core.base.BaseActivity
-import per.goweii.core.util.Base64Utils.decodeToBytes
+import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.util.Base64Utils.decodeToBytes
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R

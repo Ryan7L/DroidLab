@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.core.web
 
 import android.webkit.ValueCallback
-import per.goweii.core.util.LogUtils
+import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.core.web.view.ResuableWebView
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock

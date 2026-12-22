@@ -17,10 +17,10 @@ import java.util.List;
 
 import per.goweii.anylayer.dialog.DialogLayer;
 import per.goweii.anylayer.utils.AnimatorHelper;
-import per.goweii.core.theme.ThemeResources;
-import per.goweii.core.util.display.DisplayInfoUtils;
-import per.goweii.core.util.listener.OnClickListener2;
-import per.goweii.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.util.display.DisplayInfoUtils;
+import per.goweii.wanandroid.core.util.listener.OnClickListener2;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.feature.home.presenter.WebDialogPresenter;
 import per.goweii.wanandroid.feature.home.view.WebDialogView;

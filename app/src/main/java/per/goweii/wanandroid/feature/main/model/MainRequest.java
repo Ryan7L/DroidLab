@@ -6,7 +6,7 @@ import androidx.annotation.NonNull;
 import java.util.List;
 
 import io.reactivex.disposables.Disposable;
-import per.goweii.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.rxhttp.core.RxLife;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.rxhttp.request.exception.ExceptionHandle;

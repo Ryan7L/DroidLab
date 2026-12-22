@@ -2,7 +2,7 @@ package per.goweii.wanandroid.feature.main.model;
 
 import java.util.Objects;
 
-import per.goweii.core.base.BaseEntity;
+import per.goweii.wanandroid.core.base.BaseEntity;
 
 /**
  * @author CuiZhen

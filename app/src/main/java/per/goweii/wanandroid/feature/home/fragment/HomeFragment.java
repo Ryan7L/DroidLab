@@ -45,18 +45,18 @@ import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import per.goweii.actionbarex.common.OnActionBarChildClickListener;
 import per.goweii.anylayer.Layer;
-import per.goweii.core.base.BaseFragment;
-import per.goweii.core.glide.GlideHelper;
-import per.goweii.core.glide.transformation.BlurTransformation;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.ColorUtils;
-import per.goweii.core.theme.ThemeResources;
-import per.goweii.core.util.ResUtils;
-import per.goweii.core.util.display.DisplayInfoUtils;
-import per.goweii.core.util.listener.OnClickListener2;
-import per.goweii.core.util.listener.SimpleCallback;
-import per.goweii.core.util.listener.SimpleListener;
-import per.goweii.core.utils.SmartRefreshUtils;
+import per.goweii.wanandroid.core.base.BaseFragment;
+import per.goweii.wanandroid.core.glide.GlideHelper;
+import per.goweii.wanandroid.core.glide.transformation.BlurTransformation;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.ColorUtils;
+import per.goweii.wanandroid.core.theme.ThemeResources;
+import per.goweii.wanandroid.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.display.DisplayInfoUtils;
+import per.goweii.wanandroid.core.util.listener.OnClickListener2;
+import per.goweii.wanandroid.core.util.listener.SimpleCallback;
+import per.goweii.wanandroid.core.util.listener.SimpleListener;
+import per.goweii.wanandroid.core.util.SmartRefreshUtils;
 import per.goweii.cropimageview.CropImageView;
 import per.goweii.statusbarcompat.utils.LuminanceUtils;
 import per.goweii.wanandroid.R;
@@ -851,8 +851,8 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                         .getBitmap(new SimpleCallback<Bitmap>() {
                             @Override
                             public void onResult(Bitmap data) {
-                                if (binding.abc != null) {
-                                    binding.abc.setBackground(new BitmapDrawable(data));
+                                if (binding != null && binding.abc != null) {
+                                    binding.abc.setBackground(new BitmapDrawable(getResources(), data));
                                 }
                             }
                         });

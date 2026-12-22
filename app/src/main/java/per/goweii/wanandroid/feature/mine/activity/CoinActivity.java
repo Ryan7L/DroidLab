@@ -11,11 +11,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.chad.library.adapter.base.BaseQuickAdapter;
 
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.ui.toast.ToastMaker;
-import per.goweii.core.util.AnimatorUtils;
-import per.goweii.core.util.listener.OnClickListener2;
-import per.goweii.core.util.listener.SimpleListener;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.ui.toast.ToastMaker;
+import per.goweii.wanandroid.core.util.AnimatorUtils;
+import per.goweii.wanandroid.core.util.listener.OnClickListener2;
+import per.goweii.wanandroid.core.util.listener.SimpleListener;
 import per.goweii.wanandroid.databinding.ActivityCoinBinding;
 import per.goweii.wanandroid.feature.main.dialog.WebDialog;
 import per.goweii.wanandroid.feature.mine.adapter.CoinRecordAdapter;

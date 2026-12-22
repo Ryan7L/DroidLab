@@ -2,7 +2,7 @@ package per.goweii.wanandroid.core.wanpwd;
 
 import androidx.annotation.Nullable;
 
-import per.goweii.core.util.ResUtils;
+import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.wanandroid.R;
 import per.goweii.wanandroid.core.router.Param;
 import per.goweii.wanandroid.core.router.RouterMap;

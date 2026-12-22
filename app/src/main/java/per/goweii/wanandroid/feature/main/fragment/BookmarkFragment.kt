@@ -7,8 +7,8 @@ import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import per.goweii.core.base.BaseFragment
-import per.goweii.core.utils.SmartRefreshUtils
+import per.goweii.wanandroid.core.base.BaseFragment
+import per.goweii.wanandroid.core.util.SmartRefreshUtils
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.databinding.FragmentBookmarkBinding
 import per.goweii.wanandroid.event.CloseSecondFloorEvent

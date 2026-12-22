@@ -6,8 +6,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
 
-import per.goweii.core.base.BaseActivity;
-import per.goweii.core.mvp.MvpPresenter;
+import per.goweii.wanandroid.core.base.BaseActivity;
+import per.goweii.wanandroid.core.mvp.MvpPresenter;
 import per.goweii.wanandroid.R;
 
 /**

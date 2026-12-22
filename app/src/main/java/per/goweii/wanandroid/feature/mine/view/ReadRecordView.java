@@ -2,7 +2,7 @@ package per.goweii.wanandroid.feature.mine.view;
 
 import java.util.List;
 
-import per.goweii.core.base.BaseView;
+import per.goweii.wanandroid.core.base.BaseView;
 import per.goweii.wanandroid.data.local.model.ReadRecordModel;
 
 /**

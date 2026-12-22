@@ -11,7 +11,7 @@ import android.widget.EditText;
 
 import androidx.appcompat.widget.AppCompatTextView;
 
-import per.goweii.core.util.EditTextUtils;
+import per.goweii.wanandroid.core.util.EditTextUtils;
 import per.goweii.wanandroid.R;
 
 /**

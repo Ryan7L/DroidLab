@@ -42,7 +42,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <per.goweii.core.ui.widget.StatusBarView
+        <per.goweii.wanandroid.core.ui.widget.StatusBarView
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
