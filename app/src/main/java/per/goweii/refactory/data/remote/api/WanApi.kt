@@ -337,6 +337,12 @@ interface WanApi : ApiService {
         @Query("page_size") pageSize: Int? = null,
     ): WanResponse<PageDto<MessageDto>>
 
+    /** 删除指定站内消息（需登录）。 */
+    @GET("message/lg/delete/{id}")
+    suspend fun deleteMessage(
+        @Path("id") id: Int,
+    ): WanResponse<Unit>
+
     // ==================== 13. 公众号 ====================
 
     /** 公众号列表。 */

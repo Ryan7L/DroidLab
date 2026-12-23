@@ -1,83 +1,104 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
-import android.text.Html
-import android.text.TextUtils
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import com.chad.library.adapter.base.BaseQuickAdapter
-import com.chad.library.adapter.base.BaseViewHolder
+import com.chad.library.adapter4.BaseQuickAdapter
 import com.daimajia.swipe.SwipeLayout
-import com.daimajia.swipe.SwipeLayout.SwipeListener
-import per.goweii.wanandroid.core.util.StringUtils
+import per.goweii.refactory.domain.model.wan.MessageModel
+import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.feature.mine.model.MessageBean
+import per.goweii.wanandroid.core.util.StringUtils
+import per.goweii.wanandroid.databinding.RvItemMessageReadedBinding
+import per.goweii.wanandroid.databinding.RvItemMessageUnreadBinding
 
 /**
- * @author CuiZhen
- * @date 2020/5/16
+ * 历史站内消息侧滑删除适配器（BRVAH 4 + ViewBinding + 单实例 `SwipeListener`）。
  */
-class MessageReadedAdapter : BaseQuickAdapter<MessageBean, BaseViewHolder>(
-        R.layout.rv_item_message_readed
-) {
+class MessageReadedAdapter(
+    private val onItemClick: (MessageModel) -> Unit,
+    private val onDelete: (MessageModel) -> Unit,
+) : BaseQuickAdapter<MessageModel, ViewBindingViewHolder<RvItemMessageReadedBinding>>(MessageDiffCallback) {
 
-    private val mUnCloseList: ArrayList<SwipeLayout> = ArrayList()
+    private val openSwipes = linkedSetOf<SwipeLayout>()
+
+    private val scrollListener = object : RecyclerView.OnScrollListener() {
+        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+            if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                closeAll(null)
+            }
+        }
+    }
+
+    fun closeAll(exclude: SwipeLayout? = null) {
+        val snapshot = openSwipes.toList()
+        for (layout in snapshot) {
+            if (layout === exclude) continue
+            if (layout.openStatus == SwipeLayout.Status.Open) {
+                layout.close()
+            }
+        }
+    }
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
-        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                super.onScrollStateChanged(recyclerView, newState)
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-                    closeAll(null)
-                }
-            }
-        })
+        recyclerView.addOnScrollListener(scrollListener)
     }
 
-    fun closeAll(layout: SwipeLayout?) {
-        for (swipeLayout in mUnCloseList) {
-            if (layout === swipeLayout) {
-                continue
-            }
-            if (swipeLayout.openStatus != SwipeLayout.Status.Open) {
-                continue
-            }
-            swipeLayout.close()
-        }
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        recyclerView.removeOnScrollListener(scrollListener)
+        openSwipes.clear()
+        super.onDetachedFromRecyclerView(recyclerView)
     }
 
-    override fun convert(helper: BaseViewHolder, item: MessageBean) {
-        val sl = helper.getView<SwipeLayout>(R.id.sl)
-        sl.addSwipeListener(object : SwipeListener {
-            override fun onStartOpen(layout: SwipeLayout) {
-                closeAll(layout)
-            }
-
+    override fun onCreateViewHolder(
+        context: Context,
+        parent: ViewGroup,
+        viewType: Int,
+    ): ViewBindingViewHolder<RvItemMessageReadedBinding> {
+        val binding = RvItemMessageReadedBinding.inflate(LayoutInflater.from(context), parent, false)
+        binding.sl.addSwipeListener(object : SwipeLayout.SwipeListener {
+            override fun onStartOpen(layout: SwipeLayout) = closeAll(layout)
             override fun onOpen(layout: SwipeLayout) {
-                mUnCloseList.add(layout)
+                openSwipes.add(layout)
             }
 
-            override fun onStartClose(layout: SwipeLayout) {}
+            override fun onStartClose(layout: SwipeLayout) = Unit
             override fun onClose(layout: SwipeLayout) {
-                mUnCloseList.remove(layout)
+                openSwipes.remove(layout)
             }
 
-            override fun onUpdate(layout: SwipeLayout, leftOffset: Int, topOffset: Int) {}
-            override fun onHandRelease(layout: SwipeLayout, xvel: Float, yvel: Float) {}
+            override fun onUpdate(layout: SwipeLayout, leftOffset: Int, topOffset: Int) = Unit
+            override fun onHandRelease(layout: SwipeLayout, xvel: Float, yvel: Float) = Unit
         })
-        helper.addOnClickListener(R.id.rl_message, R.id.tv_delete)
+        return ViewBindingViewHolder(binding)
+    }
 
-        if (TextUtils.isEmpty(item.tag)) {
-            helper.setGone(R.id.tv_tag, false)
-        } else {
-            helper.setGone(R.id.tv_tag, true)
-            helper.setText(R.id.tv_tag, item.tag)
+    override fun onBindViewHolder(
+        holder: ViewBindingViewHolder<RvItemMessageReadedBinding>,
+        position: Int,
+        item: MessageModel?,
+    ) {
+        item ?: return
+        val b = holder.binding
+        val contentBinding = RvItemMessageUnreadBinding.bind(b.root.findViewById(R.id.rl_message))
+        contentBinding.tvTag.isVisible = item.tag.isNotEmpty()
+        contentBinding.tvTag.text = item.tag
+        contentBinding.tvUser.text = item.fromUser
+        contentBinding.tvData.text = item.niceDate
+        contentBinding.tvDetail.text = item.title
+        val content = StringUtils.removeAllBank(item.displayMessage, 2)
+        contentBinding.tvContent.isVisible = content.isNotEmpty()
+        contentBinding.tvContent.text = content
+        contentBinding.rlMessage.setOnClickListener {
+            closeAll(null)
+            onItemClick(item)
         }
-        helper.setText(R.id.tv_user, item.fromUser)
-        helper.setText(R.id.tv_data, item.niceDate)
-        helper.setText(R.id.tv_detail, item.title)
-        var content: String = Html.fromHtml(item.message).toString()
-        content = StringUtils.removeAllBank(content, 2)
-        helper.setGone(R.id.tv_content, content.isNotEmpty())
-        helper.setText(R.id.tv_content, content)
+        b.tvDelete.setOnClickListener {
+            closeAll(null)
+            onDelete(item)
+        }
     }
 }

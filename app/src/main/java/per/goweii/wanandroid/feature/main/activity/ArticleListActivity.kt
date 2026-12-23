@@ -1,34 +1,20 @@
 package per.goweii.wanandroid.feature.main.activity
 
-import android.view.LayoutInflater
-import per.goweii.wanandroid.core.base.BaseActivity
-import per.goweii.wanandroid.core.base.BasePresenter
-import per.goweii.wanandroid.core.base.BaseView
+import android.os.Bundle
+import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.wanandroid.databinding.ActivityArticleListBinding
 import per.goweii.wanandroid.feature.main.model.ChapterBean
 
 /**
- * @author CuiZhen
- * @date 2020/3/22
+ * 路由占位文章列表页（供 [per.goweii.wanandroid.core.router.RouterMap.ARTICLE_LIST] 保留入口）。
  */
-class ArticleListActivity : BaseActivity<BasePresenter<BaseView>, ActivityArticleListBinding>() {
+class ArticleListActivity :
+    BaseBindingActivity<ActivityArticleListBinding>(ActivityArticleListBinding::inflate) {
+
+    override fun initView(savedInstanceState: Bundle?) = Unit
 
     companion object {
         @JvmStatic
-        fun start(chapterBean: ChapterBean) {
-
-        }
-    }
-
-    override fun initViewBinding(inflater: LayoutInflater): ActivityArticleListBinding {
-        return ActivityArticleListBinding.inflate(inflater)
-    }
-
-    override fun initPresenter(): BasePresenter<BaseView>? = null
-
-    override fun initView() {
-    }
-
-    override fun loadData() {
+        fun start(chapterBean: ChapterBean) = Unit
     }
 }

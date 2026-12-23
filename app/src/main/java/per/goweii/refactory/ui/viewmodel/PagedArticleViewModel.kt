@@ -102,6 +102,14 @@ abstract class PagedArticleViewModel(
     /** 子类实现具体分页数据拉取逻辑。 */
     protected abstract suspend fun fetchPage(page: Int): AppResult<PageModel<ArticleModel>>
 
+    /** 从当前列表中移除指定文章 ID（供广场等页面响应删除事件）。 */
+    protected fun removeArticleById(articleId: Int) {
+        _uiState.update { state ->
+            val filtered = state.items.filterNot { it.id == articleId }
+            if (filtered.size == state.items.size) state else state.copy(items = filtered)
+        }
+    }
+
     /** 重置分页状态与已加载列表，并按需重新发起首屏加载（供关键词切换或筛选变更使用）。 */
     protected fun resetState(reload: Boolean) {
         pageJob?.cancel()

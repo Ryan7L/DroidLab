@@ -1,31 +1,53 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
-import android.text.Html
-import android.text.TextUtils
-import com.chad.library.adapter.base.BaseQuickAdapter
-import com.chad.library.adapter.base.BaseViewHolder
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.DiffUtil
+import com.chad.library.adapter4.BaseQuickAdapter
+import per.goweii.refactory.domain.model.wan.MessageModel
+import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.core.util.StringUtils
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.feature.mine.model.MessageBean
+import per.goweii.wanandroid.databinding.RvItemMessageUnreadBinding
+
+internal object MessageDiffCallback : DiffUtil.ItemCallback<MessageModel>() {
+    override fun areItemsTheSame(oldItem: MessageModel, newItem: MessageModel): Boolean =
+        oldItem.id == newItem.id
+
+    override fun areContentsTheSame(oldItem: MessageModel, newItem: MessageModel): Boolean =
+        oldItem == newItem
+}
 
 /**
- * @author CuiZhen
- * @date 2020/5/16
+ * 未读站内消息适配器（BRVAH 4 + ViewBinding）。
  */
-class MessageUnreadAdapter : BaseQuickAdapter<MessageBean, BaseViewHolder>(R.layout.rv_item_message_unread) {
-    override fun convert(helper: BaseViewHolder, item: MessageBean) {
-        if (TextUtils.isEmpty(item.tag)) {
-            helper.setGone(R.id.tv_tag, false)
-        } else {
-            helper.setGone(R.id.tv_tag, true)
-            helper.setText(R.id.tv_tag, item.tag)
-        }
-        helper.setText(R.id.tv_user, item.fromUser)
-        helper.setText(R.id.tv_data, item.niceDate)
-        helper.setText(R.id.tv_detail, item.title)
-        var content: String = Html.fromHtml(item.message).toString()
-        content = StringUtils.removeAllBank(content, 2)
-        helper.setGone(R.id.tv_content, content.isNotEmpty())
-        helper.setText(R.id.tv_content, content)
+class MessageUnreadAdapter(
+    private val onItemClick: (MessageModel) -> Unit,
+) : BaseQuickAdapter<MessageModel, ViewBindingViewHolder<RvItemMessageUnreadBinding>>(MessageDiffCallback) {
+
+    override fun onCreateViewHolder(
+        context: Context,
+        parent: ViewGroup,
+        viewType: Int,
+    ): ViewBindingViewHolder<RvItemMessageUnreadBinding> =
+        ViewBindingViewHolder(RvItemMessageUnreadBinding.inflate(LayoutInflater.from(context), parent, false))
+
+    override fun onBindViewHolder(
+        holder: ViewBindingViewHolder<RvItemMessageUnreadBinding>,
+        position: Int,
+        item: MessageModel?,
+    ) {
+        item ?: return
+        val b = holder.binding
+        b.tvTag.isVisible = item.tag.isNotEmpty()
+        b.tvTag.text = item.tag
+        b.tvUser.text = item.fromUser
+        b.tvData.text = item.niceDate
+        b.tvDetail.text = item.title
+        val content = StringUtils.removeAllBank(item.displayMessage, 2)
+        b.tvContent.isVisible = content.isNotEmpty()
+        b.tvContent.text = content
+        holder.itemView.setOnClickListener { onItemClick(item) }
     }
 }

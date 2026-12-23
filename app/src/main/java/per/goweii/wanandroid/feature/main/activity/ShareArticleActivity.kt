@@ -2,62 +2,67 @@ package per.goweii.wanandroid.feature.main.activity
 
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.text.Editable
-import android.view.LayoutInflater
-import android.view.View
+import androidx.activity.viewModels
 import androidx.core.net.toUri
 import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
+import per.goweii.refactory.base.BaseBindingActivity
+import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.web.theme.Material3WebThemeSource
-import per.goweii.rxhttp.request.base.BaseBean
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.ui.dialog.LoadingDialog
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.InputMethodUtils
 import per.goweii.wanandroid.core.util.LogUtils
-import per.goweii.wanandroid.core.util.listener.OnClickListener2
 import per.goweii.wanandroid.core.util.listener.SimpleTextWatcher
 import per.goweii.wanandroid.databinding.ActivityShareArticleBinding
-import per.goweii.wanandroid.feature.main.presenter.ShareArticlePresenter
-import per.goweii.wanandroid.feature.main.view.ShareArticleView
+import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleUiEvent
+import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleViewModel
 import per.goweii.wanandroid.utils.UrlOpenUtils
 import per.goweii.wanandroid.utils.UserUtils
 
 /**
- * 分享文章到广场页（使用 `:web-core` [WebPageHost] 自动抓取链接标题）。
+ * 分享文章到广场页（Kotlin + MVVM + `:web-core` [WebPageHost] 自动抓取链接标题）。
  */
 class ShareArticleActivity :
-    BaseActivity<ShareArticlePresenter, ActivityShareArticleBinding>(),
-    ShareArticleView {
+    BaseBindingActivity<ActivityShareArticleBinding>(ActivityShareArticleBinding::inflate) {
+
+    private val viewModel by viewModels<ShareArticleViewModel> {
+        viewModelFactory { ShareArticleViewModel(appContainer.articleRepository) }
+    }
 
     private var webPageHost: WebPageHost? = null
+    private var loadingDialog: LoadingDialog? = null
 
-    override fun initViewBinding(inflater: LayoutInflater): ActivityShareArticleBinding =
-        ActivityShareArticleBinding.inflate(inflater)
-
-    override fun initPresenter(): ShareArticlePresenter = ShareArticlePresenter()
-
-    override fun initView() {
-        binding.tvOpen.setOnClickListener(this)
-        binding.tvRefresh.setOnClickListener(this)
-        binding.tvShare.setOnClickListener(object : OnClickListener2() {
-            override fun onClick2(v: View) {
-                val title = binding.etTitle.text.toString()
-                if (title.isEmpty()) {
-                    binding.etTitle.requestFocus()
-                    return
-                }
-                val link = binding.etLink.text.toString()
-                if (link.isEmpty()) {
-                    binding.etLink.requestFocus()
-                    return
-                }
-                InputMethodUtils.hide(binding.etLink)
-                presenter.shareArticle(title, link)
+    override fun initView(savedInstanceState: Bundle?) {
+        binding.tvOpen.setOnClickListener {
+            UrlOpenUtils.with(binding.etLink.text.toString())
+                .title(binding.etTitle.text.toString())
+                .open(this)
+        }
+        binding.tvRefresh.setOnClickListener {
+            refreshTitle(binding.etLink.text.toString())
+        }
+        binding.tvShare.setOnClickListener {
+            val title = binding.etTitle.text.toString()
+            if (title.isEmpty()) {
+                binding.etTitle.requestFocus()
+                return@setOnClickListener
             }
-        })
+            val link = binding.etLink.text.toString()
+            if (link.isEmpty()) {
+                binding.etLink.requestFocus()
+                return@setOnClickListener
+            }
+            InputMethodUtils.hide(binding.etLink)
+            viewModel.shareArticle(title, link)
+        }
+
         val link = intent.getStringExtra("link").orEmpty()
         if (link.isNotEmpty()) {
             binding.etLink.setText(link)
@@ -75,9 +80,29 @@ class ShareArticleActivity :
         })
     }
 
-    override fun loadData() = Unit
+    override fun observeState() {
+        collectWhenStarted(viewModel.uiState) { state ->
+            if (state.isSubmitting) {
+                if (loadingDialog == null) {
+                    loadingDialog = LoadingDialog.with(this)
+                }
+                loadingDialog?.show()
+            } else {
+                loadingDialog?.clear()
+                loadingDialog = null
+            }
+        }
+        collectWhenStarted(viewModel.uiEvents) { event ->
+            when (event) {
+                ShareArticleUiEvent.ShareSuccess -> finish()
+                is ShareArticleUiEvent.ShareFailed -> ToastMaker.showShort(event.message)
+            }
+        }
+    }
 
     override fun onDestroy() {
+        loadingDialog?.clear()
+        loadingDialog = null
         webPageHost?.release()
         webPageHost = null
         super.onDestroy()
@@ -124,25 +149,6 @@ class ShareArticleActivity :
         if (binding.etTitle.text.toString() == title) return
         binding.etTitle.setText(title)
         binding.etTitle.setSelection(title.length)
-    }
-
-    override fun onClick2(v: View) {
-        when (v.id) {
-            R.id.tv_refresh -> refreshTitle(binding.etLink.text.toString())
-            R.id.tv_open -> {
-                UrlOpenUtils.with(binding.etLink.text.toString())
-                    .title(binding.etTitle.text.toString())
-                    .open(context)
-            }
-        }
-    }
-
-    override fun shareArticleSuccess(code: Int, data: BaseBean?) {
-        finish()
-    }
-
-    override fun shareArticleFailed(code: Int, msg: String?) {
-        ToastMaker.showShort(msg)
     }
 
     companion object {

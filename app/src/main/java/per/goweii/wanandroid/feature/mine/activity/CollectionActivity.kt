@@ -1,0 +1,65 @@
+package per.goweii.wanandroid.feature.mine.activity
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
+import per.goweii.refactory.base.BaseBindingActivity
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.common.Config
+import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.databinding.ActivityCollectionBinding
+import per.goweii.wanandroid.feature.mine.fragment.CollectionArticleFragment
+import per.goweii.wanandroid.feature.mine.fragment.CollectionLinkFragment
+import per.goweii.wanandroid.utils.MagicIndicatorUtils
+import per.goweii.wanandroid.utils.RvScrollTopUtils
+
+/**
+ * 我的收藏容器页（文章 / 网址双 Tab，完整保留 MagicIndicator 与双击置顶交互）。
+ */
+class CollectionActivity :
+    BaseBindingActivity<ActivityCollectionBinding>(ActivityCollectionBinding::inflate) {
+
+    private lateinit var pagerAdapter: FixedFragmentPagerAdapter
+    private var lastClickTime: Long = 0L
+    private var lastClickPos: Int = 0
+
+    override fun initView(savedInstanceState: Bundle?) {
+        val ivBack = binding.ab.getView<ImageView>(R.id.action_bar_fixed_magic_indicator_iv_back)
+        ivBack.visibility = View.VISIBLE
+        ivBack.setOnClickListener { finish() }
+
+        pagerAdapter = FixedFragmentPagerAdapter(supportFragmentManager).apply {
+            setTitles(getString(R.string.article), getString(R.string.website))
+            setFragmentList(
+                CollectionArticleFragment.create(),
+                CollectionLinkFragment.create(),
+            )
+        }
+        binding.vp.adapter = pagerAdapter
+        MagicIndicatorUtils.commonNavigator(
+            binding.ab.getView(R.id.mi),
+            binding.vp,
+            pagerAdapter,
+        ) { pos ->
+            notifyScrollTop(pos)
+        }
+    }
+
+    private fun notifyScrollTop(pos: Int) {
+        val now = System.currentTimeMillis()
+        if (lastClickPos == pos && now - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
+            (pagerAdapter.getItem(pos) as? RvScrollTopUtils.ScrollTop)?.scrollTop()
+        }
+        lastClickPos = pos
+        lastClickTime = now
+    }
+
+    companion object {
+        @JvmStatic
+        fun start(context: Context) {
+            context.startActivity(Intent(context, CollectionActivity::class.java))
+        }
+    }
+}

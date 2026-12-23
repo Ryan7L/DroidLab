@@ -21,6 +21,24 @@ class ArticleRepository(
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) {
 
+    /** 广场文章分页列表（0-based）。 */
+    suspend fun getSquareArticles(
+        page: Int,
+        pageSize: Int? = null,
+    ): AppResult<PageModel<ArticleModel>> = runNetworkCall {
+        wanApi.getSquareArticles(page, pageSize).requireData().toDomain { it.toDomain() }
+    }
+
+    /** 分享文章到广场（需登录），成功后广播 [AppEvent.ArticleShared]。 */
+    suspend fun shareArticle(
+        title: String,
+        link: String,
+    ): AppResult<Unit> = runNetworkCall {
+        wanApi.shareArticle(title = title, link = link).checkSuccess()
+    }.onSuccess {
+        eventBus.tryPost(AppEvent.ArticleShared)
+    }
+
     /** 问答从第 1 页开始，后续页码取服务端返回的 curPage + 1。 */
     suspend fun getWendaList(
         page: Int,

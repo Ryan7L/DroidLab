@@ -9,11 +9,12 @@ import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
 import per.goweii.refactory.base.BaseBindingFragment
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.AppEventBus
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.ui.state.PageViewState
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentBookBinding
-import per.goweii.wanandroid.event.CloseSecondFloorEvent
 import per.goweii.wanandroid.feature.book.activity.BookDetailsActivity
 import per.goweii.wanandroid.feature.book.adapter.BookAdapter
 import per.goweii.wanandroid.feature.book.viewmodel.BookUiEvent
@@ -50,7 +51,7 @@ class BookFragment :
                 ) {
                     if (getState() != RefreshState.PullUpCanceled && isDragging && percent > 1.2f) {
                         closeHeaderOrFooter()
-                        CloseSecondFloorEvent().post()
+                        AppEventBus.tryPost(AppEvent.CloseSecondFloor)
                     }
                 }
             })

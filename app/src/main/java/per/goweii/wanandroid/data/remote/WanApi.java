@@ -4,38 +4,15 @@ import java.util.List;
 
 import io.reactivex.Observable;
 import per.goweii.rxhttp.request.Api;
-import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.common.Constant;
-import per.goweii.wanandroid.feature.main.model.AdvertBean;
-import per.goweii.wanandroid.feature.main.model.ArticleBean;
-import per.goweii.wanandroid.feature.main.model.ArticleListBean;
-import per.goweii.wanandroid.feature.main.model.BetaUserBean;
-import per.goweii.wanandroid.feature.main.model.ChapterBean;
-import per.goweii.wanandroid.feature.main.model.CollectionLinkBean;
-import per.goweii.wanandroid.feature.main.model.ConfigBean;
 import per.goweii.wanandroid.feature.main.model.JinrishiciBean;
-import per.goweii.wanandroid.feature.main.model.ListBean;
 import per.goweii.wanandroid.feature.main.model.RecommendBean;
-import per.goweii.wanandroid.feature.main.model.UpdateBean;
 import per.goweii.wanandroid.feature.main.model.UsefulWebBean;
-import per.goweii.wanandroid.feature.main.model.UserPageBean;
 import per.goweii.wanandroid.feature.main.model.WebArticleUrlRegexBean;
-import per.goweii.wanandroid.feature.mine.model.AboutMeBean;
-import per.goweii.wanandroid.feature.mine.model.CoinRankBean;
-import per.goweii.wanandroid.feature.mine.model.CoinRecordBean;
-import per.goweii.wanandroid.feature.mine.model.MessageBean;
-import per.goweii.wanandroid.feature.mine.model.UserInfoBean;
-import retrofit2.http.Field;
-import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
-import retrofit2.http.POST;
-import retrofit2.http.Path;
-import retrofit2.http.Query;
 
 /**
- * @author CuiZhen
- * @date 2019/5/7
- * GitHub: https://github.com/goweii
+ * 过渡期遗留 RxHttp API（仅保留 Phase 6 前仍在使用的极少量接口）。
  */
 public class WanApi extends Api {
     private static final String HEADER_USER_AGENT =
@@ -71,221 +48,15 @@ public class WanApi extends Api {
         @retrofit2.http.Headers({HEADER_USER_AGENT})
         Observable<WanResponse<List<WebArticleUrlRegexBean>>> getWebArticleUrlRegex();
 
-        @GET("https://goweii/update/update.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<UpdateBean>> update();
-
-        @GET("https://goweii/about/about_me.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AboutMeBean>> getAboutMe();
-
-        @GET("https://goweii/config/config.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<ConfigBean>> getConfig();
-
-        @GET("https://goweii/advert/advert.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<AdvertBean>> getAdvert();
-
         @GET("https://goweii/advert/recommend.json")
         @retrofit2.http.Headers({HEADER_USER_AGENT})
         Observable<WanResponse<RecommendBean>> getRecommend();
-
-        @GET("https://goweii/update/beta/update.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<UpdateBean>> betaUpdate();
-
-        @GET("https://goweii/update/beta/users.json")
-        @retrofit2.http.Headers({HEADER_USER_AGENT})
-        Observable<WanResponse<List<BetaUserBean>>> betaUsers();
-
-        /**
-         * 退出
-         * 方法： GET
-         * 访问了 logout 后，服务端会让客户端清除 Cookie（即cookie max-Age=0），
-         * 如果客户端 Cookie 实现合理，可以实现自动清理，如果本地做了用户账号密码和保存，及时清理。
-         */
-        @GET("user/logout/json")
-        Observable<WanResponse<BaseBean>> logout();
 
         /**
          * 常用网站
          */
         @GET("friend/json")
         Observable<WanResponse<List<UsefulWebBean>>> getUsefulWebList();
-
-        /**
-         * 收藏文章列表
-         * 方法：GET
-         * 参数： 页码：拼接在链接中，从0开始。
-         */
-        @GET("lg/collect/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getCollectArticleList(@Path("page") int page);
-
-        /**
-         * 收藏网站列表
-         * 方法：GET
-         */
-        @GET("lg/collect/usertools/json")
-        Observable<WanResponse<List<CollectionLinkBean>>> getCollectLinkList();
-
-        /**
-         * 收藏站内文章
-         * 方法：POST
-         * 参数： 文章id，拼接在链接中。
-         */
-        @POST("lg/collect/{id}/json")
-        Observable<WanResponse<BaseBean>> collectArticle(@Path("id") int id);
-
-        /**
-         * 收藏站外文章
-         * 方法：POST
-         * 参数：
-         * title，author，link
-         */
-        @FormUrlEncoded
-        @POST("lg/collect/add/json")
-        Observable<WanResponse<ArticleBean>> collectArticle(@Field("title") String title,
-                                                            @Field("author") String author,
-                                                            @Field("link") String link);
-
-        /**
-         * 收藏网址
-         * 方法：POST
-         * 参数：
-         * name,link
-         */
-        @FormUrlEncoded
-        @POST("lg/collect/addtool/json")
-        Observable<WanResponse<CollectionLinkBean>> collectLink(@Field("name") String name,
-                                                                @Field("link") String link);
-
-        /**
-         * 取消收藏 文章列表
-         * 方法：POST
-         * 参数：
-         * id:拼接在链接上 id传入的是列表中文章的id。
-         */
-        @POST("lg/uncollect_originId/{id}/json")
-        Observable<WanResponse<BaseBean>> uncollectArticle(@Path("id") int id);
-
-        /**
-         * 删除收藏网站
-         * 方法：POST
-         * 参数：
-         * id
-         */
-        @FormUrlEncoded
-        @POST("lg/collect/deletetool/json")
-        Observable<WanResponse<BaseBean>> uncollectLink(@Field("id") int id);
-
-        /**
-         * 取消收藏 我的收藏页面（该页面包含自己录入的内容）
-         * 方法：POST
-         * 参数：
-         * id:拼接在链接上
-         * originId:列表页下发，无则为-1
-         * originId 代表的是你收藏之前的那篇文章本身的id； 但是收藏支持主动添加，这种情况下，没有originId则为-1
-         */
-        @FormUrlEncoded
-        @POST("lg/uncollect/{id}/json")
-        Observable<WanResponse<BaseBean>> uncollectArticle(@Path("id") int id,
-                                                           @Field("originId") int originId);
-
-        /**
-         * 编辑收藏网站
-         * 方法：POST
-         * 参数：
-         * id,name,link
-         */
-        @FormUrlEncoded
-        @POST("lg/collect/updatetool/json")
-        Observable<WanResponse<CollectionLinkBean>> updateCollectLink(@Field("id") int id,
-                                                                      @Field("name") String name,
-                                                                      @Field("link") String link);
-
-        /**
-         * 获取个人积分
-         */
-        @GET("lg/coin/getcount/json")
-        Observable<WanResponse<Integer>> getCoin();
-
-        /**
-         * 获取个人积分
-         */
-        @GET("lg/coin/userinfo/json")
-        Observable<WanResponse<UserInfoBean>> getUserInfo();
-
-        /**
-         * 未读消息数量
-         */
-        @GET("message/lg/count_unread/json")
-        Observable<WanResponse<Integer>> getMessageUnreadCount();
-
-        /**
-         * 未读消息列表
-         */
-        @GET("message/lg/unread_list/{page}/json")
-        Observable<WanResponse<ListBean<MessageBean>>> getMessageUnreadList(@Path("page") int page);
-
-        /**
-         * 已读消息列表
-         */
-        @GET("message/lg/readed_list/{page}/json")
-        Observable<WanResponse<ListBean<MessageBean>>> getMessageReadList(@Path("page") int page);
-
-        /**
-         * 删除消息
-         */
-        @GET("/message/lg/delete/{id}")
-        Observable<WanResponse<Object>> deleteMessage(@Path("id") int id);
-
-        /**
-         * 获取个人积分获取列表
-         * page 1开始
-         */
-        @GET("lg/coin/list/{page}/json")
-        Observable<WanResponse<CoinRecordBean>> getCoinRecordList(@Path("page") int page);
-
-        /**
-         * 积分排行榜接口
-         * page 1开始
-         */
-        @GET("coin/rank/{page}/json")
-        Observable<WanResponse<CoinRankBean>> getCoinRankList(@Path("page") int page);
-
-        /**
-         * 广场列表数据
-         * 可能出现返回列表数据<每页数据，因为有自见的文章被过滤掉了。
-         * page 0开始
-         */
-        @GET("user_article/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getUserArticleList(@Path("page") int page);
-
-        /**
-         * 自己的分享的文章列表
-         * 页码，从1开始
-         */
-        @GET("user/lg/private_articles/{page}/json")
-        Observable<WanResponse<UserPageBean>> getMineShareArticleList(@Path("page") int page);
-
-        /**
-         * 删除自己分享的文章
-         * 文章id，拼接在链接上
-         */
-        @POST("lg/user_article/delete/{id}/json")
-        Observable<WanResponse<BaseBean>> deleteMineShareArticle(@Path("id") int id);
-
-        /**
-         * 分享文章
-         * 注意需要登录后查看，如果为CSDN，简书等链接会直接通过审核，在对外的分享文章列表中展示。
-         * title
-         * link
-         */
-        @FormUrlEncoded
-        @POST("lg/user_article/add/json")
-        Observable<WanResponse<BaseBean>> shareArticle(@Field("title") String title,
-                                                       @Field("link") String link);
     }
 
 }

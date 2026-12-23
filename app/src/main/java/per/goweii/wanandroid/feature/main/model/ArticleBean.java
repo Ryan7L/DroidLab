@@ -2,22 +2,19 @@ package per.goweii.wanandroid.feature.main.model;
 
 import android.text.TextUtils;
 
-import com.chad.library.adapter.base.entity.MultiItemEntity;
-
 import java.util.List;
 import java.util.Objects;
 
 import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.feature.main.adapter.ArticleAdapter;
 
 /**
  * @author CuiZhen
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class ArticleBean extends BaseBean implements MultiItemEntity {
+public class ArticleBean extends BaseBean {
     /**
      * apkLink :
      * author : 玉刚说
@@ -305,11 +302,6 @@ public class ArticleBean extends BaseBean implements MultiItemEntity {
 
     public void setTags(List<TagsBean> tags) {
         this.tags = tags;
-    }
-
-    @Override
-    public int getItemType() {
-        return ArticleAdapter.ITEM_TYPE_ARTICLE;
     }
 
     public static class TagsBean extends BaseBean {

@@ -1,0 +1,37 @@
+package per.goweii.wanandroid.feature.main.viewmodel
+
+import per.goweii.refactory.data.repository.ArticleRepository
+import per.goweii.refactory.domain.model.wan.ArticleModel
+import per.goweii.refactory.domain.model.wan.PageModel
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.AppEventBus
+import per.goweii.refactory.event.FlowEventBus
+import per.goweii.refactory.result.AppResult
+import per.goweii.refactory.ui.viewmodel.PagedArticleViewModel
+
+/**
+ * 广场文章列表 ViewModel（0-based 分页，自动响应分享发布、删除与收藏/登录态同步）。
+ */
+class UserArticleViewModel(
+    private val articleRepository: ArticleRepository,
+    private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
+) : PagedArticleViewModel(
+    firstPage = 0,
+    articleRepository = articleRepository,
+    eventBus = eventBus,
+) {
+    init {
+        launchSafely {
+            eventBus.events.collect { event ->
+                when (event) {
+                    AppEvent.ArticleShared -> retry()
+                    is AppEvent.ArticleDeleted -> removeArticleById(event.articleId)
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    override suspend fun fetchPage(page: Int): AppResult<PageModel<ArticleModel>> =
+        articleRepository.getSquareArticles(page)
+}

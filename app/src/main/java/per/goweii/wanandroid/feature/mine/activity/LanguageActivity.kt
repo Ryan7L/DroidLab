@@ -2,57 +2,49 @@ package per.goweii.wanandroid.feature.mine.activity
 
 import android.content.Context
 import android.content.Intent
-import android.view.LayoutInflater
+import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
-import per.goweii.wanandroid.core.base.BaseActivity
-import per.goweii.wanandroid.core.base.BasePresenter
+import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.wanandroid.core.l10n.L10nManager
-import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.core.recreate_anim.RecreateAnimation
 import per.goweii.wanandroid.databinding.ActivityLanguageBinding
 import per.goweii.wanandroid.feature.mine.adapter.LanguageAdapter
-import java.util.Locale
+import per.goweii.wanandroid.feature.mine.adapter.LanguageItem
 
-class LanguageActivity : BaseActivity<BasePresenter<*>, ActivityLanguageBinding>() {
-    companion object {
-        @JvmStatic
-        fun start(context: Context) {
-            val intent = Intent(context, LanguageActivity::class.java)
-            context.startActivity(intent)
-        }
-    }
+/**
+ * 应用内多语言切换页面（BRVAH 4 + ViewBinding + 重建动画）。
+ */
+class LanguageActivity :
+    BaseBindingActivity<ActivityLanguageBinding>(ActivityLanguageBinding::inflate) {
 
-    private var adapter: LanguageAdapter? = null
-
-    override fun initViewBinding(inflater: LayoutInflater): ActivityLanguageBinding {
-        return ActivityLanguageBinding.inflate(inflater)
-    }
-
-    override fun initPresenter(): BasePresenter<*>? {
-        return null
-    }
-
-    override fun initView() {
+    override fun initView(savedInstanceState: Bundle?) {
         val appLocale = L10nManager.getApplicationLocale()
         val sysLocale = L10nManager.getSystemLocale(this)
-        adapter = LanguageAdapter(appLocale, sysLocale)
+        val adapter = LanguageAdapter(appLocale, sysLocale)
         binding.rv.layoutManager = LinearLayoutManager(this)
         binding.rv.adapter = adapter
 
-        adapter?.setOnItemClickListener { _, _, position ->
-            val locale = adapter?.getItem(position)
-            LogUtils.e("LanguageActivity", "old decorView is ${window.decorView}")
+        adapter.setOnItemClickListener { _, _, position ->
+            val item = adapter.getItem(position)
             RecreateAnimation(
                 activity = this,
-                trigger = { L10nManager.setApplicationLocales(locale) }
+                trigger = { L10nManager.setApplicationLocales(item.locale) },
             ).start()
         }
+
+        val items = buildList {
+            add(LanguageItem(null))
+            L10nManager.getSupportedLocales(this@LanguageActivity).forEach { locale ->
+                add(LanguageItem(locale))
+            }
+        }
+        adapter.submitList(items)
     }
 
-    override fun loadData() {
-        val locales = arrayListOf<Locale?>()
-        locales.add(null)
-        locales.addAll(L10nManager.getSupportedLocales(this))
-        adapter?.setNewData(locales)
+    companion object {
+        @JvmStatic
+        fun start(context: Context) {
+            context.startActivity(Intent(context, LanguageActivity::class.java))
+        }
     }
 }

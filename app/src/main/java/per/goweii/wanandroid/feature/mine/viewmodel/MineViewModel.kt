@@ -1,0 +1,166 @@
+package per.goweii.wanandroid.feature.mine.viewmodel
+
+import com.scwang.smart.refresh.layout.ktx.PageResult
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import per.goweii.refactory.auth.AuthManager
+import per.goweii.refactory.auth.AuthState
+import per.goweii.refactory.base.BaseViewModel
+import per.goweii.refactory.data.repository.MineRepository
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.AppEventBus
+import per.goweii.refactory.event.FlowEventBus
+import per.goweii.refactory.result.AppResult
+
+/** 我的页 UI 状态快照。 */
+data class MineUiState(
+    val isLoggedIn: Boolean = false,
+    val userId: Int = 0,
+    val username: String = "",
+    val coinCount: Int? = null,
+    val level: Int? = null,
+    val rank: String? = null,
+    val unreadCount: Int = 0,
+)
+
+/**
+ * 个人中心 ViewModel：
+ * - 响应式订阅 [AuthManager.authState]，实时驱动登录/未登录态、积分/等级/排名展示；
+ * - 负责未读站内消息数拉取并通过 [AppEvent.MessageUnreadCountChanged] 同步主框架底栏角标。
+ */
+class MineViewModel(
+    private val authManager: AuthManager,
+    private val mineRepository: MineRepository,
+    private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
+) : BaseViewModel() {
+
+    private val _uiState = MutableStateFlow(MineUiState())
+    val uiState: StateFlow<MineUiState> = _uiState.asStateFlow()
+
+    private var hasFetchedRemote: Boolean = false
+    private var lastLoggedInUserId: Int = 0
+
+    init {
+        launchSafely {
+            authManager.authState.collect { state ->
+                when (state) {
+                    is AuthState.LoggedIn -> {
+                        val session = state.session
+                        val coin = session.coinInfo
+                        val newUserId = session.user.id
+                        val userChanged = lastLoggedInUserId != newUserId
+                        lastLoggedInUserId = newUserId
+                        _uiState.update {
+                            it.copy(
+                                isLoggedIn = true,
+                                userId = newUserId,
+                                username = session.user.displayName,
+                                coinCount = coin?.coinCount ?: it.coinCount.takeUnless { userChanged },
+                                level = coin?.level ?: it.level.takeUnless { userChanged },
+                                rank = coin?.rank?.takeIf { r -> r.isNotBlank() }
+                                    ?: it.rank.takeUnless { userChanged },
+                            )
+                        }
+                        if (userChanged) {
+                            hasFetchedRemote = false
+                            refreshAllAsync()
+                        }
+                    }
+
+                    AuthState.LoggedOut -> {
+                        val wasLoggedIn = lastLoggedInUserId != 0
+                        lastLoggedInUserId = 0
+                        hasFetchedRemote = false
+                        _uiState.value = MineUiState()
+                        if (wasLoggedIn) {
+                            eventBus.tryPost(AppEvent.MessageUnreadCountChanged(0))
+                        }
+                    }
+                }
+            }
+        }
+
+        launchSafely {
+            eventBus.events.collect { event ->
+                if (event is AppEvent.MessageUnreadUpdated) {
+                    refreshUnreadCount()
+                }
+            }
+        }
+    }
+
+    fun loadInitialIfNeeded() {
+        if (!authManager.isLoggedIn) {
+            eventBus.tryPost(AppEvent.MessageUnreadCountChanged(0))
+            return
+        }
+        if (!hasFetchedRemote) {
+            refreshAllAsync()
+        }
+    }
+
+    fun refreshUnreadCount() {
+        if (!authManager.isLoggedIn) {
+            _uiState.update { it.copy(unreadCount = 0) }
+            eventBus.tryPost(AppEvent.MessageUnreadCountChanged(0))
+            return
+        }
+        launchSafely {
+            fetchUnreadCountInternal()
+        }
+    }
+
+    suspend fun refreshForPageRequest(): PageResult {
+        if (!authManager.isLoggedIn) {
+            return PageResult.Cancelled
+        }
+        return coroutineScope {
+            val userDeferred = async { mineRepository.refreshUserInfo() }
+            val unreadDeferred = async { fetchUnreadCountInternal() }
+            val userResult = userDeferred.await()
+            unreadDeferred.await()
+            when (userResult) {
+                is AppResult.Success -> {
+                    hasFetchedRemote = true
+                    PageResult.Success(hasMore = false)
+                }
+
+                is AppResult.Error -> {
+                    PageResult.Failure(userResult.throwable)
+                }
+            }
+        }
+    }
+
+    private fun refreshAllAsync() {
+        if (!authManager.isLoggedIn) return
+        hasFetchedRemote = true
+        launchSafely {
+            coroutineScope {
+                val userDeferred = async { mineRepository.refreshUserInfo() }
+                val unreadDeferred = async { fetchUnreadCountInternal() }
+                val userResult = userDeferred.await()
+                unreadDeferred.await()
+                if (userResult is AppResult.Error) {
+                    hasFetchedRemote = false
+                }
+            }
+        }
+    }
+
+    private suspend fun fetchUnreadCountInternal() {
+        when (val result = mineRepository.getUnreadMessageCount()) {
+            is AppResult.Success -> {
+                val count = result.data.coerceAtLeast(0)
+                _uiState.update { it.copy(unreadCount = count) }
+                eventBus.tryPost(AppEvent.MessageUnreadCountChanged(count))
+            }
+
+            is AppResult.Error -> Unit
+        }
+    }
+}

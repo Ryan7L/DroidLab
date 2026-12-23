@@ -1,155 +1,141 @@
 package per.goweii.wanandroid.feature.mine.fragment
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.os.Bundle
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.SimpleItemAnimator
 import androidx.viewpager.widget.ViewPager
-import androidx.viewpager.widget.ViewPager.OnPageChangeListener
-import com.chad.library.adapter.base.BaseQuickAdapter
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
-import per.goweii.wanandroid.core.base.BaseFragment
-import per.goweii.wanandroid.core.util.listener.SimpleListener
-import per.goweii.wanandroid.core.util.SmartRefreshUtils
-import per.goweii.wanandroid.R
+import com.scwang.smart.refresh.layout.ktx.bindPageRequests
+import per.goweii.refactory.base.BaseBindingFragment
+import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentMessageReadedBinding
-import per.goweii.wanandroid.event.MessageDeleteEvent
-import per.goweii.wanandroid.feature.main.model.ListBean
 import per.goweii.wanandroid.feature.mine.adapter.MessageReadedAdapter
-import per.goweii.wanandroid.feature.mine.model.MessageBean
-import per.goweii.wanandroid.feature.mine.presenter.MessageReadedPresenter
-import per.goweii.wanandroid.feature.mine.view.MessageReadedView
+import per.goweii.wanandroid.feature.mine.viewmodel.MessageListUiEvent
+import per.goweii.wanandroid.feature.mine.viewmodel.MessageListViewModel
 import per.goweii.wanandroid.utils.MultiStateUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
 /**
- * @author CuiZhen
- * @date 2020/5/16
+ * 历史站内消息 Fragment（Kotlin + MVVM + BRVAH 4 + 侧滑删除 + 本地刷新分页）。
  */
-class MessageReadedFragment : BaseFragment<MessageReadedPresenter, FragmentMessageReadedBinding>(), MessageReadedView {
+class MessageReadedFragment :
+    BaseBindingFragment<FragmentMessageReadedBinding>(FragmentMessageReadedBinding::inflate) {
 
-    companion object {
-        const val PAGE_START = 1
-        fun create() = MessageReadedFragment()
-    }
-
-    private lateinit var mSmartRefreshUtils: SmartRefreshUtils
-    private lateinit var mAdapter: MessageReadedAdapter
-
-    private var currPage = PAGE_START
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onMessageDeleteEvent(event: MessageDeleteEvent) {
-        if (isDetached) return
-        mAdapter.data.forEachIndexed { index, messageBean ->
-            if (messageBean.id == event.messageBean.id) {
-                mAdapter.remove(index)
-                return@forEachIndexed
-            }
-        }
-        if (mAdapter.data.isEmpty()) {
-            currPage = PAGE_START
-            presenter.getMessageReadList(currPage)
+    private val viewModel by viewModels<MessageListViewModel> {
+        viewModelFactory {
+            MessageListViewModel(
+                unreadOnly = false,
+                messageRepository = appContainer.messageRepository,
+            )
         }
     }
 
-    override fun isRegisterEventBus(): Boolean {
-        return true
-    }
+    private var pageVisible: Boolean = false
+    private var parentPager: ViewPager? = null
+    private var pagerListener: ViewPager.OnPageChangeListener? = null
 
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentMessageReadedBinding {
-        return FragmentMessageReadedBinding.inflate(inflater, container, false)
-    }
-
-    override fun initPresenter() = MessageReadedPresenter()
-
-    override fun initView() {
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl)
-        mSmartRefreshUtils.pureScrollMode()
-        mSmartRefreshUtils.setRefreshListener {
-            currPage = PAGE_START
-            presenter.getMessageReadList(currPage)
-        }
-        binding.rv.layoutManager = LinearLayoutManager(context)
-        mAdapter = MessageReadedAdapter()
-        mAdapter.setEnableLoadMore(false)
-        mAdapter.setOnLoadMoreListener({
-            presenter.getMessageReadList(currPage)
-        }, binding.rv)
-        mAdapter.onItemChildClickListener = BaseQuickAdapter.OnItemChildClickListener { _, view, position ->
-            mAdapter.closeAll(null)
-            val item = mAdapter.getItem(position) ?: return@OnItemChildClickListener
-            when (view.id) {
-                R.id.rl_message -> {
-                    UrlOpenUtils.with(item.realLink).open(context)
-                }
-                R.id.tv_delete -> {
-                    presenter.delete(item)
+    override fun initView(savedInstanceState: Bundle?) {
+        with(binding.srl) {
+            setEnablePureScrollMode(false)
+            setEnableRefresh(true)
+            setEnableLoadMore(false)
+            setEnableAutoLoadMore(true)
+            setEnableLoadMoreWhenContentNotFull(false)
+            setEnableFooterFollowWhenNoMoreData(true)
+            setEnableOverScrollBounce(true)
+            setEnableOverScrollDrag(true)
+            setEnableNestedScroll(true)
+            bindPageRequests(viewLifecycleOwner) { request ->
+                if (request.isRefresh) {
+                    viewModel.refreshForPageRequest()
+                } else {
+                    viewModel.loadMoreForPageRequest()
                 }
             }
         }
-        binding.rv.adapter = mAdapter
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv, SimpleListener {
-            MultiStateUtils.toLoading(binding.msv)
-            currPage = PAGE_START
-            presenter.getMessageReadList(currPage)
-        })
-        val parent = rootView?.parent
-        if (parent is ViewPager) {
-            parent.addOnPageChangeListener(object : OnPageChangeListener {
-                override fun onPageScrolled(i: Int, v: Float, i1: Int) {}
-                override fun onPageSelected(i: Int) {}
-                override fun onPageScrollStateChanged(i: Int) {
-                    if (i != ViewPager.SCROLL_STATE_IDLE) {
-                        mAdapter.closeAll(null)
+
+        val readedAdapter = MessageReadedAdapter(
+            onItemClick = { item ->
+                UrlOpenUtils.with(item.buildTargetLink()).open(requireContext())
+            },
+            onDelete = { item ->
+                viewModel.deleteMessage(item)
+            },
+        )
+        binding.rv.layoutManager = LinearLayoutManager(requireContext())
+        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+        binding.rv.adapter = readedAdapter
+
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
+            viewModel.retry()
+        }
+
+        val vp = binding.root.parent as? ViewPager
+        if (vp != null) {
+            val listener = object : ViewPager.SimpleOnPageChangeListener() {
+                override fun onPageScrollStateChanged(state: Int) {
+                    if (state != ViewPager.SCROLL_STATE_IDLE) {
+                        readedAdapter.closeAll(null)
                     }
                 }
-            })
+            }
+            parentPager = vp
+            pagerListener = listener
+            vp.addOnPageChangeListener(listener)
+        }
+    }
+
+    override fun observeState() {
+        val adapter = binding.rv.adapter as MessageReadedAdapter
+        collectWhenStarted(viewModel.uiState) { state ->
+            adapter.submitList(state.items)
+            val hasItems = state.items.isNotEmpty()
+            binding.srl.setEnableLoadMore(hasItems)
+            if (binding.srl.currentSnapshot().isFullyIdle) {
+                binding.srl.setNoMoreData(hasItems && !state.hasMore)
+            }
+            when (state.viewState) {
+                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
+                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
+                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
+                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
+            }
+        }
+        collectWhenStarted(viewModel.uiEvents) { event ->
+            when (event) {
+                is MessageListUiEvent.Error -> ToastMaker.showShort(event.message)
+            }
         }
     }
 
     override fun loadData() {
-    }
-
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible) {
-            MultiStateUtils.toLoading(binding.msv)
-            currPage = PAGE_START
-            presenter.getMessageReadList(currPage)
+        if (pageVisible) {
+            viewModel.loadInitialIfNeeded()
         }
     }
 
-    override fun getMessageReadListSuccess(code: Int, data: ListBean<MessageBean>) {
-        if (data.curPage == PAGE_START) {
-            mAdapter.setNewData(data.datas)
-            mAdapter.setEnableLoadMore(true)
-            if (data.datas == null || data.datas.isEmpty()) {
-                MultiStateUtils.toEmpty(binding.msv)
-            } else {
-                MultiStateUtils.toContent(binding.msv)
-            }
-        } else {
-            mAdapter.addData(data.datas)
-            mAdapter.loadMoreComplete()
+    override fun setMenuVisibility(menuVisible: Boolean) {
+        super.setMenuVisibility(menuVisible)
+        pageVisible = menuVisible
+        if (menuVisible && view != null) {
+            viewModel.loadInitialIfNeeded()
         }
-        if (data.isOver) {
-            mAdapter.loadMoreEnd()
-        }
-        mSmartRefreshUtils.success()
-        currPage++
     }
 
-    override fun getMessageReadListFail(code: Int, msg: String) {
+    override fun onDestroyView() {
+        pagerListener?.let { parentPager?.removeOnPageChangeListener(it) }
+        pagerListener = null
+        parentPager = null
+        binding.rv.adapter = null
+        super.onDestroyView()
     }
 
-    override fun deleteMessageSuccess(code: Int, data: MessageBean) {
-        MessageDeleteEvent.post(data)
-    }
-
-    override fun deleteMessageFail(code: Int, msg: String) {
+    companion object {
+        @JvmStatic
+        fun create(): MessageReadedFragment = MessageReadedFragment()
     }
 }

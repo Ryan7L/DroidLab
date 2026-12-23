@@ -9,7 +9,11 @@ import per.goweii.refactory.data.remote.dto.wan.ArticleDto
 import per.goweii.refactory.data.remote.dto.wan.BannerDto
 import per.goweii.refactory.data.remote.dto.wan.ChapterDto
 import per.goweii.refactory.data.remote.dto.wan.CoinInfoDto
+import per.goweii.refactory.data.remote.dto.wan.CoinRecordDto
+import per.goweii.refactory.data.remote.dto.wan.CollectArticleDto
+import per.goweii.refactory.data.remote.dto.wan.FriendLinkDto
 import per.goweii.refactory.data.remote.dto.wan.HotKeyDto
+import per.goweii.refactory.data.remote.dto.wan.MessageDto
 import per.goweii.refactory.data.remote.dto.wan.NaviDto
 import per.goweii.refactory.data.remote.dto.wan.PageDto
 import per.goweii.refactory.data.remote.dto.wan.ShareArticlesDto
@@ -19,7 +23,11 @@ import per.goweii.refactory.domain.model.trending.DailyNewsModel
 import per.goweii.refactory.domain.model.wan.ArticleModel
 import per.goweii.refactory.domain.model.wan.BannerModel
 import per.goweii.refactory.domain.model.wan.ChapterModel
+import per.goweii.refactory.domain.model.wan.CoinRecordModel
+import per.goweii.refactory.domain.model.wan.CollectWebsiteModel
+import per.goweii.refactory.domain.model.wan.CollectedArticleModel
 import per.goweii.refactory.domain.model.wan.HotKeyModel
+import per.goweii.refactory.domain.model.wan.MessageModel
 import per.goweii.refactory.domain.model.wan.NaviModel
 import per.goweii.refactory.domain.model.wan.PageModel
 import per.goweii.refactory.domain.model.wan.TagModel
@@ -168,6 +176,89 @@ fun CoinInfoDto.toDomain(): UserCoinModel = UserCoinModel(
 fun ShareArticlesDto.toDomain(): UserPageModel = UserPageModel(
     coinInfo = coinInfo.toDomain(),
     shareArticles = shareArticles.toDomain { it.toDomain(isTop = false) },
+)
+
+/** 将积分明细 DTO 转换为领域模型（安全拆分时间与标题描述，兼容非常规格式）。 */
+fun CoinRecordDto.toDomain(): CoinRecordModel {
+    val rawDesc = desc.trim()
+    val firstSpace = rawDesc.indexOf(' ')
+    val secondSpace = if (firstSpace >= 0) rawDesc.indexOf(' ', firstSpace + 1) else -1
+    val parsedTime: String
+    val parsedTitle: String
+    if (firstSpace >= 0 && secondSpace > firstSpace) {
+        parsedTime = rawDesc.substring(0, secondSpace)
+        parsedTitle = rawDesc.substring(secondSpace + 1)
+            .replace(",", "")
+            .replace("：", "")
+            .replace(" ", "")
+    } else {
+        parsedTime = ""
+        parsedTitle = reason.ifBlank { rawDesc }
+    }
+    return CoinRecordModel(
+        id = id,
+        coinCount = coinCount,
+        title = parsedTitle,
+        time = parsedTime,
+        desc = rawDesc,
+    )
+}
+
+/** 将收藏文章 DTO 转换为领域模型（保留收藏记录 ID 与原文章 ID，自动补全相对链接与解码 HTML 实体）。 */
+fun CollectArticleDto.toDomain(): CollectedArticleModel = CollectedArticleModel(
+    collectId = id,
+    originId = originId,
+    article = ArticleModel(
+        author = author.orEmpty().trim(),
+        chapterId = chapterId,
+        chapterName = decodeHtmlText(chapterName.orEmpty()),
+        isCollect = true,
+        courseId = courseId,
+        desc = decodeHtmlText(desc.orEmpty()),
+        coverImg = envelopePic.orEmpty().trim(),
+        isFresh = false,
+        id = if (originId > 0) originId else id,
+        originId = originId,
+        url = resolvedLink,
+        publishDate = niceDate.orEmpty(),
+        origin = origin.orEmpty(),
+        realSuperChapterId = 0,
+        shareDate = publishTime,
+        superChapterId = 0,
+        superChapterName = "",
+        tags = emptyList(),
+        title = decodeHtmlText(title),
+        type = 0,
+        userId = userId,
+        isTop = false,
+    ),
+)
+
+/** 将收藏网址 DTO 转换为领域模型（自动解码标题 HTML 实体）。 */
+fun FriendLinkDto.toCollectWebsite(): CollectWebsiteModel = CollectWebsiteModel(
+    id = id,
+    name = decodeHtmlText(name),
+    link = link.trim(),
+    desc = decodeHtmlText(desc),
+    icon = icon.trim(),
+)
+
+/** 将站内消息 DTO 转换为领域模型（自动解码消息正文 HTML 实体）。 */
+fun MessageDto.toDomain(): MessageModel = MessageModel(
+    id = id,
+    category = category,
+    date = date,
+    fromUser = fromUser.trim(),
+    fromUserId = fromUserId,
+    fullLink = fullLink.trim(),
+    isRead = isRead == 1,
+    link = link.trim(),
+    rawMessage = message,
+    displayMessage = decodeHtmlText(message),
+    niceDate = niceDate.trim(),
+    tag = tag.trim(),
+    title = decodeHtmlText(title),
+    userId = userId,
 )
 
 /** 将通用分页响应 [PageDto] 转换为领域分页模型 [PageModel]。 */

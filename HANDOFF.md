@@ -3,7 +3,7 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 4 — Wave 3 Step 4.9 `feature/mine` 批次 A（个人主页 & 积分）**（Wave 1 & Wave 2 已全部完成）
+> **当前接手起点**：**Phase 5（Glide → Coil 3 独立专场迁移与真机逐场景验证）**（Phase 0 ~ Phase 4 全量 15 个业务模块迁移已 100% 完成并通过 21 个测试类 / 91 个用例验证）
 
 ---
 
@@ -17,13 +17,17 @@
 | **Phase 3**（本地刷新库 + `feature/question` 试点 + BRVAH 4 `ArticleListAdapter`） | ✅ 已完成 | 已提交 Git |
 | **Phase 4 — Step 4.14**（`WebActivity` + `ReaderActivity` + 问答阅读模式 + 掘金恢复 + 彻底清除旧 `core/web`） | ✅ 已完成 | 已提交 Git（含 `readability4j`/`flexmark-all` 移除与 `refactory/web` 分包收口） |
 | **Phase 4 — Wave 1（Step 4.1 ~ 4.6）** | ✅ 已完成 | 已提交 Git（`navigation`/`wxarticle`/`project`/`knowledge`/`book`/`explore` 六模块全量迁移） |
-| **Phase 4 — Step 4.7 `feature/login`** | ✅ 已完成 | 工作区已验收通过（全面接入 `AuthManager` + 硬件生物识别 + `LegacyEventBridge`/`UserUtils.syncLogin` 过渡期双向同步，清理 16 个旧文件含 `core/biometric` 与 `WanApi.login`/`register`） |
-| **Phase 4 — Step 4.8a & 4.8b `feature/home`** | ✅ 已完成 | 工作区已验收通过（`SearchRepository`/`UserPageRepository`/`HomeRepository` + `SearchViewModel`/`SearchResultViewModel`/`UserPageViewModel`/`HomeViewModel` + BRVAH 4 + `ConcatAdapter` 轮播头 + 二楼抽屉保留，清理 17 个旧文件含 `SearchHistoryUtils` 与 `WanApi`/`WanCache`/`MainRequest` 冗余项，Wave 2 全部收官） |
-| **Phase 4 — Step 4.9 ~ 4.15** | ⏳ 待继续 | **下一步从 Wave 3 Step 4.9 `feature/mine` 批次 A 开始**（Step 4.14 已完成） |
-| **Phase 5**（Glide → Coil 3 独立专场） | ⏳ 待开始 | 独立阶段，Phase 4 期间不要提前动 Glide |
-| **Phase 6**（旧框架退场/包名收口/去 Jetifier） | ⏳ 待开始 | 等 Phase 4 全部业务迁完后统一清除 |
+| **Phase 4 — Wave 2（Step 4.7 ~ 4.8b）** | ✅ 已完成 | 已提交 Git（`login`/`home` 搜索、用户主页与首页主视图全量迁移） |
+| **Phase 4 — Step 4.9 `feature/mine` 批次 A** | ✅ 已完成 | 工作区已验收通过（`MineFragment` / `UserInfoActivity` / `CoinActivity` / `CoinRankActivity` + `MineRepository` 积分扩展 + BRVAH 4 + 本地刷新分页，删除 16 个旧文件及空目录） |
+| **Phase 4 — Step 4.10 `feature/mine` 批次 B** | ✅ 已完成 | 工作区已验收通过（`CollectionRepository` + `CollectionActivity` / `CollectionArticleFragment` / `CollectionLinkFragment` / `EditCollectLinkDialog` / `MineShareActivity` + BRVAH 4 + 本地刷新分页，删除 14 个旧文件含 `UserPageBean` 与冗余 API/缓存键） |
+| **Phase 4 — Step 4.11 `feature/mine` 批次 C** | ✅ 已完成 | 工作区已验收通过（`MessageRepository` + `ReadLaterActivity` / `ReadRecordActivity` / `MessageActivity` / `MessageUnreadFragment` / `MessageReadedFragment` 切至 Room `Flow` + BRVAH 4 + 本地刷新分页，删除 18 个旧文件含 `ReadRecordExecutor`） |
+| **Phase 4 — Step 4.12 `feature/mine` 批次 D** | ✅ 已完成 | 工作区已验收通过（`DeveloperConfigRepository` + `SettingActivity` / `AiSettingActivity` / `AboutActivity` / `AboutMeActivity` / `OpenActivity` / `LanguageActivity` / `HostInterruptActivity` / `HostBlackFragment` / `HostWhiteFragment`；删除 21 个旧文件含 `MineRequest` 与空目录，`feature/mine` 全量迁移完毕） |
+| **Phase 4 — Step 4.13 `feature/main` 批次 A** | ✅ 已完成 | 工作区已验收通过（`MainActivity` / `MainFragment` / `KnowledgeNavigationFragment` / `UserArticleFragment` / `BookmarkFragment` / `ShareArticleActivity` / `ArticleListActivity`；删除 25 个旧文件含 8 个旧 EventBus 事件类与 `feature/main/contract/` 空目录，大幅瘦身 `LegacyEventBridge`） |
+| **Phase 4 — Step 4.15 `feature/main` 批次 C** | ✅ 已完成 | 工作区已验收通过（`SplashActivity` / `RouterActivity` / `InstallApkActivity` / `BringToFrontActivity` / `ScanActivity` (`PickVisualMedia`) / `ApkDownloader` + `DownloadDialog`（OkHttp 协程替代 `RxDownload`）/ `WebDialog` 协程解耦；删除 23 个旧文件含 `ReadLaterExecutor`/`DbExecutor`/`ArticleAdapter`/`SmartRefreshUtils`/`RvConfigUtils`/`PictureSelector` 及 5 个空目录，**Phase 4 全量收官**） |
+| **Phase 5**（Glide → Coil 3 独立专场） | ⏳ 下一步起点 | **下一步从 Step 5.1 开始**：引入 Coil 3（共享 `RetrofitClient.getSharedOkHttpClient()`），逐场景真机验证后再删 Glide |
+| **Phase 6**（旧框架退场/包名收口/去 Jetifier） | ⏳ 待开始 | 等 Phase 5 完结（或按需优先执行 Step 6.1 清理残余旧基建）后统一收口 |
 
-> **提示**：Wave 1（Step 4.1 ~ 4.6）已提交 Git；当前工作区包含已通过单测验证的 **Wave 2（Step 4.7 `feature/login` + Step 4.8 `feature/home`）** 改动（未 commit）。接手后可按用户意愿先提交 Wave 2，或直接继续 **Step 4.9**。
+> **提示**：Wave 1 & Wave 2 已提交 Git；当前工作区包含已通过全量单测验证的 **Wave 3 全部改动（Step 4.9 ~ 4.13 & Step 4.15）**（未 commit）。建议用户先做一次真机冒烟并提交 Wave 3 commit，再开启 **Phase 5（Glide → Coil 3）** 或 **Phase 6（旧框架退场）**。
 
 ---
 
@@ -41,7 +45,7 @@
    - PowerShell 5.1 不支持 `&&` / `||`，命令串联请用 `;` 并检查 `$LASTEXITCODE`。
 5. **已知非阻塞环境问题**：
    - `:web-core:testDebugUnitTest` 中的 `ReaderRequestGuardTest` 使用 Robolectric 4.18.1，在 `compileSdk = 37` 下会报 `DefaultSdkProvider` 不支持 API 37；属已知环境限制，勿误判为业务回归。
-   - `:app:testPerDebugUnitTest` 当前全部 15 个测试类均通过（0 失败）。
+   - `:app:testPerDebugUnitTest` 当前全部 21 个测试类（91 个测试用例）均通过（0 失败）。
 
 ---
 
@@ -116,13 +120,14 @@
 - ~~**Step 4.7 `feature/login`**~~：✅ 已完成（全面接入 `AuthManager` + 硬件生物识别，`UserEntity.kt` 保留至 Wave 3 `MineFragment`/`UserInfoActivity` 迁完后统一移除）。
 - ~~**Step 4.8a & 4.8b `feature/home`**~~：✅ 已完成（搜索、用户主页、首页主视图全量迁移；`ImageBean.kt` / `WebDialogPresenter.java` / `WebDialogView.java` 因仍被 `feature/main` 引用，延后至 Step 4.13/4.15 一并清理）。
 
-### Wave 3：大型综合模块（下一步起点 Step 4.9）
-- **Step 4.9 `feature/mine` 批次 A**：`MineFragment`（复用 `appContainer.mineRepository`）、`UserInfoActivity`、`CoinActivity`、`CoinRankActivity`。
-- **Step 4.10 `feature/mine` 批次 B**：`CollectionActivity`、`CollectionArticleFragment`、`CollectionLinkFragment`、`MineShareActivity`。
-- **Step 4.11 `feature/mine` 批次 C**：`ReadLaterActivity`、`ReadRecordActivity`、`MessageActivity`（全面切到 `ReadLaterRepository` / `ReadRecordRepository` Room `Flow`，删除旧 `ReadLaterExecutor` / `ReadRecordExecutor` / `DbExecutor`）。
-- **Step 4.12 `feature/mine` 批次 D**：`SettingActivity`、`AiSettingActivity`、`AboutActivity`、`AboutMeActivity`、`OpenActivity`、`HostInterruptActivity`（`HostInterceptUtils` 已统一）、`LanguageActivity`。
-- **Step 4.13 `feature/main` 批次 A**：`MainActivity`、`MainFragment`、`KnowledgeNavigationFragment`、`UserArticleFragment`、`BookmarkFragment`、`ArticleListActivity`（`ShareArticleActivity` 和 `WebDialogPagerAdapter` 已提前完成）。
-- **Step 4.15 `feature/main` 批次 C**：`SplashActivity`、`RouterActivity`、`ScanActivity`（`PickVisualMedia` 替换 `PictureSelector`）、`DownloadDialog`（OkHttp + 协程流式下载替换 `RxDownload`）、清理退役 B 类辅助类。
+### Wave 3：大型综合模块（Step 4.9 ~ 4.15）✅ 全部完成
+- ~~**Step 4.9 `feature/mine` 批次 A**~~：✅ 已完成（`MineFragment`、`UserInfoActivity`、`CoinActivity`、`CoinRankActivity`；注意 `UserEntity.kt` 仍被 `UserUtils.java` 引用，待 Phase 6 淘汰 `UserUtils` 时一并清理）。
+- ~~**Step 4.10 `feature/mine` 批次 B**~~：✅ 已完成（`CollectionActivity`、`CollectionArticleFragment`、`CollectionLinkFragment`、`EditCollectLinkDialog`、`MineShareActivity`）。
+- ~~**Step 4.11 `feature/mine` 批次 C**~~：✅ 已完成（`ReadLaterActivity`、`ReadRecordActivity`、`MessageActivity` / `MessageUnreadFragment` / `MessageReadedFragment` 全面切至 Room `Flow` + `MessageRepository`；已删 `ReadRecordExecutor`）。
+- ~~**Step 4.12 `feature/mine` 批次 D**~~：✅ 已完成（`SettingActivity`、`AiSettingActivity`、`AboutActivity`、`AboutMeActivity`、`OpenActivity`、`HostInterruptActivity`、`LanguageActivity` 及 `DeveloperConfigRepository`；`feature/mine` 全量迁移完毕，已删 `MineRequest.java` 与空目录）。
+- ~~**Step 4.13 `feature/main` 批次 A**~~：✅ 已完成（`MainActivity`、`MainFragment`、`KnowledgeNavigationFragment`、`UserArticleFragment`、`BookmarkFragment`、`ShareArticleActivity`、`ArticleListActivity`；已删 8 个旧 EventBus 事件类与 `feature/main/contract/` 空目录）。
+- ~~**Step 4.14 `feature/main` 批次 B**~~：✅ 已完成（`WebActivity`、`ReaderActivity` 与旧 `core/web` 彻底退场）。
+- ~~**Step 4.15 `feature/main` 批次 C**~~：✅ 已完成（`SplashActivity`、`RouterActivity`、`InstallApkActivity`、`BringToFrontActivity`、`ScanActivity` 改用 `PickVisualMedia`、`ApkDownloader` + `DownloadDialog` 替代 `RxDownload`、`WebDialog` 协程解耦；已删 `ReadLaterExecutor`/`DbExecutor`/`PictureSelector`/`RvConfigUtils`/`SmartRefreshUtils`/`ArticleDiffCallback`/`BravhLoadMoreView`/`ArticleAdapter`/`NativeAdBean` 等 23 个旧文件与 5 个空目录）。
 
 ### Phase 5 & Phase 6
 - **Phase 5**：独立专场将 Glide 迁移到 Coil 3，逐场景真机验证（列表、Banner、模糊、大图进度、TTS 通知栏封面）后再删 Glide。

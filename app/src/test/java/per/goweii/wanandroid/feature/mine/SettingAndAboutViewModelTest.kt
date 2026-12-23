@@ -1,0 +1,235 @@
+package per.goweii.wanandroid.feature.mine
+
+import androidx.fragment.app.FragmentActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import per.goweii.refactory.auth.AuthManager
+import per.goweii.refactory.auth.AuthSession
+import per.goweii.refactory.auth.AuthSessionStore
+import per.goweii.refactory.auth.BiometricPromptConfig
+import per.goweii.refactory.auth.BiometricStatus
+import per.goweii.refactory.auth.biometric.BiometricAuthenticator
+import per.goweii.refactory.auth.biometric.BiometricCredentialStore
+import per.goweii.refactory.auth.biometric.BiometricCryptoEngine
+import per.goweii.refactory.auth.biometric.BiometricPromptOutcome
+import per.goweii.refactory.auth.biometric.EncryptedBiometricPayload
+import per.goweii.refactory.auth.biometric.StoredBiometricRecord
+import per.goweii.refactory.data.remote.api.DeveloperApi
+import per.goweii.refactory.data.remote.api.WanApi
+import per.goweii.refactory.data.remote.dto.developer.AppVersionDto
+import per.goweii.refactory.data.remote.dto.developer.DeveloperInfoDto
+import per.goweii.refactory.data.remote.dto.wan.AuthDto
+import per.goweii.refactory.data.remote.response.DevResponse
+import per.goweii.refactory.data.remote.response.WanResponse
+import per.goweii.refactory.data.repository.DeveloperConfigRepository
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.FlowEventBus
+import per.goweii.wanandroid.feature.mine.viewmodel.AboutMeViewModel
+import per.goweii.wanandroid.feature.mine.viewmodel.AboutUiEvent
+import per.goweii.wanandroid.feature.mine.viewmodel.AboutViewModel
+import per.goweii.wanandroid.feature.mine.viewmodel.SettingUiEvent
+import per.goweii.wanandroid.feature.mine.viewmodel.SettingViewModel
+import per.goweii.wanandroid.feature.mine.viewmodel.UpdateCheckTrigger
+import per.goweii.wanandroid.feature.mine.viewmodel.UpdateStatus
+import java.lang.reflect.Proxy
+import javax.crypto.Cipher
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingAndAboutViewModelTest {
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `SettingViewModel loads clears cache and logs out via AuthManager`() = runTest(testDispatcher) {
+        var cleared = false
+        val bus = FlowEventBus<AppEvent>()
+        val api = fakeWanApi(onLogout = { WanResponse(code = 0, data = Unit) })
+        val sessionStore = InMemorySessionStore(
+            AuthSession(
+                user = AuthDto(id = 1, username = "Tester"),
+            )
+        )
+        val authManager = createAuthManager(api, sessionStore, bus)
+        val vm = SettingViewModel(
+            authManager = authManager,
+            ioDispatcher = testDispatcher,
+            cacheSizeProvider = { if (cleared) "0.00KB" else "12.5MB" },
+            cacheClearAction = { cleared = true },
+        )
+
+        assertTrue(vm.uiState.value.isLoggedIn)
+
+        vm.loadCacheSize()
+        assertEquals("12.5MB", vm.uiState.value.cacheSize)
+
+        vm.clearCache()
+        assertTrue(cleared)
+        assertEquals("0.00KB", vm.uiState.value.cacheSize)
+
+        val events = mutableListOf<SettingUiEvent>()
+        val collector = launch { vm.uiEvents.collect { events += it } }
+
+        vm.logout()
+        assertFalse(vm.uiState.value.isLoggedIn)
+        assertFalse(authManager.isLoggedIn)
+        assertEquals(listOf(SettingUiEvent.LogoutSuccess), events)
+
+        collector.cancel()
+    }
+
+    @Test
+    fun `AboutViewModel checks stable then falls back to beta update`() = runTest(testDispatcher) {
+        val stableDto = AppVersionDto(versionCode = 92, versionName = "2.3.6", downloadUrl = "https://example.com/stable.apk")
+        val betaDto = AppVersionDto(versionCode = 93, versionName = "2.3.7-beta1", downloadUrl = "https://example.com/beta.apk")
+        val repo = DeveloperConfigRepository(
+            fakeDeveloperApi(
+                onGetAppVersion = { DevResponse(code = 0, data = stableDto) },
+                onGetBetaAppVersion = { DevResponse(code = 0, data = betaDto) },
+            )
+        )
+        val vm = AboutViewModel(
+            developerConfigRepository = repo,
+            isNewerVersion = { code, _ -> code > 92 },
+        )
+
+        val events = mutableListOf<AboutUiEvent>()
+        val collector = launch { vm.uiEvents.collect { events += it } }
+
+        vm.checkUpdate(UpdateCheckTrigger.NOTICE)
+        assertEquals(UpdateStatus.BetaAvailable(betaDto), vm.uiState.value.updateStatus)
+        assertEquals(listOf(AboutUiEvent.ShowUpdateDialog(betaDto, isBeta = true)), events)
+
+        vm.checkUpdate(UpdateCheckTrigger.SHARE)
+        assertEquals(AboutUiEvent.ShowShareDialog(stableDto), events.last())
+
+        collector.cancel()
+    }
+
+    @Test
+    fun `AboutMeViewModel loads developer info from DeveloperConfigRepository`() = runTest(testDispatcher) {
+        val dto = DeveloperInfoDto(name = "DroidLab", githubUrl = "https://github.com/example")
+        val repo = DeveloperConfigRepository(
+            fakeDeveloperApi(onGetDeveloperInfo = { DevResponse(code = 0, data = dto) })
+        )
+        val vm = AboutMeViewModel(repo)
+
+        vm.loadDeveloperInfo()
+        assertEquals(dto, vm.uiState.value.developerInfo)
+    }
+
+    private fun createAuthManager(
+        wanApi: WanApi,
+        sessionStore: AuthSessionStore,
+        eventBus: FlowEventBus<AppEvent>,
+    ): AuthManager = AuthManager(
+        wanApi = wanApi,
+        cookieJar = null,
+        sessionStore = sessionStore,
+        biometricAuthenticator = StubBiometricAuthenticator,
+        biometricCryptoEngine = StubBiometricCryptoEngine,
+        biometricCredentialStore = InMemoryBiometricCredentialStore(),
+        eventBus = eventBus,
+    )
+
+    private fun fakeWanApi(
+        onLogout: suspend () -> WanResponse<Unit> = { WanResponse(code = 0, data = Unit) },
+    ): WanApi = Proxy.newProxyInstance(
+        WanApi::class.java.classLoader,
+        arrayOf(WanApi::class.java),
+    ) { _, method, args ->
+        @Suppress("UNCHECKED_CAST")
+        when (method.name) {
+            "logout" -> (onLogout as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            else -> throw UnsupportedOperationException("Unexpected WanApi call: ${method.name}")
+        }
+    } as WanApi
+
+    private fun fakeDeveloperApi(
+        onGetAppVersion: suspend () -> DevResponse<AppVersionDto> = { DevResponse(code = 0, data = AppVersionDto()) },
+        onGetBetaAppVersion: suspend () -> DevResponse<AppVersionDto> = { DevResponse(code = 0, data = AppVersionDto()) },
+        onGetDeveloperInfo: suspend () -> DevResponse<DeveloperInfoDto> = { DevResponse(code = 0, data = DeveloperInfoDto()) },
+    ): DeveloperApi = Proxy.newProxyInstance(
+        DeveloperApi::class.java.classLoader,
+        arrayOf(DeveloperApi::class.java),
+    ) { _, method, args ->
+        @Suppress("UNCHECKED_CAST")
+        when (method.name) {
+            "getAppVersion" -> (onGetAppVersion as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            "getBetaAppVersion" -> (onGetBetaAppVersion as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            "getDeveloperInfo" -> (onGetDeveloperInfo as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            else -> throw UnsupportedOperationException("Unexpected DeveloperApi call: ${method.name}")
+        }
+    } as DeveloperApi
+
+    private class InMemorySessionStore(initial: AuthSession? = null) : AuthSessionStore {
+        private var session: AuthSession? = initial
+        override fun load(): AuthSession? = session
+        override fun save(session: AuthSession) {
+            this.session = session
+        }
+
+        override fun clear() {
+            session = null
+        }
+    }
+
+    private object StubBiometricAuthenticator : BiometricAuthenticator {
+        override fun checkStatus(): BiometricStatus = BiometricStatus.NO_HARDWARE
+        override suspend fun authenticate(
+            activity: FragmentActivity,
+            config: BiometricPromptConfig,
+            cipher: Cipher,
+        ): BiometricPromptOutcome = error("Not used")
+    }
+
+    private object StubBiometricCryptoEngine : BiometricCryptoEngine {
+        override fun createEncryptCipher(): Cipher = error("Not used")
+        override fun createDecryptCipher(iv: ByteArray): Cipher = error("Not used")
+        override fun encrypt(cipher: Cipher, plainText: String): EncryptedBiometricPayload = error("Not used")
+        override fun decrypt(cipher: Cipher, ciphertext: ByteArray): String = error("Not used")
+        override fun deleteKey() = Unit
+    }
+
+    private class InMemoryBiometricCredentialStore : BiometricCredentialStore {
+        private var record: StoredBiometricRecord? = null
+        override fun hasCredentials(): Boolean = record != null
+        override fun getBoundUsername(): String? = record?.username
+        override fun load(): StoredBiometricRecord? = record
+        override fun save(username: String, payload: EncryptedBiometricPayload) {
+            record = StoredBiometricRecord(username, payload.iv, payload.ciphertext)
+        }
+
+        override fun clear() {
+            record = null
+        }
+    }
+}

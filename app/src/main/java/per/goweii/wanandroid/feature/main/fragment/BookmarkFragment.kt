@@ -1,125 +1,79 @@
 package per.goweii.wanandroid.feature.main.fragment
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.os.Bundle
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
-import per.goweii.wanandroid.core.base.BaseFragment
-import per.goweii.wanandroid.core.util.SmartRefreshUtils
-import per.goweii.wanandroid.data.local.model.ReadLaterModel
+import per.goweii.refactory.base.BaseBindingFragment
+import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.AppEventBus
+import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.refactory.ui.state.PageViewState
 import per.goweii.wanandroid.databinding.FragmentBookmarkBinding
-import per.goweii.wanandroid.event.CloseSecondFloorEvent
-import per.goweii.wanandroid.event.ReadLaterEvent
 import per.goweii.wanandroid.feature.main.adapter.BookmarkAdapter
-import per.goweii.wanandroid.feature.main.contract.BookmarkPresenter
-import per.goweii.wanandroid.feature.main.contract.BookmarkView
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.setEmptyAndErrorClick
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toContent
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toEmpty
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toError
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toLoading
-import per.goweii.wanandroid.utils.RvConfigUtils
+import per.goweii.wanandroid.feature.main.viewmodel.BookmarkViewModel
+import per.goweii.wanandroid.utils.MultiStateUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
-class BookmarkFragment : BaseFragment<BookmarkPresenter, FragmentBookmarkBinding>(), BookmarkView {
+/**
+ * 书签（稍后阅读）Fragment：Room `Flow` 实时驱动 + BRVAH 4，保留上拉关闭二楼手势。
+ */
+class BookmarkFragment :
+    BaseBindingFragment<FragmentBookmarkBinding>(FragmentBookmarkBinding::inflate) {
 
-    private lateinit var mAdapter: BookmarkAdapter
-
-    private var offset = 0
-    private val perPageCount = 20
-
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentBookmarkBinding {
-        return FragmentBookmarkBinding.inflate(inflater, container, false)
+    private val viewModel by viewModels<BookmarkViewModel> {
+        viewModelFactory { BookmarkViewModel(appContainer.readLaterRepository) }
     }
 
-    override fun initPresenter(): BookmarkPresenter = BookmarkPresenter()
-
-    override fun initView() {
-        SmartRefreshUtils.with(binding.srl).pureScrollMode()
-        binding.srl.setOnMultiListener(object : SimpleMultiListener() {
-            override fun onFooterMoving(footer: RefreshFooter, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int) {
-                super.onFooterMoving(footer, isDragging, percent, offset, footerHeight, maxDragHeight)
-                if (binding.srl.getState() != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
-                    binding.srl.closeHeaderOrFooter()
-                    CloseSecondFloorEvent().post()
+    override fun initView(savedInstanceState: Bundle?) {
+        with(binding.srl) {
+            setEnableRefresh(false)
+            setEnableLoadMore(false)
+            setEnablePureScrollMode(true)
+            setEnableOverScrollBounce(true)
+            setEnableOverScrollDrag(true)
+            setEnableNestedScroll(true)
+            setOnMultiListener(object : SimpleMultiListener() {
+                override fun onFooterMoving(
+                    footer: RefreshFooter,
+                    isDragging: Boolean,
+                    percent: Float,
+                    offset: Int,
+                    footerHeight: Int,
+                    maxDragHeight: Int,
+                ) {
+                    if (getState() != RefreshState.PullUpCanceled && isDragging && percent > 1.2f) {
+                        closeHeaderOrFooter()
+                        AppEventBus.tryPost(AppEvent.CloseSecondFloor)
+                    }
                 }
+            })
+        }
+
+        binding.rv.layoutManager = LinearLayoutManager(requireContext())
+        binding.rv.adapter = BookmarkAdapter { item ->
+            UrlOpenUtils.with(item.link).open(requireContext())
+        }
+
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
+            viewModel.retry()
+        }
+    }
+
+    override fun observeState() {
+        val adapter = binding.rv.adapter as BookmarkAdapter
+        collectWhenStarted(viewModel.uiState) { state ->
+            adapter.submitList(state.items)
+            when (state.viewState) {
+                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
+                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
+                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
+                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
             }
-        })
-        binding.rv.layoutManager = LinearLayoutManager(context)
-        mAdapter = BookmarkAdapter()
-        RvConfigUtils.init(mAdapter)
-        mAdapter.setEnableLoadMore(true)
-        mAdapter.setOnLoadMoreListener({ getPageList() }, binding.rv)
-        mAdapter.setOnItemClickListener { _, _, position ->
-            mAdapter.getItem(position)?.let { item ->
-                UrlOpenUtils.with(item.link).open(context)
-            }
-        }
-        binding.rv.adapter = mAdapter
-        setEmptyAndErrorClick(binding.msv) {
-            toLoading(binding.msv)
-            offset = 0
-            getPageList()
-        }
-    }
-
-    override fun loadData() {
-        toLoading(binding.msv)
-    }
-
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        offset = 0
-        getPageList()
-    }
-
-    override fun onInvisible() {
-        super.onInvisible()
-    }
-
-    override fun isRegisterEventBus(): Boolean = true
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onReadLaterEvent(event: ReadLaterEvent) {
-        if (!isAdded) return
-        offset = 0
-        presenter.getList(0, perPageCount)
-    }
-
-    private fun getPageList() {
-        presenter.getList(offset, perPageCount)
-    }
-
-    override fun getBookmarkListSuccess(list: List<ReadLaterModel>) {
-        if (offset == 0) {
-            mAdapter.setNewData(list)
-            if (list.isEmpty()) {
-                toEmpty(binding.msv, true)
-            } else {
-                toContent(binding.msv)
-            }
-        } else {
-            mAdapter.addData(list)
-            mAdapter.loadMoreComplete()
-        }
-        offset = mAdapter.data.size
-        if (list.size < perPageCount) {
-            mAdapter.loadMoreEnd()
-        }
-    }
-
-    override fun getBookmarkListFailed() {
-        if (offset == 0) {
-            toError(binding.msv)
-        } else {
-            mAdapter.loadMoreFail()
         }
     }
 }

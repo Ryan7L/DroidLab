@@ -81,54 +81,97 @@ class ArticleListAdapter(
         item: ArticleModel?,
     ) {
         item ?: return
-        with(holder.binding) {
-            tvTop.isVisible = item.isTop
-            tvNew.isVisible = item.isFresh
-            tvAuthor.text = item.author
-            tvTime.text = item.publishDate
-            val tag = item.tags.firstOrNull()
-            tvTag.isVisible = tag != null
-            tvTag.text = tag?.name
-            val cover = item.coverImg
-            ivImg.isVisible = !cover.isNullOrBlank()
-            if (cover.isNullOrBlank()) {
-                Glide.with(ivImg).clear(ivImg)
-                ivImg.setImageDrawable(null)
-            } else {
-                ImageLoader.image(ivImg, cover)
-            }
-            // HTML 实体和标签已在 WanMappers 处理。
-            tvTitle.text = item.title
-            val hasDesc = !item.desc.isNullOrBlank()
-            tvTitle.setSingleLine(hasDesc)
-            tvDesc.isVisible = hasDesc
-            tvDesc.text = if (hasDesc) StringUtils.removeAllBank(item.desc, 2) else null
-            tvChapterName.text = listOfNotNull(item.superChapterName, item.chapterName)
-                .filter(String::isNotBlank).joinToString("·")
-            tvAuthor.onTap { UserPageActivity.start(it, item.userId) }
-            tvChapterName.onTap {
-                KnowledgeArticleActivity.start(it, item.superChapterId, item.superChapterName, item.chapterId)
-            }
-            tvTag.onTap { if (tag != null) KnowledgeArticleActivity.startTag(it, tag.url) }
-            bindCollection(item)
-        }
+        bindArticleCard(
+            binding = holder.binding,
+            item = item,
+            pendingTarget = pending[item.id],
+            onRootClick = { ctx -> UrlOpenUtils.with(item).open(ctx) },
+            onCollect = { checked -> onCollect(item, checked) },
+        )
     }
 
     private fun RvItemArticleBinding.bindCollection(item: ArticleModel) {
-        val target = pending[item.id]
-        cvCollect.isEnabled = target == null
-        val checked = target ?: item.isCollect
+        bindArticleCardCollection(
+            binding = this,
+            item = item,
+            pendingTarget = pending[item.id],
+            onRootClick = { ctx -> UrlOpenUtils.with(item).open(ctx) },
+            onCollect = { checked -> onCollect(item, checked) },
+        )
+    }
+}
+
+/**
+ * 公共文章卡片 ViewBinding 渲染辅助函数（供 [ArticleListAdapter]、收藏文章与我的分享适配器共同复用，
+ * 100% 统一 `rv_item_article.xml` 视觉与点击交互）。
+ */
+internal fun bindArticleCard(
+    binding: RvItemArticleBinding,
+    item: ArticleModel,
+    pendingTarget: Boolean?,
+    onRootClick: (Context) -> Unit,
+    onCollect: (Boolean) -> Unit,
+) {
+    with(binding) {
+        tvTop.isVisible = item.isTop
+        tvNew.isVisible = item.isFresh
+        tvAuthor.text = item.author
+        tvTime.text = item.publishDate
+        val tag = item.tags.firstOrNull()
+        tvTag.isVisible = tag != null
+        tvTag.text = tag?.name
+        val cover = item.coverImg
+        ivImg.isVisible = !cover.isNullOrBlank()
+        if (cover.isNullOrBlank()) {
+            Glide.with(ivImg).clear(ivImg)
+            ivImg.setImageDrawable(null)
+        } else {
+            ImageLoader.image(ivImg, cover)
+        }
+        // HTML 实体和标签已在 WanMappers 处理。
+        tvTitle.text = item.title
+        val hasDesc = !item.desc.isNullOrBlank()
+        tvTitle.setSingleLine(hasDesc)
+        tvDesc.isVisible = hasDesc
+        tvDesc.text = if (hasDesc) StringUtils.removeAllBank(item.desc, 2) else null
+        tvChapterName.text = listOfNotNull(item.superChapterName, item.chapterName)
+            .filter(String::isNotBlank).joinToString("·")
+        tvAuthor.onTap { UserPageActivity.start(it, item.userId) }
+        tvChapterName.onTap {
+            KnowledgeArticleActivity.start(it, item.superChapterId, item.superChapterName, item.chapterId)
+        }
+        tvTag.onTap { if (tag != null) KnowledgeArticleActivity.startTag(it, tag.url) }
+        bindArticleCardCollection(
+            binding = this,
+            item = item,
+            pendingTarget = pendingTarget,
+            onRootClick = onRootClick,
+            onCollect = onCollect,
+        )
+    }
+}
+
+internal fun bindArticleCardCollection(
+    binding: RvItemArticleBinding,
+    item: ArticleModel,
+    pendingTarget: Boolean?,
+    onRootClick: (Context) -> Unit,
+    onCollect: (Boolean) -> Unit,
+) {
+    with(binding) {
+        cvCollect.isEnabled = pendingTarget == null
+        val checked = pendingTarget ?: item.isCollect
         if (cvCollect.isChecked != checked) cvCollect.setChecked(checked, false)
         cvCollect.setOnClickListener(CollectView.OnClickListener { view ->
-            onCollect(item, view.isChecked)
+            onCollect(view.isChecked)
         })
         // 局部刷新后打开详情也必须传递最新收藏状态。
-        root.onTap { UrlOpenUtils.with(item).open(it) }
+        root.onTap(onRootClick)
     }
+}
 
-    private fun View.onTap(action: (Context) -> Unit) {
-        setOnClickListener(object : OnClickListener2() {
-            override fun onClick2(v: View) = action(v.context)
-        })
-    }
+private fun View.onTap(action: (Context) -> Unit) {
+    setOnClickListener(object : OnClickListener2() {
+        override fun onClick2(v: View) = action(v.context)
+    })
 }

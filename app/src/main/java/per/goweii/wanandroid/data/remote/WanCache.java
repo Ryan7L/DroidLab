@@ -24,7 +24,6 @@ import io.reactivex.schedulers.Schedulers;
 import per.goweii.wanandroid.core.util.coder.MD5Coder;
 import per.goweii.wanandroid.core.util.file.CacheUtils;
 import per.goweii.wanandroid.core.util.listener.SimpleListener;
-import per.goweii.wanandroid.utils.UserUtils;
 
 /**
  * @author CuiZhen
@@ -209,34 +208,7 @@ public class WanCache {
     @SuppressLint("DefaultLocale")
     public static class CacheKey {
         public static final String JINRISHICI_TOKEN = "jinrishici/token";
-        public static final String UPDATE = "update/update.json";
-        public static final String ABOUT_ME = "about/about_me.json";
         public static final String USEFUL_WEB_LIST = "friend/json";
-        private static final String COLLECT_ARTICLE_LIST = "lg/collect/list/%d/json";//page
-        private static final String COLLECT_LINK_LIST = "lg/collect/usertools/json";
-        private static final String USER_ARTICLE_LIST = "user_article/list/%d/json";//page
-        private static final String MINE_SHARE_ARTICLE_LIST = "user/lg/private_articles/%d/json";//page
-
-        private static String addUserId(String key) {
-            int userId = UserUtils.getInstance().getWanId();
-            return userId + "@" + key;
-        }
-
-        public static String COLLECT_ARTICLE_LIST(int page) {
-            return addUserId(String.format(COLLECT_ARTICLE_LIST, page));
-        }
-
-        public static String COLLECT_LINK_LIST() {
-            return addUserId(COLLECT_LINK_LIST);
-        }
-
-        public static String USER_ARTICLE_LIST(int page) {
-            return String.format(USER_ARTICLE_LIST, page);
-        }
-
-        public static String MINE_SHARE_ARTICLE_LIST(int page) {
-            return addUserId(String.format(MINE_SHARE_ARTICLE_LIST, page));
-        }
     }
 
 }

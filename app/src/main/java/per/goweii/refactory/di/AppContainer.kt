@@ -10,9 +10,12 @@ import per.goweii.refactory.data.remote.api.PoetryApi
 import per.goweii.refactory.data.remote.api.TrendingApi
 import per.goweii.refactory.data.remote.api.WanApi
 import per.goweii.refactory.data.repository.ArticleRepository
+import per.goweii.refactory.data.repository.CollectionRepository
+import per.goweii.refactory.data.repository.DeveloperConfigRepository
 import per.goweii.refactory.data.repository.ExploreRepository
 import per.goweii.refactory.data.repository.HomeRepository
 import per.goweii.refactory.data.repository.KnowledgeRepository
+import per.goweii.refactory.data.repository.MessageRepository
 import per.goweii.refactory.data.repository.MineRepository
 import per.goweii.refactory.data.repository.NavigationRepository
 import per.goweii.refactory.data.repository.PoetryRepository
@@ -23,6 +26,7 @@ import per.goweii.refactory.data.repository.SearchRepository
 import per.goweii.refactory.data.repository.TutorialRepository
 import per.goweii.refactory.data.repository.UserPageRepository
 import per.goweii.refactory.data.repository.WxArticleRepository
+import per.goweii.refactory.download.ApkDownloader
 import per.goweii.refactory.network.NetworkConfig
 import per.goweii.refactory.network.NetworkMonitor
 import per.goweii.refactory.network.RetrofitClient
@@ -74,6 +78,22 @@ class AppContainer(
 
     val mineRepository: MineRepository by lazy {
         MineRepository(authManager = authManager, wanApi = wanApi)
+    }
+
+    val collectionRepository: CollectionRepository by lazy {
+        CollectionRepository(authManager = authManager, wanApi = wanApi)
+    }
+
+    val messageRepository: MessageRepository by lazy {
+        MessageRepository(authManager = authManager, wanApi = wanApi)
+    }
+
+    val developerConfigRepository: DeveloperConfigRepository by lazy {
+        DeveloperConfigRepository(developerApi = developerApi)
+    }
+
+    val apkDownloader: ApkDownloader by lazy {
+        ApkDownloader(okHttpClient = retrofitClient.getSharedOkHttpClient())
     }
 
     val navigationRepository: NavigationRepository by lazy {

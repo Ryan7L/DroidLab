@@ -64,10 +64,11 @@ sealed interface AppEvent {
         val enabled: Boolean,
     ) : AppEvent
 
-    /** 首页显示设置变更（置顶文章/Banner 开关）。 */
+    /** 首页及底栏显示设置变更（问答 Tab / 置顶文章 / Banner 开关）。 */
     data class HomeSettingChanged(
-        val showTopChanged: Boolean,
-        val showBannerChanged: Boolean,
+        val showTopChanged: Boolean = false,
+        val showBannerChanged: Boolean = false,
+        val showQaChanged: Boolean = false,
     ) : AppEvent
 
     /** 首页顶栏与二楼背景远程配置更新。 */
@@ -77,5 +78,33 @@ sealed interface AppEvent {
         val actionBarBgImageUrl: String? = null,
         val secondFloorBgImageUrl: String? = null,
         val secondFloorBgImageBlurPercent: Float = 0f,
+    ) : AppEvent
+
+    /** 未读站内消息被阅读/状态变化通知（触发我的页重新拉取未读数）。 */
+    data object MessageUnreadUpdated : AppEvent
+
+    /** 未读站内消息数量最新值（供主框架底栏红点及我的页铃铛角标同步）。 */
+    data class MessageUnreadCountChanged(
+        val count: Int,
+    ) : AppEvent
+
+    /** 收藏网址变更事件（新增/取消收藏网址）。 */
+    data class WebsiteCollectChanged(
+        val collectId: Int,
+        val collected: Boolean,
+        internal val fromLegacy: Boolean = false,
+    ) : AppEvent
+
+    /** 成功发布一篇新分享文章（触发我的分享与广场刷新）。 */
+    data object ArticleShared : AppEvent
+
+    /** 删除了自己分享的文章（同步我的分享与广场列表）。 */
+    data class ArticleDeleted(
+        val articleId: Int,
+    ) : AppEvent
+
+    /** 删除了指定站内消息（同步未读与已读列表）。 */
+    data class MessageDeleted(
+        val messageId: Int,
     ) : AppEvent
 }

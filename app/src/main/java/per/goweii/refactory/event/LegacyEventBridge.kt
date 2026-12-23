@@ -10,20 +10,16 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import per.goweii.refactory.auth.AuthManager
 import per.goweii.wanandroid.core.receiver.LoginNotifier
-import per.goweii.wanandroid.event.BannerAutoSwitchEnableEvent
-import per.goweii.wanandroid.event.CloseSecondFloorEvent
 import per.goweii.wanandroid.event.CollectionEvent
-import per.goweii.wanandroid.event.HomeActionBarEvent
 import per.goweii.wanandroid.event.LoginEvent
-import per.goweii.wanandroid.event.SettingChangeEvent
 import per.goweii.wanandroid.utils.UserUtils
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 新旧事件系统过渡期桥接器（Phase 6 移除旧 EventBus 后一并删除）。
  *
- * 收藏和登录双向同步。SharedFlow 可能延迟分发，来源标记随事件传递。
- * 主线程发给 EventBus 的事件同步回调，仅在 post 期间屏蔽回送。
+ * 当前仅保留尚未迁移的少量旧弹窗/组件（如 `WebDialog`）所需的收藏与登录双向同步。
+ * SharedFlow 可能延迟分发，来源标记随事件传递；主线程发给 EventBus 的事件同步回调，仅在 post 期间屏蔽回送。
  */
 object LegacyEventBridge {
 
@@ -33,11 +29,16 @@ object LegacyEventBridge {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onCollection(event: CollectionEvent) {
-        // 只有收藏记录 ID 的事件无法对应到原文章。
-        if (postingToLegacy || event.articleId <= 0) return
-        AppEventBus.tryPost(
-            AppEvent.ArticleCollectChanged(event.articleId.toLong(), event.isCollect, fromLegacy = true)
-        )
+        if (postingToLegacy) return
+        if (event.articleId > 0) {
+            AppEventBus.tryPost(
+                AppEvent.ArticleCollectChanged(event.articleId.toLong(), event.isCollect, fromLegacy = true)
+            )
+        } else if (event.collectId > 0) {
+            AppEventBus.tryPost(
+                AppEvent.WebsiteCollectChanged(event.collectId, event.isCollect, fromLegacy = true)
+            )
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -55,42 +56,6 @@ object LegacyEventBridge {
                 }
             }
         }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onCloseSecondFloor(event: CloseSecondFloorEvent) {
-        AppEventBus.tryPost(AppEvent.CloseSecondFloor)
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onBannerAutoSwitch(event: BannerAutoSwitchEnableEvent) {
-        AppEventBus.tryPost(AppEvent.BannerAutoSwitch(event.isEnable))
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onSettingChanged(event: SettingChangeEvent) {
-        if (event.isShowTopChanged || event.isShowBannerChanged) {
-            AppEventBus.tryPost(
-                AppEvent.HomeSettingChanged(
-                    showTopChanged = event.isShowTopChanged,
-                    showBannerChanged = event.isShowBannerChanged,
-                ),
-            )
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
-    fun onHomeActionBarConfig(event: HomeActionBarEvent) {
-        event.removeSticky()
-        AppEventBus.tryPost(
-            AppEvent.HomeActionBarConfig(
-                homeTitle = event.homeTitle,
-                actionBarBgColor = event.actionBarBgColor,
-                actionBarBgImageUrl = event.actionBarBgImageUrl,
-                secondFloorBgImageUrl = event.secondFloorBgImageUrl,
-                secondFloorBgImageBlurPercent = event.secondFloorBgImageBlurPercent,
-            ),
-        )
     }
 
     private inline fun postToLegacy(post: () -> Unit) {
