@@ -208,46 +208,24 @@ public class WanCache {
 
     @SuppressLint("DefaultLocale")
     public static class CacheKey {
-        private static final String DAILY_NEWS = "dailynews/%s";
         public static final String JINRISHICI_TOKEN = "jinrishici/token";
         public static final String UPDATE = "update/update.json";
         public static final String ABOUT_ME = "about/about_me.json";
-        public static final String WXARTICLE_CHAPTERS = "wxarticle/chapters/json";
-        private static final String WXARTICLE_LIST = "wxarticle/list/%d/%d/json";//id+page
-        private static final String WXARTICLE_LIST_SEARCH = "wxarticle/list/%d/%d/json?key=%s";//id+page+key
-        public static final String PROJECT_CHAPTERS = "project/tree/json";
-        private static final String PROJECT_ARTICLE_LIST = "project/list/%d/json?cid=%d";//page+id
         public static final String TOP_ARTICLE_LIST = "article/top/json";
         private static final String ARTICLE_LIST = "article/list/%d/json";//page
         public static final String BANNER = "banner/json";
         public static final String USEFUL_WEB_LIST = "friend/json";
         public static final String HOT_KEY_LIST = "hotkey/json";
         private static final String SEARCH = "article/query/%d/json?key=%s";//page+key
-        public static final String NAVI_LIST = "navi/json";
-        public static final String KNOWLEDGE_LIST = "tree/json";
-        private static final String CHAPTER_ARTICLE_LIST = "article/list/%d/json?cid=%d&order_type=%d";//page+id+orderType
         private static final String COLLECT_ARTICLE_LIST = "lg/collect/list/%d/json";//page
         private static final String COLLECT_LINK_LIST = "lg/collect/usertools/json";
         private static final String USER_ARTICLE_LIST = "user_article/list/%d/json";//page
         private static final String USER_PAGE = "user/%d/share_articles/%d/json";//userId+page
         private static final String MINE_SHARE_ARTICLE_LIST = "user/lg/private_articles/%d/json";//page
-        public static final String BOOK_LIST = "chapter/547/sublist/json";
 
         private static String addUserId(String key) {
             int userId = UserUtils.getInstance().getWanId();
             return userId + "@" + key;
-        }
-
-        public static String WXARTICLE_LIST(int id, int page) {
-            return String.format(WXARTICLE_LIST, id, page);
-        }
-
-        public static String WXARTICLE_LIST_SEARCH(int id, int page, String key) {
-            return String.format(WXARTICLE_LIST_SEARCH, id, page, key);
-        }
-
-        public static String PROJECT_ARTICLE_LIST(int id, int page) {
-            return String.format(PROJECT_ARTICLE_LIST, page, id);
         }
 
         public static String SEARCH(String key, int page) {
@@ -256,10 +234,6 @@ public class WanCache {
 
         public static String ARTICLE_LIST(int page) {
             return String.format(ARTICLE_LIST, page);
-        }
-
-        public static String CHAPTER_ARTICLE_LIST(int id, int page, int orderType) {
-            return String.format(CHAPTER_ARTICLE_LIST, page, id, orderType);
         }
 
         public static String COLLECT_ARTICLE_LIST(int page) {
@@ -280,10 +254,6 @@ public class WanCache {
 
         public static String MINE_SHARE_ARTICLE_LIST(int page) {
             return addUserId(String.format(MINE_SHARE_ARTICLE_LIST, page));
-        }
-
-        public static String DAILY_NEWS(String platformCode) {
-            return String.format(DAILY_NEWS, platformCode);
         }
     }
 

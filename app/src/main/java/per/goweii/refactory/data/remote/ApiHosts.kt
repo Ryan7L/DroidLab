@@ -17,7 +17,7 @@ object ApiHosts {
 
     /** 每日热点新闻聚合第三方 API。 */
     const val TRENDING = "trending"
-    const val TRENDING_BASE_URL = "https://news.orz.ai/api/v1/"
+    const val TRENDING_BASE_URL = "https://orz.ai/api/v1/"
 
     /** 开发者远程静态 JSON 配置仓库（Gitee Raw）。 */
     const val DEVELOPER = "developer"

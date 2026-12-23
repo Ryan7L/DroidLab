@@ -12,9 +12,9 @@ import retrofit2.http.Headers
 import retrofit2.http.Query
 
 /**
- * 每日热点新闻第三方 API 接口定义（`https://news.orz.ai/api/v1/`）。
+ * 每日热点新闻第三方 API 接口定义（`https://orz.ai/api/v1/`）。
  *
- * 注意：实测上游 `news.orz.ai/api/v1/` 现阶段可能返回 HTTP 404，调用方需做好降级容错或替换源站。
+ * 注意：上游接口可能因源站策略返回异常状态码，调用方需做好降级容错。
  */
 interface TrendingApi : ApiService {
 

@@ -9,12 +9,17 @@ import per.goweii.refactory.data.remote.api.PoetryApi
 import per.goweii.refactory.data.remote.api.TrendingApi
 import per.goweii.refactory.data.remote.api.WanApi
 import per.goweii.refactory.data.repository.ArticleRepository
+import per.goweii.refactory.data.repository.ExploreRepository
 import per.goweii.refactory.data.repository.HomeRepository
+import per.goweii.refactory.data.repository.KnowledgeRepository
 import per.goweii.refactory.data.repository.MineRepository
+import per.goweii.refactory.data.repository.NavigationRepository
 import per.goweii.refactory.data.repository.PoetryRepository
+import per.goweii.refactory.data.repository.ProjectRepository
 import per.goweii.refactory.data.repository.ReadLaterRepository
 import per.goweii.refactory.data.repository.ReadRecordRepository
 import per.goweii.refactory.data.repository.TutorialRepository
+import per.goweii.refactory.data.repository.WxArticleRepository
 import per.goweii.refactory.network.NetworkConfig
 import per.goweii.refactory.network.NetworkMonitor
 import per.goweii.refactory.network.RetrofitClient
@@ -66,6 +71,26 @@ class AppContainer(
 
     val mineRepository: MineRepository by lazy {
         MineRepository(authManager = authManager, wanApi = wanApi)
+    }
+
+    val navigationRepository: NavigationRepository by lazy {
+        NavigationRepository(wanApi = wanApi)
+    }
+
+    val wxArticleRepository: WxArticleRepository by lazy {
+        WxArticleRepository(wanApi = wanApi)
+    }
+
+    val projectRepository: ProjectRepository by lazy {
+        ProjectRepository(wanApi = wanApi)
+    }
+
+    val knowledgeRepository: KnowledgeRepository by lazy {
+        KnowledgeRepository(wanApi = wanApi)
+    }
+
+    val exploreRepository: ExploreRepository by lazy {
+        ExploreRepository(trendingApi = trendingApi)
     }
 
     val poetryRepository: PoetryRepository by lazy {

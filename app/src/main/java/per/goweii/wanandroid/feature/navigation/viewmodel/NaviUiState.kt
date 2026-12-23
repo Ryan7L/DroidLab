@@ -1,0 +1,29 @@
+package per.goweii.wanandroid.feature.navigation.viewmodel
+
+import per.goweii.refactory.domain.model.wan.NaviModel
+import per.goweii.refactory.ui.state.PageViewState
+
+/**
+ * 导航页 UI 状态快照。
+ */
+data class NaviUiState(
+    val items: List<NaviModel> = emptyList(),
+    val isLoading: Boolean = false,
+    val hasLoadedOnce: Boolean = false,
+    val errorMessage: String? = null,
+) {
+    val viewState: PageViewState
+        get() = when {
+            items.isNotEmpty() -> PageViewState.CONTENT
+            isLoading || !hasLoadedOnce -> PageViewState.LOADING
+            errorMessage != null -> PageViewState.ERROR
+            else -> PageViewState.EMPTY
+        }
+}
+
+/**
+ * 导航页一次性事件。
+ */
+sealed interface NaviUiEvent {
+    data class Error(val message: String) : NaviUiEvent
+}

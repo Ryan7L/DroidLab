@@ -1,101 +1,103 @@
 package per.goweii.wanandroid.feature.book.fragment
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.os.Bundle
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import per.goweii.wanandroid.core.base.BaseFragment
-import per.goweii.wanandroid.core.util.SmartRefreshUtils
+import per.goweii.refactory.base.BaseBindingFragment
+import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentBookBinding
 import per.goweii.wanandroid.event.CloseSecondFloorEvent
 import per.goweii.wanandroid.feature.book.activity.BookDetailsActivity
 import per.goweii.wanandroid.feature.book.adapter.BookAdapter
-import per.goweii.wanandroid.feature.book.contract.BookPresenter
-import per.goweii.wanandroid.feature.book.contract.BookView
-import per.goweii.wanandroid.feature.book.model.BookBean
+import per.goweii.wanandroid.feature.book.viewmodel.BookUiEvent
+import per.goweii.wanandroid.feature.book.viewmodel.BookViewModel
 import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.RvConfigUtils
 
-class BookFragment : BaseFragment<BookPresenter, FragmentBookBinding>(), BookView {
-    private lateinit var mAdapter: BookAdapter
+/**
+ * 教程列表页（首页二楼，Kotlin + MVVM + BRVAH 4，完整保留上拉关闭二楼手势与封面网格样式）。
+ */
+class BookFragment :
+    BaseBindingFragment<FragmentBookBinding>(FragmentBookBinding::inflate) {
 
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentBookBinding {
-        return FragmentBookBinding.inflate(inflater, container, false)
+    private val viewModel by viewModels<BookViewModel> {
+        viewModelFactory { BookViewModel(appContainer.tutorialRepository) }
     }
 
-    override fun initPresenter(): BookPresenter = BookPresenter()
-
-    override fun initView() {
-        SmartRefreshUtils.with(binding.srl).pureScrollMode()
-        binding.srl.setOnMultiListener(object : SimpleMultiListener() {
-            override fun onFooterMoving(
-                footer: RefreshFooter,
-                isDragging: Boolean,
-                percent: Float,
-                offset: Int,
-                footerHeight: Int,
-                maxDragHeight: Int
-            ) {
-                super.onFooterMoving(
-                    footer,
-                    isDragging,
-                    percent,
-                    offset,
-                    footerHeight,
-                    maxDragHeight
-                )
-                if (binding.srl.getState() != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
-                    binding.srl.closeHeaderOrFooter()
-                    CloseSecondFloorEvent().post()
+    override fun initView(savedInstanceState: Bundle?) {
+        with(binding.srl) {
+            setEnableAutoLoadMore(false)
+            setEnableOverScrollBounce(true)
+            setEnableRefresh(false)
+            setEnableLoadMore(false)
+            setEnablePureScrollMode(true)
+            setEnableNestedScroll(true)
+            setEnableOverScrollDrag(true)
+            setOnMultiListener(object : SimpleMultiListener() {
+                override fun onFooterMoving(
+                    footer: RefreshFooter,
+                    isDragging: Boolean,
+                    percent: Float,
+                    offset: Int,
+                    footerHeight: Int,
+                    maxDragHeight: Int,
+                ) {
+                    if (getState() != RefreshState.PullUpCanceled && isDragging && percent > 1.2f) {
+                        closeHeaderOrFooter()
+                        CloseSecondFloorEvent().post()
+                    }
                 }
-            }
-        })
-        binding.rv.layoutManager = GridLayoutManager(context, 3)
-        mAdapter = BookAdapter()
-        RvConfigUtils.init(mAdapter)
-        mAdapter.setEnableLoadMore(false)
-        mAdapter.setOnItemClickListener { _, _, position ->
-            mAdapter.getItem(position)?.let { item ->
-                BookDetailsActivity.start(requireContext(), item)
+            })
+        }
+
+        binding.rv.layoutManager = GridLayoutManager(requireContext(), 3)
+        binding.rv.adapter = BookAdapter { book ->
+            BookDetailsActivity.start(requireContext(), book)
+        }
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
+            viewModel.retry()
+        }
+    }
+
+    override fun observeState() {
+        val adapter = binding.rv.adapter as BookAdapter
+        collectWhenStarted(viewModel.uiState) { state ->
+            adapter.submitList(state.items)
+            when (state.viewState) {
+                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
+                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
+                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
+                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
             }
         }
-        binding.rv.adapter = mAdapter
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getList()
+        collectWhenStarted(viewModel.uiEvents) { event ->
+            when (event) {
+                is BookUiEvent.Error -> ToastMaker.showShort(event.message)
+            }
         }
     }
 
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
-    }
-
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        presenter.getList()
-    }
-
-    override fun onInvisible() {
-        super.onInvisible()
-    }
-
-    override fun isRegisterEventBus(): Boolean = false
-
-    override fun getBookListSuccess(list: List<BookBean>) {
-        mAdapter.setNewData(list)
-        if (list.isEmpty()) {
-            MultiStateUtils.toEmpty(binding.msv, true)
-        } else {
-            MultiStateUtils.toContent(binding.msv)
+        if (!isHidden) {
+            viewModel.loadInitialIfNeeded()
         }
     }
 
-    override fun getBookListFailed() {
-        MultiStateUtils.toError(binding.msv)
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden && view != null) {
+            viewModel.loadInitialIfNeeded()
+        }
+    }
+
+    override fun onDestroyView() {
+        binding.rv.adapter = null
+        super.onDestroyView()
     }
 }

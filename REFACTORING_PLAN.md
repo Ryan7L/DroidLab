@@ -2,7 +2,7 @@
 
 > **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3（Phase 5 独立验证）+ 全面生命周期感知。
 >
-> **当前总进度**：✅ **Phase 0 ~ Phase 3 全部完成** ｜ 🔄 **Phase 4 进行中（Step 4.14 Web/Reader、问答阅读模式、掘金恢复与旧 `core/web` 全量清除已提前完成，待从 Wave 1 Step 4.1 `feature/navigation` 启动）**
+> **当前总进度**：✅ **Phase 0 ~ Phase 3 全部完成** ｜ 🔄 **Phase 4 进行中（Wave 1 Step 4.1 ~ 4.6 及 Step 4.14 Web/Reader 与旧 `core/web` 清除全部完成，下一步进入 Wave 2 Step 4.7 `feature/login`）**
 
 ---
 
@@ -133,13 +133,13 @@ flowchart TD
 
 > 每完成 1~2 个 Step 即执行全量编译与冒烟验证，确保随时可回滚、零积压风险。
 
-### Wave 1：中小型独立模块（共 ~48 文件）
-- [ ] **Step 4.1 `feature/navigation`**（6 Java 文件，1 Presenter）：接入 `WanApi.getNavigationList` + `NaviViewModel` + Kotlin 化 `NaviFragment` + BRVAH 4。
-- [ ] **Step 4.2 `feature/wxarticle`**（7 Java 文件，2 Presenters）：接入 `WanApi` 公众号接口 + `WxViewModel` / `WxArticleViewModel` + 复用 `ArticleListAdapter`（BRVAH 4）。
-- [ ] **Step 4.3 `feature/project`**（7 Java 文件，2 Presenters）：接入 `WanApi` 项目接口 + `ProjectViewModel` / `ProjectArticleViewModel` + 复用 `ArticleListAdapter`。
-- [ ] **Step 4.4 `feature/knowledge`**（10 Java 文件，2 Presenters）：接入 `WanApi` 体系接口 + `KnowledgeViewModel` / `KnowledgeArticleViewModel` + BRVAH 4 树形列表 + 复用 `ArticleListAdapter`。
-- [ ] **Step 4.5 `feature/book`**（9 文件）：直接复用 `AppContainer.tutorialRepository` + `BookViewModel` / `BookDetailsViewModel` + BRVAH 4。
-- [ ] **Step 4.6 `feature/explore`**（9 文件，1 Presenter）：直接复用 `TrendingApi` + `ExploreViewModel` + BRVAH 4。
+### Wave 1：中小型独立模块（共 ~48 文件）✅（已完成）
+- [x] **Step 4.1 `feature/navigation`**（6 Java 文件，1 Presenter）：新增 `NaviModel`、`NavigationRepository`、`PageViewState`、`NaviUiState`、`NaviViewModel`、BRVAH 4 `NaviAdapter` 与 Kotlin `NaviFragment`；清理旧 MVP 文件/空目录与 `WanApi.getNaviList`/`WanCache.NAVI_LIST`，补齐 `NaviViewModelTest`。
+- [x] **Step 4.2 `feature/wxarticle`**（7 Java 文件，2 Presenters）：新增 `WxArticleRepository`、`WxViewModel`（含父子 Tab 置顶信号替代 `ScrollTopEvent`）、`WxArticleViewModel`（1-based 分页 + `AppEventBus` 同步）与 Kotlin `WxFragment` / `WxArticleFragment`（复用 BRVAH 4 `ArticleListAdapter` + 本地刷新分页）；清理旧 MVP 文件/空目录与 `WanApi`/`WanCache` 冗余项，补齐 `WxViewModelTest`。
+- [x] **Step 4.3 `feature/project`**（7 Java 文件，2 Presenters）：沉淀通用 `PagedArticleViewModel`（统一兼容 0-based / 1-based 分页），新增 `ProjectRepository`、`ProjectViewModel`、`ProjectArticleViewModel` 与 Kotlin `ProjectFragment` / `ProjectArticleFragment`（复用 BRVAH 4 `ArticleListAdapter` + 本地刷新分页）；清理旧 MVP 文件/空目录与 `WanApi`/`WanCache` 冗余项，补齐 `ProjectViewModelTest`。
+- [x] **Step 4.4 `feature/knowledge`**（10 Java 文件，2 Presenters）：新增 `KnowledgeRepository`、`KnowledgeViewModel`、`KnowledgeArticleHostViewModel`、`KnowledgeArticleViewModel`（0-based 分页复用 `PagedArticleViewModel`）、BRVAH 4 `KnowledgeAdapter` 与 Kotlin `KnowledgeFragment` / `KnowledgeArticleActivity` / `KnowledgeArticleFragment`；清理 10 个旧 Java 文件与 3 个空目录及 `WanApi.getKnowledgeList`/`WanCache.KNOWLEDGE_LIST`，补齐 `KnowledgeViewModelTest`。
+- [x] **Step 4.5 `feature/book`**（9 文件）：直接复用 `AppContainer.tutorialRepository` 与 `readRecordRepository`（Room `Flow` 实时回显学习进度替代 `ReadRecord*Event`），新增 `BookViewModel`、`BookDetailsViewModel`、BRVAH 4 `BookAdapter`/`BookChapterAdapter`，改造 `BookFragment`（保留二楼上拉关闭手势）与 `BookDetailsActivity`（接入本地刷新分页）；清理 7 个旧文件与 2 个空目录及 `WanApi`/`WanCache` 冗余项，补齐 `BookViewModelTest`。
+- [x] **Step 4.6 `feature/explore`**（9 文件，1 Presenter）：对齐 `ApiHosts.TRENDING_BASE_URL` 至 `https://orz.ai/api/v1/`，新增 `DailyNewsModel`、`ExploreRepository`（注册至 `AppContainer`）、`ExploreUiState`、`ExploreViewModel`（平台切换自动取消旧平台在途请求防错位）、BRVAH 4 `DailyNewsAdapter` / `DailyNewsPlatformAdapter` 并重构 `ExploreFragment`（接入本地刷新 + `bindPageRequests`，保留 `DailyNewsPlatform` 偏好兼容与原版弹窗样式）；删除 7 个旧文件及 `WanApi`/`RxHttpRequestSetting`/`WanCache` 冗余项，补齐 `ExploreViewModelTest`。
 
 ### Wave 2：核心账号与首页模块（共 ~35 文件）
 - [ ] **Step 4.7 `feature/login`**（16 文件，4 Presenters）：全面接入 `AppContainer.authManager`（含硬件生物识别登录）+ `LoginViewModel` / `RegisterViewModel`，淘汰旧 `UserUtils` 写路径与 `LoginEvent`。
@@ -198,6 +198,6 @@ flowchart TD
 | **Phase 1** | 依赖升级 + SDK 37 Edge-to-Edge 适配 + 清理 20 个死代码 + 导入 3 个自研模块 & `rules.keep` | ✅ 已完成 |
 | **Phase 2** | `per/goweii/refactory` 底座修复 + 手动 DI `AppContainer` + 统一 `PersistentCookieJar` + Room Flow 仓库 + Jetpack App Startup | ✅ 已完成 |
 | **Phase 3** | 切换本地刷新库（刷新+加载更多一体化）+ `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ✅ 已完成 |
-| **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Step 4.14 与旧 `core/web` 清理已提前完成） | 🔄 进行中（待启动 Wave 1） |
+| **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Wave 1 Step 4.1~4.6 与 Step 4.14 已完成） | 🔄 进行中（待启动 Wave 2） |
 | **Phase 5** | Glide → Coil 3 独立专场迁移与逐场景真机验证 | ⏳ 待执行 |
 | **Phase 6** | 旧框架退场 + 包结构收口 + D 类工具类 Kotlin 化 + 去 Jetifier（可选）+ 单元测试 | ⏳ 待执行 |

@@ -60,7 +60,7 @@ public class RxHttpRequestSetting extends DefaultRequestSetting {
 
     @Override
     public int[] getMultiSuccessCode() {
-        return new int[] {WanApi.ApiCode.DAILY_NEWS_SUCCESS};
+        return new int[0];
     }
 
     @Override

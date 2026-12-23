@@ -1,0 +1,31 @@
+package per.goweii.wanandroid.feature.explore.viewmodel
+
+import per.goweii.refactory.domain.model.trending.DailyNewsModel
+import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
+
+/**
+ * 发现页（今日热榜）页面状态。
+ */
+data class ExploreUiState(
+    val platform: DailyNewsPlatform = DailyNewsPlatform.JUEJIN,
+    val items: List<DailyNewsModel> = emptyList(),
+    val isInitialLoading: Boolean = false,
+    val hasLoadedOnce: Boolean = false,
+    val initialError: String? = null,
+) {
+    /** 供 [per.goweii.wanandroid.utils.MultiStateUtils] 渲染的唯一四态视图派生属性。 */
+    val viewState: PageViewState
+        get() = when {
+            items.isNotEmpty() -> PageViewState.CONTENT
+            isInitialLoading -> PageViewState.LOADING
+            initialError != null -> PageViewState.ERROR
+            hasLoadedOnce -> PageViewState.EMPTY
+            else -> PageViewState.LOADING
+        }
+}
+
+/** 发现页一次性提示事件。 */
+sealed interface ExploreUiEvent {
+    data class Error(val message: String) : ExploreUiEvent
+}

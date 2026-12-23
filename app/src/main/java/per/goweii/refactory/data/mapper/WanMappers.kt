@@ -4,15 +4,19 @@ import androidx.core.text.HtmlCompat
 import per.goweii.refactory.data.remote.dto.developer.ReaderRuleDto
 import per.goweii.refactory.data.remote.dto.developer.RecommendBannerDto
 import per.goweii.refactory.data.remote.dto.developer.RecommendDto
+import per.goweii.refactory.data.remote.dto.trending.TrendingDto
 import per.goweii.refactory.data.remote.dto.wan.ArticleDto
 import per.goweii.refactory.data.remote.dto.wan.BannerDto
 import per.goweii.refactory.data.remote.dto.wan.ChapterDto
+import per.goweii.refactory.data.remote.dto.wan.NaviDto
 import per.goweii.refactory.data.remote.dto.wan.PageDto
 import per.goweii.refactory.data.remote.dto.wan.TagDto
 import per.goweii.refactory.domain.model.developer.ReaderRuleModel
+import per.goweii.refactory.domain.model.trending.DailyNewsModel
 import per.goweii.refactory.domain.model.wan.ArticleModel
 import per.goweii.refactory.domain.model.wan.BannerModel
 import per.goweii.refactory.domain.model.wan.ChapterModel
+import per.goweii.refactory.domain.model.wan.NaviModel
 import per.goweii.refactory.domain.model.wan.PageModel
 import per.goweii.refactory.domain.model.wan.TagModel
 
@@ -120,6 +124,22 @@ fun ArticleDto.toDomain(isTop: Boolean = false): ArticleModel = ArticleModel(
     type = type,
     userId = userId,
     isTop = isTop,
+)
+
+/** 将导航分组 DTO 转换为领域模型（自动解码分组名与导航项标题的 HTML 实体）。 */
+fun NaviDto.toDomain(): NaviModel = NaviModel(
+    cid = cid,
+    name = decodeHtmlText(name),
+    articles = articles.map { it.toDomain(isTop = false) },
+)
+
+/** 将每日热榜 DTO 转换为领域模型（自动解码标题中的 HTML 实体）。 */
+fun TrendingDto.toDomain(): DailyNewsModel = DailyNewsModel(
+    title = decodeHtmlText(title),
+    url = url.trim(),
+    content = content.orEmpty().trim(),
+    source = source.orEmpty().trim(),
+    publishTime = publishTime.orEmpty().trim(),
 )
 
 /** 将通用分页响应 [PageDto] 转换为领域分页模型 [PageModel]。 */

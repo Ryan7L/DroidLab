@@ -2,92 +2,106 @@ package per.goweii.wanandroid.feature.book.activity
 
 import android.content.Context
 import android.content.Intent
-import android.os.Parcelable
-import android.view.LayoutInflater
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
-import per.goweii.wanandroid.core.base.BaseActivity
-import per.goweii.wanandroid.core.theme.themeColor
+import com.scwang.smart.refresh.layout.ktx.bindPageRequests
+import per.goweii.refactory.base.BaseBindingActivity
+import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.domain.model.wan.ChapterModel
+import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.refactory.ui.state.PageViewState
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.data.local.model.ReadRecordModel
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityBookDetailsBinding
-import per.goweii.wanandroid.event.ReadRecordAddedEvent
-import per.goweii.wanandroid.event.ReadRecordUpdateEvent
 import per.goweii.wanandroid.feature.book.adapter.BookChapterAdapter
-import per.goweii.wanandroid.feature.book.contract.BookDetailsPresenter
-import per.goweii.wanandroid.feature.book.contract.BookDetailsView
-import per.goweii.wanandroid.feature.book.model.BookBean
-import per.goweii.wanandroid.feature.book.model.BookChapterBean
+import per.goweii.wanandroid.feature.book.viewmodel.BookDetailsUiEvent
+import per.goweii.wanandroid.feature.book.viewmodel.BookDetailsViewModel
 import per.goweii.wanandroid.utils.ImageLoader
 import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toContent
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toEmpty
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toError
 import per.goweii.wanandroid.utils.UrlOpenUtils
 import kotlin.math.abs
 
-class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetailsBinding>(), BookDetailsView {
-    companion object {
-        private const val PAGE_START = 0
-        private const val PARAM_BOOK = "book"
+/**
+ * 教程详情页（Kotlin + MVVM + BRVAH 4 + Room Flow 实时进度同步 + 本地刷新分页）。
+ */
+class BookDetailsActivity :
+    BaseBindingActivity<ActivityBookDetailsBinding>(ActivityBookDetailsBinding::inflate) {
 
-        fun start(context: Context, bookBean: BookBean) {
-            context.startActivity(Intent(context, BookDetailsActivity::class.java).apply {
-                putExtra(PARAM_BOOK, bookBean as Parcelable)
-            })
+    private val bookId: Int
+        get() = intent.getIntExtra(EXTRA_BOOK_ID, -1)
+
+    private val viewModel by viewModels<BookDetailsViewModel> {
+        viewModelFactory {
+            BookDetailsViewModel(
+                bookId = bookId,
+                tutorialRepository = appContainer.tutorialRepository,
+                readRecordRepository = appContainer.readRecordRepository,
+            )
         }
     }
 
-    private lateinit var bookBean: BookBean
-    private lateinit var adapter: BookChapterAdapter
+    override fun initView(savedInstanceState: Bundle?) {
+        val bookName = intent.getStringExtra(EXTRA_BOOK_NAME).orEmpty()
+        val bookAuthor = intent.getStringExtra(EXTRA_BOOK_AUTHOR).orEmpty()
+        val bookDesc = intent.getStringExtra(EXTRA_BOOK_DESC).orEmpty()
+        val bookCover = intent.getStringExtra(EXTRA_BOOK_COVER).orEmpty()
+        val bookLicense = intent.getStringExtra(EXTRA_BOOK_LICENSE).orEmpty()
+        val bookLicenseLink = intent.getStringExtra(EXTRA_BOOK_LICENSE_LINK).orEmpty()
 
-    private var currPage = PAGE_START
-
-    override fun initViewBinding(inflater: LayoutInflater) = ActivityBookDetailsBinding.inflate(inflater)
-
-    override fun initPresenter(): BookDetailsPresenter = BookDetailsPresenter()
-
-    override fun initView() {
-        bookBean = intent.getParcelableExtra(PARAM_BOOK)!!
-
-        ImageLoader.userIcon(binding.rivBookImg, bookBean.cover)
-        binding.abc.titleTextView.text = bookBean.name
-        binding.tvBookName.text = bookBean.name
-        binding.tvBookAuthor.text = bookBean.author
-        binding.tvBookDesc.text = bookBean.desc
-        binding.tvBookCopyright.text = bookBean.lisense
+        ImageLoader.userIcon(binding.rivBookImg, bookCover)
+        binding.abc.titleTextView.text = bookName
+        binding.tvBookName.text = bookName
+        binding.tvBookAuthor.text = bookAuthor
+        binding.tvBookDesc.text = bookDesc
+        binding.tvBookCopyright.text = bookLicense
         binding.tvBookCopyright.setOnClickListener {
-            UrlOpenUtils.with(bookBean.lisenseLink).open(this)
+            if (bookLicenseLink.isNotBlank()) {
+                UrlOpenUtils.with(bookLicenseLink).open(this)
+            }
         }
 
-        binding.rv.layoutManager = LinearLayoutManager(context)
-        adapter = BookChapterAdapter()
-        adapter.setEnableLoadMore(false)
-        adapter.setOnLoadMoreListener({
-            presenter.getChapters(bookBean.id, currPage)
-        }, binding.rv)
-        adapter.setOnItemClickListener { _, _, position ->
-            val item: BookChapterBean = adapter.getItem(position) ?: return@setOnItemClickListener
-            UrlOpenUtils.with(item.articleBean).open(context)
+        binding.rv.layoutManager = LinearLayoutManager(this)
+        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+        binding.rv.adapter = BookChapterAdapter { item ->
+            UrlOpenUtils.with(item.article).open(this)
         }
-        binding.rv.adapter = adapter
+
+        with(binding.srl) {
+            setEnableRefresh(false)
+            setEnableLoadMore(false)
+            setEnableAutoLoadMore(true)
+            setEnableLoadMoreWhenContentNotFull(false)
+            setEnableFooterFollowWhenNoMoreData(true)
+            bindPageRequests(this@BookDetailsActivity) { request ->
+                if (request.isRefresh) {
+                    viewModel.retry()
+                    com.scwang.smart.refresh.layout.ktx.PageResult.Cancelled
+                } else {
+                    viewModel.loadMoreForPageRequest()
+                }
+            }
+        }
+
         MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getChapters(bookBean.id, currPage)
+            viewModel.retry()
         }
+
         binding.abl.addOnOffsetChangedListener(OnOffsetChangedListener { abl, offset ->
-            if (abs(offset) == abl.totalScrollRange) {
+            val range = abl.totalScrollRange
+            if (range > 0 && abs(offset) == range) {
                 binding.abc.titleTextView.alpha = 1f
-                val color = binding.abc.themeColor(R.attr.colorHeaderBackground)
-                binding.abc.setBackgroundColor(color)
-                binding.llTop.alpha = 1F
+                binding.abc.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
+                binding.llTop.alpha = 1f
             } else {
                 binding.abc.titleTextView.alpha = 0f
-                val color = android.graphics.Color.TRANSPARENT
-                binding.abc.setBackgroundColor(color)
-                binding.llTop.alpha = 1f - (abs(offset).toFloat() / abl.totalScrollRange.toFloat())
+                binding.abc.setBackgroundColor(Color.TRANSPARENT)
+                binding.llTop.alpha = if (range > 0) 1f - (abs(offset).toFloat() / range.toFloat()) else 1f
             }
         })
         binding.ctbl.post {
@@ -96,74 +110,55 @@ class BookDetailsActivity : BaseActivity<BookDetailsPresenter, ActivityBookDetai
         }
     }
 
+    override fun observeState() {
+        val adapter = binding.rv.adapter as BookChapterAdapter
+        collectWhenStarted(viewModel.uiState) { state ->
+            adapter.submitList(state.items)
+            val hasItems = state.items.isNotEmpty()
+            binding.srl.setEnableLoadMore(hasItems)
+            if (binding.srl.currentSnapshot().isFullyIdle) {
+                binding.srl.setNoMoreData(hasItems && !state.hasMore)
+            }
+            when (state.viewState) {
+                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
+                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
+                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
+                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
+            }
+        }
+        collectWhenStarted(viewModel.uiEvents) { event ->
+            when (event) {
+                is BookDetailsUiEvent.Error -> ToastMaker.showShort(event.message)
+            }
+        }
+    }
+
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
-        presenter.getChapters(bookBean.id, currPage)
+        viewModel.loadInitialIfNeeded()
     }
 
-    override fun isRegisterEventBus(): Boolean = true
+    companion object {
+        private const val EXTRA_BOOK_ID = "book_id"
+        private const val EXTRA_BOOK_NAME = "book_name"
+        private const val EXTRA_BOOK_AUTHOR = "book_author"
+        private const val EXTRA_BOOK_DESC = "book_desc"
+        private const val EXTRA_BOOK_COVER = "book_cover"
+        private const val EXTRA_BOOK_LICENSE = "book_license"
+        private const val EXTRA_BOOK_LICENSE_LINK = "book_license_link"
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onReadRecordAddedEvent(event: ReadRecordAddedEvent) {
-        kotlin.run {
-            adapter.data.forEachIndexed { index, bookChapterBean ->
-                if (bookChapterBean.articleBean.link == event.readRecordModel.link) {
-                    bookChapterBean.time = event.readRecordModel.time
-                    bookChapterBean.percent = event.readRecordModel.percentFloat
-                    adapter.notifyItemChanged(index)
-                    return@run
-                }
-            }
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onReadRecordUpdateEvent(event: ReadRecordUpdateEvent) {
-        kotlin.run {
-            adapter.data.forEachIndexed { index, bookChapterBean ->
-                if (bookChapterBean.articleBean.link == event.link) {
-                    if (event.time != null) {
-                        bookChapterBean.time = event.time
-                    }
-                    if (event.percent != null) {
-                        bookChapterBean.percent =
-                            (event.percent.toFloat() / ReadRecordModel.MAX_PERCENT)
-                                .coerceIn(0f, 1f)
-                    }
-                    adapter.notifyItemChanged(index)
-                    return@run
-                }
-            }
-        }
-    }
-
-    override fun getBookChaptersSuccess(
-        list: List<BookChapterBean>,
-        curPage: Int,
-        isOver: Boolean
-    ) {
-        currPage = curPage + PAGE_START
-        if (curPage == 1) {
-            adapter.setNewData(list)
-            adapter.setEnableLoadMore(true)
-            if (list.isEmpty()) {
-                toEmpty(binding.msv)
-            } else {
-                toContent(binding.msv)
-            }
-        } else {
-            adapter.addData(list)
-            adapter.loadMoreComplete()
-        }
-        if (isOver) {
-            adapter.loadMoreEnd()
-        }
-    }
-
-    override fun getBookChaptersFailed() {
-        adapter.loadMoreFail()
-        if (currPage == PAGE_START) {
-            toError(binding.msv)
+        @JvmStatic
+        fun start(context: Context, book: ChapterModel) {
+            context.startActivity(
+                Intent(context, BookDetailsActivity::class.java).apply {
+                    putExtra(EXTRA_BOOK_ID, book.id)
+                    putExtra(EXTRA_BOOK_NAME, book.name)
+                    putExtra(EXTRA_BOOK_AUTHOR, book.author)
+                    putExtra(EXTRA_BOOK_DESC, book.desc)
+                    putExtra(EXTRA_BOOK_COVER, book.cover)
+                    putExtra(EXTRA_BOOK_LICENSE, book.lisense)
+                    putExtra(EXTRA_BOOK_LICENSE_LINK, book.lisenseLink)
+                },
+            )
         }
     }
 }

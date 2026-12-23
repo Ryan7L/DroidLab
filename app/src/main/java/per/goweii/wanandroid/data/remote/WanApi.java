@@ -6,8 +6,6 @@ import io.reactivex.Observable;
 import per.goweii.rxhttp.request.Api;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.common.Constant;
-import per.goweii.wanandroid.feature.book.model.BookBean;
-import per.goweii.wanandroid.feature.explore.DailyNewsResponse;
 import per.goweii.wanandroid.feature.home.model.BannerBean;
 import per.goweii.wanandroid.feature.home.model.HotKeyBean;
 import per.goweii.wanandroid.feature.login.model.LoginBean;
@@ -30,7 +28,6 @@ import per.goweii.wanandroid.feature.mine.model.CoinRankBean;
 import per.goweii.wanandroid.feature.mine.model.CoinRecordBean;
 import per.goweii.wanandroid.feature.mine.model.MessageBean;
 import per.goweii.wanandroid.feature.mine.model.UserInfoBean;
-import per.goweii.wanandroid.feature.navigation.model.NaviBean;
 import retrofit2.http.Field;
 import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
@@ -59,7 +56,6 @@ public class WanApi extends Api {
         public static final int ERROR = 1000;
 
         public static final int SUCCESS = 0;
-        public static final int DAILY_NEWS_SUCCESS = 200;
 
         public static final int FAILED_NO_CACHE = -9000;  //没有缓存
 
@@ -67,9 +63,6 @@ public class WanApi extends Api {
     }
 
     public interface ApiService {
-
-        @GET("https://orz.ai/api/v1/dailynews")
-        Observable<DailyNewsResponse> getDailyNews(@Query("platform") String platform);
 
         @GET("https://v2.jinrishici.com/token")
         Observable<WanResponse<String>> getJinrishiciToken();
@@ -143,55 +136,6 @@ public class WanApi extends Api {
         Observable<WanResponse<BaseBean>> logout();
 
         /**
-         * 获取公众号列表
-         * 方法： GET
-         */
-        @GET("wxarticle/chapters/json")
-        Observable<WanResponse<List<ChapterBean>>> getWxArticleChapters();
-
-        /**
-         * 查看某个公众号历史数据
-         * 方法：GET
-         * 参数：
-         * 公众号 ID：拼接在 url 中，eg:405
-         * 公众号页码：拼接在 url 中，eg:1
-         */
-        @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id,
-                                                                  @Path("page") int page);
-
-        /**
-         * 在某个公众号中搜索历史文章
-         * 方法：GET
-         * 参数：
-         * k : 字符串，eg:Java
-         * 公众号 ID：拼接在 url 中，eg:405
-         * 公众号页码：拼接在 url 中，eg:1
-         */
-        @GET("wxarticle/list/{id}/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getWxArticleList(@Path("id") int id,
-                                                                  @Path("page") int page,
-                                                                  @Query("k") String key);
-
-        /**
-         * 项目分类
-         * 方法： GET
-         */
-        @GET("project/tree/json")
-        Observable<WanResponse<List<ChapterBean>>> getProjectChapters();
-
-        /**
-         * 项目列表数据
-         * 方法：GET
-         * 参数：
-         * cid 分类的id，上面项目分类接口
-         * 页码：拼接在链接中，从1开始。
-         */
-        @GET("project/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getProjectArticleList(@Path("page") int page,
-                                                                       @Query("cid") int id);
-
-        /**
          * 置顶文章
          * 方法：GET
          */
@@ -236,30 +180,6 @@ public class WanApi extends Api {
         @POST("article/query/{page}/json")
         Observable<WanResponse<ArticleListBean>> search(@Path("page") int page,
                                                         @Field("k") String key);
-
-        /**
-         * 搜索热词
-         */
-        @GET("navi/json")
-        Observable<WanResponse<List<NaviBean>>> getNaviList();
-
-        /**
-         * 体系数据
-         */
-        @GET("tree/json")
-        Observable<WanResponse<List<ChapterBean>>> getKnowledgeList();
-
-        /**
-         * 知识体系下的文章
-         * 方法：GET
-         * 参数：
-         * cid 分类的id，上述二级目录的id
-         * 页码：拼接在链接上，从0开始。
-         */
-        @GET("article/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getChapterArticleList(@Path("page") int page,
-                                                                       @Query("cid") int id,
-                                                                       @Query("order_type") int orderType);
 
         /**
          * 收藏文章列表
@@ -441,12 +361,6 @@ public class WanApi extends Api {
         @POST("lg/user_article/add/json")
         Observable<WanResponse<BaseBean>> shareArticle(@Field("title") String title,
                                                        @Field("link") String link);
-
-        /**
-         * 教程列表
-         */
-        @GET("chapter/547/sublist/json")
-        Observable<WanResponse<List<BookBean>>> getBooks();
     }
 
 }
