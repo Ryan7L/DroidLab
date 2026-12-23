@@ -3,7 +3,7 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 4 — Wave 2 Step 4.7 `feature/login`**（Wave 1 Step 4.1 ~ 4.6 已全部完成）
+> **当前接手起点**：**Phase 4 — Wave 3 Step 4.9 `feature/mine` 批次 A（个人主页 & 积分）**（Wave 1 & Wave 2 已全部完成）
 
 ---
 
@@ -16,17 +16,14 @@
 | **Phase 2**（`per.goweii.refactory` 底座/AppContainer/Cookie/Startup） | ✅ 已完成 | 已提交 Git |
 | **Phase 3**（本地刷新库 + `feature/question` 试点 + BRVAH 4 `ArticleListAdapter`） | ✅ 已完成 | 已提交 Git |
 | **Phase 4 — Step 4.14**（`WebActivity` + `ReaderActivity` + 问答阅读模式 + 掘金恢复 + 彻底清除旧 `core/web`） | ✅ 已完成 | 已提交 Git（含 `readability4j`/`flexmark-all` 移除与 `refactory/web` 分包收口） |
-| **Phase 4 — Step 4.1 `feature/navigation`** | ✅ 已完成 | 工作区已验收通过（待随 Wave 1 一起或单独 commit） |
-| **Phase 4 — Step 4.2 `feature/wxarticle`** | ✅ 已完成 | 工作区已验收通过 |
-| **Phase 4 — Step 4.3 `feature/project`** | ✅ 已完成 | 工作区已验收通过（已沉淀公共 `PagedArticleViewModel`） |
-| **Phase 4 — Step 4.4 `feature/knowledge`** | ✅ 已完成 | 工作区已验收通过 |
-| **Phase 4 — Step 4.5 `feature/book`** | ✅ 已完成 | 工作区已验收通过（复用 `TutorialRepository` + Room `Flow` 实时学习进度，已删 `WanApi.getBooks`/`getChapterArticleList`） |
-| **Phase 4 — Step 4.6 `feature/explore`** | ✅ 已完成 | 工作区已验收通过（`ExploreRepository` + `TrendingApi` + `ExploreViewModel` + BRVAH 4 双适配器 + 本地刷新，Wave 1 全部收官） |
-| **Phase 4 — Step 4.7 ~ 4.15** | ⏳ 待继续 | **下一步从 Wave 2 Step 4.7 `feature/login` 开始**（Step 4.14 已完成） |
+| **Phase 4 — Wave 1（Step 4.1 ~ 4.6）** | ✅ 已完成 | 已提交 Git（`navigation`/`wxarticle`/`project`/`knowledge`/`book`/`explore` 六模块全量迁移） |
+| **Phase 4 — Step 4.7 `feature/login`** | ✅ 已完成 | 工作区已验收通过（全面接入 `AuthManager` + 硬件生物识别 + `LegacyEventBridge`/`UserUtils.syncLogin` 过渡期双向同步，清理 16 个旧文件含 `core/biometric` 与 `WanApi.login`/`register`） |
+| **Phase 4 — Step 4.8a & 4.8b `feature/home`** | ✅ 已完成 | 工作区已验收通过（`SearchRepository`/`UserPageRepository`/`HomeRepository` + `SearchViewModel`/`SearchResultViewModel`/`UserPageViewModel`/`HomeViewModel` + BRVAH 4 + `ConcatAdapter` 轮播头 + 二楼抽屉保留，清理 17 个旧文件含 `SearchHistoryUtils` 与 `WanApi`/`WanCache`/`MainRequest` 冗余项，Wave 2 全部收官） |
+| **Phase 4 — Step 4.9 ~ 4.15** | ⏳ 待继续 | **下一步从 Wave 3 Step 4.9 `feature/mine` 批次 A 开始**（Step 4.14 已完成） |
 | **Phase 5**（Glide → Coil 3 独立专场） | ⏳ 待开始 | 独立阶段，Phase 4 期间不要提前动 Glide |
 | **Phase 6**（旧框架退场/包名收口/去 Jetifier） | ⏳ 待开始 | 等 Phase 4 全部业务迁完后统一清除 |
 
-> **提示**：当前 Git 工作区包含已通过单测验证的 **Step 4.1 ~ 4.6（Wave 1 全部）** 改动（未 commit）。接手后可先按用户意愿决定是否先提交 Wave 1，或直接继续 **Step 4.7**。
+> **提示**：Wave 1（Step 4.1 ~ 4.6）已提交 Git；当前工作区包含已通过单测验证的 **Wave 2（Step 4.7 `feature/login` + Step 4.8 `feature/home`）** 改动（未 commit）。接手后可按用户意愿先提交 Wave 2，或直接继续 **Step 4.9**。
 
 ---
 
@@ -44,7 +41,7 @@
    - PowerShell 5.1 不支持 `&&` / `||`，命令串联请用 `;` 并检查 `$LASTEXITCODE`。
 5. **已知非阻塞环境问题**：
    - `:web-core:testDebugUnitTest` 中的 `ReaderRequestGuardTest` 使用 Robolectric 4.18.1，在 `compileSdk = 37` 下会报 `DefaultSdkProvider` 不支持 API 37；属已知环境限制，勿误判为业务回归。
-   - `:app:testPerDebugUnitTest` 当前全部 13 个测试类均通过（0 失败）。
+   - `:app:testPerDebugUnitTest` 当前全部 15 个测试类均通过（0 失败）。
 
 ---
 
@@ -115,12 +112,11 @@
 
 ### Wave 1（Step 4.1 ~ 4.6）✅ 全部完成
 
-### Wave 2：核心账号与首页（下一步起点）
-- **Step 4.7 `feature/login`**（16 文件，4 Presenters）：全面接入 `appContainer.authManager`（支持硬件生物识别）+ `LoginViewModel` / `RegisterViewModel`，逐步淘汰旧 `UserUtils` 写路径与 `LoginEvent`；注意过渡期内保持与未迁移旧页的登录状态兼容（`LegacyEventBridge`）。
-- **Step 4.8a `feature/home`（搜索 & 用户主页）**：`SearchActivity`、`SearchHistoryFragment`、`SearchResultFragment`、`UserPageActivity`（复用 `PagedArticleViewModel` + `ArticleListAdapter`）。
-- **Step 4.8b `feature/home`（首页主视图）**：`HomeFragment`（复用 `appContainer.homeRepository` + `poetryRepository`，用 `MainSharedViewModel` 替代 `HomeActionBarEvent` / `CloseSecondFloorEvent` / `BannerAutoSwitchEnableEvent` / `ScrollTopEvent`）。
+### Wave 2（Step 4.7 ~ 4.8b）✅ 全部完成
+- ~~**Step 4.7 `feature/login`**~~：✅ 已完成（全面接入 `AuthManager` + 硬件生物识别，`UserEntity.kt` 保留至 Wave 3 `MineFragment`/`UserInfoActivity` 迁完后统一移除）。
+- ~~**Step 4.8a & 4.8b `feature/home`**~~：✅ 已完成（搜索、用户主页、首页主视图全量迁移；`ImageBean.kt` / `WebDialogPresenter.java` / `WebDialogView.java` 因仍被 `feature/main` 引用，延后至 Step 4.13/4.15 一并清理）。
 
-### Wave 3：大型综合模块
+### Wave 3：大型综合模块（下一步起点 Step 4.9）
 - **Step 4.9 `feature/mine` 批次 A**：`MineFragment`（复用 `appContainer.mineRepository`）、`UserInfoActivity`、`CoinActivity`、`CoinRankActivity`。
 - **Step 4.10 `feature/mine` 批次 B**：`CollectionActivity`、`CollectionArticleFragment`、`CollectionLinkFragment`、`MineShareActivity`。
 - **Step 4.11 `feature/mine` 批次 C**：`ReadLaterActivity`、`ReadRecordActivity`、`MessageActivity`（全面切到 `ReadLaterRepository` / `ReadRecordRepository` Room `Flow`，删除旧 `ReadLaterExecutor` / `ReadRecordExecutor` / `DbExecutor`）。

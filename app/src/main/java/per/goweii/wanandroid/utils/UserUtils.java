@@ -7,7 +7,6 @@ import com.google.gson.Gson;
 
 import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.feature.login.activity.AuthActivity;
-import per.goweii.wanandroid.feature.login.model.LoginBean;
 import per.goweii.wanandroid.feature.login.model.UserEntity;
 
 /**
@@ -46,15 +45,20 @@ public class UserUtils {
         return mUserEntity;
     }
 
-    public void login(LoginBean loginBean) {
+    /**
+     * 过渡期从新架构 [per.goweii.refactory.auth.AuthManager] 同步基础登录信息，供尚未迁移的旧页读取。
+     */
+    public void syncLogin(int wanId, String username, String email) {
+        UserEntity existing = getLoginUser();
+        boolean sameUser = existing != null && existing.getWanid() == wanId;
         mUserEntity = new UserEntity(
-                loginBean.getEmail(),
-                loginBean.getUsername(),
-                loginBean.getId(),
-                0,
-                null,
-                null,
-                null
+                email,
+                username,
+                wanId,
+                sameUser ? existing.getSex() : 0,
+                sameUser ? existing.getSignature() : null,
+                sameUser ? existing.getAvatar() : null,
+                sameUser ? existing.getCover() : null
         );
         SPUtils.getInstance().save(KEY_LOGIN_USER_ENTITY, new Gson().toJson(mUserEntity));
     }

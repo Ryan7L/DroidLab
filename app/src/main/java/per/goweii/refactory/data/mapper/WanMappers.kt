@@ -8,17 +8,23 @@ import per.goweii.refactory.data.remote.dto.trending.TrendingDto
 import per.goweii.refactory.data.remote.dto.wan.ArticleDto
 import per.goweii.refactory.data.remote.dto.wan.BannerDto
 import per.goweii.refactory.data.remote.dto.wan.ChapterDto
+import per.goweii.refactory.data.remote.dto.wan.CoinInfoDto
+import per.goweii.refactory.data.remote.dto.wan.HotKeyDto
 import per.goweii.refactory.data.remote.dto.wan.NaviDto
 import per.goweii.refactory.data.remote.dto.wan.PageDto
+import per.goweii.refactory.data.remote.dto.wan.ShareArticlesDto
 import per.goweii.refactory.data.remote.dto.wan.TagDto
 import per.goweii.refactory.domain.model.developer.ReaderRuleModel
 import per.goweii.refactory.domain.model.trending.DailyNewsModel
 import per.goweii.refactory.domain.model.wan.ArticleModel
 import per.goweii.refactory.domain.model.wan.BannerModel
 import per.goweii.refactory.domain.model.wan.ChapterModel
+import per.goweii.refactory.domain.model.wan.HotKeyModel
 import per.goweii.refactory.domain.model.wan.NaviModel
 import per.goweii.refactory.domain.model.wan.PageModel
 import per.goweii.refactory.domain.model.wan.TagModel
+import per.goweii.refactory.domain.model.wan.UserCoinModel
+import per.goweii.refactory.domain.model.wan.UserPageModel
 
 /**
  * WanAndroid DTO → Domain Model 映射工具。
@@ -140,6 +146,28 @@ fun TrendingDto.toDomain(): DailyNewsModel = DailyNewsModel(
     content = content.orEmpty().trim(),
     source = source.orEmpty().trim(),
     publishTime = publishTime.orEmpty().trim(),
+)
+
+/** 将搜索热词 DTO 转换为领域模型。 */
+fun HotKeyDto.toDomain(): HotKeyModel = HotKeyModel(
+    id = id,
+    name = decodeHtmlText(name),
+    link = link.trim(),
+)
+
+/** 将用户积分概要 DTO 转换为领域模型。 */
+fun CoinInfoDto.toDomain(): UserCoinModel = UserCoinModel(
+    userId = userId,
+    username = username.ifBlank { nickname }.trim(),
+    coinCount = coinCount,
+    rank = rank.trim(),
+    level = level,
+)
+
+/** 将用户分享主页 DTO 转换为领域模型。 */
+fun ShareArticlesDto.toDomain(): UserPageModel = UserPageModel(
+    coinInfo = coinInfo.toDomain(),
+    shareArticles = shareArticles.toDomain { it.toDomain(isTop = false) },
 )
 
 /** 将通用分页响应 [PageDto] 转换为领域分页模型 [PageModel]。 */

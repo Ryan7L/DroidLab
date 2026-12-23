@@ -6,9 +6,6 @@ import io.reactivex.Observable;
 import per.goweii.rxhttp.request.Api;
 import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.common.Constant;
-import per.goweii.wanandroid.feature.home.model.BannerBean;
-import per.goweii.wanandroid.feature.home.model.HotKeyBean;
-import per.goweii.wanandroid.feature.login.model.LoginBean;
 import per.goweii.wanandroid.feature.main.model.AdvertBean;
 import per.goweii.wanandroid.feature.main.model.ArticleBean;
 import per.goweii.wanandroid.feature.main.model.ArticleListBean;
@@ -103,30 +100,6 @@ public class WanApi extends Api {
         Observable<WanResponse<List<BetaUserBean>>> betaUsers();
 
         /**
-         * 登录
-         * 方法： POST
-         * 参数：
-         * username，password
-         * 登录后会在cookie中返回账号密码，只要在客户端做cookie持久化存储即可自动登录验证。
-         */
-        @FormUrlEncoded
-        @POST("user/login")
-        Observable<WanResponse<LoginBean>> login(@Field("username") String username,
-                                                 @Field("password") String password);
-
-        /**
-         * 注册
-         * 方法： POST
-         * 参数：
-         * username，password,repassword
-         */
-        @FormUrlEncoded
-        @POST("user/register")
-        Observable<WanResponse<LoginBean>> register(@Field("username") String username,
-                                                    @Field("password") String password,
-                                                    @Field("repassword") String repassword);
-
-        /**
          * 退出
          * 方法： GET
          * 访问了 logout 后，服务端会让客户端清除 Cookie（即cookie max-Age=0），
@@ -136,50 +109,10 @@ public class WanApi extends Api {
         Observable<WanResponse<BaseBean>> logout();
 
         /**
-         * 置顶文章
-         * 方法：GET
-         */
-        @GET("article/top/json")
-        Observable<WanResponse<List<ArticleBean>>> getTopArticleList();
-
-        /**
-         * 首页文章列表
-         * 方法：GET
-         * 参数：页码，拼接在连接中，从0开始。
-         */
-        @GET("article/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getArticleList(@Path("page") int page);
-
-        /**
-         * 首页banner
-         */
-        @GET("banner/json")
-        Observable<WanResponse<List<BannerBean>>> getBanner();
-
-        /**
          * 常用网站
          */
         @GET("friend/json")
         Observable<WanResponse<List<UsefulWebBean>>> getUsefulWebList();
-
-        /**
-         * 搜索热词
-         */
-        @GET("hotkey/json")
-        Observable<WanResponse<List<HotKeyBean>>> getHotKeyList();
-
-        /**
-         * 搜索
-         * 方法：POST
-         * 参数：
-         * 页码：拼接在链接上，从0开始。
-         * k ： 搜索关键词
-         * 支持多个关键词，用空格隔开
-         */
-        @FormUrlEncoded
-        @POST("article/query/{page}/json")
-        Observable<WanResponse<ArticleListBean>> search(@Path("page") int page,
-                                                        @Field("k") String key);
 
         /**
          * 收藏文章列表
@@ -328,14 +261,6 @@ public class WanApi extends Api {
          */
         @GET("user_article/list/{page}/json")
         Observable<WanResponse<ArticleListBean>> getUserArticleList(@Path("page") int page);
-
-        /**
-         * 分享人对应列表数据
-         * page 从1开始
-         */
-        @GET("user/{userId}/share_articles/{page}/json")
-        Observable<WanResponse<UserPageBean>> getUserPage(@Path("userId") int userId,
-                                                          @Path("page") int page);
 
         /**
          * 自己的分享的文章列表

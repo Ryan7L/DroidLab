@@ -3,6 +3,7 @@ package per.goweii.refactory.di
 import android.app.Application
 import androidx.startup.AppInitializer
 import per.goweii.refactory.auth.AuthManager
+import per.goweii.refactory.data.local.SharedPrefsSearchHistoryStore
 import per.goweii.refactory.data.remote.ApiManager
 import per.goweii.refactory.data.remote.api.DeveloperApi
 import per.goweii.refactory.data.remote.api.PoetryApi
@@ -18,7 +19,9 @@ import per.goweii.refactory.data.repository.PoetryRepository
 import per.goweii.refactory.data.repository.ProjectRepository
 import per.goweii.refactory.data.repository.ReadLaterRepository
 import per.goweii.refactory.data.repository.ReadRecordRepository
+import per.goweii.refactory.data.repository.SearchRepository
 import per.goweii.refactory.data.repository.TutorialRepository
+import per.goweii.refactory.data.repository.UserPageRepository
 import per.goweii.refactory.data.repository.WxArticleRepository
 import per.goweii.refactory.network.NetworkConfig
 import per.goweii.refactory.network.NetworkMonitor
@@ -91,6 +94,17 @@ class AppContainer(
 
     val exploreRepository: ExploreRepository by lazy {
         ExploreRepository(trendingApi = trendingApi)
+    }
+
+    val searchRepository: SearchRepository by lazy {
+        SearchRepository(
+            wanApi = wanApi,
+            historyStore = SharedPrefsSearchHistoryStore(application),
+        )
+    }
+
+    val userPageRepository: UserPageRepository by lazy {
+        UserPageRepository(wanApi = wanApi)
     }
 
     val poetryRepository: PoetryRepository by lazy {

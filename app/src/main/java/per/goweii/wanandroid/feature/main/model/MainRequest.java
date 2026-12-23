@@ -139,19 +139,6 @@ public class MainRequest extends BaseRequest {
         }
     }
 
-    public static void getUserPage(RxLife rxLife, boolean refresh, int userId, @IntRange(from = 1) int page, @NonNull RequestListener<UserPageBean> listener) {
-        if (page == 1) {
-            cacheAndNetBean(rxLife,
-                    WanApi.api().getUserPage(userId, page),
-                    refresh,
-                    WanCache.CacheKey.USER_PAGE(userId, page),
-                    UserPageBean.class,
-                    listener);
-        } else {
-            rxLife.add(request(WanApi.api().getUserPage(userId, page), listener));
-        }
-    }
-
     public static Disposable shareArticle(String title, String link, @NonNull RequestListener<BaseBean> listener) {
         return request(WanApi.api().shareArticle(title, link), listener);
     }

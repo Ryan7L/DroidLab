@@ -1,0 +1,335 @@
+package per.goweii.wanandroid.feature.home
+
+import com.scwang.smart.refresh.layout.ktx.PageResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import per.goweii.refactory.data.local.SearchHistoryStore
+import per.goweii.refactory.data.remote.api.DeveloperApi
+import per.goweii.refactory.data.remote.api.WanApi
+import per.goweii.refactory.data.remote.dto.developer.RecommendBannerDto
+import per.goweii.refactory.data.remote.dto.developer.RecommendDto
+import per.goweii.refactory.data.remote.dto.wan.ArticleDto
+import per.goweii.refactory.data.remote.dto.wan.BannerDto
+import per.goweii.refactory.data.remote.dto.wan.CoinInfoDto
+import per.goweii.refactory.data.remote.dto.wan.HotKeyDto
+import per.goweii.refactory.data.remote.dto.wan.PageDto
+import per.goweii.refactory.data.remote.dto.wan.ShareArticlesDto
+import per.goweii.refactory.data.remote.response.DevResponse
+import per.goweii.refactory.data.remote.response.WanResponse
+import per.goweii.refactory.data.repository.ArticleRepository
+import per.goweii.refactory.data.repository.HomeRepository
+import per.goweii.refactory.data.repository.SearchRepository
+import per.goweii.refactory.data.repository.UserPageRepository
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.FlowEventBus
+import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.feature.home.viewmodel.HomeViewModel
+import per.goweii.wanandroid.feature.home.viewmodel.SearchResultViewModel
+import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
+import per.goweii.wanandroid.feature.home.viewmodel.UserPageViewModel
+import java.io.IOException
+import java.lang.reflect.Proxy
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModelTest {
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `HomeViewModel loads banners, top articles, and 0-based articles concurrently and handles pagination and setting toggles`() =
+        runTest(testDispatcher) {
+            var showTop = true
+            var showBanner = true
+            val bus = FlowEventBus<AppEvent>()
+            val wanApi = fakeWanApi(
+                onGetBanners = {
+                    WanResponse(
+                        code = 0,
+                        data = listOf(BannerDto(id = 1, title = "官方Banner", imagePath = "https://img/wan.png", url = "https://wan.com", isVisible = 1)),
+                    )
+                },
+                onGetTopArticles = {
+                    WanResponse(
+                        code = 0,
+                        data = listOf(ArticleDto(id = 100, title = "置顶文章", collect = true)),
+                    )
+                },
+                onGetArticles = { page ->
+                    when (page) {
+                        0 -> WanResponse(
+                            code = 0,
+                            data = PageDto(
+                                curPage = 1,
+                                datas = listOf(ArticleDto(id = 1, title = "首页第1页")),
+                                over = false,
+                            ),
+                        )
+
+                        else -> WanResponse(
+                            code = 0,
+                            data = PageDto(
+                                curPage = 2,
+                                datas = listOf(ArticleDto(id = 2, title = "首页第2页")),
+                                over = true,
+                            ),
+                        )
+                    }
+                },
+            )
+            val devApi = fakeDeveloperApi(
+                onGetRecommends = {
+                    DevResponse(
+                        code = 0,
+                        data = RecommendDto(
+                            banners = listOf(RecommendBannerDto(title = "推荐Banner", imageUrl = "https://img/dev.png", route = "wan://dev")),
+                        ),
+                    )
+                },
+            )
+            val articleRepo = ArticleRepository(wanApi)
+            val homeRepo = HomeRepository(wanApi = wanApi, developerApi = devApi, articleRepository = articleRepo)
+            val viewModel = HomeViewModel(
+                homeRepository = homeRepo,
+                articleRepository = articleRepo,
+                showBannerProvider = { showBanner },
+                showTopProvider = { showTop },
+                eventBus = bus,
+            )
+
+            viewModel.loadInitialIfNeeded()
+            val initial = viewModel.uiState.value
+            assertEquals(PageViewState.CONTENT, initial.viewState)
+            assertEquals(listOf("推荐Banner", "官方Banner"), initial.banners.map { it.title })
+            assertEquals(listOf(100, 1), initial.displayArticles.map { it.id })
+            assertTrue(initial.displayArticles.first().isTop)
+
+            // 加载下一页（0-based curPage = 1）
+            val moreResult = viewModel.loadMoreForPageRequest()
+            assertEquals(PageResult.Success(hasMore = false), moreResult)
+            assertEquals(listOf(100, 1, 2), viewModel.uiState.value.displayArticles.map { it.id })
+
+            // 关闭置顶与 Banner 开关
+            showTop = false
+            showBanner = false
+            bus.tryPost(AppEvent.HomeSettingChanged(showTopChanged = true, showBannerChanged = true))
+            val toggled = viewModel.uiState.value
+            assertFalse(toggled.hasVisibleBanner)
+            assertEquals(listOf(1, 2), toggled.displayArticles.map { it.id })
+
+            // 退出登录清空收藏态
+            bus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = false))
+            assertFalse(viewModel.uiState.value.topArticles.first().isCollect)
+        }
+
+    @Test
+    fun `HomeViewModel transitions to ERROR when all sources fail`() = runTest(testDispatcher) {
+        val wanApi = fakeWanApi(
+            onGetBanners = { throw IOException("net down") },
+            onGetTopArticles = { throw IOException("net down") },
+            onGetArticles = { throw IOException("net down") },
+        )
+        val devApi = fakeDeveloperApi(onGetRecommends = { throw IOException("dev down") })
+        val articleRepo = ArticleRepository(wanApi)
+        val viewModel = HomeViewModel(
+            homeRepository = HomeRepository(wanApi, devApi, articleRepo),
+            articleRepository = articleRepo,
+        )
+
+        viewModel.loadInitialIfNeeded()
+
+        assertEquals(PageViewState.ERROR, viewModel.uiState.value.viewState)
+    }
+
+    @Test
+    fun `SearchViewModel manages hot keys and history cap while SearchResultViewModel paginates 0-based`() =
+        runTest(testDispatcher) {
+            val historyStore = InMemoryHistoryStore(listOf("Old1", "Old2"))
+            val requestedPages = mutableListOf<Pair<Int, String>>()
+            val wanApi = fakeWanApi(
+                onGetHotKeys = {
+                    WanResponse(
+                        code = 0,
+                        data = listOf(
+                            HotKeyDto(id = 2, name = "Compose", order = 2, visible = 1),
+                            HotKeyDto(id = 1, name = "Kotlin", order = 1, visible = 1),
+                            HotKeyDto(id = 3, name = "Hidden", order = 0, visible = 0),
+                        ),
+                    )
+                },
+                onSearchArticles = { page, keyword ->
+                    requestedPages += page to keyword
+                    WanResponse(
+                        code = 0,
+                        data = PageDto(
+                            curPage = page + 1,
+                            datas = listOf(ArticleDto(id = 10 + page, title = "$keyword-$page")),
+                            over = page >= 1,
+                        ),
+                    )
+                },
+            )
+            val searchRepo = SearchRepository(wanApi = wanApi, historyStore = historyStore)
+            val searchVm = SearchViewModel(searchRepository = searchRepo, maxHistoryCountProvider = { 3 })
+            val resultVm = SearchResultViewModel(
+                searchRepository = searchRepo,
+                articleRepository = ArticleRepository(wanApi),
+            )
+
+            searchVm.loadHotKeysIfNeeded()
+            assertEquals(listOf("Kotlin", "Compose"), searchVm.uiState.value.hotKeys.map { it.name })
+
+            // 提交搜索：写入头部并按 maxCount=3 截断
+            searchVm.submitSearch("Flow")
+            searchVm.submitSearch("Coroutines")
+            assertEquals(listOf("Coroutines", "Flow", "Old1"), searchVm.uiState.value.history)
+            assertEquals(listOf("Coroutines", "Flow", "Old1"), historyStore.getHistory())
+            assertTrue(searchVm.uiState.value.isShowingResult)
+
+            // 删除单条与清空历史
+            searchVm.removeHistoryItem("Flow")
+            assertEquals(listOf("Coroutines", "Old1"), searchVm.uiState.value.history)
+            searchVm.clearAllHistory()
+            assertTrue(searchVm.uiState.value.history.isEmpty())
+
+            // 搜索结果 0-based 分页
+            resultVm.search("Coroutines")
+            assertEquals(PageViewState.CONTENT, resultVm.uiState.value.viewState)
+            val page2 = resultVm.loadMoreForPageRequest()
+            assertEquals(PageResult.Success(hasMore = false), page2)
+            assertEquals(listOf(0 to "Coroutines", 1 to "Coroutines"), requestedPages)
+            assertEquals(listOf(10, 11), resultVm.uiState.value.items.map { it.id })
+
+            resultVm.clear()
+            assertTrue(resultVm.uiState.value.items.isEmpty())
+        }
+
+    @Test
+    fun `UserPageViewModel loads 1-based shares and resets cleanly when switching userId`() =
+        runTest(testDispatcher) {
+            val calls = mutableListOf<Pair<Int, Int>>()
+            val wanApi = fakeWanApi(
+                onGetUserShareArticles = { userId, page ->
+                    calls += userId to page
+                    when (userId) {
+                        10 -> WanResponse(
+                            code = 0,
+                            data = ShareArticlesDto(
+                                coinInfo = CoinInfoDto(userId = 10, username = "Alice", coinCount = 500, rank = "12"),
+                                shareArticles = PageDto(
+                                    curPage = page,
+                                    datas = listOf(ArticleDto(id = 100 + page, title = "Alice-$page")),
+                                    over = page >= 2,
+                                ),
+                            ),
+                        )
+
+                        else -> WanResponse(
+                            code = 0,
+                            data = ShareArticlesDto(
+                                coinInfo = CoinInfoDto(userId = userId, username = "EmptyUser", coinCount = 0, rank = "999"),
+                                shareArticles = PageDto(curPage = 1, datas = emptyList(), over = true),
+                            ),
+                        )
+                    }
+                },
+            )
+            val vm = UserPageViewModel(
+                userPageRepository = UserPageRepository(wanApi),
+                articleRepository = ArticleRepository(wanApi),
+            )
+
+            vm.loadUser(10)
+            assertEquals(PageViewState.CONTENT, vm.uiState.value.outerViewState)
+            assertEquals(PageViewState.CONTENT, vm.uiState.value.listViewState)
+            assertEquals("Alice", vm.uiState.value.coinInfo?.username)
+
+            val more = vm.loadMoreForPageRequest()
+            assertEquals(PageResult.Success(hasMore = false), more)
+            assertEquals(listOf(10 to 1, 10 to 2), calls)
+            assertEquals(listOf(101, 102), vm.uiState.value.items.map { it.id })
+
+            // 切换到无分享文章的用户：外层展示资料 CONTENT，内层展示 EMPTY
+            vm.loadUser(20)
+            assertEquals(PageViewState.CONTENT, vm.uiState.value.outerViewState)
+            assertEquals(PageViewState.EMPTY, vm.uiState.value.listViewState)
+            assertEquals("EmptyUser", vm.uiState.value.coinInfo?.username)
+        }
+
+    private class InMemoryHistoryStore(initial: List<String> = emptyList()) : SearchHistoryStore {
+        private var data = initial
+        override fun getHistory(): List<String> = data
+        override fun saveHistory(history: List<String>) {
+            data = history
+        }
+    }
+
+    private fun fakeWanApi(
+        onGetBanners: suspend () -> WanResponse<List<BannerDto>> = { WanResponse(code = 0, data = emptyList()) },
+        onGetTopArticles: suspend () -> WanResponse<List<ArticleDto>> = { WanResponse(code = 0, data = emptyList()) },
+        onGetArticles: suspend (Int) -> WanResponse<PageDto<ArticleDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },
+        onGetHotKeys: suspend () -> WanResponse<List<HotKeyDto>> = { WanResponse(code = 0, data = emptyList()) },
+        onSearchArticles: suspend (Int, String) -> WanResponse<PageDto<ArticleDto>> = { _, _ -> WanResponse(code = 0, data = PageDto(over = true)) },
+        onGetUserShareArticles: suspend (Int, Int) -> WanResponse<ShareArticlesDto> = { _, _ -> WanResponse(code = 0, data = ShareArticlesDto()) },
+    ): WanApi = Proxy.newProxyInstance(
+        WanApi::class.java.classLoader,
+        arrayOf(WanApi::class.java),
+    ) { _, method, args ->
+        @Suppress("UNCHECKED_CAST")
+        when (method.name) {
+            "getBanners" -> (onGetBanners as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            "getTopArticles" -> (onGetTopArticles as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            "getArticles" -> (onGetArticles as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            "getHotKeys" -> (onGetHotKeys as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            "searchArticles" -> (onSearchArticles as Function3<Int, String, kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args[0] as Int, args[1] as String, args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            "getUserShareArticles" -> (onGetUserShareArticles as Function3<Int, Int, kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args[0] as Int, args[1] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            else -> throw UnsupportedOperationException("Unexpected WanApi call: ${method.name}")
+        }
+    } as WanApi
+
+    private fun fakeDeveloperApi(
+        onGetRecommends: suspend () -> DevResponse<RecommendDto> = { DevResponse(code = 0, data = RecommendDto()) },
+    ): DeveloperApi = Proxy.newProxyInstance(
+        DeveloperApi::class.java.classLoader,
+        arrayOf(DeveloperApi::class.java),
+    ) { _, method, args ->
+        @Suppress("UNCHECKED_CAST")
+        when (method.name) {
+            "getRecommends" -> (onGetRecommends as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+
+            else -> throw UnsupportedOperationException("Unexpected DeveloperApi call: ${method.name}")
+        }
+    } as DeveloperApi
+}

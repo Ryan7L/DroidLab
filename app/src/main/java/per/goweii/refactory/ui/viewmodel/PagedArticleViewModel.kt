@@ -96,8 +96,24 @@ abstract class PagedArticleViewModel(
     /** 子类按需校验参数合法性，返回非空字符串表示非法参数并直接进入 ERROR 态。 */
     protected open fun validateBeforeLoad(): String? = null
 
+    /** 登录态变化时是否允许自动重新加载列表（搜索页在关键词为空时可重写返回 `false`）。 */
+    protected open fun canAutoReloadOnAuth(): Boolean = true
+
     /** 子类实现具体分页数据拉取逻辑。 */
     protected abstract suspend fun fetchPage(page: Int): AppResult<PageModel<ArticleModel>>
+
+    /** 重置分页状态与已加载列表，并按需重新发起首屏加载（供关键词切换或筛选变更使用）。 */
+    protected fun resetState(reload: Boolean) {
+        pageJob?.cancel()
+        pageJob = null
+        isLoadingMoreActive = false
+        changesDuringLoad.clear()
+        nextPage = firstPage
+        _uiState.value = ArticlePageUiState()
+        if (reload) {
+            retry()
+        }
+    }
 
     fun loadInitialIfNeeded() {
         if (!_uiState.value.hasLoadedOnce && pageJob == null) {
@@ -255,7 +271,7 @@ abstract class PagedArticleViewModel(
         isLoadingMoreActive = false
         collectJobs.cancelChildren()
         nextPage = firstPage
-        val shouldReload = loggedIn || !_uiState.value.hasLoadedOnce
+        val shouldReload = canAutoReloadOnAuth() && (loggedIn || !_uiState.value.hasLoadedOnce)
         _uiState.update { state ->
             state.copy(
                 items = state.items.map { if (it.isCollect) it.copy(isCollect = false) else it },

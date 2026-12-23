@@ -2,7 +2,7 @@
 
 > **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3（Phase 5 独立验证）+ 全面生命周期感知。
 >
-> **当前总进度**：✅ **Phase 0 ~ Phase 3 全部完成** ｜ 🔄 **Phase 4 进行中（Wave 1 Step 4.1 ~ 4.6 及 Step 4.14 Web/Reader 与旧 `core/web` 清除全部完成，下一步进入 Wave 2 Step 4.7 `feature/login`）**
+> **当前总进度**：✅ **Phase 0 ~ Phase 3 全部完成** ｜ 🔄 **Phase 4 进行中（Wave 1 Step 4.1 ~ 4.6、Wave 2 Step 4.7 ~ 4.8b 及 Step 4.14 Web/Reader 全部完成，下一步进入 Wave 3 Step 4.9 `feature/mine` 批次 A）**
 
 ---
 
@@ -141,10 +141,10 @@ flowchart TD
 - [x] **Step 4.5 `feature/book`**（9 文件）：直接复用 `AppContainer.tutorialRepository` 与 `readRecordRepository`（Room `Flow` 实时回显学习进度替代 `ReadRecord*Event`），新增 `BookViewModel`、`BookDetailsViewModel`、BRVAH 4 `BookAdapter`/`BookChapterAdapter`，改造 `BookFragment`（保留二楼上拉关闭手势）与 `BookDetailsActivity`（接入本地刷新分页）；清理 7 个旧文件与 2 个空目录及 `WanApi`/`WanCache` 冗余项，补齐 `BookViewModelTest`。
 - [x] **Step 4.6 `feature/explore`**（9 文件，1 Presenter）：对齐 `ApiHosts.TRENDING_BASE_URL` 至 `https://orz.ai/api/v1/`，新增 `DailyNewsModel`、`ExploreRepository`（注册至 `AppContainer`）、`ExploreUiState`、`ExploreViewModel`（平台切换自动取消旧平台在途请求防错位）、BRVAH 4 `DailyNewsAdapter` / `DailyNewsPlatformAdapter` 并重构 `ExploreFragment`（接入本地刷新 + `bindPageRequests`，保留 `DailyNewsPlatform` 偏好兼容与原版弹窗样式）；删除 7 个旧文件及 `WanApi`/`RxHttpRequestSetting`/`WanCache` 冗余项，补齐 `ExploreViewModelTest`。
 
-### Wave 2：核心账号与首页模块（共 ~35 文件）
-- [ ] **Step 4.7 `feature/login`**（16 文件，4 Presenters）：全面接入 `AppContainer.authManager`（含硬件生物识别登录）+ `LoginViewModel` / `RegisterViewModel`，淘汰旧 `UserUtils` 写路径与 `LoginEvent`。
-- [ ] **Step 4.8a `feature/home`（搜索 & 用户主页）**：`SearchActivity` / `SearchHistoryFragment` / `SearchResultFragment` / `UserPageActivity`（BRVAH 4 + `ArticleListAdapter`）。
-- [ ] **Step 4.8b `feature/home`（首页主视图）**：`HomeFragment`（直接复用 `AppContainer.homeRepository` + `AppContainer.poetryRepository`，引入 `MainSharedViewModel` 替代 `HomeActionBarEvent` / `CloseSecondFloorEvent` / `BannerAutoSwitchEnableEvent` / `ScrollTopEvent`）。
+### Wave 2：核心账号与首页模块（共 ~35 文件）✅（已完成）
+- [x] **Step 4.7 `feature/login`**（16 文件，4 Presenters）：全面接入 `AppContainer.authManager`（含 Keystore AES-GCM 硬件生物识别绑定与快捷登录），新增 `AuthHostViewModel` / `LoginViewModel` / `RegisterViewModel` 并重写 Kotlin `AuthActivity` / `QuickLoginActivity` / `LoginFragment` / `RegisterFragment`（完整保留原版视差/Logo 眼睛动画与多语言校验）；升级 `LegacyEventBridge` 与 `UserUtils.syncLogin` 实现过渡期新旧登录/退出双向状态同步；删除 14 个旧 MVP/Request/LoginBean 文件及旧 `core/biometric`（2 文件 + 3 个空目录）与 `WanApi.login`/`register`，补齐 `LoginViewModelTest`。
+- [x] **Step 4.8a `feature/home`（搜索 & 用户主页）**：新增 `HotKeyModel`、`UserPageModel`、`SearchHistoryStore`（`kotlinx.serialization` 兼容原 `search_history` SP）、`SearchRepository`、`UserPageRepository`（注册至 `AppContainer`），扩展 `PagedArticleViewModel` 支持关键词重置；新增 `SearchViewModel`、`SearchResultViewModel`、`UserPageViewModel` 及 BRVAH 4 `HotKeyAdapter` / `SearchHistoryAdapter`，重写 Kotlin `SearchActivity` / `SearchHistoryFragment` / `SearchResultFragment` / `UserPageActivity`（接入 `ArticleListAdapter` + 本地刷新分页，完整保留流式删除动效、视差模糊背景与玩口令分享）。
+- [x] **Step 4.8b `feature/home`（首页主视图）**：新增 `HomeViewModel`（直接复用 `AppContainer.homeRepository` 并发加载双源 Banner / 置顶文章 / 0-based 文章分页）与 `HomeBannerHeaderAdapter`（搭配 `ConcatAdapter` + `ArticleListAdapter`），重写 Kotlin `HomeFragment`（完整保留二楼教程抽屉、诗词刷新头、远程顶栏皮肤配置、底部导航安全边距与 `AppEventBus` 跨页同步，通过 `LegacyEventBridge` 过渡期桥接旧事件）；删除 17 个旧文件（含 `SearchHistoryUtils`）及 `WanApi`/`WanCache`/`MainRequest` 冗余项（保留仍被 `feature/main` 引用的 `ImageBean`/`WebDialogPresenter`/`WebDialogView`），补齐 `HomeViewModelTest`。
 
 ### Wave 3：大型综合模块（共 ~144 文件，拆分为 7 个独立子步）
 - [ ] **Step 4.9 `feature/mine` 批次 A（个人主页 & 积分）**：`MineFragment`（复用 `AppContainer.mineRepository`）、`UserInfoActivity`、`CoinActivity`、`CoinRankActivity` + BRVAH 4。
@@ -198,6 +198,6 @@ flowchart TD
 | **Phase 1** | 依赖升级 + SDK 37 Edge-to-Edge 适配 + 清理 20 个死代码 + 导入 3 个自研模块 & `rules.keep` | ✅ 已完成 |
 | **Phase 2** | `per/goweii/refactory` 底座修复 + 手动 DI `AppContainer` + 统一 `PersistentCookieJar` + Room Flow 仓库 + Jetpack App Startup | ✅ 已完成 |
 | **Phase 3** | 切换本地刷新库（刷新+加载更多一体化）+ `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ✅ 已完成 |
-| **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Wave 1 Step 4.1~4.6 与 Step 4.14 已完成） | 🔄 进行中（待启动 Wave 2） |
+| **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Wave 1、Wave 2 与 Step 4.14 已完成） | 🔄 进行中（待启动 Wave 3 Step 4.9） |
 | **Phase 5** | Glide → Coil 3 独立专场迁移与逐场景真机验证 | ⏳ 待执行 |
 | **Phase 6** | 旧框架退场 + 包结构收口 + D 类工具类 Kotlin 化 + 去 Jetifier（可选）+ 单元测试 | ⏳ 待执行 |

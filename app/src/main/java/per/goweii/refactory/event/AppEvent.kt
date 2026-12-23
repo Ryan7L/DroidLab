@@ -55,4 +55,27 @@ sealed interface AppEvent {
     data class GlobalMessage(
         val message: String,
     ) : AppEvent
+
+    /** 关闭首页二楼（教程页）抽屉。 */
+    data object CloseSecondFloor : AppEvent
+
+    /** 控制首页 Banner 自动轮播开关（滑动外层 ViewPager 时暂停）。 */
+    data class BannerAutoSwitch(
+        val enabled: Boolean,
+    ) : AppEvent
+
+    /** 首页显示设置变更（置顶文章/Banner 开关）。 */
+    data class HomeSettingChanged(
+        val showTopChanged: Boolean,
+        val showBannerChanged: Boolean,
+    ) : AppEvent
+
+    /** 首页顶栏与二楼背景远程配置更新。 */
+    data class HomeActionBarConfig(
+        val homeTitle: String? = null,
+        val actionBarBgColor: String? = null,
+        val actionBarBgImageUrl: String? = null,
+        val secondFloorBgImageUrl: String? = null,
+        val secondFloorBgImageBlurPercent: Float = 0f,
+    ) : AppEvent
 }

@@ -211,29 +211,15 @@ public class WanCache {
         public static final String JINRISHICI_TOKEN = "jinrishici/token";
         public static final String UPDATE = "update/update.json";
         public static final String ABOUT_ME = "about/about_me.json";
-        public static final String TOP_ARTICLE_LIST = "article/top/json";
-        private static final String ARTICLE_LIST = "article/list/%d/json";//page
-        public static final String BANNER = "banner/json";
         public static final String USEFUL_WEB_LIST = "friend/json";
-        public static final String HOT_KEY_LIST = "hotkey/json";
-        private static final String SEARCH = "article/query/%d/json?key=%s";//page+key
         private static final String COLLECT_ARTICLE_LIST = "lg/collect/list/%d/json";//page
         private static final String COLLECT_LINK_LIST = "lg/collect/usertools/json";
         private static final String USER_ARTICLE_LIST = "user_article/list/%d/json";//page
-        private static final String USER_PAGE = "user/%d/share_articles/%d/json";//userId+page
         private static final String MINE_SHARE_ARTICLE_LIST = "user/lg/private_articles/%d/json";//page
 
         private static String addUserId(String key) {
             int userId = UserUtils.getInstance().getWanId();
             return userId + "@" + key;
-        }
-
-        public static String SEARCH(String key, int page) {
-            return String.format(SEARCH, page, key);
-        }
-
-        public static String ARTICLE_LIST(int page) {
-            return String.format(ARTICLE_LIST, page);
         }
 
         public static String COLLECT_ARTICLE_LIST(int page) {
@@ -246,10 +232,6 @@ public class WanCache {
 
         public static String USER_ARTICLE_LIST(int page) {
             return String.format(USER_ARTICLE_LIST, page);
-        }
-
-        public static String USER_PAGE(int userId, int page) {
-            return String.format(USER_PAGE, userId, page);
         }
 
         public static String MINE_SHARE_ARTICLE_LIST(int page) {

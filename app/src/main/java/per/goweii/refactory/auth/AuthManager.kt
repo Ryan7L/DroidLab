@@ -207,6 +207,25 @@ class AuthManager(
     }
 
     /**
+     * 过渡期供 [per.goweii.refactory.event.LegacyEventBridge] 在旧版页面退出登录后同步清理新架构本地会话使用。
+     * 仅清理本地会话与清理器，不重复广播 [AppEvent.AuthStateChanged]，避免事件回环。
+     */
+    internal suspend fun clearLocalSessionForLegacySync() {
+        authMutex.withLock {
+            if (_authState.value !is AuthState.LoggedIn) return@withLock
+            sessionExpiredRedirectPending.set(false)
+            cookieJar?.clear()
+            sessionStore.clear()
+            _authState.value = AuthState.LoggedOut
+            logoutCleaners.forEach { cleaner ->
+                runCatching(cleaner).onFailure { throwable ->
+                    AppLogger.w("执行 logoutCleaner 失败", throwable, tag = TAG)
+                }
+            }
+        }
+    }
+
+    /**
      * 原子消费一次「会话失效待跳转」标记。多个 [AuthWatcher] 竞争时仅有一个拿到 `true`，确保只跳一次登录页。
      */
     fun consumeSessionExpiredRedirect(): Boolean = sessionExpiredRedirectPending.getAndSet(false)
