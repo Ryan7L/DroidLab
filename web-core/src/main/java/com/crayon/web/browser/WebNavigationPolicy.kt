@@ -26,6 +26,9 @@ enum class WebNavigationDecision {
 
     /** 拦截 WebView 加载，并交由系统浏览器或外部应用处理。 */
     OPEN_EXTERNAL,
+
+    /** 宿主已接管该次跳转（如交由其他页面打开），终止当前 WebView 导航但不触发违规拦截提示。 */
+    HANDLED,
 }
 
 /**

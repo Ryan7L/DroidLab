@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_toggle_wrap"
+        android:icon="@drawable/ic_wrap_text"
+        android:title="@string/code_preview_toggle_wrap"
+        app:iconTint="?attr/colorIconSecondary"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_copy_code"
+        android:icon="@drawable/ic_content_copy"
+        android:title="@string/code_preview_copy_all"
+        app:iconTint="?attr/colorIconPrimary"
+        app:showAsAction="always" />
+</menu>

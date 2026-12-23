@@ -1,0 +1,140 @@
+/* 问题与回答共用主题和正文排版，目录与楼内讨论使用次级字号。 */
+.reader-question .reader-header { border: 0; padding: 0; }
+.reader-question .reader-title { text-wrap: balance; }
+.qa-label, .qa-number {
+  color: var(--web-primary);
+  font-size: .8em;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.qa-label { margin-bottom: 8px; }
+.qa-answers, .qa-status { margin-top: 2em; }
+.qa-bar, #qa-index header, .qa-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.qa-bar, #qa-index header {
+  justify-content: space-between;
+  background: var(--web-surface);
+  border-bottom: 1px solid var(--web-outline-variant);
+}
+.qa-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 4px 0;
+  border-top: 1px solid var(--web-outline-variant);
+}
+.qa-bar h2 { font-size: 1em; margin: 0; }
+.qa-bar-title { display: flex; align-items: baseline; gap: 8px; }
+.qa-position {
+  font-size: .82em;
+  font-variant-numeric: tabular-nums;
+  color: var(--web-on-surface-variant);
+}
+.qa-bar button, #qa-index button, .qa-thread summary {
+  color: var(--web-primary);
+  background: transparent;
+  font: inherit;
+  font-size: .86em;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+#qa-open {
+  border-radius: 24px;
+  background: var(--web-primary-container);
+  color: var(--web-on-primary-container);
+  padding: 0 16px;
+}
+.qa-answer { padding: 24px 0; }
+.qa-answer + .qa-answer { border-top: 1px solid var(--web-outline-variant); }
+.qa-author { color: var(--web-on-surface-variant); margin-bottom: 1em; font-size: .9em; }
+.qa-author strong { color: var(--web-on-surface); font-weight: 600; }
+.qa-author small { display: block; font-size: .85em; }
+.qa-number { font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.qa-author .qa-number {
+  background: var(--web-surface-container);
+  border-radius: 50%;
+  width: 2.8em;
+  line-height: 2.8em;
+  text-align: center;
+}
+.qa-likes { font-size: .9em; margin-left: auto; white-space: nowrap; color: var(--web-on-surface-variant); }
+.qa-thread { margin-top: .8em; }
+.qa-thread summary { display: flex; align-items: center; gap: 10px; list-style: none; }
+.qa-thread summary::-webkit-details-marker { display: none; }
+.qa-thread summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.qa-thread[open] summary::after { transform: rotate(225deg); }
+.qa-reply {
+  border-left: 2px solid var(--web-outline-variant);
+  padding: .6em 0 .6em 1em;
+  font-size: .92em;
+}
+.qa-reply .qa-author { margin-bottom: .35em; }
+.qa-status { text-align: center; font-size: .9em; color: var(--web-on-surface-variant); padding: 12px 0; }
+.qa-status p { margin: 0 0 8px; }
+.qa-status-actions { display: inline-flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.qa-status a { display: inline-block; padding: 10px 12px; color: var(--web-primary); }
+.qa-retry {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--web-primary-container);
+  color: var(--web-on-primary-container);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.qa-loading { padding: 20px 0; }
+.qa-return { color: var(--web-primary); font-weight: 500; }
+#qa-index {
+  position: fixed;
+  inset: auto 0 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 720px;
+  max-height: 76vh;
+  background: var(--web-surface);
+  color: var(--web-on-surface);
+  border: 0;
+  padding: 0 var(--reader-gutter);
+  border-radius: 24px 24px 0 0;
+  z-index: 4;
+}
+#qa-index:not([open]) { display: none; }
+#qa-index[open] { display: flex; flex-direction: column; }
+#qa-index::backdrop { background: rgba(0, 0, 0, .38); }
+#qa-index header { padding: 8px 0; }
+#qa-close { min-width: 48px; }
+#qa-index nav { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 72px; }
+#qa-index nav button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--web-outline-variant);
+}
+#qa-index nav button:active { background: var(--web-surface-container); }
+.qa-entry { min-width: 0; color: var(--web-on-surface); font-weight: 600; }
+.qa-entry small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  color: var(--web-on-surface-variant);
+}
+#qa-index [aria-current] .qa-entry { color: var(--web-primary); }

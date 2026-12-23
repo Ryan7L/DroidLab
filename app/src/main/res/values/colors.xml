@@ -25,4 +25,14 @@
     <color name="share_card_brand">@color/blue_500</color>
     <color name="scan_mask">#88000000</color>
     <color name="preview_caption">#66FFFFFF</color>
+
+    <!-- Fixed Dark Gallery Colors (ImagePreviewActivity) -->
+    <color name="gallery_background">#111520</color>
+    <color name="gallery_surface">#111520</color>
+    <color name="gallery_surface_container">#212A3B</color>
+    <color name="gallery_surface_container_high">#E629303C</color>
+    <color name="gallery_on_surface">#EAEDF7</color>
+    <color name="gallery_on_surface_variant">#B9C3D8</color>
+    <color name="gallery_outline_variant">#3B465C</color>
+    <color name="gallery_primary">#AEC7FF</color>
 </resources>

@@ -1,0 +1,51 @@
+package per.goweii.refactory.web.policy
+
+import androidx.core.net.toUri
+import com.crayon.web.browser.WebNavigationDecision
+import com.crayon.web.browser.WebNavigationPolicy
+import com.crayon.web.browser.WebNavigationRequest
+import per.goweii.wanandroid.utils.SettingUtils
+
+/**
+ * 原网页导航策略：http/https 实时联动 [SettingUtils] 与 [HostInterceptUtils] 的域名拦截设置，
+ * 白名单外部 scheme 交由系统拉起，其余一律拦截。
+ */
+class WanNavigationPolicy : WebNavigationPolicy {
+
+    override fun onNavigation(request: WebNavigationRequest): WebNavigationDecision {
+        val uri = request.url.toUri()
+        val scheme = uri.scheme?.lowercase()
+        if (scheme == "http" || scheme == "https") {
+            return if (shouldInterceptHost(uri.host)) {
+                WebNavigationDecision.BLOCK
+            } else {
+                WebNavigationDecision.ALLOW
+            }
+        }
+        // 拒绝 intent://、javascript:// 等高风险或未知自定义协议；
+        // 即便命中外部白名单，也仅允许主框架用户手势触发，防止网页静默重定向强拉外部应用。
+        return if (scheme in EXTERNAL_SCHEMES && request.isForMainFrame && request.hasGesture) {
+            WebNavigationDecision.OPEN_EXTERNAL
+        } else {
+            WebNavigationDecision.BLOCK
+        }
+    }
+
+    private fun shouldInterceptHost(host: String?): Boolean {
+        SettingUtils.getInstance()
+        return HostInterceptUtils.shouldIntercept(host)
+    }
+
+    private companion object {
+        /** 允许交由系统外部应用处理的非 HTTP 协议白名单。 */
+        val EXTERNAL_SCHEMES = setOf(
+            "mailto",
+            "tel",
+            "sms",
+            "geo",
+            "market",
+            "weixin",
+            "alipays",
+        )
+    }
+}

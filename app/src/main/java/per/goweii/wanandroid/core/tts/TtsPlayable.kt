@@ -1,5 +1,7 @@
 package per.goweii.wanandroid.core.tts
 
+import com.crayon.web.reader.extract.ReadabilityExtractor
+import com.crayon.web.reader.model.FetchedPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -7,10 +9,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jsoup.Jsoup
 import per.goweii.wanandroid.core.ai.AiClient
 import per.goweii.wanandroid.core.ai.AssistantMessage
 import per.goweii.wanandroid.core.ai.UserMessage
-import per.goweii.wanandroid.core.web.utils.WebReadability
 import per.goweii.wanandroid.utils.SettingUtils
 
 class TtsPlayable(
@@ -143,9 +145,8 @@ class TtsPlayable(
         onPlayStateChangeListener.onThinking()
 
         try {
-            val readability = WebReadability(source.url, source.html, true)
-            val md = readability.toMarkdown()
-            buffer.append(md)
+            val speechText = extractReadableText(source.url, source.html, forLocalSpeech = true)
+            buffer.append(speechText)
             processBuffer(isEnd = true)
             if (state == TtsState.RECYCLED) return@withContext
             if (state == TtsState.STOPPED) return@withContext
@@ -166,12 +167,13 @@ class TtsPlayable(
         state = TtsState.THINKING
         onPlayStateChangeListener.onThinking()
 
-        val readability = WebReadability(source.url, source.html, false)
-        val md = readability.toMarkdown()
+        val readableText = withContext(Dispatchers.Default) {
+            extractReadableText(source.url, source.html, forLocalSpeech = false)
+        }
         val flow = AiClient.stream(
             listOf(
                 AssistantMessage(prompt),
-                UserMessage(md),
+                UserMessage(readableText),
             )
         )
         flow.catch {
@@ -241,6 +243,31 @@ class TtsPlayable(
         } else {
             buffer.append(text)
         }
+    }
+
+    /** 复用 `:web-core` [ReadabilityExtractor] 抽取可朗读正文，移除脚本/冗余标签，本地朗读时额外过滤代码块与表格。 */
+    private fun extractReadableText(url: String, html: String, forLocalSpeech: Boolean): String {
+        val doc = Jsoup.parse(html, url)
+        doc.select("script, style, noscript").remove()
+        if (forLocalSpeech) {
+            doc.select("pre, code, table, img, iframe, hr").remove()
+        }
+        val cleanedHtml = doc.html()
+        val extractedHtml = runCatching {
+            ReadabilityExtractor().extract(FetchedPage(url, url, cleanedHtml))?.contentHtml
+        }.getOrNull().orEmpty().ifBlank { cleanedHtml }
+
+        val body = Jsoup.parseBodyFragment(extractedHtml).body()
+        body.select("br").append("\\n")
+        body.select("p, h1, h2, h3, h4, h5, h6, li, blockquote, div, tr").forEach { el ->
+            el.append("\\n")
+        }
+        return body.text()
+            .replace("\\n", "\n")
+            .lines()
+            .map { it.trim().replace(Regex("\\s+"), " ") }
+            .filter { it.isNotEmpty() }
+            .joinToString("\n")
     }
 
     enum class TtsState {

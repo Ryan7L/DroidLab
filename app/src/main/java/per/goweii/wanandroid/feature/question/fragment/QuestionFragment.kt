@@ -1,159 +1,112 @@
 package per.goweii.wanandroid.feature.question.fragment
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.os.Bundle
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
-import per.goweii.wanandroid.core.base.BaseFragment
+import androidx.recyclerview.widget.SimpleItemAnimator
+import com.scwang.smart.refresh.layout.ktx.bindPageRequests
+import per.goweii.refactory.base.BaseBindingFragment
+import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.refactory.ui.adapter.ArticleListAdapter
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.listener.SimpleListener
-import per.goweii.wanandroid.core.util.SmartRefreshUtils
 import per.goweii.wanandroid.databinding.FragmentQuestionBinding
-import per.goweii.wanandroid.event.CollectionEvent
-import per.goweii.wanandroid.event.LoginEvent
-import per.goweii.wanandroid.event.ScrollTopEvent
-import per.goweii.wanandroid.feature.main.adapter.ArticleAdapter
-import per.goweii.wanandroid.feature.main.model.ArticleListBean
-import per.goweii.wanandroid.feature.question.presenter.QuestionPresenter
-import per.goweii.wanandroid.feature.question.view.QuestionView
+import per.goweii.wanandroid.feature.question.viewmodel.PageViewState
+import per.goweii.wanandroid.feature.question.viewmodel.QuestionUiEvent
+import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
 import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.MultiStateUtils.Companion.setEmptyAndErrorClick
 import per.goweii.wanandroid.utils.RvScrollTopUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils.ScrollTop
 
-/**
- * @author CuiZhen
- * @date 2020/3/25
- */
-class QuestionFragment : BaseFragment<QuestionPresenter, FragmentQuestionBinding>(), QuestionView, ScrollTop {
+class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQuestionBinding::inflate),
+    RvScrollTopUtils.ScrollTop {
 
-    companion object {
-        private const val PAGE_START = 1
+    private val viewModel by viewModels<QuestionViewModel> {
+        viewModelFactory { QuestionViewModel(appContainer.articleRepository) }
+    }
 
-        @JvmStatic
-        fun create(): QuestionFragment {
-            return QuestionFragment()
+    override fun applyInsets() {
+        // MainFragment 的浮层底栏包含系统导航栏。列表末项和独立 Footer 都要避让。
+        val barHeight = resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
+        val list = binding.rv
+        val refresh = binding.srl
+        ViewCompat.setOnApplyWindowInsetsListener(refresh) { _, insets ->
+            val bottom = barHeight + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            list.updatePadding(bottom = bottom)
+            refresh.setFooterInsetStartPx(bottom)
+            insets
         }
     }
 
-    private lateinit var mSmartRefreshUtils: SmartRefreshUtils
-    private lateinit var mAdapter: ArticleAdapter
-
-    private var currPage = PAGE_START
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onCollectionEvent(event: CollectionEvent) {
-        if (isDetached) {
-            return
-        }
-        if (event.articleId == -1) {
-            return
-        }
-        mAdapter.notifyCollectionEvent(event)
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onLoginEvent(event: LoginEvent) {
-        if (isDetached) {
-            return
-        }
-        if (event.isLogin) {
-            currPage = PAGE_START
-            presenter.getQuestionList(currPage)
-        } else {
-            mAdapter.notifyAllUnCollect()
+    override fun initView(savedInstanceState: Bundle?) {
+        binding.rv.layoutManager = LinearLayoutManager(requireContext())
+        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+        binding.rv.adapter = ArticleListAdapter(viewModel::toggleCollect)
+        MultiStateUtils.setEmptyAndErrorClick(binding.msv) { viewModel.retry() }
+        with(binding.srl) {
+            setEnableRefresh(true)
+            setEnableLoadMore(false)
+            setEnableAutoLoadMore(true)
+            setEnableLoadMoreWhenContentNotFull(false)
+            setEnableFooterFollowWhenNoMoreData(true)
+            bindPageRequests(viewLifecycleOwner) { request ->
+                if (request.isRefresh) viewModel.refreshForPageRequest()
+                else viewModel.loadMoreForPageRequest()
+            }
         }
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onScrollTopEvent(event: ScrollTopEvent) {
-        if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+    override fun observeState() {
+        val adapter = binding.rv.adapter as ArticleListAdapter
+        collectWhenStarted(viewModel.uiState) { state ->
+            adapter.submitArticles(state.items, state.collecting)
+            val hasItems = state.items.isNotEmpty()
+            binding.srl.setEnableLoadMore(hasItems)
+            // 手势发起的请求由 KTX 凭证收尾。仅在空闲时同步首屏、登录或视图重建后的分页状态。
+            if (binding.srl.currentSnapshot().isFullyIdle) {
+                binding.srl.setNoMoreData(hasItems && !state.hasMore)
+            }
+            when (state.viewState) {
+                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
+                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
+                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
+                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
+            }
         }
-    }
-
-    override fun isRegisterEventBus() = true
-
-    override fun initViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentQuestionBinding {
-        return FragmentQuestionBinding.inflate(inflater, container, false)
-    }
-
-    override fun initPresenter(): QuestionPresenter = QuestionPresenter()
-
-    override fun initView() {
-        mSmartRefreshUtils = SmartRefreshUtils.with(binding.srl)
-        mSmartRefreshUtils.pureScrollMode()
-        mSmartRefreshUtils.setRefreshListener {
-            currPage = PAGE_START
-            presenter.getQuestionList(currPage)
-        }
-        binding.rv.layoutManager = LinearLayoutManager(context)
-        mAdapter = ArticleAdapter()
-        mAdapter.setEnableLoadMore(false)
-        mAdapter.setOnLoadMoreListener({
-            presenter.getQuestionList(currPage)
-        }, binding.rv)
-        mAdapter.setOnItemChildViewClickListener { _, v, position ->
-            mAdapter.getArticleItem(position)?.let { item ->
-                if (v.isChecked) {
-                    presenter.collect(item, v)
-                } else {
-                    presenter.uncollect(item, v)
+        collectWhenStarted(viewModel.uiEvents) { event ->
+            when (event) {
+                is QuestionUiEvent.Error -> {
+                    event.articleId?.let(adapter::restoreCollection)
+                    ToastMaker.showShort(event.message)
                 }
             }
         }
-        binding.rv.adapter = mAdapter
-        setEmptyAndErrorClick(binding.msv, SimpleListener {
-            MultiStateUtils.toLoading(binding.msv)
-            presenter.getQuestionList(currPage)
-        })
     }
 
+    // 旧主容器会一次创建全部 Tab，首次选中时才发起问答请求。
     override fun loadData() {
-        MultiStateUtils.toLoading(binding.msv)
-        presenter.getQuestionListCache(PAGE_START)
+        if (isMenuVisible) viewModel.loadInitialIfNeeded()
     }
 
-    override fun onVisible(isFirstVisible: Boolean) {
-        super.onVisible(isFirstVisible)
-        if (isFirstVisible) {
-            currPage = PAGE_START
-            presenter.getQuestionList(currPage)
-        }
+    override fun setMenuVisibility(menuVisible: Boolean) {
+        super.setMenuVisibility(menuVisible)
+        if (menuVisible && view != null) viewModel.loadInitialIfNeeded()
     }
 
     override fun scrollTop() {
-        if (isAdded && !isDetached) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
-        }
+        if (view != null) RvScrollTopUtils.smoothScrollTop(binding.rv)
     }
 
-    override fun getQuestionListSuccess(code: Int, data: ArticleListBean) {
-        currPage = data.curPage + PAGE_START
-        if (data.curPage == PAGE_START) {
-            MultiStateUtils.toContent(binding.msv)
-            mAdapter.articleData = data.datas
-        } else {
-            mAdapter.addData(data.datas)
-            mAdapter.loadMoreComplete()
-        }
-        if (data.isOver) {
-            mAdapter.loadMoreEnd()
-        } else {
-            if (!mAdapter.isLoadMoreEnable) {
-                mAdapter.setEnableLoadMore(true)
-            }
-        }
-        mSmartRefreshUtils.success()
+    override fun onDestroyView() {
+        binding.rv.adapter = null
+        super.onDestroyView()
     }
 
-    override fun getQuestionListFail(code: Int, msg: String) {
-        ToastMaker.showShort(msg)
-        mSmartRefreshUtils.fail()
-        mAdapter.loadMoreFail()
+    companion object {
+        @JvmStatic fun create() = QuestionFragment()
     }
 }

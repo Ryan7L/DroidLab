@@ -29,6 +29,14 @@
         <item name="android:windowAnimationStyle">@style/SwipeBackActivityAnimBottomInAlphaOut</item>
     </style>
 
+    <style name="AppTheme.ImagePreview" parent="AppTheme.Normal">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
     <!-- The launcher window is drawn before the runtime overlay is applied. -->
     <style name="AppTheme.Main.Red" parent="AppTheme.Main">
         <item name="colorSplashBackground">@color/skin_red_primary</item>

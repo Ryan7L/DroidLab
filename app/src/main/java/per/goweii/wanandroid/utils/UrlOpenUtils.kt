@@ -2,8 +2,9 @@ package per.goweii.wanandroid.utils
 
 import android.content.Context
 import androidx.core.net.toUri
-import per.goweii.wanandroid.feature.main.activity.ArticleActivity
-import per.goweii.wanandroid.feature.main.activity.WebActivity
+import per.goweii.refactory.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.feature.reader.ReaderActivity
+import per.goweii.wanandroid.feature.web.WebActivity
 import per.goweii.wanandroid.feature.main.model.ArticleBean
 
 /**
@@ -26,6 +27,13 @@ class UrlOpenUtils(
 
     companion object {
         fun with(url: String?) = UrlOpenUtils(url ?: "")
+
+        fun with(article: ArticleModel) = with(article.url)
+            .articleId(if (article.originId > 0) article.originId else article.id)
+            .title(article.title)
+            .collected(article.isCollect)
+            .author(article.author.orEmpty())
+            .userId(article.userId)
 
         fun with(article: ArticleBean?) = with(article?.link).apply {
             article?.let {
@@ -73,7 +81,7 @@ class UrlOpenUtils(
             url = url.replace("www.wanandroid.com", "wanandroid.com");
         }
         if (!forceWeb && articleId > 0) {
-            ArticleActivity.start(context, url, title, articleId, collected, author, userId)
+            ReaderActivity.start(context, url, title, articleId, collected, author, userId, collectId)
         } else {
             WebActivity.start(context, url, title, articleId, collectId, collected)
         }

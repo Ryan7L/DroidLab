@@ -39,6 +39,17 @@
             android:background="@android:color/transparent" />
 
         <ImageView
+            android:id="@+id/iv_reader"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/reader_title"
+            android:padding="@dimen/margin_small"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_reader_mode"
+            android:tint="?attr/colorHeaderContent"
+            tools:ignore="UseAppTint" />
+
+        <ImageView
             android:id="@+id/iv_into"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
@@ -46,6 +57,7 @@
             android:scaleType="fitCenter"
             android:tint="?attr/colorHeaderContent"
             android:src="@drawable/ic_into"
+            android:visibility="gone"
             tools:ignore="UseAppTint" />
 
     </LinearLayout>

@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import per.goweii.wanandroid.core.util.Utils;
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity;
 import per.goweii.wanandroid.feature.main.activity.ArticleListActivity;
-import per.goweii.wanandroid.feature.main.activity.WebActivity;
+import per.goweii.wanandroid.feature.web.WebActivity;
 import per.goweii.wanandroid.feature.mine.activity.AboutMeActivity;
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity;
 

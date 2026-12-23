@@ -146,14 +146,17 @@
     var nodes = document.querySelectorAll('.reader-content img');
     var list = Array.prototype.slice.call(nodes);
     list.forEach(function (image) {
+      if (image.getAttribute('data-reader-img-bound') === '1') return;
+      image.setAttribute('data-reader-img-bound', '1');
       image.style.cursor = 'zoom-in';
       image.addEventListener('click', function () {
         var clickedSrc = image.currentSrc || image.src || image.getAttribute('src');
         if (!clickedSrc) return;
 
+        var currentList = Array.prototype.slice.call(document.querySelectorAll('.reader-content img'));
         var items = [];
         var clickedIndex = -1;
-        list.forEach(function (img) {
+        currentList.forEach(function (img) {
           var src = img.currentSrc || img.src || img.getAttribute('src');
           if (!src) return;
           if (img === image && clickedIndex === -1) {
@@ -196,16 +199,53 @@
     });
   }
 
-  function reportProgress() {
+  var userTouchedScroll = false;
+
+  function reportProgress(allowShortComplete) {
     var doc = document.documentElement;
     var max = Math.max(0, doc.scrollHeight - window.innerHeight);
-    var percent = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
+    if (max <= 0) {
+      if (!allowShortComplete) return;
+      postMessage({ type: 'progress', percent: 1 });
+      return;
+    }
+    var percent = Math.min(1, Math.max(0, window.scrollY / max));
     postMessage({ type: 'progress', percent: percent });
   }
+
+  function applyScrollPercent(percent) {
+    if (userTouchedScroll) return;
+    var clamped = Math.min(1, Math.max(0, Number(percent) || 0));
+    if (clamped <= 0) return;
+    var doc = document.documentElement;
+    var max = Math.max(0, doc.scrollHeight - window.innerHeight);
+    if (max > 0) {
+      window.scrollTo(0, Math.round(max * clamped));
+    }
+  }
+
+  window.__readerRestoreProgress = function (percent) {
+    var clamped = Math.min(1, Math.max(0, Number(percent) || 0));
+    if (clamped <= 0) return;
+    window.requestAnimationFrame(function () {
+      applyScrollPercent(clamped);
+    });
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', function () {
+        applyScrollPercent(clamped);
+      }, { once: true });
+    }
+  };
 
   function setupProgress() {
     var last = 0;
     var scheduled = false;
+    window.addEventListener('touchstart', function () {
+      userTouchedScroll = true;
+    }, { passive: true, once: true });
+    window.addEventListener('wheel', function () {
+      userTouchedScroll = true;
+    }, { passive: true, once: true });
     window.addEventListener('scroll', function () {
       if (scheduled) return;
       scheduled = true;
@@ -214,11 +254,25 @@
         var now = Date.now();
         if (now - last < 160) return;
         last = now;
-        reportProgress();
+        reportProgress(false);
       });
     }, { passive: true });
-    reportProgress();
+    function reportAfterSettled() {
+      window.requestAnimationFrame(function () {
+        reportProgress(true);
+      });
+    }
+    if (document.readyState === 'complete') {
+      reportAfterSettled();
+    } else {
+      window.addEventListener('load', reportAfterSettled, { once: true });
+    }
   }
+
+  window.__readerEnhance = function () {
+    enhanceCodeBlocks();
+    enhanceImages();
+  };
 
   function init() {
     enhanceCodeBlocks();

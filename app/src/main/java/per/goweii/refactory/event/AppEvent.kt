@@ -23,6 +23,7 @@ sealed interface AppEvent {
         val articleId: Long,
         val collected: Boolean,
         val originId: Long? = null,
+        internal val fromLegacy: Boolean = false,
     ) : AppEvent
 
     /**
@@ -31,6 +32,7 @@ sealed interface AppEvent {
     data class AuthStateChanged(
         val isLoggedIn: Boolean,
         val username: String? = null,
+        internal val fromLegacy: Boolean = false,
     ) : AppEvent
 
     /**

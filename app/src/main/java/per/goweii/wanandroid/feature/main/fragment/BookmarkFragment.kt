@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
+import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import per.goweii.wanandroid.core.base.BaseFragment
@@ -23,7 +24,6 @@ import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toError
 import per.goweii.wanandroid.utils.MultiStateUtils.Companion.toLoading
 import per.goweii.wanandroid.utils.RvConfigUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
-import per.goweii.wanandroid.widget.refresh.SimpleOnMultiListener
 
 class BookmarkFragment : BaseFragment<BookmarkPresenter, FragmentBookmarkBinding>(), BookmarkView {
 
@@ -43,10 +43,10 @@ class BookmarkFragment : BaseFragment<BookmarkPresenter, FragmentBookmarkBinding
 
     override fun initView() {
         SmartRefreshUtils.with(binding.srl).pureScrollMode()
-        binding.srl.setOnMultiListener(object : SimpleOnMultiListener() {
-            override fun onFooterMoving(footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int) {
+        binding.srl.setOnMultiListener(object : SimpleMultiListener() {
+            override fun onFooterMoving(footer: RefreshFooter, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int) {
                 super.onFooterMoving(footer, isDragging, percent, offset, footerHeight, maxDragHeight)
-                if (binding.srl.state != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
+                if (binding.srl.getState() != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
                     binding.srl.closeHeaderOrFooter()
                     CloseSecondFloorEvent().post()
                 }

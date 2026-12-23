@@ -56,10 +56,17 @@ class WebPageHost(
     var webView: WebView? = null
         private set
 
+    /** 当前宿主运行状态。 */
+    var hostState: WebHostState = WebHostState.READY
+        private set
+
     private var isReleased = false
     private var observedOwner: LifecycleOwner? = null
     private var lifecycleObserver: DefaultLifecycleObserver? = null
     private var lastLoad: WebPageLoad? = null
+    private var loadGeneration: Long = 0L
+    private var consecutiveRendererRecoveryCount: Int = 0
+    private var pendingRecoveryNotification: Boolean = false
 
     private var fullscreenContainer: FrameLayout? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
@@ -94,24 +101,65 @@ class WebPageHost(
         }
     }
 
-    /** 加载远程 URL，并记录用于渲染进程异常退出后的自动恢复。 */
+    /** 加载远程 URL（统一经过 [navigationPolicy] 校验），并记录用于渲染进程异常退出后的自动恢复。 */
     fun loadUrl(url: String): WebPageHost {
         if (isReleased) return this
-        lastLoad = WebPageLoad.Url(url)
-        webView?.loadUrl(url)
+        val decision = evaluateNavigation(
+            WebNavigationRequest(
+                url = url,
+                isForMainFrame = true,
+                isRedirect = false,
+                hasGesture = true,
+            ),
+        )
+        when (decision) {
+            WebNavigationDecision.ALLOW -> {
+                ensureWebViewReadyForManualLoad()
+                loadGeneration++
+                lastLoad = WebPageLoad.Url(url)
+                webView?.loadUrl(url)
+            }
+
+            WebNavigationDecision.OPEN_EXTERNAL -> {
+                openExternally(Uri.parse(url))
+            }
+
+            WebNavigationDecision.BLOCK -> {
+                pageLifecycle?.onNavigationBlocked(url)
+            }
+
+            WebNavigationDecision.HANDLED -> Unit
+        }
         return this
     }
 
     /** 以指定安全来源 [baseUrl] 加载本地生成的 HTML 字符串，并记录用于崩溃重建恢复。 */
     fun loadHtml(html: String, baseUrl: String): WebPageHost {
         if (isReleased) return this
+        ensureWebViewReadyForManualLoad()
+        loadGeneration++
         lastLoad = WebPageLoad.Html(html, baseUrl)
         webView?.loadDataWithBaseURL(baseUrl, html, "text/html", "utf-8", null)
         return this
     }
 
+    /** 刷新当前页面；若此前因连续崩溃耗尽自动恢复次数，主动刷新会重建 WebView 并重新加载最近内容。 */
     fun reload(): WebPageHost {
-        webView?.reload()
+        if (isReleased) return this
+        val existing = webView
+        if (existing != null) {
+            existing.reload()
+            return this
+        }
+        if (hostState == WebHostState.FAILED || hostState == WebHostState.RECOVERING) {
+            val target = lastLoad
+            ensureWebViewReadyForManualLoad()
+            when (target) {
+                is WebPageLoad.Url -> loadUrl(target.url)
+                is WebPageLoad.Html -> loadHtml(target.html, target.baseUrl)
+                null -> Unit
+            }
+        }
         return this
     }
 
@@ -183,6 +231,9 @@ class WebPageHost(
     fun release() {
         if (isReleased) return
         isReleased = true
+        hostState = WebHostState.RELEASED
+        pendingRecoveryNotification = false
+        loadGeneration++
         detachLifecycleObserver()
         mainHandler.removeCallbacksAndMessages(null)
         exitFullscreen()
@@ -262,8 +313,15 @@ class WebPageHost(
 
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
+                consecutiveRendererRecoveryCount = 0
+                hostState = WebHostState.READY
+                val notifyRecovered = pendingRecoveryNotification
+                pendingRecoveryNotification = false
                 pageLifecycle?.onPageFinished(url)
                 pageLifecycle?.onHistoryChanged(view.canGoBack(), view.canGoForward())
+                if (notifyRecovered) {
+                    pageLifecycle?.onRendererRecovered()
+                }
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
@@ -291,6 +349,7 @@ class WebPageHost(
                 view: WebView,
                 detail: RenderProcessGoneDetail,
             ): Boolean {
+                exitFullscreen()
                 pageLifecycle?.onWebViewReleasing(view)
                 (view.parent as? ViewGroup)?.removeView(view)
                 view.setDownloadListener(null)
@@ -300,8 +359,22 @@ class WebPageHost(
                     // 渲染进程已异常退出，销毁失败时仍允许宿主重建新实例。
                 }
                 webView = null
+                consecutiveRendererRecoveryCount++
                 pageLifecycle?.onRenderProcessGone(detail.didCrash())
-                recreateAfterRendererGone()
+                if (consecutiveRendererRecoveryCount <= MAX_RENDERER_RECOVERY_ATTEMPTS) {
+                    hostState = WebHostState.RECOVERING
+                    pendingRecoveryNotification = true
+                    recreateAfterRendererGone()
+                } else {
+                    hostState = WebHostState.FAILED
+                    pendingRecoveryNotification = false
+                    val failedUrl = (lastLoad as? WebPageLoad.Url)?.url.orEmpty()
+                    pageLifecycle?.onPageError(
+                        ERROR_RENDERER_RECOVERY_EXHAUSTED,
+                        "网页渲染进程连续异常退出，点击刷新可重新加载",
+                        failedUrl,
+                    )
+                }
                 // 返回 true 表明已接管崩溃恢复，阻止系统直接杀掉宿主进程。
                 return true
             }
@@ -343,24 +416,34 @@ class WebPageHost(
         pageLifecycle?.onWebViewReady(view)
     }
 
+    private fun evaluateNavigation(request: WebNavigationRequest): WebNavigationDecision =
+        runCatching { navigationPolicy.onNavigation(request) }.getOrDefault(WebNavigationDecision.BLOCK)
+
     private fun interceptNavigation(request: WebResourceRequest): Boolean {
-        val decision = runCatching {
-            navigationPolicy.onNavigation(
-                WebNavigationRequest(
-                    url = request.url.toString(),
-                    isForMainFrame = request.isForMainFrame,
-                    isRedirect = request.isRedirect,
-                    hasGesture = request.hasGesture(),
-                ),
-            )
-        }.getOrDefault(WebNavigationDecision.BLOCK)
+        val url = request.url.toString()
+        val decision = evaluateNavigation(
+            WebNavigationRequest(
+                url = url,
+                isForMainFrame = request.isForMainFrame,
+                isRedirect = request.isRedirect,
+                hasGesture = request.hasGesture(),
+            ),
+        )
         return when (decision) {
             WebNavigationDecision.ALLOW -> false
-            WebNavigationDecision.BLOCK -> true
+            WebNavigationDecision.BLOCK -> {
+                if (request.isForMainFrame) {
+                    pageLifecycle?.onNavigationBlocked(url)
+                }
+                true
+            }
+
             WebNavigationDecision.OPEN_EXTERNAL -> {
                 openExternally(request.url)
                 true
             }
+
+            WebNavigationDecision.HANDLED -> true
         }
     }
 
@@ -393,22 +476,65 @@ class WebPageHost(
         }
     }
 
+    private fun ensureWebViewReadyForManualLoad() {
+        if (webView != null || isReleased || activity.isFinishing || activity.isDestroyed) return
+        mainHandler.removeCallbacksAndMessages(null)
+        consecutiveRendererRecoveryCount = 0
+        pendingRecoveryNotification = false
+        createWebView()
+        hostState = WebHostState.READY
+    }
+
     private fun recreateAfterRendererGone() {
-        val pendingLoad = lastLoad
+        val scheduledGeneration = loadGeneration
+        val snapshotLoad = lastLoad
         mainHandler.post {
             if (isReleased || activity.isFinishing || activity.isDestroyed) return@post
-            createWebView()
-            when (pendingLoad) {
-                is WebPageLoad.Url -> webView?.loadUrl(pendingLoad.url)
+            if (webView == null) {
+                createWebView()
+            }
+            hostState = WebHostState.READY
+            // 若在异步重建期间宿主发起了新的加载，以最新的 lastLoad 为准，避免旧恢复任务覆盖新页面。
+            val targetLoad = if (loadGeneration == scheduledGeneration) snapshotLoad else lastLoad
+            when (targetLoad) {
+                is WebPageLoad.Url -> {
+                    val decision = evaluateNavigation(
+                        WebNavigationRequest(
+                            url = targetLoad.url,
+                            isForMainFrame = true,
+                            isRedirect = false,
+                            hasGesture = false,
+                        ),
+                    )
+                    when (decision) {
+                        WebNavigationDecision.ALLOW -> webView?.loadUrl(targetLoad.url)
+                        WebNavigationDecision.BLOCK -> {
+                            pendingRecoveryNotification = false
+                            pageLifecycle?.onNavigationBlocked(targetLoad.url)
+                        }
+
+                        WebNavigationDecision.OPEN_EXTERNAL -> {
+                            pendingRecoveryNotification = false
+                            openExternally(Uri.parse(targetLoad.url))
+                        }
+
+                        WebNavigationDecision.HANDLED -> {
+                            pendingRecoveryNotification = false
+                        }
+                    }
+                }
+
                 is WebPageLoad.Html -> webView?.loadDataWithBaseURL(
-                    pendingLoad.baseUrl,
-                    pendingLoad.html,
+                    targetLoad.baseUrl,
+                    targetLoad.html,
                     "text/html",
                     "utf-8",
                     null,
                 )
 
-                null -> Unit
+                null -> {
+                    pendingRecoveryNotification = false
+                }
             }
         }
     }
@@ -475,6 +601,19 @@ class WebPageHost(
         pageLifecycle?.onFullscreenChanged(false)
         return true
     }
+
+    companion object {
+        private const val MAX_RENDERER_RECOVERY_ATTEMPTS = 3
+        const val ERROR_RENDERER_RECOVERY_EXHAUSTED = -10099
+    }
+}
+
+/** [WebPageHost] 的明确运行状态。 */
+enum class WebHostState {
+    READY,
+    RECOVERING,
+    FAILED,
+    RELEASED,
 }
 
 /** 记录最近一次加载参数，供渲染进程异常退出重建 WebView 后自动恢复。 */

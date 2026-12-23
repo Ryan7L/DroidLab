@@ -60,7 +60,10 @@ public class KnowledgeArticleActivity extends BaseActivity<KnowledgePresenter, A
 
     public static void start(Context context, ArticleBean.TagsBean tag) {
         if (tag == null) return;
-        String url = tag.getUrl();
+        startTag(context, tag.getUrl());
+    }
+
+    public static void startTag(Context context, String url) {
         if (TextUtils.isEmpty(url)) return;
         // /wxarticle/list/410/1
         // /article/list/0?cid=440

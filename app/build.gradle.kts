@@ -35,6 +35,8 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.runner)
     androidTestImplementation(libs.junit)
 
@@ -81,7 +83,8 @@ dependencies {
     implementation(libs.disklrucache)
 
     // UI & Widgets
-    implementation(libs.bundles.smart.refresh)
+    implementation(project(":refresh-layout-kernel"))
+    implementation(project(":refresh-layout-ktx"))
     implementation(libs.any.layer)
     implementation(libs.action.bar.ex)
     implementation(libs.percent.image.view)
@@ -105,12 +108,9 @@ dependencies {
     implementation(libs.heart.view)
     implementation(libs.shadow.layout)
     implementation(libs.bounce.scroll.view)
-    implementation(libs.consecutive.scroller)
 
     // Parsing & Tools
     implementation(libs.jsoup)
-    implementation(libs.readability4j)
-    implementation(libs.flexmark.all)
     implementation(libs.xlog)
     implementation(libs.ponyo.log)
     implementation(libs.ponyo.crash)

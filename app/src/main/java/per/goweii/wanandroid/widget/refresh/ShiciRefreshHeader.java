@@ -12,8 +12,6 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.scwang.smart.drawable.ProgressDrawable;
-import com.scwang.smart.refresh.classics.ArrowDrawable;
 import com.scwang.smart.refresh.layout.api.RefreshHeader;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.constant.RefreshState;
@@ -27,8 +25,8 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
     private final ImageView imageView;
     private final TextView textView;
     private int color;
-    private final ArrowDrawable arrowDrawable;
-    private final ProgressDrawable progressDrawable;
+    private final Drawable arrowDrawable;
+    private final ShiciProgressDrawable progressDrawable;
     private final Drawable successDrawable;
     private final Drawable failureDrawable;
 
@@ -82,10 +80,8 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
         textView = findViewById(R.id.tv_shici_refresh_header_content);
         imageView.animate().setInterpolator(null);
         textView.setTextColor(color);
-        arrowDrawable = new ArrowDrawable();
-        arrowDrawable.setColor(color);
-        progressDrawable = new ProgressDrawable();
-        progressDrawable.setColor(color);
+        arrowDrawable = context.getDrawable(R.drawable.ic_shici_arrow).mutate();
+        progressDrawable = new ShiciProgressDrawable();
         successDrawable = context.getDrawable(R.drawable.ic_success).mutate();
         successDrawable.setTint(color);
         failureDrawable = context.getDrawable(R.drawable.ic_failure).mutate();
@@ -105,7 +101,7 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
         this.color = color;
         textView.setTextColor(color);
         imageView.setColorFilter(color);
-        arrowDrawable.setColor(color);
+        arrowDrawable.setTint(color);
         progressDrawable.setColor(color);
         successDrawable.setTint(color);
         failureDrawable.setTint(color);
@@ -161,13 +157,14 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
                 imageView.setImageDrawable(arrowDrawable);
                 break;
             case RefreshReleased:
+            case Refreshing:
                 textView.setText(textRefreshing());
                 imageView.animate().cancel();
                 imageView.setRotation(0F);
-                imageView.setImageDrawable(progressDrawable);
+                if (imageView.getDrawable() != progressDrawable) {
+                    imageView.setImageDrawable(progressDrawable);
+                }
                 progressDrawable.start();
-                break;
-            case Refreshing:
                 break;
             case RefreshFinish:
                 imageView.animate().cancel();

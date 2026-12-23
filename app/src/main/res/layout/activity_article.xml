@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface">
 
     <per.goweii.actionbarex.ActionBarEx
         android:id="@+id/ab"
@@ -12,7 +11,7 @@
         app:ab_statusBarColor="?attr/colorSurface"
         app:ab_titleBarHeight="0dp" />
 
-    <com.donkingliang.consecutivescroller.ConsecutiveScrollerLayout
+    <per.goweii.wanandroid.feature.reader.widget.WebViewFooterLayout
         android:id="@+id/ntsl"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -20,7 +19,7 @@
         android:layout_alignParentBottom="true"
         android:overScrollMode="never">
 
-        <per.goweii.wanandroid.core.web.view.WebContainer
+        <per.goweii.wanandroid.widget.WebContainer
             android:id="@+id/wc"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
@@ -36,9 +35,9 @@
                 android:id="@+id/fl_ad_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
                 android:layout_marginTop="@dimen/margin_common"
-                android:background="?attr/colorSurface" />
+                android:background="?attr/colorSurface"
+                android:visibility="gone" />
 
         </LinearLayout>
 
@@ -90,7 +89,7 @@
 
         </LinearLayout>
 
-    </com.donkingliang.consecutivescroller.ConsecutiveScrollerLayout>
+    </per.goweii.wanandroid.feature.reader.widget.WebViewFooterLayout>
 
     <include
         android:id="@+id/activity_article_float_btn"

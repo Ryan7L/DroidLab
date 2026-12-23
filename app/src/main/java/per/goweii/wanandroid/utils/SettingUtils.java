@@ -10,7 +10,8 @@ import java.util.List;
 
 import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.core.ai.DeepSeek;
-import per.goweii.wanandroid.core.web.HostInterceptUtils;
+import per.goweii.refactory.web.policy.HostInterceptUtils;
+import per.goweii.refactory.web.policy.HostRule;
 import per.goweii.wanandroid.feature.explore.DailyNewsPlatform;
 import per.goweii.wanandroid.feature.mine.model.HostEntity;
 
@@ -145,6 +146,7 @@ public class SettingUtils {
             }
             mSPUtils.save(KEY_HOST_BLACK, gson.toJson(mHostBlack));
         }
+        syncHostInterceptRules();
     }
 
     public void setThemeMode(@NonNull ThemeMode themeMode) {
@@ -205,6 +207,7 @@ public class SettingUtils {
     public void setUrlInterceptType(int type) {
         mUrlInterceptType = type;
         mSPUtils.save(KEY_URL_INTERCEPT_TYPE, type);
+        HostInterceptUtils.setInterceptType(type);
     }
 
     public int getUrlInterceptType() {
@@ -215,6 +218,7 @@ public class SettingUtils {
         mHostWhite.clear();
         mHostWhite.addAll(hosts);
         mSPUtils.save(KEY_HOST_WHITE, new Gson().toJson(mHostWhite));
+        syncHostInterceptRules();
     }
 
     @NonNull
@@ -226,11 +230,25 @@ public class SettingUtils {
         mHostBlack.clear();
         mHostBlack.addAll(hosts);
         mSPUtils.save(KEY_HOST_BLACK, new Gson().toJson(mHostBlack));
+        syncHostInterceptRules();
     }
 
     @NonNull
     public List<HostEntity> getHostBlackIntercept() {
         return mHostBlack;
+    }
+
+    private void syncHostInterceptRules() {
+        HostInterceptUtils.setInterceptType(mUrlInterceptType);
+        List<HostRule> whiteRules = new ArrayList<>(mHostWhite.size());
+        for (HostEntity entity : mHostWhite) {
+            whiteRules.add(new HostRule(entity.getHost(), entity.isEnable()));
+        }
+        List<HostRule> blackRules = new ArrayList<>(mHostBlack.size());
+        for (HostEntity entity : mHostBlack) {
+            blackRules.add(new HostRule(entity.getHost(), entity.isEnable()));
+        }
+        HostInterceptUtils.updateRules(whiteRules, blackRules);
     }
 
     public void setSearchHistoryMaxCount(int count) {

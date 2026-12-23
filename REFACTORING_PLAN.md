@@ -2,7 +2,7 @@
 
 > **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3（Phase 5 独立验证）+ 全面生命周期感知。
 >
-> **当前总进度**：✅ **Phase 0 ~ Phase 2 全部完成并编译验证通过** ｜ ⏳ 下一阶段：**Phase 3（`feature/question` 全链路试点 + BRVAH 4 公共文章组件）**
+> **当前总进度**：✅ **Phase 0 ~ Phase 3 全部完成** ｜ 🔄 **Phase 4 进行中（Step 4.14 Web/Reader、问答阅读模式、掘金恢复与旧 `core/web` 全量清除已提前完成，待从 Wave 1 Step 4.1 `feature/navigation` 启动）**
 
 ---
 
@@ -21,6 +21,10 @@
    - **单页按需开启**：已移除 `ActionBarEx`、改用 `MaterialToolbar` 或全屏自定义顶栏的新页面，重写 `enableEdgeToEdgeByDefault = true`，在 `applyInsets()` 中显式适配 `statusBars` / `navigationBars` / `ime` 并按当前皮肤顶栏亮度配置 `SystemBarStyle`。
    - **自定义底栏/全屏页**：如 `MainActivity`、`WebActivity`、`ScanActivity` 等重写 `applyDefaultBottomSystemBarInset = false`，将底部安全边距加在具体底栏或内容容器上。
    - **终态切换**：待 Phase 6 全面替换掉 `ActionBarEx` 后，再将新 `BaseActivity.enableEdgeToEdgeByDefault` 统一切换为 `true`。
+6. **本地刷新库统一承担刷新与加载更多（保留当前样式）**：
+   - 在 Phase 3 起始即以本地自研 Kotlin 模块 `:refresh-layout-kernel` + `:refresh-layout-ktx` 替换远程 `com.scwang.smart:refresh-*:2.0.3`。
+   - 所有重构后的分页列表页，**下拉刷新与上拉加载更多统一由本地 `SmartRefreshLayout` + `:refresh-layout-ktx` 承担**；BRVAH 4 仅负责列表项渲染、`DiffUtil` 局部刷新与可选 Header/Footer 组合，不再使用 BRVAH 2/4 的加载更多机制。
+   - 刷新头、加载更多底栏的交互状态机与协程绑定方式可参考 `F:\AndroidProj\WanAndroid`，但**视觉样式严格保留 DroidLab 现有主题风格**（沿用 `ShiciRefreshHeader` 样式及 `layout_brvah_load_more` 的简洁风格与 5 套皮肤语义色，不引入 `WanAndroid` 的 Material 3 视觉改版）。
 
 ---
 
@@ -52,9 +56,9 @@ flowchart TD
 
 ### 模块结构
 - [x] `:app`：主应用模块（含旧 `per.goweii.wanandroid.*` 与新底座 `per.goweii.refactory.*`，渐进迁移完成后统一收口）
-- [x] `:refresh-layout-kernel`：纯 Kotlin 刷新布局内核（已导入并迁移 `rules.keep`，待 Phase 4 迁移旧 SmartRefreshLayout 时接入 `:app`）
-- [x] `:refresh-layout-ktx`：刷新布局协程/Flow 扩展（已导入并迁移 `rules.keep`，待接入 `:app`）
-- [x] `:web-core`：现代 WebView 与阅读模式核心模块（已导入、迁移 `rules.keep` 并接入 `:app`，供 `per.goweii.refactory.web.wan.*` 使用）
+- [x] `:refresh-layout-kernel`：纯 Kotlin 刷新布局内核（已导入并迁移 `rules.keep`，在 Phase 3 Step 3.0 接入 `:app` 并替换远程 `smart-refresh`）
+- [x] `:refresh-layout-ktx`：刷新布局协程/Flow 扩展（已导入并迁移 `rules.keep`，在 Phase 3 Step 3.0 接入 `:app`）
+- [x] `:web-core`：现代 WebView 与阅读模式核心模块（已导入、迁移 `rules.keep` 并接入 `:app`，供 `per.goweii.refactory.web.*` 使用；旧 `core/web` 及冗余 `readability4j`/`flexmark-all` 依赖已彻底清除）
 
 ---
 
@@ -99,24 +103,33 @@ flowchart TD
 
 ---
 
-## 六、Phase 3：单模块全链路试点（`feature/question` + BRVAH 4 公共文章组件）⏳（待执行）
+## 六、Phase 3：本地刷新库切换 + 单模块全链路试点（`feature/question` + BRVAH 4 公共文章组件）✅（已完成）
 
-> **目标**：以最小纯 Kotlin 模块（`feature/question`，4 个文件、1 个 Presenter）跑通完整新架构样板，并沉淀全项目复用的 **BRVAH 4** 文章列表组件。
+> **目标**：先将刷新组件切换为本地 `:refresh-layout-kernel` + `:refresh-layout-ktx` 并沉淀保留现有样式的统一刷新/加载更多底座，再以最小纯 Kotlin 模块（`feature/question`，4 个文件、1 个 Presenter）跑通完整新架构样板与全项目复用的 **BRVAH 4** 文章列表组件。
 
-- [ ] **Step 3.1 问答仓库与共享收藏能力**
+- [x] **Step 3.0 接入本地刷新库（`:refresh-layout-kernel` + `:refresh-layout-ktx`）并保留当前样式**
+  - 在 `app/build.gradle.kts` 移除 `libs.bundles.smart.refresh`，接入 `project(":refresh-layout-kernel")` 与 `project(":refresh-layout-ktx")`，同步清理 `gradle/libs.versions.toml` 中的远程 `smart-refresh-*` 坐标与 bundle。
+  - **保持当前刷新头样式不变**：调整 `ShiciRefreshHeader.java`，将原远程 `refresh-header-classics` 的 `ArrowDrawable` / `ProgressDrawable` 替换为本地同等视觉实现，不改变现有布局（`layout_shici_refresh_header.xml`）、诗词文案与主题着色。
+  - **新增保留当前样式的加载更多底栏**：参考 `F:\AndroidProj\WanAndroid` 中 `WanRefreshFooter.kt` 的状态机与失败点击重试逻辑，但**视觉严格对齐 DroidLab 现有 `layout_brvah_load_more.xml`**（高度 `@dimen/button_height`、`progressBarStyleSmall`、`TextAppearance.DroidLab.Label.Muted`、`?android:attr/colorBackground` 及已有的 6 语言词条），实现通用 `RefreshFooter`（如 `DroidLabRefreshFooter`）。
+  - 在 Jetpack App Startup DAG 中拆分/完善 `RefreshLayoutInitializer`（参考 `WanAndroid`），全局注册 `ShiciRefreshHeader` 与 `DroidLabRefreshFooter`（注意不破坏尚未迁移的旧页面默认 `enableLoadMore = false` 行为）。
+  - 适配本地 Kotlin `OnMultiListener` 的非空签名（修复 `SimpleOnMultiListener.java`、`BookFragment.kt`、`BookmarkFragment.kt` 等，并验证现有旧页面编译与下拉/二楼交互正常）。
+- [x] **Step 3.1 问答仓库、共享收藏能力与双向事件桥接**
   - 在 `per.goweii.refactory.data.repository` 中新增 `ArticleRepository`（复用 `WanApi.getWendaList` / `collectArticle` / `uncollectArticle` + `AppEventBus.tryPost(AppEvent.ArticleCollectChanged)`），纳入 `AppContainer`。
-- [ ] **Step 3.2 BRVAH 4 公共文章列表适配器**
-  - 新增基于 `com.chad.library.adapter4.BaseQuickAdapter<ArticleModel, QuickViewHolder>` + `DiffUtil` + `QuickAdapterHelper`（加载更多/空态）的公共 `ArticleListAdapter`。
+  - 升级 `LegacyEventBridge` 为**双向桥接**（增加防循环重入保护）：同时监听旧 EventBus 的 `CollectionEvent` / `LoginEvent` 转发给 `AppEventBus`，确保旧页面（`ArticleActivity` / `HomeFragment` / `AuthActivity`）中的收藏与登录变更能实时同步到新 MVVM 页面。
+- [x] **Step 3.2 BRVAH 4 公共文章列表适配器**
+  - 新增基于 `com.chad.library.adapter4.BaseQuickAdapter<ArticleModel, ViewBindingViewHolder<RvItemArticleBinding>>`（内置 `DiffUtil.ItemCallback<ArticleModel>` 与收藏局部 Payload）的公共 `ArticleListAdapter`。
+  - **严格保留现有 `rv_item_article.xml` 样式与点击交互**（为 `UrlOpenUtils` 补 `with(ArticleModel)` 重载）；**不包含 BRVAH 加载更多**（加载更多统一交由 `SmartRefreshLayout` 承担）。
   - 与旧 BRVAH 2 `ArticleAdapter.java` 包名天然隔离并存，供后续 6+ 个文章列表页直接复用。
-- [ ] **Step 3.3 重构 `feature/question`**
-  - 新增 `QuestionUiState` + `QuestionViewModel`（继承 `BaseViewModel`，`StateFlow` 驱动列表/刷新/分页/局部收藏更新，订阅 `AppEventBus` 的 `ArticleCollectChanged` & `AuthStateChanged`）。
-  - 改造 `QuestionFragment` 继承 `BaseBindingFragment<FragmentQuestionBinding>`，使用 `collectWhenStarted` 与 `ArticleListAdapter`。
+- [x] **Step 3.3 重构 `feature/question`**
+  - 新增 `QuestionUiState` + `QuestionViewModel`（继承 `BaseViewModel`，`StateFlow` 驱动列表/首屏加载/刷新/分页/局部收藏更新，订阅 `AppEventBus` 的 `ArticleCollectChanged` & `AuthStateChanged`）。
+  - 改造 `QuestionFragment` 继承 `BaseBindingFragment<FragmentQuestionBinding>`，保留 `@JvmStatic fun create()` 与 `RvScrollTopUtils.ScrollTop` 实现，使用 `collectWhenStarted` + `ArticleListAdapter`。
+  - **刷新与加载更多全面接入本地 `SmartRefreshLayout` + `:refresh-layout-ktx`**（参考 `WanAndroid` 结合 `bindPageRequests` 或状态对账模式），并配置 `srlFooterInsetStart`（适配 `MainFragment` 底部浮层栏高度）避免底部加载更多被底栏遮挡。
   - 删除 `QuestionPresenter.kt`、`QuestionView.kt`、`QuestionRequest.kt`。
-- [ ] **Step 3.4 试点验收**：编译通过；真机验证问答 Tab 列表加载、刷新、分页、收藏同步（与旧页面互通）、双击置顶全部正常。
+- [x] **Step 3.4 试点验收**：补齐 `ShiciRefreshHeader` 刷新中旋转动画（`ShiciProgressDrawable`）并对齐 `QuestionUiState` 架构设计；`:app:assemblePerDebug`、`comDebug` 全量编译与单元测试（`RefreshLayoutTest`、`LegacyEventBridgeTest`、`QuestionViewModelTest`、`QuestionTabSmokeTest` 等）全部通过，并已完成装机运行验证。
 
 ---
 
-## 七、Phase 4：按业务模块 3 波次渐进迁移（+ B 类辅助类淘汰）⏳（待执行）
+## 七、Phase 4：按业务模块 3 波次渐进迁移（+ B 类辅助类淘汰）🔄（进行中）
 
 > 每完成 1~2 个 Step 即执行全量编译与冒烟验证，确保随时可回滚、零积压风险。
 
@@ -137,14 +150,16 @@ flowchart TD
 - [ ] **Step 4.9 `feature/mine` 批次 A（个人主页 & 积分）**：`MineFragment`（复用 `AppContainer.mineRepository`）、`UserInfoActivity`、`CoinActivity`、`CoinRankActivity` + BRVAH 4。
 - [ ] **Step 4.10 `feature/mine` 批次 B（收藏 & 我的分享）**：`CollectionActivity`、`CollectionArticleFragment`、`CollectionLinkFragment`、`MineShareActivity` + BRVAH 4。
 - [ ] **Step 4.11 `feature/mine` 批次 C（阅读记录 & 稍后阅读 & 站内消息）**：`ReadLaterActivity`、`ReadRecordActivity`、`MessageActivity`（全面切到 `ReadLaterRepository` / `ReadRecordRepository` 的 Room `Flow`，删除 `ReadLaterExecutor` / `ReadRecordExecutor` / `DbExecutor`）。
-- [ ] **Step 4.12 `feature/mine` 批次 D（设置 & 关于 & 拦截配置 & 语言）**：`SettingActivity`、`AiSettingActivity`、`AboutActivity`、`AboutMeActivity`、`OpenActivity`、`HostInterruptActivity`（切换至 `refactory/web/wan/policy/HostInterceptUtils`）、`LanguageActivity`。
-- [ ] **Step 4.13 `feature/main` 批次 A（主框架 & 广场 & 书签 & 发布分享）**：`MainActivity`、`MainFragment`、`KnowledgeNavigationFragment`、`UserArticleFragment`、`BookmarkFragment`、`ShareArticleActivity`、`ArticleListActivity`。
-- [ ] **Step 4.14 `feature/main` 批次 B（文章阅读 & WebView）**：基于已导入的 `:web-core` + `refactory/web/wan/*` 重构 `ArticleActivity`、`WebActivity`，接入 `WanReaderRepository`、`ReadLaterRepository`、`ReadRecordRepository`。
-- [ ] **Step 4.15 `feature/main` 批次 C（启动 & 路由 & 刷新库切换 & 下载 & 扫码）**：
-  - 在 `:app` 接入已导入的 `:refresh-layout-kernel` + `:refresh-layout-ktx`，移除旧 `com.scwang.smart:refresh-*:2.0.3`。
+- [ ] **Step 4.12 `feature/mine` 批次 D（设置 & 关于 & 拦截配置 & 语言）**：`SettingActivity`、`AiSettingActivity`、`AboutActivity`、`AboutMeActivity`、`OpenActivity`、`HostInterruptActivity`（`HostInterceptUtils` 已提前统一至 `per.goweii.refactory.web.policy.HostInterceptUtils`）、`LanguageActivity`。
+- [ ] **Step 4.13 `feature/main` 批次 A（主框架 & 广场 & 书签 & 发布分享）**：`MainActivity`、`MainFragment`、`KnowledgeNavigationFragment`、`UserArticleFragment`、`BookmarkFragment`、`ArticleListActivity`（`ShareArticleActivity` 与 `WebDialogPagerAdapter` 已提前转 Kotlin 并切至 `:web-core` `WebPageHost`）。
+- [x] **Step 4.14 `feature/main` 批次 B（文章阅读 & WebView — 老版 UI 外壳 + `:web-core` 新内核 + 彻底清除旧 `core/web`）**：
+  - [WebActivity](app/src/main/java/per/goweii/wanandroid/feature/web/WebActivity.kt) & [WebViewModel](app/src/main/java/per/goweii/wanandroid/feature/web/WebViewModel.kt)：保留老版 UI 外壳，底层全面切换至 `:web-core` `WebPageHost` + `WanNavigationPolicy` + `WanCookieBridge` + `Material3WebThemeSource`；新增地址栏与 `WebMenuDialog` 阅读模式双向开关（支持从阅读页切回防叠栈）、修复「回到首页」逻辑与反馈、将「回到顶部」升级为平滑滚动（兼容 SPA 内部滚动容器与原生动画兜底）。
+  - [ReaderActivity](app/src/main/java/per/goweii/wanandroid/feature/reader/ReaderActivity.kt) & [ReaderViewModel](app/src/main/java/per/goweii/wanandroid/feature/reader/ReaderViewModel.kt)：以自研零依赖 `WebViewFooterLayout` 替代 `ConsecutiveScrollerLayout` 保留底部 Banner，补齐 5 套皮肤 + 日/夜主题 WCAG 对比度适配、问答专属渐进式阅读模式（独立于 `:web-core` 放在 App 层 `reader/discussion/`，支持局部重试、回答数追踪与回答 ID 锚点恢复）、掘金 `/post/` 首次打开 DOM 正文恢复与会话隔离缓存落盘，以及 50+ 项 JVM 单元测试保护。
+  - **包结构收口与旧 `core/web` 彻底退场**：优化 `per.goweii.refactory.web` 分包（`policy/`、`reader/`、`reader/discussion/`、`reader/rules/`、`reader/site/`、`state/`、`theme/`）；将 `WebContainer` 迁至 `per.goweii.wanandroid.widget`，将 `HostInterceptUtils`、`TtsPlayable`、`ShareArticleActivity`、`WebDialogPagerAdapter` 全部迁离旧实现，移除废弃 `ReadingModeManager`/`HtmlCacheManager` 预加载，彻底删除全部 22 个旧 `core/web` 文件及无用的 `readability4j` / `flexmark-all` 依赖。
+- [ ] **Step 4.15 `feature/main` 批次 C（启动 & 路由 & 下载 & 扫码 & 辅助类清理）**：
   - `SplashActivity`、`RouterActivity`、`ScanActivity`（替换旧 `PictureSelector` 为 Activity Result `PickVisualMedia`）。
   - `DownloadDialog`：使用 OkHttp + 协程流式下载替换 `RxDownload`。
-  - 清理 B 类退役辅助类（`RvConfigUtils`、`ArticleDiffCallback`、`SmartRefreshUtils`、`MultiStateUtils` 等）。
+  - 清理已无引用的 B 类退役辅助类与旧加载更多视图（`RvConfigUtils`、`ArticleDiffCallback`、`SmartRefreshUtils`、`BravhLoadMoreView`、`SimpleOnMultiListener`、`MultiStateUtils` 等）。
 
 ---
 
@@ -182,7 +197,7 @@ flowchart TD
 | **Phase 0** | AGP 9.5 + KSP + ViewBinding + XXPermissions + 主题/皮肤/多语言 + 生命周期基础清理 | ✅ 已完成 |
 | **Phase 1** | 依赖升级 + SDK 37 Edge-to-Edge 适配 + 清理 20 个死代码 + 导入 3 个自研模块 & `rules.keep` | ✅ 已完成 |
 | **Phase 2** | `per/goweii/refactory` 底座修复 + 手动 DI `AppContainer` + 统一 `PersistentCookieJar` + Room Flow 仓库 + Jetpack App Startup | ✅ 已完成 |
-| **Phase 3** | `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ⏳ 待执行 |
-| **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 接入 `:web-core` / `:refresh-layout-*` | ⏳ 待执行 |
+| **Phase 3** | 切换本地刷新库（刷新+加载更多一体化）+ `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ✅ 已完成 |
+| **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Step 4.14 与旧 `core/web` 清理已提前完成） | 🔄 进行中（待启动 Wave 1） |
 | **Phase 5** | Glide → Coil 3 独立专场迁移与逐场景真机验证 | ⏳ 待执行 |
 | **Phase 6** | 旧框架退场 + 包结构收口 + D 类工具类 Kotlin 化 + 去 Jetifier（可选）+ 单元测试 | ⏳ 待执行 |

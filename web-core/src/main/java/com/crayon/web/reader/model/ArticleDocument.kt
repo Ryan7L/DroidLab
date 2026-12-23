@@ -31,7 +31,12 @@ data class ArticleDocument(
     val plainText: String,
     val headings: List<ArticleHeading>,
     val meta: ExtractionMeta,
-)
+    val imageUrls: List<String> = emptyList(),
+) {
+    /** 正文首张可用图片（供分享卡片、朗读通知封面等直接复用，避免主线程二次解析 HTML）。 */
+    val coverUrl: String?
+        get() = imageUrls.firstOrNull()
+}
 
 /**
  * 正文提取元数据，用于缓存失效判断与提取质量诊断。

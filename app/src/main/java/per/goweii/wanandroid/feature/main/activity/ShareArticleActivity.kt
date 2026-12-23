@@ -1,202 +1,171 @@
-package per.goweii.wanandroid.feature.main.activity;
+package per.goweii.wanandroid.feature.main.activity
 
-import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
-import android.text.Editable;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.View;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
-import per.goweii.wanandroid.core.base.BaseActivity;
-import per.goweii.wanandroid.core.ui.toast.ToastMaker;
-import per.goweii.wanandroid.core.util.InputMethodUtils;
-import per.goweii.wanandroid.core.util.LogUtils;
-import per.goweii.wanandroid.core.util.listener.OnClickListener2;
-import per.goweii.wanandroid.core.util.listener.SimpleTextWatcher;
-import per.goweii.rxhttp.request.base.BaseBean;
-import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.core.web.WebHolder;
-import per.goweii.wanandroid.databinding.ActivityShareArticleBinding;
-import per.goweii.wanandroid.feature.main.presenter.ShareArticlePresenter;
-import per.goweii.wanandroid.feature.main.view.ShareArticleView;
-import per.goweii.wanandroid.utils.UrlOpenUtils;
-import per.goweii.wanandroid.utils.UserUtils;
+import android.content.Context
+import android.content.Intent
+import android.text.Editable
+import android.view.LayoutInflater
+import android.view.View
+import androidx.core.net.toUri
+import com.crayon.web.browser.WebNavigationPolicy
+import com.crayon.web.browser.WebPageHost
+import com.crayon.web.browser.WebPageLifecycle
+import com.crayon.web.browser.WebViewConfig
+import per.goweii.refactory.web.theme.Material3WebThemeSource
+import per.goweii.rxhttp.request.base.BaseBean
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.base.BaseActivity
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.InputMethodUtils
+import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.util.listener.OnClickListener2
+import per.goweii.wanandroid.core.util.listener.SimpleTextWatcher
+import per.goweii.wanandroid.databinding.ActivityShareArticleBinding
+import per.goweii.wanandroid.feature.main.presenter.ShareArticlePresenter
+import per.goweii.wanandroid.feature.main.view.ShareArticleView
+import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.utils.UserUtils
 
 /**
- * @author CuiZhen
- * @date 2019/5/17
- * GitHub: https://github.com/goweii
+ * 分享文章到广场页（使用 `:web-core` [WebPageHost] 自动抓取链接标题）。
  */
-public class ShareArticleActivity extends BaseActivity<ShareArticlePresenter, ActivityShareArticleBinding> implements ShareArticleView {
+class ShareArticleActivity :
+    BaseActivity<ShareArticlePresenter, ActivityShareArticleBinding>(),
+    ShareArticleView {
 
-    private static final String TAG = ShareArticleActivity.class.getSimpleName();
+    private var webPageHost: WebPageHost? = null
 
-    private WebHolder mWebHolder;
+    override fun initViewBinding(inflater: LayoutInflater): ActivityShareArticleBinding =
+        ActivityShareArticleBinding.inflate(inflater)
 
-    public static void start(Context context) {
-        start(context, "");
-    }
+    override fun initPresenter(): ShareArticlePresenter = ShareArticlePresenter()
 
-    public static void start(Context context, String link) {
-        start(context, "", link);
-    }
-
-    public static void start(Context context, String title, String link) {
-        if (!UserUtils.getInstance().doIfLogin(context)) {
-            return;
-        }
-        Intent intent = new Intent(context, ShareArticleActivity.class);
-        intent.putExtra("title", title);
-        intent.putExtra("link", link);
-        context.startActivity(intent);
-    }
-
-    @Nullable
-    @Override
-    protected ActivityShareArticleBinding initViewBinding(@NonNull LayoutInflater inflater) {
-        return ActivityShareArticleBinding.inflate(inflater);
-    }
-
-    @Nullable
-    @Override
-    protected ShareArticlePresenter initPresenter() {
-        return new ShareArticlePresenter();
-    }
-
-    @Override
-    protected void initView() {
-        binding.tvOpen.setOnClickListener(this);
-        binding.tvRefresh.setOnClickListener(this);
-        binding.tvShare.setOnClickListener(new OnClickListener2() {
-            @Override
-            public void onClick2(View v) {
-                String title = binding.etTitle.getText().toString();
-                if (TextUtils.isEmpty(title)) {
-                    binding.etTitle.requestFocus();
-                    return;
+    override fun initView() {
+        binding.tvOpen.setOnClickListener(this)
+        binding.tvRefresh.setOnClickListener(this)
+        binding.tvShare.setOnClickListener(object : OnClickListener2() {
+            override fun onClick2(v: View) {
+                val title = binding.etTitle.text.toString()
+                if (title.isEmpty()) {
+                    binding.etTitle.requestFocus()
+                    return
                 }
-                String link = binding.etLink.getText().toString();
-                if (TextUtils.isEmpty(link)) {
-                    binding.etLink.requestFocus();
-                    return;
+                val link = binding.etLink.text.toString()
+                if (link.isEmpty()) {
+                    binding.etLink.requestFocus()
+                    return
                 }
-                InputMethodUtils.hide(binding.etLink);
-                presenter.shareArticle(title, link);
+                InputMethodUtils.hide(binding.etLink)
+                presenter.shareArticle(title, link)
             }
-        });
-        String link = getIntent().getStringExtra("link");
-        if (!TextUtils.isEmpty(link)) {
-            binding.etLink.setText(link);
+        })
+        val link = intent.getStringExtra("link").orEmpty()
+        if (link.isNotEmpty()) {
+            binding.etLink.setText(link)
         }
-        String title = getIntent().getStringExtra("title");
-        if (TextUtils.isEmpty(title)) {
-            refreshTitle(link);
+        val title = intent.getStringExtra("title").orEmpty()
+        if (title.isEmpty()) {
+            refreshTitle(link)
         } else {
-            resetTitle(title);
+            resetTitle(title)
         }
-        binding.etLink.addTextChangedListener(new SimpleTextWatcher() {
-            @Override
-            public void afterTextChanged(Editable s) {
-                refreshTitle(s.toString());
+        binding.etLink.addTextChangedListener(object : SimpleTextWatcher() {
+            override fun afterTextChanged(s: Editable) {
+                refreshTitle(s.toString())
             }
-        });
+        })
     }
 
-    @Override
-    protected void loadData() {
+    override fun loadData() = Unit
+
+    override fun onDestroy() {
+        webPageHost?.release()
+        webPageHost = null
+        super.onDestroy()
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (mWebHolder != null) {
-            mWebHolder.onResume();
-        }
+    private fun isCorrectUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        val uri = runCatching { url.trim().toUri() }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "https" && scheme != "http") return false
+        return !uri.host.isNullOrBlank()
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (mWebHolder != null) {
-            mWebHolder.onPause();
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (mWebHolder != null) {
-            mWebHolder.onDestroy(true);
-        }
-    }
-
-    private boolean isCorrectUrl(String url) {
-        if (TextUtils.isEmpty(url)) return false;
-        Uri uri = Uri.parse(url);
-        if (uri == null) return false;
-        String scheme = uri.getScheme();
-        if (!TextUtils.equals(scheme, "https") && !TextUtils.equals(scheme, "http")) return false;
-        return !TextUtils.isEmpty(uri.getHost());
-    }
-
-    private void refreshTitle(String url) {
-        LogUtils.i(TAG, "refreshTitle=" + url);
-        if (mWebHolder != null) {
-            mWebHolder.stopLoading();
-        }
+    private fun refreshTitle(url: String?) {
+        LogUtils.i(TAG, "refreshTitle=$url")
+        webPageHost?.stopLoading()
         if (!isCorrectUrl(url)) {
-            resetTitle("");
-            return;
+            resetTitle("")
+            return
         }
-        if (mWebHolder == null) {
-            mWebHolder = WebHolder.with(this, binding.wc)
-                    .setOnPageTitleCallback(new WebHolder.OnPageTitleCallback() {
-                        @Override
-                        public void onReceivedTitle(@NonNull String title) {
-                            resetTitle(title);
-                        }
-                    })
-                    .loadUrl(url);
-        } else {
-            mWebHolder.loadUrl(url);
+        val targetUrl = url!!.trim()
+        val host = webPageHost ?: WebPageHost(
+            activity = this,
+            container = binding.wc,
+            config = WebViewConfig.browser(),
+            themeSource = Material3WebThemeSource(),
+            navigationPolicy = WebNavigationPolicy.HTTP_ONLY,
+            pageLifecycle = object : WebPageLifecycle {
+                override fun onTitleChanged(title: String) {
+                    if (title.isNotBlank()) {
+                        resetTitle(title)
+                    }
+                }
+            },
+        ).also {
+            it.attachTo(this)
+            webPageHost = it
+        }
+        host.loadUrl(targetUrl)
+    }
+
+    private fun resetTitle(title: String) {
+        if (isFinishing || isDestroyed) return
+        if (binding.etTitle.text.toString() == title) return
+        binding.etTitle.setText(title)
+        binding.etTitle.setSelection(title.length)
+    }
+
+    override fun onClick2(v: View) {
+        when (v.id) {
+            R.id.tv_refresh -> refreshTitle(binding.etLink.text.toString())
+            R.id.tv_open -> {
+                UrlOpenUtils.with(binding.etLink.text.toString())
+                    .title(binding.etTitle.text.toString())
+                    .open(context)
+            }
         }
     }
 
-    private void resetTitle(String title) {
-        if (binding.etTitle == null) {
-            return;
-        }
-        if (TextUtils.equals(binding.etTitle.getText().toString(), title)) {
-            return;
-        }
-        binding.etTitle.setText(title);
-        binding.etTitle.setSelection(title.length());
+    override fun shareArticleSuccess(code: Int, data: BaseBean?) {
+        finish()
     }
 
-    @Override
-    protected void onClick2(View v) {
-        int id = v.getId();
-        if (id == R.id.tv_refresh) {
-                refreshTitle(binding.etLink.getText().toString());
-        } else if (id == R.id.tv_open) {
-                UrlOpenUtils.Companion
-                        .with(binding.etLink.getText().toString())
-                        .title(binding.etTitle.getText().toString())
-                        .open(getContext());
+    override fun shareArticleFailed(code: Int, msg: String?) {
+        ToastMaker.showShort(msg)
+    }
+
+    companion object {
+        private val TAG = ShareArticleActivity::class.java.simpleName
+
+        @JvmStatic
+        fun start(context: Context) {
+            start(context, "", "")
         }
-    }
 
-    @Override
-    public void shareArticleSuccess(int code, BaseBean data) {
-        finish();
-    }
+        @JvmStatic
+        fun start(context: Context, link: String) {
+            start(context, "", link)
+        }
 
-    @Override
-    public void shareArticleFailed(int code, String msg) {
-        ToastMaker.showShort(msg);
+        @JvmStatic
+        fun start(context: Context, title: String, link: String) {
+            if (!UserUtils.getInstance().doIfLogin(context)) return
+            val intent = Intent(context, ShareArticleActivity::class.java).apply {
+                putExtra("title", title)
+                putExtra("link", link)
+            }
+            context.startActivity(intent)
+        }
     }
 }

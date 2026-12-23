@@ -116,6 +116,10 @@ class ReaderPipeline(
                     )
                 }
             }
+            val imageUrls = sanitizedBody.select("img[src]")
+                .mapNotNull { it.attr("src").trim().takeIf { src -> ContentUtils.isHttpOrHttps(src) } }
+                .distinct()
+                .take(MAX_DERIVED_IMAGES)
             val document = ArticleDocument(
                 id = ContentUtils.sha256Hex(page.finalUrl),
                 sourceUrl = page.requestedUrl.ifBlank { page.finalUrl },
@@ -139,6 +143,7 @@ class ReaderPipeline(
                     ruleSetVersion = ruleSetVersion,
                     diagnostics = diagnostics.toMap(),
                 ),
+                imageUrls = imageUrls,
             )
             return ReaderResult.Success(document)
         }
@@ -161,5 +166,8 @@ class ReaderPipeline(
 
         /** 清洗后最终纯文本的默认最小字数门槛（站点规则可通过 `qualityConfig` 覆写）。 */
         const val MIN_FINAL_TEXT_LENGTH = 100
+
+        /** 随正文提取顺便派生的最大图片 URL 数量。 */
+        private const val MAX_DERIVED_IMAGES = 12
     }
 }

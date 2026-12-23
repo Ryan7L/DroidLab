@@ -13,7 +13,7 @@
         style="@style/ActionBar"
         app:ab_titleBarLayout="@layout/action_bar_web" />
 
-    <per.goweii.wanandroid.core.web.view.WebContainer
+    <per.goweii.wanandroid.widget.WebContainer
         android:id="@+id/wc"
         android:layout_width="match_parent"
         android:layout_height="0dp"

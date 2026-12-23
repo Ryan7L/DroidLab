@@ -28,6 +28,7 @@ import com.chad.library.adapter.base.entity.MultiItemEntity;
 import com.scwang.smart.refresh.layout.api.RefreshHeader;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.constant.RefreshState;
+import com.scwang.smart.refresh.layout.simple.SimpleMultiListener;
 import com.youth.banner.Banner;
 import com.youth.banner.BannerConfig;
 import com.youth.banner.Transformer;
@@ -91,7 +92,6 @@ import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.utils.UrlOpenUtils;
 import per.goweii.wanandroid.widget.CollectView;
 import per.goweii.wanandroid.widget.refresh.ShiciRefreshHeader;
-import per.goweii.wanandroid.widget.refresh.SimpleOnMultiListener;
 
 /**
  * @author CuiZhen
@@ -418,7 +418,7 @@ public class HomeFragment extends BaseFragment<HomePresenter, FragmentHomeBindin
                 return null;
             }
         });
-        binding.srl.setOnMultiListener(new SimpleOnMultiListener() {
+        binding.srl.setOnMultiListener(new SimpleMultiListener() {
             private boolean isSecondFloor = false;
 
             @Override

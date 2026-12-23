@@ -43,7 +43,6 @@ disklrucache = "2.0.2"
 # UI & Widgets
 bravh = "2.9.50"
 bravh4 = "4.4.2"
-smartRefreshLayout = "2.0.3"
 anyLayer = "5.0.0-alpha02"
 actionBarEx = "3.3.0"
 percentImageView = "1.0.2"
@@ -63,12 +62,9 @@ lazyfragment = "1.1.2"
 heartView = "1.0.0"
 shadowLayout = "3.4.5"
 bounceScrollView = "1.5-androidx"
-consecutiveScroller = "4.6.4"
 
 # Parsing & Tools
 jsoup = "1.24.1"
-readability4j = "1.0.8"
-flexmark = "0.64.8"
 xlog = "1.11.1"
 ponyo = "1.0.0"
 codex = "1.0.0"
@@ -140,10 +136,6 @@ disklrucache = { module = "com.jakewharton:disklrucache", version.ref = "disklru
 # UI & Widgets
 bravh = { module = "com.github.CymChad:BaseRecyclerViewAdapterHelper", version.ref = "bravh" }
 bravh4 = { module = "io.github.cymchad:BaseRecyclerViewAdapterHelper4", version.ref = "bravh4" }
-smart-refresh-kernel = { module = "com.scwang.smart:refresh-layout-kernel", version.ref = "smartRefreshLayout" }
-smart-refresh-header-classics = { module = "com.scwang.smart:refresh-header-classics", version.ref = "smartRefreshLayout" }
-smart-refresh-header-two-level = { module = "com.scwang.smart:refresh-header-two-level", version.ref = "smartRefreshLayout" }
-smart-refresh-footer-classics = { module = "com.scwang.smart:refresh-footer-classics", version.ref = "smartRefreshLayout" }
 any-layer = { module = "com.github.goweii:AnyLayer", version.ref = "anyLayer" }
 action-bar-ex = { module = "com.github.goweii:ActionBarEx", version.ref = "actionBarEx" }
 percent-image-view = { module = "com.github.goweii:PercentImageView", version.ref = "percentImageView" }
@@ -163,12 +155,9 @@ lazyfragment = { module = "com.github.goweii.LazyFragment:lazyfragment", version
 heart-view = { module = "com.github.goweii:HeartView", version.ref = "heartView" }
 shadow-layout = { module = "com.github.lihangleo2:ShadowLayout", version.ref = "shadowLayout" }
 bounce-scroll-view = { module = "com.github.woxingxiao:BounceScrollView", version.ref = "bounceScrollView" }
-consecutive-scroller = { module = "com.github.donkingliang:ConsecutiveScroller", version.ref = "consecutiveScroller" }
 
 # Parsing & Tools
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
-readability4j = { module = "net.dankito.readability4j:readability4j", version.ref = "readability4j" }
-flexmark-all = { module = "com.vladsch.flexmark:flexmark-all", version.ref = "flexmark" }
 xlog = { module = "com.elvishew:xlog", version.ref = "xlog" }
 ponyo-log = { module = "per.goweii.ponyo:ponyo-log", version.ref = "ponyo" }
 ponyo-crash = { module = "per.goweii.ponyo:ponyo-crash", version.ref = "ponyo" }
@@ -203,12 +192,6 @@ codex = [
     "codex-decorator-frozen",
     "codex-decorator-vibrate",
     "codex-processor-zxing",
-]
-smart-refresh = [
-    "smart-refresh-kernel",
-    "smart-refresh-header-classics",
-    "smart-refresh-header-two-level",
-    "smart-refresh-footer-classics",
 ]
 
 [plugins]

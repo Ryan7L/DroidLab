@@ -15,7 +15,7 @@ import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.widget.SwipeLayout;
 import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.core.web.HostInterceptUtils;
+import per.goweii.refactory.web.policy.HostInterceptUtils;
 import per.goweii.wanandroid.feature.mine.activity.HostInterruptActivity;
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity;
 import per.goweii.wanandroid.utils.SettingUtils;
@@ -69,9 +69,12 @@ public class WebMenuDialog {
                                         listener.onOpenInBrowser();
                                 } else if (id == R.id.dialog_web_menu_iv_listen) {
                                         listener.onListen();
+                                } else if (id == R.id.dialog_web_menu_ll_reader) {
+                                        listener.onReaderMode();
                                 }
                             }
                         },
+                        R.id.dialog_web_menu_ll_reader,
                         R.id.dialog_web_menu_iv_share_article,
                         R.id.dialog_web_menu_iv_read_later,
                         R.id.dialog_web_menu_iv_home,
@@ -203,6 +206,8 @@ public class WebMenuDialog {
         void onOpenInBrowser();
 
         void onListen();
+
+        void onReaderMode();
     }
 
 }

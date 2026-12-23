@@ -26,7 +26,7 @@ import per.goweii.wanandroid.common.Constant;
 import per.goweii.wanandroid.core.ai.AiModel;
 import per.goweii.wanandroid.core.ai.AiProvider;
 import per.goweii.wanandroid.core.recreate_anim.RecreateAnimation;
-import per.goweii.wanandroid.core.web.HostInterceptUtils;
+import per.goweii.refactory.web.policy.HostInterceptUtils;
 import per.goweii.wanandroid.databinding.ActivitySettingBinding;
 import per.goweii.wanandroid.event.LoginEvent;
 import per.goweii.wanandroid.event.SettingChangeEvent;

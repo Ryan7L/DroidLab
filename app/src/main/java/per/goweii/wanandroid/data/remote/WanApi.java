@@ -443,13 +443,6 @@ public class WanApi extends Api {
                                                        @Field("link") String link);
 
         /**
-         * 问答
-         * pageId,拼接在链接上，例如上面的1
-         */
-        @GET("wenda/list/{page}/json")
-        Observable<WanResponse<ArticleListBean>> getQuestionList(@Path("page") int page);
-
-        /**
          * 教程列表
          */
         @GET("chapter/547/sublist/json")

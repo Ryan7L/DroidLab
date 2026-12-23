@@ -19,7 +19,8 @@
             android:id="@+id/srl"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?android:attr/colorBackground">
+            android:background="?android:attr/colorBackground"
+            app:srlFooterInsetStart="@dimen/bottom_bar_height">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv"

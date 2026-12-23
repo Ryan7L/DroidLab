@@ -20,6 +20,7 @@ import kotlinx.coroutines.coroutineScope
 class HomeRepository(
     private val wanApi: WanApi = ApiManager.wanApi,
     private val developerApi: DeveloperApi = ApiManager.developerApi,
+    private val articleRepository: ArticleRepository = ArticleRepository(wanApi),
 ) {
 
     /**
@@ -51,14 +52,10 @@ class HomeRepository(
     }
 
     /** 收藏指定站内文章（需登录）。 */
-    suspend fun collectArticle(articleId: Int): AppResult<Unit> = runNetworkCall {
-        wanApi.collectArticle(articleId).checkSuccess()
-    }
+    suspend fun collectArticle(articleId: Int): AppResult<Unit> = articleRepository.collectArticle(articleId)
 
     /** 从首页/文章列表取消收藏指定站内文章（需登录，传入原文章 ID）。 */
-    suspend fun uncollectArticle(articleId: Int): AppResult<Unit> = runNetworkCall {
-        wanApi.uncollectArticle(articleId).checkSuccess()
-    }
+    suspend fun uncollectArticle(articleId: Int): AppResult<Unit> = articleRepository.uncollectArticle(articleId)
 
     private suspend fun fetchWanBanners(): AppResult<List<BannerModel>> = runNetworkCall {
         wanApi.getBanners()

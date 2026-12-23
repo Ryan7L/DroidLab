@@ -22,7 +22,7 @@ import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.core.util.SmartRefreshUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.databinding.FragmentExploreBinding
-import per.goweii.wanandroid.feature.main.activity.ArticleActivity
+import per.goweii.wanandroid.feature.reader.ReaderActivity
 import per.goweii.wanandroid.utils.MultiStateUtils
 import per.goweii.wanandroid.utils.SettingUtils
 
@@ -63,7 +63,7 @@ class ExploreFragment : BaseFragment<ExplorePresenter, FragmentExploreBinding>()
         mAdapter!!.setOnItemClickListener { adapter, view, position ->
             val bean = mAdapter?.getItem(position)
             if (bean != null) {
-                ArticleActivity.start(
+                ReaderActivity.start(
                     requireContext(),
                     bean.url, bean.title,
                     -1, false, "", -1

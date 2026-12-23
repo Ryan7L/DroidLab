@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/code_preview_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    tools:context=".feature.reader.preview.CodePreviewActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/action_bar_height"
+            app:contentInsetStartWithNavigation="0dp"
+            app:navigationContentDescription="@string/code_preview_nav_back"
+            app:navigationIcon="@drawable/ic_back">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <TextView
+                    android:id="@+id/tv_code_filename"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.DroidLab.Body"
+                    tools:text="ArticleRepository.kt" />
+
+                <TextView
+                    android:id="@+id/tv_code_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
+                    tools:text="Kotlin · 26 行" />
+            </LinearLayout>
+        </androidx.appcompat.widget.Toolbar>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/line_thin"
+            android:background="?attr/colorDivider" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <LinearLayout
+        android:id="@+id/ll_code_body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?android:attr/colorBackground"
+        android:orientation="vertical"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorPanelVariant"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/margin_def"
+            android:paddingVertical="@dimen/margin_small">
+
+            <TextView
+                android:id="@+id/tv_article_source"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
+                tools:text="来自《协程取消与结构化并发》" />
+
+            <TextView
+                android:id="@+id/tv_wrap_mode_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/margin_small"
+                android:text="@string/code_preview_mode_scroll"
+                android:textColor="?attr/colorTextBrand"
+                android:textSize="@dimen/text_notes" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/line_thin"
+            android:background="?attr/colorDivider" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll_code_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:paddingBottom="80dp">
+
+            <HorizontalScrollView
+                android:id="@+id/scroll_code_horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:id="@+id/ll_code_row"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/margin_common"
+                    android:paddingVertical="@dimen/margin_def">
+
+                    <TextView
+                        android:id="@+id/tv_line_numbers"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="@dimen/margin_small"
+                        android:textAppearance="@style/TextAppearance.DroidLab.Code"
+                        android:textColor="?attr/colorTextTertiary"
+                        tools:text="1\n2\n3\n4\n5\n6" />
+
+                    <View
+                        android:layout_width="@dimen/line_thin"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="@dimen/margin_small"
+                        android:background="?attr/colorDivider" />
+
+                    <TextView
+                        android:id="@+id/tv_code_content"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.DroidLab.Code"
+                        android:textIsSelectable="true"
+                        tools:text="suspend fun fetchArticleDetail(id: Long)" />
+                </LinearLayout>
+            </HorizontalScrollView>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ll_bottom_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="?attr/colorSurface"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/line_thin"
+            android:background="?attr/colorDivider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/margin_def"
+            android:paddingVertical="@dimen/margin_small">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_round_full"
+                android:backgroundTint="?attr/colorSurfaceVariant"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btn_font_decrease"
+                    android:layout_width="44dp"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/code_preview_font_decrease"
+                    app:srcCompat="@drawable/ic_text_decrease"
+                    app:tint="?attr/colorIconPrimary" />
+
+                <TextView
+                    android:id="@+id/tv_font_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/margin_small"
+                    android:textAppearance="@style/TextAppearance.DroidLab.Label"
+                    tools:text="13sp" />
+
+                <ImageButton
+                    android:id="@+id/btn_font_increase"
+                    android:layout_width="44dp"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/code_preview_font_increase"
+                    app:srcCompat="@drawable/ic_text_increase"
+                    app:tint="?attr/colorIconPrimary" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btn_copy_all"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_press_color_main_radius_max"
+                android:drawablePadding="@dimen/margin_thin"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/margin_def"
+                android:text="@string/code_preview_copy_all"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="@dimen/text_auxiliary"
+                app:drawableStartCompat="@drawable/ic_content_copy"
+                app:drawableTint="?attr/colorOnPrimary" />
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

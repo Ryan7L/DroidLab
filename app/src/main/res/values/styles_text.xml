@@ -47,4 +47,11 @@
     <style name="TextAppearance.DroidLab.Caption.Header" parent="TextAppearance.DroidLab.Caption">
         <item name="android:textColor">?attr/colorHeaderContent</item>
     </style>
+
+    <style name="TextAppearance.DroidLab.Code" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:typeface">monospace</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/colorTextPrimary</item>
+    </style>
 </resources>

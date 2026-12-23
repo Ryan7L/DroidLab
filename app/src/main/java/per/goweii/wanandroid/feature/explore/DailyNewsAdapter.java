@@ -16,7 +16,6 @@ import com.chad.library.adapter.base.BaseViewHolder;
 import java.util.List;
 
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.core.web.cache.HtmlCacheManager;
 import per.goweii.wanandroid.utils.SettingUtils;
 import per.goweii.wanandroid.widget.BravhLoadMoreView;
 import per.goweii.wanandroid.widget.CollectView;
@@ -35,7 +34,6 @@ public class DailyNewsAdapter extends BaseQuickAdapter<DailyNewsBean, BaseViewHo
     @Override
     protected void convert(@NonNull BaseViewHolder helper, DailyNewsBean item) {
         final View view = helper.itemView;
-        HtmlCacheManager.INSTANCE.submit(item.getUrl());
         LinearLayout ll_top = view.findViewById(R.id.ll_top);
         LinearLayout ll_chapter = view.findViewById(R.id.ll_chapter);
         TextView tv_top = view.findViewById(R.id.tv_top);

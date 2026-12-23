@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
+import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
 import per.goweii.wanandroid.core.base.BaseFragment
 import per.goweii.wanandroid.core.util.SmartRefreshUtils
 import per.goweii.wanandroid.databinding.FragmentBookBinding
@@ -16,7 +17,6 @@ import per.goweii.wanandroid.feature.book.contract.BookView
 import per.goweii.wanandroid.feature.book.model.BookBean
 import per.goweii.wanandroid.utils.MultiStateUtils
 import per.goweii.wanandroid.utils.RvConfigUtils
-import per.goweii.wanandroid.widget.refresh.SimpleOnMultiListener
 
 class BookFragment : BaseFragment<BookPresenter, FragmentBookBinding>(), BookView {
     private lateinit var mAdapter: BookAdapter
@@ -32,9 +32,9 @@ class BookFragment : BaseFragment<BookPresenter, FragmentBookBinding>(), BookVie
 
     override fun initView() {
         SmartRefreshUtils.with(binding.srl).pureScrollMode()
-        binding.srl.setOnMultiListener(object : SimpleOnMultiListener() {
+        binding.srl.setOnMultiListener(object : SimpleMultiListener() {
             override fun onFooterMoving(
-                footer: RefreshFooter?,
+                footer: RefreshFooter,
                 isDragging: Boolean,
                 percent: Float,
                 offset: Int,
@@ -49,7 +49,7 @@ class BookFragment : BaseFragment<BookPresenter, FragmentBookBinding>(), BookVie
                     footerHeight,
                     maxDragHeight
                 )
-                if (binding.srl.state != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
+                if (binding.srl.getState() != RefreshState.PullUpCanceled && isDragging && percent > 1.2F) {
                     binding.srl.closeHeaderOrFooter()
                     CloseSecondFloorEvent().post()
                 }

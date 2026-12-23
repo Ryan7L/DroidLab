@@ -1,0 +1,343 @@
+package per.goweii.wanandroid.feature.reader
+
+import com.crayon.web.browser.WebNavigationDecision
+import com.crayon.web.browser.WebNavigationPolicy
+import com.crayon.web.browser.WebNavigationRequest
+import com.crayon.web.reader.model.ArticleDocument
+import com.crayon.web.reader.model.ExtractionMeta
+import com.crayon.web.theme.ReaderTypography
+import com.crayon.web.theme.WebTheme
+import com.crayon.web.theme.WebThemeColors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import per.goweii.refactory.data.remote.api.WanApi
+import per.goweii.refactory.data.repository.ArticleRepository
+import per.goweii.refactory.data.repository.ReadLaterRepository
+import per.goweii.refactory.data.repository.ReadRecordRepository
+import per.goweii.refactory.event.FlowEventBus
+import per.goweii.refactory.web.policy.FallbackReaderNavigationPolicy
+import per.goweii.refactory.web.reader.discussion.DiscussionLoadState
+import per.goweii.refactory.web.reader.discussion.ReaderDiscussion
+import per.goweii.refactory.web.reader.WanArticleStore
+import per.goweii.refactory.web.reader.WanReaderRepository
+import per.goweii.refactory.web.state.ArticleCollectStore
+import per.goweii.wanandroid.data.local.dao.ReadLaterDao
+import per.goweii.wanandroid.data.local.dao.ReadRecordDao
+import per.goweii.wanandroid.data.local.model.ReadLaterModel
+import per.goweii.wanandroid.data.local.model.ReadRecordModel
+import per.goweii.wanandroid.feature.article.ArticleActionDelegate
+import per.goweii.wanandroid.feature.reader.delegate.ReaderDiscussionDelegate
+import java.io.File
+import java.lang.reflect.Proxy
+import java.nio.file.Files
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ReaderProgressGuardTest {
+
+    private val mainDispatcher = UnconfinedTestDispatcher()
+    private lateinit var storeScope: CoroutineScope
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(mainDispatcher)
+        storeScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    }
+
+    @After
+    fun tearDown() {
+        storeScope.cancel()
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun handledNavigationDecisionIsDistinctFromBlock() {
+        val opened = mutableListOf<String>()
+        val policy = WebNavigationPolicy { req ->
+            opened += req.url
+            WebNavigationDecision.HANDLED
+        }
+        val decision = policy.onNavigation(
+            WebNavigationRequest(url = "https://example.com/other", isForMainFrame = true, hasGesture = true),
+        )
+        assertEquals(WebNavigationDecision.HANDLED, decision)
+        assertEquals(listOf("https://example.com/other"), opened)
+    }
+
+    @Test
+    fun incompleteDiscussionDoesNotLockReadingProgressAt100Percent() = runTest {
+        val recordDao = InMemoryReadRecordDao()
+        val url = "https://www.wanandroid.com/wenda/show/14500"
+        recordDao.insert(ReadRecordModel(url, "问答", 1L, 1L, 0))
+
+        val delegate = createActionDelegate(recordDao)
+        // 通过 ReaderViewModel 的状态流验证：当问答回答未完整加载时，100% 进度不会被写入数据库
+        val vm = createViewModelWithState(
+            delegate = delegate,
+            url = url,
+            state = ReaderPageState.Content(
+                document = sampleDocument(url),
+                renderedHtml = "<html/>",
+                discussion = ReaderDiscussion(answers = emptyList(), incomplete = true),
+            ),
+        )
+
+        vm.onReadProgressChanged(1.0f)
+        vm.flushReadProgress()
+
+        assertEquals(0, recordDao.findByLink(url)?.percent)
+        assertEquals(1.0f, vm.currentSessionProgress(), 0.001f)
+    }
+
+    @Test
+    fun completeArticlePersistsScaledProgressAndTracksSessionPosition() = runTest {
+        val recordDao = InMemoryReadRecordDao()
+        val url = "https://www.wanandroid.com/article/200"
+        recordDao.insert(ReadRecordModel(url, "文章", 1L, 1L, 0))
+
+        var fakeNow = 2_000L
+        val delegate = createActionDelegate(recordDao)
+        val vm = createViewModelWithState(
+            delegate = delegate,
+            url = url,
+            state = ReaderPageState.Content(
+                document = sampleDocument(url),
+                renderedHtml = "<html/>",
+                discussion = null,
+            ),
+            clockMs = { fakeNow },
+        )
+
+        vm.onReadProgressChanged(0.6f)
+        assertEquals(6000, recordDao.findByLink(url)?.percent)
+        assertEquals(0.6f, vm.currentSessionProgress(), 0.001f)
+
+        // 用户往回滚时会话内位置跟随变化（供崩溃恢复用），数据库历史最高进度保持不降
+        fakeNow += 2_000L
+        vm.onReadProgressChanged(0.25f)
+        assertEquals(0.25f, vm.currentSessionProgress(), 0.001f)
+        assertEquals(6000, recordDao.findByLink(url)?.percent)
+    }
+
+    @Test
+    fun discussionProgressBlockedUntilDomAppliedConfirmed() = runTest {
+        val recordDao = InMemoryReadRecordDao()
+        val url = "https://www.wanandroid.com/wenda/show/14500"
+        recordDao.insert(ReadRecordModel(url, "问答", 1L, 1L, 0))
+
+        var fakeNow = 2_000L
+        val delegate = createActionDelegate(recordDao)
+        val vm = createViewModelWithState(
+            delegate = delegate,
+            url = url,
+            state = ReaderPageState.Content(
+                document = sampleDocument(url),
+                renderedHtml = "<html/>",
+                discussion = ReaderDiscussion(answers = emptyList(), incomplete = false, loadState = DiscussionLoadState.READY),
+                discussionSectionHtml = "<div>answers</div>",
+                discussionRevision = 1,
+            ),
+            clockMs = { fakeNow },
+        )
+
+        // DOM 尚未确认应用 revision=1 时，短页上报的 100% 必须被拦截
+        vm.onReadProgressChanged(1.0f)
+        vm.flushReadProgress()
+        assertEquals(0, recordDao.findByLink(url)?.percent)
+
+        // DOM 确认应用完成后，正常进度才允许落盘
+        vm.onDiscussionDomApplied(1)
+        fakeNow += 2_000L
+        vm.onReadProgressChanged(0.5f)
+        assertEquals(5000, recordDao.findByLink(url)?.percent)
+    }
+
+    @Test
+    fun fallbackNavigationPolicyAllowsInitialRedirectButHandsOffScriptNavAfterLoad() {
+        val opened = mutableListOf<String>()
+        val policy = FallbackReaderNavigationPolicy(
+            initialUrl = "http://wanandroid.com/blog/show/1",
+            delegate = WebNavigationPolicy.HTTP_ONLY,
+            onOpenExternalPage = { opened += it },
+        )
+
+        // 首次加载期间的非手势重定向放行
+        assertEquals(
+            WebNavigationDecision.ALLOW,
+            policy.onNavigation(
+                WebNavigationRequest("https://www.wanandroid.com/blog/show/1?v=2", isForMainFrame = true, hasGesture = false),
+            ),
+        )
+        policy.onInitialPageFinished("https://www.wanandroid.com/blog/show/1?v=2")
+
+        // 首次加载完成后，即使非手势脚本跳转到其他网页，也转交 WebActivity 返回 HANDLED
+        assertEquals(
+            WebNavigationDecision.HANDLED,
+            policy.onNavigation(
+                WebNavigationRequest("https://www.wanandroid.com/blog/show/999", isForMainFrame = true, hasGesture = false),
+            ),
+        )
+        assertEquals(listOf("https://www.wanandroid.com/blog/show/999"), opened)
+    }
+
+    @Test
+    fun articleStoreSessionNamespaceRotationIsolatesOldWritesAndPreservesNewSessionCache() = runTest {
+        val tempDir: File = Files.createTempDirectory("wan-article-store-test").toFile()
+        try {
+            val store = WanArticleStore(tempDir)
+            val url = "https://www.wanandroid.com/article/10"
+            val oldNamespace = store.currentNamespace()
+
+            // 旧会话写入文章
+            store.save(url, sampleDocument(url).copy(title = "Old Session"), namespace = oldNamespace)
+            assertEquals("Old Session", store.load(url)?.title)
+
+            // 退出登录切换会话命名空间，新会话立即可见为空
+            val newNamespace = store.rotateNamespace()
+            assertEquals(null, store.load(url))
+
+            // 模拟旧会话在途请求延迟落盘到旧命名空间 + 新会话同时写入新文章
+            store.save(url, sampleDocument(url).copy(title = "Stale Late Write"), namespace = oldNamespace)
+            store.save(url, sampleDocument(url).copy(title = "New Session"), namespace = newNamespace)
+
+            // 后台清理非活跃命名空间后，新会话缓存必须完好保留，旧会话不可见
+            store.cleanupStaleNamespaces()
+            assertEquals("New Session", store.load(url)?.title)
+            assertEquals(null, store.load(url, namespace = oldNamespace))
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun discussionDelegateQueuesExistingPatchAfterActivityRecreation() {
+        val loadedHtmls = mutableListOf<String>()
+        val delegate = ReaderDiscussionDelegate(
+            onRetryAnswers = {},
+            onAnswerAnchor = { _, _ -> },
+            onDiscussionDomApplied = {},
+        )
+        val recreatedState = ReaderPageState.Content(
+            document = sampleDocument("https://www.wanandroid.com/wenda/show/14500"),
+            renderedHtml = "<html>question-loading</html>",
+            discussion = ReaderDiscussion(answers = emptyList(), incomplete = false, loadState = DiscussionLoadState.READY),
+            discussionSectionHtml = "<section>real answers</section>",
+            discussionRevision = 1,
+        )
+
+        delegate.onContentState(recreatedState, webView = null) { loadedHtmls += it }
+
+        assertEquals(listOf("<html>question-loading</html>"), loadedHtmls)
+        val patchField = ReaderDiscussionDelegate::class.java.getDeclaredField("pendingPatch")
+        patchField.isAccessible = true
+        assertTrue(patchField.get(delegate) != null)
+    }
+
+    private fun createActionDelegate(recordDao: InMemoryReadRecordDao): ArticleActionDelegate {
+        val store = ArticleCollectStore(ArticleRepository(unstubbedApi()), FlowEventBus(), storeScope)
+        return ArticleActionDelegate(
+            collectStore = store,
+            readLaterRepository = ReadLaterRepository { EmptyReadLaterDao },
+            readRecordRepository = ReadRecordRepository { recordDao },
+        )
+    }
+
+    private fun createViewModelWithState(
+        delegate: ArticleActionDelegate,
+        url: String,
+        state: ReaderPageState,
+        clockMs: () -> Long = { 2_000L },
+    ): ReaderViewModel {
+        // 仅测进度守卫，使用反射设置已加载的 pageState，避免触发 Android Context / 磁盘缓存依赖
+        val dummyRepo = unsafeAllocate<WanReaderRepository>()
+        val vm = ReaderViewModel(dummyRepo, delegate, anchorStore = null, clockMs = clockMs)
+        vm.initialize(url = url, title = "标题", articleId = 1, collectId = -1, collected = false)
+        val field = ReaderViewModel::class.java.getDeclaredField("_uiState")
+        field.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        val stateFlow = field.get(vm) as MutableStateFlow<ReaderUiState>
+        stateFlow.value = stateFlow.value.copy(pageState = state)
+        assertTrue(vm.uiState.value.pageState is ReaderPageState.Content)
+        return vm
+    }
+
+    private fun sampleDocument(url: String) = ArticleDocument(
+        id = "doc",
+        sourceUrl = url,
+        finalUrl = url,
+        siteId = null,
+        title = "测试文章",
+        byline = null,
+        publishedAt = null,
+        contentHtml = "<p>hello</p>",
+        plainText = "hello",
+        headings = emptyList(),
+        meta = ExtractionMeta("test", 1, 1, 1, 0L, "hash"),
+    )
+
+    @Suppress("UNCHECKED_CAST")
+    private inline fun <reified T> unsafeAllocate(): T {
+        val unsafeClass = Class.forName("sun.misc.Unsafe")
+        val f = unsafeClass.getDeclaredField("theUnsafe")
+        f.isAccessible = true
+        val unsafe = f.get(null)
+        val allocate = unsafeClass.getMethod("allocateInstance", Class::class.java)
+        return allocate.invoke(unsafe, T::class.java) as T
+    }
+
+    private object EmptyReadLaterDao : ReadLaterDao {
+        override suspend fun insert(vararg mode: ReadLaterModel) = Unit
+        override suspend fun delete(link: String) = Unit
+        override suspend fun deleteAll() = Unit
+        override suspend fun findAll(offset: Int, count: Int) = emptyList<ReadLaterModel>()
+        override suspend fun findLately(count: Int) = emptyList<ReadLaterModel>()
+        override suspend fun findByLink(link: String) = emptyList<ReadLaterModel>()
+        override fun observeAll(): Flow<List<ReadLaterModel>> = MutableStateFlow(emptyList())
+        override fun observeLately(count: Int): Flow<List<ReadLaterModel>> = MutableStateFlow(emptyList())
+        override fun observeExists(link: String): Flow<Boolean> = MutableStateFlow(false)
+    }
+
+    private class InMemoryReadRecordDao : ReadRecordDao {
+        private val records = LinkedHashMap<String, ReadRecordModel>()
+        override suspend fun insert(vararg mode: ReadRecordModel) { mode.forEach { records[it.link] = it } }
+        override suspend fun updateLastTime(link: String, lastTime: Long) = Unit
+        override suspend fun updateTitle(link: String, title: String) = Unit
+        override suspend fun updatePercent(link: String, percent: Int, lastTime: Long) {
+            records[link]?.let { existing ->
+                if (existing.percent < percent) {
+                    records[link] = existing.copy(percent = percent, lastTime = lastTime)
+                }
+            }
+        }
+        override suspend fun findByLink(link: String) = records[link]
+        override suspend fun delete(link: String) { records.remove(link) }
+        override suspend fun deleteAll() { records.clear() }
+        override suspend fun findAll(offset: Int, count: Int) = records.values.toList()
+        override suspend fun findByLinks(links: List<String>) = links.mapNotNull { records[it] }
+        override suspend fun deleteIfMaxCount(maxCount: Int) = Unit
+        override fun observeAll(): Flow<List<ReadRecordModel>> = MutableStateFlow(records.values.toList())
+        override fun observeByLink(link: String): Flow<ReadRecordModel?> = MutableStateFlow(records[link])
+    }
+
+    companion object {
+        private fun unstubbedApi(): WanApi = Proxy.newProxyInstance(
+            WanApi::class.java.classLoader,
+            arrayOf(WanApi::class.java),
+        ) { _, method, _ ->
+            error("Unstubbed WanApi method: ${method.name}")
+        } as WanApi
+    }
+}

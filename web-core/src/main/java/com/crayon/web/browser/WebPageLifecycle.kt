@@ -17,8 +17,14 @@ interface WebPageLifecycle {
     /** 仅主文档加载失败时回调。 */
     fun onPageError(errorCode: Int, description: String, url: String) = Unit
 
+    /** 主文档主动加载或页面跳转被 [WebNavigationPolicy] 拦截时回调。 */
+    fun onNavigationBlocked(url: String) = Unit
+
     /** 渲染进程异常退出后回调，[didCrash] 为 `true` 表示进程崩溃、`false` 表示被系统内存回收。 */
     fun onRenderProcessGone(didCrash: Boolean) = Unit
+
+    /** 渲染进程异常退出并已成功重建且完成页面加载后回调。 */
+    fun onRendererRecovered() = Unit
     fun onFullscreenChanged(fullscreen: Boolean) = Unit
     fun onDownloadRequested(request: WebDownloadRequest) = Unit
 

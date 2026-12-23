@@ -24,7 +24,6 @@ import java.util.List;
 import per.goweii.wanandroid.core.util.StringUtils;
 import per.goweii.wanandroid.core.util.listener.OnClickListener2;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.core.web.cache.HtmlCacheManager;
 import per.goweii.wanandroid.databinding.RvItemArticleAdBinding;
 import per.goweii.wanandroid.event.CollectionEvent;
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity;
@@ -302,7 +301,6 @@ public class ArticleAdapter extends BaseMultiItemQuickAdapter<MultiItemEntity, B
     }
 
     public static void bindArticle(View view, ArticleBean item, OnCollectListener onCollectListener) {
-        HtmlCacheManager.INSTANCE.submit(item.getLink());
         TextView tv_top = view.findViewById(R.id.tv_top);
         TextView tv_new = view.findViewById(R.id.tv_new);
         TextView tv_author = view.findViewById(R.id.tv_author);

@@ -3,25 +3,17 @@ package per.goweii.refactory.startup
 import android.app.Application
 import android.content.Context
 import androidx.startup.Initializer
-import com.scwang.smart.refresh.footer.ClassicsFooter
-import com.scwang.smart.refresh.layout.SmartRefreshLayout
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import per.goweii.refactory.log.AppLogger
 import per.goweii.refactory.runtime.ProcessManager
 import per.goweii.swipeback.SwipeBack
 import per.goweii.swipeback.SwipeBackDirection
-import per.goweii.wanandroid.core.web.cache.ReadingModeManager
 import per.goweii.wanandroid.data.remote.WanCache
 import per.goweii.wanandroid.db.WanDb
-import per.goweii.wanandroid.widget.refresh.ShiciRefreshHeader
 
 /**
- * 现有业务基础设施初始化器（SmartRefreshLayout、SwipeBack、Room、WanCache 与异步阅读模式资源预加载）。
+ * 现有业务基础设施初始化器（SwipeBack、Room、WanCache）。
  *
- * 仅在主进程执行；耗时 I/O（[ReadingModeManager.setup]）通过协程异步执行，不阻塞冷启动主线程。
+ * 仅在主进程执行；旧版阅读模式资源预加载已由 `WanReaderRuleRegistry` 替代并移除。
  */
 class LegacyInfraInitializer : Initializer<Unit> {
 
@@ -31,9 +23,6 @@ class LegacyInfraInitializer : Initializer<Unit> {
             return
         }
 
-        SmartRefreshLayout.setDefaultRefreshHeaderCreator { ctx, _ -> ShiciRefreshHeader(ctx) }
-        SmartRefreshLayout.setDefaultRefreshFooterCreator { ctx, _ -> ClassicsFooter(ctx) }
-
         (appContext as? Application)?.let { application ->
             SwipeBack.getInstance().init(application)
             SwipeBack.getInstance().swipeBackDirection = SwipeBackDirection.RIGHT
@@ -42,11 +31,6 @@ class LegacyInfraInitializer : Initializer<Unit> {
 
         WanDb.init(appContext)
         WanCache.init()
-
-        asyncScope.launch {
-            runCatching { ReadingModeManager.setup() }
-                .onFailure { AppLogger.e("ReadingModeManager.setup failed", it, tag = TAG) }
-        }
         AppLogger.d("LegacyInfraInitializer completed", tag = TAG)
     }
 
@@ -57,6 +41,5 @@ class LegacyInfraInitializer : Initializer<Unit> {
 
     private companion object {
         const val TAG = "LegacyInfraInitializer"
-        val asyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }

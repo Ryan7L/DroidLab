@@ -8,6 +8,7 @@ import per.goweii.refactory.data.remote.api.DeveloperApi
 import per.goweii.refactory.data.remote.api.PoetryApi
 import per.goweii.refactory.data.remote.api.TrendingApi
 import per.goweii.refactory.data.remote.api.WanApi
+import per.goweii.refactory.data.repository.ArticleRepository
 import per.goweii.refactory.data.repository.HomeRepository
 import per.goweii.refactory.data.repository.MineRepository
 import per.goweii.refactory.data.repository.PoetryRepository
@@ -19,10 +20,13 @@ import per.goweii.refactory.network.NetworkMonitor
 import per.goweii.refactory.network.RetrofitClient
 import per.goweii.refactory.startup.NetworkInitializer
 import per.goweii.refactory.startup.NetworkMonitorInitializer
-import per.goweii.refactory.web.wan.reader.WanArticleStore
-import per.goweii.refactory.web.wan.reader.WanReaderRepository
-import per.goweii.refactory.web.wan.reader.rules.WanReaderRuleRegistry
-import per.goweii.refactory.web.wan.reader.rules.WanReaderRuleStore
+import per.goweii.refactory.web.reader.WanArticleStore
+import per.goweii.refactory.web.reader.discussion.WanDiscussionAnchorStore
+import per.goweii.refactory.web.reader.WanReaderRepository
+import per.goweii.refactory.web.reader.rules.WanReaderRuleRegistry
+import per.goweii.refactory.web.reader.rules.WanReaderRuleStore
+import per.goweii.refactory.web.state.ArticleCollectStore
+import per.goweii.wanandroid.feature.article.ArticleActionDelegate
 
 /**
  * 轻量手动依赖注入容器（零反射、零额外编译插件，单模块内统一装配全部核心依赖）。
@@ -52,8 +56,12 @@ class AppContainer(
         AuthManager.getInstance()
     }
 
+    val articleRepository: ArticleRepository by lazy {
+        ArticleRepository(wanApi = wanApi)
+    }
+
     val homeRepository: HomeRepository by lazy {
-        HomeRepository(wanApi = wanApi, developerApi = developerApi)
+        HomeRepository(wanApi = wanApi, developerApi = developerApi, articleRepository = articleRepository)
     }
 
     val mineRepository: MineRepository by lazy {
@@ -84,8 +92,25 @@ class AppContainer(
         WanReaderRuleRegistry(store = WanReaderRuleStore(application))
     }
 
+    val articleCollectStore: ArticleCollectStore by lazy {
+        ArticleCollectStore(articleRepository = articleRepository)
+    }
+
+    val articleActionDelegate: ArticleActionDelegate by lazy {
+        ArticleActionDelegate(
+            collectStore = articleCollectStore,
+            readLaterRepository = readLaterRepository,
+            readRecordRepository = readRecordRepository,
+        )
+    }
+
+    val discussionAnchorStore: WanDiscussionAnchorStore by lazy {
+        WanDiscussionAnchorStore(application)
+    }
+
     val readerRepository: WanReaderRepository by lazy {
         WanReaderRepository(
+            articleRepository = articleRepository,
             store = WanArticleStore(application),
             ruleRegistry = readerRuleRegistry,
         )
