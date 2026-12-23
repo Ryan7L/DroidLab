@@ -27,12 +27,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.load
+import coil3.request.crossfade
 import com.crayon.web.reader.ReaderImageItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -56,7 +52,7 @@ import kotlin.math.roundToInt
  * 文章图片预览（单图 / 多图自适应）：
  * - 基于透明无系统弹窗动画主题 + 点击源图坐标缩放展开，消除弹窗跳变；
  * - 支持双指捏合缩放、双击/按钮 100%↔150% 切换、多图 ViewPager2 与缩略图条联动、下滑手势平滑关闭；
- * - 支持保存原图到相册与系统分享图片（基于 Glide 加载，待 Phase 5 再统一迁 Coil 3）。
+ * - 支持保存原图到相册与系统分享图片（基于 Coil 3 加载）。
  */
 class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(ActivityImagePreviewBinding::inflate) {
 
@@ -782,34 +778,17 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
             imageView.onPullDismissEnd = onPullDismissEnd
 
             progress.isVisible = true
-            Glide.with(imageView)
-                .load(item.url)
-                .transition(DrawableTransitionOptions.withCrossFade(160))
-                .listener(
-                    object : RequestListener<Drawable> {
-                        override fun onLoadFailed(
-                            e: GlideException?,
-                            model: Any?,
-                            target: Target<Drawable>,
-                            isFirstResource: Boolean,
-                        ): Boolean {
-                            progress.isVisible = false
-                            return false
-                        }
-
-                        override fun onResourceReady(
-                            resource: Drawable,
-                            model: Any,
-                            target: Target<Drawable>?,
-                            dataSource: DataSource,
-                            isFirstResource: Boolean,
-                        ): Boolean {
-                            progress.isVisible = false
-                            return false
-                        }
+            imageView.load(item.url) {
+                crossfade(160)
+                listener(
+                    onSuccess = { _, _ ->
+                        progress.isVisible = false
+                    },
+                    onError = { _, _ ->
+                        progress.isVisible = false
                     },
                 )
-                .into(imageView)
+            }
         }
 
         override fun getItemCount(): Int = items.size
@@ -851,10 +830,9 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
                 if (isSelected) R.drawable.bg_gallery_thumb_active else R.drawable.bg_gallery_thumb_normal,
             )
             holder.binding.ivThumb.alpha = if (isSelected) 1f else 0.72f
-            Glide.with(holder.binding.ivThumb)
-                .load(item.url)
-                .transition(DrawableTransitionOptions.withCrossFade(120))
-                .into(holder.binding.ivThumb)
+            holder.binding.ivThumb.load(item.url) {
+                crossfade(120)
+            }
             holder.itemView.setOnClickListener {
                 val adapterPosition = holder.bindingAdapterPosition
                 if (adapterPosition != RecyclerView.NO_POSITION) {

@@ -5,15 +5,14 @@ import android.annotation.SuppressLint;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.Serializable;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import per.goweii.wanandroid.core.base.BaseEntity;
-
-public class DateRangeEntity extends BaseEntity {
+public class DateRangeEntity implements Serializable {
     private final Date from;
     private final Date to;
 

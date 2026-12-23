@@ -8,17 +8,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import per.goweii.refactory.auth.AuthManager
 import per.goweii.refactory.auth.LoginGate
-import per.goweii.refactory.event.LegacyEventBridge
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.AppEventBus
 import per.goweii.refactory.log.AppLogger
 import per.goweii.refactory.runtime.ProcessManager
 import per.goweii.refactory.web.policy.WanCookieBridge
 import per.goweii.refactory.web.reader.WanArticleStore
+import per.goweii.wanandroid.core.receiver.LoginNotifier
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 
 /**
  * 应用启动聚合入口（唯一在 `AndroidManifest.xml` 中注册的 Jetpack App Startup 节点）。
  *
- * Jetpack App Startup 按 dependencies() 排序，确保网络、旧业务和刷新组件各初始化一次。
+ * Jetpack App Startup 按 dependencies() 排序，确保网络、数据库和刷新组件各初始化一次。
  */
 class AppStartupInitializer : Initializer<Unit> {
 
@@ -30,7 +32,14 @@ class AppStartupInitializer : Initializer<Unit> {
                     AuthActivity.startQuickLogin(targetContext)
                 }
             }
-            LegacyEventBridge.install()
+            // 会话失效事件统一转发至 LoginNotifier 唤起登录页
+            mainScope.launch {
+                AppEventBus.events.collect { event ->
+                    if (event is AppEvent.AuthExpired) {
+                        LoginNotifier.sendNotLogin()
+                    }
+                }
+            }
             // 统一接入 AuthManager 登出清理器：同步切换阅读缓存命名空间，再异步清理旧目录与主站 Cookie。
             AuthManager.getInstance().registerLogoutCleaner {
                 WanCookieBridge.clearWanCookies()
@@ -46,12 +55,14 @@ class AppStartupInitializer : Initializer<Unit> {
     override fun dependencies(): List<Class<out Initializer<*>>> = listOf(
         AppLifecycleInitializer::class.java,
         NetworkInitializer::class.java,
+        CoilInitializer::class.java,
         LegacyInfraInitializer::class.java,
         RefreshLayoutInitializer::class.java,
     )
 
     private companion object {
         const val TAG = "AppStartupInitializer"
+        val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }

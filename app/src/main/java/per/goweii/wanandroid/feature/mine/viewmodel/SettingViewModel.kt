@@ -14,7 +14,6 @@ import per.goweii.refactory.auth.AuthManager
 import per.goweii.refactory.base.BaseViewModel
 import per.goweii.refactory.result.AppResult
 import per.goweii.wanandroid.core.util.file.CacheUtils
-import per.goweii.wanandroid.data.remote.WanCache
 
 data class SettingUiState(
     val cacheSize: String = "",
@@ -36,7 +35,6 @@ class SettingViewModel(
     private val cacheSizeProvider: () -> String = { CacheUtils.getTotalCacheSize() },
     private val cacheClearAction: () -> Unit = {
         CacheUtils.clearAllCache()
-        runCatching { WanCache.getInstance().openDiskLruCache() }
     },
 ) : BaseViewModel() {
 

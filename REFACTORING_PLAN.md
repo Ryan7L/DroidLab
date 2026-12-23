@@ -1,8 +1,8 @@
 # DroidLab 现代化重构详细计划
 
-> **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3（Phase 5 独立验证）+ 全面生命周期感知。
+> **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3 + 全面生命周期感知。
 >
-> **当前总进度**：✅ **Phase 0 ~ Phase 4 全部完成（全业务模块 Kotlin + MVVM + BRVAH 4 + 本地刷新 + `:web-core` 迁移收官）** ｜ ⏳ **下一步进入 Phase 5（Glide → Coil 3 独立专场迁移）或 Phase 6（旧框架退场与包结构收口）**
+> **当前总进度**：✅ **Phase 0 ~ Phase 5 与 Step 6.1 全部完成（全业务模块迁移 + Glide → Coil 3 迁移与真机验证 + 旧框架与退役依赖彻底清除）** ｜ ⏳ **下一步进入 Phase 6.2（包名统一收口 & D 类工具类 Kotlin 扩展化）**
 
 ---
 
@@ -164,22 +164,22 @@ flowchart TD
 
 ---
 
-## 八、Phase 5：图片库独立专场迁移（Glide → Coil 3）⏳（待执行）
+## 八、Phase 5：图片库独立专场迁移（Glide → Coil 3）✅（已完成）
 
 > **目标**：与核心业务重构解耦，逐场景真机排查并彻底解决 Coil 3 运行问题后再移除 Glide。
 
-- [ ] **Step 5.1**：引入 `coil`、`coil-network-okhttp`、`coil-gif`（共享 `RetrofitClient.getSharedOkHttpClient()`），封装为独立 `CoilInitializer` 接入 Jetpack App Startup DAG。
-- [ ] **Step 5.2**：逐场景切换并真机验证：普通列表/封面、Banner、`BlurTransformation`（`allowHardware(false)`）、大图预览进度条、TTS 通知封面（软位图不手动 recycle）、WebView 图片缓存。
-- [ ] **Step 5.3**：全部场景真机验证通过后，删除 `core/glide/` 及 `glide` / `glide-compiler` / `glide-okhttp3`。
+- [x] **Step 5.1**：引入 `coil`、`coil-network-okhttp`、`coil-gif`（锁定 `3.6.3` 匹配 `compileSdk = 37` / `android-37.0`，避免 `3.7.0` 要求 `37.1`），新增 `per/goweii/refactory/image/`（`ImageProgressInterceptor`、`CoilBlurTransformation`、`CoilScaleDownTransformation`、`CoilImageLoaderHelper`）与 `CoilInitializer` 接入 Jetpack App Startup DAG，共享 `RetrofitClient.getSharedOkHttpClient()`，配置 25% `MemoryCache` + 100MB `DiskCache`（`cacheDir/image_cache`）+ `AnimatedImageDecoder`/`GifDecoder`，并**全局启用 `.allowHardware(false)`** 彻底解决旧版 View / `Banner` / `AnyLayer` / `CircleImageView` 软渲染画布下 `Software rendering doesn't support hardware bitmaps` 闪退。
+- [x] **Step 5.2**：全量迁移 9 处图片调用点（`ImageLoader.kt`、`ArticleListAdapter`、`HomeFragment`、`AboutMeActivity`、`AdvertDialog`、`ArticleShareDialog`、`ImagePreviewDialog`、`ImagePreviewActivity`、`TtsNotification`（移除对缓存位图的手动 `recycle()` 并改由 `Disposable.dispose()` 管理））；补齐 `ImageProgressInterceptorTest`（总计 **22 suites / 93 tests** 全绿），并在真机（Xiaomi M2007J3SC）验证启动页、隐私政策模糊弹窗、首页 Banner/列表、关于作者头像与全屏高斯模糊背景均正常渲染无报错。
+- [x] **Step 5.3**：彻底删除 `app/src/main/java/per/goweii/wanandroid/core/glide/`、`utils/ImageLoader.java` 及 `glide` / `glide-compiler` / `glide-okhttp3` 依赖。
 
 ---
 
-## 九、Phase 6：旧框架退场、包结构收口、去 Jetifier 与单元测试 ⏳（待执行）
+## 九、Phase 6：旧框架退场、包结构收口、去 Jetifier 与单元测试 🔄（Step 6.1 已完成）
 
-- [ ] **Step 6.1 清除全部退役框架与依赖**
-  - 删除 `core/mvp/`、旧 `BaseActivity.java` / `BaseFragment.java`、旧 `WanApi.java` / `BaseRequest.java` / `WanCache.java` / `event/` / `LegacyEventBridge`。
-  - 从 `libs.versions.toml` 与 `app/build.gradle.kts` 移除 `rxhttp`、`bravh`（v2）、`eventbus`、`gson`、`lazyfragment`、`disklrucache`。
-  - 将 `AiClient.kt` 的 JSON 解析切至 `kotlinx.serialization`。
+- [x] **Step 6.1 清除全部退役框架与依赖**
+  - 将最后残余调用全面迁至新架构：`ShiciRefreshHolder` → `PoetryRepository`、`RecommendManager` → `DeveloperConfigRepository`、`ListDialog` → BRVAH 4、`UserUtils` → 直接代理 `AuthManager`、`AiClient`/`ConfigUtils`/`SettingUtils`（`HostEntityCodec`）→ `kotlinx.serialization`、`ArticleRepository` & `AppStartupInitializer` → `AppEventBus` 直连；清理 `BaseApp.java` 废弃 `RxJavaPlugins` 回调与 8 个 POJO 的 `BaseBean`/`BaseEntity` 继承；同步更新 `androidTest`（`QuestionTabSmokeTest`/`QuestionViewModelTest`）。
+  - 彻底删除 `core/mvp/`、`core/surface/`、旧 `BaseActivity.java` / `BaseFragment.java` / `BasePresenter.java` / `BaseView.java` / `BaseEntity.java`、旧 `data/remote/`（`WanApi.java` / `BaseRequest.java` / `WanCache.java` / `RxHttpRequestSetting.java` 等 10 文件）、`MainRequest.java`、`wanandroid/event/`、`LegacyEventBridge.kt`、`LegacyEventBridgeTest.kt`、`JsonFormatUtils.kt`、`UserEntity.kt` 及无引用旧 Bean 与空目录。
+  - 从 `gradle/libs.versions.toml` 与 `app/build.gradle.kts` 彻底移除 `rxhttp`、`bravh`（v2）、`eventbus`、`gson`、`lazyfragment`、`disklrucache` 6 项退役依赖，单测（21 suites / 91 tests）与 `compilePerDebugAndroidTestKotlin` 均通过。
 - [ ] **Step 6.2 包名统一收口 & D 类工具类 Kotlin 扩展化**
   - 将 `per.goweii.refactory.*` 与保留的 `per.goweii.wanandroid.*` 统一收口到单一包层级。
   - 清理源码弃用警告（`kotlinx.android.parcel` → `kotlinx.parcelize`、`overridePendingTransition` 等），整理 D 类稳定工具类为简洁 Kotlin 扩展。
@@ -200,5 +200,5 @@ flowchart TD
 | **Phase 2** | `per/goweii/refactory` 底座修复 + 手动 DI `AppContainer` + 统一 `PersistentCookieJar` + Room Flow 仓库 + Jetpack App Startup | ✅ 已完成 |
 | **Phase 3** | 切换本地刷新库（刷新+加载更多一体化）+ `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ✅ 已完成 |
 | **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Step 4.1 ~ 4.15 全量完成） | ✅ 已完成 |
-| **Phase 5** | Glide → Coil 3 独立专场迁移与逐场景真机验证 | ⏳ 待执行 |
-| **Phase 6** | 旧框架退场 + 包结构收口 + D 类工具类 Kotlin 化 + 去 Jetifier（可选）+ 单元测试 | ⏳ 待执行 |
+| **Phase 5** | Glide → Coil 3（`3.6.3`）独立专场迁移（`CoilInitializer` + 全局 `allowHardware(false)` + 移除 `core/glide` 与 Glide 依赖）与真机验证 | ✅ 已完成 |
+| **Phase 6** | 旧框架退场（Step 6.1 ✅）+ 包结构收口 + D 类工具类 Kotlin 化 + 去 Jetifier（可选）+ 单元测试 | 🔄 进行中（Step 6.1 已完成） |

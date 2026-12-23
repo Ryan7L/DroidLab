@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
-import com.bumptech.glide.Glide
+import coil3.dispose
 import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.refactory.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.core.util.StringUtils
@@ -123,7 +123,7 @@ internal fun bindArticleCard(
         val cover = item.coverImg
         ivImg.isVisible = !cover.isNullOrBlank()
         if (cover.isNullOrBlank()) {
-            Glide.with(ivImg).clear(ivImg)
+            ivImg.dispose()
             ivImg.setImageDrawable(null)
         } else {
             ImageLoader.image(ivImg, cover)

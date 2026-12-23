@@ -2,16 +2,15 @@ package per.goweii.wanandroid.feature.mine.model;
 
 import android.text.TextUtils;
 
+import java.io.Serializable;
 import java.util.Objects;
-
-import per.goweii.wanandroid.core.base.BaseEntity;
 
 /**
  * @author CuiZhen
  * @date 2019/10/13
  * GitHub: https://github.com/goweii
  */
-public class HostEntity extends BaseEntity {
+public class HostEntity implements Serializable {
     private String host;
     private boolean custom;
     private boolean enable;

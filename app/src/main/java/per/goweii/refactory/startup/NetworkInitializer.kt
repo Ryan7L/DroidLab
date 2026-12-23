@@ -12,16 +12,14 @@ import per.goweii.refactory.network.cookie.PersistentCookieJar
 import per.goweii.refactory.network.cookie.SharedPrefsCookiePersistor
 import per.goweii.refactory.network.token.TokenManager
 import per.goweii.refactory.runtime.ProcessManager
-import per.goweii.rxhttp.core.RxHttp
 import per.goweii.wanandroid.BuildConfig
-import per.goweii.wanandroid.data.remote.RxHttpRequestSetting
 import per.goweii.wanandroid.utils.CookieUtils
 
 /**
  * 全局网络层初始化器。
  *
  * 装配新架构 [NetworkConfig]（多 Host 路由、自研 [PersistentCookieJar]、[TokenManager] 与 [NetworkMonitor]），
- * 并将同一个 [PersistentCookieJar] 注入旧 [CookieUtils] 与 [RxHttp]，确保过渡期内新旧网络层登录态无缝互通。
+ * 并将同一个 [PersistentCookieJar] 注入 [CookieUtils] 供 WebView 同步主站 Cookie。
  */
 class NetworkInitializer : Initializer<RetrofitClient> {
 
@@ -55,8 +53,6 @@ class NetworkInitializer : Initializer<RetrofitClient> {
 
         if (ProcessManager.isMainProcess(appContext)) {
             CookieUtils.init(cookieJar)
-            RxHttp.init(appContext)
-            RxHttp.initRequest(RxHttpRequestSetting(cookieJar))
         }
 
         return RetrofitClient.getInstance(appContext).also {

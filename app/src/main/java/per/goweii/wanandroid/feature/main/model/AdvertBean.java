@@ -5,12 +5,12 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.Serializable;
 import java.util.List;
 
-import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.feature.home.model.ImageBean;
 
-public class AdvertBean extends BaseBean {
+public class AdvertBean implements Serializable {
     private String showMode;
     /**
      * [

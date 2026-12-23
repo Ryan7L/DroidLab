@@ -2,16 +2,15 @@ package per.goweii.wanandroid.feature.main.model;
 
 import androidx.annotation.Nullable;
 
+import java.io.Serializable;
 import java.util.List;
-
-import per.goweii.rxhttp.request.base.BaseBean;
 
 /**
  * @author CuiZhen
  * @date 2019/9/28
  * GitHub: https://github.com/goweii
  */
-public class ConfigBean extends BaseBean {
+public class ConfigBean implements Serializable {
     @Nullable
     private List<String> enableAtDate;
     private boolean grayFilter;

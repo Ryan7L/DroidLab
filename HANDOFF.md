@@ -3,7 +3,7 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 5（Glide → Coil 3 独立专场迁移与真机逐场景验证）**（Phase 0 ~ Phase 4 全量 15 个业务模块迁移已 100% 完成并通过 21 个测试类 / 91 个用例验证）
+> **当前接手起点**：**Phase 6 — Step 6.2（包名统一收口 & D 类工具类 Kotlin 扩展化）**（Phase 0 ~ Phase 5 与 Step 6.1 退役框架/依赖清除已全部完成并通过 22 个测试类 / 93 个用例 + 真机 Coil 3 实测验证）
 
 ---
 
@@ -24,10 +24,11 @@
 | **Phase 4 — Step 4.12 `feature/mine` 批次 D** | ✅ 已完成 | 工作区已验收通过（`DeveloperConfigRepository` + `SettingActivity` / `AiSettingActivity` / `AboutActivity` / `AboutMeActivity` / `OpenActivity` / `LanguageActivity` / `HostInterruptActivity` / `HostBlackFragment` / `HostWhiteFragment`；删除 21 个旧文件含 `MineRequest` 与空目录，`feature/mine` 全量迁移完毕） |
 | **Phase 4 — Step 4.13 `feature/main` 批次 A** | ✅ 已完成 | 工作区已验收通过（`MainActivity` / `MainFragment` / `KnowledgeNavigationFragment` / `UserArticleFragment` / `BookmarkFragment` / `ShareArticleActivity` / `ArticleListActivity`；删除 25 个旧文件含 8 个旧 EventBus 事件类与 `feature/main/contract/` 空目录，大幅瘦身 `LegacyEventBridge`） |
 | **Phase 4 — Step 4.15 `feature/main` 批次 C** | ✅ 已完成 | 工作区已验收通过（`SplashActivity` / `RouterActivity` / `InstallApkActivity` / `BringToFrontActivity` / `ScanActivity` (`PickVisualMedia`) / `ApkDownloader` + `DownloadDialog`（OkHttp 协程替代 `RxDownload`）/ `WebDialog` 协程解耦；删除 23 个旧文件含 `ReadLaterExecutor`/`DbExecutor`/`ArticleAdapter`/`SmartRefreshUtils`/`RvConfigUtils`/`PictureSelector` 及 5 个空目录，**Phase 4 全量收官**） |
-| **Phase 5**（Glide → Coil 3 独立专场） | ⏳ 下一步起点 | **下一步从 Step 5.1 开始**：引入 Coil 3（共享 `RetrofitClient.getSharedOkHttpClient()`），逐场景真机验证后再删 Glide |
-| **Phase 6**（旧框架退场/包名收口/去 Jetifier） | ⏳ 待开始 | 等 Phase 5 完结（或按需优先执行 Step 6.1 清理残余旧基建）后统一收口 |
+| **Phase 5**（Glide → Coil 3 独立专场） | ✅ 已完成 | 工作区已验收通过：接入 Coil `3.6.3`（`coil` + `coil-network-okhttp` + `coil-gif`）与 `CoilInitializer`（共享 `RetrofitClient.getSharedOkHttpClient()` + 全局 `.allowHardware(false)` 解决软画布兼容闪退），迁移全部 9 处图片调用并彻底删除 `core/glide/`、`ImageLoader.java` 及 3 项 Glide 依赖；真机实测（启动、模糊弹窗、首页 Banner/列表、关于作者头像与全屏高斯模糊）通过 |
+| **Phase 6 — Step 6.1**（清除退役框架与 6 项旧依赖） | ✅ 已完成 | 工作区已验收通过：彻底删除 `core/mvp`/`core/surface`/旧 `BaseActivity`~`BaseEntity`/旧 `data/remote`/`MainRequest`/`event/`/`LegacyEventBridge`；`ShiciRefreshHolder`/`RecommendManager`/`ListDialog`/`UserUtils`/`AiClient`/`ConfigUtils`/`SettingUtils` 全面切至新架构；移除 `rxhttp`/`bravh`/`eventbus`/`gson`/`lazyfragment`/`disklrucache` |
+| **Phase 6 — Step 6.2 ~ 6.4**（包名收口/D 类工具/去 Jetifier） | ⏳ 下一步起点 | 统一 `per.goweii.refactory.*` 与 `per.goweii.wanandroid.*` 包层级、清理弃用告警、按需治理老旧 UI 库 |
 
-> **提示**：Wave 1 & Wave 2 已提交 Git；当前工作区包含已通过全量单测验证的 **Wave 3 全部改动（Step 4.9 ~ 4.13 & Step 4.15）**（未 commit）。建议用户先做一次真机冒烟并提交 Wave 3 commit，再开启 **Phase 5（Glide → Coil 3）** 或 **Phase 6（旧框架退场）**。
+> **提示**：Phase 0 ~ Phase 4（含 Wave 3）均已提交 Git；当前工作区包含已通过全量单测与真机验证的 **Step 6.1（清除退役框架与依赖）+ Phase 5（Glide → Coil 3 迁移）** 改动（未 commit）。建议用户提交 commit 后进入 **Step 6.2（包名统一收口 & D 类工具类 Kotlin 扩展化）**。
 
 ---
 
@@ -45,7 +46,7 @@
    - PowerShell 5.1 不支持 `&&` / `||`，命令串联请用 `;` 并检查 `$LASTEXITCODE`。
 5. **已知非阻塞环境问题**：
    - `:web-core:testDebugUnitTest` 中的 `ReaderRequestGuardTest` 使用 Robolectric 4.18.1，在 `compileSdk = 37` 下会报 `DefaultSdkProvider` 不支持 API 37；属已知环境限制，勿误判为业务回归。
-   - `:app:testPerDebugUnitTest` 当前全部 21 个测试类（91 个测试用例）均通过（0 失败）。
+   - `:app:testPerDebugUnitTest` 当前全部 22 个测试类（93 个测试用例）均通过（0 失败）。
 
 ---
 
@@ -67,8 +68,8 @@
    - **主 Tab 底栏避让**：嵌套在 `MainFragment` 下的列表页，需在 `applyInsets()` 中同时给 `rv.updatePadding(bottom = bottom)` 和 `srl.setFooterInsetStartPx(bottom)` 叠加 `bottom_bar_height + systemBars.bottom`。
 4. **Edge-to-Edge（方案 A）与构建约束**
    - 保持 `per.goweii.refactory.base.BaseActivity.enableEdgeToEdgeByDefault = false` + `applyDefaultBottomSystemBarInset = true`。
-   - 禁止引入 `com.android.legacy-kapt` 或 `dataBinding`（Room 走 KSP，Glide 走原生 Java `annotationProcessor`，全量 ViewBinding）。
-   - 暂不迁移 Glide → Coil 3（留待 Phase 5 专场）。
+   - 禁止引入 `com.android.legacy-kapt` 或 `dataBinding`（Room 走 KSP，零 annotationProcessor，全量 ViewBinding）。
+   - 图片加载已全面迁至 Coil `3.6.3`（`CoilInitializer` 全局开启 `.allowHardware(false)` 以兼容旧 View 软画布，禁止升级至要求 `compileSdk >= 37.1` 的 `3.7.0`，且禁止对 Coil 回调 `Bitmap` 手动调用 `recycle()`）。
 5. **每完成一个 Step 的必做收尾清单**
    - 删除该模块所有旧 Java MVP 文件（Fragment / Activity / Adapter / Presenter / View / Request / Bean / Contract）。
    - **必须删除因删文件而变空的目录**（如 `model/`、`presenter/`、`view/`、`contract/`），用户非常在意不留空目录。
@@ -93,7 +94,7 @@
 | **Activity/Fragment 基类** | `per.goweii.refactory.base.BaseBindingActivity` / `BaseBindingFragment` | `initView` / `observeState` / `loadData` / `applyInsets` 标准生命周期钩子 |
 | **生命周期流收集** | `per.goweii.refactory.ext.FlowExt.kt` | `collectWhenStarted` / `collectLatestWhenStarted` |
 | **Web 与阅读引擎** | `per.goweii.refactory.web.*`（`policy` / `reader` / `reader/discussion` / `reader/rules` / `reader/site` / `state` / `theme`） | 旧 `core/web` 已彻底删除；`WebContainer` 已迁至 `per.goweii.wanandroid.widget.WebContainer` |
-| **双向事件桥接** | `per.goweii.refactory.event.LegacyEventBridge` | 过渡期内自动双向同步 `AppEventBus <-> EventBus`（收藏与登录），无需在新建 MVVM 页面再注册 EventBus |
+| **图片加载引擎** | `per.goweii.refactory.image.*` + `CoilInitializer` | Coil `3.6.3`（共享 OkHttp + `ImageProgressInterceptor` + `CoilBlurTransformation` + `CoilScaleDownTransformation` + `CoilImageLoaderHelper`，全局 `allowHardware(false)`）；`utils/ImageLoader.kt` 提供统一门面 |
 
 ### 4.2 已有 Repository（`per.goweii.refactory.data.repository`）
 - `ArticleRepository`（问答、文章/站外网址收藏）
@@ -130,8 +131,9 @@
 - ~~**Step 4.15 `feature/main` 批次 C**~~：✅ 已完成（`SplashActivity`、`RouterActivity`、`InstallApkActivity`、`BringToFrontActivity`、`ScanActivity` 改用 `PickVisualMedia`、`ApkDownloader` + `DownloadDialog` 替代 `RxDownload`、`WebDialog` 协程解耦；已删 `ReadLaterExecutor`/`DbExecutor`/`PictureSelector`/`RvConfigUtils`/`SmartRefreshUtils`/`ArticleDiffCallback`/`BravhLoadMoreView`/`ArticleAdapter`/`NativeAdBean` 等 23 个旧文件与 5 个空目录）。
 
 ### Phase 5 & Phase 6
-- **Phase 5**：独立专场将 Glide 迁移到 Coil 3，逐场景真机验证（列表、Banner、模糊、大图进度、TTS 通知栏封面）后再删 Glide。
-- **Phase 6**：删除 `core/mvp`、旧 `BaseActivity.java`/`BaseFragment.java`、旧 `WanApi.java`/`BaseRequest.java`/`WanCache.java`/`event/`/`LegacyEventBridge`、`rxhttp`/`bravh`(v2)/`eventbus`/`gson`/`lazyfragment`/`disklrucache`；统一 `per.goweii.refactory.*` 与 `per.goweii.wanandroid.*` 包结构；按需治理老旧 UI 库与去 Jetifier。
+- ~~**Phase 5**~~：✅ 已完成（Glide → Coil `3.6.3` 迁移完毕，新增 `per.goweii.refactory.image.*` 与 `CoilInitializer`，全局 `allowHardware(false)` 解决软画布兼容问题，删除 `core/glide/` 及 3 项 Glide 依赖，真机冒烟与 22 suites / 93 tests 全绿）。
+- ~~**Phase 6 — Step 6.1**~~：✅ 已完成（旧 MVP/RxHttp/EventBus/Gson/BRVAH 2/LazyFragment/DiskLruCache 及 `LegacyEventBridge` 全部清除完毕）。
+- **Phase 6 — Step 6.2 ~ 6.4**：统一 `per.goweii.refactory.*` 与 `per.goweii.wanandroid.*` 包结构、清理弃用 API 告警、按需治理老旧 UI 库与去 Jetifier。
 
 ---
 

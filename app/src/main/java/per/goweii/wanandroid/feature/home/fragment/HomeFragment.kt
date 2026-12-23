@@ -32,8 +32,11 @@ import per.goweii.refactory.ui.adapter.ArticleListAdapter
 import per.goweii.refactory.ui.state.PageViewState
 import per.goweii.statusbarcompat.utils.LuminanceUtils
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.glide.GlideHelper
-import per.goweii.wanandroid.core.glide.transformation.BlurTransformation
+import coil3.load
+import coil3.request.allowHardware
+import coil3.request.transformations
+import per.goweii.refactory.image.CoilBlurTransformation
+import per.goweii.refactory.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.theme.themeColor
@@ -430,21 +433,22 @@ class HomeFragment :
         clearActionBarIconMode()
         changeActionBarBgColor(config.actionBarBgColor)
         if (!config.actionBarBgImageUrl.isNullOrEmpty()) {
-            GlideHelper.with(requireContext())
-                .asBitmap()
-                .load(config.actionBarBgImageUrl)
-                .getBitmap { bitmap: Bitmap? ->
-                    if (view != null && bitmap != null) {
+            CoilImageLoaderHelper.loadBitmap(
+                context = requireContext(),
+                data = config.actionBarBgImageUrl,
+                allowHardware = false,
+                onSuccess = { bitmap: Bitmap ->
+                    if (view != null) {
                         binding.abc.background = BitmapDrawable(resources, bitmap)
                     }
-                }
+                },
+            )
         }
         if (!config.secondFloorBgImageUrl.isNullOrEmpty()) {
-            GlideHelper.with(requireContext())
-                .asBitmap()
-                .load(config.secondFloorBgImageUrl)
-                .transformation(BlurTransformation(config.secondFloorBgImageBlurPercent))
-                .into(binding.ivSecondFloorBackground)
+            binding.ivSecondFloorBackground.load(config.secondFloorBgImageUrl) {
+                allowHardware(false)
+                transformations(CoilBlurTransformation(config.secondFloorBgImageBlurPercent))
+            }
         } else {
             setSecondFloorDefBgColor()
         }

@@ -2,11 +2,10 @@ package per.goweii.wanandroid.feature.main.model;
 
 import androidx.annotation.Nullable;
 
+import java.io.Serializable;
 import java.util.List;
 
-import per.goweii.rxhttp.request.base.BaseBean;
-
-public class RecommendBean extends BaseBean {
+public class RecommendBean implements Serializable {
     @Nullable
     private List<BannerBean> bannerList;
     @Nullable

@@ -2,9 +2,6 @@ package per.goweii.wanandroid.utils;
 
 import androidx.annotation.NonNull;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,7 +80,7 @@ public class SettingUtils {
     private final List<HostEntity> mHostWhite = new ArrayList<>();
     private final List<HostEntity> mHostBlack = new ArrayList<>();
     private int mSearchHistoryMaxCount = 100;
-    private long mUpdateIgnoreDuration = 1 * 24 * 60 * 60 * 1000L;
+    private long mUpdateIgnoreDuration = 24 * 60 * 60 * 1000L;
     private DailyNewsPlatform mDailyNewsPlatform = DailyNewsPlatform.JUEJIN;
     private boolean mAiEnabled = false;
     private String mAiProvider = DeepSeek.INSTANCE.getId();
@@ -123,28 +120,25 @@ public class SettingUtils {
         mAiProvider = mSPUtils.get(KEY_AI_PROVIDER, mAiProvider);
         mAiModel = mSPUtils.get(KEY_AI_MODEL, mAiModel);
         mAiApiKey = mSPUtils.get(KEY_AI_API_KEY, mAiApiKey);
-        Gson gson = new Gson();
         String jsonWhite = mSPUtils.get(KEY_HOST_WHITE, "");
-        try {
-            List<HostEntity> list = gson.fromJson(jsonWhite, new TypeToken<List<HostEntity>>() {
-            }.getType());
-            mHostWhite.addAll(list);
-        } catch (Exception e) {
+        List<HostEntity> whiteList = HostEntityCodec.decode(jsonWhite);
+        if (whiteList != null) {
+            mHostWhite.addAll(whiteList);
+        } else {
             for (String host : HostInterceptUtils.WHITE_HOST) {
                 mHostWhite.add(new HostEntity(host, false));
             }
-            mSPUtils.save(KEY_HOST_WHITE, gson.toJson(mHostWhite));
+            mSPUtils.save(KEY_HOST_WHITE, HostEntityCodec.encode(mHostWhite));
         }
         String jsonBlack = mSPUtils.get(KEY_HOST_BLACK, "");
-        try {
-            List<HostEntity> list = gson.fromJson(jsonBlack, new TypeToken<List<HostEntity>>() {
-            }.getType());
-            mHostBlack.addAll(list);
-        } catch (Exception e) {
+        List<HostEntity> blackList = HostEntityCodec.decode(jsonBlack);
+        if (blackList != null) {
+            mHostBlack.addAll(blackList);
+        } else {
             for (String host : HostInterceptUtils.BLACK_HOST) {
                 mHostBlack.add(new HostEntity(host, false));
             }
-            mSPUtils.save(KEY_HOST_BLACK, gson.toJson(mHostBlack));
+            mSPUtils.save(KEY_HOST_BLACK, HostEntityCodec.encode(mHostBlack));
         }
         syncHostInterceptRules();
     }
@@ -217,7 +211,7 @@ public class SettingUtils {
     public void setHostWhiteIntercept(@NonNull List<HostEntity> hosts) {
         mHostWhite.clear();
         mHostWhite.addAll(hosts);
-        mSPUtils.save(KEY_HOST_WHITE, new Gson().toJson(mHostWhite));
+        mSPUtils.save(KEY_HOST_WHITE, HostEntityCodec.encode(mHostWhite));
         syncHostInterceptRules();
     }
 
@@ -229,7 +223,7 @@ public class SettingUtils {
     public void setHostBlackIntercept(@NonNull List<HostEntity> hosts) {
         mHostBlack.clear();
         mHostBlack.addAll(hosts);
-        mSPUtils.save(KEY_HOST_BLACK, new Gson().toJson(mHostBlack));
+        mSPUtils.save(KEY_HOST_BLACK, HostEntityCodec.encode(mHostBlack));
         syncHostInterceptRules();
     }
 

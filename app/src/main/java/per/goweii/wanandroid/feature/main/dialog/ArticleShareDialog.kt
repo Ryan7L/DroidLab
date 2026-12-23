@@ -23,7 +23,7 @@ import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.utils.Utils
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
-import per.goweii.wanandroid.core.glide.GlideHelper
+import per.goweii.refactory.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.ShareUtils
@@ -123,10 +123,15 @@ class ArticleShareDialog(
         if (curCover.isNullOrBlank()) {
             iv_cover.isVisible = false
         } else {
-            GlideHelper.with(iv_cover.context).asBitmap().load(curCover).getBitmap {
-                iv_cover.isVisible = true
-                iv_cover.setImageBitmap(it)
-            }
+            CoilImageLoaderHelper.loadBitmap(
+                context = iv_cover.context,
+                data = curCover,
+                allowHardware = false,
+                onSuccess = { bitmap ->
+                    iv_cover.isVisible = true
+                    iv_cover.setImageBitmap(bitmap)
+                },
+            )
         }
     }
 

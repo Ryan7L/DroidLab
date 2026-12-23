@@ -1,15 +1,14 @@
 package per.goweii.wanandroid.feature.main.model;
 
+import java.io.Serializable;
 import java.util.List;
-
-import per.goweii.rxhttp.request.base.BaseBean;
 
 /**
  * @author CuiZhen
  * @date 2019/5/8
  * GitHub: https://github.com/goweii
  */
-public class ChapterBean extends BaseBean {
+public class ChapterBean implements Serializable {
     /**
      * children : []
      * courseId : 13

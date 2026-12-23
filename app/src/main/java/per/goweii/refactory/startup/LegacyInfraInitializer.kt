@@ -7,13 +7,10 @@ import per.goweii.refactory.log.AppLogger
 import per.goweii.refactory.runtime.ProcessManager
 import per.goweii.swipeback.SwipeBack
 import per.goweii.swipeback.SwipeBackDirection
-import per.goweii.wanandroid.data.remote.WanCache
 import per.goweii.wanandroid.db.WanDb
 
 /**
- * 现有业务基础设施初始化器（SwipeBack、Room、WanCache）。
- *
- * 仅在主进程执行；旧版阅读模式资源预加载已由 `WanReaderRuleRegistry` 替代并移除。
+ * 现有业务基础设施初始化器（SwipeBack、Room 数据库）。
  */
 class LegacyInfraInitializer : Initializer<Unit> {
 
@@ -30,7 +27,6 @@ class LegacyInfraInitializer : Initializer<Unit> {
         }
 
         WanDb.init(appContext)
-        WanCache.init()
         AppLogger.d("LegacyInfraInitializer completed", tag = TAG)
     }
 

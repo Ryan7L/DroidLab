@@ -23,7 +23,6 @@ import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
 import per.goweii.anylayer.Layer;
 import per.goweii.anylayer.dialog.DialogLayer;
 import per.goweii.anylayer.utils.AnimatorHelper;
-import per.goweii.wanandroid.core.glide.GlideHelper;
 import per.goweii.wanandroid.core.util.ResUtils;
 import per.goweii.wanandroid.core.util.display.DisplayInfoUtils;
 import per.goweii.wanandroid.R;
@@ -228,7 +227,7 @@ public class AdvertDialog extends DialogLayer implements Layer.AnimatorCreator {
             layoutParams.setRotationY(imageBean.getRotationY());
             layoutParams.setRotationZ(imageBean.getRotationZ());
             psl.addView(imageView, layoutParams);
-            GlideHelper.with(getActivity()).load(imageBean.getUrl()).into(imageView);
+            ImageLoader.raw(imageView, imageBean.getUrl());
 
             psl.setOnClickListener(new View.OnClickListener() {
                 @Override

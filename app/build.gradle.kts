@@ -60,27 +60,14 @@ dependencies {
     implementation(libs.flexbox)
     implementation(libs.play.services.ads)
 
-    // Modern Stack: OkHttp, Retrofit, Glide (Java APT), XXPermissions, BRVAH 4
+    // Modern Stack: OkHttp, Retrofit, Coil 3, XXPermissions, BRVAH 4
     implementation(libs.okhttp)
     implementation(libs.okhttp.sse)
     implementation(libs.okhttp.logging.interceptor)
     implementation(libs.bundles.retrofit)
-    implementation(libs.glide)
-    annotationProcessor(libs.glide.compiler)
-    implementation(libs.glide.okhttp3) {
-        isTransitive = false
-    }
+    implementation(libs.bundles.coil)
     implementation(libs.bundles.xxpermissions)
     implementation(libs.bravh4)
-
-    // Legacy (to be retired during feature MVVM migration)
-    implementation(libs.bravh)
-    implementation(libs.eventbus)
-    implementation(libs.gson)
-    implementation(libs.rxhttp) {
-        exclude(group = "com.google.code.gson")
-    }
-    implementation(libs.disklrucache)
 
     // UI & Widgets
     implementation(project(":refresh-layout-kernel"))
@@ -104,7 +91,6 @@ dependencies {
     }
     implementation(libs.multi.state.view)
     implementation(libs.swipe.back)
-    implementation(libs.lazyfragment)
     implementation(libs.heart.view)
     implementation(libs.shadow.layout)
     implementation(libs.bounce.scroll.view)

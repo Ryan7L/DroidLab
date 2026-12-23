@@ -2,11 +2,11 @@ package per.goweii.wanandroid.feature.main.model;
 
 import android.text.TextUtils;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 
 import per.goweii.wanandroid.core.util.ResUtils;
-import per.goweii.rxhttp.request.base.BaseBean;
 import per.goweii.wanandroid.R;
 
 /**
@@ -14,7 +14,7 @@ import per.goweii.wanandroid.R;
  * @date 2019/5/15
  * GitHub: https://github.com/goweii
  */
-public class ArticleBean extends BaseBean {
+public class ArticleBean implements Serializable {
     /**
      * apkLink :
      * author : 玉刚说
@@ -304,7 +304,7 @@ public class ArticleBean extends BaseBean {
         this.tags = tags;
     }
 
-    public static class TagsBean extends BaseBean {
+    public static class TagsBean implements Serializable {
         /**
          * name : 公众号
          * url : /wxarticle/list/410/1

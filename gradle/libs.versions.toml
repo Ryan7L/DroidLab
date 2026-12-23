@@ -30,18 +30,11 @@ playServicesAds = "25.6.0"
 # Networking, Serialization & Image Loading
 okhttp = "5.5.1"
 retrofit = "3.0.0"
-glide = "5.0.10"
+coil = "3.6.3"
 deviceCompat = "2.6"
 xxPermissions = "28.3"
 
-# Core / Legacy (pending full migration removal)
-eventbus = "3.3.1"
-gson = "2.15.0"
-rxHttp = "2.2.12"
-disklrucache = "2.0.2"
-
 # UI & Widgets
-bravh = "2.9.50"
 bravh4 = "4.4.2"
 anyLayer = "5.0.0-alpha02"
 actionBarEx = "3.3.0"
@@ -58,7 +51,6 @@ keyboardCompat = "1.0.0"
 swipelayout = "1.2.0"
 multiStateView = "1.3.2"
 swipeBack = "3.1.0-beta"
-lazyfragment = "1.1.2"
 heartView = "1.0.0"
 shadowLayout = "3.4.5"
 bounceScrollView = "1.5-androidx"
@@ -121,20 +113,13 @@ okhttp-sse = { module = "com.squareup.okhttp3:okhttp-sse", version.ref = "okhttp
 okhttp-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-converter-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
-glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
-glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
-glide-okhttp3 = { module = "com.github.bumptech.glide:okhttp3-integration", version.ref = "glide" }
+coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
+coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 device-compat = { module = "com.github.getActivity:DeviceCompat", version.ref = "deviceCompat" }
 xxpermissions = { module = "com.github.getActivity:XXPermissions", version.ref = "xxPermissions" }
 
-# Core / Legacy (pending full migration removal)
-eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
-gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
-rxhttp = { module = "com.github.goweii:RxHttp", version.ref = "rxHttp" }
-disklrucache = { module = "com.jakewharton:disklrucache", version.ref = "disklrucache" }
-
 # UI & Widgets
-bravh = { module = "com.github.CymChad:BaseRecyclerViewAdapterHelper", version.ref = "bravh" }
 bravh4 = { module = "io.github.cymchad:BaseRecyclerViewAdapterHelper4", version.ref = "bravh4" }
 any-layer = { module = "com.github.goweii:AnyLayer", version.ref = "anyLayer" }
 action-bar-ex = { module = "com.github.goweii:ActionBarEx", version.ref = "actionBarEx" }
@@ -151,7 +136,6 @@ keyboard-compat = { module = "com.github.goweii:KeyboardCompat", version.ref = "
 swipelayout = { module = "com.daimajia.swipelayout:library", version.ref = "swipelayout" }
 multi-state-view = { module = "com.github.Kennyc1012:MultiStateView", version.ref = "multiStateView" }
 swipe-back = { module = "com.github.goweii:SwipeBack", version.ref = "swipeBack" }
-lazyfragment = { module = "com.github.goweii.LazyFragment:lazyfragment", version.ref = "lazyfragment" }
 heart-view = { module = "com.github.goweii:HeartView", version.ref = "heartView" }
 shadow-layout = { module = "com.github.lihangleo2:ShadowLayout", version.ref = "shadowLayout" }
 bounce-scroll-view = { module = "com.github.woxingxiao:BounceScrollView", version.ref = "bounceScrollView" }
@@ -176,6 +160,11 @@ androidx-test-core-ktx = { module = "androidx.test:core-ktx", version.ref = "and
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 [bundles]
+coil = [
+    "coil",
+    "coil-network-okhttp",
+    "coil-gif",
+]
 retrofit = [
     "retrofit",
     "retrofit-converter-kotlinx-serialization",

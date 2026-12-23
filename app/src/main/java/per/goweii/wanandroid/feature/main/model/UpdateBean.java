@@ -1,13 +1,13 @@
 package per.goweii.wanandroid.feature.main.model;
 
-import per.goweii.rxhttp.request.base.BaseBean;
+import java.io.Serializable;
 
 /**
  * @author CuiZhen
  * @date 2019/5/19
  * GitHub: https://github.com/goweii
  */
-public class UpdateBean extends BaseBean {
+public class UpdateBean implements Serializable {
 
     private String url;
     private String url_backup;

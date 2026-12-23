@@ -17,8 +17,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.AppEventBus
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.event.CollectionEvent
 import per.goweii.wanandroid.feature.book.fragment.BookFragment
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity
 import per.goweii.wanandroid.feature.home.fragment.HomeFragment
@@ -60,9 +61,9 @@ class QuestionTabSmokeTest {
                     withTimeout(5000) { while (list.childCount == 0) delay(16) }
                     val article = first.items.first()
                     val heart = list.findViewHolderForAdapterPosition(0)!!.itemView.findViewById<CollectView>(R.id.cv_collect)
-                    CollectionEvent.postCollectWithArticleId(article.id)
+                    AppEventBus.tryPost(AppEvent.ArticleCollectChanged(article.id.toLong(), collected = true))
                     withTimeout(3000) { while (!heart.isChecked) delay(16) }
-                    CollectionEvent.postUnCollectWithArticleId(article.id)
+                    AppEventBus.tryPost(AppEvent.ArticleCollectChanged(article.id.toLong(), collected = false))
                     withTimeout(3000) { while (heart.isChecked) delay(16) }
                     assertTrue(refresh.autoRefresh())
                     withTimeout(20000) { while (!refresh.currentSnapshot().isFullyIdle) delay(16) }

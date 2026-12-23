@@ -17,9 +17,9 @@ import per.goweii.refactory.data.remote.dto.developer.DeveloperInfoDto
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
 import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.refactory.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.glide.GlideHelper
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
@@ -120,11 +120,12 @@ class AboutMeActivity :
     private fun renderDeveloperInfo(data: DeveloperInfoDto) {
         ImageLoader.image(binding.sponsor.pivZfbQrcode, data.alipayQrUrl)
         ImageLoader.image(binding.sponsor.pivWxQrcode, data.wechatQrUrl)
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(data.avatar)
-            .getBitmap {
-                if (isFinishing || isDestroyed) return@getBitmap
+        CoilImageLoaderHelper.loadBitmap(
+            context = this,
+            data = data.avatar,
+            allowHardware = false,
+            onSuccess = {
+                if (isFinishing || isDestroyed) return@loadBitmap
                 ImageLoader.userIcon(binding.info.civIcon, data.avatar)
                 ImageLoader.userBlur(binding.ivBlur, data.avatar)
                 binding.ivBlur.alpha = 0f
@@ -132,7 +133,8 @@ class AboutMeActivity :
                     changeViewAlpha(binding.ivBlur, 0f, 1f, 600L)
                     changeViewSize(binding.ivBlur, 2f, 1f, 1000L)
                 }
-            }
+            },
+        )
 
         val targets = mutableListOf<View>(binding.info.civIcon)
         if (data.name.isNotEmpty()) {
@@ -198,17 +200,19 @@ class AboutMeActivity :
 
     private fun saveQrcode(url: String, prefix: String, onSaved: () -> Unit) {
         if (url.isBlank()) return
-        GlideHelper.with(this)
-            .asBitmap()
-            .load(url)
-            .getBitmap { bitmap ->
+        CoilImageLoaderHelper.loadBitmap(
+            context = this,
+            data = url,
+            allowHardware = false,
+            onSuccess = { bitmap ->
                 if (BitmapUtils.saveGallery(bitmap, prefix + System.currentTimeMillis())) {
                     ToastMaker.showShort(getString(R.string.save_successful))
                     onSaved()
                 } else {
                     ToastMaker.showShort(getString(R.string.save_failed))
                 }
-            }
+            },
+        )
     }
 
     private fun changeVisible(visible: Int, vararg views: View) {

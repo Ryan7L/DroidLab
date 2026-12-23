@@ -22,9 +22,9 @@ import per.goweii.refactory.data.remote.dto.wan.ArticleDto
 import per.goweii.refactory.data.remote.dto.wan.PageDto
 import per.goweii.refactory.data.remote.response.WanResponse
 import per.goweii.refactory.data.repository.ArticleRepository
+import per.goweii.refactory.event.AppEvent
+import per.goweii.refactory.event.AppEventBus
 import per.goweii.refactory.ui.adapter.ArticleDiffCallback
-import per.goweii.wanandroid.event.CollectionEvent
-import per.goweii.wanandroid.event.LoginEvent
 import per.goweii.wanandroid.feature.question.viewmodel.PageViewState
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionUiEvent
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
@@ -125,16 +125,16 @@ class QuestionViewModelTest {
             assertFalse(vm.uiState.value.items.single().isCollect)
             assertEquals(QuestionUiEvent.Error("failed", 1), vm.uiEvents.first())
 
-            CollectionEvent.postCollectWithArticleId(1)
+            AppEventBus.tryPost(AppEvent.ArticleCollectChanged(1L, collected = true))
             yield()
             val changed = vm.uiState.value.items.single()
             assertTrue(changed.isCollect)
             assertNotNull(ArticleDiffCallback.getChangePayload(article, changed))
             assertEquals(null, ArticleDiffCallback.getChangePayload(article, changed.copy(title = "new")))
-            LoginEvent(false).post()
+            AppEventBus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = false))
             yield()
             assertFalse(vm.uiState.value.items.single().isCollect)
-            LoginEvent(true).post()
+            AppEventBus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = true))
             yield()
             assertEquals(listOf(1, 1), api.pages)
         } finally {

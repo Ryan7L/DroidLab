@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
@@ -17,9 +16,8 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.Transition
+import coil3.request.Disposable
+import per.goweii.refactory.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.main.activity.RouterActivity
 
@@ -28,6 +26,7 @@ class TtsNotification(val context: Context) {
 
     private var source: TtsSource? = null
     private var coverBitmap: Bitmap? = null
+    private var coverDisposable: Disposable? = null
     private var isPlaying: Boolean = false
     private var currentSpeakText: String? = null
     private var playbackIndex: Int = 0
@@ -63,8 +62,10 @@ class TtsNotification(val context: Context) {
 
     fun cancel() {
         manager.cancel(R.string.tts_notification_channel_id)
-        coverBitmap?.recycle()
+        coverDisposable?.dispose()
+        coverDisposable = null
         source = null
+        // 严禁对 Coil 内存缓存持有的 Bitmap 调用 recycle()
         coverBitmap = null
         isPlaying = false
         currentSpeakText = null
@@ -97,25 +98,23 @@ class TtsNotification(val context: Context) {
     }
 
     private fun loadCover() {
-        Glide.with(context)
-            .asBitmap()
-            .load(source?.cover)
-            .override(200)
-            .centerCrop()
-            .into(object : CustomTarget<Bitmap>() {
-                override fun onResourceReady(
-                    bitmap: Bitmap,
-                    transition: Transition<in Bitmap>?
-                ) {
+        coverDisposable?.dispose()
+        val coverUrl = source?.cover ?: return
+        coverDisposable = CoilImageLoaderHelper.loadBitmap(
+            context = context,
+            data = coverUrl,
+            sizePx = 200,
+            allowHardware = false,
+            onSuccess = { bitmap ->
+                if (source?.cover == coverUrl) {
                     coverBitmap = bitmap
                     update()
                 }
-
-                override fun onLoadCleared(placeholder: Drawable?) {
-                    coverBitmap = null
-                    update()
-                }
-            })
+            },
+            onError = {
+                coverBitmap = null
+            },
+        )
     }
 
     private fun buildNotification(): Notification {

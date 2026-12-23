@@ -14,7 +14,6 @@ import per.goweii.refactory.event.FlowEventBus
 import per.goweii.refactory.network.error.runNetworkCall
 import per.goweii.refactory.result.AppResult
 import per.goweii.refactory.result.onSuccess
-import per.goweii.wanandroid.event.CollectionEvent
 
 class ArticleRepository(
     private val wanApi: WanApi = ApiManager.wanApi,
@@ -61,14 +60,14 @@ class ArticleRepository(
     suspend fun collectWebsite(name: String, link: String): AppResult<FriendLinkDto> = runNetworkCall {
         wanApi.collectWebsite(name = name, link = link).requireData()
     }.onSuccess { dto ->
-        CollectionEvent.postCollectWithCollectId(dto.id)
+        eventBus.tryPost(AppEvent.WebsiteCollectChanged(collectId = dto.id, collected = true))
     }
 
     /** 取消收藏站外网址（按收藏记录 ID 删除）。 */
     suspend fun uncollectWebsite(collectId: Int): AppResult<Unit> = runNetworkCall {
         wanApi.deleteCollectWebsite(collectId).checkSuccess()
     }.onSuccess {
-        CollectionEvent.postUncollectWithCollectId(collectId)
+        eventBus.tryPost(AppEvent.WebsiteCollectChanged(collectId = collectId, collected = false))
     }
 
     private suspend fun setCollected(
