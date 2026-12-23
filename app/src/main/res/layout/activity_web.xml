@@ -8,10 +8,19 @@
     android:orientation="vertical"
     tools:context=".module.main.activity.MainActivity">
 
-    <per.goweii.actionbarex.ActionBarEx
-        android:id="@+id/ab"
-        style="@style/ActionBar"
-        app:ab_titleBarLayout="@layout/action_bar_web" />
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar">
+
+        <include
+            android:id="@+id/ab"
+            layout="@layout/action_bar_web" />
+
+        <include
+            android:id="@+id/loading_bar"
+            layout="@layout/basic_ui_loading_bar" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
     <per.goweii.wanandroid.widget.WebContainer
         android:id="@+id/wc"
@@ -32,9 +41,9 @@
             android:gravity="center"
             android:orientation="horizontal">
 
-            <per.goweii.actionbarex.common.ActionIconView
+            <ImageView
                 android:id="@+id/iv_back"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/bottom_bar_height"
                 android:layout_height="match_parent"
                 android:layout_marginStart="@dimen/margin_def"
                 android:layout_marginEnd="@dimen/margin_def"
@@ -43,9 +52,9 @@
                 android:src="@drawable/ic_close"
                 android:tint="?attr/colorIconPrimary" />
 
-            <per.goweii.actionbarex.common.ActionIconView
+            <ImageView
                 android:id="@+id/iv_menu"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/bottom_bar_height"
                 android:layout_height="match_parent"
                 android:layout_marginStart="@dimen/margin_def"
                 android:layout_marginEnd="@dimen/margin_def"
@@ -54,9 +63,9 @@
                 android:src="@drawable/ic_menu"
                 android:tint="?attr/colorIconPrimary" />
 
-            <per.goweii.actionbarex.common.ActionIconView
+            <ImageView
                 android:id="@+id/iv_forward"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/bottom_bar_height"
                 android:layout_height="match_parent"
                 android:layout_marginStart="@dimen/margin_def"
                 android:layout_marginEnd="@dimen/margin_def"

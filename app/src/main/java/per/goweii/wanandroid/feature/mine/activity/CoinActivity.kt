@@ -34,10 +34,10 @@ class CoinActivity :
     private var lastAnimatedCoin: Int? = null
 
     override fun initView(savedInstanceState: Bundle?) {
-        binding.abc.getRightActionView(0).setOnClickListener {
+        binding.ivRule.setOnClickListener {
             WebDialog.create(this, COIN_RULE_URL).show()
         }
-        binding.abc.getRightActionView(1).setOnClickListener {
+        binding.ivRank.setOnClickListener {
             CoinRankActivity.start(this)
         }
 

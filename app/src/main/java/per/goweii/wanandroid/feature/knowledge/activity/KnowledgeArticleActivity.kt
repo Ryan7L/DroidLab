@@ -42,7 +42,7 @@ class KnowledgeArticleActivity :
 
     override fun initView(savedInstanceState: Bundle?) {
         hasAppliedInitialPosition = savedInstanceState != null
-        binding.abc.titleTextView.setOnClickListener {
+        binding.abc.titleView.setOnClickListener {
             notifyScrollTop(binding.vp.currentItem)
         }
         pagerAdapter = MultiFragmentPagerAdapter(
@@ -69,8 +69,8 @@ class KnowledgeArticleActivity :
 
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
-            if (state.title.isNotEmpty() && binding.abc.titleTextView.text?.toString() != state.title) {
-                binding.abc.titleTextView.text = state.title
+            if (state.title.isNotEmpty() && binding.abc.titleView.text?.toString() != state.title) {
+                binding.abc.titleView.text = state.title
             }
             if (state.tabs != lastSubmittedTabs) {
                 lastSubmittedTabs = state.tabs

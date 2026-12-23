@@ -1,9 +1,6 @@
 package per.goweii.wanandroid.feature.project.fragment
 
 import android.os.Bundle
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -16,7 +13,6 @@ import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.ui.adapter.ArticleListAdapter
 import per.goweii.refactory.ui.state.PageViewState
 import per.goweii.refactory.ui.viewmodel.ArticlePageUiEvent
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentProjectArticleBinding
 import per.goweii.wanandroid.feature.project.viewmodel.ProjectArticleViewModel
@@ -43,18 +39,6 @@ class ProjectArticleFragment :
                 projectRepository = appContainer.projectRepository,
                 articleRepository = appContainer.articleRepository,
             )
-        }
-    }
-
-    override fun applyInsets() {
-        val barHeight = resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
-        val list = binding.rv
-        val refresh = binding.srl
-        ViewCompat.setOnApplyWindowInsetsListener(refresh) { _, insets ->
-            val bottom = barHeight + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            list.updatePadding(bottom = bottom)
-            refresh.setFooterInsetStartPx(bottom)
-            insets
         }
     }
 

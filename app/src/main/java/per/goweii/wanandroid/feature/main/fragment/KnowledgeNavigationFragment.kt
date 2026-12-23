@@ -29,7 +29,7 @@ class KnowledgeNavigationFragment :
         }
         binding.vp.adapter = pagerAdapter
         MagicIndicatorUtils.commonNavigator(
-            binding.ab.getView(R.id.mi),
+            binding.ab.mi,
             binding.vp,
             pagerAdapter,
         ) { pos ->

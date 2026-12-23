@@ -23,6 +23,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.annotation.RequiresApi
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -70,6 +71,8 @@ class WebPageHost(
 
     private var fullscreenContainer: FrameLayout? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private var previousBarBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+    private var previouslyVisibleBars = 0
     private var previousOrientation: Int = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
 
     init {
@@ -580,11 +583,17 @@ class WebPageHost(
         fullscreenContainer = overlayContainer
         fullscreenCallback = callback
         previousOrientation = activity.requestedOrientation
-        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         val insetsController = WindowCompat.getInsetsController(activity.window, decorView)
+        previousBarBehavior = insetsController.systemBarsBehavior
+        val insets = ViewCompat.getRootWindowInsets(decorView)
+        previouslyVisibleBars = 0
+        for (type in intArrayOf(WindowInsetsCompat.Type.statusBars(), WindowInsetsCompat.Type.navigationBars())) {
+            if (insets?.isVisible(type) != false) previouslyVisibleBars = previouslyVisibleBars or type
+        }
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         insetsController.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        insetsController.hide(WindowInsetsCompat.Type.systemBars())
+        insetsController.hide(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
         pageLifecycle?.onFullscreenChanged(true)
     }
 
@@ -597,7 +606,9 @@ class WebPageHost(
         activity.requestedOrientation = previousOrientation
         val insetsController =
             WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-        insetsController.show(WindowInsetsCompat.Type.systemBars())
+        insetsController.systemBarsBehavior = previousBarBehavior
+        insetsController.show(previouslyVisibleBars)
+        ViewCompat.requestApplyInsets(activity.window.decorView)
         pageLifecycle?.onFullscreenChanged(false)
         return true
     }

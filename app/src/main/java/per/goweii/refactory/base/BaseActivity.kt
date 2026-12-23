@@ -13,7 +13,7 @@ import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 /**
  * Activity 基础类（无 ViewBinding 依赖）。
  *
- * 统一承载动态皮肤主题色覆盖、渐进式 Edge-to-Edge 适配与标准初始化流程；
+ * 统一承载动态皮肤主题色覆盖、Edge-to-Edge 适配与标准初始化流程；
  * 需要 ViewBinding 的页面请继承 [BaseBindingActivity]。
  */
 abstract class BaseActivity(
@@ -21,13 +21,7 @@ abstract class BaseActivity(
 ) : AppCompatActivity() {
 
     /**
-     * 过渡期默认关闭主动 `enableEdgeToEdge()`，与复用旧 `ActionBarEx` 顶栏的页面保持一致；
-     * 已移除 `ActionBarEx` 并自行处理顶部 `statusBars` 与状态栏图标色的页面可重写为 `true`。
-     */
-    protected open val enableEdgeToEdgeByDefault: Boolean = false
-
-    /**
-     * 是否默认在 [applyInsets] 中为根布局叠加底部系统导航栏安全边距（兼容 Android 15+ 强制 Edge-to-Edge）；
+     * 是否在 [applyInsets] 中为根布局预留底部和侧边安全区域。
      * 已自行在底部栏或全屏页面处理 WindowInsets 的 Activity 可重写为 `false`。
      */
     protected open val applyDefaultBottomSystemBarInset: Boolean = true
@@ -43,10 +37,11 @@ abstract class BaseActivity(
         if (overlayRes != 0) {
             theme.applyStyle(overlayRes, true)
         }
-        if (enableEdgeToEdgeByDefault) {
-            enableEdgeToEdge()
-        }
+        // 允许背景画到系统栏后面，时间、电量和导航键仍然可见。
+        // 顶部由 TopBarLayout 或页面自己的占位处理，避免根布局和标题栏各留一次空白。
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        EdgeToEdgeUtils.applyBarColors(this)
         setupContentView()
         applyInsets()
         initView(savedInstanceState)
@@ -72,11 +67,11 @@ abstract class BaseActivity(
 
     /**
      * Edge-to-Edge 系统栏/刘海/软键盘 Insets 适配入口。
-     * 默认在 [applyDefaultBottomSystemBarInset] 为 `true` 时为根视图叠加底部系统导航栏边距。
+     * 顶栏自行适配顶部，根视图默认只避让侧边和底部。
      */
     protected open fun applyInsets() {
         if (applyDefaultBottomSystemBarInset) {
-            resolveInsetsRootView()?.let { EdgeToEdgeUtils.applyBottomSystemBarInset(it) }
+            resolveInsetsRootView()?.let { EdgeToEdgeUtils.applyContentInsets(it) }
         }
     }
 

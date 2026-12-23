@@ -48,7 +48,8 @@ class QuestionTabSmokeTest {
                     val main = activity.supportFragmentManager.fragments.filterIsInstance<MainFragment>().single()
                     val pager = main.requireView().findViewById<ViewPager>(R.id.vp_tab)
                     val home = main.childFragmentManager.fragments.filterIsInstance<HomeFragment>().single()
-                    val homeLayout = home.requireView().findViewById<SmartRefreshLayout>(R.id.srl)
+                    val drawer = home.requireView().findViewById<BottomDrawerLayout>(R.id.dl)
+                    val homeLayout = drawer.findViewById<SmartRefreshLayout>(R.id.srl)
                     assertTrue(!homeLayout.currentSnapshot().canStartLoadMore)
                     pager.setCurrentItem(2, false)
                     val question = main.childFragmentManager.fragments.filterIsInstance<QuestionFragment>().single()
@@ -102,7 +103,6 @@ class QuestionTabSmokeTest {
                     delay(400)
                     assertTrue(homeLayout.autoRefresh())
                     withTimeout(20000) { while (!homeLayout.currentSnapshot().isFullyIdle) delay(25) }
-                    val drawer = home.requireView().findViewById<BottomDrawerLayout>(R.id.dl)
                     drag(homeLayout, down = true)
                     withTimeout(4000) { while (!drawer.isClosed()) delay(25) }
                     val book = home.childFragmentManager.fragments.filterIsInstance<BookFragment>().single()

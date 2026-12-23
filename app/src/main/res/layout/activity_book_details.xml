@@ -51,10 +51,10 @@
                         app:layout_collapseMode="parallax"
                         app:layout_collapseParallaxMultiplier="0.6">
 
-                        <per.goweii.wanandroid.core.ui.widget.StatusBarView
+                        <View
                             android:id="@+id/sbv"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="0dp"
                             android:layout_marginBottom="@dimen/action_bar_height" />
 
                         <RelativeLayout
@@ -168,9 +168,16 @@
 
     </LinearLayout>
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common.Back"
-        android:background="@android:color/transparent" />
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
+        android:background="@android:color/transparent"
+        app:navigateBack="true">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/abc"
+            style="@style/Widget.DroidLab.TitleBar.Back" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
 </FrameLayout>

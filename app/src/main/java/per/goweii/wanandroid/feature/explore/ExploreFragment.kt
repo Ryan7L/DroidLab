@@ -21,6 +21,7 @@ import per.goweii.refactory.base.BaseBindingFragment
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
 import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.refactory.ext.dpToPx
 import per.goweii.refactory.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
@@ -57,11 +58,12 @@ class ExploreFragment :
         val arrowDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)!!.mutate()
         arrowDrawable.setTint(requireContext().themeColor(R.attr.colorHeaderContent))
         arrowDrawable.setBounds(0, 0, arrowDrawable.intrinsicWidth, arrowDrawable.intrinsicHeight)
-        binding.abc.titleTextView.compoundDrawablePadding =
+        binding.abc.titleView.maxWidth = requireContext().dpToPx(300)
+        binding.abc.titleView.compoundDrawablePadding =
             ResUtils.getDimens(R.dimen.margin_very_thin).toInt()
-        binding.abc.titleTextView.setCompoundDrawablesRelative(null, null, arrowDrawable, null)
+        binding.abc.titleView.setCompoundDrawablesRelative(null, null, arrowDrawable, null)
         updateTitle(viewModel.uiState.value.platform)
-        binding.abc.titleTextView.setOnClickListener {
+        binding.abc.titleView.setOnClickListener {
             showChoicePlatformDialog()
         }
 
@@ -137,7 +139,7 @@ class ExploreFragment :
 
     private fun showChoicePlatformDialog() {
         val selectedPlatform = viewModel.uiState.value.platform
-        AnyLayer.popup(binding.abc)
+        AnyLayer.popup(binding.topBar)
             .backgroundDimDefault()
             .direction(PopupLayer.Align.Direction.VERTICAL)
             .horizontal(PopupLayer.Align.Horizontal.CENTER)
@@ -161,7 +163,7 @@ class ExploreFragment :
     @SuppressLint("SetTextI18n")
     private fun updateTitle(platform: DailyNewsPlatform) {
         val titleName = requireContext().getString(R.string.today_trending)
-        binding.abc.titleTextView.text = "$titleName·${platform.platformName}"
+        binding.abc.titleView.text = "$titleName·${platform.platformName}"
     }
 
     override fun onDestroyView() {

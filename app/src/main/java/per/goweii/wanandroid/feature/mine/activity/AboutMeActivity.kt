@@ -73,7 +73,7 @@ class AboutMeActivity :
                 }
             }
         }
-        binding.abc.setOnRightTextClickListener {
+        binding.abc.rightView.setOnClickListener {
             val content = getString(R.string.your_friend_orders_you_a_coffee_for_two)
             val key = String.format(
                 BuildConfig.WANPWD_FORMAT,

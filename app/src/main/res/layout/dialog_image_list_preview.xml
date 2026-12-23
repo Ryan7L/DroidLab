@@ -18,12 +18,19 @@
 
     </per.goweii.anylayer.widget.SwipeLayout>
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/dialog_image_list_preview_abc"
-        style="@style/ActionBar.Common"
-        app:abc_leftIconClickToFinish="false"
-        android:background="@android:color/transparent"
-        app:abc_leftIconRes="@drawable/ic_close"
-        app:abc_rightText="1/1" />
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
+        android:background="@android:color/transparent">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/dialog_image_list_preview_abc"
+            style="@style/Widget.DroidLab.TitleBar"
+            android:layout_marginStart="@dimen/basic_ui_action_bar_icon_margin"
+            app:rightHorizontalPadding="15dp"
+            app:leftIcon="@drawable/ic_close"
+            app:rightTitle="1/1" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
 </RelativeLayout>

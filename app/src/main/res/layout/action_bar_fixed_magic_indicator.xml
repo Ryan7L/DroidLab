@@ -14,9 +14,9 @@
         android:overScrollMode="never"
         android:scrollbars="none" />
 
-    <per.goweii.actionbarex.common.ActionIconView
+    <ImageView
         android:id="@+id/action_bar_fixed_magic_indicator_iv_back"
-        style="@style/actionbarex_common_action_bar_icon"
+        style="@style/Widget.DroidLab.BarIcon"
         android:visibility="gone"
         tools:visibility="visible"
         android:src="@drawable/ic_back"

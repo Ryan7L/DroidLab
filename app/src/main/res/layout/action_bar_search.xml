@@ -6,9 +6,9 @@
     android:background="?attr/colorHeaderBackground"
     android:orientation="horizontal">
 
-    <per.goweii.actionbarex.common.ActionIconView
+    <ImageView
         android:id="@+id/aiv_back"
-        android:layout_width="wrap_content"
+        android:layout_width="@dimen/action_bar_height"
         android:layout_height="match_parent"
         android:padding="@dimen/basic_ui_action_bar_icon_padding"
         android:src="@drawable/ic_back"
@@ -41,11 +41,11 @@
             android:textColorHint="?attr/colorHeaderContentMuted"
             android:textSize="@dimen/text_content" />
 
-        <per.goweii.actionbarex.common.ActionIconView
+        <ImageView
             android:id="@+id/aiv_clear"
             android:visibility="invisible"
             tools:visibility="visible"
-            android:layout_width="wrap_content"
+            android:layout_width="32dp"
             android:layout_height="match_parent"
             android:layout_gravity="end"
             android:alpha="0.8"
@@ -55,9 +55,9 @@
 
     </LinearLayout>
 
-    <per.goweii.actionbarex.common.ActionIconView
+    <ImageView
         android:id="@+id/aiv_search"
-        android:layout_width="wrap_content"
+        android:layout_width="@dimen/action_bar_height"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/basic_ui_action_bar_icon_margin"
         android:layout_marginEnd="@dimen/basic_ui_action_bar_icon_margin"

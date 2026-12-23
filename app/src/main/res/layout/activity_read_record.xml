@@ -7,11 +7,19 @@
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common.Back"
-        app:abc_titleText="@string/reading_history"
-        app:abc_rightText="@string/clear" />
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
+        app:navigateBack="true">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/abc"
+            style="@style/Widget.DroidLab.TitleBar.Back"
+            app:rightHorizontalPadding="15dp"
+            app:title="@string/reading_history"
+            app:rightTitle="@string/clear" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
     <com.kennyc.view.MultiStateView
         android:id="@+id/msv"

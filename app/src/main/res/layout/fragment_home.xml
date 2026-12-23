@@ -24,12 +24,20 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <per.goweii.actionbarex.common.ActionBarCommon
-            android:id="@+id/abc"
-            style="@style/ActionBar.Common"
-            app:abc_leftIconRes="@drawable/ic_scan"
-            app:abc_rightIconRes="@drawable/ic_search"
-            app:abc_titleText="@string/homepage" />
+        <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+            android:id="@+id/top_bar"
+            style="@style/Widget.DroidLab.TopBar">
+
+            <com.hjq.bar.TitleBar
+                android:id="@+id/abc"
+                style="@style/Widget.DroidLab.TitleBar"
+                android:layout_marginStart="@dimen/basic_ui_action_bar_icon_margin"
+                android:layout_marginEnd="@dimen/basic_ui_action_bar_icon_margin"
+                app:leftIcon="@drawable/ic_scan"
+                app:title="@string/homepage"
+                app:rightIcon="@drawable/ic_search" />
+
+        </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
         <per.goweii.wanandroid.widget.bottomdrawer.BottomDrawerLayout
             android:id="@+id/dl"
@@ -66,7 +74,6 @@
                             android:layout_height="match_parent"
                             android:clipToPadding="false"
                             android:overScrollMode="never"
-                            android:paddingBottom="@dimen/bottom_bar_height"
                             android:scrollbars="vertical"
                             tools:layoutmanager="LinearLayoutManager"
                             tools:listitem="@layout/rv_item_article" />

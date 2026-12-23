@@ -5,9 +5,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.widget.ImageView
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnPreDraw
-import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 
 class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
@@ -42,7 +42,7 @@ class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        StatusBarCompat.transparent(this)
+        enableEdgeToEdge()
 
         if (recreateSource == null) {
             finish()

@@ -372,4 +372,5 @@
     <string name="image_preview_save_success">已保存到相册</string>
     <string name="image_preview_save_failed">保存图片失败，请稍后重试</string>
     <string name="image_preview_share">分享图片</string>
+    <string name="coin_rules">积分规则</string>
 </resources>

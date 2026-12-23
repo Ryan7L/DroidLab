@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
+import kotlin.math.abs
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
@@ -18,6 +19,7 @@ import per.goweii.refactory.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.ActivityBookDetailsBinding
 import per.goweii.wanandroid.feature.book.adapter.BookChapterAdapter
 import per.goweii.wanandroid.feature.book.viewmodel.BookDetailsUiEvent
@@ -25,7 +27,6 @@ import per.goweii.wanandroid.feature.book.viewmodel.BookDetailsViewModel
 import per.goweii.wanandroid.utils.ImageLoader
 import per.goweii.wanandroid.utils.MultiStateUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
-import kotlin.math.abs
 
 /**
  * 教程详情页（Kotlin + MVVM + BRVAH 4 + Room Flow 实时进度同步 + 本地刷新分页）。
@@ -55,7 +56,8 @@ class BookDetailsActivity :
         val bookLicenseLink = intent.getStringExtra(EXTRA_BOOK_LICENSE_LINK).orEmpty()
 
         ImageLoader.userIcon(binding.rivBookImg, bookCover)
-        binding.abc.titleTextView.text = bookName
+        EdgeToEdgeUtils.applyTopSpacer(binding.sbv)
+        binding.abc.titleView.text = bookName
         binding.tvBookName.text = bookName
         binding.tvBookAuthor.text = bookAuthor
         binding.tvBookDesc.text = bookDesc
@@ -95,18 +97,18 @@ class BookDetailsActivity :
         binding.abl.addOnOffsetChangedListener(OnOffsetChangedListener { abl, offset ->
             val range = abl.totalScrollRange
             if (range > 0 && abs(offset) == range) {
-                binding.abc.titleTextView.alpha = 1f
-                binding.abc.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
+                binding.abc.titleView.alpha = 1f
+                binding.topBar.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
                 binding.llTop.alpha = 1f
             } else {
-                binding.abc.titleTextView.alpha = 0f
-                binding.abc.setBackgroundColor(Color.TRANSPARENT)
+                binding.abc.titleView.alpha = 0f
+                binding.topBar.setBackgroundColor(Color.TRANSPARENT)
                 binding.llTop.alpha = if (range > 0) 1f - (abs(offset).toFloat() / range.toFloat()) else 1f
             }
         })
-        binding.ctbl.post {
-            binding.ctbl.minimumHeight = binding.abc.actionBar.height
-            binding.ctbl.scrimVisibleHeightTrigger = binding.abc.actionBar.height
+        binding.topBar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+            binding.ctbl.minimumHeight = bar.height
+            binding.ctbl.scrimVisibleHeightTrigger = bar.height
         }
     }
 

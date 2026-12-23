@@ -7,8 +7,14 @@
     tools:background="?android:attr/colorBackground"
     tools:context=".module.main.activity.MainActivity">
 
+    <!--
+        这里的 49dp 只留给应用自己的首页、广场等按钮。系统导航栏已由 MainActivity 避让。
+        普通页面在按钮上方结束，所以列表、刷新页脚和空状态都不需要再留底部间距。
+        下拉进入二楼时，MainFragment 临时移除这个间距，让抽屉把手占用原来按钮的位置。
+    -->
     <androidx.viewpager.widget.ViewPager
         android:id="@+id/vp_tab"
+        android:layout_marginBottom="@dimen/bottom_bar_height"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:overScrollMode="never"

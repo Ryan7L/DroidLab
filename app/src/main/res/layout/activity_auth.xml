@@ -83,11 +83,18 @@
 
     </per.goweii.wanandroid.widget.ParallaxStackLayout>
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common"
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent"
-        app:abc_leftIconClickToFinish="true"
-        app:abc_leftIconRes="@drawable/ic_close" />
+        app:navigateBack="true">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/abc"
+            style="@style/Widget.DroidLab.TitleBar"
+            android:layout_marginStart="@dimen/basic_ui_action_bar_icon_margin"
+            app:leftIcon="@drawable/ic_close" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
 </RelativeLayout>

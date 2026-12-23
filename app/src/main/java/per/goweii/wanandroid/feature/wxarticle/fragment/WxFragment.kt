@@ -48,7 +48,7 @@ class WxFragment :
         )
         binding.vp.adapter = pagerAdapter
         commonNavigator = MagicIndicatorUtils.commonNavigator(
-            binding.ab.getView(R.id.mi),
+            binding.ab.root,
             binding.vp,
             pagerAdapter,
         ) { pos ->

@@ -156,6 +156,7 @@
             android:process=":error_activity" />
         <activity
             android:name=".feature.main.activity.ShareArticleActivity"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name=".feature.main.activity.ScanActivity"
@@ -167,6 +168,7 @@
         <!--module.home-->
         <activity
             android:name=".feature.home.activity.SearchActivity"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name=".feature.home.activity.UserPageActivity"
@@ -210,6 +212,7 @@
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name=".feature.mine.activity.AiSettingActivity"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation" />
         <activity
             android:name=".feature.mine.activity.AboutActivity"

@@ -3,35 +3,31 @@ package per.goweii.wanandroid.feature.main.activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.graphics.Color
 import android.os.Bundle
 import android.os.Process
-import android.view.View
-import android.view.WindowManager
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import per.goweii.ponyo.crash.Crash
-import per.goweii.statusbarcompat.StatusBarCompat
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.databinding.ActivityCrashBinding
-import per.goweii.wanandroid.core.theme.ThemeModeManager
 import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.system.exitProcess
+import per.goweii.ponyo.crash.Crash
+import per.goweii.refactory.ext.applySystemBarsPadding
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.theme.ThemeModeManager
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
+import per.goweii.wanandroid.databinding.ActivityCrashBinding
 
 class CrashActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCrashBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
-        window.decorView.systemUiVisibility =
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.statusBarColor = Color.TRANSPARENT
+        enableEdgeToEdge()
         ThemeModeManager.applyMode(this)
-        StatusBarCompat.setIconMode(this, !ThemeModeManager.isDarkMode(this))
+        EdgeToEdgeUtils.setDarkStatusIcons(this, !ThemeModeManager.isDarkMode(this))
         binding = ActivityCrashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarsPadding(left = true, top = true, right = true, bottom = true)
         binding.tvCopyLog.setOnClickListener {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("error", binding.tvError.text))

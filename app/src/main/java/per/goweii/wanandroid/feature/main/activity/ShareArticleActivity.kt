@@ -17,6 +17,7 @@ import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.web.theme.Material3WebThemeSource
 import per.goweii.wanandroid.core.ui.dialog.LoadingDialog
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.InputMethodUtils
 import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.core.util.listener.SimpleTextWatcher
@@ -38,6 +39,10 @@ class ShareArticleActivity :
 
     private var webPageHost: WebPageHost? = null
     private var loadingDialog: LoadingDialog? = null
+
+    override fun applyInsets() {
+        EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
+    }
 
     override fun initView(savedInstanceState: Bundle?) {
         binding.tvOpen.setOnClickListener {

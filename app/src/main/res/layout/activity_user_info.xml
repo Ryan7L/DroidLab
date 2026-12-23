@@ -14,11 +14,18 @@
         android:tint="?attr/colorMineBlurOverlay"
         tools:ignore="UseAppTint" />
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common.Back"
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent"
-        app:abc_titleText="@string/personal_data" />
+        app:navigateBack="true">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/abc"
+            style="@style/Widget.DroidLab.TitleBar.Back"
+            app:title="@string/personal_data" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
     <com.makeramen.roundedimageview.RoundedImageView
         android:id="@+id/civ_user_icon"

@@ -199,10 +199,18 @@
 
     </com.kennyc.view.MultiStateView>
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common.Back"
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent"
-        app:abc_rightText="@string/wan_watchword" />
+        app:navigateBack="true">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/abc"
+            style="@style/Widget.DroidLab.TitleBar.Back"
+            app:rightHorizontalPadding="15dp"
+            app:rightTitle="@string/wan_watchword" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
 </FrameLayout>

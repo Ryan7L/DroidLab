@@ -7,11 +7,16 @@
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common"
-        app:abc_titleText="@string/today_trending"
-        app:abc_titleTextMaxWidth="300dp"/>
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/abc"
+            style="@style/Widget.DroidLab.TitleBar"
+            app:title="@string/today_trending" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
     <com.kennyc.view.MultiStateView
         android:id="@+id/msv"

@@ -77,7 +77,7 @@ class AboutActivity :
                 .singleYesBtn()
                 .show()
         }
-        binding.abc.setOnRightIconClickListener {
+        binding.abc.rightView.setOnClickListener {
             viewModel.checkUpdate(UpdateCheckTrigger.SHARE)
         }
 

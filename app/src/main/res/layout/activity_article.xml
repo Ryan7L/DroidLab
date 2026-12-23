@@ -5,11 +5,11 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
-    <per.goweii.actionbarex.ActionBarEx
+    <View
         android:id="@+id/ab"
-        style="@style/ActionBar"
-        app:ab_statusBarColor="?attr/colorSurface"
-        app:ab_titleBarHeight="0dp" />
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="?attr/colorSurface" />
 
     <per.goweii.wanandroid.feature.reader.widget.WebViewFooterLayout
         android:id="@+id/ntsl"

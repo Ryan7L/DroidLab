@@ -33,6 +33,8 @@ import com.crayon.web.reader.ReaderWebBridge
 import com.crayon.web.theme.ReaderTypography
 import com.crayon.web.util.ContentUtils
 import com.google.android.gms.ads.AdSize
+import kotlin.coroutines.resume
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -50,7 +52,6 @@ import per.goweii.refactory.web.policy.WanCookieBridge
 import per.goweii.refactory.web.reader.WanReaderHtmlRenderer
 import per.goweii.refactory.web.reader.site.JuejinPageRecovery
 import per.goweii.refactory.web.theme.Material3WebThemeSource
-import per.goweii.statusbarcompat.StatusBarCompat
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
@@ -61,6 +62,7 @@ import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.tts.TtsManager
 import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.IntentUtils
 import per.goweii.wanandroid.core.util.ext.invisible
 import per.goweii.wanandroid.core.util.ext.visible
@@ -76,8 +78,6 @@ import per.goweii.wanandroid.utils.ImageLoader
 import per.goweii.wanandroid.utils.RecommendManager
 import per.goweii.wanandroid.utils.UserUtils
 import per.goweii.wanandroid.widget.CollectView
-import kotlin.coroutines.resume
-import kotlin.math.roundToInt
 
 /**
  * 文章阅读页：
@@ -163,7 +163,8 @@ class ReaderActivity :
     override fun swipeBackForceEdge(): Boolean = true
 
     override fun initView(savedInstanceState: Bundle?) {
-        StatusBarCompat.setIconMode(this, !ThemeModeManager.isDarkMode(this))
+        EdgeToEdgeUtils.applyTopSpacer(binding.ab)
+        EdgeToEdgeUtils.setDarkStatusIcons(this, !ThemeModeManager.isDarkMode(this))
 
         val initialUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
             .ifBlank { intent.getStringExtra(EXTRA_COMPAT_URL).orEmpty() }

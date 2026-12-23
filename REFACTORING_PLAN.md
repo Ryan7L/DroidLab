@@ -16,11 +16,10 @@
    - **C 类（死代码 & 被 Kotlin/KTX 淘汰类）**：Phase 1 先删零引用死代码，其余在转 Kotlin 过程中自然替换。
    - **D 类（稳定纯函数工具类）**：放 Phase 6 按需整理为 Kotlin 扩展。
 4. **图片库（Glide → Coil 3）独立成专门阶段（Phase 5）**：与业务 MVVM 迁移解耦，逐场景做真机验证（列表、Banner、高斯模糊、大图进度、WebView 缓存、通知栏封面、硬件位图保存）后再移除 Glide。
-5. **Edge-to-Edge 渐进式兼容策略（方案 A）**：
-   - **过渡期统一默认行为**：新基类 `per.goweii.refactory.base.BaseActivity` 默认 `enableEdgeToEdgeByDefault = false` + `applyDefaultBottomSystemBarInset = true`（通过 `EdgeToEdgeUtils.applyBottomSystemBarInset` 为根布局自动叠加底部系统导航栏高度），与旧 `BaseActivity.java` 行为 100% 对齐——既避免在 Android 7~14 上与现有 `ActionBarEx` 顶栏/状态栏图标色冲突，又确保在 Android 15~17（`targetSdk = 37` 强制边到边）下底栏不遮挡内容。
-   - **单页按需开启**：已移除 `ActionBarEx`、改用 `MaterialToolbar` 或全屏自定义顶栏的新页面，重写 `enableEdgeToEdgeByDefault = true`，在 `applyInsets()` 中显式适配 `statusBars` / `navigationBars` / `ime` 并按当前皮肤顶栏亮度配置 `SystemBarStyle`。
-   - **自定义底栏/全屏页**：如 `MainActivity`、`WebActivity`、`ScanActivity` 等重写 `applyDefaultBottomSystemBarInset = false`，将底部安全边距加在具体底栏或内容容器上。
-   - **终态切换**：待 Phase 6 全面替换掉 `ActionBarEx` 后，再将新 `BaseActivity.enableEdgeToEdgeByDefault` 统一切换为 `true`。
+5. **Edge-to-Edge 与标题栏**
+   - BaseActivity 统一调用 enableEdgeToEdge()，按皮肤设置系统栏图标。TopBarLayout 为 TitleBar 11.0 和自定义标题栏添加顶部安全边距，内部内容高度保持 44dp。
+   - 普通页面由根布局处理侧边和底部系统栏。输入页面按系统栏和键盘的最大遮挡范围避让。扫码、图片预览和视频全屏单独处理内容与控件。
+   - MainActivity 的外层容器统一处理系统导航栏。MainFragment 的分页区域在应用底栏上方结束，子页面无需为底栏单独增加列表和刷新页脚间距。二楼展开时复用底栏空间。
 6. **本地刷新库统一承担刷新与加载更多（保留当前样式）**：
    - 在 Phase 3 起始即以本地自研 Kotlin 模块 `:refresh-layout-kernel` + `:refresh-layout-ktx` 替换远程 `com.scwang.smart:refresh-*:2.0.3`。
    - 所有重构后的分页列表页，**下拉刷新与上拉加载更多统一由本地 `SmartRefreshLayout` + `:refresh-layout-ktx` 承担**；BRVAH 4 仅负责列表项渲染、`DiffUtil` 局部刷新与可选 Header/Footer 组合，不再使用 BRVAH 2/4 的加载更多机制。
@@ -78,7 +77,7 @@ flowchart TD
   - 完成 AndroidX 全系（`core 1.20.0`、`activity 1.13.1`、`fragment 1.9.2`、`appcompat 1.8.0`、`webkit 1.18.0`、`biometric 1.4.0`、`lifecycle 2.11.1`）、`okhttp 5.5.1`、`retrofit 3.0.0`、`kotlinx-serialization 1.13.0`、`bravh4 4.4.2`、`glide 5.0.10`、`gson 2.15.0`、`xlog 1.11.1`、`material 1.14.0` 等升级与 Version Catalog 统一管理。
 - [x] **Step 1.2 `targetSdk = 37` 核验与 Edge-to-Edge 适配**
   - 完成 Android 14~17 运行态风险审计（`PendingIntent` 全量 `FLAG_IMMUTABLE`，无动态 `registerReceiver` 风险）。
-  - 实现 `EdgeToEdgeUtils`，在 `BaseActivity` 中默认启用底部 `systemBars` 安全边距（保留原有 padding），`MainActivity`/`WebActivity`/`ScanActivity` 保留自定义处理。
+  - 实现 `EdgeToEdgeUtils`，在 `BaseActivity` 中默认启用底部 `systemBars` 安全边距（保留原有 padding），`WebActivity` 与 `ScanActivity` 单独处理输入法或全屏控件。
 - [x] **Step 1.3 清理 C 类零引用死代码工具类**
   - 删除 20 个经静态扫描 + 语义复核零引用的旧工具/模型文件（含 `CountDownTimer` 4 类、`DeviceIdUtils`/`DeviceUtils`、`NotificationHtmlParser`/`NotificationBean`、`MosaicUtils`/`WatermarkUtils`、`NotchScreenUtils`、`CaptureUtils`、`DoubleBackUtils`、`IOUtils`、`NetUtils`、`RegexUtils`、`ViewUtils`、`AnimatorListenerWrapper`、`KeyboardHelper`、`TaskQueen`）。
 - [x] **Step 1.4 导入自研库模块并迁移 `rules.keep`**
@@ -93,7 +92,7 @@ flowchart TD
   - 完整就绪：`BaseActivity`/`BaseBindingActivity`/`BaseFragment`/`BaseBindingFragment`/`BaseDialogFragment`/`BaseBottomSheetDialogFragment`/`BaseViewModel`、`RetrofitClient`/`NetworkConfig`/`NetworkMonitor`/`TokenManager`、`WanApi`/`PoetryApi`/`TrendingApi`/`DeveloperApi` + 全套 `@Serializable` DTO + `WanMappers`、`AppEventBus`、`AppResult`、`AuthManager`（含生物识别）、`AppManager`/`ActivityStackManager`/`ProcessManager`、`web/wan` 适配层。
 - [x] **Step 2.2 统一 `PersistentCookieJar`、边到边过渡策略与事件桥接**
   - 新旧网络层（`RetrofitClient` 与旧 `RxHttp`/`CookieUtils`/`WebHolder`）共用同一个自研纯 Kotlin `PersistentCookieJar`，**彻底移除 `franmontiel/PersistentCookieJar` 依赖**。
-  - `refactory/base/BaseActivity` 默认接入 `SkinManager` 主题覆盖，并按方案 A 配置 `enableEdgeToEdgeByDefault = false` + `applyDefaultBottomSystemBarInset = true`（对接 `EdgeToEdgeUtils`），与旧页面保持一致；新增 `LegacyEventBridge` 在过渡期内将 `AppEventBus` 关键事件同步至旧 EventBus / `LoginNotifier`。
+  - `refactory/base/BaseActivity` 默认接入 `SkinManager` 主题覆盖并开启边到边，系统栏适配由 `EdgeToEdgeUtils` 和顶栏容器共同完成；新增 `LegacyEventBridge` 在过渡期内将 `AppEventBus` 关键事件同步至旧 EventBus / `LoginNotifier`。
 - [x] **Step 2.3 轻量手动 DI 容器（`AppContainer`）与 Room `Flow` 仓库**
   - 新增 `per/goweii/refactory/di/AppContainer.kt` 与 `ViewModelFactoryExt.kt`，挂接于 `WanApp.getAppContainer()`，零反射统一装配网络、认证、Repository 与阅读器依赖。
   - 为 `ReadLaterDao` / `ReadRecordDao` 补齐 `Flow` 响应式查询，新增 `ReadLaterRepository` / `ReadRecordRepository`。
@@ -123,7 +122,7 @@ flowchart TD
 - [x] **Step 3.3 重构 `feature/question`**
   - 新增 `QuestionUiState` + `QuestionViewModel`（继承 `BaseViewModel`，`StateFlow` 驱动列表/首屏加载/刷新/分页/局部收藏更新，订阅 `AppEventBus` 的 `ArticleCollectChanged` & `AuthStateChanged`）。
   - 改造 `QuestionFragment` 继承 `BaseBindingFragment<FragmentQuestionBinding>`，保留 `@JvmStatic fun create()` 与 `RvScrollTopUtils.ScrollTop` 实现，使用 `collectWhenStarted` + `ArticleListAdapter`。
-  - **刷新与加载更多全面接入本地 `SmartRefreshLayout` + `:refresh-layout-ktx`**（参考 `WanAndroid` 结合 `bindPageRequests` 或状态对账模式），并配置 `srlFooterInsetStart`（适配 `MainFragment` 底部浮层栏高度）避免底部加载更多被底栏遮挡。
+  - **刷新与加载更多全面接入本地 `SmartRefreshLayout` + `:refresh-layout-ktx`**（参考 `WanAndroid` 结合 `bindPageRequests` 或状态对账模式），由 `MainFragment` 统一为分页控件预留底栏高度。
   - 删除 `QuestionPresenter.kt`、`QuestionView.kt`、`QuestionRequest.kt`。
 - [x] **Step 3.4 试点验收**：补齐 `ShiciRefreshHeader` 刷新中旋转动画（`ShiciProgressDrawable`）并对齐 `QuestionUiState` 架构设计；`:app:assemblePerDebug`、`comDebug` 全量编译与单元测试（`RefreshLayoutTest`、`LegacyEventBridgeTest`、`QuestionViewModelTest`、`QuestionTabSmokeTest` 等）全部通过，并已完成装机运行验证。
 
@@ -184,7 +183,7 @@ flowchart TD
   - 将 `per.goweii.refactory.*` 与保留的 `per.goweii.wanandroid.*` 统一收口到单一包层级。
   - 清理源码弃用警告（`kotlinx.android.parcel` → `kotlinx.parcelize`、`overridePendingTransition` 等），整理 D 类稳定工具类为简洁 Kotlin 扩展。
 - [ ] **Step 6.3 老旧 UI 库治理、全面边到边与去 Jetifier（可选进阶，适配 AGP 10）**
-  - 评估替换 Support 时代组件：`ActionBarEx` → `MaterialToolbar`（替换完成后将 `BaseActivity.enableEdgeToEdgeByDefault` 统一切换为 `true` 并配合皮肤配置 `SystemBarStyle`）、`Banner 1.4.10` → ViewPager2 / Banner 2、`SwipeLayout`、`MultiStateView`、`SwipeBack`（→ Predictive Back）、`AnyLayer`（→ Material 3 Dialog/BottomSheet）。
+  - 已将标题栏迁移到 `TitleBar 11.0` 和自定义布局。继续评估 `Banner 1.4.10` → ViewPager2 / Banner 2、`SwipeLayout`、`MultiStateView`、`SwipeBack`（→ Predictive Back）、`AnyLayer`（→ Material 3 Dialog/BottomSheet）。
   - 目标：关闭 `gradle.properties` 中的 `android.enableJetifier=true` 与 `android.nonTransitiveRClass=false`。
 - [ ] **Step 6.4 补齐核心单元测试**
   - 使用已配置的 `junit`、`robolectric`、`kotlinx-coroutines-test`、`turbine` 为 `Repository`、`AuthManager`、`AppEventBus` 与核心 `ViewModel` 补齐本地 JVM 单测。

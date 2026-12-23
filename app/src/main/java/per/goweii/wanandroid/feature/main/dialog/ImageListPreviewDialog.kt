@@ -6,7 +6,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
-import per.goweii.actionbarex.common.ActionBarCommon
+import com.hjq.bar.TitleBar
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.widget.SwipeLayout
@@ -31,22 +31,20 @@ class ImageListPreviewDialog(
         setContentView(R.layout.dialog_image_list_preview)
         setContentAnimator(object : AnimatorCreator {
             override fun createInAnimator(target: View): Animator {
-                val abc = requireView<ActionBarCommon>(R.id.dialog_image_list_preview_abc)
                 val vp = requireView<androidx.viewpager.widget.ViewPager>(R.id.dialog_image_list_preview_vp)
                 return AnimatorSet().apply {
                     playTogether(
-                            AnimatorHelper.createTopInAnim(abc),
+                            AnimatorHelper.createTopInAnim(topBar),
                             AnimatorHelper.createZoomAlphaInAnim(vp)
                     )
                 }
             }
 
             override fun createOutAnimator(target: View): Animator {
-                val abc = requireView<ActionBarCommon>(R.id.dialog_image_list_preview_abc)
                 val vp = requireView<androidx.viewpager.widget.ViewPager>(R.id.dialog_image_list_preview_vp)
                 return AnimatorSet().apply {
                     playTogether(
-                            AnimatorHelper.createTopOutAnim(abc),
+                            AnimatorHelper.createTopOutAnim(topBar),
                             AnimatorHelper.createZoomAlphaOutAnim(vp)
                     )
                 }
@@ -54,14 +52,15 @@ class ImageListPreviewDialog(
         })
     }
 
-    private val abc by lazy { requireView<ActionBarCommon>(R.id.dialog_image_list_preview_abc) }
+    private val topBar by lazy { requireView<View>(R.id.top_bar) }
+    private val abc by lazy { requireView<TitleBar>(R.id.dialog_image_list_preview_abc) }
     private val vp by lazy { requireView<androidx.viewpager.widget.ViewPager>(R.id.dialog_image_list_preview_vp) }
     private val dl by lazy { requireView<SwipeLayout>(R.id.dialog_image_list_preview_dl) }
 
     @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
     override fun onAttach() {
         super.onAttach()
-        abc.setOnLeftIconClickListener {
+        abc.leftView.setOnClickListener {
             dismiss()
         }
         vp.addOnPageChangeListener(object : androidx.viewpager.widget.ViewPager.OnPageChangeListener {
@@ -80,7 +79,7 @@ class ImageListPreviewDialog(
 
             override fun onPageSelected(p0: Int) {
                 dl.setSwipeDirection(SwipeLayout.Direction.BOTTOM)
-                abc.rightTextView.text = "${p0 + 1}/${imgs.size}"
+                abc.rightView.text = "${p0 + 1}/${imgs.size}"
             }
         })
         vp.adapter = object : androidx.viewpager.widget.PagerAdapter() {
@@ -135,7 +134,7 @@ class ImageListPreviewDialog(
 
             override fun onSwiping(direction: Int, fraction: Float) {
                 viewHolder.background.alpha = 1F - fraction
-                abc.translationY = -abc.bottom * fraction
+                topBar.translationY = -topBar.height * fraction
             }
 
             override fun onEnd(direction: Int, fraction: Float) {
@@ -144,7 +143,7 @@ class ImageListPreviewDialog(
                 }
             }
         })
-        abc.rightTextView.text = "${index + 1}/${imgs.size}"
+        abc.rightView.text = "${index + 1}/${imgs.size}"
         vp.setCurrentItem(index, false)
     }
 }

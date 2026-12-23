@@ -11,13 +11,15 @@ import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.activity.OnBackPressedCallback
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.core.view.doOnLayout
+import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
+import coil3.load
+import coil3.request.allowHardware
+import coil3.request.transformations
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
@@ -28,20 +30,17 @@ import per.goweii.refactory.di.viewModelFactory
 import per.goweii.refactory.event.AppEvent
 import per.goweii.refactory.event.AppEventBus
 import per.goweii.refactory.ext.collectWhenStarted
-import per.goweii.refactory.ui.adapter.ArticleListAdapter
-import per.goweii.refactory.ui.state.PageViewState
-import per.goweii.statusbarcompat.utils.LuminanceUtils
-import per.goweii.wanandroid.R
-import coil3.load
-import coil3.request.allowHardware
-import coil3.request.transformations
 import per.goweii.refactory.image.CoilBlurTransformation
 import per.goweii.refactory.image.CoilImageLoaderHelper
+import per.goweii.refactory.ui.adapter.ArticleListAdapter
+import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.ColorUtils
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.databinding.FragmentHomeBinding
 import per.goweii.wanandroid.feature.book.fragment.BookFragment
@@ -50,6 +49,7 @@ import per.goweii.wanandroid.feature.home.adapter.HomeBannerHeaderAdapter
 import per.goweii.wanandroid.feature.home.viewmodel.HomeUiEvent
 import per.goweii.wanandroid.feature.home.viewmodel.HomeViewModel
 import per.goweii.wanandroid.feature.main.activity.ScanActivity
+import per.goweii.wanandroid.feature.main.fragment.MainFragment
 import per.goweii.wanandroid.feature.main.utils.BottomDrawerViewOutlineProvider
 import per.goweii.wanandroid.utils.ConfigUtils
 import per.goweii.wanandroid.utils.MultiStateUtils
@@ -82,25 +82,18 @@ class HomeFragment :
     private var bookFragment: BookFragment? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private var abcAnim: Animator? = null
-    private var hasBecomeVisibleOnce: Boolean = false
-
-    override fun applyInsets() {
-        val barHeight = resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
-        val list = binding.rv
-        val refresh = binding.srl
-        ViewCompat.setOnApplyWindowInsetsListener(refresh) { _, insets ->
-            val bottom = barHeight + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            list.updatePadding(bottom = bottom)
-            refresh.setFooterInsetStartPx(bottom)
-            insets
-        }
-    }
+    private val main get() = parentFragment as? MainFragment
+    private var enteringSecondFloor = false
+    private var backgroundVersion = 0
+    private var headerDarkIcons: Boolean? = null
+    val darkStatusIcons: Boolean?
+        get() = if (view == null || binding.dl.isClosed()) null else headerDarkIcons
 
     override fun initView(savedInstanceState: Bundle?) {
-        binding.abc.setOnRightIconClickListener {
+        binding.abc.rightView.setOnClickListener {
             SearchActivity.start(requireContext())
         }
-        binding.abc.setOnLeftIconClickListener {
+        binding.abc.leftView.setOnClickListener {
             activity?.let { ScanActivity.start(it) }
         }
 
@@ -174,8 +167,7 @@ class HomeFragment :
         onBackPressedCallback = backCallback
         hostActivity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
-        val bottomBar: View? = hostActivity.window.decorView.findViewById(R.id.fl_bottom_bar)
-        binding.flDlSecondFloor.setPadding(0, 0, 0, binding.dl.getCloseHeight().toInt())
+        binding.flDlSecondFloor.setPadding(0, 0, 0, binding.dl.getCloseHeight())
         binding.ivSecondFloorBackground.setAutoMoveDuration(20_000)
         binding.ivSecondFloorBackground.setSmoothMoveAnimDuration(0)
         binding.ivSecondFloorBackground.setCropScale(1.3f)
@@ -186,6 +178,7 @@ class HomeFragment :
         binding.dl.setEnable(true)
         binding.dl.setDraggable(false)
         binding.dl.onClosed {
+            main?.updateStatusIcons()
             onBackPressedCallback?.isEnabled = true
             binding.vDlContentMask.isClickable = true
             binding.dl.setDraggable(true)
@@ -193,6 +186,9 @@ class HomeFragment :
             bannerHeaderAdapter?.setAutoPlay(false)
         }
         binding.dl.onOpened {
+            if (enteringSecondFloor) return@onOpened
+            main?.setSecondFloorExpanded(false)
+            main?.updateStatusIcons()
             onBackPressedCallback?.isEnabled = false
             binding.vDlContentMask.isClickable = false
             binding.dl.setDraggable(false)
@@ -214,7 +210,7 @@ class HomeFragment :
         val outlineProvider = BottomDrawerViewOutlineProvider(ResUtils.getDimens(R.dimen.round_radius))
         outlineProvider.setToView(binding.flDlContent)
         binding.dl.onDragging { f ->
-            bottomBar?.translationY = (bottomBar?.height ?: 0) * f
+            main?.translateBottomBar(f)
             binding.flDlSecondFloor.alpha = f
             val minScale = 0.95f
             val scale = minScale + f * (1f - minScale)
@@ -226,7 +222,7 @@ class HomeFragment :
             val bgScale = 1.3f
             binding.ivSecondFloorBackground.setCropScale(bgScale + (1f - f) * (1f - bgScale))
             if (abcAnim == null || abcAnim?.isRunning != true) {
-                binding.abc.translationY = -binding.abc.height * f
+                binding.topBar.translationY = -binding.topBar.height * f
             }
             val fromFraction = 0.6f
             if (f < fromFraction) {
@@ -266,10 +262,10 @@ class HomeFragment :
                         binding.srl.performHapticFeedback(haptic)
                         abcAnim?.cancel()
                         abcAnim = ObjectAnimator.ofFloat(
-                            binding.abc,
+                            binding.topBar,
                             "translationY",
-                            binding.abc.translationY,
-                            -binding.abc.height.toFloat(),
+                            binding.topBar.translationY,
+                            -binding.topBar.height.toFloat(),
                         ).also { it.start() }
                         shiciRefreshHeader?.setTextAndHideIcon(getString(R.string.release_into_the_book_tutorial))
                     }
@@ -277,9 +273,9 @@ class HomeFragment :
                     isSecondFloor = false
                     abcAnim?.cancel()
                     abcAnim = ObjectAnimator.ofFloat(
-                        binding.abc,
+                        binding.topBar,
                         "translationY",
-                        binding.abc.translationY,
+                        binding.topBar.translationY,
                         0f,
                     ).also { it.start() }
                     shiciRefreshHeader?.restoreToCurrState()
@@ -292,17 +288,25 @@ class HomeFragment :
                 isSecondFloor = false
                 abcAnim?.cancel()
                 abcAnim = ObjectAnimator.ofFloat(
-                    binding.abc,
+                    binding.topBar,
                     "translationY",
-                    binding.abc.translationY,
-                    -binding.abc.height.toFloat(),
+                    binding.topBar.translationY,
+                    -binding.topBar.height.toFloat(),
                 ).apply {
                     duration = 300L
                     start()
                 }
                 binding.srl.closeHeaderOrFooter()
                 binding.srl.finishRefresh()
-                binding.dl.close(300)
+                // 扩大可用高度后再启动动画，拖动距离以新的抽屉高度为准。
+                enteringSecondFloor = true
+                main?.setSecondFloorExpanded(true)
+                binding.dl.doOnNextLayout {
+                    if (!enteringSecondFloor || view == null) return@doOnNextLayout
+                    enteringSecondFloor = false
+                    binding.dl.close(300)
+                }
+                binding.dl.requestLayout()
                 bookFragment?.let { bf ->
                     if (bf.isAdded) {
                         childFragmentManager.beginTransaction()
@@ -345,7 +349,10 @@ class HomeFragment :
 
         collectWhenStarted(AppEventBus.events) { event ->
             when (event) {
-                AppEvent.CloseSecondFloor -> binding.dl.open(300)
+                AppEvent.CloseSecondFloor -> {
+                    enteringSecondFloor = false
+                    binding.dl.open(300)
+                }
                 is AppEvent.BannerAutoSwitch -> {
                     bannerAdapter.setAutoPlay(event.enabled && binding.dl.isOpened())
                 }
@@ -376,10 +383,7 @@ class HomeFragment :
 
     override fun onResume() {
         super.onResume()
-        if (hasBecomeVisibleOnce) {
-            binding.abc.refreshStatusBarMode()
-        }
-        hasBecomeVisibleOnce = true
+        main?.updateStatusIcons()
         if (binding.dl.isOpened()) {
             bannerHeaderAdapter?.setAutoPlay(true)
         }
@@ -392,6 +396,7 @@ class HomeFragment :
 
     override fun onStop() {
         super.onStop()
+        enteringSecondFloor = false
         binding.dl.open(0)
     }
 
@@ -399,7 +404,7 @@ class HomeFragment :
         super.setMenuVisibility(menuVisible)
         if (view == null) return
         if (menuVisible) {
-            binding.abc.refreshStatusBarMode()
+            main?.updateStatusIcons()
             if (binding.dl.isOpened()) {
                 bannerHeaderAdapter?.setAutoPlay(true)
             }
@@ -415,6 +420,8 @@ class HomeFragment :
     }
 
     override fun onDestroyView() {
+        backgroundVersion++
+        enteringSecondFloor = false
         abcAnim?.cancel()
         abcAnim = null
         bannerHeaderAdapter?.release()
@@ -426,11 +433,12 @@ class HomeFragment :
 
     private fun updateActionBarByConfig(config: AppEvent.HomeActionBarConfig) {
         if (config.homeTitle == null) {
-            binding.abc.titleTextView.setText(R.string.homepage)
+            binding.abc.titleView.setText(R.string.homepage)
         } else {
-            binding.abc.titleTextView.text = config.homeTitle
+            binding.abc.titleView.text = config.homeTitle
         }
-        clearActionBarIconMode()
+        val version = ++backgroundVersion
+        setHeaderContentColor(binding.abc.themeColor(R.attr.colorHeaderContent))
         changeActionBarBgColor(config.actionBarBgColor)
         if (!config.actionBarBgImageUrl.isNullOrEmpty()) {
             CoilImageLoaderHelper.loadBitmap(
@@ -438,8 +446,18 @@ class HomeFragment :
                 data = config.actionBarBgImageUrl,
                 allowHardware = false,
                 onSuccess = { bitmap: Bitmap ->
-                    if (view != null) {
-                        binding.abc.background = BitmapDrawable(resources, bitmap)
+                    if (view != null && version == backgroundVersion) {
+                        binding.topBar.background = BitmapDrawable(resources, bitmap)
+                        binding.topBar.doOnLayout { bar ->
+                            if (version != backgroundVersion || view == null) return@doOnLayout
+                            // BitmapDrawable 填满整个顶栏，采样状态栏所在的图像区域。
+                            val y = (bitmap.height * bar.paddingTop / (2 * bar.height.coerceAtLeast(1))).coerceIn(0, bitmap.height - 1)
+                            val lightSamples = (0 until 16).count { index ->
+                                EdgeToEdgeUtils.isLight(bitmap.getPixel(bitmap.width * (2 * index + 1) / 32, y))
+                            }
+                            headerDarkIcons = lightSamples >= 8
+                            main?.updateStatusIcons()
+                        }
                     }
                 },
             )
@@ -458,13 +476,17 @@ class HomeFragment :
         if (!colorStr.isNullOrEmpty()) {
             try {
                 val color = Color.parseColor(colorStr)
-                binding.abc.setBackgroundColor(color)
+                binding.topBar.setBackgroundColor(color)
+                headerDarkIcons = EdgeToEdgeUtils.isLight(color)
+                main?.updateStatusIcons()
                 changeActionBarMode(isColorLight(color))
                 return
             } catch (_: IllegalArgumentException) {
             }
         }
-        binding.abc.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
+        binding.topBar.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
+        headerDarkIcons = null
+        main?.updateStatusIcons()
     }
 
     private fun setSecondFloorDefBgColor() {
@@ -474,31 +496,24 @@ class HomeFragment :
     }
 
     private fun isColorLight(color: Int): Boolean {
-        val lumi = LuminanceUtils.calcLuminance(color)
         val ctx = context
         if (ctx != null && ThemeModeManager.isDarkMode(ctx)) {
-            return lumi > 0.1f
+            return androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.1f
         }
-        return LuminanceUtils.isLight(lumi)
+        return EdgeToEdgeUtils.isLight(color)
     }
 
-    private fun clearActionBarIconMode() {
-        val color = binding.abc.themeColor(R.attr.colorHeaderContent)
-        binding.abc.titleTextView.setTextColor(color)
-        binding.abc.leftTextView.setTextColor(color)
-        binding.abc.rightTextView.setTextColor(color)
-        binding.abc.rightIconView.setColorFilter(color)
-        binding.abc.leftIconView.setColorFilter(color)
+    private fun setHeaderContentColor(color: Int) {
+        binding.abc.titleView.setTextColor(color)
+        binding.abc.leftView.setTextColor(color)
+        binding.abc.rightView.setTextColor(color)
+        binding.abc.setRightIconTint(color)
+        binding.abc.setLeftIconTint(color)
     }
 
     private fun changeActionBarMode(darkIcon: Boolean) {
         val attr = if (darkIcon) R.attr.colorIconDark else R.attr.colorIconLight
-        val color = binding.abc.themeColor(attr)
-        binding.abc.titleTextView.setTextColor(color)
-        binding.abc.leftTextView.setTextColor(color)
-        binding.abc.rightTextView.setTextColor(color)
-        binding.abc.rightIconView.setColorFilter(color)
-        binding.abc.leftIconView.setColorFilter(color)
+        setHeaderContentColor(binding.abc.themeColor(attr))
     }
 
     companion object {

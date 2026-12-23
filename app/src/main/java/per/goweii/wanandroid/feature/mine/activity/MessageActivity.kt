@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import per.goweii.actionbarex.common.ActionIconView
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
@@ -20,7 +19,7 @@ class MessageActivity :
     BaseBindingActivity<ActivityMessageBinding>(ActivityMessageBinding::inflate) {
 
     override fun initView(savedInstanceState: Bundle?) {
-        binding.ab.getView<ActionIconView>(R.id.action_bar_fixed_magic_indicator_iv_back).apply {
+        binding.ab.actionBarFixedMagicIndicatorIvBack.apply {
             visibility = View.VISIBLE
             setOnClickListener { finish() }
         }
@@ -32,7 +31,7 @@ class MessageActivity :
             )
         }
         binding.vp.adapter = adapter
-        MagicIndicatorUtils.commonNavigator(binding.ab.getView(R.id.mi), binding.vp, adapter, null)
+        MagicIndicatorUtils.commonNavigator(binding.ab.mi, binding.vp, adapter, null)
     }
 
     companion object {

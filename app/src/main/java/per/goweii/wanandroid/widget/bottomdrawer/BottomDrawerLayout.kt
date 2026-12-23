@@ -15,7 +15,7 @@ import androidx.core.view.NestedScrollingParent2
 import androidx.core.view.NestedScrollingParentHelper
 import androidx.core.view.ScrollingView
 import androidx.core.view.ViewCompat
-import per.goweii.statusbarcompat.StatusBarCompat
+import androidx.core.view.WindowInsetsCompat
 import per.goweii.wanandroid.R
 import java.lang.ref.WeakReference
 import kotlin.math.abs
@@ -68,12 +68,16 @@ class BottomDrawerLayout : FrameLayout, NestedScrollingParent2 {
         val typedArray = context.obtainStyledAttributes(attrs, R.styleable.BottomDrawerLayout)
         enable = typedArray.getBoolean(R.styleable.BottomDrawerLayout_bdl_enable, enable)
         open = typedArray.getBoolean(R.styleable.BottomDrawerLayout_bdl_open, open)
-        closeHeight = typedArray.getDimension(R.styleable.BottomDrawerLayout_bdl_closeHeight, closeHeight.toFloat()).toInt()
+        // 与 XML layout_height 使用相同的像素取整规则，避免把手下缘多出 1px。
+        closeHeight = typedArray.getDimensionPixelSize(R.styleable.BottomDrawerLayout_bdl_closeHeight, closeHeight)
         openTopMarginStatusBarHeight = typedArray.getBoolean(R.styleable.BottomDrawerLayout_bdl_openTopMarginStatusBarHeight, openTopMarginStatusBarHeight)
-        openTopMargin = if (openTopMarginStatusBarHeight) {
-            StatusBarCompat.getHeight(context)
-        } else {
-            typedArray.getDimension(R.styleable.BottomDrawerLayout_bdl_openTopMargin, openTopMargin.toFloat()).toInt()
+        openTopMargin = typedArray.getDimensionPixelSize(R.styleable.BottomDrawerLayout_bdl_openTopMargin, 0)
+        if (openTopMarginStatusBarHeight) {
+            ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+                val top = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).top
+                if (top != openTopMargin) setOpenTopMargin(top)
+                insets
+            }
         }
         mDragFraction = if (open) 0F else 1F
         typedArray.recycle()

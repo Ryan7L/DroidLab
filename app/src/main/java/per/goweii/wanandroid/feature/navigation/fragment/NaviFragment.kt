@@ -1,9 +1,6 @@
 package per.goweii.wanandroid.feature.navigation.fragment
 
 import android.os.Bundle
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -12,7 +9,6 @@ import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.ui.state.PageViewState
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
 import per.goweii.wanandroid.feature.navigation.adapter.NaviAdapter
@@ -31,16 +27,6 @@ class NaviFragment :
 
     private val viewModel by viewModels<NaviViewModel> {
         viewModelFactory { NaviViewModel(appContainer.navigationRepository) }
-    }
-
-    override fun applyInsets() {
-        val barHeight = resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
-        val list = binding.rv
-        ViewCompat.setOnApplyWindowInsetsListener(list) { view, insets ->
-            val bottom = barHeight + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            view.updatePadding(bottom = bottom)
-            insets
-        }
     }
 
     override fun initView(savedInstanceState: Bundle?) {

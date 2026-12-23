@@ -5,7 +5,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Bundle
@@ -18,6 +17,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -30,6 +31,12 @@ import androidx.viewpager2.widget.ViewPager2
 import coil3.load
 import coil3.request.crossfade
 import com.crayon.web.reader.ReaderImageItem
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,12 +48,6 @@ import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityImagePreviewBinding
 import per.goweii.wanandroid.databinding.ItemImagePreviewPageBinding
 import per.goweii.wanandroid.databinding.ItemImagePreviewThumbBinding
-import java.io.File
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * 文章图片预览（单图 / 多图自适应）：
@@ -56,7 +57,6 @@ import kotlin.math.roundToInt
  */
 class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(ActivityImagePreviewBinding::inflate) {
 
-    override val enableEdgeToEdgeByDefault: Boolean = true
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private var payloadKey: Long = INVALID_KEY
@@ -239,6 +239,10 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
     }
 
     private fun syncViewportInsets() {
+        if (!isChromeVisible) {
+            binding.vpImages.updatePadding(top = 0, bottom = 0)
+            return
+        }
         val topBarHeight = binding.appBar.height
         val bottomBarHeight = binding.llGalleryBottom.height
         if (topBarHeight > 0 || bottomBarHeight > 0) {
@@ -449,6 +453,16 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
     private fun toggleChromeVisibility() {
         if (isDismissing) return
         isChromeVisible = !isChromeVisible
+        syncViewportInsets()
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            if (isChromeVisible) {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                show(WindowInsetsCompat.Type.systemBars())
+            } else {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            }
+        }
         val targetAlpha = if (isChromeVisible) 1f else 0f
         val topShift = if (isChromeVisible) 0f else -binding.appBar.height.toFloat().coerceAtLeast(1f)
         val bottomShift = if (isChromeVisible) 0f else binding.llGalleryBottom.height.toFloat().coerceAtLeast(1f)

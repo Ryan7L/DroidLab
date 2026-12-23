@@ -7,6 +7,7 @@ import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ai.AiProvider
 import per.goweii.wanandroid.core.ui.dialog.ListDialog
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.ActivityAiSettingBinding
 import per.goweii.wanandroid.feature.mine.dialog.InfoEditDialog
 import per.goweii.wanandroid.utils.SettingUtils
@@ -16,6 +17,10 @@ import per.goweii.wanandroid.utils.SettingUtils
  */
 class AiSettingActivity :
     BaseBindingActivity<ActivityAiSettingBinding>(ActivityAiSettingBinding::inflate) {
+
+    override fun applyInsets() {
+        EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
+    }
 
     override fun initView(savedInstanceState: Bundle?) {
         val settingUtils = SettingUtils.getInstance()

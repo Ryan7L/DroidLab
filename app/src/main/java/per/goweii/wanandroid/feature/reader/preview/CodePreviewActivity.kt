@@ -35,7 +35,6 @@ import kotlin.math.roundToInt
  */
 class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(ActivityCodePreviewBinding::inflate) {
 
-    override val enableEdgeToEdgeByDefault: Boolean = true
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private var payloadKey: Long = INVALID_KEY

@@ -73,7 +73,7 @@ dependencies {
     implementation(project(":refresh-layout-kernel"))
     implementation(project(":refresh-layout-ktx"))
     implementation(libs.any.layer)
-    implementation(libs.action.bar.ex)
+    implementation(libs.title.bar)
     implementation(libs.percent.image.view)
     implementation(libs.roundedimageview)
     implementation(libs.circleimageview)

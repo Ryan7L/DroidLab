@@ -12,6 +12,8 @@ import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
+import java.util.Random
+import kotlin.math.abs
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
@@ -32,8 +34,6 @@ import per.goweii.wanandroid.feature.home.viewmodel.UserPageUiEvent
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageViewModel
 import per.goweii.wanandroid.utils.ImageLoader
 import per.goweii.wanandroid.utils.MultiStateUtils
-import java.util.Random
-import kotlin.math.abs
 
 /**
  * 分享人主页（Kotlin + MVVM + BRVAH 4 `ArticleListAdapter` + 本地刷新分页，完整保留视差模糊背景与玩口令分享）。
@@ -55,9 +55,9 @@ class UserPageActivity :
 
     override fun initView(savedInstanceState: Bundle?) {
         currentUserId = resolveUserIdFromIntent(intent, fallback = -1)
-        binding.abc.rightTextView.isVisible = currentUserId >= 0
+        binding.abc.rightView.isVisible = currentUserId >= 0
 
-        binding.abc.setOnRightTextClickListener {
+        binding.abc.rightView.setOnClickListener {
             copyWanWatchword(currentUserId)
         }
 
@@ -118,18 +118,18 @@ class UserPageActivity :
         binding.abl.addOnOffsetChangedListener { abl, offset ->
             val range = abl.totalScrollRange
             if (range > 0 && abs(offset) == range) {
-                binding.abc.titleTextView.alpha = 1f
-                binding.abc.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
+                binding.abc.titleView.alpha = 1f
+                binding.topBar.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
                 binding.rlUserInfo.alpha = 1f
             } else {
-                binding.abc.titleTextView.alpha = 0f
-                binding.abc.setBackgroundColor(Color.TRANSPARENT)
+                binding.abc.titleView.alpha = 0f
+                binding.topBar.setBackgroundColor(Color.TRANSPARENT)
                 binding.rlUserInfo.alpha = if (range > 0) 1f - (abs(offset).toFloat() / range.toFloat()) else 1f
             }
         }
-        binding.ctbl.post {
-            binding.ctbl.minimumHeight = binding.abc.actionBar.height
-            binding.ctbl.scrimVisibleHeightTrigger = binding.abc.actionBar.height
+        binding.topBar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+            binding.ctbl.minimumHeight = bar.height
+            binding.ctbl.scrimVisibleHeightTrigger = bar.height
         }
     }
 
@@ -141,7 +141,7 @@ class UserPageActivity :
                     MultiStateUtils.toContent(binding.msv)
                     val coin = state.coinInfo
                     if (coin != null) {
-                        binding.abc.titleTextView.text = coin.username
+                        binding.abc.titleView.text = coin.username
                         binding.tvUserName.text = coin.username
                         binding.tvUserId.text = coin.userId.toString()
                         binding.tvUserCoin.text = coin.coinCount.toString()
@@ -196,7 +196,7 @@ class UserPageActivity :
         super.onNewIntent(intent)
         setIntent(intent)
         val newUserId = resolveUserIdFromIntent(intent, fallback = currentUserId)
-        binding.abc.rightTextView.isVisible = newUserId >= 0
+        binding.abc.rightView.isVisible = newUserId >= 0
         if (currentUserId != newUserId) {
             currentUserId = newUserId
             headerImagesBoundUserId = -1

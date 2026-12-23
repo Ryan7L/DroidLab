@@ -6,9 +6,9 @@
     android:orientation="horizontal"
     tools:background="?attr/colorHeaderBackground">
 
-    <per.goweii.actionbarex.common.ActionIconView
+    <ImageView
         android:id="@+id/aiv_notification"
-        android:layout_width="wrap_content"
+        android:layout_width="@dimen/action_bar_height"
         android:layout_height="match_parent"
         android:layout_alignParentEnd="true"
         android:layout_marginEnd="@dimen/basic_ui_action_bar_icon_margin"

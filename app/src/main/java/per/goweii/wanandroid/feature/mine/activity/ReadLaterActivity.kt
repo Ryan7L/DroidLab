@@ -34,7 +34,7 @@ class ReadLaterActivity :
     }
 
     override fun initView(savedInstanceState: Bundle?) {
-        binding.abc.setOnRightTextClickListener {
+        binding.abc.rightView.setOnClickListener {
             TipDialog.with(this)
                 .message(R.string.are_you_sure_you_want_to_delete_them_all)
                 .onYes { viewModel.removeAll() }

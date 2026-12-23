@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.Config
@@ -26,7 +25,7 @@ class HostInterruptActivity :
     private var lastClickPos: Int = 0
 
     override fun initView(savedInstanceState: Bundle?) {
-        val ivBack = binding.ab.getView<ImageView>(R.id.action_bar_fixed_magic_indicator_iv_back)
+        val ivBack = binding.ab.actionBarFixedMagicIndicatorIvBack
         ivBack.visibility = View.VISIBLE
         ivBack.setOnClickListener { finish() }
 
@@ -36,7 +35,7 @@ class HostInterruptActivity :
         }
         binding.vp.adapter = pagerAdapter
         MagicIndicatorUtils.commonNavigator(
-            binding.ab.getView(R.id.mi),
+            binding.ab.mi,
             binding.vp,
             pagerAdapter,
         ) { pos ->

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.DroidLab.TopBar" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/colorHeaderBackground</item>
+    </style>
+
+    <style name="Widget.DroidLab.TitleBar" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/action_bar_height</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleSize">@dimen/action_bar_title_size</item>
+        <item name="titleColor">?attr/colorHeaderContent</item>
+        <item name="titleGravity">center</item>
+        <item name="titleOverflowMode">none</item>
+        <item name="leftIcon">@null</item>
+        <item name="leftIconWidth">@dimen/action_bar_icon_size</item>
+        <item name="leftIconHeight">@dimen/action_bar_icon_size</item>
+        <item name="rightIconWidth">@dimen/action_bar_icon_size</item>
+        <item name="rightIconHeight">@dimen/action_bar_icon_size</item>
+        <item name="leftIconPadding">0dp</item>
+        <item name="rightIconPadding">0dp</item>
+        <item name="leftIconTint">?attr/colorHeaderContent</item>
+        <item name="rightIconTint">?attr/colorHeaderContent</item>
+        <item name="leftHorizontalPadding">@dimen/basic_ui_action_bar_icon_padding</item>
+        <item name="rightHorizontalPadding">@dimen/basic_ui_action_bar_icon_padding</item>
+        <item name="leftTitleColor">?attr/colorHeaderContent</item>
+        <item name="rightTitleColor">?attr/colorHeaderContent</item>
+        <item name="leftTitleSize">@dimen/action_bar_text_size</item>
+        <item name="rightTitleSize">@dimen/action_bar_text_size</item>
+        <item name="lineVisible">false</item>
+    </style>
+
+    <style name="Widget.DroidLab.TitleBar.Back">
+        <item name="leftIcon">@drawable/ic_back</item>
+    </style>
+
+    <style name="Widget.DroidLab.BarIcon" parent="">
+        <item name="android:layout_width">@dimen/action_bar_height</item>
+        <item name="android:layout_height">@dimen/action_bar_height</item>
+        <item name="android:padding">@dimen/basic_ui_action_bar_icon_padding</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">?attr/colorHeaderContent</item>
+    </style>
+</resources>

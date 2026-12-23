@@ -8,15 +8,16 @@ import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.isInvisible
-import per.goweii.actionbarex.common.ActionIconView
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.EditTextUtils
 import per.goweii.wanandroid.core.util.InputMethodUtils
 import per.goweii.wanandroid.databinding.ActivitySearchBinding
@@ -44,16 +45,20 @@ class SearchActivity :
     private lateinit var searchHistoryFragment: SearchHistoryFragment
     private lateinit var searchResultFragment: SearchResultFragment
     private lateinit var etSearch: EditText
-    private lateinit var aivClear: ActionIconView
+    private lateinit var aivClear: ImageView
 
     private var updatingInputInternally: Boolean = false
     private var showingResultInUi: Boolean = false
 
+    override fun applyInsets() {
+        EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
+    }
+
     override fun initView(savedInstanceState: Bundle?) {
-        val aivBack = binding.ab.getView<ActionIconView>(R.id.aiv_back)
-        val aivSearch = binding.ab.getView<ActionIconView>(R.id.aiv_search)
-        aivClear = binding.ab.getView(R.id.aiv_clear)
-        etSearch = binding.ab.getView(R.id.et_search)
+        val aivBack = binding.ab.aivBack
+        val aivSearch = binding.ab.aivSearch
+        aivClear = binding.ab.aivClear
+        etSearch = binding.ab.etSearch
 
         aivBack.setOnClickListener {
             if (searchViewModel.uiState.value.isShowingResult) {

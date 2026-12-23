@@ -53,7 +53,7 @@
 ## 三、严格开发红线（务必遵守）
 
 1. **视觉样式 100% 保持原版 DroidLab 风格**
-   - 沿用现有 XML 布局、AppCompat 主题（`Theme.AppCompat.DayNight.NoActionBar`）、5 套皮肤语义色（`?attr/color*`）、`ShiciRefreshHeader`、`DroidLabRefreshFooter`、`MultiStateUtils`、`ToastMaker`、`ActionBarEx` / `MagicIndicator`。
+   - 沿用现有 XML 布局、AppCompat 主题（`Theme.AppCompat.DayNight.NoActionBar`）、5 套皮肤语义色（`?attr/color*`）、`ShiciRefreshHeader`、`DroidLabRefreshFooter`、`MultiStateUtils`、`ToastMaker`、`TitleBar` / `MagicIndicator`。
    - **禁止**引入 Material 3 专属控件/主题色替换现有页面外观，**不要**照搬 `F:\AndroidProj\WanAndroid` 的 Material 3 视觉改版。
 2. **新迁移模块 100% 使用新架构链路（`per.goweii.refactory.*`）**
    - **网络**：OkHttp 5 + Retrofit 3 + 协程 `suspend`（`WanApi.kt` / `TrendingApi.kt` / `PoetryApi.kt` / `DeveloperApi.kt`），严禁新代码再依赖旧 `WanApi.java`、`BaseRequest.java`、`RxHttp`、`RxJava`。
@@ -65,9 +65,9 @@
    - 列表适配器统一迁移至 **BRVAH 4**（`com.chad.library.adapter4.BaseQuickAdapter` + `ViewBindingViewHolder` + `DiffUtil`），不再使用 BRVAH 2（`com.chad.library.adapter.base.*`）。
    - **下拉刷新 + 上拉加载更多统一由本地 `:refresh-layout-kernel` + `:refresh-layout-ktx`（`bindPageRequests`）承担**，BRVAH 4 不再挂载 LoadMoreView。
    - **BRVAH 4 避坑**：`onViewRecycled` 的参数类型是 `RecyclerView.ViewHolder`（不是泛型 `VH`）；使用 `FlexboxLayout` 动态添加子 View 时必须在 `onBindViewHolder` 开头先回收/清空已有子 View，避免 DiffUtil 原地重绑时重复叠加。
-   - **主 Tab 底栏避让**：嵌套在 `MainFragment` 下的列表页，需在 `applyInsets()` 中同时给 `rv.updatePadding(bottom = bottom)` 和 `srl.setFooterInsetStartPx(bottom)` 叠加 `bottom_bar_height + systemBars.bottom`。
-4. **Edge-to-Edge（方案 A）与构建约束**
-   - 保持 `per.goweii.refactory.base.BaseActivity.enableEdgeToEdgeByDefault = false` + `applyDefaultBottomSystemBarInset = true`。
+   - **主 Tab 底栏避让**由 MainActivity 根容器处理系统导航栏与两侧安全区，MainFragment 给 ViewPager 留出 49dp。子页面的列表、空状态和刷新页脚均使用可用高度。首页二楼展开时将底栏区域交给抽屉把手。
+4. **Edge-to-Edge 与构建约束**
+   - BaseActivity 统一开启边到边。TopBarLayout 负责顶部安全区，根布局默认处理左右和底部。自定义全屏页单独为可交互控件避让系统栏。
    - 禁止引入 `com.android.legacy-kapt` 或 `dataBinding`（Room 走 KSP，零 annotationProcessor，全量 ViewBinding）。
    - 图片加载已全面迁至 Coil `3.6.3`（`CoilInitializer` 全局开启 `.allowHardware(false)` 以兼容旧 View 软画布，禁止升级至要求 `compileSdk >= 37.1` 的 `3.7.0`，且禁止对 Coil 回调 `Bitmap` 手动调用 `recycle()`）。
 5. **每完成一个 Step 的必做收尾清单**

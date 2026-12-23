@@ -42,10 +42,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <per.goweii.wanandroid.core.ui.widget.StatusBarView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/action_bar_height">

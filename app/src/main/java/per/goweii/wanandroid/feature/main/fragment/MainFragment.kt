@@ -1,6 +1,8 @@
 package per.goweii.wanandroid.feature.main.fragment
 
 import android.os.Bundle
+import android.widget.FrameLayout
+import androidx.core.view.updateLayoutParams
 import androidx.viewpager.widget.ViewPager
 import per.goweii.refactory.base.BaseBindingFragment
 import per.goweii.refactory.event.AppEvent
@@ -8,9 +10,9 @@ import per.goweii.refactory.event.AppEventBus
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.adapter.TabFragmentPagerAdapter
-import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.FragmentMainBinding
 import per.goweii.wanandroid.feature.home.fragment.HomeFragment
+import per.goweii.wanandroid.feature.main.activity.MainActivity
 import per.goweii.wanandroid.feature.main.adapter.MainTabAdapter
 import per.goweii.wanandroid.feature.main.model.TabEntity
 import per.goweii.wanandroid.feature.mine.fragment.MineFragment
@@ -41,11 +43,39 @@ class MainFragment :
 
         binding.vpTab.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
+                if (position != 0) {
+                    setSecondFloorExpanded(false)
+                    translateBottomBar(0f)
+                }
+                updateStatusIcons()
                 AppEventBus.tryPost(AppEvent.CloseSecondFloor)
             }
         })
 
-        EdgeToEdgeUtils.applyBottomSystemBarInset(binding.flBottomBar)
+        updateStatusIcons()
+    }
+
+    // 普通页面在底栏上方结束。二楼复用这块空间放置抽屉把手，系统导航栏始终由 Activity 避让。
+    fun setSecondFloorExpanded(expanded: Boolean) {
+        if (view == null) return
+        val margin = if (expanded) 0 else resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
+        val params = binding.vpTab.layoutParams as FrameLayout.LayoutParams
+        if (params.bottomMargin != margin) {
+            binding.vpTab.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin }
+        }
+    }
+
+    fun translateBottomBar(fraction: Float) {
+        if (view == null) return
+        val progress = if (binding.vpTab.currentItem == 0) fraction else 0f
+        binding.flBottomBar.translationY = binding.flBottomBar.height * progress
+    }
+
+    fun updateStatusIcons() {
+        if (view == null) return
+        val home = childFragmentManager.fragments.filterIsInstance<HomeFragment>().firstOrNull()
+        val dark = if (binding.vpTab.currentItem == 0) home?.darkStatusIcons else null
+        (activity as? MainActivity)?.updateMainStatusIcons(dark)
     }
 
     override fun observeState() {

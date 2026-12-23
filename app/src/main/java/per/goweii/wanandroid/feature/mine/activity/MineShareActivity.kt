@@ -40,10 +40,10 @@ class MineShareActivity :
     private var lastTitleClickTime: Long = 0L
 
     override fun initView(savedInstanceState: Bundle?) {
-        binding.abc.setOnRightIconClickListener {
+        binding.abc.rightView.setOnClickListener {
             ShareArticleActivity.start(this)
         }
-        binding.abc.titleTextView.setOnClickListener {
+        binding.abc.titleView.setOnClickListener {
             val now = System.currentTimeMillis()
             if (now - lastTitleClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
                 RvScrollTopUtils.smoothScrollTop(binding.rv)

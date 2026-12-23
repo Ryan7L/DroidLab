@@ -12,6 +12,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import per.goweii.codex.decoder.CodeDecoder
@@ -23,7 +24,7 @@ import per.goweii.codex.processor.zxing.ZXingMultiScanQRCodeProcessor
 import per.goweii.codex.scanner.CameraProxy
 import per.goweii.codex.scanner.CodeScanner
 import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.statusbarcompat.StatusBarCompat
+import per.goweii.refactory.ext.applySystemBarsPadding
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.swipeback.SwipeBackTransformer
@@ -60,7 +61,12 @@ class ScanActivity :
     override fun swipeBackTransformer(): SwipeBackTransformer? = null
 
     override fun initView(savedInstanceState: Bundle?) {
-        StatusBarCompat.transparent(this)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+        binding.scanControls.applySystemBarsPadding(left = true, right = true, bottom = true)
+        binding.llTip.applySystemBarsPadding(left = true, top = true, right = true, bottom = true)
         binding.ivClose.setOnClickListener { finish() }
         binding.ivTorch.invisible()
         binding.ivAlbum.setOnClickListener { startAlbum() }

@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:background="@drawable/bg_solid_color_heart_radius_max" />
 
-    <per.goweii.actionbarex.common.ActionIconView
+    <ImageView
         android:layout_width="18dp"
         android:layout_height="18dp"
         android:layout_gravity="center"

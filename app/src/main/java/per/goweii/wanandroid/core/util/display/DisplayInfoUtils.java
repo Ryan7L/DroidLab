@@ -107,19 +107,6 @@ public final class DisplayInfoUtils {
     }
 
     /**
-     * 获取状态栏高度像素
-     *
-     * @return px
-     */
-    public int getStatusBarHeight() {
-        int resourceId = mContext.getResources().getIdentifier("status_bar_height", "dimen", "android");
-        if (resourceId > 0) {
-            return mContext.getResources().getDimensionPixelSize(resourceId);
-        }
-        return 0;
-    }
-
-    /**
      * 检测是否有虚拟导航栏
      */
     public boolean hasNavigationBar() {

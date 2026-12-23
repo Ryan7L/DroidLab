@@ -13,6 +13,7 @@ import per.goweii.refactory.auth.BiometricPromptConfig
 import per.goweii.refactory.auth.BiometricStatus
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.ext.applySystemBarsPadding
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.result.AppResult
 import per.goweii.swipeback.SwipeBackAbility
@@ -21,7 +22,6 @@ import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.SoftInputHelper
-import per.goweii.wanandroid.core.util.display.DisplayInfoUtils
 import per.goweii.wanandroid.databinding.ActivityAuthBinding
 import per.goweii.wanandroid.feature.login.fragment.LoginFragment
 import per.goweii.wanandroid.feature.login.fragment.RegisterFragment
@@ -46,9 +46,7 @@ class AuthActivity :
     override fun swipeBackDirection(): Int = SwipeBackDirection.BOTTOM
 
     override fun initView(savedInstanceState: Bundle?) {
-        val pt = DisplayInfoUtils.getInstance().statusBarHeight +
-            resources.getDimensionPixelSize(R.dimen.action_bar_height)
-        binding.rlInput.setPadding(0, pt, 0, 0)
+        binding.rlInput.applySystemBarsPadding(top = true)
         softInputHelper = SoftInputHelper.attach(this).moveBy(binding.rlInput).moveWithScroll()
 
         val adapter = FixedFragmentPagerAdapter(supportFragmentManager)

@@ -6,17 +6,23 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <per.goweii.actionbarex.common.ActionBarCommon
-        android:id="@+id/abc"
-        style="@style/ActionBar.Common"
-        android:background="@android:color/transparent"
-        app:abc_titleText="@string/my_bookmarks" />
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
+        android:background="@android:color/transparent">
+
+        <com.hjq.bar.TitleBar
+            android:id="@+id/abc"
+            style="@style/Widget.DroidLab.TitleBar"
+            app:title="@string/my_bookmarks" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
         android:id="@+id/srl"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/abc">
+        android:layout_below="@id/top_bar">
 
         <com.kennyc.view.MultiStateView
             android:id="@+id/msv"

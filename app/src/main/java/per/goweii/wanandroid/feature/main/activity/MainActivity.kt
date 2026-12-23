@@ -21,6 +21,7 @@ import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
 import per.goweii.refactory.event.AppEvent
 import per.goweii.refactory.event.AppEventBus
+import per.goweii.refactory.ext.applySystemBarsPadding
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.WanApp
@@ -30,8 +31,8 @@ import per.goweii.wanandroid.core.theme.LauncherIconManager
 import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.dialog.UpdateDialog
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.LogUtils
-import per.goweii.wanandroid.core.util.display.DisplayInfoUtils
 import per.goweii.wanandroid.core.wanpwd.WanPwdParser
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.databinding.ActivityMainBinding
@@ -76,8 +77,6 @@ open class MainActivity :
     private var passwordDialog: PasswordDialog? = null
     private val predefinedTaskQueen = PredefinedTaskQueen()
 
-    override val applyDefaultBottomSystemBarInset: Boolean = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
@@ -95,6 +94,7 @@ open class MainActivity :
         binding.vp.currentItem = 1
         binding.vp.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
+                refreshPageStatusIcons()
                 AppEventBus.tryPost(AppEvent.CloseSecondFloor)
             }
         })
@@ -126,6 +126,23 @@ open class MainActivity :
 
         viewModel.loadStartupTasks()
         RecommendManager.getInstance().load()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshPageStatusIcons()
+    }
+
+    private fun refreshPageStatusIcons() {
+        val main = supportFragmentManager.fragments.filterIsInstance<MainFragment>().firstOrNull()
+        if (main?.view != null) main.updateStatusIcons() else updateMainStatusIcons(null)
+    }
+
+    // 外层 ViewPager 的发现页没有底部 Tab，离屏首页加载完背景时也不能改变它的状态栏。
+    fun updateMainStatusIcons(homeDark: Boolean?) {
+        val dark = homeDark?.takeIf { binding.vp.currentItem == 1 }
+            ?: EdgeToEdgeUtils.isLight(themeColor(R.attr.colorHeaderBackground))
+        EdgeToEdgeUtils.setDarkStatusIcons(this, dark)
     }
 
     override fun observeState() {
@@ -368,7 +385,7 @@ open class MainActivity :
                 .setContentView(R.layout.dialog_read_later_notification)
                 .addOnBindDataListener { layer ->
                     val child = layer.requireView<View>(R.id.dialog_read_later_notification)
-                    child.setPadding(0, DisplayInfoUtils.getInstance().statusBarHeight, 0, 0)
+                    child.applySystemBarsPadding(top = true, left = true, right = true)
                     layer.requireView<TextView>(R.id.dialog_read_later_notification_tv_title).text =
                         getString(R.string.read_on_or_not)
                     layer.requireView<TextView>(R.id.dialog_read_later_notification_tv_desc).text =

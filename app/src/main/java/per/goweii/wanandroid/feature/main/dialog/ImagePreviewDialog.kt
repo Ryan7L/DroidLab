@@ -17,6 +17,7 @@ import coil3.request.transformations
 import per.goweii.anylayer.dialog.DialogLayer
 import per.goweii.anylayer.utils.AnimatorHelper
 import per.goweii.anylayer.widget.SwipeLayout
+import per.goweii.refactory.ext.applySystemBarsPadding
 import per.goweii.refactory.image.CoilScaleDownTransformation
 import per.goweii.refactory.image.ImageProgressInterceptor
 import per.goweii.refactory.image.ImageProgressListener
@@ -76,6 +77,7 @@ class ImagePreviewDialog(
     @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
     override fun onAttach() {
         super.onAttach()
+        llBar.applySystemBarsPadding(left = true, top = true, right = true)
         ivClose.setOnClickListener { dismiss() }
         ipv.onImagePreviewListener = object : ImagePreviewView.OnImagePreviewListener {
             override fun onTap() {

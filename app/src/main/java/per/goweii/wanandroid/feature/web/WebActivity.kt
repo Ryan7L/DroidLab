@@ -20,6 +20,7 @@ import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.util.ContentUtils
+import java.net.URLEncoder
 import org.json.JSONArray
 import org.json.JSONObject
 import per.goweii.anylayer.Layer
@@ -52,7 +53,6 @@ import per.goweii.wanandroid.feature.reader.ReaderActivity
 import per.goweii.wanandroid.utils.GuideSPUtils
 import per.goweii.wanandroid.utils.UserUtils
 import per.goweii.wanandroid.widget.CollectView
-import java.net.URLEncoder
 
 /**
  * 原网页浏览页：
@@ -65,7 +65,6 @@ class WebActivity :
     SwipeBackAbility.OnlyEdge,
     SwipeBackAbility.ForceEdge {
 
-    override val enableEdgeToEdgeByDefault: Boolean = false
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private val viewModel: WebViewModel by viewModels {
@@ -88,14 +87,14 @@ class WebActivity :
     override fun swipeBackForceEdge(): Boolean = true
 
     override fun applyInsets() {
-        EdgeToEdgeUtils.applyBottomSystemBarInset(binding.flBottomBar)
+        EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
     }
 
     override fun initView(savedInstanceState: Bundle?) {
-        etTitle = binding.ab.getView(R.id.et_title)
-        ivReader = binding.ab.getView(R.id.iv_reader)
-        ivInto = binding.ab.getView(R.id.iv_into)
-        cvCollect = binding.ab.getView(R.id.cv_collect)
+        etTitle = binding.ab.etTitle
+        ivReader = binding.ab.ivReader
+        ivInto = binding.ab.ivInto
+        cvCollect = binding.ab.cvCollect
 
         parseIntentAndInitViewModel()
         setupPageHost()
@@ -358,7 +357,7 @@ class WebActivity :
             ?: viewModel.uiState.value.currentTitle.ifBlank { activeUrl() }
 
     private fun setTopLoadingVisible(visible: Boolean) {
-        binding.ab.foregroundLayer?.isVisible = visible
+        binding.loadingBar.root.isVisible = visible
     }
 
     private fun updateAddressBarText(hasFocus: Boolean) {
@@ -376,7 +375,7 @@ class WebActivity :
     private fun showQuickDialog() {
         if (webQuickDialog == null) {
             webQuickDialog = WebQuickDialog(
-                binding.ab,
+                binding.topBar,
                 object : WebQuickDialog.OnQuickClickListener {
                     override fun onCopyLink() {
                         CopyUtils.copyText(activeUrl())

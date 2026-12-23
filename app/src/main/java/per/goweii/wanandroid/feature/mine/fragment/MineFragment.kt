@@ -6,11 +6,8 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.viewModels
 import com.scwang.smart.refresh.layout.api.RefreshFooter
@@ -57,16 +54,6 @@ class MineFragment :
     private var pageVisible: Boolean = false
     private var avatarLoadedUserId: Int = -1
 
-    override fun applyInsets() {
-        val barHeight = resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
-        val scroll = binding.nsv
-        ViewCompat.setOnApplyWindowInsetsListener(scroll) { view, insets ->
-            val bottom = barHeight + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            view.updatePadding(bottom = bottom)
-            insets
-        }
-    }
-
     override fun initView(savedInstanceState: Bundle?) {
         val openProfile = View.OnClickListener {
             if (requireLogin()) {
@@ -100,7 +87,7 @@ class MineFragment :
         binding.llSetting.setOnClickListener {
             SettingActivity.start(requireContext())
         }
-        binding.root.findViewById<View>(R.id.aiv_notification)?.setOnClickListener {
+        binding.ab.aivNotification.setOnClickListener {
             if (requireLogin()) {
                 MessageActivity.start(requireContext())
                 viewModel.refreshUnreadCount()

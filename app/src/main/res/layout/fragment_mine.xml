@@ -27,7 +27,6 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingBottom="@dimen/bottom_bar_height"
             android:scrollbars="none">
 
             <LinearLayout
@@ -456,10 +455,15 @@
 
     </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 
-    <per.goweii.actionbarex.ActionBarEx
-        android:id="@+id/ab"
-        style="@style/ActionBar"
-        android:background="@android:color/transparent"
-        app:ab_titleBarLayout="@layout/action_bar_mine" />
+    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        style="@style/Widget.DroidLab.TopBar"
+        android:background="@android:color/transparent">
+
+        <include
+            android:id="@+id/ab"
+            layout="@layout/action_bar_mine" />
+
+    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
 
 </FrameLayout>
