@@ -5,7 +5,6 @@ import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import com.kennyc.view.MultiStateView
 import per.goweii.wanandroid.core.ext.gone
 import per.goweii.wanandroid.core.ext.visible
 import per.goweii.wanandroid.core.util.listener.OnClickListener2
@@ -22,21 +21,21 @@ class MultiStateUtils {
 
         @JvmStatic
         fun isContent(view: MultiStateView): Boolean {
-            return view.viewState == MultiStateView.VIEW_STATE_CONTENT
+            return view.viewState == MultiStateView.ViewState.CONTENT
         }
 
         @JvmStatic
         fun toLoading(view: MultiStateView) {
-            view.viewState = MultiStateView.VIEW_STATE_LOADING
+            view.viewState = MultiStateView.ViewState.LOADING
         }
 
         @JvmStatic
         @JvmOverloads
         fun toEmpty(view: MultiStateView, force: Boolean = false, icon: Int? = R.drawable.ic_empty, text: String? = view.context.getString(R.string.nothing)) {
-            if (force || view.viewState != MultiStateView.VIEW_STATE_CONTENT) {
-                view.viewState = MultiStateView.VIEW_STATE_EMPTY
+            if (force || view.viewState != MultiStateView.ViewState.CONTENT) {
+                view.viewState = MultiStateView.ViewState.EMPTY
             }
-            view.getView(MultiStateView.VIEW_STATE_EMPTY)?.apply {
+            view.getView(MultiStateView.ViewState.EMPTY)?.apply {
                 val iv = findViewById<ImageView>(R.id.iv_empty)
                 if (icon == null || icon <= 0) {
                     iv.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -59,10 +58,10 @@ class MultiStateUtils {
         @JvmStatic
         @JvmOverloads
         fun toError(view: MultiStateView, force: Boolean = false, icon: Int? = R.drawable.ic_error, text: String? = view.context.getString(R.string.how_did_it_go_wrong_again)) {
-            if (force || view.viewState != MultiStateView.VIEW_STATE_CONTENT) {
-                view.viewState = MultiStateView.VIEW_STATE_ERROR
+            if (force || view.viewState != MultiStateView.ViewState.CONTENT) {
+                view.viewState = MultiStateView.ViewState.ERROR
             }
-            view.getView(MultiStateView.VIEW_STATE_ERROR)?.apply {
+            view.getView(MultiStateView.ViewState.ERROR)?.apply {
                 val iv = findViewById<ImageView>(R.id.iv_error)
                 if (icon == null || icon <= 0) {
                     iv.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -84,7 +83,7 @@ class MultiStateUtils {
 
         @JvmStatic
         fun toContent(view: MultiStateView) {
-            view.viewState = MultiStateView.VIEW_STATE_CONTENT
+            view.viewState = MultiStateView.ViewState.CONTENT
         }
 
         @JvmStatic
@@ -95,7 +94,7 @@ class MultiStateUtils {
 
         @JvmStatic
         fun setEmptyClick(view: MultiStateView, listener: SimpleListener) {
-            val empty = view.getView(MultiStateView.VIEW_STATE_EMPTY)
+            val empty = view.getView(MultiStateView.ViewState.EMPTY)
             empty?.setOnClickListener(object : OnClickListener2() {
                 override fun onClick2(v: View) {
                     listener.onResult()
@@ -105,7 +104,7 @@ class MultiStateUtils {
 
         @JvmStatic
         fun setErrorClick(view: MultiStateView, listener: SimpleListener) {
-            val error = view.getView(MultiStateView.VIEW_STATE_ERROR)
+            val error = view.getView(MultiStateView.ViewState.ERROR)
             error?.setOnClickListener(object : OnClickListener2() {
                 override fun onClick2(v: View) {
                     listener.onResult()

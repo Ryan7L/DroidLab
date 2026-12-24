@@ -33,7 +33,6 @@ class MessageUnreadFragment :
         }
     }
 
-    private var pageVisible: Boolean = false
 
     override fun initView(savedInstanceState: Bundle?) {
         with(binding.srl) {
@@ -89,18 +88,9 @@ class MessageUnreadFragment :
         }
     }
 
-    override fun loadData() {
-        if (pageVisible) {
-            viewModel.loadInitialIfNeeded()
-        }
-    }
-
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        pageVisible = menuVisible
-        if (menuVisible && view != null) {
-            viewModel.loadInitialIfNeeded()
-        }
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadInitialIfNeeded()
     }
 
     override fun onDestroyView() {

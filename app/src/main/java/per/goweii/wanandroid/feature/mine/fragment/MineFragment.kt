@@ -51,7 +51,6 @@ class MineFragment :
         }
     }
 
-    private var pageVisible: Boolean = false
     private var avatarLoadedUserId: Int = -1
 
     override fun initView(savedInstanceState: Bundle?) {
@@ -186,18 +185,9 @@ class MineFragment :
         }
     }
 
-    override fun loadData() {
-        if (pageVisible) {
-            viewModel.loadInitialIfNeeded()
-        }
-    }
-
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        pageVisible = menuVisible
-        if (menuVisible && view != null) {
-            viewModel.loadInitialIfNeeded()
-        }
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadInitialIfNeeded()
     }
 
     private fun requireLogin(): Boolean {

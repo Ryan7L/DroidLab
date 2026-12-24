@@ -13,7 +13,8 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import androidx.viewpager.widget.ViewPager
+import androidx.viewpager2.widget.ViewPager2
+import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
 import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
@@ -89,12 +90,13 @@ open class MainActivity :
     }
 
     override fun initView(savedInstanceState: Bundle?) {
+        binding.vp.configureStandard()
         binding.vp.offscreenPageLimit = 1
-        pagerAdapter = FixedFragmentPagerAdapter(supportFragmentManager)
+        pagerAdapter = FixedFragmentPagerAdapter(this)
         binding.vp.adapter = pagerAdapter
-        pagerAdapter.setFragmentList(ExploreFragment(), MainFragment.create())
-        binding.vp.currentItem = 1
-        binding.vp.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+        pagerAdapter.setFragmentFactories({ ExploreFragment() }, { MainFragment.create() })
+        binding.vp.setCurrentItem(1, false)
+        binding.vp.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 refreshPageStatusIcons()
                 AppEventBus.tryPost(AppEvent.CloseSecondFloor)

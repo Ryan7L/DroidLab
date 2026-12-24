@@ -41,7 +41,6 @@ import per.goweii.wanandroid.core.config.SettingUtils
 class ExploreFragment :
     BaseBindingFragment<FragmentExploreBinding>(FragmentExploreBinding::inflate) {
 
-    private var pageVisible: Boolean = false
     private var platformPopup: PopupWindow? = null
 
     private val viewModel by viewModels<ExploreViewModel> {
@@ -123,18 +122,9 @@ class ExploreFragment :
         }
     }
 
-    override fun loadData() {
-        if (pageVisible) {
-            viewModel.loadInitialIfNeeded()
-        }
-    }
-
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        pageVisible = menuVisible
-        if (menuVisible && view != null) {
-            viewModel.loadInitialIfNeeded()
-        }
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadInitialIfNeeded()
     }
 
     private fun showChoicePlatformDialog() {

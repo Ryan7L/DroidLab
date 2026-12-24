@@ -24,7 +24,7 @@
         android:layout_height="match_parent"
         android:layout_below="@id/top_bar">
 
-        <com.kennyc.view.MultiStateView
+        <per.goweii.wanandroid.ui.state.MultiStateView
             android:id="@+id/msv"
             style="@style/StateView_Center">
 
@@ -42,7 +42,7 @@
                 tools:orientation="vertical"
                 tools:spanCount="3" />
 
-        </com.kennyc.view.MultiStateView>
+        </per.goweii.wanandroid.ui.state.MultiStateView>
 
     </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 

@@ -63,7 +63,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent">
 
-                    <com.kennyc.view.MultiStateView
+                    <per.goweii.wanandroid.ui.state.MultiStateView
                         android:id="@+id/msv"
                         style="@style/StateView_Center"
                         android:background="?android:attr/colorBackground">
@@ -78,7 +78,7 @@
                             tools:layoutmanager="LinearLayoutManager"
                             tools:listitem="@layout/rv_item_article" />
 
-                    </com.kennyc.view.MultiStateView>
+                    </per.goweii.wanandroid.ui.state.MultiStateView>
 
                 </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 

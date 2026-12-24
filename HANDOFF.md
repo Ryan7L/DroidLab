@@ -3,7 +3,7 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 6 — Step 6.3（老旧 UI 库治理 / 去 Jetifier，可选）与 Step 6.4（补齐核心单元测试）**（Step 6.2 包名统一收口、残留 Bean/Entity 清零、6 大顶层包整理、源码弃用清理与工具类 Kotlin 化已全部完成；Step 6.3 已移除 `AnyLayer` 与 `com.daimajia.swipelayout`；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 112 个用例全绿、编译零告警）
+> **当前接手起点**：**Phase 6 — Step 6.3（老旧 UI 库治理 / 去 Jetifier，可选）与 Step 6.4（补齐核心单元测试）**（Step 6.2 包名统一收口、残留 Bean/Entity 清零、6 大顶层包整理、源码弃用清理与工具类 Kotlin 化已全部完成；Step 6.3 已移除 `AnyLayer`、`com.daimajia.swipelayout` 并全量迁移 `ViewPager` → `ViewPager2` + 官方 `NestedScrollableHost`；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 112 个用例全绿、编译零告警）
 >
 > **包结构说明（6 大顶层分层）**：`per.goweii.wanandroid` 下已彻底收口为 **`app` / `core` / `data` / `domain` / `ui` / `feature`** 六大顶层包（原 `per.goweii.refactory.*`、`common/`、`utils/`、`widget/`、`base/`、`ext/` 等已全部归位）。下文历史步骤记录中提及的旧路径请对应至当前 6 大顶层包。
 
@@ -35,6 +35,9 @@
 | **Phase 6 — 零引用旧控件死代码清理** | ✅ 已完成 | 删除 7 个零引用 Java View（`MoveCircleNavigator`/`ScaleCircleNavigator`/`EmailInputView`/`NoScrollViewPager`/`SignatureEditText`/`UserNameEditText`/`ColorCircleBackgroundView` + `attrs.xml` 的 `declare-styleable`）；删除死链 `ImageListPreviewDialog.kt` → `dialog_image_list_preview.xml` → `MultiTouchViewPager.java`；Java 文件 23 → 15，112 单测全绿 |
 | **Phase 6 — 第二条零引用预览死链清理** | ✅ 已完成 | 删除 `ImagePreviewDialog.kt` / `ImageMenuDialog.kt` / `ImagePreviewView.kt` / `ImagePreviewContainer.kt` / `dialog_image_preview.xml` / `dialog_image_menu.xml`（6 文件，链外 0 引用）；112 单测全绿 |
 | **Phase 6 — 剩余 Java 文件 Kotlin 化（第一批）** | ✅ 已完成 | `L10nManager` → Kotlin object；`FixedFragmentPagerAdapter` / `MultiFragmentPagerAdapter` / `TabFragmentPagerAdapter` → Kotlin（Page/FragmentCreator/TabAdapter 保持原 API）；Java 文件 15 → 11，112 单测全绿 |
+| **Phase 6 — Step 6.3 Banner → 2.x** | ✅ 已完成 | `io.github.youth5201314:banner:2.2.3` 替换 `com.youth.banner:banner:1.4.10`；`HomeBannerHeaderAdapter` 重写为 `BannerImageAdapter` + `CircleIndicator`，以底部 40dp 半透明标题栏还原旧版 `CIRCLE_INDICATOR_TITLE_INSIDE` 样式与 5s 轮播；`NestedScrollableHost` 改读 `Banner.viewPager2` |
+| **Phase 6 — Step 6.3 MultiStateView 替换** | ✅ 已完成 | 采用 WanAndroid 自研 `ui.state.MultiStateView`（`ViewState`/`StateAnimation`/状态恢复）；新增 `attrs_multi_state_view.xml`、`motion_duration_state_change`、`androidx.transition` 依赖；`MultiStateUtils` 改 `ViewState` 枚举；25 个布局同步换 FQCN；移除 `com.github.Kennyc1012:MultiStateView` |
+| **Phase 6 — Step 6.3 移除 SwipeBack** | ✅ 已完成 | 删除依赖与 7 个 Activity 的 `SwipeBackAbility.*` 实现及 `LegacyInfraInitializer` 初始化；6 个转场动画 + 2 个 style 迁为本地 `activity_*` 资源；112 单测全绿、编译通过 |
 | **Phase 6 — Step 6.3 / 6.4** | ⏳ 下一步起点 | 治理老旧 UI 库与去 Jetifier（可选）；补齐核心单测 |
 
 > **提示**：Phase 0 ~ Phase 5、Step 6.1、Step 6.2（包名收口、弃用清理、D 类纯函数工具扩展化）及工具类全面 Kotlin 化（`core/util` 与 `utils` 包已无 Java）均已提交 Git。下一步可选推进 **Step 6.3（老旧 UI 库治理 / 去 Jetifier）** 与 **Step 6.4（补齐核心单测）**。

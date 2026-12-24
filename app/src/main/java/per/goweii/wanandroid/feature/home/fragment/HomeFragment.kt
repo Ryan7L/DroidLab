@@ -400,19 +400,6 @@ class HomeFragment :
         binding.dl.open(0)
     }
 
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        if (view == null) return
-        if (menuVisible) {
-            main?.updateStatusIcons()
-            if (binding.dl.isOpened()) {
-                bannerHeaderAdapter?.setAutoPlay(true)
-            }
-        } else {
-            bannerHeaderAdapter?.setAutoPlay(false)
-        }
-    }
-
     override fun scrollTop() {
         if (view != null) {
             RvScrollTopUtils.smoothScrollTop(binding.rv)

@@ -98,17 +98,9 @@ class KnowledgeArticleFragment :
         }
     }
 
-    override fun loadData() {
-        if (isMenuVisible) {
-            viewModel.loadInitialIfNeeded()
-        }
-    }
-
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        if (menuVisible && view != null) {
-            viewModel.loadInitialIfNeeded()
-        }
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadInitialIfNeeded()
     }
 
     override fun onDestroyView() {

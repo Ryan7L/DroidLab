@@ -4,7 +4,8 @@ import android.content.Context
 import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.lifecycleScope
-import androidx.viewpager.widget.ViewPager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import per.goweii.wanandroid.R
@@ -15,6 +16,7 @@ import per.goweii.wanandroid.databinding.DialogWebBinding
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.feature.main.adapter.WebDialogPagerAdapter
 import per.goweii.wanandroid.core.result.AppResult
@@ -37,7 +39,9 @@ class WebDialog :
     private var onPageChangedListener: OnPageChangedListener? = null
     private var pendingHostContext: Context? = null
     private var adapter: WebDialogPagerAdapter? = null
+    private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
 
+    @android.annotation.SuppressLint("NotifyDataSetChanged")
     fun notifyDataSetChanged() {
         adapter?.notifyDataSetChanged()
     }
@@ -87,14 +91,22 @@ class WebDialog :
             })
         }
 
-        binding.dialogWebVp.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+        binding.dialogWebVp.configureStandard()
+        (binding.dialogWebVp.getChildAt(0) as? RecyclerView)?.apply {
+            clipToPadding = false
+            clipChildren = false
+        }
+
+        val callback = object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 val data = pagerAdapter.getArticle(position) ?: return
                 binding.dialogWebCvCollect.setChecked(data.isCollect, true)
                 refreshReadLaterState(data.url)
                 onPageChangedListener?.onPageChanged(position, data)
             }
-        })
+        }
+        pageChangeCallback = callback
+        binding.dialogWebVp.registerOnPageChangeCallback(callback)
 
         pagerAdapter.setOnDoubleClickListener { pos, data ->
             if (!singleTipMode) {
@@ -103,7 +115,7 @@ class WebDialog :
         }
 
         binding.dialogWebVp.adapter = pagerAdapter
-        binding.dialogWebVp.currentItem = currPos
+        binding.dialogWebVp.setCurrentItem(currPos, false)
         pagerAdapter.getArticle(currPos)?.let { data ->
             binding.dialogWebCvCollect.setChecked(data.isCollect, false)
             refreshReadLaterState(data.url)
@@ -116,6 +128,8 @@ class WebDialog :
     }
 
     override fun onDestroyView() {
+        pageChangeCallback?.let { binding.dialogWebVp.unregisterOnPageChangeCallback(it) }
+        pageChangeCallback = null
         adapter?.destroyAllWeb()
         adapter = null
         super.onDestroyView()

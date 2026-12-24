@@ -25,9 +25,6 @@ import per.goweii.codex.scanner.CameraProxy
 import per.goweii.codex.scanner.CodeScanner
 import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
-import per.goweii.swipeback.SwipeBackAbility
-import per.goweii.swipeback.SwipeBackDirection
-import per.goweii.swipeback.SwipeBackTransformer
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.log.LogUtils
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
@@ -41,9 +38,7 @@ import per.goweii.wanandroid.core.router.UrlOpenUtils
  * 二维码扫描页（Kotlin + `BaseBindingActivity` + Activity Result `PickVisualMedia` 免存储权限选图）。
  */
 class ScanActivity :
-    BaseBindingActivity<ActivityScanBinding>(ActivityScanBinding::inflate),
-    SwipeBackAbility.Direction,
-    SwipeBackAbility.Transformer {
+    BaseBindingActivity<ActivityScanBinding>(ActivityScanBinding::inflate) {
 
     private var tvTipAnim: Animator? = null
     private var codeScanner: CodeScanner? = null
@@ -54,11 +49,6 @@ class ScanActivity :
         }
 
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
-    @SwipeBackDirection
-    override fun swipeBackDirection(): Int = SwipeBackDirection.BOTTOM
-
-    override fun swipeBackTransformer(): SwipeBackTransformer? = null
 
     override fun initView(savedInstanceState: Bundle?) {
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -107,8 +97,8 @@ class ScanActivity :
         super.finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(
-            R.anim.swipeback_activity_close_alpha_in,
-            R.anim.swipeback_activity_close_bottom_out,
+            R.anim.activity_close_alpha_in,
+            R.anim.activity_close_bottom_out,
         )
     }
 
@@ -295,9 +285,9 @@ class ScanActivity :
         fun start(activity: Activity) {
             activity.startActivity(Intent(activity, ScanActivity::class.java))
             @Suppress("DEPRECATION")
-            activity.overridePendingTransition(
-                R.anim.swipeback_activity_open_bottom_in,
-                R.anim.swipeback_activity_open_alpha_out,
+        activity.overridePendingTransition(
+            R.anim.activity_open_bottom_in,
+            R.anim.activity_open_alpha_out,
             )
         }
     }

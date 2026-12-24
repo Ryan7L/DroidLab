@@ -1,35 +1,34 @@
 package per.goweii.wanandroid.feature.main.adapter
 
 import android.app.Activity
-import android.util.SparseArray
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.viewpager.widget.PagerAdapter
+import androidx.recyclerview.widget.RecyclerView
 import com.crayon.web.browser.WebNavigationDecision
 import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.util.ContentUtils
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.core.web.policy.UrlIdentity
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.ui.widget.WebContainer
 
 /**
- * 首页长按文章快览 / 积分规则弹窗使用的分页 WebView 适配器（基于 `:web-core` [WebPageHost]）。
+ * 首页长按文章快览 / 积分规则弹窗使用的分页 WebView 适配器（基于 [androidx.viewpager2.widget.ViewPager2] + `:web-core` [WebPageHost]）。
  */
 class WebDialogPagerAdapter(
     private val activity: Activity,
     topArticles: List<ArticleModel>?,
     articles: List<ArticleModel>?,
-) : PagerAdapter() {
+) : RecyclerView.Adapter<WebDialogPagerAdapter.WebViewHolder>() {
 
     private val topItems: MutableList<ArticleModel>? = topArticles?.toMutableList()
     private val items: MutableList<ArticleModel>? = articles?.toMutableList()
-    private val webs = SparseArray<WebPageHost>()
+    private val activeHosts = linkedSetOf<WebPageHost>()
     private val themeSource = Material3WebThemeSource()
     private var onDoubleClickListener: OnDoubleClickListener? = null
 
@@ -37,31 +36,13 @@ class WebDialogPagerAdapter(
         onDoubleClickListener = listener
     }
 
-    fun getWebHost(pos: Int): WebPageHost? = webs.get(pos)
-
-    fun resumeAndPauseOthersAgentWeb(pos: Int) {
-        for (i in 0 until webs.size()) {
-            val index = webs.keyAt(i)
-            val web = webs.valueAt(i) ?: continue
-            if (index == pos) {
-                web.resume()
-            } else {
-                web.pause()
-            }
-        }
-    }
-
     fun pauseAllWeb() {
-        for (i in 0 until webs.size()) {
-            webs.valueAt(i)?.pause()
-        }
+        activeHosts.forEach { it.pause() }
     }
 
     fun destroyAllWeb() {
-        for (i in 0 until webs.size()) {
-            webs.valueAt(i)?.release()
-        }
-        webs.clear()
+        activeHosts.toList().forEach { it.release() }
+        activeHosts.clear()
     }
 
     fun getArticle(pos: Int): ArticleModel? {
@@ -84,16 +65,24 @@ class WebDialogPagerAdapter(
         }
     }
 
-    override fun getCount(): Int = (topItems?.size ?: 0) + (items?.size ?: 0)
+    override fun getItemCount(): Int = (topItems?.size ?: 0) + (items?.size ?: 0)
 
-    override fun instantiateItem(container: ViewGroup, position: Int): Any {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WebViewHolder {
+        val rootView = LayoutInflater.from(parent.context)
+            .inflate(R.layout.dialog_web_vp_item, parent, false)
+        return WebViewHolder(rootView)
+    }
+
+    override fun onBindViewHolder(holder: WebViewHolder, position: Int) {
+        holder.releaseHost()
         val article = getArticle(position)
-        val rootView = LayoutInflater.from(container.context)
-            .inflate(R.layout.dialog_web_vp_item, container, false)
-        val wc = rootView.findViewById<WebContainer>(R.id.dialog_web_wc)
+        val wc = holder.webContainer
         wc.setOnDoubleClickListener { _, _ ->
-            getArticle(position)?.let { latest ->
-                onDoubleClickListener?.onDoubleClick(position, latest)
+            val adapterPos = holder.bindingAdapterPosition
+            if (adapterPos != RecyclerView.NO_POSITION) {
+                getArticle(adapterPos)?.let { latest ->
+                    onDoubleClickListener?.onDoubleClick(adapterPos, latest)
+                }
             }
         }
 
@@ -122,21 +111,30 @@ class WebDialogPagerAdapter(
             navigationPolicy = previewPolicy,
             requestInterceptors = listOf(WanCookieBridge.SyncInterceptor()),
         )
+        holder.host = host
+        activeHosts.add(host)
         if (initialUrl.isNotEmpty()) {
             host.loadUrl(initialUrl)
         }
-        webs.put(position, host)
-        container.addView(rootView)
-        return rootView
     }
 
-    override fun destroyItem(container: ViewGroup, position: Int, obj: Any) {
-        webs.get(position)?.release()
-        webs.remove(position)
-        (obj as? View)?.let { container.removeView(it) }
+    override fun onViewRecycled(holder: WebViewHolder) {
+        holder.releaseHost()
+        super.onViewRecycled(holder)
     }
 
-    override fun isViewFromObject(view: View, obj: Any): Boolean = view === obj
+    inner class WebViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val webContainer: WebContainer = itemView.findViewById(R.id.dialog_web_wc)
+        var host: WebPageHost? = null
+
+        fun releaseHost() {
+            host?.let {
+                activeHosts.remove(it)
+                it.release()
+            }
+            host = null
+        }
+    }
 
     fun interface OnDoubleClickListener {
         fun onDoubleClick(pos: Int, data: ArticleModel)

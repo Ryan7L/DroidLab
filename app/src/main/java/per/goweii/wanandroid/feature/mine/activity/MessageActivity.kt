@@ -4,12 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.databinding.ActivityMessageBinding
 import per.goweii.wanandroid.feature.mine.fragment.MessageReadedFragment
 import per.goweii.wanandroid.feature.mine.fragment.MessageUnreadFragment
+import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
 
 /**
@@ -23,11 +24,12 @@ class MessageActivity :
             visibility = View.VISIBLE
             setOnClickListener { finish() }
         }
-        val adapter = FixedFragmentPagerAdapter(supportFragmentManager).apply {
+        binding.vp.configureStandard()
+        val adapter = FixedFragmentPagerAdapter(this).apply {
             setTitles(getString(R.string.new_messages), getString(R.string.historical_messages))
-            setFragmentList(
-                MessageUnreadFragment.create(),
-                MessageReadedFragment.create(),
+            setFragmentFactories(
+                { MessageUnreadFragment.create() },
+                { MessageReadedFragment.create() },
             )
         }
         binding.vp.adapter = adapter

@@ -52,8 +52,6 @@ import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.reader.WanReaderHtmlRenderer
 import per.goweii.wanandroid.core.web.reader.site.JuejinPageRecovery
 import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
-import per.goweii.swipeback.SwipeBackAbility
-import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ad.BannerAdProvider
 import per.goweii.wanandroid.core.router.Router
@@ -85,9 +83,7 @@ import per.goweii.wanandroid.ui.widget.CollectView
  * - 底层阅读引擎使用 `:web-core`，降级原网页通过 [FallbackReaderNavigationPolicy] 防止文章身份错位。
  */
 class ReaderActivity :
-    BaseBindingActivity<ActivityArticleBinding>(ActivityArticleBinding::inflate),
-    SwipeBackAbility.Direction,
-    SwipeBackAbility.ForceEdge {
+    BaseBindingActivity<ActivityArticleBinding>(ActivityArticleBinding::inflate) {
 
     private data class FloatIcon(
         val container: View,
@@ -155,11 +151,6 @@ class ReaderActivity :
             ),
         )
     }
-
-    @SwipeBackDirection
-    override fun swipeBackDirection(): Int = SwipeBackDirection.RIGHT
-
-    override fun swipeBackForceEdge(): Boolean = true
 
     override fun initView(savedInstanceState: Bundle?) {
         EdgeToEdgeUtils.applyTopSpacer(binding.ab)

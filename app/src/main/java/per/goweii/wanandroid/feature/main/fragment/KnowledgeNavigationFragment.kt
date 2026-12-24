@@ -1,18 +1,19 @@
 package per.goweii.wanandroid.feature.main.fragment
 
 import android.os.Bundle
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.Config
-import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationBinding
 import per.goweii.wanandroid.feature.knowledge.fragment.KnowledgeFragment
 import per.goweii.wanandroid.feature.navigation.fragment.NaviFragment
+import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 /**
- * 导航/体系组合容器页（Kotlin + ViewBinding，支持双击 Tab 与底栏回顶）。
+ * 导航/体系组合容器页（Kotlin + ViewBinding + ViewPager2，支持双击 Tab 与底栏回顶）。
  */
 class KnowledgeNavigationFragment :
     BaseBindingFragment<FragmentKnowledgeNavigationBinding>(FragmentKnowledgeNavigationBinding::inflate),
@@ -23,9 +24,10 @@ class KnowledgeNavigationFragment :
     private var lastClickPos: Int = 0
 
     override fun initView(savedInstanceState: Bundle?) {
-        pagerAdapter = FixedFragmentPagerAdapter(childFragmentManager).apply {
+        binding.vp.configureStandard()
+        pagerAdapter = FixedFragmentPagerAdapter(this).apply {
             setTitles(getString(R.string.navigation), getString(R.string.architecture))
-            setFragmentList(NaviFragment.create(), KnowledgeFragment.create())
+            setFragmentFactories({ NaviFragment.create() }, { KnowledgeFragment.create() })
         }
         binding.vp.adapter = pagerAdapter
         MagicIndicatorUtils.commonNavigator(
@@ -39,7 +41,7 @@ class KnowledgeNavigationFragment :
 
     override fun scrollTop() {
         if (isAdded && !isDetached && ::pagerAdapter.isInitialized) {
-            val fragment = pagerAdapter.getItem(binding.vp.currentItem)
+            val fragment = pagerAdapter.findFragmentAt(binding.vp.currentItem)
             if (fragment is RvScrollTopUtils.ScrollTop) {
                 fragment.scrollTop()
             }

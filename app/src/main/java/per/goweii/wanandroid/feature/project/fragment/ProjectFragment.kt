@@ -8,6 +8,7 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.ui.adapter.MultiFragmentPagerAdapter
@@ -37,13 +38,16 @@ class ProjectFragment :
 
     override fun initView(savedInstanceState: Bundle?) {
         lastSubmittedChapters = emptyList()
+        binding.vp.configureStandard()
         pagerAdapter = MultiFragmentPagerAdapter(
-            childFragmentManager,
+            this,
             object : MultiFragmentPagerAdapter.FragmentCreator<ChapterModel, ProjectArticleFragment> {
                 override fun create(data: ChapterModel, pos: Int): ProjectArticleFragment =
                     ProjectArticleFragment.create(data.id, pos)
 
                 override fun getTitle(data: ChapterModel): String = data.name
+
+                override fun getItemId(data: ChapterModel, pos: Int): Long = data.id.toLong()
             },
         )
         binding.vp.adapter = pagerAdapter

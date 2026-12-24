@@ -11,6 +11,7 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.ui.adapter.MultiFragmentPagerAdapter
@@ -45,13 +46,16 @@ class KnowledgeArticleActivity :
         binding.abc.titleView.setOnClickListener {
             notifyScrollTop(binding.vp.currentItem)
         }
+        binding.vp.configureStandard()
         pagerAdapter = MultiFragmentPagerAdapter(
-            supportFragmentManager,
+            this,
             object : MultiFragmentPagerAdapter.FragmentCreator<KnowledgeTabItem, KnowledgeArticleFragment> {
                 override fun create(data: KnowledgeTabItem, pos: Int): KnowledgeArticleFragment =
                     KnowledgeArticleFragment.create(data.id, pos)
 
                 override fun getTitle(data: KnowledgeTabItem): String = data.name
+
+                override fun getItemId(data: KnowledgeTabItem, pos: Int): Long = data.id.toLong()
             },
         )
         binding.vp.adapter = pagerAdapter

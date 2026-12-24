@@ -5,7 +5,7 @@
     android:background="?attr/colorSurface">
 
     <!-- 外层容器统一避让系统导航栏。发现页和主 Tab 页共享这个范围，发现页没有应用底栏。 -->
-    <androidx.viewpager.widget.ViewPager
+    <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/vp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

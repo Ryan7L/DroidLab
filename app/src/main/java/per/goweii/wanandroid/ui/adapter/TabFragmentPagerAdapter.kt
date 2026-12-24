@@ -9,144 +9,123 @@ import android.widget.LinearLayout
 import androidx.annotation.LayoutRes
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
-import androidx.fragment.app.FragmentPagerAdapter
-import androidx.viewpager.widget.ViewPager
+import androidx.viewpager2.adapter.FragmentStateAdapter
+import androidx.viewpager2.widget.ViewPager2
 
 /**
- * @author CuiZhen
- * @date 2019/5/11
- * GitHub: https://github.com/goweii
+ * 底部自定义 Tab 栏 + [ViewPager2] 联动适配器（基于 [FragmentStateAdapter]）。
+ *
+ * 正确实现 [getItemId] 与 [containsItem]，支持运行时动态增删 Tab（如开关「问答」页签）而不复用错 Fragment。
  */
-@Suppress("DEPRECATION")
 class TabFragmentPagerAdapter<T>(
-    fm: FragmentManager,
-    private val mViewPager: ViewPager,
-    private val mTabContainer: LinearLayout,
-    @LayoutRes private val mTabItemRes: Int,
-) : FragmentPagerAdapter(fm), ViewPager.OnPageChangeListener {
+    fragment: Fragment,
+    private val viewPager: ViewPager2,
+    private val tabContainer: LinearLayout,
+    @LayoutRes private val tabItemRes: Int,
+) : FragmentStateAdapter(fragment) {
 
-    private var mPages: List<Page<T>>? = null
+    private val fragmentManager: FragmentManager = fragment.childFragmentManager
+    private var pages: List<Page<T>> = emptyList()
 
-    init {
-        mViewPager.adapter = this
-        mViewPager.addOnPageChangeListener(this)
+    private val pageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
+        override fun onPageSelected(position: Int) {
+            updateTabSelection(position)
+        }
     }
 
-    fun setPages(pages: List<Page<T>>) {
-        mViewPager.offscreenPageLimit = pages.size
-        mTabContainer.removeAllViews()
-        mPages = pages
-        for (page in pages) {
+    init {
+        viewPager.adapter = this
+        viewPager.registerOnPageChangeCallback(pageChangeCallback)
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun setPages(newPages: List<Page<T>>) {
+        if (newPages.isNotEmpty()) {
+            viewPager.offscreenPageLimit = newPages.size
+        }
+        tabContainer.removeAllViews()
+        pages = newPages
+        for (page in newPages) {
             initPageTab(page)
         }
         notifyDataSetChanged()
-    }
-
-    override fun notifyDataSetChanged() {
-        super.notifyDataSetChanged()
         notifyPageDataChanged()
     }
 
     fun notifyPageDataChanged() {
-        val currPos = mViewPager.currentItem
-        val pages = mPages ?: return
+        updateTabSelection(viewPager.currentItem)
+    }
+
+    fun release() {
+        viewPager.unregisterOnPageChangeCallback(pageChangeCallback)
+    }
+
+    private fun updateTabSelection(selectedPos: Int) {
         for (i in pages.indices) {
-            pages[i].notifyAdapterBindData(currPos == i)
+            pages[i].notifyAdapterBindData(selectedPos == i)
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun initPageTab(page: Page<T>) {
-        val view = LayoutInflater.from(mTabContainer.context).inflate(mTabItemRes, mTabContainer, false)
+        val view = LayoutInflater.from(tabContainer.context).inflate(tabItemRes, tabContainer, false)
         page.view = view
         val params = view.layoutParams as LinearLayout.LayoutParams
         params.height = LinearLayout.LayoutParams.MATCH_PARENT
         params.width = 0
         params.weight = 1f
-        mTabContainer.addView(view, params)
-        val mGestureDetector = GestureDetector(view.context, object : GestureDetector.OnGestureListener {
+        tabContainer.addView(view, params)
+        val gestureDetector = GestureDetector(view.context, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent): Boolean = true
-
-            override fun onShowPress(e: MotionEvent) {
-            }
 
             override fun onSingleTapUp(e: MotionEvent): Boolean {
                 switchCurrentItem(page)
                 return true
             }
 
-            override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean = false
-
-            override fun onLongPress(e: MotionEvent) {
-            }
-
-            override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean = false
-        })
-        mGestureDetector.setOnDoubleTapListener(object : GestureDetector.OnDoubleTapListener {
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean = false
-
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                page.notifyAdapterDoubleTap()
+                val liveFragment = findFragmentByPageId(page.id)
+                if (liveFragment != null) {
+                    page.notifyAdapterDoubleTap(liveFragment)
+                }
                 return true
             }
-
-            override fun onDoubleTapEvent(e: MotionEvent): Boolean = false
         })
-        view.setOnTouchListener { _, event -> mGestureDetector.onTouchEvent(event) }
+        view.setOnTouchListener { _, event -> gestureDetector.onTouchEvent(event) }
     }
 
     private fun switchCurrentItem(page: Page<T>) {
-        for (i in 0 until count) {
-            val fragment = getItem(i)
-            if (page.fragment == fragment) {
-                mViewPager.currentItem = i
-                break
-            }
+        val index = pages.indexOfFirst { it.id == page.id }
+        if (index >= 0) {
+            viewPager.setCurrentItem(index, true)
         }
     }
 
-    override fun getItemPosition(obj: Any): Int {
-        val pages = mPages ?: return POSITION_NONE
-        for (i in pages.indices) {
-            if (pages[i].fragment == obj) {
-                return i
-            }
-        }
-        return POSITION_NONE
-    }
+    private fun findFragmentByPageId(pageId: Int): Fragment? =
+        fragmentManager.findFragmentByTag("f$pageId")
 
-    override fun getItemId(position: Int): Long = mPages!![position].id.toLong()
+    override fun getItemCount(): Int = pages.size
 
-    override fun getItem(i: Int): Fragment = mPages!![i].fragment
+    override fun createFragment(position: Int): Fragment = pages[position].fragmentFactory()
 
-    override fun getCount(): Int = mPages?.size ?: 0
+    override fun getItemId(position: Int): Long = pages[position].id.toLong()
 
-    override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
-    }
-
-    override fun onPageSelected(position: Int) {
-        val pages = mPages ?: return
-        for (i in pages.indices) {
-            val page = pages[i]
-            page.notifyAdapterBindData(position == i)
-        }
-    }
-
-    override fun onPageScrollStateChanged(state: Int) {
-    }
+    override fun containsItem(itemId: Long): Boolean = pages.any { it.id.toLong() == itemId }
 
     class Page<T>(
         val id: Int,
-        val fragment: Fragment,
+        val fragmentFactory: () -> Fragment,
         val data: T,
         val adapter: TabAdapter<T>,
     ) {
         internal var view: View? = null
 
         fun notifyAdapterBindData(selected: Boolean) {
-            adapter.onBindData(view!!, data, selected)
+            val tabView = view ?: return
+            adapter.onBindData(tabView, data, selected)
         }
 
-        fun notifyAdapterDoubleTap() {
+        fun notifyAdapterDoubleTap(fragment: Fragment) {
             adapter.onDoubleTap(fragment)
         }
 

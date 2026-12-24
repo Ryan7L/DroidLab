@@ -1,10 +1,12 @@
 package per.goweii.wanandroid.feature.mine.fragment
 
 import android.os.Bundle
+import androidx.core.view.doOnAttach
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
-import androidx.viewpager.widget.ViewPager
+import androidx.viewpager2.widget.ViewPager2
+import per.goweii.wanandroid.core.ext.findParentViewPager2
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
@@ -34,9 +36,8 @@ class MessageReadedFragment :
         }
     }
 
-    private var pageVisible: Boolean = false
-    private var parentPager: ViewPager? = null
-    private var pagerListener: ViewPager.OnPageChangeListener? = null
+    private var parentPager: ViewPager2? = null
+    private var pagerCallback: ViewPager2.OnPageChangeCallback? = null
 
     override fun initView(savedInstanceState: Bundle?) {
         with(binding.srl) {
@@ -74,18 +75,18 @@ class MessageReadedFragment :
             viewModel.retry()
         }
 
-        val vp = binding.root.parent as? ViewPager
-        if (vp != null) {
-            val listener = object : ViewPager.SimpleOnPageChangeListener() {
+        binding.root.doOnAttach { rootView ->
+            val vp = rootView.findParentViewPager2() ?: return@doOnAttach
+            val callback = object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageScrollStateChanged(state: Int) {
-                    if (state != ViewPager.SCROLL_STATE_IDLE) {
-                        readedAdapter.closeAll(null)
+                    if (state != ViewPager2.SCROLL_STATE_IDLE) {
+                        readedAdapter.closeAll()
                     }
                 }
             }
             parentPager = vp
-            pagerListener = listener
-            vp.addOnPageChangeListener(listener)
+            pagerCallback = callback
+            vp.registerOnPageChangeCallback(callback)
         }
     }
 
@@ -112,23 +113,14 @@ class MessageReadedFragment :
         }
     }
 
-    override fun loadData() {
-        if (pageVisible) {
-            viewModel.loadInitialIfNeeded()
-        }
-    }
-
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        pageVisible = menuVisible
-        if (menuVisible && view != null) {
-            viewModel.loadInitialIfNeeded()
-        }
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadInitialIfNeeded()
     }
 
     override fun onDestroyView() {
-        pagerListener?.let { parentPager?.removeOnPageChangeListener(it) }
-        pagerListener = null
+        pagerCallback?.let { parentPager?.unregisterOnPageChangeCallback(it) }
+        pagerCallback = null
         parentPager = null
         binding.rv.adapter = null
         super.onDestroyView()

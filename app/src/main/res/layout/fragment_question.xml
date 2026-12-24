@@ -17,7 +17,7 @@
 
     </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
-    <com.kennyc.view.MultiStateView
+    <per.goweii.wanandroid.ui.state.MultiStateView
         android:id="@+id/msv"
         style="@style/StateView_Center">
 
@@ -39,6 +39,6 @@
 
         </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 
-    </com.kennyc.view.MultiStateView>
+    </per.goweii.wanandroid.ui.state.MultiStateView>
 
 </LinearLayout>

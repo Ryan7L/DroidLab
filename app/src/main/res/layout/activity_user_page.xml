@@ -15,7 +15,7 @@
         android:tint="?attr/colorMineBlurOverlay"
         tools:ignore="UseAppTint" />
 
-    <com.kennyc.view.MultiStateView
+    <per.goweii.wanandroid.ui.state.MultiStateView
         android:id="@+id/msv"
         style="@style/StateView_Center">
 
@@ -170,7 +170,7 @@
 
                     </com.google.android.material.appbar.AppBarLayout>
 
-                    <com.kennyc.view.MultiStateView
+                    <per.goweii.wanandroid.ui.state.MultiStateView
                         android:id="@+id/msv_list"
                         style="@style/StateView_Center"
                         android:layout_width="match_parent"
@@ -189,7 +189,7 @@
                             tools:layoutmanager="LinearLayoutManager"
                             tools:listitem="@layout/rv_item_article" />
 
-                    </com.kennyc.view.MultiStateView>
+                    </per.goweii.wanandroid.ui.state.MultiStateView>
 
                 </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
@@ -197,7 +197,7 @@
 
         </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 
-    </com.kennyc.view.MultiStateView>
+    </per.goweii.wanandroid.ui.state.MultiStateView>
 
     <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"

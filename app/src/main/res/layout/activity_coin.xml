@@ -71,7 +71,7 @@
 
     </RelativeLayout>
 
-    <com.kennyc.view.MultiStateView
+    <per.goweii.wanandroid.ui.state.MultiStateView
         android:id="@+id/msv"
         style="@style/StateView_Center"
         android:layout_width="match_parent"
@@ -95,6 +95,6 @@
 
         </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 
-    </com.kennyc.view.MultiStateView>
+    </per.goweii.wanandroid.ui.state.MultiStateView>
 
 </LinearLayout>

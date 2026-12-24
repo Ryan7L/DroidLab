@@ -30,7 +30,6 @@ import per.goweii.wanandroid.core.web.policy.UrlIdentity
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.policy.WanNavigationPolicy
 import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
-import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
@@ -60,9 +59,7 @@ import per.goweii.wanandroid.ui.widget.CollectView
  * - 底层 WebView 引擎使用 `:web-core` [WebPageHost] + [WanNavigationPolicy] + [WanCookieBridge]。
  */
 class WebActivity :
-    BaseBindingActivity<ActivityWebBinding>(ActivityWebBinding::inflate),
-    SwipeBackAbility.OnlyEdge,
-    SwipeBackAbility.ForceEdge {
+    BaseBindingActivity<ActivityWebBinding>(ActivityWebBinding::inflate) {
 
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
@@ -81,9 +78,6 @@ class WebActivity :
     private var scrollTopAnimator: ObjectAnimator? = null
     private var webQuickDialog: WebQuickDialog? = null
     private var webGuideDialog: WebGuideDialog? = null
-
-    override fun swipeBackOnlyEdge(): Boolean = true
-    override fun swipeBackForceEdge(): Boolean = true
 
     override fun applyInsets() {
         EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)

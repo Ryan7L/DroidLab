@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.kennyc.view.MultiStateView xmlns:android="http://schemas.android.com/apk/res/android"
+<per.goweii.wanandroid.ui.state.MultiStateView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/msv"
     style="@style/StateView_Center">
@@ -21,4 +21,4 @@
 
     </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 
-</com.kennyc.view.MultiStateView>
+</per.goweii.wanandroid.ui.state.MultiStateView>

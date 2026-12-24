@@ -13,8 +13,6 @@ import per.goweii.wanandroid.core.auth.BiometricPromptConfig
 import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.core.result.AppResult
-import per.goweii.swipeback.SwipeBackAbility
-import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityQuickLoginBinding
@@ -24,8 +22,7 @@ import per.goweii.wanandroid.databinding.ActivityQuickLoginBinding
  * 认证失败或用户取消时按需平滑降级至密码登录页。
  */
 class QuickLoginActivity :
-    BaseBindingActivity<ActivityQuickLoginBinding>(ActivityQuickLoginBinding::inflate),
-    SwipeBackAbility.Direction {
+    BaseBindingActivity<ActivityQuickLoginBinding>(ActivityQuickLoginBinding::inflate) {
 
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
@@ -84,9 +81,6 @@ class QuickLoginActivity :
         setResult(RESULT_OK)
         finish()
     }
-
-    @SwipeBackDirection
-    override fun swipeBackDirection(): Int = 0
 
     companion object {
         private const val PARAMS_START_PASSWORD_LOGIN_ON_FAIL = "startPasswordLoginOnFail"

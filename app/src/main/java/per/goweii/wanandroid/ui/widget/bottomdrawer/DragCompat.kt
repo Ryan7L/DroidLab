@@ -239,7 +239,7 @@ object DragCompat {
         return (view is ScrollView
                 || view is HorizontalScrollView
                 || view is AbsListView
-                || view is androidx.viewpager.widget.ViewPager
+                || view is androidx.viewpager2.widget.ViewPager2
                 || view is WebView
                 || view is ScrollingView)
     }

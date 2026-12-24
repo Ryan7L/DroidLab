@@ -9,9 +9,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.drawToBitmap
-import per.goweii.swipeback.SwipeBackAbility
 
-class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
+class RecreateAnimActivity : AppCompatActivity() {
     companion object {
         private var recreateSource: RecreateSource? = null
 
@@ -82,10 +81,6 @@ class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
                 recreateSource = null
             }
             .start()
-    }
-
-    override fun swipeBackDirection(): Int {
-        return 0
     }
 
     override fun finish() {

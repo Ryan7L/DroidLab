@@ -70,14 +70,9 @@ class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQu
         }
     }
 
-    // 旧主容器会一次创建全部 Tab，首次选中时才发起问答请求。
-    override fun loadData() {
-        if (isMenuVisible) viewModel.loadInitialIfNeeded()
-    }
-
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        if (menuVisible && view != null) viewModel.loadInitialIfNeeded()
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadInitialIfNeeded()
     }
 
     override fun scrollTop() {

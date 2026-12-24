@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.viewpager.widget.ViewPager
+import androidx.viewpager2.widget.ViewPager2
 import com.scwang.smart.refresh.layout.SmartRefreshLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -46,7 +46,7 @@ class QuestionTabSmokeTest {
             withContext(Dispatchers.Main) {
                 try {
                     val main = activity.supportFragmentManager.fragments.filterIsInstance<MainFragment>().single()
-                    val pager = main.requireView().findViewById<ViewPager>(R.id.vp_tab)
+                    val pager = main.requireView().findViewById<ViewPager2>(R.id.vp_tab)
                     val home = main.childFragmentManager.fragments.filterIsInstance<HomeFragment>().single()
                     val drawer = home.requireView().findViewById<BottomDrawerLayout>(R.id.dl)
                     val homeLayout = drawer.findViewById<SmartRefreshLayout>(R.id.srl)

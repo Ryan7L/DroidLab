@@ -18,10 +18,16 @@
         app:cardElevation="0dp"
         tools:context=".module.main.activity.MainActivity">
 
-        <per.goweii.wanandroid.ui.widget.WebContainer
-            android:id="@+id/dialog_web_wc"
+        <per.goweii.wanandroid.ui.widget.NestedScrollableHost
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
+
+            <per.goweii.wanandroid.ui.widget.WebContainer
+                android:id="@+id/dialog_web_wc"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </per.goweii.wanandroid.ui.widget.NestedScrollableHost>
 
     </androidx.cardview.widget.CardView>
 

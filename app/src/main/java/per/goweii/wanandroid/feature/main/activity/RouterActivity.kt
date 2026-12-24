@@ -8,8 +8,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import per.goweii.wanandroid.ui.base.BaseActivity
-import per.goweii.swipeback.SwipeBackAbility
-import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.core.log.LogUtils
 import per.goweii.wanandroid.core.router.UrlOpenUtils
@@ -17,12 +15,9 @@ import per.goweii.wanandroid.core.router.UrlOpenUtils
 /**
  * 外部链接（ACTION_VIEW）与系统分享文本（ACTION_SEND）统一入口路由页。
  */
-class RouterActivity : BaseActivity(), SwipeBackAbility.Direction {
+class RouterActivity : BaseActivity() {
 
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
-    @SwipeBackDirection
-    override fun swipeBackDirection(): Int = 0
 
     override fun initView(savedInstanceState: Bundle?) {
         val mainActivity = ActivityStackManager.findActivity<MainActivity>()

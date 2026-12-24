@@ -32,7 +32,6 @@ class UserArticleFragment :
     }
 
     private var lastTitleClickTime: Long = 0L
-    private var tabVisible: Boolean = false
 
     override fun initView(savedInstanceState: Bundle?) {
         binding.abc.titleView.setOnClickListener {
@@ -93,14 +92,9 @@ class UserArticleFragment :
         }
     }
 
-    override fun loadData() {
-        if (tabVisible) viewModel.loadInitialIfNeeded()
-    }
-
-    override fun setMenuVisibility(menuVisible: Boolean) {
-        super.setMenuVisibility(menuVisible)
-        tabVisible = menuVisible
-        if (menuVisible && view != null) viewModel.loadInitialIfNeeded()
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadInitialIfNeeded()
     }
 
     override fun scrollTop() {

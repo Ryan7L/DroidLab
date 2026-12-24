@@ -15,9 +15,8 @@ import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.core.result.AppResult
-import per.goweii.swipeback.SwipeBackAbility
-import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
 import per.goweii.wanandroid.ui.toast.ToastMaker
@@ -32,8 +31,7 @@ import per.goweii.wanandroid.feature.login.viewmodel.AuthHostViewModel
  * 账号登录 / 注册容器页（Kotlin + MVVM + AuthManager + 硬件生物识别凭证绑定，完整保留原版视差与眼睛动画样式）。
  */
 class AuthActivity :
-    BaseBindingActivity<ActivityAuthBinding>(ActivityAuthBinding::inflate),
-    SwipeBackAbility.Direction {
+    BaseBindingActivity<ActivityAuthBinding>(ActivityAuthBinding::inflate) {
 
     private val hostViewModel by viewModels<AuthHostViewModel>()
 
@@ -42,16 +40,14 @@ class AuthActivity :
 
     private var handlingBiometricPrompt: Boolean = false
 
-    @SwipeBackDirection
-    override fun swipeBackDirection(): Int = SwipeBackDirection.BOTTOM
-
     override fun initView(savedInstanceState: Bundle?) {
         binding.rlInput.applySystemBarsPadding(top = true)
         softInputHelper = SoftInputHelper.attach(this).moveBy(binding.rlInput).moveWithScroll()
 
-        val adapter = FixedFragmentPagerAdapter(supportFragmentManager)
+        binding.vp.configureStandard()
+        val adapter = FixedFragmentPagerAdapter(this)
         binding.vp.adapter = adapter
-        adapter.setFragmentList(LoginFragment.create(), RegisterFragment.create())
+        adapter.setFragmentFactories({ LoginFragment.create() }, { RegisterFragment.create() })
     }
 
     override fun observeState() {
@@ -78,8 +74,8 @@ class AuthActivity :
         super.finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(
-            R.anim.swipeback_activity_close_alpha_in,
-            R.anim.swipeback_activity_close_bottom_out,
+            R.anim.activity_close_alpha_in,
+            R.anim.activity_close_bottom_out,
         )
     }
 
@@ -138,8 +134,8 @@ class AuthActivity :
             context.startActivity(intent)
             @Suppress("DEPRECATION")
             activity?.overridePendingTransition(
-                R.anim.swipeback_activity_open_bottom_in,
-                R.anim.swipeback_activity_open_alpha_out,
+                R.anim.activity_open_bottom_in,
+                R.anim.activity_open_alpha_out,
             )
         }
 
