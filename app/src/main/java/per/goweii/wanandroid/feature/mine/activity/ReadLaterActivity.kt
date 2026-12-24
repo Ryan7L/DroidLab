@@ -14,8 +14,8 @@ import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.dialog.TipDialog
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.CopyUtils
-import per.goweii.wanandroid.core.util.IntentUtils
+import per.goweii.wanandroid.core.util.copyText
+import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.databinding.ActivityReadLaterBinding
 import per.goweii.wanandroid.feature.mine.adapter.ReadLaterAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterUiEvent
@@ -57,14 +57,14 @@ class ReadLaterActivity :
                 UrlOpenUtils.with(item.link).title(item.title).open(this)
             },
             onCopyLink = { item ->
-                CopyUtils.copyText(item.link)
+                copyText(item.link)
                 ToastMaker.showShort(getString(R.string.copied))
             },
             onOpenBrowser = { item ->
                 if (item.link.isBlank()) {
                     ToastMaker.showShort(getString(R.string.the_link_is_empty))
                 } else {
-                    IntentUtils.openBrowser(this, item.link)
+                    this.openBrowser(item.link)
                 }
             },
             onDelete = { item ->

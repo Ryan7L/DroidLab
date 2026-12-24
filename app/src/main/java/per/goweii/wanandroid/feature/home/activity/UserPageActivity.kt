@@ -26,7 +26,7 @@ import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.CopyUtils
+import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.core.util.randomLetter
 import per.goweii.wanandroid.core.util.ResUtils
@@ -232,7 +232,7 @@ class UserPageActivity :
         val key = appContainer.passcodeParser.format(PasscodeType.USER_PROFILE, encoded.toString())
         val text = String.format(content, key)
         LogUtils.d("UserPageActivity", text)
-        CopyUtils.copyText(text)
+        copyText(text)
         ToastMaker.showShort(getString(R.string.copied))
     }
 

@@ -37,10 +37,10 @@ import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.tts.TtsManager
 import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.CopyUtils
+import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.InputMethodUtils
-import per.goweii.wanandroid.core.util.IntentUtils
+import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.core.util.listener.OnClickListener2
 import per.goweii.wanandroid.databinding.ActivityWebBinding
 import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
@@ -377,7 +377,7 @@ class WebActivity :
                 binding.topBar,
                 object : WebQuickDialog.OnQuickClickListener {
                     override fun onCopyLink() {
-                        CopyUtils.copyText(activeUrl())
+                        copyText(activeUrl())
                         ToastMaker.showShort(getString(R.string.copied))
                     }
 
@@ -388,7 +388,7 @@ class WebActivity :
                     override fun onWanPwd() {
                         val content = getString(R.string.your_friend_shared_a_link_with_you)
                         val key = appContainer.passcodeParser.format(PasscodeType.WEB_LINK, activeUrl())
-                        CopyUtils.copyText(String.format(content, key))
+                        copyText(String.format(content, key))
                         ToastMaker.showShort(getString(R.string.copied))
                     }
                 },
@@ -597,7 +597,7 @@ class WebActivity :
 
     private fun openExternally(url: String) {
         if (!ContentUtils.isHttpOrHttps(url)) return
-        IntentUtils.openBrowser(this, url)
+        openBrowser(url)
     }
 
     companion object {

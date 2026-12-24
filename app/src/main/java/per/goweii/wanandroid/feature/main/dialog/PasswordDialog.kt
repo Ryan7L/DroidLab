@@ -17,7 +17,7 @@ import per.goweii.wanandroid.domain.passcode.PasscodeExecutionResult
 import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.CopyUtils
+import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.databinding.DialogPasswordBinding
 import per.goweii.wanandroid.utils.CopiedTextProcessor
 
@@ -117,7 +117,7 @@ class PasswordDialog :
                     append(result.passcodeText)
                     append(context.getString(R.string.open_the_most_beautiful_android_client_to_activate))
                 }
-                CopyUtils.copyText(shareText)
+                copyText(shareText)
                 ToastMaker.showShort(context.getString(R.string.copied))
             }
 

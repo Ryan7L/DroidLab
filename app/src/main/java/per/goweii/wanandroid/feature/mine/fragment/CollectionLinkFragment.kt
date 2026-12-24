@@ -14,8 +14,8 @@ import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.CopyUtils
-import per.goweii.wanandroid.core.util.IntentUtils
+import per.goweii.wanandroid.core.util.copyText
+import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.databinding.FragmentCollectionLinkBinding
 import per.goweii.wanandroid.feature.mine.adapter.CollectionLinkAdapter
 import per.goweii.wanandroid.feature.mine.dialog.EditCollectLinkDialog
@@ -67,14 +67,14 @@ class CollectionLinkFragment :
                     .open(requireContext())
             },
             onCopyLink = { item ->
-                CopyUtils.copyText(item.link)
+                copyText(item.link)
                 ToastMaker.showShort(getString(R.string.copied))
             },
             onOpenBrowser = { item ->
                 if (item.link.isBlank()) {
                     ToastMaker.showShort(getString(R.string.the_link_is_empty))
                 } else {
-                    IntentUtils.openBrowser(requireContext(), item.link)
+                    requireContext().openBrowser(item.link)
                 }
             },
             onEdit = { item ->

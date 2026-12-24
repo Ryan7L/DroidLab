@@ -21,7 +21,7 @@ import per.goweii.wanandroid.core.router.Param
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.router.RouterMap
 import per.goweii.wanandroid.core.util.AppInfoUtils
-import per.goweii.wanandroid.core.util.AppOpenUtils
+import per.goweii.wanandroid.core.util.openQQChat
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 
 /**
@@ -49,7 +49,7 @@ class AppStartupInitializer : Initializer<Unit> {
 
                         is PasscodeTarget.QqContact -> {
                             if (AppInfoUtils.isAppInstalled(appContext, AppInfoUtils.PackageName.QQ)) {
-                                AppOpenUtils.openQQChat(appContext, target.qqNumber)
+                                appContext.openQQChat(target.qqNumber)
                             }
                         }
 

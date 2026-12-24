@@ -25,8 +25,11 @@ import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.AppInfoUtils
-import per.goweii.wanandroid.core.util.AppOpenUtils
-import per.goweii.wanandroid.core.util.CopyUtils
+import per.goweii.wanandroid.core.util.copyText
+import per.goweii.wanandroid.core.util.joinQQGroup
+import per.goweii.wanandroid.core.util.openQQChat
+import per.goweii.wanandroid.core.util.openWechatQRCode
+import per.goweii.wanandroid.core.util.openZFBScan
 import per.goweii.wanandroid.core.util.randomLetter
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.databinding.ActivityAboutMeBinding
@@ -63,14 +66,14 @@ class AboutMeActivity :
         binding.sponsor.pivZfbQrcode.setOnClickListener {
             requestStorageAndSave { info ->
                 saveQrcode(info.alipayQrUrl, "${info.name}_zfb_qrcode_") {
-                    AppOpenUtils.openZFBScan(this)
+                    this.openZFBScan()
                 }
             }
         }
         binding.sponsor.pivWxQrcode.setOnClickListener {
             requestStorageAndSave { info ->
                 saveQrcode(info.wechatQrUrl, "${info.name}_wx_qrcode_") {
-                    AppOpenUtils.openWechatQRCode(this)
+                    this.openWechatQRCode()
                 }
             }
         }
@@ -80,7 +83,7 @@ class AboutMeActivity :
                 PasscodeType.ABOUT_AUTHOR,
                 10.randomLetter(),
             )
-            CopyUtils.copyText(String.format(content, key))
+            copyText(String.format(content, key))
             ToastMaker.showShort(getString(R.string.copied))
         }
 
@@ -170,20 +173,20 @@ class AboutMeActivity :
     private fun openQQChat() {
         val info = viewModel.uiState.value.developerInfo ?: return
         if (AppInfoUtils.isAppInstalled(this, AppInfoUtils.PackageName.QQ)) {
-            if (AppOpenUtils.openQQChat(this, info.qq)) return
+            if (this.openQQChat(info.qq)) return
         }
-        CopyUtils.copyText(info.qq)
+        copyText(info.qq)
         ToastMaker.showShort(getString(R.string.copied))
     }
 
     private fun openQQGroup() {
         val info = viewModel.uiState.value.developerInfo ?: return
         if (AppInfoUtils.isAppInstalled(this, AppInfoUtils.PackageName.QQ)) {
-            if (info.qqGroupKey.isNotEmpty() && AppOpenUtils.joinQQGroup(this, info.qqGroupKey)) {
+            if (info.qqGroupKey.isNotEmpty() && this.joinQQGroup(info.qqGroupKey)) {
                 return
             }
         }
-        CopyUtils.copyText(info.qqGroup)
+        copyText(info.qqGroup)
         ToastMaker.showShort(getString(R.string.copied))
     }
 

@@ -25,7 +25,7 @@ import per.goweii.wanandroid.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.ShareUtils
+import per.goweii.wanandroid.core.util.shareBitmap
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.databinding.DialogArticleShareBinding
 import per.goweii.wanandroid.utils.ImageLoader
@@ -155,7 +155,7 @@ class ArticleShareDialog :
 
     private fun shareBitmap(bitmap: Bitmap) {
         val hostActivity = activity ?: return
-        ShareUtils.shareBitmap(hostActivity, bitmap)
+        hostActivity.shareBitmap(bitmap)
     }
 
     private fun saveBitmap(bitmap: Bitmap) {

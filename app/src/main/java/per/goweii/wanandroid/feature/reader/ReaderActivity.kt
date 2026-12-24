@@ -62,7 +62,7 @@ import per.goweii.wanandroid.core.tts.TtsManager
 import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.util.IntentUtils
+import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.core.util.ext.invisible
 import per.goweii.wanandroid.core.util.ext.visible
 import per.goweii.wanandroid.databinding.ActivityArticleBinding
@@ -445,7 +445,7 @@ class ReaderActivity :
 
         override fun onDownloadRequested(request: WebDownloadRequest) {
             if (ContentUtils.isHttpOrHttps(request.url)) {
-                IntentUtils.openBrowser(this@ReaderActivity, request.url)
+                this@ReaderActivity.openBrowser(request.url)
             }
         }
 
