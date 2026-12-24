@@ -7,7 +7,7 @@ import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.databinding.FragmentProjectArticleBinding
+import per.goweii.wanandroid.databinding.FragmentCategoryArticleListBinding
 import per.goweii.wanandroid.feature.project.viewmodel.ProjectArticleViewModel
 import per.goweii.wanandroid.feature.project.viewmodel.ProjectViewModel
 import per.goweii.wanandroid.ui.list.bindArticleList
@@ -17,7 +17,7 @@ import per.goweii.wanandroid.ui.util.RvScrollTopUtils
  * 单个项目分类下的文章分页列表页（Kotlin + MVVM + BRVAH 4 + 本地刷新库分页）。
  */
 class ProjectArticleFragment :
-    BaseBindingFragment<FragmentProjectArticleBinding>(FragmentProjectArticleBinding::inflate) {
+    BaseBindingFragment<FragmentCategoryArticleListBinding>(FragmentCategoryArticleListBinding::inflate) {
 
     private val chapterId: Int
         get() = arguments?.getInt(ARG_CHAPTER_ID, -1) ?: -1

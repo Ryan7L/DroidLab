@@ -12,7 +12,7 @@ import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.databinding.FragmentWxArticleBinding
+import per.goweii.wanandroid.databinding.FragmentCategoryArticleListBinding
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxArticleViewModel
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxViewModel
 import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
@@ -24,7 +24,7 @@ import per.goweii.wanandroid.ui.util.RvScrollTopUtils
  * 单个公众号文章分页列表页（Kotlin + MVVM + BRVAH 4 + 本地刷新库分页）。
  */
 class WxArticleFragment :
-    BaseBindingFragment<FragmentWxArticleBinding>(FragmentWxArticleBinding::inflate) {
+    BaseBindingFragment<FragmentCategoryArticleListBinding>(FragmentCategoryArticleListBinding::inflate) {
 
     private val chapterId: Int
         get() = arguments?.getInt(ARG_CHAPTER_ID, -1) ?: -1
