@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C、D 已完成；第三轮 3A 第一段已完成（见第 11 节），3A 第二段与 3B～3E 未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C、D 已完成；第三轮 3A 第一段已完成、第四轮 4A 已完成（见第 11 节）；3A 第二段、3B～3E 与 4B～4F 未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -399,7 +399,8 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第二轮 D | 已完成（D1 死代码清理，2026-12-24） | 第 11 节；`49040e61`。目录拆分/命名未做，见记录 |
 | 第三轮 3A | 部分完成（2026-12-24） | 第 11 节；`bc60c44a`：HomeFragment actionBar 委托已拆；`initSecondFloor` 未拆 |
 | 第三轮 3B～3E | 待做 | 每个页面逐一拆职责 |
-| 第四轮 4A～4F | 待做 | 从消息页试点，先复用再减层 |
+| 第四轮 4A | 已完成（2026-12-24） | 第 11 节；`8224c8ea`：两页共用 `fragment_message_list.xml`；去最外层未做 |
+| 第四轮 4B～4F | 待做 | 其余同内容布局治理 |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
 | 第六轮 6A～6F | 待做 | 全项目复核与交付 |
 
@@ -503,3 +504,9 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 行为保持点：图片背景的 version 校验、bitmap 顶栏采样 16 点、浅色判定（夜间优先）、主题色 fallback、二楼默认背景、标题 `setText(R.string.homepage)`、状态栏回调（lambda 实时解析 `main`，调用时机不变）都与原实现一致，仅改持有位置。
 - **未做**：3A 第二段 `initSecondFloor` 监听拆分（同时接触 MainFragment 的 status/secondFloor/translateBottomBar、子 Fragment 事务、banner adapter、OnBackPressedCallback、动画与 `enteringSecondFloor` 状态，需要完整手势验证，本轮未动）；3B～3E 未开始。
 - 验证：`:app:testPerDebugUnitTest --offline` 163 / 0 / 0；`compilePerDebugAndroidTestKotlin` 成功；重装后全量 instrument `OK (16 tests)`（`build/quality-r2/3a-instrument.txt`）；六张截图与第一轮 AFTER 哈希仍一致（`build/quality-r2/3a-AFTER/`）。未做首页真机走查（无远程配置/纯色/图片背景/夜间/快速切 Tab/深拉分界/把手返回/旋转未验）。
+
+### 4A · 消息列表布局共用（2026-12-24）
+
+- `8224c8ea`：`fragment_message_readed.xml` 与 `fragment_message_unread.xml` 原为字节相同（`git diff --no-index` 无输出）；把前者 `git mv` 为 `fragment_message_list.xml`（内容未改，rename similarity 100%），删除后者；`MessageReadedFragment` / `MessageUnreadFragment` 的 Binding 改为 `FragmentMessageListBinding`（每文件仅 import + 泛型行 2 处）。保留两套 Adapter、已读/未读逻辑、点击与刷新、`StateView_Center` 及所有 ID / 属性。
+- 未做：4A 第二次评估“移除最外层 LinearLayout”（保留原层级）；未对已读/未读页做设备截图或切页 / 标已读 / 返回 / 刷新 / 加载更多走查（消息页需要登录；本轮用字节相同 + 编译/单测/设备套件验证）。
+- 验证：JVM 163 / 0 / 0；`compilePerDebugAndroidTestKotlin` 成功；全量 instrument `OK (16 tests)`（`build/quality-r2/4a-instrument.txt`）；`:app:assembleComDebug`、`:app:assembleGooglePlayDebug`、`:app:lintPerDebug` 成功（lint SARIF 443 条既有告警，未逐条分类）。
