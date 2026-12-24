@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A0 已完成（见第 11 节）；A1 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A0、A1 已完成（见第 11 节）；A2 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -392,7 +392,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 |---|---|---|
 | 第一轮 | 已验收，有限覆盖 | `cab72be6`，见第 2 节 |
 | A0 | 已完成（2026-12-24，`edc122e1`） | 第 11 节：父容器回顶设备用例、六张截图哈希一致与夜间/红皮肤/三键/窄屏对照 |
-| A1a / A1b / A1c | 待做 | 6 / 9 / 6 个等价候选，逐组验证 |
+| A1a / A1b / A1c | 已完成（2026-12-24） | 第 11 节；`91069cd6` / `84470381` / `d1903208` |
 | A2a / A2b | 待做 | 广场、搜索分开评估 |
 | 第二轮 B / C / D | 待做 | 分页、依赖、工具与冗余 |
 | 第三轮 3A～3E | 待做 | 每个页面逐一拆职责 |
@@ -447,3 +447,14 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 未录屏，未在真机验证三键/手势切换动画，未做五皮肤×日夜完整矩阵（本批没改公共样式，按手册只补默认夜间 + 红色皮肤）。
 - 待第六轮核对：`ProjectFragment` 在 `app/src/main` 内**无生产引用**（主 Tab 为 Home / Square / [QA] / Navigation / Mine），入口可能已在早期迁移中移除，不是本批引入。`KnowledgeFragment` / `KnowledgeArticleActivity` 仍有引用（Navigation 主 Tab 的“知识体系”、文章标签）。
 - 复跑：`adb -s emulator-5554 shell am instrument -w -e capture true -e class per.goweii.wanandroid.ui.ArticleListScrollTopScreenTest per.goweii.wanandroid.test/androidx.test.runner.AndroidJUnitRunner`。
+
+### A1 · 四态渲染等价替换（2026-12-24）
+
+- `91069cd6` A1a：BookFragment、BookDetailsActivity、KnowledgeFragment、KnowledgeArticleActivity、NaviFragment、BookmarkFragment（6）。
+- `84470381` A1b：CoinActivity、CoinRankActivity、MineShareActivity、ReadLaterActivity、ReadRecordActivity、CollectionArticleFragment、CollectionLinkFragment、MessageReadedFragment、MessageUnreadFragment（9）。
+- `d1903208` A1c：ExploreFragment、HomeFragment、QuestionFragment、WxArticleFragment、UserArticleFragment、SearchResultFragment（6）。
+- 每组只把与手册样例逐字一致的 5 行 `when (state.viewState)` 换成 `binding.msv.renderPageState(state.viewState)`；移除不再使用的 `PageViewState` import，在原 state import 位置补 `renderPageState`。`MultiStateUtils` 仍被 `setEmptyAndErrorClick` 使用，保留。
+- **现场差异**：`QuestionFragment` 原用 `feature/question/viewmodel/PageViewState`（与公共枚举四值完全相同的局部枚举）。同组内删除该局部枚举，`QuestionUiState` 改用 `ui.state.PageViewState`（`QuestionFragment`、`QuestionViewModelTest` 的 import 同步），随后完成该页 when 替换。枚举常量、顺序、语义相同，纯类型统一。
+- **未替换**：`UserPageActivity`（外层 EMPTY/ERROR 都展示错误，内层 `msvList` 只分 CONTENT 与其余；保留两套状态），`MineFragment`（只处理刷新）。`feature` 内现在只剩 `UserPageActivity` 1 处 `PageViewState.CONTENT -> MultiStateUtils.toContent`。
+- 验证（每组）：`git diff --check`；`:app:testPerDebugUnitTest --offline` 153 通过 / 0 失败 / 0 跳过；`:app:compilePerDebugAndroidTestKotlin --offline` 成功。A1 完成后重新安装 APK 跑 `am instrument -w -e capture true`：`OK (16 tests)`；六张截图与第一轮 AFTER 逐文件哈希仍一致（`build/quality-r2/A1-AFTER/`、`a1-instrument.txt`）。
+- 未覆盖：未对 A1 涉及的 21 页逐页真机走查；视觉复核仅限原有的两页六态截图。
