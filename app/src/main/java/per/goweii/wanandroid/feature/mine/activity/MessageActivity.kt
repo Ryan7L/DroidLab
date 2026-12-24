@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.view.View
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ext.configureStandard
-import per.goweii.wanandroid.databinding.ActivityMessageBinding
+import per.goweii.wanandroid.databinding.ActivityTabHostBinding
 import per.goweii.wanandroid.feature.mine.fragment.MessageReadedFragment
 import per.goweii.wanandroid.feature.mine.fragment.MessageUnreadFragment
 import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
@@ -17,7 +17,7 @@ import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
  * 站内消息容器页（新消息 / 历史消息双 Tab）。
  */
 class MessageActivity :
-    BaseBindingActivity<ActivityMessageBinding>(ActivityMessageBinding::inflate) {
+    BaseBindingActivity<ActivityTabHostBinding>(ActivityTabHostBinding::inflate) {
 
     override fun initView(savedInstanceState: Bundle?) {
         binding.ab.actionBarFixedMagicIndicatorIvBack.apply {

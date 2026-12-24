@@ -76,7 +76,7 @@ class EdgeToEdgeLayoutTest {
             R.layout.activity_setting,
             R.layout.activity_read_record,
             R.layout.activity_coin,
-            R.layout.activity_message,
+            R.layout.activity_tab_host,
             R.layout.activity_search,
             R.layout.activity_web,
             R.layout.fragment_home,

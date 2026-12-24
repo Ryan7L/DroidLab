@@ -7,7 +7,7 @@ import android.view.View
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.core.ext.configureStandard
-import per.goweii.wanandroid.databinding.ActivityCollectionBinding
+import per.goweii.wanandroid.databinding.ActivityTabHostBinding
 import per.goweii.wanandroid.feature.mine.fragment.CollectionArticleFragment
 import per.goweii.wanandroid.feature.mine.fragment.CollectionLinkFragment
 import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
@@ -19,7 +19,7 @@ import per.goweii.wanandroid.ui.util.RvScrollTopUtils
  * 我的收藏容器页（文章 / 网址双 Tab，完整保留 MagicIndicator 与双击置顶交互）。
  */
 class CollectionActivity :
-    BaseBindingActivity<ActivityCollectionBinding>(ActivityCollectionBinding::inflate) {
+    BaseBindingActivity<ActivityTabHostBinding>(ActivityTabHostBinding::inflate) {
 
     private lateinit var pagerAdapter: FixedFragmentPagerAdapter
     private var lastClickTime: Long = 0L

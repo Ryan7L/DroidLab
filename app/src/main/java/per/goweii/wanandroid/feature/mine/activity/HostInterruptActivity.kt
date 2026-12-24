@@ -7,7 +7,7 @@ import android.view.View
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.core.ext.configureStandard
-import per.goweii.wanandroid.databinding.ActivityHostInterruptBinding
+import per.goweii.wanandroid.databinding.ActivityTabHostBinding
 import per.goweii.wanandroid.feature.mine.fragment.HostBlackFragment
 import per.goweii.wanandroid.feature.mine.fragment.HostWhiteFragment
 import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
@@ -19,7 +19,7 @@ import per.goweii.wanandroid.ui.util.RvScrollTopUtils
  * 网页域名拦截白名单/黑名单管理容器页。
  */
 class HostInterruptActivity :
-    BaseBindingActivity<ActivityHostInterruptBinding>(ActivityHostInterruptBinding::inflate) {
+    BaseBindingActivity<ActivityTabHostBinding>(ActivityTabHostBinding::inflate) {
 
     private lateinit var pagerAdapter: FixedFragmentPagerAdapter
     private var lastClickTime: Long = 0L
