@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.reader
 
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -8,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
-import android.view.View
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -59,7 +57,6 @@ import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.databinding.ActivityArticleBinding
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
-import per.goweii.wanandroid.feature.main.utils.FloatIconTouchListener
 import per.goweii.wanandroid.feature.reader.delegate.ReaderDiscussionDelegate
 import per.goweii.wanandroid.feature.reader.delegate.ReaderFloatIconsDelegate
 import per.goweii.wanandroid.feature.reader.preview.CodePreviewActivity
@@ -69,7 +66,6 @@ import per.goweii.wanandroid.core.ad.GoogleAdUnitIds
 import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.core.config.RecommendManager
 import per.goweii.wanandroid.core.auth.UserUtils
-import per.goweii.wanandroid.ui.widget.CollectView
 
 /**
  * 文章阅读页：
@@ -429,74 +425,27 @@ class ReaderActivity :
         }
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private fun setupFloatControls() {
-        val icons = floatIconsDelegate.icons.map { FloatIconTouchListener.Icon(it.icon) }
-        binding.activityArticleFloatBtn.vBack.setOnTouchListener(
-            FloatIconTouchListener(
-                icons,
-                object : FloatIconTouchListener.OnFloatTouchedListener {
-                    override fun onTouched(v: View?) {
-                        val matched = floatIconsDelegate.iconFor(v)
-                        floatIconsDelegate.showTip(matched)
-                    }
-                },
-            ),
-        )
-        binding.activityArticleFloatBtn.vBack.setOnClickListener {
-            if (floatIconsDelegate.isVisible) {
-                floatIconsDelegate.toggle()
-            } else {
-                onBackPressedDispatcher.onBackPressed()
+        floatIconsDelegate.bindControls(object : ReaderFloatIconsDelegate.Callbacks {
+            override fun onBack() = onBackPressedDispatcher.onBackPressed()
+            override fun onShare() = shareQrcode()
+            override fun onReadLater() = viewModel.toggleReadLater()
+            override fun onOpenOriginal() = openOriginalPage()
+            override fun onListen() = startListen()
+            override fun isLoggedIn(): Boolean = UserUtils.getInstance().doIfLogin(this@ReaderActivity)
+            override fun onCollectChecked(checked: Boolean) {
+                if (checked) viewModel.collectArticle() else viewModel.uncollectArticle()
             }
-        }
-        binding.activityArticleFloatBtn.vBack.setOnLongClickListener {
-            floatIconsDelegate.toggle()
-            true
-        }
-        binding.activityArticleFloatBtn.aivShare.setOnClickListener {
-            shareQrcode()
-            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
-        }
-        binding.activityArticleFloatBtn.aivReadLater.setOnClickListener {
-            viewModel.toggleReadLater()
-            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
-        }
-        binding.activityArticleFloatBtn.aivOpen.setOnClickListener {
-            openOriginalPage()
-            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
-        }
-        binding.activityArticleFloatBtn.cvCollect.setOnClickListener(CollectView.OnClickListener { view ->
-            if (!UserUtils.getInstance().doIfLogin(this)) {
-                switchCollectView(viewModel.uiState.value.collected, anim = false)
-                if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
-                return@OnClickListener
-            }
-            if (view.isChecked) {
-                viewModel.collectArticle()
-            } else {
-                viewModel.uncollectArticle()
-            }
-            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
-        })
-        binding.activityArticleFloatBtn.aivListen.setOnClickListener {
-            startListen()
-            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
-        }
-        binding.wc.setOnTouchDownListener {
-            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
-        }
-        binding.wc.setOnDoubleClickListener { _, _ ->
-            if (UserUtils.getInstance().doIfLogin(this)) {
+            override fun onCollectBlocked() = switchCollectView(viewModel.uiState.value.collected, anim = false)
+            override fun onDoubleTapCollect() {
                 changeRevealLayoutCenterXY(
                     binding.activityArticleFloatBtn.rl.width * 0.5f,
                     binding.activityArticleFloatBtn.rl.height * 0.5f,
                 )
                 viewModel.collectArticle()
             }
-        }
+        })
     }
-
     private fun setupBackHandling() {
         onBackPressedDispatcher.addCallback(
             this,

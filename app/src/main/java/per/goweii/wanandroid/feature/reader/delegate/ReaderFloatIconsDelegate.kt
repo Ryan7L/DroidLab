@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.feature.reader.delegate
 
+import android.annotation.SuppressLint
 import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
@@ -8,6 +9,8 @@ import android.view.animation.DecelerateInterpolator
 import per.goweii.wanandroid.core.ext.invisible
 import per.goweii.wanandroid.core.ext.visible
 import per.goweii.wanandroid.databinding.ActivityArticleBinding
+import per.goweii.wanandroid.feature.main.utils.FloatIconTouchListener
+import per.goweii.wanandroid.ui.widget.CollectView
 
 /**
  * 阅读页左下角浮球：展开/收起的 View 状态与动画、图标气泡提示动画。
@@ -207,5 +210,78 @@ class ReaderFloatIconsDelegate(private val binding: ActivityArticleBinding) {
     fun cancelAnimations() {
         floatIconsAnim?.cancel()
         icons.forEach { it.tipAnim?.cancel() }
+    }
+
+    /** 浮球与图标点击/触摸回调；具体动作由 ReaderActivity 实现。 */
+    interface Callbacks {
+        fun onBack()
+        fun onShare()
+        fun onReadLater()
+        fun onOpenOriginal()
+        fun onListen()
+        fun isLoggedIn(): Boolean
+        fun onCollectChecked(checked: Boolean)
+        fun onCollectBlocked()
+        fun onDoubleTapCollect()
+    }
+
+    /** 绑定浮球与图标的点击/触摸监听（原 ReaderActivity.setupFloatControls 的监听体）。 */
+    @SuppressLint("ClickableViewAccessibility")
+    fun bindControls(callbacks: Callbacks) {
+        val touchIcons = icons.map { FloatIconTouchListener.Icon(it.icon) }
+        binding.activityArticleFloatBtn.vBack.setOnTouchListener(
+            FloatIconTouchListener(
+                touchIcons,
+                object : FloatIconTouchListener.OnFloatTouchedListener {
+                    override fun onTouched(v: View?) {
+                        showTip(iconFor(v))
+                    }
+                },
+            ),
+        )
+        binding.activityArticleFloatBtn.vBack.setOnClickListener {
+            if (isVisible) {
+                toggle()
+            } else {
+                callbacks.onBack()
+            }
+        }
+        binding.activityArticleFloatBtn.vBack.setOnLongClickListener {
+            toggle()
+            true
+        }
+        binding.activityArticleFloatBtn.aivShare.setOnClickListener {
+            callbacks.onShare()
+            if (isVisible) toggle()
+        }
+        binding.activityArticleFloatBtn.aivReadLater.setOnClickListener {
+            callbacks.onReadLater()
+            if (isVisible) toggle()
+        }
+        binding.activityArticleFloatBtn.aivOpen.setOnClickListener {
+            callbacks.onOpenOriginal()
+            if (isVisible) toggle()
+        }
+        binding.activityArticleFloatBtn.cvCollect.setOnClickListener(CollectView.OnClickListener { view ->
+            if (!callbacks.isLoggedIn()) {
+                callbacks.onCollectBlocked()
+                if (isVisible) toggle()
+                return@OnClickListener
+            }
+            callbacks.onCollectChecked(view.isChecked)
+            if (isVisible) toggle()
+        })
+        binding.activityArticleFloatBtn.aivListen.setOnClickListener {
+            callbacks.onListen()
+            if (isVisible) toggle()
+        }
+        binding.wc.setOnTouchDownListener {
+            if (isVisible) toggle()
+        }
+        binding.wc.setOnDoubleClickListener { _, _ ->
+            if (callbacks.isLoggedIn()) {
+                callbacks.onDoubleTapCollect()
+            }
+        }
     }
 }
