@@ -6,9 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
-import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.net.toUri
@@ -30,7 +27,6 @@ import per.goweii.wanandroid.core.web.policy.UrlIdentity
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.policy.WanNavigationPolicy
 import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
-import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.tts.TtsManager
@@ -38,10 +34,10 @@ import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.util.InputMethodUtils
 import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.core.util.listener.OnClickListener2
 import per.goweii.wanandroid.databinding.ActivityWebBinding
+import per.goweii.wanandroid.feature.web.delegate.WebAddressBarDelegate
 import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
 import per.goweii.wanandroid.feature.main.dialog.WebGuideDialog
@@ -68,9 +64,7 @@ class WebActivity :
     }
 
     private lateinit var pageHost: WebPageHost
-    private lateinit var etTitle: EditText
-    private lateinit var ivReader: ImageView
-    private lateinit var ivInto: ImageView
+    private lateinit var addressBar: WebAddressBarDelegate
     private lateinit var cvCollect: CollectView
 
     private var initialUrl: String = ""
@@ -84,9 +78,14 @@ class WebActivity :
     }
 
     override fun initView(savedInstanceState: Bundle?) {
-        etTitle = binding.ab.etTitle
-        ivReader = binding.ab.ivReader
-        ivInto = binding.ab.ivInto
+        addressBar = WebAddressBarDelegate(
+            binding = binding,
+            activeUrl = ::activeUrl,
+            activeTitle = ::activeTitle,
+            onSubmit = ::loadFromAddressBar,
+            onQuickDialogShow = ::showQuickDialog,
+            onQuickDialogDismiss = ::dismissQuickDialog,
+        )
         cvCollect = binding.ab.cvCollect
 
         parseIntentAndInitViewModel()
@@ -101,15 +100,8 @@ class WebActivity :
             if (cvCollect.isChecked != state.collected) {
                 cvCollect.setChecked(state.collected, false)
             }
-            binding.ivBack.setImageResource(if (state.canGoBack) R.drawable.ic_back else R.drawable.ic_close)
-            switchIconEnable(binding.ivForward, state.canGoForward)
-            if (!etTitle.hasFocus()) {
-                val displayText = state.currentTitle.ifBlank { state.currentUrl }
-                if (etTitle.text?.toString() != displayText) {
-                    etTitle.setText(displayText)
-                }
-                etTitle.tag = state.currentUrl
-            }
+            addressBar.renderHistory(state.canGoBack, state.canGoForward)
+            addressBar.renderFromState(state.currentTitle, state.currentUrl)
         }
 
         collectWhenStarted(viewModel.uiEvents) { event ->
@@ -196,7 +188,7 @@ class WebActivity :
 
     private val pageLifecycle = object : WebPageLifecycle {
         override fun onPageStarted(url: String) {
-            etTitle.clearFocus()
+            addressBar.editor.clearFocus()
             viewModel.onPageStarted(url)
         }
 
@@ -221,8 +213,8 @@ class WebActivity :
 
         override fun onNavigationBlocked(url: String) {
             viewModel.onNavigationBlocked(url)
-            if (!etTitle.hasFocus()) {
-                updateAddressBarText(hasFocus = false)
+            if (!addressBar.editor.hasFocus()) {
+                addressBar.updateAddressBarText(hasFocus = false)
             }
             ToastMaker.showShort(getString(R.string.web_navigation_blocked))
         }
@@ -245,7 +237,7 @@ class WebActivity :
     }
 
     private fun setupControls() {
-        switchIconEnable(binding.ivForward, false)
+        addressBar.setForwardEnabled(false)
 
         binding.ivMenu.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
@@ -268,39 +260,20 @@ class WebActivity :
         })
         binding.wc.setOnTouchDownListener {
             scrollTopAnimator?.cancel()
-            etTitle.clearFocus()
+            addressBar.editor.clearFocus()
         }
         binding.wc.setOnDoubleClickListener { _, _ ->
             if (UserUtils.getInstance().doIfLogin(this)) {
                 viewModel.collectCurrentPage()
             }
         }
-        ivReader.setOnClickListener(object : OnClickListener2() {
+        binding.ab.ivReader.setOnClickListener(object : OnClickListener2() {
             override fun onClick2(v: View) {
                 openReaderMode()
             }
         })
-        ivInto.setOnClickListener { loadFromAddressBar() }
-        etTitle.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE) {
-                loadFromAddressBar()
-                true
-            } else {
-                false
-            }
-        }
-        etTitle.setOnFocusChangeListener { _, hasFocus ->
-            ivReader.isVisible = !hasFocus
-            ivInto.isVisible = hasFocus
-            updateAddressBarText(hasFocus)
-            if (hasFocus) {
-                InputMethodUtils.show(etTitle)
-                showQuickDialog()
-            } else {
-                InputMethodUtils.hide(etTitle)
-                dismissQuickDialog()
-            }
-        }
+        binding.ab.ivInto.setOnClickListener { loadFromAddressBar() }
+        addressBar.bindInputs()
         cvCollect.setOnClickListener(CollectView.OnClickListener { view ->
             if (!UserUtils.getInstance().doIfLogin(this)) {
                 cvCollect.setChecked(viewModel.uiState.value.collected, false)
@@ -328,7 +301,7 @@ class WebActivity :
     }
 
     private fun loadFromAddressBar() {
-        val raw = etTitle.text?.toString()?.trim().orEmpty()
+        val raw = addressBar.editor.text?.toString()?.trim().orEmpty()
         if (raw.isBlank()) return
         val normalized = if (raw.contains("://")) raw else "https://$raw"
         val uri = normalized.toUri()
@@ -338,7 +311,7 @@ class WebActivity :
         } else {
             ToastMaker.showShort(getString(R.string.web_invalid_url))
         }
-        etTitle.clearFocus()
+        addressBar.editor.clearFocus()
     }
 
     private fun activeUrl(): String =
@@ -351,18 +324,6 @@ class WebActivity :
 
     private fun setTopLoadingVisible(visible: Boolean) {
         binding.loadingBar.root.isVisible = visible
-    }
-
-    private fun updateAddressBarText(hasFocus: Boolean) {
-        val url = activeUrl()
-        val title = activeTitle()
-        etTitle.tag = url
-        etTitle.setText(if (hasFocus) url else title.ifBlank { url })
-    }
-
-    private fun switchIconEnable(view: View, enable: Boolean) {
-        view.isEnabled = enable
-        view.alpha = if (enable) 1.0f else 0.382f
     }
 
     private fun showQuickDialog() {
@@ -388,7 +349,7 @@ class WebActivity :
                 },
             ).apply {
                 setOnDismissListener {
-                    etTitle.clearFocus()
+                    addressBar.editor.clearFocus()
                 }
             }
         }
