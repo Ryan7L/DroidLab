@@ -10,7 +10,6 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.ui.toast.ToastMaker
@@ -18,6 +17,7 @@ import per.goweii.wanandroid.databinding.FragmentUserArticleBinding
 import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
 import per.goweii.wanandroid.feature.main.viewmodel.UserArticleViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 /**
@@ -75,12 +75,7 @@ class UserArticleFragment :
             if (binding.srl.currentSnapshot().isFullyIdle) {
                 binding.srl.setNoMoreData(hasItems && !state.hasMore)
             }
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {

@@ -33,7 +33,6 @@ import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.image.CoilBlurTransformation
 import per.goweii.wanandroid.core.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.ThemeModeManager
@@ -53,6 +52,7 @@ import per.goweii.wanandroid.feature.main.fragment.MainFragment
 import per.goweii.wanandroid.feature.main.utils.BottomDrawerViewOutlineProvider
 import per.goweii.wanandroid.core.config.ConfigUtils
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 import per.goweii.wanandroid.core.config.SettingUtils
 import per.goweii.wanandroid.core.router.UrlOpenUtils
@@ -330,12 +330,7 @@ class HomeFragment :
             if (binding.srl.currentSnapshot().isFullyIdle) {
                 binding.srl.setNoMoreData(hasArticles && !state.hasMore)
             }
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
 
         collectWhenStarted(viewModel.uiEvents) { event ->

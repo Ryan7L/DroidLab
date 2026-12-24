@@ -25,7 +25,7 @@ import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.ui.adapter.ArticleDiffCallback
-import per.goweii.wanandroid.feature.question.viewmodel.PageViewState
+import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionUiEvent
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
 

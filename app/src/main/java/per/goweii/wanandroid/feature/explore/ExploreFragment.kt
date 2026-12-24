@@ -21,7 +21,6 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.ext.dpToPx
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.ui.toast.ToastMaker
@@ -33,6 +32,7 @@ import per.goweii.wanandroid.feature.explore.viewmodel.ExploreUiEvent
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreViewModel
 import per.goweii.wanandroid.feature.reader.ReaderActivity
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.core.config.SettingUtils
 
 /**
@@ -108,12 +108,7 @@ class ExploreFragment :
             updateTitle(state.platform)
             adapter.currentPlatform = state.platform
             adapter.submitList(state.items)
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {

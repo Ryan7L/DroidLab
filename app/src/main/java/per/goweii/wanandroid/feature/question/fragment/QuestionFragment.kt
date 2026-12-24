@@ -12,10 +12,11 @@ import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentQuestionBinding
-import per.goweii.wanandroid.feature.question.viewmodel.PageViewState
+import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionUiEvent
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQuestionBinding::inflate),
@@ -53,12 +54,7 @@ class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQu
             if (binding.srl.currentSnapshot().isFullyIdle) {
                 binding.srl.setNoMoreData(hasItems && !state.hasMore)
             }
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {

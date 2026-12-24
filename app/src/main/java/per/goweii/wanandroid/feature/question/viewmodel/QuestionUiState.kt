@@ -1,13 +1,7 @@
 package per.goweii.wanandroid.feature.question.viewmodel
 
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
-
-enum class PageViewState {
-    LOADING,
-    CONTENT,
-    EMPTY,
-    ERROR,
-}
+import per.goweii.wanandroid.ui.state.PageViewState
 
 data class QuestionUiState(
     val items: List<ArticleModel> = emptyList(),

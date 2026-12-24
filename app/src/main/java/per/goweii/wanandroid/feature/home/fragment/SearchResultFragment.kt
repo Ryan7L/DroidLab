@@ -11,7 +11,6 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentSearchResultBinding
@@ -19,6 +18,7 @@ import per.goweii.wanandroid.feature.home.viewmodel.SearchCommand
 import per.goweii.wanandroid.feature.home.viewmodel.SearchResultViewModel
 import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 
 /**
  * 搜索结果文章列表 Fragment（Kotlin + MVVM + BRVAH 4 `ArticleListAdapter` + 本地刷新分页）。
@@ -84,12 +84,7 @@ class SearchResultFragment :
             if (binding.srl.currentSnapshot().isFullyIdle) {
                 binding.srl.setNoMoreData(hasItems && !state.hasMore)
             }
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
 
         collectWhenStarted(viewModel.uiEvents) { event ->
