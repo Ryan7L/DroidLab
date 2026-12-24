@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 第一段、第四轮 4A～4F、第五轮 5A/5B 采样、第六轮 6D 构建矩阵（见第 11 节）。未做：3A 第二段、3B～3E、5C～5E、6A～6C/6E/6F 的完整清单。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 第一段与 3B 第一段、第四轮 4A～4F、第五轮 5A/5B 采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3A 第二段、3B 其余、3C～3E、5C～5E、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -398,7 +398,8 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第二轮 C | 已完成（2026-12-24） | 第 11 节；`d87b7b86` / `4ecbea3f`。D 仍待做 |
 | 第二轮 D | 已完成（D1 死代码清理，2026-12-24） | 第 11 节；`49040e61`。目录拆分/命名未做，见记录 |
 | 第三轮 3A | 部分完成（2026-12-24） | 第 11 节；`bc60c44a`：HomeFragment actionBar 委托已拆；`initSecondFloor` 未拆 |
-| 第三轮 3B～3E | 待做 | 每个页面逐一拆职责 |
+| 第三轮 3B | 部分完成（2026-12-24） | 第 11 节；`3499fd15`：稍后读横幅 → ReadLaterBannerDelegate；更新提示等其余未做 |
+| 第三轮 3C～3E | 待做 | 每个页面逐一拆职责 |
 | 第四轮 4A | 已完成（2026-12-24） | 第 11 节；`8224c8ea`：两页共用 `fragment_message_list.xml`；去最外层未做 |
 | 第四轮 4B～4F | 已完成（2026-12-24） | 第 11 节；`d62c6ead` / `d0065619` / `02d0eb01` / `46bb6a93` / `67506225` |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
@@ -504,6 +505,12 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 行为保持点：图片背景的 version 校验、bitmap 顶栏采样 16 点、浅色判定（夜间优先）、主题色 fallback、二楼默认背景、标题 `setText(R.string.homepage)`、状态栏回调（lambda 实时解析 `main`，调用时机不变）都与原实现一致，仅改持有位置。
 - **未做**：3A 第二段 `initSecondFloor` 监听拆分（同时接触 MainFragment 的 status/secondFloor/translateBottomBar、子 Fragment 事务、banner adapter、OnBackPressedCallback、动画与 `enteringSecondFloor` 状态，需要完整手势验证，本轮未动）；3B～3E 未开始。
 - 验证：`:app:testPerDebugUnitTest --offline` 163 / 0 / 0；`compilePerDebugAndroidTestKotlin` 成功；重装后全量 instrument `OK (16 tests)`（`build/quality-r2/3a-instrument.txt`）；六张截图与第一轮 AFTER 哈希仍一致（`build/quality-r2/3a-AFTER/`）。未做首页真机走查（无远程配置/纯色/图片背景/夜间/快速切 Tab/深拉分界/把手返回/旋转未验）。
+
+### 3B · MainActivity（2026-12-24，第一段）
+
+- `3499fd15`：把 `showReadLaterBanner` / `dismissReadLaterBanner` 与 `readLaterBannerView` 状态迁到 `feature/main/delegate/ReadLaterBannerDelegate`（构造只接 Activity）。MainActivity 用 `ReadLaterBannerDelegate(this)` 懒初始化字段，`onDestroy` 调 `readLaterBanner.dismiss()`、`handleReadLater` 调 `readLaterBanner.show(readLaterModel) {...}`；删除 `readLaterBannerView` 字段、旧两方法与 8 个不再使用的 import。
+- 行为保持：decorView 为空 / isFinishing / isDestroyed 时立即 onDismiss；先 dismiss 旧横幅；`applySystemBarsPadding(top,left,right)`；4s 自动消失（220ms 动画、位移 `-height` 至少 200f、alpha 0），点击打开 `UrlOpenUtils.with(link).open(activity)`；动画与状态与原文一致，仅改持有位置。
+- 未做：3B 的稳定版/测试版更新提示拆分；3C～3E 未开始；没有横幅专项设备手工走查（重复关闭、弹窗覆盖顺序、下载取消、googlePlay 更新开关未验）。
 
 ### 4A · 消息列表布局共用（2026-12-24）
 
