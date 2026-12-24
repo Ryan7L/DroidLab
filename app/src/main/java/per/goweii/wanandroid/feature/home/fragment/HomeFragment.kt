@@ -39,7 +39,7 @@ import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.ColorUtils
+import per.goweii.wanandroid.core.util.changingColor
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.databinding.FragmentHomeBinding
@@ -491,7 +491,7 @@ class HomeFragment :
 
     private fun setSecondFloorDefBgColor() {
         val base = binding.ivSecondFloorBackground.themeColor(R.attr.colorPrimary)
-        val darkened = ColorUtils.changingColor(base, Color.BLACK, 0.5f)
+        val darkened = base.changingColor(Color.BLACK, 0.5f)
         binding.ivSecondFloorBackground.setImageDrawable(ColorDrawable(darkened))
     }
 

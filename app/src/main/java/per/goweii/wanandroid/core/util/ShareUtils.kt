@@ -15,7 +15,7 @@ fun Context.shareBitmap(bitmap: Bitmap) {
     if (file == null) return
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/*"
-        putExtra(Intent.EXTRA_STREAM, UriUtils.getFileUri(file))
+        putExtra(Intent.EXTRA_STREAM, file.getFileUri())
     }
     try {
         startActivity(Intent.createChooser(intent, null))

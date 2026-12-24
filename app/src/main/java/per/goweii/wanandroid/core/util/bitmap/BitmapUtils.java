@@ -22,7 +22,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
-import per.goweii.wanandroid.core.util.UriUtils;
+import per.goweii.wanandroid.core.util.UriUtilsKt;
 import per.goweii.wanandroid.core.util.Utils;
 import per.goweii.wanandroid.core.util.file.CacheUtils;
 
@@ -46,7 +46,7 @@ public class BitmapUtils {
             outStream = new FileOutputStream(file.getPath());
             bmp.compress(Bitmap.CompressFormat.JPEG, 100, outStream);
             Intent intent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
-            Uri uri = UriUtils.getFileUri(file);
+            Uri uri = UriUtilsKt.getFileUri(file);
             intent.setData(uri);
             Utils.getAppContext().sendBroadcast(intent);
             return file;

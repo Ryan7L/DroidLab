@@ -159,7 +159,7 @@ public class AnimatorUtils {
             @Override
             public void onAnimationUpdate(ValueAnimator animator) {
                 float f = (float) animator.getAnimatedValue();
-                view.setBackgroundColor(ColorUtils.changingColor(colorFrom, colorTo, f));
+                view.setBackgroundColor(ColorUtilsKt.changingColor(colorFrom, colorTo, f));
             }
         });
         valueAnimator.start();
@@ -212,7 +212,7 @@ public class AnimatorUtils {
             public void onAnimationUpdate(ValueAnimator animation) {
                 BigDecimal value = (BigDecimal) animation.getAnimatedValue();
                 if (target != null) {
-                    target.setText(value.setScale(scaleCount, BigDecimal.ROUND_DOWN).toString());
+                    target.setText(value.setScale(scaleCount, java.math.RoundingMode.DOWN).toString());
                 }
             }
         });

@@ -3,7 +3,7 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 6 — Step 6.2 剩余部分（D 类工具类 Kotlin 扩展化后续批次）**（包名统一收口、源码弃用清理与 D 类两批扩展化已完成；Phase 0 ~ Phase 5 与 Step 6.1 已全部完成，当前 `:app:testPerDebugUnitTest` 103 个用例全绿、编译零告警）
+> **当前接手起点**：**Phase 6 — Step 6.3（老旧 UI 库治理 / 去 Jetifier，可选）与 Step 6.4（补齐核心单元测试）**（Step 6.2 包名统一收口、源码弃用清理与 D 类纯函数工具 Kotlin 扩展化已全部完成；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 103 个用例全绿、编译零告警）
 >
 > **包名收口说明**：自 Step 6.2 起，原 `per.goweii.refactory.*` 底座已按同名子包全量并入 `per.goweii.wanandroid.*`（单一包层级）。下文历史步骤中出现的 `refactory` 路径均对应当前 `wanandroid` 同名子包（如 `refactory.data.repository` → `wanandroid.data.repository`）。
 
@@ -29,10 +29,10 @@
 | **Phase 5**（Glide → Coil 3 独立专场） | ✅ 已完成 | 工作区已验收通过：接入 Coil `3.6.3`（`coil` + `coil-network-okhttp` + `coil-gif`）与 `CoilInitializer`（共享 `RetrofitClient.getSharedOkHttpClient()` + 全局 `.allowHardware(false)` 解决软画布兼容闪退），迁移全部 9 处图片调用并彻底删除 `core/glide/`、`ImageLoader.java` 及 3 项 Glide 依赖；真机实测（启动、模糊弹窗、首页 Banner/列表、关于作者头像与全屏高斯模糊）通过 |
 | **Phase 6 — Step 6.1**（清除退役框架与 6 项旧依赖） | ✅ 已完成 | 工作区已验收通过：彻底删除 `core/mvp`/`core/surface`/旧 `BaseActivity`~`BaseEntity`/旧 `data/remote`/`MainRequest`/`event/`/`LegacyEventBridge`；`ShiciRefreshHolder`/`RecommendManager`/`ListDialog`/`UserUtils`/`AiClient`/`ConfigUtils`/`SettingUtils` 全面切至新架构；移除 `rxhttp`/`bravh`/`eventbus`/`gson`/`lazyfragment`/`disklrucache` |
 | **Phase 6 — Step 6.2 包名收口 + 弃用清理** | ✅ 已完成 | 原 `per.goweii.refactory.*`（173 主源码 + 8 测试）全量并入 `per.goweii.wanandroid.*` 同名子包，重写全部引用与 Manifest 注册；Kotlin/Java 弃用告警清零；修复 `ArticleCollectStoreTest` 总线隔离；103 单测全绿 + `compilePerDebugAndroidTestKotlin` 通过 |
-| **Phase 6 — Step 6.2 D 类工具两批** | ✅ 已完成 | 首批 `StringUtils`/`MD5Coder`/`RandomUtils`；第二批 `CopyUtils`/`IntentUtils`/`ShareUtils`/`AppOpenUtils` 转为 Kotlin 扩展/顶层函数（`Context.openBrowser` / `Context.shareBitmap` / `Context.openQQChat` 等，`copyText` 改用 `ClipData`），累计删除 7 个旧 Java 文件并更新全部调用点；清零 `ViewConfiguration.getTouchSlop` 等残余告警 |
-| **Phase 6 — Step 6.2 D 类后续 / 6.3 / 6.4** | ⏳ 下一步起点 | 剩余 D 类工具（`UriUtils`/`FileUtils`/`ResUtils`/`AppInfoUtils` 等）按需扩展化；治理老旧 UI 库与去 Jetifier；补齐核心单测 |
+| **Phase 6 — Step 6.2 D 类纯函数工具（三批 9 个）** | ✅ 已完成 | `StringUtils`/`MD5Coder`/`RandomUtils`/`CopyUtils`/`IntentUtils`/`ShareUtils`/`AppOpenUtils`/`UriUtils`/`ColorUtils` 转为 Kotlin 扩展/顶层函数，累计删除 9 个旧 Java 文件并更新全部调用点；清零 `ViewConfiguration.getTouchSlop`/`BigDecimal.ROUND_DOWN` 等残余告警。剩余 `core/util` 为有状态/Android 重度辅助类，非 D 类纯函数范畴 |
+| **Phase 6 — Step 6.3 / 6.4** | ⏳ 下一步起点 | 治理老旧 UI 库与去 Jetifier（可选）；补齐核心单测 |
 
-> **提示**：Phase 0 ~ Phase 5、Step 6.1 及 Step 6.2 的包名收口、弃用清理与 D 类两批扩展化均已提交 Git。下一步继续 **Step 6.2 剩余 D 类工具按需扩展化**，随后可选推进 Step 6.3（老旧 UI 库治理 / 去 Jetifier）与 Step 6.4（补齐核心单测）。
+> **提示**：Phase 0 ~ Phase 5、Step 6.1 及 Step 6.2（包名收口、弃用清理、D 类纯函数工具扩展化）均已提交 Git。下一步可选推进 **Step 6.3（老旧 UI 库治理 / 去 Jetifier）** 与 **Step 6.4（补齐核心单测）**。
 
 ---
 
@@ -138,8 +138,8 @@
 - ~~**Phase 5**~~：✅ 已完成（Glide → Coil `3.6.3` 迁移完毕，新增 `per.goweii.refactory.image.*` 与 `CoilInitializer`，全局 `allowHardware(false)` 解决软画布兼容问题，删除 `core/glide/` 及 3 项 Glide 依赖，真机冒烟与 22 suites / 93 tests 全绿）。
 - ~~**Phase 6 — Step 6.1**~~：✅ 已完成（旧 MVP/RxHttp/EventBus/Gson/BRVAH 2/LazyFragment/DiskLruCache 及 `LegacyEventBridge` 全部清除完毕）。
 - ~~**Phase 6 — Step 6.2 包名收口 + 弃用清理**~~：✅ 已完成（`refactory` 全量并入 `wanandroid` 同名子包，Kotlin/Java 弃用告警清零）。
-- ~~**Phase 6 — Step 6.2 D 类工具两批**~~：✅ 已完成（`StringUtils`/`MD5Coder`/`RandomUtils`/`CopyUtils`/`IntentUtils`/`ShareUtils`/`AppOpenUtils` → Kotlin 扩展/顶层函数）。
-- **Phase 6 — Step 6.2 D 类后续 / 6.3 / 6.4**：剩余 D 类工具按需扩展化；治理老旧 UI 库与去 Jetifier；补齐核心单测。
+- ~~**Phase 6 — Step 6.2 D 类纯函数工具（三批 9 个）**~~：✅ 已完成（`StringUtils`/`MD5Coder`/`RandomUtils`/`CopyUtils`/`IntentUtils`/`ShareUtils`/`AppOpenUtils`/`UriUtils`/`ColorUtils` → Kotlin 扩展/顶层函数）。
+- **Phase 6 — Step 6.3 / 6.4**：治理老旧 UI 库与去 Jetifier（可选）；补齐核心单测。
 
 ---
 
