@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A/3B/3C/3E 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3A 第二段、3B 其余、3C 其余、3D、3E 其余、5C～5E、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A/3B/3C/3E 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样及真机 5C/5D/5E 部分采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3A 第二段、3B 其余、3C 其余、3D、3E 其余、5C～5E 其余（二楼深拉/侧滑/阅读页旋转等）、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -606,3 +606,14 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - **未覆盖 / 已知问题**：3A 第二段与 3B～3E 未做；5C～5E 未做；6B 跨页手工验证未做；6A 是静态清单而非逐项回归；夜间/红皮肤/三键/窄屏只做了哈希+亮度等数值验证，无人工目视；未录屏、未在真机验证手势；`lintPerDebug` 443 条既有告警未分类；`ProjectFragment`、`WxFragment`、`BookmarkFragment` 无生产入口且未删除（待确认）；Robolectric 用例需 Java 21（Gradle 缓存里有 JBR 21）。
 - **保留原因**：为保持 UI/交互等效，没有在没有设备验证的情况下继续拆 3B～3E 的大型页面；无入口页面未删以免误删兼容入口。
 - **结论**：本轮在有限验证范围内完成并提交了上述批次；**未宣称全部完成**，未完成项与下一步见上述记录。
+
+### 第五轮 · 真机补充（2026-12-24，用户连接的 M2007J3SC）
+
+- 设备：Xiaomi M2007J3SC（apollo），Android 12 / API 31，1080×2400，440dpi，MIUI V14.0.5.0.SJDCNXM，animation_scale=1.0，navigation_mode=2（手势），序列号 `a3a30a23`。安装了 PerDebug（`per.goweii.wanandroid`，与用户原有的 `com.goweii.wanandroid` 并存；首次启动在 per 测试实例上点了隐私政策同意）。未操作 `com.goweii.wanandroid`。
+- 设备套件：`adb -s a3a30a23 shell am instrument -w -e capture true per.goweii.wanandroid.test/androidx.test.runner.AndroidJUnitRunner` → **`OK (16 tests)`**，Time 21.776s（`build/quality-r2/phone-instrument.txt`）。六张截图 1080×2400：CONTENT `ee6f855db769…`、EMPTY `449df3f39fbf…`、ERROR `a235e62eb72e…`（两页相同），存 `build/quality-r2/phone-AFTER/`；与 1080×2280 的模拟器基线不可直接比哈希，未做像素对比。
+- **5A 真机**：cold（force-stop）x5 = 717 / 731 / 721 / 715 / 730 ms（均值 **722.8**，范围 715–731）；warm（HOME 后 `am start -W`）x3 = 113 / 105 / 91 ms（均值 **103**）；启动后 TOTAL PSS 149686 KB。
+- **5B 真机**：gfxinfo reset 后首页上滑 5 次：33 帧，Janky 2（6.06%），legacy 100%，50th 23 / 90th 28 / 95th 48 / 99th 4950 ms，Missed Vsync 0，Slow UI thread 1。
+- **5C 真机（部分）**：底部 Tab 坐标 tap 6 次（广场→导航→我的→首页→广场→首页）：143 帧，Janky 7（4.90%），50th 8 / 90th 12 / 95th 26 / 99th 4950 ms，Missed Vsync 1，Slow UI thread 7。未测二楼深拉、侧滑行、遮罩关闭。
+- **5D 真机（部分）**：从首页点文章进 ReaderActivity→BACK 循环 10 次，TOTAL PSS = 262607 → 265546 → 266709 → 272985 → 279789 → 283827 → 284455 → 285183 → 269489 → 267825；循环前 262839；15s 后回落到 **259457**（低于循环前）。无单调增长；只做 PSS 采样，没有堆转储 / 引用链 / PageHost 计数。`ReaderActivity` 不能由 adb shell `am start` 直接启动（`not exported from uid`），改用首页点标题进入；activity dump 里仅 `mLastPausedActivity` 一条。
+- **5E 真机（部分）**：主界面 `wm user-rotation lock 1` 后 `cur=2400x1080 ROTATION_90`，MainActivity 焦点不变（manifest 的 configChanges 含 orientation），uiautomator dump 仍有文字；`wm user-rotation lock 0` 恢复 1080×2400 ROTATION_0。未测阅读页内旋转、进程死亡重建、后台恢复。
+- 观察（未定性）：Android 12 真机上 uiautomator 报底栏 `fl_bottom_bar`/`ll_bottom_bar`/`ll_tab` bounds 仅 1px 高、tab 文字 bounds [0,0]，但截图 y≈2285–2340 有图标/文字深色像素（2265–2400 带内 9584 个深色像素），点 Tab 坐标也可正常切换 → 疑似 MIUI/Android 12 accessibility bounds 行为，未确认为产品缺陷，未改代码。
