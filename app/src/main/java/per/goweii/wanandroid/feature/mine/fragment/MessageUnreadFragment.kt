@@ -9,13 +9,13 @@ import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentMessageUnreadBinding
 import per.goweii.wanandroid.feature.mine.adapter.MessageUnreadAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.MessageListUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.MessageListViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
@@ -74,12 +74,7 @@ class MessageUnreadFragment :
             if (binding.srl.currentSnapshot().isFullyIdle) {
                 binding.srl.setNoMoreData(hasItems && !state.hasMore)
             }
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {

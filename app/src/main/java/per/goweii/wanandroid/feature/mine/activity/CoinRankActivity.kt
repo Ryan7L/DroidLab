@@ -11,7 +11,6 @@ import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityCoinRankBinding
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity
@@ -19,6 +18,7 @@ import per.goweii.wanandroid.feature.mine.adapter.CoinRankAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinRankUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinRankViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 
 /**
  * 积分排行榜页（Kotlin + MVVM + BRVAH 4 + 本地刷新分页）。
@@ -70,12 +70,7 @@ class CoinRankActivity :
             if (binding.srl.currentSnapshot().isFullyIdle) {
                 binding.srl.setNoMoreData(hasItems && !state.hasMore)
             }
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {

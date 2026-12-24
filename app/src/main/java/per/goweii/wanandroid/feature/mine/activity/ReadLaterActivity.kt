@@ -10,7 +10,6 @@ import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.ui.dialog.TipDialog
 import per.goweii.wanandroid.ui.toast.ToastMaker
@@ -21,6 +20,7 @@ import per.goweii.wanandroid.feature.mine.adapter.ReadLaterAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
@@ -81,12 +81,7 @@ class ReadLaterActivity :
         val adapter = binding.rv.adapter as ReadLaterAdapter
         collectWhenStarted(viewModel.uiState) { state ->
             adapter.submitList(state.items)
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
