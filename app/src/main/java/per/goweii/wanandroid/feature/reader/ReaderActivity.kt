@@ -1,8 +1,5 @@
 package per.goweii.wanandroid.feature.reader
 
-import android.animation.Animator
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -12,7 +9,6 @@ import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -61,12 +57,11 @@ import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.openBrowser
-import per.goweii.wanandroid.core.ext.invisible
-import per.goweii.wanandroid.core.ext.visible
 import per.goweii.wanandroid.databinding.ActivityArticleBinding
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
 import per.goweii.wanandroid.feature.main.utils.FloatIconTouchListener
 import per.goweii.wanandroid.feature.reader.delegate.ReaderDiscussionDelegate
+import per.goweii.wanandroid.feature.reader.delegate.ReaderFloatIconsDelegate
 import per.goweii.wanandroid.feature.reader.preview.CodePreviewActivity
 import per.goweii.wanandroid.feature.reader.preview.ImagePreviewActivity
 import per.goweii.wanandroid.feature.web.WebActivity
@@ -84,14 +79,6 @@ import per.goweii.wanandroid.ui.widget.CollectView
  */
 class ReaderActivity :
     BaseBindingActivity<ActivityArticleBinding>(ActivityArticleBinding::inflate) {
-
-    private data class FloatIcon(
-        val container: View,
-        val shadow: View,
-        val icon: View,
-        val tip: View,
-        var tipAnim: Animator? = null,
-    )
 
     private val viewModel: ReaderViewModel by viewModels {
         ReaderViewModel.factory(
@@ -115,42 +102,7 @@ class ReaderActivity :
     private var lastFallbackUrl: String? = null
     private var recoveryJob: Job? = null
 
-    private var floatIconsVisible: Boolean = false
-    private var floatIconsAnim: AnimatorSet? = null
-    private val floatIcons: List<FloatIcon> by lazy {
-        listOf(
-            FloatIcon(
-                binding.activityArticleFloatBtn.rlIconCollect,
-                binding.activityArticleFloatBtn.slCollect,
-                binding.activityArticleFloatBtn.cvCollect,
-                binding.activityArticleFloatBtn.tvCollectTip,
-            ),
-            FloatIcon(
-                binding.activityArticleFloatBtn.rlIconReadLater,
-                binding.activityArticleFloatBtn.slReadLater,
-                binding.activityArticleFloatBtn.aivReadLater,
-                binding.activityArticleFloatBtn.tvReadLaterTip,
-            ),
-            FloatIcon(
-                binding.activityArticleFloatBtn.rlIconListen,
-                binding.activityArticleFloatBtn.slListen,
-                binding.activityArticleFloatBtn.aivListen,
-                binding.activityArticleFloatBtn.tvListenTip,
-            ),
-            FloatIcon(
-                binding.activityArticleFloatBtn.rlIconOpen,
-                binding.activityArticleFloatBtn.slOpen,
-                binding.activityArticleFloatBtn.aivOpen,
-                binding.activityArticleFloatBtn.tvOpenTip,
-            ),
-            FloatIcon(
-                binding.activityArticleFloatBtn.rlIconShare,
-                binding.activityArticleFloatBtn.slShare,
-                binding.activityArticleFloatBtn.aivShare,
-                binding.activityArticleFloatBtn.tvShareTip,
-            ),
-        )
-    }
+    private val floatIconsDelegate: ReaderFloatIconsDelegate by lazy { ReaderFloatIconsDelegate(binding) }
 
     override fun initView(savedInstanceState: Bundle?) {
         EdgeToEdgeUtils.applyTopSpacer(binding.ab)
@@ -258,8 +210,7 @@ class ReaderActivity :
     override fun onDestroy() {
         recoveryJob?.cancel()
         viewModel.flushReadProgress()
-        floatIconsAnim?.cancel()
-        floatIcons.forEach { it.tipAnim?.cancel() }
+        floatIconsDelegate.cancelAnimations()
         pageHost?.release()
         pageHost = null
         fallbackPolicy = null
@@ -480,45 +431,45 @@ class ReaderActivity :
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupFloatControls() {
-        val icons = floatIcons.map { FloatIconTouchListener.Icon(it.icon) }
+        val icons = floatIconsDelegate.icons.map { FloatIconTouchListener.Icon(it.icon) }
         binding.activityArticleFloatBtn.vBack.setOnTouchListener(
             FloatIconTouchListener(
                 icons,
                 object : FloatIconTouchListener.OnFloatTouchedListener {
                     override fun onTouched(v: View?) {
-                        val matched = floatIcons.firstOrNull { it.icon == v }
-                        doFloatTipAnim(matched)
+                        val matched = floatIconsDelegate.iconFor(v)
+                        floatIconsDelegate.showTip(matched)
                     }
                 },
             ),
         )
         binding.activityArticleFloatBtn.vBack.setOnClickListener {
-            if (floatIconsVisible) {
-                toggleFloatIcons()
+            if (floatIconsDelegate.isVisible) {
+                floatIconsDelegate.toggle()
             } else {
                 onBackPressedDispatcher.onBackPressed()
             }
         }
         binding.activityArticleFloatBtn.vBack.setOnLongClickListener {
-            toggleFloatIcons()
+            floatIconsDelegate.toggle()
             true
         }
         binding.activityArticleFloatBtn.aivShare.setOnClickListener {
             shareQrcode()
-            if (floatIconsVisible) toggleFloatIcons()
+            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
         }
         binding.activityArticleFloatBtn.aivReadLater.setOnClickListener {
             viewModel.toggleReadLater()
-            if (floatIconsVisible) toggleFloatIcons()
+            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
         }
         binding.activityArticleFloatBtn.aivOpen.setOnClickListener {
             openOriginalPage()
-            if (floatIconsVisible) toggleFloatIcons()
+            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
         }
         binding.activityArticleFloatBtn.cvCollect.setOnClickListener(CollectView.OnClickListener { view ->
             if (!UserUtils.getInstance().doIfLogin(this)) {
                 switchCollectView(viewModel.uiState.value.collected, anim = false)
-                if (floatIconsVisible) toggleFloatIcons()
+                if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
                 return@OnClickListener
             }
             if (view.isChecked) {
@@ -526,14 +477,14 @@ class ReaderActivity :
             } else {
                 viewModel.uncollectArticle()
             }
-            if (floatIconsVisible) toggleFloatIcons()
+            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
         })
         binding.activityArticleFloatBtn.aivListen.setOnClickListener {
             startListen()
-            if (floatIconsVisible) toggleFloatIcons()
+            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
         }
         binding.wc.setOnTouchDownListener {
-            if (floatIconsVisible) toggleFloatIcons()
+            if (floatIconsDelegate.isVisible) floatIconsDelegate.toggle()
         }
         binding.wc.setOnDoubleClickListener { _, _ ->
             if (UserUtils.getInstance().doIfLogin(this)) {
@@ -551,8 +502,8 @@ class ReaderActivity :
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (floatIconsVisible) {
-                        toggleFloatIcons()
+                    if (floatIconsDelegate.isVisible) {
+                        floatIconsDelegate.toggle()
                         return
                     }
                     if (isFallbackBrowserMode && pageHost?.handleBackPressed() == true) {
@@ -796,143 +747,6 @@ class ReaderActivity :
         binding.activityArticleFloatBtn.aivReadLater.setImageResource(
             if (readLater) R.drawable.ic_read_later_added else R.drawable.ic_read_later,
         )
-    }
-
-    private fun doFloatTipAnim(floatIconOnTouched: FloatIcon?) {
-        floatIcons.forEach { floatIcon ->
-            floatIcon.tipAnim?.cancel()
-            if (floatIconOnTouched == floatIcon) {
-                floatIcon.tipAnim = AnimatorSet().apply {
-                    duration = 200L
-                    interpolator = DecelerateInterpolator()
-                    val fromX = if (floatIcon.tip.translationX == 0f) {
-                        -floatIcon.icon.width.toFloat()
-                    } else {
-                        floatIcon.tip.translationX
-                    }
-                    val fromA = if (floatIcon.tip.alpha == 1f) 0f else floatIcon.tip.alpha
-                    playTogether(
-                        ObjectAnimator.ofFloat(floatIcon.tip, "translationX", fromX, 0f),
-                        ObjectAnimator.ofFloat(floatIcon.tip, "alpha", fromA, 1f),
-                    )
-                    addListener(object : Animator.AnimatorListener {
-                        override fun onAnimationStart(animation: Animator) {
-                            floatIcon.tip.visible()
-                        }
-
-                        override fun onAnimationRepeat(animation: Animator) = Unit
-                        override fun onAnimationEnd(animation: Animator) = Unit
-                        override fun onAnimationCancel(animation: Animator) = Unit
-                    })
-                }
-            } else {
-                floatIcon.tipAnim = AnimatorSet().apply {
-                    duration = 200L
-                    interpolator = DecelerateInterpolator()
-                    val fromX = floatIcon.tip.translationX
-                    val fromA = floatIcon.tip.alpha
-                    playTogether(
-                        ObjectAnimator.ofFloat(
-                            floatIcon.tip,
-                            "translationX",
-                            fromX,
-                            -floatIcon.icon.width.toFloat(),
-                        ),
-                        ObjectAnimator.ofFloat(floatIcon.tip, "alpha", fromA, 0f),
-                    )
-                    addListener(object : Animator.AnimatorListener {
-                        private var endByCancel = false
-
-                        override fun onAnimationStart(animation: Animator) {
-                            floatIcon.tip.visible()
-                        }
-
-                        override fun onAnimationRepeat(animation: Animator) = Unit
-
-                        override fun onAnimationEnd(animation: Animator) {
-                            if (!endByCancel && floatIcon.tip.translationX != 0f) {
-                                floatIcon.tip.invisible()
-                            }
-                        }
-
-                        override fun onAnimationCancel(animation: Animator) {
-                            endByCancel = true
-                        }
-                    })
-                }
-            }
-            floatIcon.tipAnim?.start()
-        }
-    }
-
-    private fun toggleFloatIcons() {
-        floatIconsVisible = !floatIconsVisible
-        if (!floatIconsVisible) {
-            doFloatTipAnim(null)
-        }
-        floatIconsAnim?.cancel()
-        floatIconsAnim = AnimatorSet().apply {
-            val anims = mutableListOf<Animator>()
-            anims.add(
-                ObjectAnimator.ofFloat(
-                    binding.activityArticleFloatBtn.flBack,
-                    "rotation",
-                    binding.activityArticleFloatBtn.flBack.rotation,
-                    if (floatIconsVisible) 360f else 0f,
-                ).apply {
-                    duration = 300L
-                    addUpdateListener {
-                        if (it.animatedFraction > 0.5f) {
-                            if (floatIconsVisible) {
-                                binding.activityArticleFloatBtn.ivClose.visible()
-                            } else {
-                                binding.activityArticleFloatBtn.ivClose.invisible()
-                            }
-                        }
-                    }
-                },
-            )
-            floatIcons.forEachIndexed { index, (val container, val shadow) ->
-                anims.add(
-                    AnimatorSet().apply {
-                        duration = 300L
-                        val isBegin = container.translationY == 0f
-                        playTogether(
-                            ObjectAnimator.ofFloat(
-                                container,
-                                "translationY",
-                                if (isBegin) 0f else container.translationY,
-                                if (floatIconsVisible) -container.height.toFloat() * (index + 1) else 0f,
-                            ),
-                            ObjectAnimator.ofFloat(
-                                shadow,
-                                "alpha",
-                                if (isBegin) 0f else shadow.alpha,
-                                if (floatIconsVisible) 1f else 0f,
-                            ),
-                        )
-                    },
-                )
-            }
-            playTogether(anims)
-            interpolator = DecelerateInterpolator()
-            addListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(animation: Animator) {
-                    floatIcons.forEach { it.container.visible() }
-                }
-
-                override fun onAnimationRepeat(animation: Animator) = Unit
-
-                override fun onAnimationEnd(animation: Animator) {
-                    floatIcons.forEach {
-                        if (it.container.translationY == 0f) it.container.invisible()
-                    }
-                }
-
-                override fun onAnimationCancel(animation: Animator) = Unit
-            })
-        }
-        floatIconsAnim?.start()
     }
 
     companion object {
