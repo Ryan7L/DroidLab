@@ -9,11 +9,11 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.data.remote.dto.developer.AppVersionDto
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.theme.themeColor
@@ -33,7 +33,7 @@ import per.goweii.wanandroid.utils.UpdateUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
 /**
- * 关于我们页面（Kotlin + MVVM + [per.goweii.refactory.data.repository.DeveloperConfigRepository]）。
+ * 关于我们页面（Kotlin + MVVM + [per.goweii.wanandroid.data.repository.DeveloperConfigRepository]）。
  */
 class AboutActivity :
     BaseBindingActivity<ActivityAboutBinding>(ActivityAboutBinding::inflate) {

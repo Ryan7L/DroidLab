@@ -2,7 +2,6 @@ package per.goweii.wanandroid.core.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
 
@@ -14,7 +13,8 @@ public class SPUtils {
     private final SharedPreferences sp;
 
     private static class SPHolder {
-        private static final SharedPreferences INSTANCE = PreferenceManager.getDefaultSharedPreferences(Utils.getAppContext());
+        private static final SharedPreferences INSTANCE = Utils.getAppContext()
+                .getSharedPreferences(Utils.getAppContext().getPackageName() + "_preferences", Context.MODE_PRIVATE);
     }
 
     private SPUtils(@NonNull String name) {

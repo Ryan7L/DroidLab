@@ -2,7 +2,7 @@ package per.goweii.wanandroid.utils;
 
 import androidx.annotation.NonNull;
 
-import java.util.Date;
+import java.util.Calendar;
 
 import per.goweii.wanandroid.core.util.AppInfoUtils;
 import per.goweii.wanandroid.core.util.SPUtils;
@@ -159,10 +159,12 @@ public class UpdateUtils {
         long last = mSPUtils.get(KEY_LAST_CHECK_TIME, 0L);
         long curr = System.currentTimeMillis();
         mSPUtils.save(KEY_LAST_CHECK_TIME, curr);
-        Date lastDate = new Date(last);
-        Date currDate = new Date(curr);
-        return lastDate.getYear() == currDate.getYear() &&
-                lastDate.getMonth() == currDate.getMonth() &&
-                lastDate.getDay() == currDate.getDay();
+        Calendar lastCal = Calendar.getInstance();
+        lastCal.setTimeInMillis(last);
+        Calendar currCal = Calendar.getInstance();
+        currCal.setTimeInMillis(curr);
+        return lastCal.get(Calendar.YEAR) == currCal.get(Calendar.YEAR) &&
+                lastCal.get(Calendar.MONTH) == currCal.get(Calendar.MONTH) &&
+                lastCal.get(Calendar.DAY_OF_MONTH) == currCal.get(Calendar.DAY_OF_MONTH);
     }
 }

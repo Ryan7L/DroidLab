@@ -9,8 +9,8 @@ import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.View
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.Constant
 import per.goweii.wanandroid.common.WanApp

@@ -40,9 +40,9 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.ext.applySystemBarsPadding
-import per.goweii.refactory.ext.dpToPx
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.dpToPx
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityImagePreviewBinding
@@ -647,7 +647,7 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         try {
             startActivity(Intent.createChooser(shareIntent, getString(R.string.image_preview_share)))
         } catch (_: ActivityNotFoundException) {
-            ToastMaker.showShort(R.string.web_external_unavailable)
+            ToastMaker.showShort(getString(R.string.web_external_unavailable))
         }
     }
 

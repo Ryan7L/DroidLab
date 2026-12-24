@@ -15,12 +15,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.ArticleRepository
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.result.AppResult
 
 class QuestionViewModel(private val repository: ArticleRepository) : BaseViewModel() {
     private val _uiState = MutableStateFlow(QuestionUiState())

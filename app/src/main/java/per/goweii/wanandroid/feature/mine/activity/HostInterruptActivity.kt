@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import per.goweii.refactory.base.BaseBindingActivity
+import per.goweii.wanandroid.base.BaseBindingActivity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.Config
 import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter

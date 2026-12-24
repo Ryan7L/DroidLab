@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.book.viewmodel
 
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.ui.state.PageViewState
 
 /**
  * 单个教程章节条目（合并服务端文章数据与 Room 本地阅读记录）。

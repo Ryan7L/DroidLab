@@ -4,8 +4,8 @@ import android.os.Bundle
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
-import per.goweii.refactory.base.BaseBindingFragment
-import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.wanandroid.base.BaseBindingFragment
+import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.dialog.TipDialog
 import per.goweii.wanandroid.databinding.FragmentSearchHistoryBinding

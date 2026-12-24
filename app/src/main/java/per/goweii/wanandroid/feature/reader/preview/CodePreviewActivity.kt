@@ -21,8 +21,8 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.ext.applySystemBarsPadding
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ext.applySystemBarsPadding
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
@@ -296,7 +296,7 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
     private fun copyCodeToClipboard() {
         val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         clipboard.setPrimaryClip(ClipData.newPlainText("code", rawCode))
-        ToastMaker.showShort(R.string.reader_code_copied)
+        ToastMaker.showShort(getString(R.string.reader_code_copied))
     }
 
     private fun closeWithTransition() {

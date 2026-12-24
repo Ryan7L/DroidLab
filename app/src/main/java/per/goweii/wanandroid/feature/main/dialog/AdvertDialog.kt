@@ -15,9 +15,9 @@ import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.RelativeLayout
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.ext.applySystemBarsPadding
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.util.ResUtils

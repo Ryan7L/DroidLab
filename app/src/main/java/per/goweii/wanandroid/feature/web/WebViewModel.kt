@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import per.goweii.refactory.result.AppResult
-import per.goweii.refactory.web.policy.UrlIdentity
+import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.web.policy.UrlIdentity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.article.ArticleActionDelegate
 

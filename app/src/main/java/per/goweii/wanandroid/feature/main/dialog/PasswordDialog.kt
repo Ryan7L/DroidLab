@@ -10,11 +10,11 @@ import android.os.Handler
 import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.domain.passcode.Passcode
-import per.goweii.refactory.domain.passcode.PasscodeExecutionResult
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.domain.passcode.Passcode
+import per.goweii.wanandroid.domain.passcode.PasscodeExecutionResult
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.CopyUtils
@@ -22,7 +22,7 @@ import per.goweii.wanandroid.databinding.DialogPasswordBinding
 import per.goweii.wanandroid.utils.CopiedTextProcessor
 
 /**
- * 玩口令识别居中弹窗（[BaseBindingDialogFragment] + [Passcode] + [per.goweii.refactory.domain.passcode.PasscodeExecutor]，
+ * 玩口令识别居中弹窗（[BaseBindingDialogFragment] + [Passcode] + [per.goweii.wanandroid.domain.passcode.PasscodeExecutor]，
  * 完整保留原有 Logo 眨眼动画与弹窗样式）。
  */
 class PasswordDialog :

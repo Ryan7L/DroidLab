@@ -8,9 +8,9 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
 import com.google.android.flexbox.FlexboxLayout
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.domain.model.wan.NaviModel
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.domain.model.wan.NaviModel
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.databinding.RvItemKnowledgeBinding
 

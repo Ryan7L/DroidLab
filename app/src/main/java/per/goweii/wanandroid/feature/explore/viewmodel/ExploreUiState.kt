@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.explore.viewmodel
 
-import per.goweii.refactory.domain.model.trending.DailyNewsModel
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.domain.model.trending.DailyNewsModel
+import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
 
 /**

@@ -3,7 +3,7 @@ package per.goweii.wanandroid.feature.mine.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import per.goweii.refactory.base.BaseBindingActivity
+import per.goweii.wanandroid.base.BaseBindingActivity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ai.AiProvider
 import per.goweii.wanandroid.core.ui.dialog.ListDialog

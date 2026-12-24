@@ -3,9 +3,9 @@ package per.goweii.wanandroid.feature.mine.dialog
 import android.content.Context
 import android.os.Bundle
 import android.view.View
-import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.refactory.domain.model.wan.CollectWebsiteModel
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.core.util.EditTextUtils
 import per.goweii.wanandroid.core.util.InputMethodUtils
 import per.goweii.wanandroid.databinding.DialogEditCollectLinkBinding

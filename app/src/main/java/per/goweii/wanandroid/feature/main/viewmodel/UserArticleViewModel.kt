@@ -1,13 +1,13 @@
 package per.goweii.wanandroid.feature.main.viewmodel
 
-import per.goweii.refactory.data.repository.ArticleRepository
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.domain.model.wan.PageModel
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
-import per.goweii.refactory.event.FlowEventBus
-import per.goweii.refactory.result.AppResult
-import per.goweii.refactory.ui.viewmodel.PagedArticleViewModel
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.domain.model.wan.PageModel
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.event.FlowEventBus
+import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.ui.viewmodel.PagedArticleViewModel
 
 /**
  * 广场文章列表 ViewModel（0-based 分页，自动响应分享发布、删除与收藏/登录态同步）。

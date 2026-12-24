@@ -3,10 +3,10 @@ package per.goweii.wanandroid.feature.login.fragment
 import android.os.Bundle
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
-import per.goweii.refactory.base.BaseBindingFragment
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.wanandroid.base.BaseBindingFragment
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.core.ui.dialog.LoadingDialog
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.InputMethodUtils

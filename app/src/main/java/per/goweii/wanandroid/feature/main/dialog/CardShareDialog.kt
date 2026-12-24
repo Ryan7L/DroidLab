@@ -8,9 +8,9 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.annotation.LayoutRes
 import androidx.core.graphics.createBitmap
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.ext.applySystemBarsPadding
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.ui.toast.ToastMaker

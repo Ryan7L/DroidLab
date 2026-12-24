@@ -2,6 +2,7 @@ package per.goweii.wanandroid.core.util;
 
 import android.annotation.SuppressLint;
 import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.InputFilter;
@@ -15,6 +16,7 @@ import android.widget.TextView;
 
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import java.lang.reflect.Field;
 
@@ -38,8 +40,8 @@ public class EditTextUtils {
             Field fCursorDrawable = clazz.getDeclaredField("mCursorDrawable");
             fCursorDrawable.setAccessible(true);
             Drawable[] drawables = new Drawable[1];
-            drawables[0] = target.getContext().getResources().getDrawable(mCursorDrawableRes);
-            drawables[0].setColorFilter(colorInt, PorterDuff.Mode.SRC_IN);
+            drawables[0] = ContextCompat.getDrawable(target.getContext(), mCursorDrawableRes);
+            drawables[0].setColorFilter(new PorterDuffColorFilter(colorInt, PorterDuff.Mode.SRC_IN));
             fCursorDrawable.set(editor, drawables);
         } catch (Exception ignored) {
         }

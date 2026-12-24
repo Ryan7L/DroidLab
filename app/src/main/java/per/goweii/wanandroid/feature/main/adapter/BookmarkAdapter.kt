@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import androidx.core.text.HtmlCompat
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.databinding.RvItemBookmarkBinding
 import java.text.SimpleDateFormat

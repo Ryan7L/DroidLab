@@ -3,7 +3,7 @@ package per.goweii.wanandroid.feature.main.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import per.goweii.refactory.base.BaseActivity
+import per.goweii.wanandroid.base.BaseActivity
 import per.goweii.wanandroid.common.WanApp
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.theme.LauncherIconManager

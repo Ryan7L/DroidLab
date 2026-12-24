@@ -23,8 +23,8 @@ import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import per.goweii.codex.processor.zxing.ZXingMultiScanQRCodeProcessor
 import per.goweii.codex.scanner.CameraProxy
 import per.goweii.codex.scanner.CodeScanner
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.ext.applySystemBarsPadding
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ext.applySystemBarsPadding
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.swipeback.SwipeBackTransformer

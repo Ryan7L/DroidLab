@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.ReadLaterRepository
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.ReadLaterRepository
+import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 
 data class ReadLaterUiState(

@@ -2,12 +2,13 @@ package per.goweii.wanandroid.core.recreate_anim
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.Bundle
+import android.os.Build
 import android.widget.ImageView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.drawToBitmap
 import per.goweii.swipeback.SwipeBackAbility
 
 class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
@@ -21,10 +22,7 @@ class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
 
             val window = activity.window
             val decorView = window.decorView
-            decorView.isDrawingCacheEnabled = true
-            val b = decorView.drawingCache
-            val bitmap = Bitmap.createBitmap(b)
-            decorView.isDrawingCacheEnabled = false
+            val bitmap = decorView.drawToBitmap()
 
             recreateSource = RecreateSource(
                 bitmap = bitmap,
@@ -33,7 +31,12 @@ class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
 
             val intent = Intent(activity, RecreateAnimActivity::class.java)
             activity.startActivity(intent)
-            activity.overridePendingTransition(0, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, 0, 0)
+            } else {
+                @Suppress("DEPRECATION")
+                activity.overridePendingTransition(0, 0)
+            }
         }
     }
 
@@ -87,6 +90,11 @@ class RecreateAnimActivity : AppCompatActivity(), SwipeBackAbility.Direction {
 
     override fun finish() {
         super.finish()
-        overridePendingTransition(0, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
     }
 }

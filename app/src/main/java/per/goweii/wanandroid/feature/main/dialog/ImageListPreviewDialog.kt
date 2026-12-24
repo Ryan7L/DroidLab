@@ -7,9 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.ext.applySystemBarsPadding
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.databinding.DialogImageListPreviewBinding
 import per.goweii.wanandroid.utils.ImageLoader
 import per.goweii.wanandroid.widget.ImagePreviewView

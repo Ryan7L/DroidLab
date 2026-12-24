@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemHostInterruptBinding
 import per.goweii.wanandroid.databinding.RvItemHostInterruptFooterBinding
 import per.goweii.wanandroid.feature.mine.model.HostEntity

@@ -2,10 +2,10 @@ package per.goweii.wanandroid.feature.mine.activity
 
 import android.content.Context
 import android.content.Intent
-import per.goweii.refactory.auth.AuthState
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.wanandroid.auth.AuthState
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.databinding.ActivityUserInfoBinding
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 import per.goweii.wanandroid.utils.ImageLoader

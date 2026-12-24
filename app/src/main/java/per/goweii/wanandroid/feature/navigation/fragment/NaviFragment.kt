@@ -4,11 +4,11 @@ import android.os.Bundle
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
-import per.goweii.refactory.base.BaseBindingFragment
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.ext.collectWhenStarted
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.base.BaseBindingFragment
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
 import per.goweii.wanandroid.feature.navigation.adapter.NaviAdapter

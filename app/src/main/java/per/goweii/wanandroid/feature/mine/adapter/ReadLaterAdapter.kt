@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
 import com.daimajia.swipe.SwipeLayout
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.databinding.RvItemReadLaterBinding
 import java.text.SimpleDateFormat

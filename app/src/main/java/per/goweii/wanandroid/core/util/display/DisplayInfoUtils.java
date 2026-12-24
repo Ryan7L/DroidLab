@@ -3,10 +3,7 @@ package per.goweii.wanandroid.core.util.display;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.Point;
 import android.util.DisplayMetrics;
-import android.view.Display;
-import android.view.WindowManager;
 
 import java.lang.reflect.Method;
 
@@ -143,17 +140,6 @@ public final class DisplayInfoUtils {
             }
         }
         return 0;
-    }
-
-    public Point getAppUsableScreenSize() {
-        WindowManager windowManager;
-        windowManager = (WindowManager) mContext.getSystemService(Context.WINDOW_SERVICE);
-        Point size = new Point(0, 0);
-        if (windowManager != null) {
-            Display display = windowManager.getDefaultDisplay();
-            display.getSize(size);
-        }
-        return size;
     }
 
     /**

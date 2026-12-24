@@ -10,9 +10,9 @@ import androidx.annotation.StringRes
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.refactory.ext.showSafely
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.BasicUiDialogListBinding

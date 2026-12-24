@@ -9,8 +9,8 @@ import androidx.fragment.app.FragmentManager
 import com.github.chrisbanes.photoview.PhotoView
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
-import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.ui.toast.ToastMaker

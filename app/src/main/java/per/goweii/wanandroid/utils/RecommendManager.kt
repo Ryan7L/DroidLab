@@ -4,10 +4,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import per.goweii.refactory.data.remote.ApiManager
-import per.goweii.refactory.data.remote.dto.developer.RecommendDto
-import per.goweii.refactory.data.repository.DeveloperConfigRepository
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.data.remote.dto.developer.RecommendDto
+import per.goweii.wanandroid.data.repository.DeveloperConfigRepository
+import per.goweii.wanandroid.result.AppResult
 import per.goweii.wanandroid.feature.main.model.RecommendBean
 
 /**

@@ -15,16 +15,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.ArticleRepository
-import per.goweii.refactory.data.repository.CollectionRepository
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
-import per.goweii.refactory.event.FlowEventBus
-import per.goweii.refactory.result.AppResult
-import per.goweii.refactory.ui.viewmodel.ArticlePageUiEvent
-import per.goweii.refactory.ui.viewmodel.ArticlePageUiState
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.data.repository.CollectionRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.event.FlowEventBus
+import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
+import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiState
 
 /**
  * 我的分享文章列表 ViewModel（1-based 分页 + 收藏防抖回滚 + 侧滑删除 + `AppEventBus` 跨页同步）。

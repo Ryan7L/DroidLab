@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.MineRepository
-import per.goweii.refactory.domain.model.wan.UserCoinModel
-import per.goweii.refactory.result.AppResult
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.MineRepository
+import per.goweii.wanandroid.domain.model.wan.UserCoinModel
+import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.ui.state.PageViewState
 
 /** 积分排行榜 UI 状态。 */
 data class CoinRankUiState(

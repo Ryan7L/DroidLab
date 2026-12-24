@@ -5,7 +5,7 @@ import android.util.AttributeSet
 import android.widget.FrameLayout
 import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import com.hjq.bar.TitleBar
-import per.goweii.refactory.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.applySystemBarsPadding
 import per.goweii.wanandroid.R
 
 /**

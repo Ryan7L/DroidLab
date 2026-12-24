@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.NavigationRepository
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.NavigationRepository
+import per.goweii.wanandroid.result.AppResult
 
 /**
  * 导航页 ViewModel：负责首次加载、空/错误态重试及四态状态机管理。

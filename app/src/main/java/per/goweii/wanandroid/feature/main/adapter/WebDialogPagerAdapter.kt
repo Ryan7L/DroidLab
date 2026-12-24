@@ -11,9 +11,9 @@ import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.util.ContentUtils
-import per.goweii.refactory.web.policy.UrlIdentity
-import per.goweii.refactory.web.policy.WanCookieBridge
-import per.goweii.refactory.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.web.policy.UrlIdentity
+import per.goweii.wanandroid.web.policy.WanCookieBridge
+import per.goweii.wanandroid.web.theme.Material3WebThemeSource
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.main.model.ArticleBean
 import per.goweii.wanandroid.widget.WebContainer

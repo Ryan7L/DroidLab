@@ -6,8 +6,8 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import androidx.annotation.StringRes
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.util.listener.SimpleCallback
 import per.goweii.wanandroid.databinding.BasicUiDialogTipBinding

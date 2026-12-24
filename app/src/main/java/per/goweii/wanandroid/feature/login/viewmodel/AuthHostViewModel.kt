@@ -3,7 +3,7 @@ package per.goweii.wanandroid.feature.login.viewmodel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
-import per.goweii.refactory.base.BaseViewModel
+import per.goweii.wanandroid.base.BaseViewModel
 
 /**
  * 登录/注册宿主页面与子 Fragment 之间的单向交互指令。

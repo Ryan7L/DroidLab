@@ -7,11 +7,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.ext.applySystemBarsPadding
-import per.goweii.refactory.ext.showSafely
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.result.AppResult
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker

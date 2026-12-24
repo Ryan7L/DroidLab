@@ -8,7 +8,7 @@ import com.youth.banner.Banner
 import com.youth.banner.BannerConfig
 import com.youth.banner.Transformer
 import com.youth.banner.loader.ImageLoaderInterface
-import per.goweii.refactory.domain.model.wan.BannerModel
+import per.goweii.wanandroid.domain.model.wan.BannerModel
 import per.goweii.wanandroid.core.util.display.DisplayInfoUtils
 import per.goweii.wanandroid.utils.ImageLoader
 import kotlin.math.min

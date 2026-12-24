@@ -2,7 +2,7 @@
 
 > **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3 + 全面生命周期感知。
 >
-> **当前总进度**：✅ **Phase 0 ~ Phase 5 与 Step 6.1 全部完成（全业务模块迁移 + Glide → Coil 3 迁移与真机验证 + 旧框架与退役依赖彻底清除）** ｜ ⏳ **下一步进入 Phase 6.2（包名统一收口 & D 类工具类 Kotlin 扩展化）**
+> **当前总进度**：✅ **Phase 0 ~ Phase 5 与 Step 6.1 全部完成（全业务模块迁移 + Glide → Coil 3 迁移与真机验证 + 旧框架与退役依赖彻底清除）** ｜ 🔄 **Step 6.2 进行中：包名统一收口（原 `per.goweii.refactory.*` 全量并入 `per.goweii.wanandroid.*`）与源码弃用警告清理已完成并通过 103 项单测；剩余 D 类工具类 Kotlin 扩展化**
 
 ---
 
@@ -54,7 +54,7 @@ flowchart TD
 ```
 
 ### 模块结构
-- [x] `:app`：主应用模块（含旧 `per.goweii.wanandroid.*` 与新底座 `per.goweii.refactory.*`，渐进迁移完成后统一收口）
+- [x] `:app`：主应用模块（Step 6.2 已将原 `per.goweii.refactory.*` 底座按同名子包全量并入 `per.goweii.wanandroid.*`，统一为单一包层级）
 - [x] `:refresh-layout-kernel`：纯 Kotlin 刷新布局内核（已导入并迁移 `rules.keep`，在 Phase 3 Step 3.0 接入 `:app` 并替换远程 `smart-refresh`）
 - [x] `:refresh-layout-ktx`：刷新布局协程/Flow 扩展（已导入并迁移 `rules.keep`，在 Phase 3 Step 3.0 接入 `:app`）
 - [x] `:web-core`：现代 WebView 与阅读模式核心模块（已导入、迁移 `rules.keep` 并接入 `:app`，供 `per.goweii.refactory.web.*` 使用；旧 `core/web` 及冗余 `readability4j`/`flexmark-all` 依赖已彻底清除）
@@ -173,15 +173,17 @@ flowchart TD
 
 ---
 
-## 九、Phase 6：旧框架退场、包结构收口、去 Jetifier 与单元测试 🔄（Step 6.1 已完成）
+## 九、Phase 6：旧框架退场、包结构收口、去 Jetifier 与单元测试 🔄（Step 6.1、6.2 包名收口与弃用清理已完成）
 
 - [x] **Step 6.1 清除全部退役框架与依赖**
   - 将最后残余调用全面迁至新架构：`ShiciRefreshHolder` → `PoetryRepository`、`RecommendManager` → `DeveloperConfigRepository`、`ListDialog` → BRVAH 4、`UserUtils` → 直接代理 `AuthManager`、`AiClient`/`ConfigUtils`/`SettingUtils`（`HostEntityCodec`）→ `kotlinx.serialization`、`ArticleRepository` & `AppStartupInitializer` → `AppEventBus` 直连；清理 `BaseApp.java` 废弃 `RxJavaPlugins` 回调与 8 个 POJO 的 `BaseBean`/`BaseEntity` 继承；同步更新 `androidTest`（`QuestionTabSmokeTest`/`QuestionViewModelTest`）。
   - 彻底删除 `core/mvp/`、`core/surface/`、旧 `BaseActivity.java` / `BaseFragment.java` / `BasePresenter.java` / `BaseView.java` / `BaseEntity.java`、旧 `data/remote/`（`WanApi.java` / `BaseRequest.java` / `WanCache.java` / `RxHttpRequestSetting.java` 等 10 文件）、`MainRequest.java`、`wanandroid/event/`、`LegacyEventBridge.kt`、`LegacyEventBridgeTest.kt`、`JsonFormatUtils.kt`、`UserEntity.kt` 及无引用旧 Bean 与空目录。
   - 从 `gradle/libs.versions.toml` 与 `app/build.gradle.kts` 彻底移除 `rxhttp`、`bravh`（v2）、`eventbus`、`gson`、`lazyfragment`、`disklrucache` 6 项退役依赖，单测（21 suites / 91 tests）与 `compilePerDebugAndroidTestKotlin` 均通过。
-- [ ] **Step 6.2 包名统一收口 & D 类工具类 Kotlin 扩展化**
-  - 已完成口令与激活码模块（`core/cdkey` + `core/wanpwd` + `CopiedTextProcessor`）迁移至 `per.goweii.refactory.domain.activation` / `per.goweii.refactory.domain.passcode`（接入 `AppContainer` 与 `AppStartupInitializer` 的 `PasscodeNavigator`，删除旧 `core/cdkey`、`core/wanpwd` 目录及 11 个 Java 文件，补齐纯 JVM 单元测试）。
-  - 将 `per.goweii.refactory.*` 与保留的 `per.goweii.wanandroid.*` 统一收口到单一包层级；清理源码弃用警告（`overridePendingTransition` 等），整理 D 类稳定工具类为简洁 Kotlin 扩展。
+- [ ] **Step 6.2 包名统一收口 & D 类工具类 Kotlin 扩展化**（包名收口 ✅ / 弃用清理 ✅ / D 类工具 ⏳）
+  - 已完成口令与激活码模块（`core/cdkey` + `core/wanpwd` + `CopiedTextProcessor`）迁移至 `domain.activation` / `domain.passcode`（接入 `AppContainer` 与 `AppStartupInitializer` 的 `PasscodeNavigator`，删除旧 `core/cdkey`、`core/wanpwd` 目录及 11 个 Java 文件，补齐纯 JVM 单元测试）。
+  - ✅ **包名统一收口**：将原 `per.goweii.refactory.*`（173 个主源码文件 + 8 个测试文件）按同名子包全量并入 `per.goweii.wanandroid.*`（`base`/`data`/`domain`/`network`/`auth`/`di`/`event`/`ext`/`image`/`log`/`result`/`runtime`/`startup`/`storage`/`ui`/`web`/`download`），同步重写全部 `package`/`import`/全限定名引用与 `AndroidManifest.xml` 的 `AppStartupInitializer` 注册；零包冲突、零空目录，`refactory` 包层级彻底退场。修复 `ArticleCollectStoreTest` 测试隔离（Repository 改用本地 `FlowEventBus`，避免全局总线泄漏订阅者在无 `Dispatchers.setMain` 时触发 `DispatchException`）。
+  - ✅ **源码弃用警告清理**：`RecreateAnimActivity` 改用 `drawToBitmap()` 替代废弃 `drawingCache`、`overrideActivityTransition`（API 34+）兼容替代 `overridePendingTransition`；`CrashActivity` 改用 `IntentCompat.getSerializableExtra` 与 `Char.code`；`MagicIndicatorUtils` 改用 `HtmlCompat.fromHtml`；`SPUtils` 移除废弃 `android.preference.PreferenceManager`；`UpdateUtils`/`ADUtils` 以 `Calendar` 替代废弃 `Date.getYear/getMonth/getDay`；`EditTextUtils` 改用 `ContextCompat.getDrawable` 与 `PorterDuffColorFilter`；删除零引用 `DisplayInfoUtils.getAppUsableScreenSize`；`SettingActivity` 补 `when` null 分支；`ToastMaker.showShort(resId)` 调用点改 `getString`；`BiometricCryptoEngine.deleteKey` 改 try/catch。Kotlin 与 Java 弃用告警全部清零。
+  - ⏳ 整理 D 类稳定纯函数工具类为简洁 Kotlin 扩展（按需）。
 - [ ] **Step 6.3 老旧 UI 库治理、全面边到边与去 Jetifier（可选进阶，适配 AGP 10）**
   - 已将标题栏迁移到 `TitleBar 11.0` 和自定义布局，并**彻底移除 `AnyLayer` 依赖**：全部底部/全屏/居中弹窗迁移至 `BaseBindingBottomSheetDialogFragment` / `BaseBindingDialogFragment`，Popup/顶部通知改用原生 `PopupWindow` 与窗口浮层，`ToastMaker` 改用前台栈顶浮层 + 原生 Toast 回退，自研 `MaxSizeFrameLayout` 替换 XML 控件。继续评估 `Banner 1.4.10` → ViewPager2 / Banner 2、`SwipeLayout`、`MultiStateView`、`SwipeBack`（→ Predictive Back）。
   - 目标：关闭 `gradle.properties` 中的 `android.enableJetifier=true` 与 `android.nonTransitiveRClass=false`。
@@ -200,4 +202,4 @@ flowchart TD
 | **Phase 3** | 切换本地刷新库（刷新+加载更多一体化）+ `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ✅ 已完成 |
 | **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Step 4.1 ~ 4.15 全量完成） | ✅ 已完成 |
 | **Phase 5** | Glide → Coil 3（`3.6.3`）独立专场迁移（`CoilInitializer` + 全局 `allowHardware(false)` + 移除 `core/glide` 与 Glide 依赖）与真机验证 | ✅ 已完成 |
-| **Phase 6** | 旧框架退场（Step 6.1 ✅）+ 包结构收口 + D 类工具类 Kotlin 化 + 去 Jetifier（可选）+ 单元测试 | 🔄 进行中（Step 6.1 已完成） |
+| **Phase 6** | 旧框架退场（Step 6.1 ✅）+ 包结构收口（Step 6.2 ✅）+ 弃用清理（Step 6.2 ✅）+ D 类工具类 Kotlin 化（⏳）+ 去 Jetifier（可选）+ 单元测试 | 🔄 进行中（Step 6.1、6.2 包名收口与弃用清理已完成） |

@@ -9,7 +9,7 @@ import android.view.animation.ScaleAnimation
 import androidx.core.view.isInvisible
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemSearchHistoryBinding
 
 internal object SearchHistoryDiffCallback : DiffUtil.ItemCallback<String>() {

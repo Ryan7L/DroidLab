@@ -18,10 +18,10 @@ import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.ext.applySystemBarsPadding
-import per.goweii.refactory.ext.showSafely
-import per.goweii.refactory.image.CoilImageLoaderHelper
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.ui.toast.ToastMaker

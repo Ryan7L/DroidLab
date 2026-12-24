@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.feature.question.viewmodel
 
-import per.goweii.refactory.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
 
 enum class PageViewState {
     LOADING,

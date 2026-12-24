@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.refactory.domain.model.wan.MessageModel
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.domain.model.wan.MessageModel
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.core.util.StringUtils
 import per.goweii.wanandroid.databinding.RvItemMessageUnreadBinding
 

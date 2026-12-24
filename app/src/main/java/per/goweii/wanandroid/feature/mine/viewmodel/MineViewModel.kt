@@ -7,14 +7,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import per.goweii.refactory.auth.AuthManager
-import per.goweii.refactory.auth.AuthState
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.MineRepository
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
-import per.goweii.refactory.event.FlowEventBus
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.auth.AuthManager
+import per.goweii.wanandroid.auth.AuthState
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.MineRepository
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.event.FlowEventBus
+import per.goweii.wanandroid.result.AppResult
 
 /** 我的页 UI 状态快照。 */
 data class MineUiState(

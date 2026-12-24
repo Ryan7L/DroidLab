@@ -6,9 +6,9 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.net.toUri
-import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.refactory.ext.showSafely
-import per.goweii.refactory.web.policy.HostInterceptUtils
+import per.goweii.wanandroid.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.web.policy.HostInterceptUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.DialogWebMenuBinding

@@ -15,11 +15,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import per.goweii.refactory.data.remote.api.TrendingApi
-import per.goweii.refactory.data.remote.dto.trending.TrendingDto
-import per.goweii.refactory.data.remote.response.TrendingResponse
-import per.goweii.refactory.data.repository.ExploreRepository
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.data.remote.api.TrendingApi
+import per.goweii.wanandroid.data.remote.dto.trending.TrendingDto
+import per.goweii.wanandroid.data.remote.response.TrendingResponse
+import per.goweii.wanandroid.data.repository.ExploreRepository
+import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreUiEvent
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreViewModel
 import java.io.IOException

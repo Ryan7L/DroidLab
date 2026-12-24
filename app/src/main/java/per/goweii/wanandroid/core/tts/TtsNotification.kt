@@ -17,7 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import coil3.request.Disposable
-import per.goweii.refactory.image.CoilImageLoaderHelper
+import per.goweii.wanandroid.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.main.activity.RouterActivity
 

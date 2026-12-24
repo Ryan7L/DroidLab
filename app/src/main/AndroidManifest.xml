@@ -274,7 +274,7 @@
             android:exported="false"
             tools:node="merge">
             <meta-data
-                android:name="per.goweii.refactory.startup.AppStartupInitializer"
+                android:name="per.goweii.wanandroid.startup.AppStartupInitializer"
                 android:value="androidx.startup" />
         </provider>
 

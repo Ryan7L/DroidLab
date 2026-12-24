@@ -1,14 +1,14 @@
 package per.goweii.wanandroid.feature.project.viewmodel
 
-import per.goweii.refactory.data.repository.ArticleRepository
-import per.goweii.refactory.data.repository.ProjectRepository
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.domain.model.wan.PageModel
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
-import per.goweii.refactory.event.FlowEventBus
-import per.goweii.refactory.result.AppResult
-import per.goweii.refactory.ui.viewmodel.PagedArticleViewModel
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.data.repository.ProjectRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.domain.model.wan.PageModel
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.event.FlowEventBus
+import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.ui.viewmodel.PagedArticleViewModel
 
 /**
  * 指定项目分类的文章分页 ViewModel（`project/list/{page}/json?cid=...`，页码 1-based）。

@@ -18,8 +18,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import per.goweii.refactory.download.ApkDownloader
-import per.goweii.refactory.download.DownloadState
+import per.goweii.wanandroid.download.ApkDownloader
+import per.goweii.wanandroid.download.DownloadState
 import per.goweii.wanandroid.feature.main.activity.RouterActivity
 import java.io.File
 

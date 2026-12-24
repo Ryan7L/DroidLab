@@ -17,8 +17,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.book.fragment.BookFragment
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity

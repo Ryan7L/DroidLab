@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isInvisible
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemChoiceDailyNewsPlatformBinding
 import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
 

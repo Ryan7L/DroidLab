@@ -10,11 +10,11 @@ import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.ext.collectWhenStarted
-import per.goweii.refactory.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.web.theme.Material3WebThemeSource
 import per.goweii.wanandroid.core.ui.dialog.LoadingDialog
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils

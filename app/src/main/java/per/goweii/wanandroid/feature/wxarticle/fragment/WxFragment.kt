@@ -3,11 +3,11 @@ package per.goweii.wanandroid.feature.wxarticle.fragment
 import android.os.Bundle
 import androidx.fragment.app.viewModels
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
-import per.goweii.refactory.base.BaseBindingFragment
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.domain.model.wan.ChapterModel
-import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.wanandroid.base.BaseBindingFragment
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.domain.model.wan.ChapterModel
+import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.Config
 import per.goweii.wanandroid.core.adapter.MultiFragmentPagerAdapter

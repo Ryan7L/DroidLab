@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.main.activity
 
 import android.os.Bundle
-import per.goweii.refactory.base.BaseBindingActivity
+import per.goweii.wanandroid.base.BaseBindingActivity
 import per.goweii.wanandroid.databinding.ActivityArticleListBinding
 import per.goweii.wanandroid.feature.main.model.ChapterBean
 

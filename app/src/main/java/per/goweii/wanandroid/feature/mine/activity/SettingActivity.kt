@@ -5,13 +5,13 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
-import per.goweii.refactory.ext.collectWhenStarted
-import per.goweii.refactory.web.policy.HostInterceptUtils
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.web.policy.HostInterceptUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.Constant
 import per.goweii.wanandroid.core.ai.AiProvider
@@ -31,7 +31,7 @@ import per.goweii.wanandroid.utils.SettingUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
 /**
- * 系统设置页（Kotlin + MVVM + [per.goweii.refactory.auth.AuthManager.logout]）。
+ * 系统设置页（Kotlin + MVVM + [per.goweii.wanandroid.auth.AuthManager.logout]）。
  */
 class SettingActivity :
     BaseBindingActivity<ActivitySettingBinding>(ActivitySettingBinding::inflate) {
@@ -153,7 +153,7 @@ class SettingActivity :
 
     private fun updateThemeModeUi() {
         val resId = when (SettingUtils.getInstance().themeMode) {
-            SettingUtils.ThemeMode.FOLLOW_SYSTEM -> R.string.follow_the_system
+            SettingUtils.ThemeMode.FOLLOW_SYSTEM, null -> R.string.follow_the_system
             SettingUtils.ThemeMode.LIGHT -> R.string.light_mode
             SettingUtils.ThemeMode.DARK -> R.string.dark_mode
         }

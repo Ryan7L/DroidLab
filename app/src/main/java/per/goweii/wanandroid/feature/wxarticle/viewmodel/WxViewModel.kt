@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.WxArticleRepository
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.WxArticleRepository
+import per.goweii.wanandroid.result.AppResult
 
 /**
  * 公众号容器页 ViewModel：管理公众号分类列表与子 Tab 置顶信号（替代旧 `ScrollTopEvent`）。

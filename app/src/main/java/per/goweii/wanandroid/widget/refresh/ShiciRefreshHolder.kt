@@ -5,8 +5,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import per.goweii.refactory.data.repository.PoetryRepository
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.data.repository.PoetryRepository
+import per.goweii.wanandroid.result.AppResult
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 

@@ -3,13 +3,13 @@ package per.goweii.wanandroid.utils
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.core.net.toUri
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.domain.passcode.Passcode
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.domain.passcode.Passcode
 import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.core.util.Utils
 
 /**
- * 剪贴板链接与口令识别处理器（Kotlin + [per.goweii.refactory.domain.passcode.PasscodeParser]）。
+ * 剪贴板链接与口令识别处理器（Kotlin + [per.goweii.wanandroid.domain.passcode.PasscodeParser]）。
  */
 class CopiedTextProcessor private constructor() {
 

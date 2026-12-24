@@ -11,7 +11,7 @@ import coil3.request.error
 import coil3.request.placeholder
 import coil3.request.transformations
 import coil3.transform.RoundedCornersTransformation
-import per.goweii.refactory.image.CoilBlurTransformation
+import per.goweii.wanandroid.image.CoilBlurTransformation
 import per.goweii.wanandroid.R
 
 /**

@@ -12,10 +12,10 @@ import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.isInvisible
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.EditTextUtils

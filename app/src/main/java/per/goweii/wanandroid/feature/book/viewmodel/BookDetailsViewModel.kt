@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
-import per.goweii.refactory.base.BaseViewModel
-import per.goweii.refactory.data.repository.ReadRecordRepository
-import per.goweii.refactory.data.repository.TutorialRepository
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.result.AppResult
+import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.data.repository.ReadRecordRepository
+import per.goweii.wanandroid.data.repository.TutorialRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.result.AppResult
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
 
 /**

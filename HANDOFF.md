@@ -3,7 +3,9 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 6 — Step 6.2（包名统一收口 & D 类工具类 Kotlin 扩展化）**（Phase 0 ~ Phase 5 与 Step 6.1 退役框架/依赖清除已全部完成并通过 22 个测试类 / 93 个用例 + 真机 Coil 3 实测验证）
+> **当前接手起点**：**Phase 6 — Step 6.2 剩余部分（D 类工具类 Kotlin 扩展化）**（包名统一收口与源码弃用清理已完成；Phase 0 ~ Phase 5 与 Step 6.1 已全部完成，当前 `:app:testPerDebugUnitTest` 103 个用例全绿）
+>
+> **包名收口说明**：自 Step 6.2 起，原 `per.goweii.refactory.*` 底座已按同名子包全量并入 `per.goweii.wanandroid.*`（单一包层级）。下文历史步骤中出现的 `refactory` 路径均对应当前 `wanandroid` 同名子包（如 `refactory.data.repository` → `wanandroid.data.repository`）。
 
 ---
 
@@ -26,9 +28,10 @@
 | **Phase 4 — Step 4.15 `feature/main` 批次 C** | ✅ 已完成 | 工作区已验收通过（`SplashActivity` / `RouterActivity` / `InstallApkActivity` / `BringToFrontActivity` / `ScanActivity` (`PickVisualMedia`) / `ApkDownloader` + `DownloadDialog`（OkHttp 协程替代 `RxDownload`）/ `WebDialog` 协程解耦；删除 23 个旧文件含 `ReadLaterExecutor`/`DbExecutor`/`ArticleAdapter`/`SmartRefreshUtils`/`RvConfigUtils`/`PictureSelector` 及 5 个空目录，**Phase 4 全量收官**） |
 | **Phase 5**（Glide → Coil 3 独立专场） | ✅ 已完成 | 工作区已验收通过：接入 Coil `3.6.3`（`coil` + `coil-network-okhttp` + `coil-gif`）与 `CoilInitializer`（共享 `RetrofitClient.getSharedOkHttpClient()` + 全局 `.allowHardware(false)` 解决软画布兼容闪退），迁移全部 9 处图片调用并彻底删除 `core/glide/`、`ImageLoader.java` 及 3 项 Glide 依赖；真机实测（启动、模糊弹窗、首页 Banner/列表、关于作者头像与全屏高斯模糊）通过 |
 | **Phase 6 — Step 6.1**（清除退役框架与 6 项旧依赖） | ✅ 已完成 | 工作区已验收通过：彻底删除 `core/mvp`/`core/surface`/旧 `BaseActivity`~`BaseEntity`/旧 `data/remote`/`MainRequest`/`event/`/`LegacyEventBridge`；`ShiciRefreshHolder`/`RecommendManager`/`ListDialog`/`UserUtils`/`AiClient`/`ConfigUtils`/`SettingUtils` 全面切至新架构；移除 `rxhttp`/`bravh`/`eventbus`/`gson`/`lazyfragment`/`disklrucache` |
-| **Phase 6 — Step 6.2 ~ 6.4**（包名收口/D 类工具/去 Jetifier） | ⏳ 下一步起点 | 统一 `per.goweii.refactory.*` 与 `per.goweii.wanandroid.*` 包层级、清理弃用告警、按需治理老旧 UI 库 |
+| **Phase 6 — Step 6.2 包名收口 + 弃用清理** | ✅ 已完成 | 原 `per.goweii.refactory.*`（173 主源码 + 8 测试）全量并入 `per.goweii.wanandroid.*` 同名子包，重写全部引用与 Manifest 注册；Kotlin/Java 弃用告警清零；修复 `ArticleCollectStoreTest` 总线隔离；103 单测全绿 + `compilePerDebugAndroidTestKotlin` 通过 |
+| **Phase 6 — Step 6.2 D 类工具 / 6.3 / 6.4** | ⏳ 下一步起点 | D 类稳定纯函数工具类整理为 Kotlin 扩展；按需治理老旧 UI 库与去 Jetifier；补齐核心单测 |
 
-> **提示**：Phase 0 ~ Phase 4（含 Wave 3）均已提交 Git；当前工作区包含已通过全量单测与真机验证的 **Step 6.1（清除退役框架与依赖）+ Phase 5（Glide → Coil 3 迁移）** 改动（未 commit）。建议用户提交 commit 后进入 **Step 6.2（包名统一收口 & D 类工具类 Kotlin 扩展化）**。
+> **提示**：Phase 0 ~ Phase 5、Step 6.1 及 Step 6.2 的包名收口与弃用清理均已提交 Git。下一步进入 **Step 6.2 剩余部分（D 类稳定工具类 Kotlin 扩展化）**，随后可选推进 Step 6.3（老旧 UI 库治理 / 去 Jetifier）与 Step 6.4（补齐核心单测）。
 
 ---
 
@@ -46,7 +49,7 @@
    - PowerShell 5.1 不支持 `&&` / `||`，命令串联请用 `;` 并检查 `$LASTEXITCODE`。
 5. **已知非阻塞环境问题**：
    - `:web-core:testDebugUnitTest` 中的 `ReaderRequestGuardTest` 使用 Robolectric 4.18.1，在 `compileSdk = 37` 下会报 `DefaultSdkProvider` 不支持 API 37；属已知环境限制，勿误判为业务回归。
-   - `:app:testPerDebugUnitTest` 当前全部 22 个测试类（93 个测试用例）均通过（0 失败）。
+   - `:app:testPerDebugUnitTest` 当前全部 103 个测试用例均通过（0 失败）；`:app:compilePerDebugAndroidTestKotlin` 亦通过。
 
 ---
 
@@ -55,9 +58,9 @@
 1. **视觉样式 100% 保持原版 DroidLab 风格**
    - 沿用现有 XML 布局、AppCompat 主题（`Theme.AppCompat.DayNight.NoActionBar`）、5 套皮肤语义色（`?attr/color*`）、`ShiciRefreshHeader`、`DroidLabRefreshFooter`、`MultiStateUtils`、`ToastMaker`、`TitleBar` / `MagicIndicator`。
    - **禁止**引入 Material 3 专属控件/主题色替换现有页面外观，**不要**照搬 `F:\AndroidProj\WanAndroid` 的 Material 3 视觉改版。
-2. **新迁移模块 100% 使用新架构链路（`per.goweii.refactory.*`）**
+2. **新迁移模块 100% 使用新架构链路（`per.goweii.wanandroid.*`，原 `refactory` 底座已并入）**
    - **网络**：OkHttp 5 + Retrofit 3 + 协程 `suspend`（`WanApi.kt` / `TrendingApi.kt` / `PoetryApi.kt` / `DeveloperApi.kt`），严禁新代码再依赖旧 `WanApi.java`、`BaseRequest.java`、`RxHttp`、`RxJava`。
-   - **序列化与模型**：使用 `@Serializable` DTO（`per.goweii.refactory.data.remote.dto.*`）+ `WanMappers.kt` 映射为纯 Kotlin Domain Model（`per.goweii.refactory.domain.model.*`），严禁新代码再使用 `Gson` 或旧 `BaseBean` / `ArticleBean` / `ChapterBean`。
+   - **序列化与模型**：使用 `@Serializable` DTO（`per.goweii.wanandroid.data.remote.dto.*`）+ `WanMappers.kt` 映射为纯 Kotlin Domain Model（`per.goweii.wanandroid.domain.model.*`），严禁新代码再使用 `Gson` 或旧 `BaseBean` / `ArticleBean` / `ChapterBean`。
    - **通信与状态**：统一使用 `StateFlow` + `Channel`/`SharedFlow` + `AppEventBus`，严禁在新迁移模块中保留 GreenRobot `EventBus`（`CollectionEvent` / `LoginEvent` / `ScrollTopEvent`）。
    - **依赖注入**：统一注册到 `AppContainer.kt`，通过 `appContainer` + `viewModelFactory { ... }` 注入 ViewModel，不引入 Hilt/Dagger/Koin。
    - **暂不补离线磁盘 JSON 缓存**：用户已明确确认，列表页直接走新版 Repository + ViewModel 内存状态即可。
@@ -86,17 +89,17 @@
 
 | 类别 | 路径 | 用途与注意点 |
 |---|---|---|
-| **DI 容器** | `app/src/main/java/per/goweii/refactory/di/AppContainer.kt` | 新增 Repository 统一注册于此；Fragment/Activity 用 `appContainer` + `viewModelFactory { ... }` |
-| **通用页面四态** | `app/src/main/java/per/goweii/refactory/ui/state/PageViewState.kt` | `LOADING / CONTENT / EMPTY / ERROR`，驱动 `MultiStateUtils` |
-| **通用分页 VM 基类** | `app/src/main/java/per/goweii/refactory/ui/viewmodel/PagedArticleViewModel.kt` | 同时支持 0-based（`firstPage = 0`）与 1-based（`firstPage = 1`），统一用 `nextPage = page.curPage + firstPage`；内置刷新取消加载更多、收藏并发防抖与失败回滚、`AppEventBus` 跨页同步 |
-| **公共文章适配器** | `app/src/main/java/per/goweii/refactory/ui/adapter/ArticleListAdapter.kt` | BRVAH 4 + `rv_item_article.xml` + `CollectPayload` 局部刷新；直接复用于所有标准文章列表 |
-| **通用 VB ViewHolder** | `app/src/main/java/per/goweii/refactory/ui/adapter/ViewBindingViewHolder.kt` | 所有 BRVAH 4 自定义 Adapter 统一使用 |
-| **Activity/Fragment 基类** | `per.goweii.refactory.base.BaseBindingActivity` / `BaseBindingFragment` | `initView` / `observeState` / `loadData` / `applyInsets` 标准生命周期钩子 |
-| **生命周期流收集** | `per.goweii.refactory.ext.FlowExt.kt` | `collectWhenStarted` / `collectLatestWhenStarted` |
-| **Web 与阅读引擎** | `per.goweii.refactory.web.*`（`policy` / `reader` / `reader/discussion` / `reader/rules` / `reader/site` / `state` / `theme`） | 旧 `core/web` 已彻底删除；`WebContainer` 已迁至 `per.goweii.wanandroid.widget.WebContainer` |
-| **图片加载引擎** | `per.goweii.refactory.image.*` + `CoilInitializer` | Coil `3.6.3`（共享 OkHttp + `ImageProgressInterceptor` + `CoilBlurTransformation` + `CoilScaleDownTransformation` + `CoilImageLoaderHelper`，全局 `allowHardware(false)`）；`utils/ImageLoader.kt` 提供统一门面 |
+| **DI 容器** | `app/src/main/java/per/goweii/wanandroid/di/AppContainer.kt` | 新增 Repository 统一注册于此；Fragment/Activity 用 `appContainer` + `viewModelFactory { ... }` |
+| **通用页面四态** | `app/src/main/java/per/goweii/wanandroid/ui/state/PageViewState.kt` | `LOADING / CONTENT / EMPTY / ERROR`，驱动 `MultiStateUtils` |
+| **通用分页 VM 基类** | `app/src/main/java/per/goweii/wanandroid/ui/viewmodel/PagedArticleViewModel.kt` | 同时支持 0-based（`firstPage = 0`）与 1-based（`firstPage = 1`），统一用 `nextPage = page.curPage + firstPage`；内置刷新取消加载更多、收藏并发防抖与失败回滚、`AppEventBus` 跨页同步 |
+| **公共文章适配器** | `app/src/main/java/per/goweii/wanandroid/ui/adapter/ArticleListAdapter.kt` | BRVAH 4 + `rv_item_article.xml` + `CollectPayload` 局部刷新；直接复用于所有标准文章列表 |
+| **通用 VB ViewHolder** | `app/src/main/java/per/goweii/wanandroid/ui/adapter/ViewBindingViewHolder.kt` | 所有 BRVAH 4 自定义 Adapter 统一使用 |
+| **Activity/Fragment 基类** | `per.goweii.wanandroid.base.BaseBindingActivity` / `BaseBindingFragment` | `initView` / `observeState` / `loadData` / `applyInsets` 标准生命周期钩子 |
+| **生命周期流收集** | `per.goweii.wanandroid.ext.FlowExt.kt` | `collectWhenStarted` / `collectLatestWhenStarted` |
+| **Web 与阅读引擎** | `per.goweii.wanandroid.web.*`（`policy` / `reader` / `reader/discussion` / `reader/rules` / `reader/site` / `state` / `theme`） | 旧 `core/web` 已彻底删除；`WebContainer` 已迁至 `per.goweii.wanandroid.widget.WebContainer` |
+| **图片加载引擎** | `per.goweii.wanandroid.image.*` + `CoilInitializer` | Coil `3.6.3`（共享 OkHttp + `ImageProgressInterceptor` + `CoilBlurTransformation` + `CoilScaleDownTransformation` + `CoilImageLoaderHelper`，全局 `allowHardware(false)`）；`utils/ImageLoader.kt` 提供统一门面 |
 
-### 4.2 已有 Repository（`per.goweii.refactory.data.repository`）
+### 4.2 已有 Repository（`per.goweii.wanandroid.data.repository`）
 - `ArticleRepository`（问答、文章/站外网址收藏）
 - `HomeRepository`（首页文章、置顶、Banner、热词、常用网站等 — **Step 4.8 直接复用**）
 - `MineRepository`（个人资料、积分、收藏列表等 — **Step 4.9/4.10 直接复用**）
@@ -133,7 +136,8 @@
 ### Phase 5 & Phase 6
 - ~~**Phase 5**~~：✅ 已完成（Glide → Coil `3.6.3` 迁移完毕，新增 `per.goweii.refactory.image.*` 与 `CoilInitializer`，全局 `allowHardware(false)` 解决软画布兼容问题，删除 `core/glide/` 及 3 项 Glide 依赖，真机冒烟与 22 suites / 93 tests 全绿）。
 - ~~**Phase 6 — Step 6.1**~~：✅ 已完成（旧 MVP/RxHttp/EventBus/Gson/BRVAH 2/LazyFragment/DiskLruCache 及 `LegacyEventBridge` 全部清除完毕）。
-- **Phase 6 — Step 6.2 ~ 6.4**：统一 `per.goweii.refactory.*` 与 `per.goweii.wanandroid.*` 包结构、清理弃用 API 告警、按需治理老旧 UI 库与去 Jetifier。
+- ~~**Phase 6 — Step 6.2 包名收口 + 弃用清理**~~：✅ 已完成（`refactory` 全量并入 `wanandroid` 同名子包，Kotlin/Java 弃用告警清零）。
+- **Phase 6 — Step 6.2 D 类工具 / 6.3 / 6.4**：D 类稳定纯函数工具类整理为 Kotlin 扩展；按需治理老旧 UI 库与去 Jetifier；补齐核心单测。
 
 ---
 
@@ -141,6 +145,6 @@
 
 1. **读文档**：先通读本文件与 [REFACTORING_PLAN.md](./REFACTORING_PLAN.md)，并跑一次 `git status --short` 确认工作区状态。
 2. **定边界**：读取目标 Step 模块下全部现有文件 + 布局 XML + 全仓外部引用（`Select-String`），确认是否有 Java 调用方需要 `@JvmStatic` 兼容。
-3. **写新代码**：复用 `per.goweii.refactory.*`（Repository → `AppContainer` → ViewModel/UiState → BRVAH 4 Adapter → `BaseBindingFragment`/`BaseBindingActivity`），严格保持原 XML 样式与视觉一致。
+3. **写新代码**：复用 `per.goweii.wanandroid.*` 新架构底座（Repository → `AppContainer` → ViewModel/UiState → BRVAH 4 Adapter → `BaseBindingFragment`/`BaseBindingActivity`），严格保持原 XML 样式与视觉一致。
 4. **清旧资产**：删除该模块旧 Java 文件 → **删除变空的子目录** → 清理 `WanApi.java` / `WanCache.java` 中已无引用的旧项 → 补齐 JVM 单元测试 → 更新 `REFACTORING_PLAN.md`。
 5. **单风味验收**：运行 `$env:JAVA_HOME="D:\JDK17"; .\gradlew.bat :app:testPerDebugUnitTest --console=plain`，确认编译与全部单测通过后再向用户汇报。

@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
-import per.goweii.refactory.base.BaseBindingActivity
+import per.goweii.wanandroid.base.BaseBindingActivity
 import per.goweii.wanandroid.databinding.ActivityOpenBinding
 import per.goweii.wanandroid.feature.mine.adapter.OpenAdapter
 import per.goweii.wanandroid.feature.mine.adapter.OpenProjectItem

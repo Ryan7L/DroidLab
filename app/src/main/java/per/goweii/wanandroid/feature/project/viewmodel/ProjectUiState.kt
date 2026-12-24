@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.feature.project.viewmodel
 
-import per.goweii.refactory.domain.model.wan.ChapterModel
+import per.goweii.wanandroid.domain.model.wan.ChapterModel
 
 /**
  * 项目容器页 UI 状态快照。

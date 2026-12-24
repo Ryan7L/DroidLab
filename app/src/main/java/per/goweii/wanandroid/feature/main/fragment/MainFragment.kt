@@ -4,10 +4,10 @@ import android.os.Bundle
 import android.widget.FrameLayout
 import androidx.core.view.updateLayoutParams
 import androidx.viewpager.widget.ViewPager
-import per.goweii.refactory.base.BaseBindingFragment
-import per.goweii.refactory.event.AppEvent
-import per.goweii.refactory.event.AppEventBus
-import per.goweii.refactory.ext.collectWhenStarted
+import per.goweii.wanandroid.base.BaseBindingFragment
+import per.goweii.wanandroid.event.AppEvent
+import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.adapter.TabFragmentPagerAdapter
 import per.goweii.wanandroid.databinding.FragmentMainBinding

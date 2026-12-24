@@ -8,11 +8,11 @@ import android.view.View
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import per.goweii.refactory.base.BaseBindingDialogFragment
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.download.ApkDownloader
-import per.goweii.refactory.download.DownloadState
-import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.download.ApkDownloader
+import per.goweii.wanandroid.download.DownloadState
+import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker

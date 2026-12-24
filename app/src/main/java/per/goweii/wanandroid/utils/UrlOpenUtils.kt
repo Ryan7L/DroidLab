@@ -2,7 +2,7 @@ package per.goweii.wanandroid.utils
 
 import android.content.Context
 import androidx.core.net.toUri
-import per.goweii.refactory.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.feature.reader.ReaderActivity
 import per.goweii.wanandroid.feature.web.WebActivity
 import per.goweii.wanandroid.feature.main.model.ArticleBean

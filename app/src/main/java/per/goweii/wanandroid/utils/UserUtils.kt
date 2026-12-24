@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.utils
 
 import android.content.Context
-import per.goweii.refactory.auth.AuthManager
+import per.goweii.wanandroid.auth.AuthManager
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 
 /**

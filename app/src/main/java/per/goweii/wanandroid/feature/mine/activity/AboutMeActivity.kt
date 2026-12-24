@@ -12,13 +12,13 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.viewModels
 import com.daimajia.swipe.SwipeLayout
-import per.goweii.refactory.base.BaseBindingActivity
-import per.goweii.refactory.data.remote.dto.developer.DeveloperInfoDto
-import per.goweii.refactory.di.appContainer
-import per.goweii.refactory.di.viewModelFactory
-import per.goweii.refactory.domain.passcode.PasscodeType
-import per.goweii.refactory.ext.collectWhenStarted
-import per.goweii.refactory.image.CoilImageLoaderHelper
+import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.data.remote.dto.developer.DeveloperInfoDto
+import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.domain.passcode.PasscodeType
+import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
@@ -36,7 +36,7 @@ import per.goweii.wanandroid.utils.ImageLoader
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
 /**
- * 关于作者页面（MVVM + [per.goweii.refactory.data.repository.DeveloperConfigRepository]）。
+ * 关于作者页面（MVVM + [per.goweii.wanandroid.data.repository.DeveloperConfigRepository]）。
  */
 class AboutMeActivity :
     BaseBindingActivity<ActivityAboutMeBinding>(ActivityAboutMeBinding::inflate) {

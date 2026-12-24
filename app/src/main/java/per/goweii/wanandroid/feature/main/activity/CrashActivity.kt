@@ -7,11 +7,12 @@ import android.os.Bundle
 import android.os.Process
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.system.exitProcess
 import per.goweii.ponyo.crash.Crash
-import per.goweii.refactory.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ext.applySystemBarsPadding
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
@@ -47,7 +48,7 @@ class CrashActivity : AppCompatActivity() {
     }
 
     private fun showLog() {
-        val e = intent.getSerializableExtra("error") as Throwable
+        val e = IntentCompat.getSerializableExtra(intent, "error", Throwable::class.java) ?: return
         val stringWriter = StringWriter()
         val printWriter = PrintWriter(stringWriter)
         e.printStackTrace(printWriter)
@@ -57,11 +58,11 @@ class CrashActivity : AppCompatActivity() {
     private fun String.toDBC(): String {
         val c = this.toCharArray()
         for (i in c.indices) {
-            if (c[i].toInt() == 12288) {
+            if (c[i].code == 12288) {
                 c[i] = 32.toChar()
                 continue
             }
-            if (c[i].toInt() in 65281..65374) c[i] = (c[i] - 65248)
+            if (c[i].code in 65281..65374) c[i] = (c[i] - 65248)
         }
         return String(c)
     }

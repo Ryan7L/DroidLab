@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.knowledge.viewmodel
 
-import per.goweii.refactory.domain.model.wan.ChapterModel
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.domain.model.wan.ChapterModel
+import per.goweii.wanandroid.ui.state.PageViewState
 
 /**
  * 知识体系目录页 UI 状态快照。

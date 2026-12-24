@@ -7,8 +7,8 @@ import java.util.List;
 
 import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.core.ai.DeepSeek;
-import per.goweii.refactory.web.policy.HostInterceptUtils;
-import per.goweii.refactory.web.policy.HostRule;
+import per.goweii.wanandroid.web.policy.HostInterceptUtils;
+import per.goweii.wanandroid.web.policy.HostRule;
 import per.goweii.wanandroid.feature.explore.DailyNewsPlatform;
 import per.goweii.wanandroid.feature.mine.model.HostEntity;
 

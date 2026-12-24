@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.main.fragment
 
 import android.os.Bundle
-import per.goweii.refactory.base.BaseBindingFragment
+import per.goweii.wanandroid.base.BaseBindingFragment
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.Config
 import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter

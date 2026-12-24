@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.wxarticle.viewmodel
 
-import per.goweii.refactory.domain.model.wan.ArticleModel
-import per.goweii.refactory.ui.state.PageViewState
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.ui.state.PageViewState
 
 /**
  * 公众号文章分页列表 UI 状态快照。

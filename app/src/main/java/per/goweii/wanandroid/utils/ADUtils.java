@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.utils;
 
-import java.util.Date;
+import java.util.Calendar;
 
 import per.goweii.wanandroid.core.util.SPUtils;
 import per.goweii.wanandroid.feature.main.model.AdvertBean;
@@ -53,15 +53,17 @@ public class ADUtils {
         if (currTime - showTime > 24 * 60 * 60 * 1000L) {
             return false;
         }
-        Date currDate = new Date(currTime);
-        Date showDate = new Date(showTime);
-        if (currDate.getYear() != showDate.getYear()) {
+        Calendar currCal = Calendar.getInstance();
+        currCal.setTimeInMillis(currTime);
+        Calendar showCal = Calendar.getInstance();
+        showCal.setTimeInMillis(showTime);
+        if (currCal.get(Calendar.YEAR) != showCal.get(Calendar.YEAR)) {
             return false;
         }
-        if (currDate.getMonth() != showDate.getMonth()) {
+        if (currCal.get(Calendar.MONTH) != showCal.get(Calendar.MONTH)) {
             return false;
         }
-        if (currDate.getDay() != showDate.getDay()) {
+        if (currCal.get(Calendar.DAY_OF_MONTH) != showCal.get(Calendar.DAY_OF_MONTH)) {
             return false;
         }
         return true;

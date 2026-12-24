@@ -11,7 +11,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
-import per.goweii.refactory.runtime.ActivityStackManager
+import per.goweii.wanandroid.runtime.ActivityStackManager
 import per.goweii.wanandroid.R
 import java.lang.ref.WeakReference
 

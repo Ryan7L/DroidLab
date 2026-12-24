@@ -1,10 +1,10 @@
 package per.goweii.wanandroid.utils;
 
 import android.content.Context;
-import android.text.Html;
 import android.util.TypedValue;
 import android.view.View;
 
+import androidx.core.text.HtmlCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
@@ -48,7 +48,7 @@ public class MagicIndicatorUtils {
             @Override
             public IPagerTitleView getTitleView(Context context, final int index) {
                 SimplePagerTitleView simplePagerTitleView = new SimplePagerTitleView(context);
-                simplePagerTitleView.setText(Html.fromHtml(adapter.getPageTitle(index).toString()));
+                simplePagerTitleView.setText(HtmlCompat.fromHtml(adapter.getPageTitle(index).toString(), HtmlCompat.FROM_HTML_MODE_LEGACY));
                 simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.getDimens(R.dimen.action_bar_text_size));
                 simplePagerTitleView.setSelectedColor(ThemeResources.themeColor(context, R.attr.colorHeaderContent));
                 simplePagerTitleView.setNormalColor(ThemeResources.themeColor(context, R.attr.colorHeaderContentMuted));
@@ -94,7 +94,7 @@ public class MagicIndicatorUtils {
             @Override
             public IPagerTitleView getTitleView(Context context, final int index) {
                 SimplePagerTitleView simplePagerTitleView = new SimplePagerTitleView(context);
-                simplePagerTitleView.setText(Html.fromHtml(adapter.getPageTitle(index).toString()));
+                simplePagerTitleView.setText(HtmlCompat.fromHtml(adapter.getPageTitle(index).toString(), HtmlCompat.FROM_HTML_MODE_LEGACY));
                 simplePagerTitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ResUtils.getDimens(R.dimen.action_bar_title_size));
                 simplePagerTitleView.setSelectedColor(ThemeResources.themeColor(context, R.attr.colorHeaderContent));
                 simplePagerTitleView.setNormalColor(ThemeResources.themeColor(context, R.attr.colorHeaderContentMuted));

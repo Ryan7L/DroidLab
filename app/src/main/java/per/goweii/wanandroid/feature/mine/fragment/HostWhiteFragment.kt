@@ -3,7 +3,7 @@ package per.goweii.wanandroid.feature.mine.fragment
 import android.os.Bundle
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
-import per.goweii.refactory.base.BaseBindingFragment
+import per.goweii.wanandroid.base.BaseBindingFragment
 import per.goweii.wanandroid.databinding.FragmentHostInterruptBinding
 import per.goweii.wanandroid.feature.mine.adapter.HostInterruptAdapter
 import per.goweii.wanandroid.feature.mine.adapter.HostInterruptFooterAdapter

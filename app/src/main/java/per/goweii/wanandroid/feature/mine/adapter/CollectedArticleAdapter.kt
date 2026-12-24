@@ -5,10 +5,10 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.refactory.domain.model.wan.CollectedArticleModel
-import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
-import per.goweii.refactory.ui.adapter.bindArticleCard
-import per.goweii.refactory.ui.adapter.bindArticleCardCollection
+import per.goweii.wanandroid.domain.model.wan.CollectedArticleModel
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.ui.adapter.bindArticleCard
+import per.goweii.wanandroid.ui.adapter.bindArticleCardCollection
 import per.goweii.wanandroid.databinding.RvItemArticleBinding
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
