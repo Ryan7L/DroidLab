@@ -13,9 +13,10 @@ import per.goweii.wanandroid.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.common.Constant
-import per.goweii.wanandroid.common.WanApp
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.DialogPrivacyPolicyBinding
+import per.goweii.wanandroid.runtime.ActivityStackManager
+import per.goweii.wanandroid.runtime.ProcessManager
 import per.goweii.wanandroid.utils.GuideSPUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
@@ -72,7 +73,8 @@ class PrivacyPolicyDialog :
         }
         binding.dialogPrivacyPolicyTvNo.setOnClickListener {
             dismissAllowingStateLoss()
-            WanApp.exitApp()
+            ActivityStackManager.finishAll()
+            ProcessManager.killCurrentProcess()
         }
     }
 

@@ -27,7 +27,7 @@ import per.goweii.wanandroid.event.AppEventBus
 import per.goweii.wanandroid.ext.applySystemBarsPadding
 import per.goweii.wanandroid.ext.collectWhenStarted
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.common.WanApp
+import per.goweii.wanandroid.runtime.ActivityStackManager
 import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.theme.LauncherIconManager
@@ -223,7 +223,7 @@ open class MainActivity :
         }
         ConfigUtils.getInstance().setConfig(legacyConfig)
         if (oldSkin != SkinManager.current()) {
-            WanApp.recreate()
+            ActivityStackManager.recreateAll()
         }
     }
 

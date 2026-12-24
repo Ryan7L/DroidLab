@@ -537,6 +537,24 @@ object ActivityStackManager {
         AppLogger.d("recreateAll → all activities recreated.", tag = TAG)
     }
 
+    /**
+     * 重建栈中所有未关闭的 Activity，跳过 [excluded] 指定的类型（含子类）。
+     * 用于全局换肤等需要保留过渡页（如 RecreateAnimActivity）不被重建的场景。
+     */
+    @Synchronized
+    fun recreateAllExcept(vararg excluded: Class<out Activity>) {
+        activityStack.forEach { ref ->
+            val activity = ref.get() ?: return@forEach
+            if (activity.isFinishing) return@forEach
+            if (excluded.any { it.isInstance(activity) }) return@forEach
+            activity.recreate()
+        }
+        AppLogger.d(
+            "recreateAllExcept → activities recreated (excluded=${excluded.joinToString { it.simpleName }}).",
+            tag = TAG,
+        )
+    }
+
     /** 仅重建当前栈顶 Activity。 */
     fun recreateTop() {
         topActivity?.takeIf { !it.isFinishing }?.recreate()

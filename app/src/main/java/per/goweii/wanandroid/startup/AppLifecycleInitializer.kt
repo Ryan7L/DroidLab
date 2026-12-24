@@ -8,11 +8,8 @@ import per.goweii.wanandroid.log.AppLogger
 import per.goweii.wanandroid.runtime.ActivityStackManager
 import per.goweii.wanandroid.runtime.AppManager
 import per.goweii.wanandroid.runtime.ProcessManager
-import per.goweii.wanandroid.core.CoreInit
-import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.utils.GrayFilterHelper
-import per.goweii.wanandroid.utils.UserUtils
 
 /**
  * 应用前后台监听（[AppManager]）、Activity 栈管理（[ActivityStackManager]）与主题初始化器。
@@ -33,11 +30,6 @@ class AppLifecycleInitializer : Initializer<Unit> {
         if (ProcessManager.isMainProcess(application)) {
             ThemeModeManager.applyMode(application)
             GrayFilterHelper.attach(application)
-            CoreInit.getInstance().setThemeInitializer(SkinManager::applyTo)
-            CoreInit.getInstance().onGoLoginCallback =
-                per.goweii.wanandroid.core.util.listener.SimpleCallback { activity ->
-                    UserUtils.getInstance().doIfLogin(activity)
-                }
         }
         AppLogger.d("AppLifecycleInitializer completed", tag = TAG)
     }

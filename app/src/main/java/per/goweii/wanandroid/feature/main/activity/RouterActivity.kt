@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import per.goweii.wanandroid.base.BaseActivity
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
-import per.goweii.wanandroid.common.WanApp
+import per.goweii.wanandroid.runtime.ActivityStackManager
 import per.goweii.wanandroid.core.util.LogUtils
 import per.goweii.wanandroid.utils.UrlOpenUtils
 
@@ -25,7 +25,7 @@ class RouterActivity : BaseActivity(), SwipeBackAbility.Direction {
     override fun swipeBackDirection(): Int = 0
 
     override fun initView(savedInstanceState: Bundle?) {
-        val mainActivity = WanApp.findActivity(MainActivity::class.java)
+        val mainActivity = ActivityStackManager.findActivity<MainActivity>()
         LogUtils.i(TAG, "findActivity=$mainActivity")
         if (mainActivity == null) {
             LogUtils.i(TAG, "start MainActivity")
@@ -39,7 +39,7 @@ class RouterActivity : BaseActivity(), SwipeBackAbility.Direction {
 
     private fun waitForMainAndRoute() {
         lifecycleScope.launch {
-            while (isActive && WanApp.findActivity(MainActivity::class.java) == null) {
+            while (isActive && ActivityStackManager.findActivity<MainActivity>() == null) {
                 delay(100L)
             }
             if (!isFinishing && !isDestroyed) {

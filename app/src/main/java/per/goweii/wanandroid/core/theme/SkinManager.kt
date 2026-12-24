@@ -1,8 +1,8 @@
 package per.goweii.wanandroid.core.theme
 
 import android.app.Activity
-import per.goweii.wanandroid.common.WanApp
 import per.goweii.wanandroid.core.recreate_anim.RecreateAnimActivity
+import per.goweii.wanandroid.runtime.ActivityStackManager
 import per.goweii.wanandroid.utils.ConfigUtils
 import per.goweii.wanandroid.utils.SettingUtils
 
@@ -24,7 +24,7 @@ object SkinManager {
 
     @JvmStatic
     fun recreateActivities() {
-        WanApp.recreateExcept(RecreateAnimActivity::class.java)
+        ActivityStackManager.recreateAllExcept(RecreateAnimActivity::class.java)
     }
 
     fun applyTo(activity: Activity) {

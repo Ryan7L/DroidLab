@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import per.goweii.wanandroid.base.BaseActivity
-import per.goweii.wanandroid.common.WanApp
+import per.goweii.wanandroid.runtime.ActivityStackManager
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.theme.LauncherIconManager
 import per.goweii.wanandroid.core.theme.Skin
@@ -50,7 +50,7 @@ class InstallApkActivity : BaseActivity() {
                 LogUtils.d("LauncherIconManager", "installApk")
                 LauncherIconManager.installationPending = true
                 if (!LauncherIconManager.isDefault(applicationContext)) {
-                    WanApp.finishAllActivity()
+                    ActivityStackManager.finishAll()
                     LauncherIconManager.update(applicationContext, Skin.DEFAULT)
                     start(this@InstallApkActivity, file)
                 } else {
