@@ -12,10 +12,10 @@ import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.isInvisible
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.EditTextUtils
@@ -25,7 +25,7 @@ import per.goweii.wanandroid.feature.home.fragment.SearchHistoryFragment
 import per.goweii.wanandroid.feature.home.fragment.SearchResultFragment
 import per.goweii.wanandroid.feature.home.viewmodel.SearchCommand
 import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
-import per.goweii.wanandroid.utils.SettingUtils
+import per.goweii.wanandroid.core.config.SettingUtils
 
 /**
  * 文章搜索容器页（Kotlin + MVVM + OnBackPressedDispatcher，完整保留原版搜索顶栏与历史/结果切换交互）。

@@ -1,9 +1,9 @@
 package per.goweii.wanandroid.data.remote
 
-import per.goweii.wanandroid.network.ApiService
-import per.goweii.wanandroid.network.NetworkConfig
-import per.goweii.wanandroid.network.RetrofitClient
-import per.goweii.wanandroid.runtime.AppManager
+import per.goweii.wanandroid.core.network.ApiService
+import per.goweii.wanandroid.core.network.NetworkConfig
+import per.goweii.wanandroid.core.network.RetrofitClient
+import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.data.remote.api.DeveloperApi
 import per.goweii.wanandroid.data.remote.api.PoetryApi
 import per.goweii.wanandroid.data.remote.api.TrendingApi

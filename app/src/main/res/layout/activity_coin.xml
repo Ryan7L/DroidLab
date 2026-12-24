@@ -20,7 +20,7 @@
             android:tint="?attr/colorMineBlurOverlay"
             tools:ignore="UseAppTint" />
 
-        <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        <per.goweii.wanandroid.ui.widget.TopBarLayout
             android:id="@+id/top_bar"
             style="@style/Widget.DroidLab.TopBar"
             android:background="@android:color/transparent"
@@ -51,7 +51,7 @@
                     android:src="@drawable/ic_rank" />
             </LinearLayout>
 
-        </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+        </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tv_coin"

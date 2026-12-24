@@ -25,14 +25,14 @@ import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.ReadLaterRepository
 import per.goweii.wanandroid.data.repository.ReadRecordRepository
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.FlowEventBus
-import per.goweii.wanandroid.web.state.ArticleCollectStore
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.web.state.ArticleCollectStore
 import per.goweii.wanandroid.data.local.dao.ReadLaterDao
 import per.goweii.wanandroid.data.local.dao.ReadRecordDao
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
-import per.goweii.wanandroid.feature.article.ArticleActionDelegate
+import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
 import java.lang.reflect.Proxy
 
 @OptIn(ExperimentalCoroutinesApi::class)

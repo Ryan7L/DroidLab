@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="?attr/colorLoginBackground">
 
-    <per.goweii.wanandroid.widget.ParallaxStackLayout
+    <per.goweii.wanandroid.ui.widget.ParallaxStackLayout
         android:id="@+id/rl_input"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -42,7 +42,7 @@
             app:piv_basics="width"
             app:piv_percent="1" />
 
-        <per.goweii.wanandroid.widget.LogoAnimView
+        <per.goweii.wanandroid.ui.widget.LogoAnimView
             android:id="@+id/lav"
             android:layout_width="100dp"
             android:layout_height="100dp"
@@ -81,9 +81,9 @@
             android:overScrollMode="never"
             android:scrollbars="none" />
 
-    </per.goweii.wanandroid.widget.ParallaxStackLayout>
+    </per.goweii.wanandroid.ui.widget.ParallaxStackLayout>
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent"
@@ -95,6 +95,6 @@
             android:layout_marginStart="@dimen/basic_ui_action_bar_icon_margin"
             app:leftIcon="@drawable/ic_close" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
 </RelativeLayout>

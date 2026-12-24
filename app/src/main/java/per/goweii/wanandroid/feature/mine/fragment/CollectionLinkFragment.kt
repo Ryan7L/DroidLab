@@ -7,13 +7,13 @@ import androidx.recyclerview.widget.SimpleItemAnimator
 import androidx.viewpager.widget.ViewPager
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.databinding.FragmentCollectionLinkBinding
@@ -21,9 +21,9 @@ import per.goweii.wanandroid.feature.mine.adapter.CollectionLinkAdapter
 import per.goweii.wanandroid.feature.mine.dialog.EditCollectLinkDialog
 import per.goweii.wanandroid.feature.mine.viewmodel.CollectionLinkUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.CollectionLinkViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.util.RvScrollTopUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 我的收藏-网址列表 Fragment（Kotlin + MVVM + BRVAH 4 + 本地刷新）。

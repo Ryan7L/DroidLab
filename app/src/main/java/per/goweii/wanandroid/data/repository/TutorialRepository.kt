@@ -2,10 +2,10 @@ package per.goweii.wanandroid.data.repository
 
 import android.content.Context
 import androidx.core.content.edit
-import per.goweii.wanandroid.result.AppResult
-import per.goweii.wanandroid.network.NetworkConfig
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.runtime.AppManager
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.network.NetworkConfig
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.WanApi

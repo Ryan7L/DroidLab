@@ -4,9 +4,9 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
-import per.goweii.wanandroid.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.ext.applySystemBarsPadding
-import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.databinding.DialogWebGuideBinding
 
 /**

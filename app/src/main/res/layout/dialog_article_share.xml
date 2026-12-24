@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         app:srlEnablePureScrollMode="true">
 
-        <per.goweii.wanandroid.widget.ListenableNestedScrollView
+        <per.goweii.wanandroid.ui.widget.ListenableNestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
@@ -27,7 +27,7 @@
                 android:paddingTop="@dimen/margin_middle"
                 android:paddingBottom="170dp">
 
-                <per.goweii.wanandroid.core.ui.widget.MaxSizeFrameLayout
+                <per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout
                     android:id="@+id/dialog_article_share_fl_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -143,11 +143,11 @@
 
                     </RelativeLayout>
 
-                </per.goweii.wanandroid.core.ui.widget.MaxSizeFrameLayout>
+                </per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout>
 
             </LinearLayout>
 
-        </per.goweii.wanandroid.widget.ListenableNestedScrollView>
+        </per.goweii.wanandroid.ui.widget.ListenableNestedScrollView>
 
     </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 

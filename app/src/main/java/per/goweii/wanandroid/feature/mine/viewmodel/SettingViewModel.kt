@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import per.goweii.wanandroid.auth.AuthManager
-import per.goweii.wanandroid.base.BaseViewModel
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.auth.AuthManager
+import per.goweii.wanandroid.ui.base.BaseViewModel
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.util.file.CacheUtils
 
 data class SettingUiState(

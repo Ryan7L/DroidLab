@@ -2,8 +2,8 @@ package per.goweii.wanandroid.feature.main.dialog
 
 import android.content.Context
 import android.os.Bundle
-import per.goweii.wanandroid.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.databinding.DialogWebShareBinding
 
 /**

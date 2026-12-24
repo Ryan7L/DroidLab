@@ -9,16 +9,16 @@ import androidx.fragment.app.FragmentManager
 import com.github.chrisbanes.photoview.PhotoView
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
-import per.goweii.wanandroid.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
-import per.goweii.wanandroid.core.util.ext.gone
-import per.goweii.wanandroid.core.util.ext.visible
+import per.goweii.wanandroid.core.ext.gone
+import per.goweii.wanandroid.core.ext.visible
 import per.goweii.wanandroid.databinding.DialogImageMenuBinding
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 import kotlin.math.max
 
 /**

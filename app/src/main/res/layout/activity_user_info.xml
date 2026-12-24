@@ -14,7 +14,7 @@
         android:tint="?attr/colorMineBlurOverlay"
         tools:ignore="UseAppTint" />
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent"
@@ -25,7 +25,7 @@
             style="@style/Widget.DroidLab.TitleBar.Back"
             app:title="@string/personal_data" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
     <com.makeramen.roundedimageview.RoundedImageView
         android:id="@+id/civ_user_icon"

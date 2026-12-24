@@ -7,19 +7,19 @@ import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.ext.applySystemBarsPadding
-import per.goweii.wanandroid.ext.showSafely
-import per.goweii.wanandroid.result.AppResult
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.DialogWebBinding
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.feature.main.adapter.WebDialogPagerAdapter
-import per.goweii.wanandroid.feature.main.model.ArticleBean
-import per.goweii.wanandroid.utils.UserUtils
-import per.goweii.wanandroid.widget.CollectView
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.auth.UserUtils
+import per.goweii.wanandroid.ui.widget.CollectView
 
 /**
  * 站内网页快速预览弹窗（如积分规则弹窗；基于 [BaseBindingDialogFragment] + `:web-core`
@@ -30,8 +30,8 @@ class WebDialog :
 
     override val fullScreenEdgeToEdge: Boolean = true
 
-    private var topUrls: List<ArticleBean>? = null
-    private var urls: List<ArticleBean>? = null
+    private var topArticles: List<ArticleModel>? = null
+    private var articles: List<ArticleModel>? = null
     private var currPos: Int = 0
     private var singleTipMode: Boolean = false
     private var onPageChangedListener: OnPageChangedListener? = null
@@ -58,11 +58,11 @@ class WebDialog :
     }
 
     override fun initView(savedInstanceState: Bundle?) {
-        if (topUrls == null && urls == null) {
+        if (topArticles == null && articles == null) {
             dismissAllowingStateLoss()
             return
         }
-        val pagerAdapter = WebDialogPagerAdapter(requireActivity(), topUrls, urls)
+        val pagerAdapter = WebDialogPagerAdapter(requireActivity(), topArticles, articles)
         adapter = pagerAdapter
 
         binding.dialogWebIvClose.setOnClickListener {
@@ -76,37 +76,37 @@ class WebDialog :
             binding.dialogWebIvReadLater.visibility = View.VISIBLE
             binding.dialogWebCvCollect.visibility = View.VISIBLE
             binding.dialogWebIvReadLater.setOnClickListener {
-                val data = pagerAdapter.getArticleBean(binding.dialogWebVp.currentItem)
+                val data = pagerAdapter.getArticle(binding.dialogWebVp.currentItem)
                     ?: return@setOnClickListener
                 toggleReadLater(data)
             }
             binding.dialogWebCvCollect.setOnClickListener(CollectView.OnClickListener { v ->
-                val data = pagerAdapter.getArticleBean(binding.dialogWebVp.currentItem)
-                    ?: return@OnClickListener
-                toggleCollect(data, v, targetCollect = v.isChecked)
+                val pos = binding.dialogWebVp.currentItem
+                val data = pagerAdapter.getArticle(pos) ?: return@OnClickListener
+                toggleCollect(pos, data, v, targetCollect = v.isChecked)
             })
         }
 
         binding.dialogWebVp.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
-                val data = pagerAdapter.getArticleBean(position) ?: return
+                val data = pagerAdapter.getArticle(position) ?: return
                 binding.dialogWebCvCollect.setChecked(data.isCollect, true)
-                refreshReadLaterState(data.link)
+                refreshReadLaterState(data.url)
                 onPageChangedListener?.onPageChanged(position, data)
             }
         })
 
-        pagerAdapter.setOnDoubleClickListener { data ->
+        pagerAdapter.setOnDoubleClickListener { pos, data ->
             if (!singleTipMode) {
-                toggleCollect(data, binding.dialogWebCvCollect, targetCollect = true)
+                toggleCollect(pos, data, binding.dialogWebCvCollect, targetCollect = true)
             }
         }
 
         binding.dialogWebVp.adapter = pagerAdapter
         binding.dialogWebVp.currentItem = currPos
-        pagerAdapter.getArticleBean(currPos)?.let { data ->
+        pagerAdapter.getArticle(currPos)?.let { data ->
             binding.dialogWebCvCollect.setChecked(data.isCollect, false)
-            refreshReadLaterState(data.link)
+            refreshReadLaterState(data.url)
         }
     }
 
@@ -138,8 +138,8 @@ class WebDialog :
         }
     }
 
-    private fun toggleReadLater(data: ArticleBean) {
-        val link = data.link.orEmpty()
+    private fun toggleReadLater(data: ArticleModel) {
+        val link = data.url
         if (link.isBlank()) return
         val hostContext = context ?: return
         val repo = hostContext.appContainer.readLaterRepository
@@ -163,7 +163,7 @@ class WebDialog :
                 }
             } else {
                 try {
-                    repo.add(data.title.orEmpty(), link)
+                    repo.add(data.title, link)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Throwable) {
@@ -175,7 +175,7 @@ class WebDialog :
         }
     }
 
-    private fun toggleCollect(data: ArticleBean, collectView: CollectView, targetCollect: Boolean) {
+    private fun toggleCollect(pos: Int, data: ArticleModel, collectView: CollectView, targetCollect: Boolean) {
         val hostActivity = activity ?: return
         if (!UserUtils.getInstance().doIfLogin(hostActivity)) {
             collectView.setChecked(data.isCollect, false)
@@ -187,7 +187,7 @@ class WebDialog :
                 if (data.id > 0) {
                     repo.collectArticle(data.id)
                 } else {
-                    when (val r = repo.collectWebsite(data.title.orEmpty(), data.link.orEmpty())) {
+                    when (val r = repo.collectWebsite(data.title, data.url)) {
                         is AppResult.Success -> AppResult.Success(Unit)
                         is AppResult.Error -> r
                     }
@@ -198,7 +198,7 @@ class WebDialog :
             if (view == null) return@launch
             when (result) {
                 is AppResult.Success -> {
-                    data.isCollect = targetCollect
+                    adapter?.updateCollect(pos, targetCollect)
                     collectView.setChecked(targetCollect, true)
                 }
 
@@ -216,7 +216,7 @@ class WebDialog :
     }
 
     fun interface OnPageChangedListener {
-        fun onPageChanged(pos: Int, data: ArticleBean)
+        fun onPageChanged(pos: Int, data: ArticleModel)
     }
 
     companion object {
@@ -224,11 +224,11 @@ class WebDialog :
 
         @JvmStatic
         fun create(context: Context, url: String): WebDialog {
-            val bean = ArticleBean().apply { link = url }
+            val article = ArticleModel(url = url)
             return WebDialog().apply {
                 pendingHostContext = context
-                topUrls = listOf(bean)
-                urls = null
+                topArticles = listOf(article)
+                articles = null
                 currPos = 0
                 singleTipMode = true
             }
@@ -237,13 +237,13 @@ class WebDialog :
         @JvmStatic
         fun create(
             context: Context,
-            topUrls: List<ArticleBean>?,
-            urls: List<ArticleBean>?,
+            topArticles: List<ArticleModel>?,
+            articles: List<ArticleModel>?,
             currPos: Int,
         ): WebDialog = WebDialog().apply {
             pendingHostContext = context
-            this.topUrls = topUrls
-            this.urls = urls
+            this.topArticles = topArticles
+            this.articles = articles
             this.currPos = currPos
             this.singleTipMode = false
         }

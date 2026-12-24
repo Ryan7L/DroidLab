@@ -14,28 +14,28 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.viewpager.widget.ViewPager
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
 import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
 import per.goweii.wanandroid.data.remote.dto.developer.GrayConfigDto
 import per.goweii.wanandroid.data.remote.dto.developer.HomePageDto
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.passcode.Passcode
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.ext.applySystemBarsPadding
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.runtime.ActivityStackManager
-import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.app.runtime.ActivityStackManager
+import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.theme.LauncherIconManager
 import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.dialog.UpdateDialog
+import per.goweii.wanandroid.ui.dialog.UpdateDialog
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.log.LogUtils
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.databinding.ActivityMainBinding
 import per.goweii.wanandroid.feature.explore.ExploreFragment
@@ -44,19 +44,18 @@ import per.goweii.wanandroid.feature.main.dialog.CopiedLinkDialog
 import per.goweii.wanandroid.feature.main.dialog.DownloadDialog
 import per.goweii.wanandroid.feature.main.dialog.PasswordDialog
 import per.goweii.wanandroid.feature.main.dialog.PrivacyPolicyDialog
+import per.goweii.wanandroid.domain.model.developer.AppAppearanceConfig
 import per.goweii.wanandroid.feature.main.fragment.MainFragment
-import per.goweii.wanandroid.feature.main.model.AdvertBean
-import per.goweii.wanandroid.feature.main.model.ConfigBean
 import per.goweii.wanandroid.feature.main.viewmodel.MainStartupEvent
 import per.goweii.wanandroid.feature.main.viewmodel.MainViewModel
-import per.goweii.wanandroid.utils.ADUtils
-import per.goweii.wanandroid.utils.ConfigUtils
-import per.goweii.wanandroid.utils.CopiedTextProcessor
-import per.goweii.wanandroid.utils.PredefinedTaskQueen
-import per.goweii.wanandroid.utils.RecommendManager
-import per.goweii.wanandroid.utils.SettingUtils
-import per.goweii.wanandroid.utils.UpdateUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.config.ADUtils
+import per.goweii.wanandroid.core.config.ConfigUtils
+import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
+import per.goweii.wanandroid.core.config.PredefinedTaskQueen
+import per.goweii.wanandroid.core.config.RecommendManager
+import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.config.UpdateUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 应用主容器 Activity（Kotlin + MVVM + [AppEventBus] + [PredefinedTaskQueen] 启动弹窗编排）。
@@ -210,18 +209,16 @@ open class MainActivity :
 
     private fun applyRemoteConfig(homePage: HomePageDto?, grayConfig: GrayConfigDto?) {
         val oldSkin = SkinManager.current()
-        val legacyConfig = ConfigBean().apply {
-            isGrayFilter = grayConfig?.enable ?: false
-            if (homePage != null) {
-                enableAtDate = homePage.enableDateRanges
-                homeTitle = homePage.homeTitle
-                actionBarBgColor = homePage.toolbarBgColor
-                actionBarBgImageUrl = homePage.toolbarBgUrl
-                secondFloorBgImageUrl = homePage.secondFloorBgUrl
-                secondFloorBgImageBlurPercent = homePage.secondFloorBgBlur.toFloat()
-            }
-        }
-        ConfigUtils.getInstance().setConfig(legacyConfig)
+        val appearanceConfig = AppAppearanceConfig(
+            enableAtDate = homePage?.enableDateRanges,
+            grayFilter = grayConfig?.enable ?: false,
+            homeTitle = homePage?.homeTitle,
+            actionBarBgColor = homePage?.toolbarBgColor,
+            actionBarBgImageUrl = homePage?.toolbarBgUrl,
+            secondFloorBgImageUrl = homePage?.secondFloorBgUrl,
+            secondFloorBgImageBlurPercent = homePage?.secondFloorBgBlur?.toFloat() ?: 0f,
+        )
+        ConfigUtils.getInstance().setConfig(appearanceConfig)
         if (oldSkin != SkinManager.current()) {
             ActivityStackManager.recreateAll()
         }
@@ -356,15 +353,14 @@ open class MainActivity :
             predefinedTaskQueen.get(TASK_ADVERT).complete()
             return
         }
-        val advertBean = advertDto.toLegacyAdvertBean()
-        if (!ADUtils.getInstance().shouldShowAD(advertBean)) {
+        if (!ADUtils.getInstance().shouldShowAD(advertDto)) {
             predefinedTaskQueen.get(TASK_ADVERT).complete()
             return
         }
         predefinedTaskQueen.get(TASK_ADVERT).runnable { completion ->
             val shown = AdvertDialog.show(
                 context = this,
-                advertBean = advertBean,
+                advert = advertDto,
                 onShow = { ADUtils.getInstance().setAdShown() },
                 onDismiss = { completion.complete() },
             )
@@ -516,18 +512,6 @@ open class MainActivity :
         passwordDialog = PasswordDialog.show(this, passcode) {
             passwordDialog = null
         }
-    }
-
-    private fun AdvertDto.toLegacyAdvertBean(): AdvertBean = AdvertBean().apply {
-        showMode = when (displayMode) {
-            1 -> AdvertBean.ShowMode.ONCE_OF_DAY.name
-            2 -> AdvertBean.ShowMode.EVERY_TIME.name
-            else -> AdvertBean.ShowMode.DO_NOT_SHOW.name
-        }
-        showAtDate = showDateRanges
-        duration = this@toLegacyAdvertBean.duration.toInt()
-        route = this@toLegacyAdvertBean.route
-        image = imageUrl
     }
 
     companion object {

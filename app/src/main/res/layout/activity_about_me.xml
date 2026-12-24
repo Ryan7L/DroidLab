@@ -17,12 +17,10 @@
         tools:background="?attr/colorPrimary"
         tools:ignore="UseAppTint" />
 
-    <com.daimajia.swipe.SwipeLayout
+    <per.goweii.wanandroid.ui.widget.VerticalTwoPageLayout
         android:id="@+id/sl"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:drag_edge="bottom"
-        app:show_mode="pull_out">
+        android:layout_height="match_parent">
 
         <include
             android:id="@+id/sponsor"
@@ -32,9 +30,9 @@
             android:id="@+id/info"
             layout="@layout/layout_about_me_info" />
 
-    </com.daimajia.swipe.SwipeLayout>
+    </per.goweii.wanandroid.ui.widget.VerticalTwoPageLayout>
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent"
@@ -47,6 +45,6 @@
             app:title="@string/about_the_author"
             app:rightTitle="@string/wan_watchword" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
 </RelativeLayout>

@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.data.remote.api
 
-import per.goweii.wanandroid.network.ApiService
+import per.goweii.wanandroid.core.network.ApiService
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
 import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
 import per.goweii.wanandroid.data.remote.dto.developer.BetaUserDto

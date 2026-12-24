@@ -11,14 +11,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <per.goweii.wanandroid.core.ui.widget.MultiTouchViewPager
+        <per.goweii.wanandroid.ui.widget.MultiTouchViewPager
             android:id="@+id/dialog_image_list_preview_vp"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
     </FrameLayout>
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent">
@@ -31,6 +31,6 @@
             app:leftIcon="@drawable/ic_close"
             app:rightTitle="1/1" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
 </RelativeLayout>

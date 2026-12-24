@@ -6,19 +6,19 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentKnowledgeArticleBinding
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleHostViewModel
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 /**
  * 知识体系二级分类文章分页列表页（Kotlin + MVVM + BRVAH 4 + 本地刷新库分页）。

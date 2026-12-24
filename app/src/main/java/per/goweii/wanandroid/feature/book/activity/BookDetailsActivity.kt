@@ -10,23 +10,23 @@ import androidx.recyclerview.widget.SimpleItemAnimator
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import kotlin.math.abs
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.ActivityBookDetailsBinding
 import per.goweii.wanandroid.feature.book.adapter.BookChapterAdapter
 import per.goweii.wanandroid.feature.book.viewmodel.BookDetailsUiEvent
 import per.goweii.wanandroid.feature.book.viewmodel.BookDetailsViewModel
-import per.goweii.wanandroid.utils.ImageLoader
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 教程详情页（Kotlin + MVVM + BRVAH 4 + Room Flow 实时进度同步 + 本地刷新分页）。

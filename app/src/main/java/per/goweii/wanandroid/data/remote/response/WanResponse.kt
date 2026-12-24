@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.data.remote.response
 
-import per.goweii.wanandroid.result.AppResult
-import per.goweii.wanandroid.network.error.ApiException
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.network.error.ApiException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

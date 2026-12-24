@@ -199,7 +199,7 @@
 
     </com.kennyc.view.MultiStateView>
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent"
@@ -211,6 +211,6 @@
             app:rightHorizontalPadding="15dp"
             app:rightTitle="@string/wan_watchword" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
 </FrameLayout>

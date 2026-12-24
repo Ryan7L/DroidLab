@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.domain.passcode
 
-import per.goweii.wanandroid.auth.AuthManager
+import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.domain.activation.ActivationManager
 import per.goweii.wanandroid.domain.activation.ActivationResult
 

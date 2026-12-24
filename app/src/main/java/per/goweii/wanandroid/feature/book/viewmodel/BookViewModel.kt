@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.TutorialRepository
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 教程列表页（首页二楼）ViewModel：复用 [TutorialRepository] 拉取官方教程清单。

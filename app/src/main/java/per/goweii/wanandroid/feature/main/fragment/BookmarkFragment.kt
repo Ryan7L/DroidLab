@@ -6,18 +6,18 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.databinding.FragmentBookmarkBinding
 import per.goweii.wanandroid.feature.main.adapter.BookmarkAdapter
 import per.goweii.wanandroid.feature.main.viewmodel.BookmarkViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 书签（稍后阅读）Fragment：Room `Flow` 实时驱动 + BRVAH 4，保留上拉关闭二楼手势。

@@ -7,12 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
-import per.goweii.wanandroid.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.ext.applySystemBarsPadding
-import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.databinding.DialogImageListPreviewBinding
-import per.goweii.wanandroid.utils.ImageLoader
-import per.goweii.wanandroid.widget.ImagePreviewView
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.ui.widget.ImagePreviewView
 
 /**
  * 多图全屏预览弹窗（[BaseBindingDialogFragment] + 全屏 Edge-to-Edge + 浅色系统栏图标）。

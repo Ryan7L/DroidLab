@@ -7,20 +7,20 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.auth.BiometricAuthException
-import per.goweii.wanandroid.auth.BiometricFailureReason
-import per.goweii.wanandroid.auth.BiometricPromptConfig
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.auth.BiometricAuthException
+import per.goweii.wanandroid.core.auth.BiometricFailureReason
+import per.goweii.wanandroid.core.auth.BiometricPromptConfig
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityQuickLoginBinding
 
 /**
- * 生物识别快捷登录透明过渡页：直接复用 [per.goweii.wanandroid.auth.AuthManager.loginWithBiometric]，
+ * 生物识别快捷登录透明过渡页：直接复用 [per.goweii.wanandroid.core.auth.AuthManager.loginWithBiometric]，
  * 认证失败或用户取消时按需平滑降级至密码登录页。
  */
 class QuickLoginActivity :

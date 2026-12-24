@@ -7,20 +7,20 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
-import per.goweii.wanandroid.common.Config
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.app.Config
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityMineShareBinding
 import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
 import per.goweii.wanandroid.feature.mine.adapter.MineShareArticleAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.MineShareViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 /**
  * 我的分享文章列表页（Kotlin + MVVM + BRVAH 4 + 侧滑删除 + 本地刷新分页）。

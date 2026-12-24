@@ -16,15 +16,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.HomeRepository
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.BannerModel
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.event.FlowEventBus
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.ui.state.PageViewState
 
 /** 首页 UI 状态快照（涵盖轮播图、置顶文章、分页文章、设置开关与收藏并发状态）。 */

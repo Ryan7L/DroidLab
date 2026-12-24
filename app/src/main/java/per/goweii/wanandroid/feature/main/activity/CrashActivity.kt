@@ -12,7 +12,7 @@ import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.system.exitProcess
 import per.goweii.ponyo.crash.Crash
-import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils

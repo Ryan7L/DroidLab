@@ -13,7 +13,7 @@ import org.jsoup.Jsoup
 import per.goweii.wanandroid.core.ai.AiClient
 import per.goweii.wanandroid.core.ai.AssistantMessage
 import per.goweii.wanandroid.core.ai.UserMessage
-import per.goweii.wanandroid.utils.SettingUtils
+import per.goweii.wanandroid.core.config.SettingUtils
 
 class TtsPlayable(
     val source: TtsSource,

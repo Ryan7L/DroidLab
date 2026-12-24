@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.data.repository
 
-import per.goweii.wanandroid.auth.AuthManager
+import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.data.mapper.toCollectWebsite
 import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiManager
@@ -9,13 +9,13 @@ import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
 import per.goweii.wanandroid.domain.model.wan.CollectedArticleModel
 import per.goweii.wanandroid.domain.model.wan.PageModel
 import per.goweii.wanandroid.domain.model.wan.UserPageModel
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.event.FlowEventBus
-import per.goweii.wanandroid.network.error.ApiException
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
-import per.goweii.wanandroid.result.onSuccess
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.network.error.ApiException
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.result.onSuccess
 
 /**
  * 我的收藏（文章/网址）与我的分享数据仓库。

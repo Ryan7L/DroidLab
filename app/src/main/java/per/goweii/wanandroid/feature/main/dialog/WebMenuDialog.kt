@@ -6,16 +6,16 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.net.toUri
-import per.goweii.wanandroid.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.wanandroid.ext.showSafely
-import per.goweii.wanandroid.web.policy.HostInterceptUtils
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.wanandroid.core.ext.showSafely
+import per.goweii.wanandroid.core.web.policy.HostInterceptUtils
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.DialogWebMenuBinding
 import per.goweii.wanandroid.feature.mine.activity.HostInterruptActivity
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity
-import per.goweii.wanandroid.utils.SettingUtils
-import per.goweii.wanandroid.utils.UserUtils
+import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.auth.UserUtils
 
 /**
  * 网页/阅读页更多操作底部弹层（[BaseBindingBottomSheetDialogFragment] + Edge-to-Edge 底部安全区）。

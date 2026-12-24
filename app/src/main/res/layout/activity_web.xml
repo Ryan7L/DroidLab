@@ -8,7 +8,7 @@
     android:orientation="vertical"
     tools:context=".module.main.activity.MainActivity">
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar">
 
@@ -20,9 +20,9 @@
             android:id="@+id/loading_bar"
             layout="@layout/basic_ui_loading_bar" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
-    <per.goweii.wanandroid.widget.WebContainer
+    <per.goweii.wanandroid.ui.widget.WebContainer
         android:id="@+id/wc"
         android:layout_width="match_parent"
         android:layout_height="0dp"

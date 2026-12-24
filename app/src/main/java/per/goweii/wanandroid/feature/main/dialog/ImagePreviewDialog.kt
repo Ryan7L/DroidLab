@@ -9,17 +9,17 @@ import coil3.request.allowHardware
 import coil3.request.error
 import coil3.request.placeholder
 import coil3.request.transformations
-import per.goweii.wanandroid.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.ext.applySystemBarsPadding
-import per.goweii.wanandroid.ext.showSafely
-import per.goweii.wanandroid.image.CoilScaleDownTransformation
-import per.goweii.wanandroid.image.ImageProgressInterceptor
-import per.goweii.wanandroid.image.ImageProgressListener
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.showSafely
+import per.goweii.wanandroid.core.image.CoilScaleDownTransformation
+import per.goweii.wanandroid.core.image.ImageProgressInterceptor
+import per.goweii.wanandroid.core.image.ImageProgressListener
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.util.ext.gone
-import per.goweii.wanandroid.core.util.ext.visible
+import per.goweii.wanandroid.core.ext.gone
+import per.goweii.wanandroid.core.ext.visible
 import per.goweii.wanandroid.databinding.DialogImagePreviewBinding
-import per.goweii.wanandroid.widget.ImagePreviewView
+import per.goweii.wanandroid.ui.widget.ImagePreviewView
 
 /**
  * 单图全屏预览弹窗（基于 [BaseBindingDialogFragment] + Coil 3 + [ImageProgressInterceptor] +

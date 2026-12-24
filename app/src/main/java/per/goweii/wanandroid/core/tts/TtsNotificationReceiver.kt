@@ -3,7 +3,7 @@ package per.goweii.wanandroid.core.tts
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.log.LogUtils
 
 @Suppress("FunctionName")
 class TtsNotificationReceiver : BroadcastReceiver() {

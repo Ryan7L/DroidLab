@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        <per.goweii.wanandroid.ui.widget.TopBarLayout
             android:id="@+id/top_bar"
             style="@style/Widget.DroidLab.TopBar"
             app:navigateBack="true">
@@ -21,7 +21,7 @@
                 style="@style/Widget.DroidLab.TitleBar.Back"
                 app:title="@string/share_the_article" />
 
-        </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+        </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -117,7 +117,7 @@
         android:text="@string/share_article_tips"
         android:textAppearance="@style/TextAppearance.DroidLab.Caption" />
 
-    <per.goweii.wanandroid.widget.WebContainer
+    <per.goweii.wanandroid.ui.widget.WebContainer
         android:id="@+id/wc"
         android:layout_width="0dp"
         android:layout_height="0dp" />

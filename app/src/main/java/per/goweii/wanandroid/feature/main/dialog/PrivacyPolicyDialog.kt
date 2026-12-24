@@ -9,16 +9,16 @@ import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.View
-import per.goweii.wanandroid.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.common.Constant
+import per.goweii.wanandroid.app.Constant
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.DialogPrivacyPolicyBinding
-import per.goweii.wanandroid.runtime.ActivityStackManager
-import per.goweii.wanandroid.runtime.ProcessManager
-import per.goweii.wanandroid.utils.GuideSPUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.app.runtime.ActivityStackManager
+import per.goweii.wanandroid.app.runtime.ProcessManager
+import per.goweii.wanandroid.core.config.GuideSPUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 首次启动隐私政策弹窗（[BaseBindingDialogFragment]，Android 12+ 自动启用原生窗口模糊）。

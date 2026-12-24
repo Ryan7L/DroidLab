@@ -22,18 +22,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import per.goweii.wanandroid.result.AppResult
-import per.goweii.wanandroid.web.reader.discussion.DiscussionAnchor
-import per.goweii.wanandroid.web.reader.discussion.DiscussionLoadState
-import per.goweii.wanandroid.web.reader.discussion.ReaderDiscussion
-import per.goweii.wanandroid.web.reader.ReaderLoadResult
-import per.goweii.wanandroid.web.reader.discussion.WanDiscussionAnchorStore
-import per.goweii.wanandroid.web.reader.WanReaderHtmlRenderer
-import per.goweii.wanandroid.web.reader.WanReaderRepository
-import per.goweii.wanandroid.web.reader.site.JuejinPageRecovery
-import per.goweii.wanandroid.web.reader.site.WanQuestionSiteExtractor
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.web.reader.discussion.DiscussionAnchor
+import per.goweii.wanandroid.core.web.reader.discussion.DiscussionLoadState
+import per.goweii.wanandroid.core.web.reader.discussion.ReaderDiscussion
+import per.goweii.wanandroid.core.web.reader.ReaderLoadResult
+import per.goweii.wanandroid.core.web.reader.discussion.WanDiscussionAnchorStore
+import per.goweii.wanandroid.core.web.reader.WanReaderHtmlRenderer
+import per.goweii.wanandroid.core.web.reader.WanReaderRepository
+import per.goweii.wanandroid.core.web.reader.site.JuejinPageRecovery
+import per.goweii.wanandroid.core.web.reader.site.WanQuestionSiteExtractor
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.feature.article.ArticleActionDelegate
+import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
 import kotlin.math.abs
 
 /**

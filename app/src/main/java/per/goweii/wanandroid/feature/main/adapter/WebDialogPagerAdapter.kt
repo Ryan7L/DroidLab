@@ -11,22 +11,24 @@ import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.util.ContentUtils
-import per.goweii.wanandroid.web.policy.UrlIdentity
-import per.goweii.wanandroid.web.policy.WanCookieBridge
-import per.goweii.wanandroid.web.theme.Material3WebThemeSource
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.feature.main.model.ArticleBean
-import per.goweii.wanandroid.widget.WebContainer
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.core.web.policy.UrlIdentity
+import per.goweii.wanandroid.core.web.policy.WanCookieBridge
+import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.ui.widget.WebContainer
 
 /**
  * 首页长按文章快览 / 积分规则弹窗使用的分页 WebView 适配器（基于 `:web-core` [WebPageHost]）。
  */
 class WebDialogPagerAdapter(
     private val activity: Activity,
-    private val topUrls: List<ArticleBean>?,
-    private val urls: List<ArticleBean>?,
+    topArticles: List<ArticleModel>?,
+    articles: List<ArticleModel>?,
 ) : PagerAdapter() {
 
+    private val topItems: MutableList<ArticleModel>? = topArticles?.toMutableList()
+    private val items: MutableList<ArticleModel>? = articles?.toMutableList()
     private val webs = SparseArray<WebPageHost>()
     private val themeSource = Material3WebThemeSource()
     private var onDoubleClickListener: OnDoubleClickListener? = null
@@ -62,28 +64,40 @@ class WebDialogPagerAdapter(
         webs.clear()
     }
 
-    fun getArticleBean(pos: Int): ArticleBean? {
-        val topCount = topUrls?.size ?: 0
+    fun getArticle(pos: Int): ArticleModel? {
+        val topCount = topItems?.size ?: 0
         if (pos < topCount) {
-            return topUrls?.getOrNull(pos)
+            return topItems?.getOrNull(pos)
         }
-        return urls?.getOrNull(pos - topCount)
+        return items?.getOrNull(pos - topCount)
     }
 
-    override fun getCount(): Int = (topUrls?.size ?: 0) + (urls?.size ?: 0)
+    fun updateCollect(pos: Int, collected: Boolean) {
+        val topCount = topItems?.size ?: 0
+        if (pos < topCount) {
+            val current = topItems?.getOrNull(pos) ?: return
+            topItems[pos] = current.copy(isCollect = collected)
+        } else {
+            val idx = pos - topCount
+            val current = items?.getOrNull(idx) ?: return
+            items[idx] = current.copy(isCollect = collected)
+        }
+    }
+
+    override fun getCount(): Int = (topItems?.size ?: 0) + (items?.size ?: 0)
 
     override fun instantiateItem(container: ViewGroup, position: Int): Any {
-        val bean = getArticleBean(position)
+        val article = getArticle(position)
         val rootView = LayoutInflater.from(container.context)
             .inflate(R.layout.dialog_web_vp_item, container, false)
         val wc = rootView.findViewById<WebContainer>(R.id.dialog_web_wc)
         wc.setOnDoubleClickListener { _, _ ->
-            if (bean != null) {
-                onDoubleClickListener?.onDoubleClick(bean)
+            getArticle(position)?.let { latest ->
+                onDoubleClickListener?.onDoubleClick(position, latest)
             }
         }
 
-        val initialUrl = bean?.link.orEmpty().trim()
+        val initialUrl = article?.url.orEmpty().trim()
         var initialAllowed = false
         val previewPolicy = WebNavigationPolicy { request ->
             if (!request.isForMainFrame || !ContentUtils.isHttpOrHttps(request.url)) {
@@ -125,6 +139,6 @@ class WebDialogPagerAdapter(
     override fun isViewFromObject(view: View, obj: Any): Boolean = view === obj
 
     fun interface OnDoubleClickListener {
-        fun onDoubleClick(data: ArticleBean)
+        fun onDoubleClick(pos: Int, data: ArticleModel)
     }
 }

@@ -7,7 +7,7 @@
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         app:navigateBack="true">
@@ -17,7 +17,7 @@
             style="@style/Widget.DroidLab.TitleBar.Back"
             app:title="@string/open_source_projects" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
     <com.kennyc.view.MultiStateView
         android:id="@+id/msv"

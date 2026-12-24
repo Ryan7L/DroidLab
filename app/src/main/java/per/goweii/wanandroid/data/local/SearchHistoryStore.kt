@@ -2,8 +2,8 @@ package per.goweii.wanandroid.data.local
 
 import android.content.Context
 import kotlinx.serialization.json.Json
-import per.goweii.wanandroid.network.NetworkConfig
-import per.goweii.wanandroid.storage.SharedPrefsHelper
+import per.goweii.wanandroid.core.network.NetworkConfig
+import per.goweii.wanandroid.core.storage.SharedPrefsHelper
 
 /**
  * 搜索历史本地存储接口（纯接口便于 JVM 单测替换为内存实现）。

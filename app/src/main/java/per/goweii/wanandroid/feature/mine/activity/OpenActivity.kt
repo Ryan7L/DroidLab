@@ -4,12 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.databinding.ActivityOpenBinding
 import per.goweii.wanandroid.feature.mine.adapter.OpenAdapter
 import per.goweii.wanandroid.feature.mine.adapter.OpenProjectItem
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 开源项目致谢列表页（BRVAH 4 + ViewBinding）。

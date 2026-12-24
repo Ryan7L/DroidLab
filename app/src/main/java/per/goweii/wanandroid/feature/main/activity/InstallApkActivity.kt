@@ -3,13 +3,13 @@ package per.goweii.wanandroid.feature.main.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import per.goweii.wanandroid.base.BaseActivity
-import per.goweii.wanandroid.runtime.ActivityStackManager
+import per.goweii.wanandroid.ui.base.BaseActivity
+import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.theme.LauncherIconManager
 import per.goweii.wanandroid.core.theme.Skin
 import per.goweii.wanandroid.core.util.DownloadUtils
-import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.log.LogUtils
 import java.io.File
 
 /**

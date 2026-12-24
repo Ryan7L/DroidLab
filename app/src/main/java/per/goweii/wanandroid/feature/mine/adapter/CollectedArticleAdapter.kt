@@ -10,7 +10,7 @@ import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.ui.adapter.bindArticleCard
 import per.goweii.wanandroid.ui.adapter.bindArticleCardCollection
 import per.goweii.wanandroid.databinding.RvItemArticleBinding
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 private object UncollectPayload
 

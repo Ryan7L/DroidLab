@@ -41,17 +41,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
 import org.json.JSONObject
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.ext.collectWhenStarted
-import per.goweii.wanandroid.log.AppLogger
-import per.goweii.wanandroid.web.policy.FallbackReaderNavigationPolicy
-import per.goweii.wanandroid.web.policy.ReaderNavigationPolicy
-import per.goweii.wanandroid.web.policy.UrlIdentity
-import per.goweii.wanandroid.web.policy.WanCookieBridge
-import per.goweii.wanandroid.web.reader.WanReaderHtmlRenderer
-import per.goweii.wanandroid.web.reader.site.JuejinPageRecovery
-import per.goweii.wanandroid.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.web.policy.FallbackReaderNavigationPolicy
+import per.goweii.wanandroid.core.web.policy.ReaderNavigationPolicy
+import per.goweii.wanandroid.core.web.policy.UrlIdentity
+import per.goweii.wanandroid.core.web.policy.WanCookieBridge
+import per.goweii.wanandroid.core.web.reader.WanReaderHtmlRenderer
+import per.goweii.wanandroid.core.web.reader.site.JuejinPageRecovery
+import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
@@ -60,11 +60,11 @@ import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.tts.TtsManager
 import per.goweii.wanandroid.core.tts.TtsSource
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.openBrowser
-import per.goweii.wanandroid.core.util.ext.invisible
-import per.goweii.wanandroid.core.util.ext.visible
+import per.goweii.wanandroid.core.ext.invisible
+import per.goweii.wanandroid.core.ext.visible
 import per.goweii.wanandroid.databinding.ActivityArticleBinding
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
 import per.goweii.wanandroid.feature.main.utils.FloatIconTouchListener
@@ -72,11 +72,11 @@ import per.goweii.wanandroid.feature.reader.delegate.ReaderDiscussionDelegate
 import per.goweii.wanandroid.feature.reader.preview.CodePreviewActivity
 import per.goweii.wanandroid.feature.reader.preview.ImagePreviewActivity
 import per.goweii.wanandroid.feature.web.WebActivity
-import per.goweii.wanandroid.utils.GoogleAdUnitIds
-import per.goweii.wanandroid.utils.ImageLoader
-import per.goweii.wanandroid.utils.RecommendManager
-import per.goweii.wanandroid.utils.UserUtils
-import per.goweii.wanandroid.widget.CollectView
+import per.goweii.wanandroid.core.ad.GoogleAdUnitIds
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.core.config.RecommendManager
+import per.goweii.wanandroid.core.auth.UserUtils
+import per.goweii.wanandroid.ui.widget.CollectView
 
 /**
  * 文章阅读页：
@@ -756,14 +756,14 @@ class ReaderActivity :
     }
 
     private fun showArticleFooter() {
-        RecommendManager.getInstance().getBean { recommendBean ->
-            recommendBean?.articleFooter?.let { articleFooter ->
+        RecommendManager.getInstance().getRecommend { recommend ->
+            recommend?.articleFooter?.let { articleFooter ->
                 binding.llFooter.isVisible = true
-                binding.tvFooterTitle.isVisible = !articleFooter.title.isNullOrBlank()
+                binding.tvFooterTitle.isVisible = articleFooter.title.isNotBlank()
                 binding.tvFooterTitle.text = articleFooter.title
-                binding.ivFooterImage.isVisible = !articleFooter.url.isNullOrBlank()
-                if (!articleFooter.url.isNullOrEmpty()) {
-                    ImageLoader.image(binding.ivFooterImage, articleFooter.url)
+                binding.ivFooterImage.isVisible = articleFooter.imageUrl.isNotBlank()
+                if (articleFooter.imageUrl.isNotEmpty()) {
+                    ImageLoader.image(binding.ivFooterImage, articleFooter.imageUrl)
                     binding.ivFooterImage.setOnClickListener {
                         Router.routeTo(articleFooter.route)
                     }

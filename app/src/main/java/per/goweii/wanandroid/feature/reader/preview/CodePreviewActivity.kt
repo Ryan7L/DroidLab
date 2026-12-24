@@ -21,11 +21,11 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityCodePreviewBinding
 import kotlin.math.roundToInt
 

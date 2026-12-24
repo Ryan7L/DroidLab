@@ -8,10 +8,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.SearchRepository
 import per.goweii.wanandroid.domain.model.wan.HotKeyModel
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.result.AppResult
 
 /** 搜索宿主与历史/热词页统一状态。 */
 data class SearchUiState(

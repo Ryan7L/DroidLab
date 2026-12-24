@@ -4,8 +4,8 @@ import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.UserPageModel
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 用户主页数据仓库（`user/{id}/share_articles/{page}/json`，1-based 分页）。

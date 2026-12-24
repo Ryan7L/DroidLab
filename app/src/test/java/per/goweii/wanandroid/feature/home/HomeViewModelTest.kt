@@ -30,8 +30,8 @@ import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.HomeRepository
 import per.goweii.wanandroid.data.repository.SearchRepository
 import per.goweii.wanandroid.data.repository.UserPageRepository
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.FlowEventBus
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.feature.home.viewmodel.HomeViewModel
 import per.goweii.wanandroid.feature.home.viewmodel.SearchResultViewModel

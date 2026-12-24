@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.remote.dto.developer.DeveloperInfoDto
 import per.goweii.wanandroid.data.repository.DeveloperConfigRepository
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.result.AppResult
 
 data class AboutMeUiState(
     val developerInfo: DeveloperInfoDto? = null,

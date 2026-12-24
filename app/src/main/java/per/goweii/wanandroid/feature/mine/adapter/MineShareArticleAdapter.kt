@@ -6,15 +6,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
-import com.daimajia.swipe.SwipeLayout
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.databinding.RvItemArticleBinding
+import per.goweii.wanandroid.databinding.RvItemMineShareArticleBinding
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.ui.adapter.bindArticleCard
 import per.goweii.wanandroid.ui.adapter.bindArticleCardCollection
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.databinding.RvItemArticleBinding
-import per.goweii.wanandroid.databinding.RvItemMineShareArticleBinding
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.ui.widget.NestedSwipeLayout
+import per.goweii.wanandroid.ui.widget.SwipeGroup
 
 private object ShareCollectPayload
 
@@ -42,24 +43,18 @@ class MineShareArticleAdapter(
 ) : BaseQuickAdapter<ArticleModel, ViewBindingViewHolder<RvItemMineShareArticleBinding>>(MineShareArticleDiffCallback) {
 
     private var pending: Map<Int, Boolean> = emptyMap()
-    private val openSwipes = linkedSetOf<SwipeLayout>()
+    private val swipeGroup = SwipeGroup()
 
     private val scrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
             if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-                closeAll(null)
+                closeAll()
             }
         }
     }
 
-    fun closeAll(exclude: SwipeLayout? = null) {
-        val snapshot = openSwipes.toList()
-        for (layout in snapshot) {
-            if (layout === exclude) continue
-            if (layout.openStatus == SwipeLayout.Status.Open) {
-                layout.close()
-            }
-        }
+    fun closeAll(exclude: NestedSwipeLayout? = null) {
+        swipeGroup.closeAll(except = exclude, smooth = true)
     }
 
     fun restoreCollection(articleId: Int) {
@@ -87,7 +82,7 @@ class MineShareArticleAdapter(
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         recyclerView.removeOnScrollListener(scrollListener)
-        openSwipes.clear()
+        swipeGroup.closeAll(smooth = false)
         super.onDetachedFromRecyclerView(recyclerView)
     }
 
@@ -97,20 +92,7 @@ class MineShareArticleAdapter(
         viewType: Int,
     ): ViewBindingViewHolder<RvItemMineShareArticleBinding> {
         val binding = RvItemMineShareArticleBinding.inflate(LayoutInflater.from(context), parent, false)
-        binding.sl.addSwipeListener(object : SwipeLayout.SwipeListener {
-            override fun onStartOpen(layout: SwipeLayout) = closeAll(layout)
-            override fun onOpen(layout: SwipeLayout) {
-                openSwipes.add(layout)
-            }
-
-            override fun onStartClose(layout: SwipeLayout) = Unit
-            override fun onClose(layout: SwipeLayout) {
-                openSwipes.remove(layout)
-            }
-
-            override fun onUpdate(layout: SwipeLayout, leftOffset: Int, topOffset: Int) = Unit
-            override fun onHandRelease(layout: SwipeLayout, xvel: Float, yvel: Float) = Unit
-        })
+        binding.sl.swipeGroup = swipeGroup
         return ViewBindingViewHolder(binding)
     }
 
@@ -127,7 +109,7 @@ class MineShareArticleAdapter(
                 item = item,
                 pendingTarget = pending[item.id],
                 onRootClick = { ctx ->
-                    closeAll(null)
+                    closeAll()
                     UrlOpenUtils.with(item).open(ctx)
                 },
                 onCollect = { checked -> onCollect(item, checked) },
@@ -143,19 +125,20 @@ class MineShareArticleAdapter(
         item: ArticleModel?,
     ) {
         item ?: return
+        holder.binding.sl.close(smooth = false)
         val articleBinding = RvItemArticleBinding.bind(holder.binding.root.findViewById(R.id.rl_article))
         bindArticleCard(
             binding = articleBinding,
             item = item,
             pendingTarget = pending[item.id],
             onRootClick = { ctx ->
-                closeAll(null)
+                closeAll()
                 UrlOpenUtils.with(item).open(ctx)
             },
             onCollect = { checked -> onCollect(item, checked) },
         )
         holder.binding.tvDelete.setOnClickListener {
-            closeAll(null)
+            closeAll()
             onDelete(item)
         }
     }

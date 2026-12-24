@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.ArticleRepository
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.result.AppResult
 
 data class ShareArticleUiState(
     val isSubmitting: Boolean = false,
@@ -20,7 +20,7 @@ sealed interface ShareArticleUiEvent {
 }
 
 /**
- * 分享文章到广场页 ViewModel（调用 [ArticleRepository.shareArticle]，成功后自动广播 [per.goweii.wanandroid.event.AppEvent.ArticleShared]）。
+ * 分享文章到广场页 ViewModel（调用 [ArticleRepository.shareArticle]，成功后自动广播 [per.goweii.wanandroid.core.event.AppEvent.ArticleShared]）。
  */
 class ShareArticleViewModel(
     private val articleRepository: ArticleRepository,

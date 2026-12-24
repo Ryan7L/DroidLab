@@ -15,15 +15,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.UserPageRepository
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.UserCoinModel
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.event.FlowEventBus
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.ui.state.PageViewState
 
 /** 用户主页 UI 状态（同时描述外层资料四态与内层分享文章列表态）。 */

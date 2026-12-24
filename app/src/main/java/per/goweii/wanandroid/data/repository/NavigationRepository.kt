@@ -4,8 +4,8 @@ import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.NaviModel
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 导航数据仓库（`navi/json`）。

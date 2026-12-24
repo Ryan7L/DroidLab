@@ -4,20 +4,20 @@ import android.os.Bundle
 import android.widget.FrameLayout
 import androidx.core.view.updateLayoutParams
 import androidx.viewpager.widget.ViewPager
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.adapter.TabFragmentPagerAdapter
+import per.goweii.wanandroid.ui.adapter.TabFragmentPagerAdapter
 import per.goweii.wanandroid.databinding.FragmentMainBinding
 import per.goweii.wanandroid.feature.home.fragment.HomeFragment
 import per.goweii.wanandroid.feature.main.activity.MainActivity
 import per.goweii.wanandroid.feature.main.adapter.MainTabAdapter
-import per.goweii.wanandroid.feature.main.model.TabEntity
+import per.goweii.wanandroid.feature.main.model.MainTabItem
 import per.goweii.wanandroid.feature.mine.fragment.MineFragment
 import per.goweii.wanandroid.feature.question.fragment.QuestionFragment
-import per.goweii.wanandroid.utils.SettingUtils
+import per.goweii.wanandroid.core.config.SettingUtils
 
 /**
  * 主界面底部导航容器 Fragment（首页 / 广场 / [问答] / 导航 / 我的）。
@@ -25,12 +25,12 @@ import per.goweii.wanandroid.utils.SettingUtils
 class MainFragment :
     BaseBindingFragment<FragmentMainBinding>(FragmentMainBinding::inflate) {
 
-    private var homePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var squarePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var qaPage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var naviPage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private var minePage: TabFragmentPagerAdapter.Page<TabEntity>? = null
-    private lateinit var tabFragmentPagerAdapter: TabFragmentPagerAdapter<TabEntity>
+    private var homePage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
+    private var squarePage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
+    private var qaPage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
+    private var naviPage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
+    private var minePage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
+    private lateinit var tabFragmentPagerAdapter: TabFragmentPagerAdapter<MainTabItem>
 
     override fun initView(savedInstanceState: Bundle?) {
         tabFragmentPagerAdapter = TabFragmentPagerAdapter(
@@ -98,13 +98,13 @@ class MainFragment :
         }
     }
 
-    private fun createPages(): List<TabFragmentPagerAdapter.Page<TabEntity>> {
-        val pages = mutableListOf<TabFragmentPagerAdapter.Page<TabEntity>>()
+    private fun createPages(): List<TabFragmentPagerAdapter.Page<MainTabItem>> {
+        val pages = mutableListOf<TabFragmentPagerAdapter.Page<MainTabItem>>()
 
         val home = homePage ?: TabFragmentPagerAdapter.Page(
             R.string.homepage,
             HomeFragment.create(),
-            TabEntity(getString(R.string.homepage), R.drawable.ic_bottom_bar_home, -1),
+            MainTabItem(getString(R.string.homepage), R.drawable.ic_bottom_bar_home, -1),
             MainTabAdapter(),
         ).also { homePage = it }
         pages += home
@@ -112,7 +112,7 @@ class MainFragment :
         val square = squarePage ?: TabFragmentPagerAdapter.Page(
             2,
             UserArticleFragment.create(),
-            TabEntity(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
+            MainTabItem(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
             MainTabAdapter(),
         ).also { squarePage = it }
         pages += square
@@ -121,7 +121,7 @@ class MainFragment :
             val qa = qaPage ?: TabFragmentPagerAdapter.Page(
                 3,
                 QuestionFragment.create(),
-                TabEntity(getString(R.string.qa), R.drawable.ic_bottom_bar_ques, -1),
+                MainTabItem(getString(R.string.qa), R.drawable.ic_bottom_bar_ques, -1),
                 MainTabAdapter(),
             ).also { qaPage = it }
             pages += qa
@@ -132,7 +132,7 @@ class MainFragment :
         val navi = naviPage ?: TabFragmentPagerAdapter.Page(
             4,
             KnowledgeNavigationFragment.create(),
-            TabEntity(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
+            MainTabItem(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
             MainTabAdapter(),
         ).also { naviPage = it }
         pages += navi
@@ -140,7 +140,7 @@ class MainFragment :
         val mine = minePage ?: TabFragmentPagerAdapter.Page(
             5,
             MineFragment.create(),
-            TabEntity(getString(R.string.mine), R.drawable.ic_bottom_bar_mine, -1),
+            MainTabItem(getString(R.string.mine), R.drawable.ic_bottom_bar_mine, -1),
             MainTabAdapter(),
         ).also { minePage = it }
         pages += mine

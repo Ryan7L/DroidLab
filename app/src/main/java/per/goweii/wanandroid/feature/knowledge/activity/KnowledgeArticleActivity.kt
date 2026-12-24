@@ -6,22 +6,22 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.core.net.toUri
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.common.Config
-import per.goweii.wanandroid.core.adapter.MultiFragmentPagerAdapter
+import per.goweii.wanandroid.app.Config
+import per.goweii.wanandroid.ui.adapter.MultiFragmentPagerAdapter
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import per.goweii.wanandroid.feature.knowledge.fragment.KnowledgeArticleFragment
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleHostViewModel
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeTabItem
-import per.goweii.wanandroid.feature.main.model.ArticleBean
-import per.goweii.wanandroid.utils.MagicIndicatorUtils
-import per.goweii.wanandroid.utils.MultiStateUtils
+import per.goweii.wanandroid.domain.model.wan.TagModel
+import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
 
 /**
  * 知识体系二级分类文章详情容器页（Kotlin + MVVM + ViewPager + MagicIndicator）。
@@ -149,7 +149,7 @@ class KnowledgeArticleActivity :
         }
 
         @JvmStatic
-        fun start(context: Context, tag: ArticleBean.TagsBean?) {
+        fun start(context: Context, tag: TagModel?) {
             if (tag == null) return
             startTag(context, tag.url)
         }

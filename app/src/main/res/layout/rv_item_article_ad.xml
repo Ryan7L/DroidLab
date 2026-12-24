@@ -186,7 +186,7 @@
                 android:src="@drawable/ic_download"
                 android:tint="?attr/colorEmphasis" />
 
-            <!--        <per.goweii.wanandroid.widget.SubmitView-->
+            <!--        <per.goweii.wanandroid.ui.widget.SubmitView-->
             <!--            android:id="@+id/ad_call_to_action"-->
             <!--            style="@style/Widget.DroidLab.Button.Primary"-->
             <!--            android:layout_width="wrap_content"-->

@@ -1,10 +1,10 @@
 package per.goweii.wanandroid.core.theme
 
 import android.app.Activity
-import per.goweii.wanandroid.core.recreate_anim.RecreateAnimActivity
-import per.goweii.wanandroid.runtime.ActivityStackManager
-import per.goweii.wanandroid.utils.ConfigUtils
-import per.goweii.wanandroid.utils.SettingUtils
+import per.goweii.wanandroid.core.theme.recreate.RecreateAnimActivity
+import per.goweii.wanandroid.app.runtime.ActivityStackManager
+import per.goweii.wanandroid.core.config.ConfigUtils
+import per.goweii.wanandroid.core.config.SettingUtils
 
 object SkinManager {
     // Prefer explicit user selection; otherwise resolve the server-configured skin.

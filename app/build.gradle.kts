@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.cardview)
+    implementation(libs.androidx.customview)
     implementation(libs.androidx.palette)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.startup)
@@ -83,11 +84,6 @@ dependencies {
     implementation(libs.banner)
     implementation(libs.reveal.layout)
     implementation(libs.keyboard.compat)
-    implementation(libs.swipelayout) {
-        artifact {
-            type = "aar"
-        }
-    }
     implementation(libs.multi.state.view)
     implementation(libs.swipe.back)
     implementation(libs.heart.view)

@@ -7,19 +7,19 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.AnimatorUtils
 import per.goweii.wanandroid.databinding.ActivityCoinBinding
 import per.goweii.wanandroid.feature.main.dialog.WebDialog
 import per.goweii.wanandroid.feature.mine.adapter.CoinRecordAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
 
 /**
  * 我的积分页（Kotlin + MVVM + BRVAH 4 + 本地刷新分页，完整保留数字递增动画、规则弹窗与排行榜入口）。

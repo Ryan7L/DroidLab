@@ -4,15 +4,15 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.common.Config
-import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.app.Config
+import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
 import per.goweii.wanandroid.databinding.ActivityCollectionBinding
 import per.goweii.wanandroid.feature.mine.fragment.CollectionArticleFragment
 import per.goweii.wanandroid.feature.mine.fragment.CollectionLinkFragment
-import per.goweii.wanandroid.utils.MagicIndicatorUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils
+import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
+import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 /**
  * 我的收藏容器页（文章 / 网址双 Tab，完整保留 MagicIndicator 与双击置顶交互）。

@@ -6,18 +6,18 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import androidx.viewpager.widget.ViewPager
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentMessageReadedBinding
 import per.goweii.wanandroid.feature.mine.adapter.MessageReadedAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.MessageListUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.MessageListViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 历史站内消息 Fragment（Kotlin + MVVM + BRVAH 4 + 侧滑删除 + 本地刷新分页）。

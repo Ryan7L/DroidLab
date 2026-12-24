@@ -2,9 +2,9 @@ package per.goweii.wanandroid.feature.reader.delegate
 
 import android.webkit.WebView
 import org.json.JSONObject
-import per.goweii.wanandroid.web.reader.discussion.DiscussionAnchor
-import per.goweii.wanandroid.web.reader.discussion.DiscussionLoadState
-import per.goweii.wanandroid.web.reader.discussion.WanDiscussionBridge
+import per.goweii.wanandroid.core.web.reader.discussion.DiscussionAnchor
+import per.goweii.wanandroid.core.web.reader.discussion.DiscussionLoadState
+import per.goweii.wanandroid.core.web.reader.discussion.WanDiscussionBridge
 import per.goweii.wanandroid.feature.reader.ReaderPageState
 
 /**

@@ -7,8 +7,8 @@ import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.HotKeyModel
 import per.goweii.wanandroid.domain.model.wan.PageModel
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 搜索数据仓库：负责热词拉取、文章搜索分页（0-based）以及本地搜索历史读写。

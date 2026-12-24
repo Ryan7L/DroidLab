@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.domain.activation
 
 import android.content.Context
-import per.goweii.wanandroid.storage.SharedPrefsHelper
+import per.goweii.wanandroid.core.storage.SharedPrefsHelper
 
 /**
  * 本地持久化激活记录（用户 ID 与激活码成对绑定，防止换号沿用旧激活态）。

@@ -4,10 +4,10 @@ import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.KnowledgeRepository
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.PageModel
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.event.FlowEventBus
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.ui.viewmodel.PagedArticleViewModel
 
 /**

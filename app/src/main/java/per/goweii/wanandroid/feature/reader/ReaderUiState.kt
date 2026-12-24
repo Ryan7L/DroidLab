@@ -2,8 +2,8 @@ package per.goweii.wanandroid.feature.reader
 
 import androidx.annotation.StringRes
 import com.crayon.web.reader.model.ArticleDocument
-import per.goweii.wanandroid.web.reader.discussion.DiscussionAnchor
-import per.goweii.wanandroid.web.reader.discussion.ReaderDiscussion
+import per.goweii.wanandroid.core.web.reader.discussion.DiscussionAnchor
+import per.goweii.wanandroid.core.web.reader.discussion.ReaderDiscussion
 
 /**
  * 阅读页正文加载状态机：互斥表达加载中、阅读正文、原网页降级与错误状态，

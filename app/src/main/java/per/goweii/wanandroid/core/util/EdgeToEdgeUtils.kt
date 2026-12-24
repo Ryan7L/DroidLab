@@ -9,7 +9,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import per.goweii.wanandroid.ext.requestApplyInsetsWhenAttached
+import per.goweii.wanandroid.core.ext.requestApplyInsetsWhenAttached
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 

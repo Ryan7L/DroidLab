@@ -1,10 +1,10 @@
 package per.goweii.wanandroid.data.repository
 
-import per.goweii.wanandroid.result.AppResult
-import per.goweii.wanandroid.network.NetworkConfig
-import per.goweii.wanandroid.network.error.ApiException
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.network.token.TokenManager
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.network.NetworkConfig
+import per.goweii.wanandroid.core.network.error.ApiException
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.network.token.TokenManager
 import per.goweii.wanandroid.data.remote.ApiHosts
 import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.PoetryApi

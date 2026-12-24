@@ -22,8 +22,8 @@ import per.goweii.wanandroid.data.remote.dto.wan.ArticleDto
 import per.goweii.wanandroid.data.remote.dto.wan.PageDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.ui.adapter.ArticleDiffCallback
 import per.goweii.wanandroid.feature.question.viewmodel.PageViewState
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionUiEvent

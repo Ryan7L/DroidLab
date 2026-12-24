@@ -9,7 +9,7 @@ import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemHostInterruptBinding
 import per.goweii.wanandroid.databinding.RvItemHostInterruptFooterBinding
-import per.goweii.wanandroid.feature.mine.model.HostEntity
+import per.goweii.wanandroid.feature.mine.model.InterceptHost
 
 /**
  * 网页域名黑/白名单列表适配器（BRVAH 4 + ViewBinding）。
@@ -17,7 +17,7 @@ import per.goweii.wanandroid.feature.mine.model.HostEntity
 class HostInterruptAdapter(
     private val onToggleEnable: (position: Int, enabled: Boolean) -> Unit,
     private val onDelete: (position: Int) -> Unit,
-) : BaseQuickAdapter<HostEntity, ViewBindingViewHolder<RvItemHostInterruptBinding>>() {
+) : BaseQuickAdapter<InterceptHost, ViewBindingViewHolder<RvItemHostInterruptBinding>>() {
 
     override fun onCreateViewHolder(
         context: Context,
@@ -31,14 +31,14 @@ class HostInterruptAdapter(
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<RvItemHostInterruptBinding>,
         position: Int,
-        item: HostEntity?,
+        item: InterceptHost?,
     ) {
         item ?: return
         val b = holder.binding
         b.scEnable.setOnCheckedChangeListener(null)
-        b.scEnable.isChecked = item.isEnable
+        b.scEnable.isChecked = item.enable
         b.tvHost.text = item.host
-        b.ivDelete.isVisible = item.isCustom
+        b.ivDelete.isVisible = item.custom
 
         b.scEnable.setOnCheckedChangeListener { _, isChecked ->
             val pos = holder.bindingAdapterPosition

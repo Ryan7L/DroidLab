@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground">
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         app:navigateBack="true">
@@ -18,7 +18,7 @@
             app:title="@string/about_us"
             app:rightIcon="@drawable/ic_share" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
     <FrameLayout
         android:id="@+id/fl_logo"
@@ -36,7 +36,7 @@
             app:riv_corner_radius="16dp"
             app:riv_mutate_background="true" />
 
-        <per.goweii.wanandroid.widget.LogoAnimView
+        <per.goweii.wanandroid.ui.widget.LogoAnimView
             android:id="@+id/lav"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

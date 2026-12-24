@@ -1,0 +1,78 @@
+package per.goweii.wanandroid.core.router
+
+import android.content.Context
+import androidx.core.net.toUri
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.feature.reader.ReaderActivity
+import per.goweii.wanandroid.feature.web.WebActivity
+
+/**
+ * @author CuiZhen
+ * @date 2020/2/23
+ */
+class UrlOpenUtils(
+        private val url: String
+) {
+    private var title: String = ""
+
+    private var articleId: Int = 0
+    private var collectId: Int = 0
+    private var author: String = ""
+    private var collected: Boolean = false
+
+    private var userId: Int = 0
+
+    private var forceWeb: Boolean = false
+
+    companion object {
+        fun with(url: String?) = UrlOpenUtils(url ?: "")
+
+        fun with(article: ArticleModel) = with(article.url)
+            .articleId(if (article.originId > 0) article.originId else article.id)
+            .title(article.title)
+            .collected(article.isCollect)
+            .author(article.author.orEmpty())
+            .userId(article.userId)
+    }
+
+    fun title(title: String) = apply {
+        this.title = title
+    }
+
+    fun articleId(articleId: Int) = apply {
+        this.articleId = articleId
+    }
+
+    fun collectId(collectId: Int) = apply {
+        this.collectId = collectId
+    }
+
+    fun author(author: String) = apply {
+        this.author = author
+    }
+
+    fun collected(collected: Boolean) = apply {
+        this.collected = collected
+    }
+
+    fun userId(userId: Int) = apply {
+        this.userId = userId
+    }
+
+    fun forceWeb() = apply {
+        this.forceWeb = true
+    }
+
+    fun open(context: Context?) {
+        context ?: return
+        var url = this.url
+        if (url.toUri().host == "www.wanandroid.com") {
+            url = url.replace("www.wanandroid.com", "wanandroid.com");
+        }
+        if (!forceWeb && articleId > 0) {
+            ReaderActivity.start(context, url, title, articleId, collected, author, userId, collectId)
+        } else {
+            WebActivity.start(context, url, title, articleId, collectId, collected)
+        }
+    }
+}

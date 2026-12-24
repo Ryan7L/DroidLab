@@ -3,9 +3,9 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 6 — Step 6.3（老旧 UI 库治理 / 去 Jetifier，可选）与 Step 6.4（补齐核心单元测试）**（Step 6.2 包名统一收口、源码弃用清理与 D 类纯函数工具 Kotlin 扩展化已全部完成；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 103 个用例全绿、编译零告警）
+> **当前接手起点**：**Phase 6 — Step 6.3（老旧 UI 库治理 / 去 Jetifier，可选）与 Step 6.4（补齐核心单元测试）**（Step 6.2 包名统一收口、残留 Bean/Entity 清零、6 大顶层包整理、源码弃用清理与工具类 Kotlin 化已全部完成；Step 6.3 已移除 `AnyLayer` 与 `com.daimajia.swipelayout`；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 112 个用例全绿、编译零告警）
 >
-> **包名收口说明**：自 Step 6.2 起，原 `per.goweii.refactory.*` 底座已按同名子包全量并入 `per.goweii.wanandroid.*`（单一包层级）。下文历史步骤中出现的 `refactory` 路径均对应当前 `wanandroid` 同名子包（如 `refactory.data.repository` → `wanandroid.data.repository`）。
+> **包结构说明（6 大顶层分层）**：`per.goweii.wanandroid` 下已彻底收口为 **`app` / `core` / `data` / `domain` / `ui` / `feature`** 六大顶层包（原 `per.goweii.refactory.*`、`common/`、`utils/`、`widget/`、`base/`、`ext/` 等已全部归位）。下文历史步骤记录中提及的旧路径请对应至当前 6 大顶层包。
 
 ---
 
@@ -92,15 +92,15 @@
 
 | 类别 | 路径 | 用途与注意点 |
 |---|---|---|
-| **DI 容器** | `app/src/main/java/per/goweii/wanandroid/di/AppContainer.kt` | 新增 Repository 统一注册于此；Fragment/Activity 用 `appContainer` + `viewModelFactory { ... }` |
+| **DI 容器** | `app/src/main/java/per/goweii/wanandroid/app/di/AppContainer.kt` | 新增 Repository 统一注册于此；Fragment/Activity 用 `appContainer` + `viewModelFactory { ... }` |
 | **通用页面四态** | `app/src/main/java/per/goweii/wanandroid/ui/state/PageViewState.kt` | `LOADING / CONTENT / EMPTY / ERROR`，驱动 `MultiStateUtils` |
 | **通用分页 VM 基类** | `app/src/main/java/per/goweii/wanandroid/ui/viewmodel/PagedArticleViewModel.kt` | 同时支持 0-based（`firstPage = 0`）与 1-based（`firstPage = 1`），统一用 `nextPage = page.curPage + firstPage`；内置刷新取消加载更多、收藏并发防抖与失败回滚、`AppEventBus` 跨页同步 |
 | **公共文章适配器** | `app/src/main/java/per/goweii/wanandroid/ui/adapter/ArticleListAdapter.kt` | BRVAH 4 + `rv_item_article.xml` + `CollectPayload` 局部刷新；直接复用于所有标准文章列表 |
 | **通用 VB ViewHolder** | `app/src/main/java/per/goweii/wanandroid/ui/adapter/ViewBindingViewHolder.kt` | 所有 BRVAH 4 自定义 Adapter 统一使用 |
-| **Activity/Fragment 基类** | `per.goweii.wanandroid.base.BaseBindingActivity` / `BaseBindingFragment` | `initView` / `observeState` / `loadData` / `applyInsets` 标准生命周期钩子 |
-| **生命周期流收集** | `per.goweii.wanandroid.ext.FlowExt.kt` | `collectWhenStarted` / `collectLatestWhenStarted` |
-| **Web 与阅读引擎** | `per.goweii.wanandroid.web.*`（`policy` / `reader` / `reader/discussion` / `reader/rules` / `reader/site` / `state` / `theme`） | 旧 `core/web` 已彻底删除；`WebContainer` 已迁至 `per.goweii.wanandroid.widget.WebContainer` |
-| **图片加载引擎** | `per.goweii.wanandroid.image.*` + `CoilInitializer` | Coil `3.6.3`（共享 OkHttp + `ImageProgressInterceptor` + `CoilBlurTransformation` + `CoilScaleDownTransformation` + `CoilImageLoaderHelper`，全局 `allowHardware(false)`）；`utils/ImageLoader.kt` 提供统一门面 |
+| **Activity/Fragment 基类** | `per.goweii.wanandroid.ui.base.BaseBindingActivity` / `BaseBindingFragment` | `initView` / `observeState` / `loadData` / `applyInsets` 标准生命周期钩子 |
+| **生命周期流收集** | `per.goweii.wanandroid.core.ext.FlowExt.kt` | `collectWhenStarted` / `collectLatestWhenStarted` |
+| **Web 与阅读引擎** | `per.goweii.wanandroid.core.web.*`（`policy` / `reader` / `reader/discussion` / `reader/rules` / `reader/site` / `state` / `theme`） | 旧 `core/web` 已彻底删除；`WebContainer` 与自研 `NestedSwipeLayout`/`VerticalTwoPageLayout` 统一位于 `per.goweii.wanandroid.ui.widget` |
+| **图片加载引擎** | `per.goweii.wanandroid.core.image.*` + `app/startup/CoilInitializer.kt` | Coil `3.6.3`（共享 OkHttp + `ImageProgressInterceptor` + `CoilBlurTransformation` + `CoilScaleDownTransformation` + `CoilImageLoaderHelper`，全局 `allowHardware(false)`）；`ImageLoader.kt` 同步收口在 `core/image/` |
 
 ### 4.2 已有 Repository（`per.goweii.wanandroid.data.repository`）
 - `ArticleRepository`（问答、文章/站外网址收藏）

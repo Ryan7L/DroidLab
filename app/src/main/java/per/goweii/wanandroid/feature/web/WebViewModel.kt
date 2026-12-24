@@ -14,10 +14,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.result.AppResult
-import per.goweii.wanandroid.web.policy.UrlIdentity
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.web.policy.UrlIdentity
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.feature.article.ArticleActionDelegate
+import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
 
 /**
  * 原网页浏览页 ViewModel：

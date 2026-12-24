@@ -455,7 +455,7 @@
 
     </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 
-    <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
         style="@style/Widget.DroidLab.TopBar"
         android:background="@android:color/transparent">
@@ -464,6 +464,6 @@
             android:id="@+id/ab"
             layout="@layout/action_bar_mine" />
 
-    </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
 </FrameLayout>

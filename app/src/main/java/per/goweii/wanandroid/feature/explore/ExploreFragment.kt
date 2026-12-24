@@ -16,15 +16,15 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
-import per.goweii.wanandroid.ext.dpToPx
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.dpToPx
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.databinding.FragmentExploreBinding
 import per.goweii.wanandroid.feature.explore.adapter.DailyNewsAdapter
@@ -32,8 +32,8 @@ import per.goweii.wanandroid.feature.explore.adapter.DailyNewsPlatformAdapter
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreUiEvent
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreViewModel
 import per.goweii.wanandroid.feature.reader.ReaderActivity
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.SettingUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.core.config.SettingUtils
 
 /**
  * 发现页（今日热榜，Kotlin + MVVM + StateFlow + BRVAH 4 + 本地刷新框架）。

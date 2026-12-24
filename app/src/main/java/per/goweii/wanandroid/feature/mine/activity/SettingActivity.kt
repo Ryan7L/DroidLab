@@ -5,33 +5,33 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.ext.collectWhenStarted
-import per.goweii.wanandroid.web.policy.HostInterceptUtils
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.web.policy.HostInterceptUtils
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.common.Constant
+import per.goweii.wanandroid.app.Constant
 import per.goweii.wanandroid.core.ai.AiProvider
 import per.goweii.wanandroid.core.l10n.L10nManager
-import per.goweii.wanandroid.core.recreate_anim.RecreateAnimation
+import per.goweii.wanandroid.core.theme.recreate.RecreateAnimation
 import per.goweii.wanandroid.core.theme.Skin
 import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.ThemeModeManager
-import per.goweii.wanandroid.core.ui.dialog.ListDialog
-import per.goweii.wanandroid.core.ui.dialog.LoadingDialog
-import per.goweii.wanandroid.core.ui.dialog.TipDialog
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.dialog.ListDialog
+import per.goweii.wanandroid.ui.dialog.LoadingDialog
+import per.goweii.wanandroid.ui.dialog.TipDialog
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivitySettingBinding
 import per.goweii.wanandroid.feature.mine.viewmodel.SettingUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.SettingViewModel
-import per.goweii.wanandroid.utils.SettingUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
- * 系统设置页（Kotlin + MVVM + [per.goweii.wanandroid.auth.AuthManager.logout]）。
+ * 系统设置页（Kotlin + MVVM + [per.goweii.wanandroid.core.auth.AuthManager.logout]）。
  */
 class SettingActivity :
     BaseBindingActivity<ActivitySettingBinding>(ActivitySettingBinding::inflate) {

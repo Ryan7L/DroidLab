@@ -14,9 +14,9 @@ import per.goweii.wanandroid.core.util.listener.OnClickListener2
 import per.goweii.wanandroid.databinding.RvItemArticleBinding
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity
 import per.goweii.wanandroid.feature.knowledge.activity.KnowledgeArticleActivity
-import per.goweii.wanandroid.utils.ImageLoader
-import per.goweii.wanandroid.utils.UrlOpenUtils
-import per.goweii.wanandroid.widget.CollectView
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.ui.widget.CollectView
 
 private object CollectPayload
 

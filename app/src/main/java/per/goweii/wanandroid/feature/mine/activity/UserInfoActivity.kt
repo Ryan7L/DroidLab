@@ -2,13 +2,13 @@ package per.goweii.wanandroid.feature.mine.activity
 
 import android.content.Context
 import android.content.Intent
-import per.goweii.wanandroid.auth.AuthState
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.core.auth.AuthState
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.databinding.ActivityUserInfoBinding
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
-import per.goweii.wanandroid.utils.ImageLoader
+import per.goweii.wanandroid.core.image.ImageLoader
 
 /**
  * 个人资料详情页（Kotlin + MVVM + `AuthManager.authState` 响应式展示）。

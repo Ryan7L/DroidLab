@@ -17,8 +17,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.book.fragment.BookFragment
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity
@@ -28,10 +28,10 @@ import per.goweii.wanandroid.feature.main.fragment.MainFragment
 import per.goweii.wanandroid.feature.mine.fragment.MineFragment
 import per.goweii.wanandroid.feature.question.fragment.QuestionFragment
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
-import per.goweii.wanandroid.utils.SettingUtils
-import per.goweii.wanandroid.widget.CollectView
-import per.goweii.wanandroid.widget.bottomdrawer.BottomDrawerLayout
-import per.goweii.wanandroid.widget.refresh.launchTestMain
+import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.ui.widget.CollectView
+import per.goweii.wanandroid.ui.widget.bottomdrawer.BottomDrawerLayout
+import per.goweii.wanandroid.ui.widget.refresh.launchTestMain
 
 /** 读取真实问答列表，模拟跨页面收藏事件，不调用账号写接口。仅在联网冒烟验收时运行。 */
 class QuestionTabSmokeTest {

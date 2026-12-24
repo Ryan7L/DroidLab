@@ -6,8 +6,8 @@ import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.domain.model.wan.PageModel
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 微信公众号数据仓库（`wxarticle/chapters/json` 与 `wxarticle/list/{id}/{page}/json`，页码 1-based）。

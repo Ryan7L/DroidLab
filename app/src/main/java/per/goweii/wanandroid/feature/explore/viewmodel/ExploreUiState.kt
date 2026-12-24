@@ -14,7 +14,7 @@ data class ExploreUiState(
     val hasLoadedOnce: Boolean = false,
     val initialError: String? = null,
 ) {
-    /** 供 [per.goweii.wanandroid.utils.MultiStateUtils] 渲染的唯一四态视图派生属性。 */
+    /** 供 [per.goweii.wanandroid.ui.state.MultiStateUtils] 渲染的唯一四态视图派生属性。 */
     val viewState: PageViewState
         get() = when {
             items.isNotEmpty() -> PageViewState.CONTENT

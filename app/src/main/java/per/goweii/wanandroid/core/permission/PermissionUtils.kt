@@ -7,7 +7,7 @@ import android.os.Build
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import com.hjq.permissions.permission.base.IPermission
-import per.goweii.wanandroid.core.ui.dialog.PermissionDialog
+import per.goweii.wanandroid.ui.dialog.PermissionDialog
 
 /**
  * 统一权限请求封装（基于 XXPermissions 28.x，自动感知 Activity 生命周期）

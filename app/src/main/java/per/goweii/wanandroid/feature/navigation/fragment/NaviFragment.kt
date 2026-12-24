@@ -4,19 +4,19 @@ import android.os.Bundle
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
 import per.goweii.wanandroid.feature.navigation.adapter.NaviAdapter
 import per.goweii.wanandroid.feature.navigation.viewmodel.NaviUiEvent
 import per.goweii.wanandroid.feature.navigation.viewmodel.NaviViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.util.RvScrollTopUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 导航 Tab 页面（Kotlin + MVVM + StateFlow + BRVAH 4）。

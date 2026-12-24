@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.data.repository
 
-import per.goweii.wanandroid.auth.AuthManager
+import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.WanApi
@@ -8,9 +8,9 @@ import per.goweii.wanandroid.data.remote.dto.wan.UserInfoDto
 import per.goweii.wanandroid.domain.model.wan.CoinRecordModel
 import per.goweii.wanandroid.domain.model.wan.PageModel
 import per.goweii.wanandroid.domain.model.wan.UserCoinModel
-import per.goweii.wanandroid.network.error.ApiException
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.network.error.ApiException
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 个人中心与积分数据仓库：负责刷新服务端个人资料、未读站内消息数、个人积分、积分明细与排行榜分页。

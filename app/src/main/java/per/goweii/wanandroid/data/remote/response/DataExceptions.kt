@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.data.remote.response
 
-import per.goweii.wanandroid.network.error.BusinessException
+import per.goweii.wanandroid.core.network.error.BusinessException
 
 /**
  * 未登录或会话已失效业务异常（与 WanAndroid `-1001` 错误码对齐）。

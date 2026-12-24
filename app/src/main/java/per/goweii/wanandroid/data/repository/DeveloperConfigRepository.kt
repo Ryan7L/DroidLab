@@ -10,9 +10,9 @@ import per.goweii.wanandroid.data.remote.dto.developer.GrayConfigDto
 import per.goweii.wanandroid.data.remote.dto.developer.HomePageDto
 import per.goweii.wanandroid.data.remote.dto.developer.RecommendDto
 import per.goweii.wanandroid.data.remote.response.DevResponse
-import per.goweii.wanandroid.network.error.ApiException
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.network.error.ApiException
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 远程静态配置数据仓库（基于 [DeveloperApi]，用于版本更新、开发者简介、首页外观、广告弹窗及灰化开关）。

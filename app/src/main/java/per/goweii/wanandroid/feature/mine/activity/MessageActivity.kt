@@ -4,13 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.adapter.FixedFragmentPagerAdapter
+import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
 import per.goweii.wanandroid.databinding.ActivityMessageBinding
 import per.goweii.wanandroid.feature.mine.fragment.MessageReadedFragment
 import per.goweii.wanandroid.feature.mine.fragment.MessageUnreadFragment
-import per.goweii.wanandroid.utils.MagicIndicatorUtils
+import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
 
 /**
  * 站内消息容器页（新消息 / 历史消息双 Tab）。

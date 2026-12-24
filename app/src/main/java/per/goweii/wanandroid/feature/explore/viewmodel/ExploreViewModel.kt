@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.ExploreRepository
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
 
 /**

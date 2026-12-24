@@ -6,20 +6,20 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.scwang.smart.refresh.layout.api.RefreshFooter
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentBookBinding
 import per.goweii.wanandroid.feature.book.activity.BookDetailsActivity
 import per.goweii.wanandroid.feature.book.adapter.BookAdapter
 import per.goweii.wanandroid.feature.book.viewmodel.BookUiEvent
 import per.goweii.wanandroid.feature.book.viewmodel.BookViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
 
 /**
  * 教程列表页（首页二楼，Kotlin + MVVM + BRVAH 4，完整保留上拉关闭二楼手势与封面网格样式）。

@@ -9,18 +9,18 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.dialog.LoadingDialog
-import per.goweii.wanandroid.core.ui.dialog.TipDialog
-import per.goweii.wanandroid.core.ui.dialog.UpdateDialog
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.dialog.LoadingDialog
+import per.goweii.wanandroid.ui.dialog.TipDialog
+import per.goweii.wanandroid.ui.dialog.UpdateDialog
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.AppInfoUtils
 import per.goweii.wanandroid.databinding.ActivityAboutBinding
 import per.goweii.wanandroid.feature.main.dialog.CardShareDialog
@@ -29,8 +29,8 @@ import per.goweii.wanandroid.feature.mine.viewmodel.AboutUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.AboutViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.UpdateCheckTrigger
 import per.goweii.wanandroid.feature.mine.viewmodel.UpdateStatus
-import per.goweii.wanandroid.utils.UpdateUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.config.UpdateUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 关于我们页面（Kotlin + MVVM + [per.goweii.wanandroid.data.repository.DeveloperConfigRepository]）。

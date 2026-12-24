@@ -6,8 +6,8 @@ import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.domain.model.wan.PageModel
-import per.goweii.wanandroid.network.error.runNetworkCall
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 
 /**
  * 知识体系数据仓库（`tree/json` 与 `article/list/{page}/json?cid=...`，体系文章页码 0-based）。

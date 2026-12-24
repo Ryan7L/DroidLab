@@ -22,21 +22,21 @@ import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.util.ContentUtils
 import org.json.JSONArray
 import org.json.JSONObject
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.domain.passcode.PasscodeType
-import per.goweii.wanandroid.ext.collectWhenStarted
-import per.goweii.wanandroid.web.policy.UrlIdentity
-import per.goweii.wanandroid.web.policy.WanCookieBridge
-import per.goweii.wanandroid.web.policy.WanNavigationPolicy
-import per.goweii.wanandroid.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.web.policy.UrlIdentity
+import per.goweii.wanandroid.core.web.policy.WanCookieBridge
+import per.goweii.wanandroid.core.web.policy.WanNavigationPolicy
+import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.tts.TtsManager
 import per.goweii.wanandroid.core.tts.TtsSource
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.InputMethodUtils
@@ -49,9 +49,9 @@ import per.goweii.wanandroid.feature.main.dialog.WebGuideDialog
 import per.goweii.wanandroid.feature.main.dialog.WebMenuDialog
 import per.goweii.wanandroid.feature.main.dialog.WebQuickDialog
 import per.goweii.wanandroid.feature.reader.ReaderActivity
-import per.goweii.wanandroid.utils.GuideSPUtils
-import per.goweii.wanandroid.utils.UserUtils
-import per.goweii.wanandroid.widget.CollectView
+import per.goweii.wanandroid.core.config.GuideSPUtils
+import per.goweii.wanandroid.core.auth.UserUtils
+import per.goweii.wanandroid.ui.widget.CollectView
 
 /**
  * 原网页浏览页：

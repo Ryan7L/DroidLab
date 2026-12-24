@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
-import per.goweii.wanandroid.utils.SettingUtils
-import per.goweii.wanandroid.utils.SettingUtils.ThemeMode
+import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.config.SettingUtils.ThemeMode
 
 object ThemeModeManager {
     @JvmStatic

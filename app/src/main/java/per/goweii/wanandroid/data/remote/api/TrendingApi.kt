@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.data.remote.api
 
-import per.goweii.wanandroid.network.ApiService
+import per.goweii.wanandroid.core.network.ApiService
 import per.goweii.wanandroid.data.remote.HEADER_USER_AGENT
 import per.goweii.wanandroid.data.remote.dto.trending.TrendingDto
 import per.goweii.wanandroid.data.remote.dto.trending.TrendingPlatform

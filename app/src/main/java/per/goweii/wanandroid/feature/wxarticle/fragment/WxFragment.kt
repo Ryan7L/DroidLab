@@ -3,20 +3,20 @@ package per.goweii.wanandroid.feature.wxarticle.fragment
 import android.os.Bundle
 import androidx.fragment.app.viewModels
 import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.common.Config
-import per.goweii.wanandroid.core.adapter.MultiFragmentPagerAdapter
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.app.Config
+import per.goweii.wanandroid.ui.adapter.MultiFragmentPagerAdapter
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentWxBinding
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxUiEvent
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxViewModel
-import per.goweii.wanandroid.utils.MagicIndicatorUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils
+import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
+import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 /**
  * 公众号容器页（Kotlin + MVVM + ViewPager + MagicIndicator，完整保留原版 UI 样式）。

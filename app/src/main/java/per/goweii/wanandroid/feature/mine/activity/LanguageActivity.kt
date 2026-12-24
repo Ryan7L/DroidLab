@@ -4,9 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.core.l10n.L10nManager
-import per.goweii.wanandroid.core.recreate_anim.RecreateAnimation
+import per.goweii.wanandroid.core.theme.recreate.RecreateAnimation
 import per.goweii.wanandroid.databinding.ActivityLanguageBinding
 import per.goweii.wanandroid.feature.mine.adapter.LanguageAdapter
 import per.goweii.wanandroid.feature.mine.adapter.LanguageItem

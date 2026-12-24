@@ -8,7 +8,7 @@ import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemBookBinding
-import per.goweii.wanandroid.utils.ImageLoader
+import per.goweii.wanandroid.core.image.ImageLoader
 
 internal object BookDiffCallback : DiffUtil.ItemCallback<ChapterModel>() {
     override fun areItemsTheSame(oldItem: ChapterModel, newItem: ChapterModel): Boolean =

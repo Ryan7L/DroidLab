@@ -14,27 +14,27 @@ import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
 import java.util.Random
 import kotlin.math.abs
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.passcode.PasscodeType
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.copyText
-import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.log.LogUtils
 import per.goweii.wanandroid.core.util.randomLetter
 import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.databinding.ActivityUserPageBinding
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageUiEvent
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageViewModel
-import per.goweii.wanandroid.utils.ImageLoader
-import per.goweii.wanandroid.utils.MultiStateUtils
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.ui.state.MultiStateUtils
 
 /**
  * 分享人主页（Kotlin + MVVM + BRVAH 4 `ArticleListAdapter` + 本地刷新分页，完整保留视差模糊背景与玩口令分享）。

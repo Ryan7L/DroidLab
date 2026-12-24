@@ -23,19 +23,19 @@ import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import per.goweii.codex.processor.zxing.ZXingMultiScanQRCodeProcessor
 import per.goweii.codex.scanner.CameraProxy
 import per.goweii.codex.scanner.CodeScanner
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.swipeback.SwipeBackTransformer
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.log.LogUtils
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
-import per.goweii.wanandroid.core.util.ext.gone
-import per.goweii.wanandroid.core.util.ext.invisible
-import per.goweii.wanandroid.core.util.ext.visible
+import per.goweii.wanandroid.core.ext.gone
+import per.goweii.wanandroid.core.ext.invisible
+import per.goweii.wanandroid.core.ext.visible
 import per.goweii.wanandroid.databinding.ActivityScanBinding
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 二维码扫描页（Kotlin + `BaseBindingActivity` + Activity Result `PickVisualMedia` 免存储权限选图）。

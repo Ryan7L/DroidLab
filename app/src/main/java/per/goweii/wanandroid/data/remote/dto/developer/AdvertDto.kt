@@ -2,6 +2,22 @@ package per.goweii.wanandroid.data.remote.dto.developer
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import per.goweii.wanandroid.domain.model.common.DateRange
+
+/**
+ * 广告弹窗展示频率。
+ */
+enum class AdvertDisplayMode(val code: Int) {
+    DO_NOT_SHOW(0),
+    ONCE_OF_DAY(1),
+    EVERY_TIME(2),
+    ;
+
+    companion object {
+        fun fromCode(code: Int): AdvertDisplayMode =
+            entries.firstOrNull { it.code == code } ?: DO_NOT_SHOW
+    }
+}
 
 /**
  * 广告弹窗配置（`config/ad_popup.json`）。
@@ -18,4 +34,13 @@ data class AdvertDto(
     @SerialName("durationMs") val duration: Long = 0L,
     val route: String = "",
     val imageUrl: String = "",
-)
+) {
+    val mode: AdvertDisplayMode
+        get() = AdvertDisplayMode.fromCode(displayMode)
+
+    fun shouldShowAtNow(): Boolean {
+        if (imageUrl.isBlank()) return false
+        val ranges = DateRange.parse(showDateRanges) ?: return true
+        return ranges.any { it.containsNow() }
+    }
+}

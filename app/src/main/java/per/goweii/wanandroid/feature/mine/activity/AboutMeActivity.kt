@@ -11,19 +11,18 @@ import android.os.Bundle
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.viewModels
-import com.daimajia.swipe.SwipeLayout
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.data.remote.dto.developer.DeveloperInfoDto
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.passcode.PasscodeType
-import per.goweii.wanandroid.ext.collectWhenStarted
-import per.goweii.wanandroid.image.CoilImageLoaderHelper
+import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.AppInfoUtils
 import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.core.util.joinQQGroup
@@ -35,8 +34,8 @@ import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.databinding.ActivityAboutMeBinding
 import per.goweii.wanandroid.feature.mine.viewmodel.AboutMeUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.AboutMeViewModel
-import per.goweii.wanandroid.utils.ImageLoader
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 关于作者页面（MVVM + [per.goweii.wanandroid.data.repository.DeveloperConfigRepository]）。
@@ -100,7 +99,7 @@ class AboutMeActivity :
         val uri = Router.getUriFrom(intent)
         if (uri?.getBooleanQueryParameter("second_floor", false) == true) {
             binding.sl.post {
-                binding.sl.open(true, true, SwipeLayout.DragEdge.Bottom)
+                binding.sl.openSecondPage(smooth = true)
             }
         }
     }

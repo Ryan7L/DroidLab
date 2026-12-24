@@ -10,16 +10,16 @@ import android.os.Handler
 import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
-import per.goweii.wanandroid.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.di.appContainer
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.domain.passcode.Passcode
 import per.goweii.wanandroid.domain.passcode.PasscodeExecutionResult
-import per.goweii.wanandroid.ext.showSafely
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.databinding.DialogPasswordBinding
-import per.goweii.wanandroid.utils.CopiedTextProcessor
+import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 
 /**
  * 玩口令识别居中弹窗（[BaseBindingDialogFragment] + [Passcode] + [per.goweii.wanandroid.domain.passcode.PasscodeExecutor]，

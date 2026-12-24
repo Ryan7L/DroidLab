@@ -3,14 +3,14 @@ package per.goweii.wanandroid.feature.mine.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import per.goweii.wanandroid.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ai.AiProvider
-import per.goweii.wanandroid.core.ui.dialog.ListDialog
+import per.goweii.wanandroid.ui.dialog.ListDialog
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.ActivityAiSettingBinding
 import per.goweii.wanandroid.feature.mine.dialog.InfoEditDialog
-import per.goweii.wanandroid.utils.SettingUtils
+import per.goweii.wanandroid.core.config.SettingUtils
 
 /**
  * AI 服务配置页面（提供商、模型、API Key 与总开关）。

@@ -6,22 +6,22 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.ui.dialog.TipDialog
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.dialog.TipDialog
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.core.util.openBrowser
 import per.goweii.wanandroid.databinding.ActivityReadLaterBinding
 import per.goweii.wanandroid.feature.mine.adapter.ReadLaterAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterViewModel
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 稍后阅读列表页（Kotlin + MVVM + Room `Flow` 实时驱动 + BRVAH 4）。

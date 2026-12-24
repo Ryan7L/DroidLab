@@ -24,7 +24,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <per.goweii.wanandroid.core.ui.widget.TopBarLayout
+        <per.goweii.wanandroid.ui.widget.TopBarLayout
             android:id="@+id/top_bar"
             style="@style/Widget.DroidLab.TopBar">
 
@@ -37,9 +37,9 @@
                 app:title="@string/homepage"
                 app:rightIcon="@drawable/ic_search" />
 
-        </per.goweii.wanandroid.core.ui.widget.TopBarLayout>
+        </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
-        <per.goweii.wanandroid.widget.bottomdrawer.BottomDrawerLayout
+        <per.goweii.wanandroid.ui.widget.bottomdrawer.BottomDrawerLayout
             android:id="@+id/dl"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -117,7 +117,7 @@
 
             </FrameLayout>
 
-        </per.goweii.wanandroid.widget.bottomdrawer.BottomDrawerLayout>
+        </per.goweii.wanandroid.ui.widget.bottomdrawer.BottomDrawerLayout>
 
     </LinearLayout>
 

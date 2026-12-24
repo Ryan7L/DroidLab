@@ -15,12 +15,12 @@ import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.common.Config
+import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.databinding.FragmentMineBinding
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 import per.goweii.wanandroid.feature.mine.activity.AboutMeActivity
@@ -34,7 +34,7 @@ import per.goweii.wanandroid.feature.mine.activity.ReadRecordActivity
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity
 import per.goweii.wanandroid.feature.mine.activity.UserInfoActivity
 import per.goweii.wanandroid.feature.mine.viewmodel.MineViewModel
-import per.goweii.wanandroid.utils.ImageLoader
+import per.goweii.wanandroid.core.image.ImageLoader
 
 /**
  * 我的页 Tab Fragment（Kotlin + MVVM + AuthManager + 本地刷新，完整保留毛玻璃滚动拉伸与原版入口样式）。

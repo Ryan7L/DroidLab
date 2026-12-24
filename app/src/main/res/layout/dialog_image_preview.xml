@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <per.goweii.wanandroid.widget.ImagePreviewContainer
+        <per.goweii.wanandroid.ui.widget.ImagePreviewContainer
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
@@ -26,13 +26,13 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
-            <per.goweii.wanandroid.widget.ImagePreviewView
+            <per.goweii.wanandroid.ui.widget.ImagePreviewView
                 android:id="@+id/dialog_image_preview_pv"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:src="@android:color/transparent" />
 
-        </per.goweii.wanandroid.widget.ImagePreviewContainer>
+        </per.goweii.wanandroid.ui.widget.ImagePreviewContainer>
 
     </FrameLayout>
 

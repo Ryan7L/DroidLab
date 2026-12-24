@@ -10,7 +10,7 @@ import androidx.core.graphics.drawable.toDrawable
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.databinding.DialogCopiedLinkBinding
-import per.goweii.wanandroid.utils.CopiedTextProcessor
+import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 
 /**
  * 剪贴板链接检测左下角浮层（原生非聚焦 [PopupWindow]，不阻断主页面手势交互）。

@@ -10,22 +10,22 @@ import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
-import per.goweii.wanandroid.base.BaseBindingActivity
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.ext.collectWhenStarted
-import per.goweii.wanandroid.web.theme.Material3WebThemeSource
-import per.goweii.wanandroid.core.ui.dialog.LoadingDialog
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.ui.dialog.LoadingDialog
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.InputMethodUtils
-import per.goweii.wanandroid.core.util.LogUtils
+import per.goweii.wanandroid.core.log.LogUtils
 import per.goweii.wanandroid.core.util.listener.SimpleTextWatcher
 import per.goweii.wanandroid.databinding.ActivityShareArticleBinding
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleUiEvent
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleViewModel
-import per.goweii.wanandroid.utils.UrlOpenUtils
-import per.goweii.wanandroid.utils.UserUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.core.auth.UserUtils
 
 /**
  * 分享文章到广场页（Kotlin + MVVM + `:web-core` [WebPageHost] 自动抓取链接标题）。

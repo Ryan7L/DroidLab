@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.feature.main.activity
 
 import android.os.Bundle
-import per.goweii.wanandroid.base.BaseActivity
+import per.goweii.wanandroid.ui.base.BaseActivity
 import per.goweii.wanandroid.R
 
 /**

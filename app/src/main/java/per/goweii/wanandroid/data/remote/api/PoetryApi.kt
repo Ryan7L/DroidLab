@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.data.remote.api
 
-import per.goweii.wanandroid.network.ApiService
+import per.goweii.wanandroid.core.network.ApiService
 import per.goweii.wanandroid.data.remote.dto.poetry.SentenceDataDto
 import per.goweii.wanandroid.data.remote.response.PoetryResponse
 import retrofit2.http.GET

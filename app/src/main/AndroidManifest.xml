@@ -31,7 +31,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:name=".common.WanApp"
+        android:name=".app.WanApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_label"
@@ -259,7 +259,7 @@
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation"
             android:theme="@style/AppTheme.ImagePreview" />
         <activity
-            android:name=".core.recreate_anim.RecreateAnimActivity"
+            android:name=".core.theme.recreate.RecreateAnimActivity"
             android:configChanges="keyboard|keyboardHidden|screenSize|fontScale|density|orientation|uiMode|locale|screenLayout|colorMode|layoutDirection|smallestScreenSize|fontWeightAdjustment|grammaticalGender|navigation|mnc|mcc|touchscreen"
             android:theme="@style/AppTheme.RecreateAnim"
             android:windowSoftInputMode="adjustNothing" />
@@ -274,7 +274,7 @@
             android:exported="false"
             tools:node="merge">
             <meta-data
-                android:name="per.goweii.wanandroid.startup.AppStartupInitializer"
+                android:name="per.goweii.wanandroid.app.startup.AppStartupInitializer"
                 android:value="androidx.startup" />
         </provider>
 

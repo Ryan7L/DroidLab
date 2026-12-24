@@ -24,21 +24,21 @@ import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
 import per.goweii.cropimageview.CropImageView
-import per.goweii.wanandroid.base.BaseBindingFragment
-import per.goweii.wanandroid.di.appContainer
-import per.goweii.wanandroid.di.viewModelFactory
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.ext.collectWhenStarted
-import per.goweii.wanandroid.image.CoilBlurTransformation
-import per.goweii.wanandroid.image.CoilImageLoaderHelper
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.image.CoilBlurTransformation
+import per.goweii.wanandroid.core.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.changingColor
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.ResUtils
@@ -51,12 +51,12 @@ import per.goweii.wanandroid.feature.home.viewmodel.HomeViewModel
 import per.goweii.wanandroid.feature.main.activity.ScanActivity
 import per.goweii.wanandroid.feature.main.fragment.MainFragment
 import per.goweii.wanandroid.feature.main.utils.BottomDrawerViewOutlineProvider
-import per.goweii.wanandroid.utils.ConfigUtils
-import per.goweii.wanandroid.utils.MultiStateUtils
-import per.goweii.wanandroid.utils.RvScrollTopUtils
-import per.goweii.wanandroid.utils.SettingUtils
-import per.goweii.wanandroid.utils.UrlOpenUtils
-import per.goweii.wanandroid.widget.refresh.ShiciRefreshHeader
+import per.goweii.wanandroid.core.config.ConfigUtils
+import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.util.RvScrollTopUtils
+import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.ui.widget.refresh.ShiciRefreshHeader
 
 /**
  * 首页主视图（Kotlin + MVVM + BRVAH 4 `ArticleListAdapter` + 本地刷新分页，

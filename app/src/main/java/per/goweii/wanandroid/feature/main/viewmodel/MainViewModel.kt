@@ -7,20 +7,20 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
-import per.goweii.wanandroid.auth.AuthManager
-import per.goweii.wanandroid.base.BaseViewModel
+import per.goweii.wanandroid.core.auth.AuthManager
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
 import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
 import per.goweii.wanandroid.data.remote.dto.developer.GrayConfigDto
 import per.goweii.wanandroid.data.remote.dto.developer.HomePageDto
 import per.goweii.wanandroid.data.repository.DeveloperConfigRepository
 import per.goweii.wanandroid.data.repository.ReadLaterRepository
-import per.goweii.wanandroid.event.AppEvent
-import per.goweii.wanandroid.event.AppEventBus
-import per.goweii.wanandroid.event.FlowEventBus
-import per.goweii.wanandroid.result.AppResult
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
-import per.goweii.wanandroid.feature.main.model.DateRangeEntity
+import per.goweii.wanandroid.domain.model.common.DateRange
 
 sealed interface MainStartupEvent {
     data class ConfigLoaded(
@@ -140,7 +140,7 @@ class MainViewModel(
 
     companion object {
         internal fun isDateRangesActive(dateRanges: List<String>?): Boolean {
-            val parsed = DateRangeEntity.parse(dateRanges) ?: return true
+            val parsed = DateRange.parse(dateRanges) ?: return true
             return parsed.any { it.containsNow() }
         }
     }

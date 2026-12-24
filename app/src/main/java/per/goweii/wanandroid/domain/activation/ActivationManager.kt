@@ -3,8 +3,8 @@ package per.goweii.wanandroid.domain.activation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import per.goweii.wanandroid.auth.AuthManager
-import per.goweii.wanandroid.runtime.AppManager
+import per.goweii.wanandroid.core.auth.AuthManager
+import per.goweii.wanandroid.app.runtime.AppManager
 
 /**
  * 激活操作结果。
