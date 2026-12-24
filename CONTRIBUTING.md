@@ -22,3 +22,7 @@
 ## Java或Kotlin分支语言翻译
 
 fork并提交pr
+
+## 开发规范
+
+- [Android XML View ID 命名规范](./ANDROID_XML_VIEW_ID_NAMING.md)：XML 布局中 View ID 的 snake_case 命名与控件类型前缀约定
