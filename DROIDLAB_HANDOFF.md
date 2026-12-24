@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C、D 已完成；第三轮 3A 第一段、第四轮 4A～4F 已完成（见第 11 节）；3A 第二段与 3B～3E 未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 第一段、第四轮 4A～4F、第五轮 5A/5B 采样、第六轮 6D 构建矩阵（见第 11 节）。未做：3A 第二段、3B～3E、5C～5E、6A～6C/6E/6F 的完整清单。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -519,3 +519,68 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 4F `46bb6a93`：`activity_collection` / `activity_host_interrupt` / `activity_message` → `activity_tab_host.xml`；三个 Activity → `ActivityTabHostBinding`；`EdgeToEdgeLayoutTest` 的 `R.layout.activity_message` 改为 `R.layout.activity_tab_host`。
 - 4E `67506225`：`fragment_article_list.xml` 无 Binding 引用 / 无文本引用 → 删除；`fragment_knowledge_article` 保留独立。
 - 每组均只改布局文件归属与 Binding 类型（rename similarity 100%，`git diff` 每 Fragment 仅 import + 泛型 2 行；4D 的 Adapter 因 `RvItemReadLaterBinding` 文本换成 `RvItemReadListBinding` 约 10 行）。验证：JVM 163 / 0 / 0；`compilePerDebugAndroidTestKotlin`；重装后全量 instrument `OK (16 tests)`（`4b/c/d/f-instrument.txt`）；4B 后六张截图与基线一致（`4b-AFTER/`）。4E 只做编译 + 单测（删死资源）。未做 4A 去最外层 LinearLayout；未做 4B～4F 的人工设备截图 / 切页 / 返回走查；4F 安全区/状态/返回由 `EdgeToEdgeLayoutTest` 及全量套件间接覆盖。
+
+### 5 · 性能、内存与生命周期（2026-12-24，只采集）
+
+- 环境：emulator-5554（Android 14 / API 34，google_apis x86_64，1080×2280，440 dpi，swiftshader_indirect，no-window，PerDebug）。模拟器 + 软件渲染不能用于判断真机流畅度；本轮**未改代码**，不宣称性能提升。
+- 5A：force-stop 后 `am start -W` 5 次 TotalTime = 7250 / 4238 / 4208 / 5038 / 4558 ms（均值 5058，范围 4208–7250）；随后 `dumpsys meminfo` TOTAL PSS 110350 KB。热返回：HOME 后 `am start -W` 得 TotalTime 0（"intent has been delivered to currently running top-most instance"），无有效数值。
+- 5B：`dumpsys gfxinfo reset` → 首页上滑 5 次 → Total frames 65，Janky 63（96.9%），50th 73ms / 90th 300 / 95th 450 / 99th 800 ms，Missed Vsync 16，Slow UI thread 35。仅作同设备复现步骤的起点。
+- 5C / 5D / 5E 未做（Layout Inspector、GPU 过度绘制、PageHost/WebView 堆、10 次进出、旋转/后台恢复等未采集）。
+
+### 6D · 构建矩阵（2026-12-24）
+
+- app JVM（JDK17）：`:app:testPerDebugUnitTest` **163** 通过 / 0 失败 / 0 跳过；`:app:compilePerDebugAndroidTestKotlin` 成功；`:app:assemblePerDebug`、`:app:assembleComDebug`、`:app:assembleGooglePlayDebug` 成功；`:app:lintPerDebug` 成功（SARIF 443 条既有告警，未逐条分类）。
+- 设备（emulator-5554，已安装 PerDebug APK）：`am instrument -w -e capture true ...AndroidJUnitRunner` → `OK (16 tests)`（含 QuestionTabSmoke 条件跳过）；单独 `-e liveSmoke true` 的 QuestionTabSmokeTest → `OK (1 test)`（A0 时）。六张固定数据截图与第一轮 `build/quality-avd/AFTER` SHA-256 一致（A0 / A1 / 3A / 4B 后均复核）。
+- 模块 JVM：`refresh-layout-ktx:testDebugUnitTest` 8 / 0 / 0（JDK17）；`refresh-layout-kernel:testDebugUnitTest` 63 / 0 / 0、`web-core:testDebugUnitTest` 19 / 0 / 0。
+  - **注意**：先用 JDK17 跑时，kernel 5 个、web-core 1 个 Robolectric 用例失败，信息 `Failed to create a Robolectric sandbox: Android SDK 37 requires Java 21 (have Java 17)`（`ReaderRequestGuardTest` 即手册提到的历史问题）。换用 Gradle 已缓存工具链 `C:\Users\QYQ\.gradle\jdks\jetbrains_s_r_o_-21-amd64-windows.2`（JBR 21.0.11，`JAVA_HOME` 指向它）离线复跑，两个模块全绿。app 的单测/设备测试依然在 JDK17 下通过。
+- 未覆盖：其它 flavor 的 androidTest 编译/设备测试、release 构建、签名/发布（按手册不处理）。
+
+### 6A · 功能清单（静态登记，未逐项设备验证）
+
+| 域 | 入口 | 登录 | 核心 / 异常 / 返回（静态） |
+|---|---|---|---|
+| home | MainActivity 外层 vp 第 1 页 → MainFragment 第 0 Tab → HomeFragment | 公开（收藏需登录） | Banner / 置顶 / 普通流 / 二楼；四态、失败重试；二楼返回优先级、把手关闭 |
+| explore | MainActivity 外层 vp 第 0 页 → ExploreFragment | 公开 | 平台选择 → 热榜 → ReaderActivity / WebActivity；失败 Toast |
+| knowledge | 主导航 Tab 的 KnowledgeNavigationFragment “知识体系”段 → KnowledgeFragment → KnowledgeArticleActivity（标签/分类） | 公开 | 树分类、文章列表、四态；返回保留 Tab |
+| navigation | KnowledgeNavigationFragment 的“导航”段 → NaviFragment | 公开 | 左右栏联动、标签、滚动定位 |
+| main | MainActivity → MainFragment：Home / Square / [QA] / Navigation / Mine | QA 仅 isShowQA | 外层第二页（MainFragment）为默认；系统返回处理 |
+| login | AuthActivity / QuickLoginActivity；UserUtils.doIfLogin → LoginGate | 登录流程 | 登录 / 注册 / 退出；未逐项复验 |
+| mine | MainFragment 最后 Tab → MineFragment → CoinActivity / CoinRankActivity / MineShareActivity / ReadLaterActivity / ReadRecordActivity / CollectionActivity / MessageActivity / SettingActivity / AboutActivity 等 | 需登录 | 收藏、积分、排行、消息、稍后读、分享、设置 |
+| question | isShowQA=true 时 MainFragment Tab 2 → QuestionFragment | 公开（收藏需登录） | 问答列表、收藏回滚、刷新、回顶 |
+| book | 首页二楼下拉 → BookFragment → BookDetailsActivity | 公开 | 教程章节分页、阅读进度、当前章节 |
+| reader | 文章正文点击（UrlOpenUtils.with(article).open）→ ReaderActivity；Explore 热榜 → ReaderActivity | 公开 | 讨论锚点、恢复、原文 WebActivity 回退、返回 |
+| web | UrlOpenUtils 回退 / 链接触发 → WebActivity | 公开 | URL 栏、菜单、站内外导航、返回优先级 |
+| wxarticle | WxFragment → WxArticleFragment | 公开 | **WxFragment 在 app/src/main 内无生产引用 → 当前无 UI 入口（历史遗留）** |
+| project | ProjectFragment → ProjectArticleFragment | 公开 | **ProjectFragment 在 app/src/main 内无生产引用 → 当前无 UI 入口（历史遗留，A0 已发现）** |
+| 扫一扫 | MainActivity / HomeFragment 左按钮 → ScanActivity | — | 权限、返回 |
+| 深链 / 路由 | RouterMap（WEB / USER_PAGE / …）、Router.routeTo、KnowledgeArticleActivity.startTag | — | 外部 Intent、路由参数兼容 |
+| 设置 / 换肤 / 语言 / 更新 / 通知 / 图标 | SettingActivity、SkinManager、ThemeModeManager、UpdateDialog、TtsNotification、LauncherIconManager | — | 原实现，本轮未改 |
+
+另：`BookmarkFragment` 同样在 `app/src/main` 内无生产引用。以上是快速静态登记，未逐项执行设备回归；“历史遗留”的页面未删（见 6C 待确认）。
+
+### 6B · 跨页一致性
+
+未执行（需登录态）：首页收藏 → 阅读页 → 收藏列表 → 取消 → 返回；搜索 → 用户页 → 登录/退出 → 返回继续翻页；消息标已读 → 切 Tab → 返回。相关逻辑由既有单测/设备用例间接覆盖（ArticleCollectRequests、ArticleCollectStore、PagedArticleViewModel、收藏列表单测），未做端到端手工复核。
+
+### 6C · 源码与资源回扫
+
+- 已删除（有提交）：D1 的 33 个无调用 util 函数；4E 的 `fragment_article_list.xml`（0 引用）。
+- 已记录但未删除：`ProjectFragment`、`WxFragment`、`BookmarkFragment` 在 `app/src/main` 内无生产引用（可能为早期迁移遗留）；未擅自删，待确认。
+- `layout_brvah_load_more.xml` 仍由 `DroidLabRefreshFooter` 使用（未动）。
+- 未做：依赖重复扫描、旧包/废弃 API 全量扫描、未用资源全量扫描、失效文档整理；`lintPerDebug` 443 条既有告警未分类。
+
+### 6E · 验收归档
+
+- 提交与逐批记录：本手册第 11 节按 A0 / A1 / A2 / B / C / D / 3A / 4A–4F / 5 / 6D 记录；每个批次写明提交号、验证与未覆盖项。回退点 = 各批提交本身（可单独 revert）。
+- 测试命令：第 9.2 节（`:app:testPerDebugUnitTest --offline`、`:app:compilePerDebugAndroidTestKotlin --offline`、`:app:assemblePerDebug` 等）；第 9.3 节（instrument）；6D 的模块测试；`git diff --check`。
+- 通过 / 失败 / 跳过：JVM **163** 通过 / 0 / 0；instrument **16 tests OK**（`QuestionTabSmokeTest` 无 `liveSmoke` 时按 assume 跳过，传 `liveSmoke=true` 时 1 test OK）；`refresh-layout-kernel` 63、`refresh-layout-ktx` 8、`web-core` 19 全通过（kernel 与 web-core 需 JDK21，见 6D）。
+- 截图 / 录屏：`build/quality-r2/`（被忽略，未跟踪）：`A0-AFTER{,-night,-red,-nav3,-narrow}`、`A1-AFTER`、`3a-AFTER`、`4b-AFTER`；六张固定数据截图与 `build/quality-avd/AFTER` SHA-256 一致；**无录屏**。
+- 性能：第 5 节的冷启动与 gfxinfo 数字（无真机、无改前基线）。
+- 未验证项：3A 第二段、3B～3E、5C～5E、6B 的跨页手工走查、6A 的逐项设备回归、4A 去最外层布局、各页真机交互。
+
+### 6F · 最终报告
+
+- **已验证**：三 flavor 可以 assemble（PerDebug / ComDebug / GooglePlayDebug）；app JVM 163 通过；设备 instrumentation 16 通过（+ liveSmoke 1 通过）；六张固定数据截图哈希与第一轮基线一致；模块 JVM 测试 63 / 8 / 19 通过（JDK21 用于 kernel/web-core）；A0 的父容器回顶设备用例、A1 四态替换、A2 列表绑定、B 分页契约、C 依赖边界、D 死代码清理、4A–4F 布局共用都有各自提交与验证记录。
+- **未覆盖 / 已知问题**：3A 第二段与 3B～3E 未做；5C～5E 未做；6B 跨页手工验证未做；6A 是静态清单而非逐项回归；夜间/红皮肤/三键/窄屏只做了哈希+亮度等数值验证，无人工目视；未录屏、未在真机验证手势；`lintPerDebug` 443 条既有告警未分类；`ProjectFragment`、`WxFragment`、`BookmarkFragment` 无生产入口且未删除（待确认）；Robolectric 用例需 Java 21（Gradle 缓存里有 JBR 21）。
+- **保留原因**：为保持 UI/交互等效，没有在没有设备验证的情况下继续拆 3B～3E 的大型页面；无入口页面未删以免误删兼容入口。
+- **结论**：本轮在有限验证范围内完成并提交了上述批次；**未宣称全部完成**，未完成项与下一步见上述记录。
