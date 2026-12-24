@@ -24,7 +24,7 @@ import per.goweii.wanandroid.data.repository.WxArticleRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxArticleUiEvent
+import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxArticleViewModel
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxUiEvent
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxViewModel
@@ -157,7 +157,7 @@ class WxViewModelTest {
         // 收藏失败时发出带 articleId 的错误事件以还原 CollectView
         collectShouldFail = true
         viewModel.toggleCollect(viewModel.uiState.value.items[0].copy(isCollect = false), targetCollect = true)
-        val errEvent = viewModel.uiEvents.first() as WxArticleUiEvent.Error
+        val errEvent = viewModel.uiEvents.first() as ArticlePageUiEvent.Error
         assertEquals(101, errEvent.articleId)
 
         // 登出事件清空所有已收藏标记

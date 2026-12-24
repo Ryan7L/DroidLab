@@ -26,7 +26,7 @@ import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.ui.adapter.ArticleDiffCallback
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.feature.question.viewmodel.QuestionUiEvent
+import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
 
 class QuestionViewModelTest {
@@ -65,7 +65,7 @@ class QuestionViewModelTest {
             assertEquals("offline", vm.uiState.value.initialError)
             assertEquals(PageViewState.ERROR, vm.uiState.value.viewState)
             // Channel 在尚无收集者时也应缓冲一次性错误事件
-            assertEquals(QuestionUiEvent.Error("offline"), vm.uiEvents.first())
+            assertEquals(ArticlePageUiEvent.Error("offline"), vm.uiEvents.first())
 
             api.fail = false
             api.empty = true
@@ -123,7 +123,7 @@ class QuestionViewModelTest {
             yield()
             assertTrue(vm.uiState.value.collecting.isEmpty())
             assertFalse(vm.uiState.value.items.single().isCollect)
-            assertEquals(QuestionUiEvent.Error("failed", 1), vm.uiEvents.first())
+            assertEquals(ArticlePageUiEvent.Error("failed", 1), vm.uiEvents.first())
 
             AppEventBus.tryPost(AppEvent.ArticleCollectChanged(1L, collected = true))
             yield()

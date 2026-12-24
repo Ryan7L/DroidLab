@@ -13,9 +13,9 @@ import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentWxArticleBinding
-import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxArticleUiEvent
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxArticleViewModel
 import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxViewModel
+import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.ui.state.MultiStateUtils
 import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
@@ -76,7 +76,7 @@ class WxArticleFragment :
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
-                is WxArticleUiEvent.Error -> {
+                is ArticlePageUiEvent.Error -> {
                     event.articleId?.let(adapter::restoreCollection)
                     ToastMaker.showShort(event.message)
                 }

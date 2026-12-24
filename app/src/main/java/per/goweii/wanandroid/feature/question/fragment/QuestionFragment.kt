@@ -13,8 +13,8 @@ import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentQuestionBinding
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.feature.question.viewmodel.QuestionUiEvent
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
+import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.ui.state.MultiStateUtils
 import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
@@ -58,7 +58,7 @@ class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQu
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
-                is QuestionUiEvent.Error -> {
+                is ArticlePageUiEvent.Error -> {
                     event.articleId?.let(adapter::restoreCollection)
                     ToastMaker.showShort(event.message)
                 }
