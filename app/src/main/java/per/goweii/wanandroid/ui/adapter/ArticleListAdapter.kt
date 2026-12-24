@@ -12,10 +12,8 @@ import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.core.util.removeAllBank
 import per.goweii.wanandroid.core.util.listener.OnClickListener2
 import per.goweii.wanandroid.databinding.RvItemArticleBinding
-import per.goweii.wanandroid.feature.home.activity.UserPageActivity
-import per.goweii.wanandroid.feature.knowledge.activity.KnowledgeArticleActivity
+import per.goweii.wanandroid.core.router.ArticleCardRouter
 import per.goweii.wanandroid.core.image.ImageLoader
-import per.goweii.wanandroid.core.router.UrlOpenUtils
 import per.goweii.wanandroid.ui.widget.CollectView
 
 private object CollectPayload
@@ -85,7 +83,7 @@ class ArticleListAdapter(
             binding = holder.binding,
             item = item,
             pendingTarget = pending[item.id],
-            onRootClick = { ctx -> UrlOpenUtils.with(item).open(ctx) },
+            onRootClick = { ctx -> ArticleCardRouter.openArticle(ctx, item) },
             onCollect = { checked -> onCollect(item, checked) },
         )
     }
@@ -95,7 +93,7 @@ class ArticleListAdapter(
             binding = this,
             item = item,
             pendingTarget = pending[item.id],
-            onRootClick = { ctx -> UrlOpenUtils.with(item).open(ctx) },
+            onRootClick = { ctx -> ArticleCardRouter.openArticle(ctx, item) },
             onCollect = { checked -> onCollect(item, checked) },
         )
     }
@@ -136,11 +134,9 @@ internal fun bindArticleCard(
         tvDesc.text = if (hasDesc) item.desc.removeAllBank(2) else null
         tvChapterName.text = listOfNotNull(item.superChapterName, item.chapterName)
             .filter(String::isNotBlank).joinToString("·")
-        tvAuthor.onTap { UserPageActivity.start(it, item.userId) }
-        tvChapterName.onTap {
-            KnowledgeArticleActivity.start(it, item.superChapterId, item.superChapterName, item.chapterId)
-        }
-        tvTag.onTap { if (tag != null) KnowledgeArticleActivity.startTag(it, tag.url) }
+        tvAuthor.onTap { ArticleCardRouter.openAuthor(it, item) }
+        tvChapterName.onTap { ArticleCardRouter.openCategory(it, item) }
+        tvTag.onTap { if (tag != null) ArticleCardRouter.openTag(it, tag) }
         bindArticleCardCollection(
             binding = this,
             item = item,

@@ -89,13 +89,10 @@ class CollectedArticleAdapter(
     }
 
     private fun openCollectedArticle(context: Context, item: CollectedArticleModel) {
-        UrlOpenUtils.with(item.article.url)
+        UrlOpenUtils.with(item.article)
             .articleId(item.originId)
             .collectId(item.collectId)
-            .title(item.article.title)
             .collected(true)
-            .author(item.article.author.orEmpty())
-            .userId(item.article.userId)
             .open(context)
     }
 }
