@@ -3,7 +3,6 @@ package per.goweii.wanandroid.app.startup
 import android.content.Context
 import androidx.startup.AppInitializer
 import androidx.startup.Initializer
-import okhttp3.logging.HttpLoggingInterceptor
 import per.goweii.wanandroid.data.remote.ApiHosts
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.network.NetworkConfig
@@ -42,13 +41,6 @@ class NetworkInitializer : Initializer<RetrofitClient> {
             }
             networkMonitor(networkMonitor)
             debug(BuildConfig.DEBUG)
-            logLevel(
-                if (BuildConfig.DEBUG) {
-                    HttpLoggingInterceptor.Level.BODY
-                } else {
-                    HttpLoggingInterceptor.Level.NONE
-                },
-            )
         }
 
         if (ProcessManager.isMainProcess(appContext)) {

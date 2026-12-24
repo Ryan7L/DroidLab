@@ -1,7 +1,6 @@
 package per.goweii.wanandroid.core.network.event
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  * 单次 HTTP 请求的生命周期耗时与基础诊断数据。
@@ -11,8 +10,10 @@ import kotlinx.serialization.json.Json
  */
 class OkHttpEvent {
 
-    /** 请求 URL（不含敏感 Header） */
+    /** 仅供进程内监控回调使用，可能包含用户数据，不能写入日志。 */
     var url: String = ""
+
+    internal var endpoint: String = "HTTP"
 
     /** HTTP 方法（GET / POST 等） */
     var method: String = ""
@@ -50,7 +51,7 @@ class OkHttpEvent {
     /** 请求是否成功完成 */
     var apiSuccess: Boolean = false
 
-    /** 失败时的异常摘要或堆栈信息 */
+    /** 失败时的异常类型 */
     var errorReason: String? = null
 
     /**
@@ -69,7 +70,11 @@ class OkHttpEvent {
         errorReason = errorReason,
     )
 
-    override fun toString(): String = "NetData: ${metricsJson.encodeToString(toNetData())}"
+    // 只列举允许输出的字段，新增监控字段不会自动出现在控制台和文件日志中。
+    override fun toString(): String = with(toNetData()) {
+        "$method $endpoint code=$httpCode success=$apiSuccess total=${callTime}ms " +
+            "dns=${dnsParseTime}ms tcp=${connectTime}ms tls=${secureConnectTime}ms bytes=$responseBodySize"
+    }
 
     /** 未经历该阶段（start == 0）或中途异常终止（end < start）时归一为 0ms。 */
     private fun elapsedMillisOrZero(startMillis: Long, endMillis: Long): Long =
@@ -88,10 +93,4 @@ class OkHttpEvent {
         val apiSuccess: Boolean,
         val errorReason: String?,
     )
-
-    private companion object {
-        val metricsJson = Json {
-            encodeDefaults = true
-        }
-    }
 }

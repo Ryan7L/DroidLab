@@ -1,7 +1,6 @@
 package per.goweii.wanandroid.core.network
 
 import android.content.Context
-import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.network.event.OkHttpEventListener
 import per.goweii.wanandroid.core.network.event.OkHttpEventMonitor
 import per.goweii.wanandroid.core.network.interceptor.NoNetworkInterceptor
@@ -28,8 +27,7 @@ import java.util.concurrent.TimeUnit
  *   杜绝多个 `OkHttpClient` 并发操作同一 `DiskLruCache` 目录导致的缓存损坏。
  * - **开放共享客户端给 Coil 3**：通过 [getSharedOkHttpClient] 复用底层连接池（不含 API JSON 缓存），
  *   避免图片加载器与接口请求各自维护连接池。
- * - **拦截器顺序正确**：`Mock` -> `NoNetwork` -> `Token` -> 自定义拦截器 -> `HttpLoggingInterceptor`，
- *   确保日志输出完整反映注入后的 Token Header 与离线缓存策略。
+ * - HTTP 诊断只经 [OkHttpEventListener] 输出，避免打印请求头、原始 URL、表单与响应体。
  * - **安全合规**：移除不安全的自定义 `TrustAllCerts`，Debug 抓包改由 `res/xml/network_security_config.xml`
  *   的 `<debug-overrides>` 声明式管理，Release 包零安全扫描风险。
  */
@@ -67,13 +65,12 @@ class RetrofitClient private constructor(private val appContext: Context) {
                     TimeUnit.SECONDS,
                 ),
             )
-            eventListenerFactory(OkHttpEventListener.FACTORY)
+            eventListenerFactory(OkHttpEventListener.factory(config.logLevel))
             config.cookieJar?.let { cookieJar(it) }
         }.build()
     }
 
     companion object {
-        private const val HTTP_LOG_TAG = "OkHttp"
         private const val HTTP_CACHE_DIR = "http_cache"
 
         @Volatile
@@ -112,7 +109,7 @@ class RetrofitClient private constructor(private val appContext: Context) {
         logLevel: HttpLoggingInterceptor.Level? = null,
     ): OkHttpClient {
         val config = NetworkConfig.getInstance()
-        val resolvedLogLevel = logLevel ?: config.logLevel
+        val resolvedLogLevel = safeLogLevel(config.isDebug, logLevel ?: config.logLevel)
         val cacheKey = "${enableOptimization}_${resolvedLogLevel.name}"
 
         return okHttpClientCache[cacheKey] ?: synchronized(okHttpClientCache) {
@@ -150,17 +147,10 @@ class RetrofitClient private constructor(private val appContext: Context) {
             // 4. 业务自定义应用拦截器
             config.interceptors.forEach { addInterceptor(it) }
 
-            // 5. HTTP 日志拦截器置于应用拦截器链末尾，以完整打印注入后的 Header 与最终请求信息
-            if (logLevel != HttpLoggingInterceptor.Level.NONE) {
-                val loggingInterceptor = HttpLoggingInterceptor { message ->
-                    AppLogger.d(message, tag = HTTP_LOG_TAG)
-                }.apply {
-                    level = logLevel
-                }
-                addInterceptor(loggingInterceptor)
-            }
+            // BASIC 级别的标准日志仍会打印 URL，因此只使用受控的请求摘要。
+            eventListenerFactory(OkHttpEventListener.factory(logLevel))
 
-            // 6. 自定义网络拦截器
+            // 5. 自定义网络拦截器
             config.networkInterceptors.forEach { addNetworkInterceptor(it) }
         }.build()
     }

@@ -7,6 +7,8 @@ import okhttp3.EventListener
 import okhttp3.Handshake
 import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Invocation
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -22,6 +24,7 @@ import java.net.Proxy
  */
 class OkHttpEventListener(
     private val monitor: OkHttpEventMonitor? = null,
+    private val logEnabled: Boolean = false,
 ) : EventListener() {
 
     private val okHttpEvent = OkHttpEvent()
@@ -42,7 +45,9 @@ class OkHttpEventListener(
         /**
          * EventListener 工厂，每次请求独立创建实例。
          */
-        val FACTORY = Factory { OkHttpEventListener(globalMonitor) }
+        fun factory(level: HttpLoggingInterceptor.Level) = Factory {
+            OkHttpEventListener(globalMonitor, level != HttpLoggingInterceptor.Level.NONE)
+        }
     }
 
     override fun callStart(call: Call) {
@@ -50,6 +55,7 @@ class OkHttpEventListener(
         val request = call.request()
         okHttpEvent.method = request.method
         okHttpEvent.url = request.url.toString()
+        okHttpEvent.endpoint = request.tag(Invocation::class.java)?.method()?.name ?: "HTTP"
         okHttpEvent.callStartTime = currentElapsedMillis()
     }
 
@@ -98,7 +104,6 @@ class OkHttpEventListener(
         super.connectFailed(call, inetSocketAddress, proxy, protocol, ioe)
         // 连接失败时补记结束时间，保留失败阶段的真实耗时
         okHttpEvent.connectEndTime = currentElapsedMillis()
-        AppLogger.w("connectFailed [${okHttpEvent.method} ${okHttpEvent.url}]: ${ioe.message}", tag = TAG)
     }
 
     override fun responseHeadersEnd(call: Call, response: Response) {
@@ -115,7 +120,7 @@ class OkHttpEventListener(
         super.callEnd(call)
         okHttpEvent.callEndTime = currentElapsedMillis()
         okHttpEvent.apiSuccess = true
-        AppLogger.d(TAG) { okHttpEvent.toString() }
+        if (logEnabled) AppLogger.d(TAG) { okHttpEvent.toString() }
         monitor?.onEvent(okHttpEvent)
     }
 
@@ -123,9 +128,8 @@ class OkHttpEventListener(
         super.callFailed(call, ioe)
         okHttpEvent.callEndTime = currentElapsedMillis()
         okHttpEvent.apiSuccess = false
-        okHttpEvent.errorReason = ioe.stackTraceToString()
-        AppLogger.e("callFailed [${okHttpEvent.method} ${okHttpEvent.url}]", ioe, tag = TAG)
-        AppLogger.d(TAG) { okHttpEvent.toString() }
+        okHttpEvent.errorReason = ioe.javaClass.simpleName
+        if (logEnabled) AppLogger.d(TAG) { okHttpEvent.toString() }
         monitor?.onEvent(okHttpEvent)
     }
 

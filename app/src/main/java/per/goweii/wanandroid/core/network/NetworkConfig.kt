@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap
  *     }
  *     networkMonitor(appNetworkMonitor)
  *     debug(BuildConfig.DEBUG)
- *     logLevel(if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE)
+ *     logLevel(HttpLoggingInterceptor.Level.BASIC) // 仅输出不含参数的诊断摘要
  * }
  * ```
  */
@@ -142,8 +142,7 @@ class NetworkConfig private constructor(
         private var networkMonitor: NetworkMonitor? = null
         private val mockHandlers: MutableList<MockHandler> = mutableListOf()
         private var defaultJson: Json = DEFAULT_JSON
-        private var logLevel: HttpLoggingInterceptor.Level =
-            if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+        private var logLevel = HttpLoggingInterceptor.Level.BASIC
         private var connectTimeout: Long = 15L
         private var readTimeout: Long = 15L
         private var writeTimeout: Long = 15L
@@ -238,7 +237,7 @@ class NetworkConfig private constructor(
             networkMonitor = networkMonitor,
             mockHandlers = mockHandlers.toList(),
             defaultJson = defaultJson,
-            logLevel = logLevel,
+            logLevel = safeLogLevel(isDebug, logLevel),
             connectTimeout = connectTimeout,
             readTimeout = readTimeout,
             writeTimeout = writeTimeout,
@@ -251,3 +250,11 @@ class NetworkConfig private constructor(
         )
     }
 }
+
+/** 包括按客户端覆盖的级别在内，最多允许输出耗时、接口标识和状态。 */
+internal fun safeLogLevel(debug: Boolean, requested: HttpLoggingInterceptor.Level): HttpLoggingInterceptor.Level =
+    if (BuildConfig.DEBUG && debug && requested != HttpLoggingInterceptor.Level.NONE) {
+        HttpLoggingInterceptor.Level.BASIC
+    } else {
+        HttpLoggingInterceptor.Level.NONE
+    }
