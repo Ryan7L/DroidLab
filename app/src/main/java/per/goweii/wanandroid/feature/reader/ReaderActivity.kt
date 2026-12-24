@@ -5,12 +5,10 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Rect
 import android.os.Bundle
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import androidx.core.app.ActivityOptionsCompat
 import androidx.core.net.toUri
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
@@ -28,7 +26,6 @@ import com.crayon.web.theme.ReaderTypography
 import com.crayon.web.util.ContentUtils
 import com.google.android.gms.ads.AdSize
 import kotlin.coroutines.resume
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -59,8 +56,7 @@ import per.goweii.wanandroid.databinding.ActivityArticleBinding
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
 import per.goweii.wanandroid.feature.reader.delegate.ReaderDiscussionDelegate
 import per.goweii.wanandroid.feature.reader.delegate.ReaderFloatIconsDelegate
-import per.goweii.wanandroid.feature.reader.preview.CodePreviewActivity
-import per.goweii.wanandroid.feature.reader.preview.ImagePreviewActivity
+import per.goweii.wanandroid.feature.reader.delegate.ReaderPreviewDelegate
 import per.goweii.wanandroid.feature.web.WebActivity
 import per.goweii.wanandroid.core.ad.GoogleAdUnitIds
 import per.goweii.wanandroid.core.image.ImageLoader
@@ -99,6 +95,9 @@ class ReaderActivity :
     private var recoveryJob: Job? = null
 
     private val floatIconsDelegate: ReaderFloatIconsDelegate by lazy { ReaderFloatIconsDelegate(binding) }
+    private val previewDelegate: ReaderPreviewDelegate by lazy {
+        ReaderPreviewDelegate(this, binding) { viewModel.resolvedTitle() }
+    }
 
     override fun initView(savedInstanceState: Bundle?) {
         EdgeToEdgeUtils.applyTopSpacer(binding.ab)
@@ -223,7 +222,7 @@ class ReaderActivity :
                 }
 
                 override fun onOpenCode(code: String, language: String?, title: String?) {
-                    openCodePreview(code, language, title)
+                    previewDelegate.openCodePreview(code, language, title)
                 }
 
                 override fun onOpenImages(
@@ -231,7 +230,7 @@ class ReaderActivity :
                     index: Int,
                     originRect: ReaderViewportRect?,
                 ) {
-                    openImagePreview(images, index, originRect)
+                    previewDelegate.openImagePreview(images, index, originRect)
                 }
 
                 override fun onProgress(percent: Float) {
@@ -596,54 +595,6 @@ class ReaderActivity :
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         clipboard.setPrimaryClip(ClipData.newPlainText("code", text))
         ToastMaker.showShort(getString(R.string.reader_code_copied))
-    }
-
-    private fun openCodePreview(code: String, language: String?, sectionTitle: String?) {
-        if (code.isBlank()) return
-        val intent = CodePreviewActivity.createIntent(
-            context = this,
-            code = code,
-            language = language,
-            sectionTitle = sectionTitle,
-            articleTitle = viewModel.resolvedTitle(),
-        )
-        val options = ActivityOptionsCompat.makeCustomAnimation(
-            this,
-            R.anim.preview_enter,
-            R.anim.preview_hold,
-        )
-        startActivity(intent, options.toBundle())
-    }
-
-    private fun openImagePreview(
-        images: List<ReaderImageItem>,
-        index: Int,
-        originRect: ReaderViewportRect?,
-    ) {
-        if (images.isEmpty()) return
-        val screenRect = originRect?.let(::mapViewportRectToScreen)
-        val intent = ImagePreviewActivity.createIntent(
-            context = this,
-            images = images,
-            initialIndex = index,
-            articleTitle = viewModel.resolvedTitle(),
-            originRect = screenRect,
-        )
-        val options = ActivityOptionsCompat.makeCustomAnimation(this, 0, 0)
-        startActivity(intent, options.toBundle())
-    }
-
-    private fun mapViewportRectToScreen(rect: ReaderViewportRect): Rect? {
-        val container = binding.wc
-        if (container.width <= 0 || container.height <= 0 || rect.viewportWidth <= 0f) return null
-        val containerScreenLocation = IntArray(2)
-        container.getLocationOnScreen(containerScreenLocation)
-        val scale = container.width.toFloat() / rect.viewportWidth
-        val left = (containerScreenLocation[0] + rect.left * scale).roundToInt()
-        val top = (containerScreenLocation[1] + rect.top * scale).roundToInt()
-        val right = (containerScreenLocation[0] + (rect.left + rect.width) * scale).roundToInt()
-        val bottom = (containerScreenLocation[1] + (rect.top + rect.height) * scale).roundToInt()
-        return if (right > left && bottom > top) Rect(left, top, right, bottom) else null
     }
 
     private fun showArticleFooter() {
