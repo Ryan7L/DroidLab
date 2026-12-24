@@ -20,11 +20,11 @@ import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.util.ContentUtils
-import java.net.URLEncoder
 import org.json.JSONArray
 import org.json.JSONObject
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.domain.passcode.PasscodeType
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.web.policy.UrlIdentity
 import per.goweii.refactory.web.policy.WanCookieBridge
@@ -386,9 +386,8 @@ class WebActivity :
                     }
 
                     override fun onWanPwd() {
-                        val encoded = URLEncoder.encode(activeUrl(), Charsets.UTF_8.name())
                         val content = getString(R.string.your_friend_shared_a_link_with_you)
-                        val key = String.format(BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_WEB, encoded)
+                        val key = appContainer.passcodeParser.format(PasscodeType.WEB_LINK, activeUrl())
                         CopyUtils.copyText(String.format(content, key))
                         ToastMaker.showShort(getString(R.string.copied))
                     }

@@ -180,8 +180,8 @@ flowchart TD
   - 彻底删除 `core/mvp/`、`core/surface/`、旧 `BaseActivity.java` / `BaseFragment.java` / `BasePresenter.java` / `BaseView.java` / `BaseEntity.java`、旧 `data/remote/`（`WanApi.java` / `BaseRequest.java` / `WanCache.java` / `RxHttpRequestSetting.java` 等 10 文件）、`MainRequest.java`、`wanandroid/event/`、`LegacyEventBridge.kt`、`LegacyEventBridgeTest.kt`、`JsonFormatUtils.kt`、`UserEntity.kt` 及无引用旧 Bean 与空目录。
   - 从 `gradle/libs.versions.toml` 与 `app/build.gradle.kts` 彻底移除 `rxhttp`、`bravh`（v2）、`eventbus`、`gson`、`lazyfragment`、`disklrucache` 6 项退役依赖，单测（21 suites / 91 tests）与 `compilePerDebugAndroidTestKotlin` 均通过。
 - [ ] **Step 6.2 包名统一收口 & D 类工具类 Kotlin 扩展化**
-  - 将 `per.goweii.refactory.*` 与保留的 `per.goweii.wanandroid.*` 统一收口到单一包层级。
-  - 清理源码弃用警告（`kotlinx.android.parcel` → `kotlinx.parcelize`、`overridePendingTransition` 等），整理 D 类稳定工具类为简洁 Kotlin 扩展。
+  - 已完成口令与激活码模块（`core/cdkey` + `core/wanpwd` + `CopiedTextProcessor`）迁移至 `per.goweii.refactory.domain.activation` / `per.goweii.refactory.domain.passcode`（接入 `AppContainer` 与 `AppStartupInitializer` 的 `PasscodeNavigator`，删除旧 `core/cdkey`、`core/wanpwd` 目录及 11 个 Java 文件，补齐纯 JVM 单元测试）。
+  - 将 `per.goweii.refactory.*` 与保留的 `per.goweii.wanandroid.*` 统一收口到单一包层级；清理源码弃用警告（`overridePendingTransition` 等），整理 D 类稳定工具类为简洁 Kotlin 扩展。
 - [ ] **Step 6.3 老旧 UI 库治理、全面边到边与去 Jetifier（可选进阶，适配 AGP 10）**
   - 已将标题栏迁移到 `TitleBar 11.0` 和自定义布局，并**彻底移除 `AnyLayer` 依赖**：全部底部/全屏/居中弹窗迁移至 `BaseBindingBottomSheetDialogFragment` / `BaseBindingDialogFragment`，Popup/顶部通知改用原生 `PopupWindow` 与窗口浮层，`ToastMaker` 改用前台栈顶浮层 + 原生 Toast 回退，自研 `MaxSizeFrameLayout` 替换 XML 控件。继续评估 `Banner 1.4.10` → ViewPager2 / Banner 2、`SwipeLayout`、`MultiStateView`、`SwipeBack`（→ Predictive Back）。
   - 目标：关闭 `gradle.properties` 中的 `android.enableJetifier=true` 与 `android.nonTransitiveRClass=false`。

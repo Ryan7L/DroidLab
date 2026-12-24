@@ -4,6 +4,11 @@ import android.app.Application
 import androidx.startup.AppInitializer
 import per.goweii.refactory.auth.AuthManager
 import per.goweii.refactory.data.local.SharedPrefsSearchHistoryStore
+import per.goweii.refactory.domain.activation.ActivationManager
+import per.goweii.refactory.domain.activation.SharedPrefsActivationStore
+import per.goweii.refactory.domain.passcode.PasscodeConfig
+import per.goweii.refactory.domain.passcode.PasscodeExecutor
+import per.goweii.refactory.domain.passcode.PasscodeParser
 import per.goweii.refactory.data.remote.ApiManager
 import per.goweii.refactory.data.remote.api.DeveloperApi
 import per.goweii.refactory.data.remote.api.PoetryApi
@@ -66,6 +71,29 @@ class AppContainer(
     val authManager: AuthManager by lazy {
         retrofitClient
         AuthManager.getInstance()
+    }
+
+    val activationManager: ActivationManager by lazy {
+        ActivationManager(
+            authManager = authManager,
+            store = SharedPrefsActivationStore(application),
+        )
+    }
+
+    val passcodeConfig: PasscodeConfig by lazy {
+        PasscodeConfig.fromBuildConfig()
+    }
+
+    val passcodeParser: PasscodeParser by lazy {
+        PasscodeParser(passcodeConfig)
+    }
+
+    val passcodeExecutor: PasscodeExecutor by lazy {
+        PasscodeExecutor(
+            authManager = authManager,
+            activationManager = activationManager,
+            parser = passcodeParser,
+        )
     }
 
     val articleRepository: ArticleRepository by lazy {

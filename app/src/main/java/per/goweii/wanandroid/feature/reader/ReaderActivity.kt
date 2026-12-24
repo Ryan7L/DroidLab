@@ -56,7 +56,6 @@ import per.goweii.swipeback.SwipeBackAbility
 import per.goweii.swipeback.SwipeBackDirection
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ad.BannerAdProvider
-import per.goweii.wanandroid.core.cdkey.CDKeyUtils
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.tts.TtsManager
@@ -774,7 +773,7 @@ class ReaderActivity :
     }
 
     private fun attachBottomAdIfNeeded() {
-        if (!CDKeyUtils.getInstance().isActive) {
+        if (!appContainer.activationManager.isCurrentUserActivated()) {
             binding.flAdContainer.isVisible = false
             binding.llAd.doOnPreDraw {
                 val width = (binding.llAd.width / resources.displayMetrics.density).toInt()

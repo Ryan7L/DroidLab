@@ -8,6 +8,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import per.goweii.refactory.auth.AuthManager
 import per.goweii.refactory.auth.LoginGate
+import per.goweii.refactory.domain.passcode.PasscodeNavigator
+import per.goweii.refactory.domain.passcode.PasscodeTarget
 import per.goweii.refactory.event.AppEvent
 import per.goweii.refactory.event.AppEventBus
 import per.goweii.refactory.log.AppLogger
@@ -15,6 +17,11 @@ import per.goweii.refactory.runtime.ProcessManager
 import per.goweii.refactory.web.policy.WanCookieBridge
 import per.goweii.refactory.web.reader.WanArticleStore
 import per.goweii.wanandroid.core.receiver.LoginNotifier
+import per.goweii.wanandroid.core.router.Param
+import per.goweii.wanandroid.core.router.Router
+import per.goweii.wanandroid.core.router.RouterMap
+import per.goweii.wanandroid.core.util.AppInfoUtils
+import per.goweii.wanandroid.core.util.AppOpenUtils
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 
 /**
@@ -30,6 +37,25 @@ class AppStartupInitializer : Initializer<Unit> {
             if (LoginGate.loginStarter == null) {
                 LoginGate.loginStarter = { targetContext ->
                     AuthActivity.startQuickLogin(targetContext)
+                }
+            }
+            if (PasscodeNavigator.navigate == null) {
+                PasscodeNavigator.navigate = { target ->
+                    when (target) {
+                        is PasscodeTarget.Web -> Router.routeTo(target.url)
+                        is PasscodeTarget.UserProfile -> {
+                            RouterMap.USER_PAGE.navigation(Param("id", target.userId.toString()))
+                        }
+
+                        is PasscodeTarget.QqContact -> {
+                            if (AppInfoUtils.isAppInstalled(appContext, AppInfoUtils.PackageName.QQ)) {
+                                AppOpenUtils.openQQChat(appContext, target.qqNumber)
+                            }
+                        }
+
+                        PasscodeTarget.AboutAuthor -> RouterMap.ABOUT_ME.navigation()
+                        PasscodeTarget.Settings -> RouterMap.SETTING.navigation()
+                    }
                 }
             }
             // 会话失效事件统一转发至 LoginNotifier 唤起登录页

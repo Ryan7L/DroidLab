@@ -21,6 +21,7 @@ import per.goweii.refactory.data.remote.dto.developer.GrayConfigDto
 import per.goweii.refactory.data.remote.dto.developer.HomePageDto
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.domain.passcode.Passcode
 import per.goweii.refactory.event.AppEvent
 import per.goweii.refactory.event.AppEventBus
 import per.goweii.refactory.ext.applySystemBarsPadding
@@ -35,7 +36,6 @@ import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.dialog.UpdateDialog
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.LogUtils
-import per.goweii.wanandroid.core.wanpwd.WanPwdParser
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.databinding.ActivityMainBinding
 import per.goweii.wanandroid.feature.explore.ExploreFragment
@@ -190,8 +190,8 @@ open class MainActivity :
                 predefinedTaskQueen.get(TASK_WAN_PWD).complete()
             }
 
-            override fun isWanPwd(pwd: WanPwdParser) {
-                showWanPwdDialog(pwd)
+            override fun isPasscode(passcode: Passcode) {
+                showWanPwdDialog(passcode)
                 predefinedTaskQueen.get(TASK_COPIED_LINK).complete()
             }
 
@@ -492,9 +492,9 @@ open class MainActivity :
         dialog.show()
     }
 
-    private fun showWanPwdDialog(parser: WanPwdParser) {
+    private fun showWanPwdDialog(passcode: Passcode) {
         val current = passwordDialog
-        if (current != null && parser != current.password) {
+        if (current != null && passcode != current.passcode) {
             current.dismissAllowingStateLoss()
             passwordDialog = null
         }
@@ -502,7 +502,7 @@ open class MainActivity :
             val task = predefinedTaskQueen.get(TASK_WAN_PWD)
             if (!task.isCompleted) {
                 task.runnable { completion ->
-                    passwordDialog = PasswordDialog.show(this, parser) {
+                    passwordDialog = PasswordDialog.show(this, passcode) {
                         passwordDialog = null
                         completion.complete()
                     }
@@ -513,7 +513,7 @@ open class MainActivity :
                 return
             }
         }
-        passwordDialog = PasswordDialog.show(this, parser) {
+        passwordDialog = PasswordDialog.show(this, passcode) {
             passwordDialog = null
         }
     }

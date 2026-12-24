@@ -17,6 +17,7 @@ import kotlin.math.abs
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.domain.passcode.PasscodeType
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.ui.adapter.ArticleListAdapter
 import per.goweii.refactory.ui.state.PageViewState
@@ -228,7 +229,7 @@ class UserPageActivity :
         }
         encoded.append(salt)
         val content = ResUtils.getString(R.string.your_friend_has_shared_a_mystery_user_with_you)
-        val key = String.format(BuildConfig.WANPWD_FORMAT, BuildConfig.WANPWD_TYPE_USERPAGE, encoded.toString())
+        val key = appContainer.passcodeParser.format(PasscodeType.USER_PROFILE, encoded.toString())
         val text = String.format(content, key)
         LogUtils.d("UserPageActivity", text)
         CopyUtils.copyText(text)

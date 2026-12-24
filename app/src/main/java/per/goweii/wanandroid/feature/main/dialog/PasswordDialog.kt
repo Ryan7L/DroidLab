@@ -11,13 +11,19 @@ import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import per.goweii.refactory.base.BaseBindingDialogFragment
+import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.domain.passcode.Passcode
+import per.goweii.refactory.domain.passcode.PasscodeExecutionResult
 import per.goweii.refactory.ext.showSafely
-import per.goweii.wanandroid.core.wanpwd.WanPwdParser
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.util.CopyUtils
 import per.goweii.wanandroid.databinding.DialogPasswordBinding
 import per.goweii.wanandroid.utils.CopiedTextProcessor
 
 /**
- * 玩口令识别居中弹窗（[BaseBindingDialogFragment]，保留 Logo 眨眼动画与弹窗弹性入场）。
+ * 玩口令识别居中弹窗（[BaseBindingDialogFragment] + [Passcode] + [per.goweii.refactory.domain.passcode.PasscodeExecutor]，
+ * 完整保留原有 Logo 眨眼动画与弹窗样式）。
  */
 class PasswordDialog :
     BaseBindingDialogFragment<DialogPasswordBinding>(DialogPasswordBinding::inflate) {
@@ -25,7 +31,7 @@ class PasswordDialog :
     override val centerInWindow: Boolean = true
     override val dimAmount: Float = 0.5f
 
-    var password: WanPwdParser? = null
+    var passcode: Passcode? = null
         private set
 
     private var onDismissCallback: (() -> Unit)? = null
@@ -36,19 +42,20 @@ class PasswordDialog :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         isCancelable = false
-        if (password == null) {
+        if (passcode == null) {
             dismissAllowingStateLoss()
         }
     }
 
     override fun initView(savedInstanceState: Bundle?) {
-        val parser = password ?: run {
+        val currentPasscode = passcode ?: run {
             dismissAllowingStateLoss()
             return
         }
         handler = Handler(Looper.getMainLooper())
-        binding.dialogPasswordTvContent.text = parser.wanPwd.showText
-        binding.dialogPasswordTvOpen.text = parser.wanPwd.btnText
+        val hostContext = requireContext()
+        binding.dialogPasswordTvContent.text = currentPasscode.presentation.resolveMessage(hostContext)
+        binding.dialogPasswordTvOpen.text = currentPasscode.presentation.resolveActionLabel(hostContext)
 
         binding.dialogPasswordIvClose.setOnClickListener {
             CopiedTextProcessor.getInstance().processed()
@@ -56,8 +63,11 @@ class PasswordDialog :
         }
         binding.dialogPasswordTvOpen.setOnClickListener {
             CopiedTextProcessor.getInstance().processed()
+            val ctx = context?.applicationContext
             dismissAllowingStateLoss()
-            parser.wanPwd.runnable?.run()
+            if (ctx != null) {
+                handleExecutionResult(ctx, ctx.appContainer.passcodeExecutor.execute(currentPasscode))
+            }
         }
 
         binding.root.scaleX = 0.85f
@@ -94,6 +104,50 @@ class PasswordDialog :
         }
     }
 
+    private fun handleExecutionResult(context: Context, result: PasscodeExecutionResult) {
+        when (result) {
+            is PasscodeExecutionResult.Navigated -> Unit
+            PasscodeExecutionResult.Activated -> {
+                ToastMaker.showShort(context.getString(R.string.the_activation_was_successful))
+            }
+
+            is PasscodeExecutionResult.ActivationCodeGenerated -> {
+                val shareText = buildString {
+                    append(context.getString(R.string.this_is_an_activation_code_passcode))
+                    append(result.passcodeText)
+                    append(context.getString(R.string.open_the_most_beautiful_android_client_to_activate))
+                }
+                CopyUtils.copyText(shareText)
+                ToastMaker.showShort(context.getString(R.string.copied))
+            }
+
+            is PasscodeExecutionResult.Failed -> {
+                val message = when (result.reason) {
+                    PasscodeExecutionResult.FailureReason.NOT_LOGGED_IN -> {
+                        if (passcode is Passcode.GenerateActivationCode) {
+                            context.getString(R.string.please_sign_in_to_use_this_feature)
+                        } else {
+                            context.getString(R.string.please_sign_in_first)
+                        }
+                    }
+
+                    PasscodeExecutionResult.FailureReason.PERMISSION_DENIED -> {
+                        context.getString(R.string.this_feature_is_only_available_to_developer_accounts)
+                    }
+
+                    PasscodeExecutionResult.FailureReason.INVALID_ACTIVATION_CODE -> {
+                        context.getString(R.string.the_activation_code_is_invalid)
+                    }
+
+                    PasscodeExecutionResult.FailureReason.INVALID_CONTENT,
+                    PasscodeExecutionResult.FailureReason.NAVIGATOR_NOT_CONFIGURED,
+                    -> result.message
+                }
+                ToastMaker.showShort(message)
+            }
+        }
+    }
+
     private fun doEyeAnim() {
         if (view == null) return
         val flEye = binding.dialogPasswordFlEye
@@ -120,11 +174,11 @@ class PasswordDialog :
 
         fun show(
             context: Context,
-            parser: WanPwdParser,
+            passcode: Passcode,
             onDismiss: () -> Unit = {},
         ): PasswordDialog? {
             val dialog = PasswordDialog().apply {
-                this.password = parser
+                this.passcode = passcode
                 this.onDismissCallback = onDismiss
             }
             return if (dialog.showSafely(context, TAG)) dialog else null

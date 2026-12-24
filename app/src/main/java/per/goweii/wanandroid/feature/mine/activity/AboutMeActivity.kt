@@ -16,6 +16,7 @@ import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.data.remote.dto.developer.DeveloperInfoDto
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
+import per.goweii.refactory.domain.passcode.PasscodeType
 import per.goweii.refactory.ext.collectWhenStarted
 import per.goweii.refactory.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.BuildConfig
@@ -75,9 +76,8 @@ class AboutMeActivity :
         }
         binding.abc.rightView.setOnClickListener {
             val content = getString(R.string.your_friend_orders_you_a_coffee_for_two)
-            val key = String.format(
-                BuildConfig.WANPWD_FORMAT,
-                BuildConfig.WANPWD_TYPE_ABOUTME,
+            val key = appContainer.passcodeParser.format(
+                PasscodeType.ABOUT_AUTHOR,
                 RandomUtils.randomLetter(10),
             )
             CopyUtils.copyText(String.format(content, key))
