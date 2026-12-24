@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A 已完成（见第 11 节）；第二轮 B 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B 已完成（见第 11 节）；第二轮 C 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -394,7 +394,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | A0 | 已完成（2026-12-24，`edc122e1`） | 第 11 节：父容器回顶设备用例、六张截图哈希一致与夜间/红皮肤/三键/窄屏对照 |
 | A1a / A1b / A1c | 已完成（2026-12-24） | 第 11 节；`91069cd6` / `84470381` / `d1903208` |
 | A2a / A2b | 已完成（2026-12-24） | 第 11 节；`48d513ea` / `509f8821` |
-| 第二轮 B / C / D | 待做 | 分页、依赖、工具与冗余 |
+| 第二轮 B | 已完成（2026-12-24） | 第 11 节；`72176567` / `9763b980`。C / D 仍待做 |
 | 第三轮 3A～3E | 待做 | 每个页面逐一拆职责 |
 | 第四轮 4A～4F | 待做 | 从消息页试点，先复用再减层 |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
@@ -468,3 +468,11 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 模拟器真 UI 冒烟：主界面 Square Tab 加载真实列表成功；从首页搜索按钮打开 `SearchActivity`，输入 `Android` 提交 → 列表显示 Android 结果；点 `aiv_clear` 清空，输入 `Kotlin` 提交 → 列表刷新为 Kotlin 结果；无崩溃。未做登录写操作。
 - 未覆盖（自动化）：未新增专项 UI 计数用例验证“一次点击只发一次请求、失败只提示一次、失败提示次数、双击回顶、发布后刷新、删除后仅移除目标条目”。其中 0-based 分页、`ArticleShared` 刷新、`ArticleDeleted` 移除由既有 `MainBatchAViewModelTest` 覆盖；列表四态、分页/重试、收藏回滚的绑定由 A0 的公共函数设备用例与既有 JVM 覆盖。搜索的旧词晚返回、清空后登录、同词重搜、空结果后重试、首次搜索与重建时序没有专项自动化，保留到 5E 继续。
 - 备份/回退点：`48d513ea`（A2a）、`509f8821`（A2b）；再之前 `5d9bcea3` 为 A1 文档。
+
+### B · 分页与 ViewModel（2026-12-24）
+
+- `WxArticleViewModel` / `QuestionViewModel` 与 `PagedArticleViewModel` 逐段重复（只有校验文字、firstPage、fetch 不同）。两者改为继承 `PagedArticleViewModel`，删除 `QuestionUiState.kt` / `WxArticleUiState.kt`，fragment 与测试改用 `ArticlePageUiState` / `ArticlePageUiEvent`（`72176567`）。`QuestionViewModel` 增加默认 `eventBus = AppEventBus` 参数，与 Paged 对齐，调用方可省略。
+- 页码表：0-based = 知识体系、搜索、广场（0,1,2）；1-based = 项目分类、公众号、问答（1,2,3）。下一页 = 响应 `curPage + firstPage`（0-based 接口的响应 curPage 从 1 开始）。最新项目接口、用户主页头部、首页多来源、Room 记录未改。
+- 新增 `app/src/test/java/.../ui/viewmodel/PagedArticleContractTest.kt`（7 个 `@Test`，表驱动覆盖六种来源，`9763b980`）：首次请求页；连续两页的请求页序列；curPage=10 时下一次请求 = 10+firstPage；过滤参数（cid / keyword / chapterId / 无）；末页后 loadMore 返回 Cancelled 不再请求；追加失败保留内容并重试同页；退出登录不重载且游标续接；追加在途中 refresh 取消旧任务并回到首页替换；搜索换词取消旧请求且旧结果不回来。
+- 验证：`:app:testPerDebugUnitTest --offline` **160** 通过 / 0 失败 / 0 跳过（原 153 + 7）；`:app:compilePerDebugAndroidTestKotlin` 成功；重装后全量 instrument `OK (16 tests)`（`build/quality-r2/b-instrument.txt`）。
+- 未覆盖：没有新增跨页收藏的专项契约（沿用既有 ArticleCollectRequests / ArticleCollectStore / Wx 测试）；“首页同文章同时置顶与普通”“切换用户 ID”仍只有既有 HomeRepository/HomeViewModel 测试；B 后未逐页真机走查。
