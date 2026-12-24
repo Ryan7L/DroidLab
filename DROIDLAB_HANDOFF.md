@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 第一段、3B 第一段、3C 第一段、第四轮 4A～4F、第五轮 5A/5B 采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3A 第二段、3B 其余、3C 其余、3D～3E、5C～5E、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A/3B/3C/3E 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3A 第二段、3B 其余、3C 其余、3D、3E 其余、5C～5E、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -400,7 +400,8 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第三轮 3A | 部分完成（2026-12-24） | 第 11 节；`bc60c44a`：HomeFragment actionBar 委托已拆；`initSecondFloor` 未拆 |
 | 第三轮 3B | 部分完成（2026-12-24） | 第 11 节；`3499fd15`：稍后读横幅 → ReadLaterBannerDelegate；更新提示等其余未做 |
 | 第三轮 3C | 部分完成（2026-12-24） | 第 11 节；`de9e82d9`：地址栏聚焦/按钮状态 → WebAddressBarDelegate；菜单/快捷弹窗等未拆 |
-| 第三轮 3D～3E | 待做 | 每个页面逐一拆职责 |
+| 第三轮 3E | 部分完成（2026-12-24） | 第 11 节；`4d6781a6`：缩略图条与页码/标题文案 → ImagePreviewChromeDelegate；保存/分享等未拆 |
+| 第三轮 3D | 待做 | ReaderActivity 职责拆分 |
 | 第四轮 4A | 已完成（2026-12-24） | 第 11 节；`8224c8ea`：两页共用 `fragment_message_list.xml`；去最外层未做 |
 | 第四轮 4B～4F | 已完成（2026-12-24） | 第 11 节；`d62c6ead` / `d0065619` / `02d0eb01` / `46bb6a93` / `67506225` |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
@@ -518,6 +519,13 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - `de9e82d9`：把地址栏编辑框的提交/焦点监听、焦点切换时 ivReader/ivInto 显隐与输入法、`updateAddressBarText`、`switchIconEnable`，以及 observeState 的地址栏/前进后退状态回显，迁到 `feature/web/delegate/WebAddressBarDelegate`。WebActivity 用 `WebAddressBarDelegate(binding, ::activeUrl, ::activeTitle, ::loadFromAddressBar, ::showQuickDialog, ::dismissQuickDialog)` 创建，`bindInputs()` 替代原两个监听器；移除 `etTitle`/`ivReader`/`ivInto` 三个 lateinit 字段，改用 `addressBar.editor` 与 `binding.ab.*`。删除旧 `updateAddressBarText` / `switchIconEnable` 与 5 个不再使用的 import（EditorInfo、EditText、ImageView、BuildConfig、InputMethodUtils）。
 - 行为保持：IME 动作、失焦回显、快捷弹窗开关、输入法 show/hide 的调用顺序与原实现一致；observeState 的 canGoBack 图标与 canGoForward 图标透明度（0.382f）一致。
 - 未做：3C 的菜单、快捷弹窗成员、`extractPageShareInfo` 等其余拆分；无 Web 页专项设备走查（返回优先级、地址编辑、键盘、站内外链接未验）。
+
+### 3E · ImagePreviewActivity（2026-12-24，第一段）
+
+- `4d6781a6`：把 `setupThumbnails` 与 `updatePageChrome` 迁到 `feature/reader/preview/ImagePreviewChromeDelegate`（构造传入 activity、binding 以及 images / isMultiImage / articleTitle / initialIndex 的读取回调）。`setupThumbnails(onThumbClick)` 返回 `ImagePreviewActivity.ImageThumbAdapter?`（多图时建立并返回，单图 null），Activity 保留 thumbAdapter 字段供翻页 `select`；`ImageThumbAdapter` 由 private 改 internal。
+- Activity 删除两旧方法并改用 `chromeDelegate.updatePageChrome(...)`；删掉 setupThumbnails 后 `LinearLayoutManager` import 未用而删除。
+- 行为保持：多图/单图切换、初始滚动位置、缩略图布局方向、页码、按钮启用与 0.35 透明度、标题 alt→caption→articleTitle→默认、caption 文案与格式化字符串均一致。
+- 未做：3E 的保存、分享、MIME、缩放矩阵/下拉退出等其余拆分；无图片预览专项设备走查（横竖长图、双击双指、转场动画未验）。
 
 ### 4A · 消息列表布局共用（2026-12-24）
 
