@@ -314,6 +314,30 @@ class HomeViewModelTest {
         assertEquals("new", vm.uiState.value.items.single().title)
     }
 
+    @Test
+    fun `different items can collect concurrently and fail independently`() = runTest(testDispatcher) {
+        val pending = CompletableDeferred<Unit>()
+        val vm = home(fakeWanApi(
+            onGetArticles = {
+                WanResponse(code = 0, data = PageDto(datas = listOf(ArticleDto(id = 1), ArticleDto(id = 2))))
+            },
+            onCollect = { id ->
+                if (id == 1) {
+                    pending.await()
+                    WanResponse(code = 400, message = "收藏失败")
+                } else {
+                    WanResponse(code = 0)
+                }
+            },
+        ))
+        vm.loadInitialIfNeeded()
+        vm.uiState.value.articles.forEach { vm.toggleCollect(it, true) }
+        assertEquals(mapOf(1 to true), vm.uiState.value.collecting)
+        pending.complete(Unit)
+        assertTrue(vm.uiState.value.collecting.isEmpty())
+        assertEquals(listOf(false, true), vm.uiState.value.articles.map { it.isCollect })
+    }
+
     private fun home(
         api: WanApi,
         bus: FlowEventBus<AppEvent> = FlowEventBus(),
@@ -384,7 +408,68 @@ class HomeViewModelTest {
         assertEquals(PageViewState.ERROR, vm.uiState.value.viewState)
     }
 
+    @Test
+    fun `cancelled collect unlocks the item and a retry broadcasts once`() = runTest(testDispatcher) {
+        val bus = FlowEventBus<AppEvent>()
+        val changes = mutableListOf<AppEvent.ArticleCollectChanged>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            bus.events.filterIsInstance<AppEvent.ArticleCollectChanged>().toList(changes)
+        }
+        var calls = 0
+        val vm = home(fakeWanApi(
+            onGetArticles = { WanResponse(code = 0, data = PageDto(datas = listOf(ArticleDto(id = 7)))) },
+            onCollect = {
+                if (++calls == 1) throw CancellationException("request cancelled")
+                WanResponse(code = 0)
+            },
+        ), bus)
+        vm.loadInitialIfNeeded()
+        val item = vm.uiState.value.articles.single()
+        vm.toggleCollect(item, true)
+        assertTrue(vm.uiState.value.collecting.isEmpty())
+        assertTrue(changes.isEmpty())
+        vm.toggleCollect(item, true)
+        assertEquals(2, calls)
+        assertTrue(vm.uiState.value.articles.single().isCollect)
+        assertEquals(1, changes.size)
+    }
+
+    @Test
+    fun `late completion cannot publish or release a new session collect for the same id`() = runTest(testDispatcher) {
+        val bus = FlowEventBus<AppEvent>()
+        val changes = mutableListOf<AppEvent.ArticleCollectChanged>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            bus.events.filterIsInstance<AppEvent.ArticleCollectChanged>().toList(changes)
+        }
+        val old = CompletableDeferred<Unit>()
+        val fresh = CompletableDeferred<Unit>()
+        var calls = 0
+        val vm = home(fakeWanApi(
+            onGetArticles = { WanResponse(code = 0, data = PageDto(datas = listOf(ArticleDto(id = 7)))) },
+            onCollect = {
+                val wait = if (++calls == 1) old else fresh
+                withContext(NonCancellable) { wait.await() }
+                WanResponse(code = 0)
+            },
+        ), bus)
+        vm.loadInitialIfNeeded()
+        val item = vm.uiState.value.articles.single()
+        vm.toggleCollect(item, true)
+        vm.toggleCollect(item, true)
+        assertEquals(1, calls)
+        bus.tryPost(AppEvent.AuthStateChanged(true))
+        vm.toggleCollect(item, true)
+        old.complete(Unit)
+        assertEquals(mapOf(7 to true), vm.uiState.value.collecting)
+        assertFalse(vm.uiState.value.articles.single().isCollect)
+        assertTrue(changes.isEmpty())
+        fresh.complete(Unit)
+        assertEquals(1, changes.size)
+        assertTrue(vm.uiState.value.collecting.isEmpty())
+    }
+
     private fun fakeWanApi(
+        onCollect: suspend (Int) -> WanResponse<Unit> = { error("Unexpected collectArticle") },
         onGetBanners: suspend () -> WanResponse<List<BannerDto>> = { WanResponse(code = 0, data = emptyList()) },
         onGetTopArticles: suspend () -> WanResponse<List<ArticleDto>> = { WanResponse(code = 0, data = emptyList()) },
         onGetArticles: suspend (Int) -> WanResponse<PageDto<ArticleDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },
@@ -397,6 +482,9 @@ class HomeViewModelTest {
     ) { _, method, args ->
         @Suppress("UNCHECKED_CAST")
         when (method.name) {
+            "collectArticle" -> (onCollect as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
+                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+
             "getBanners" -> (onGetBanners as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
                 .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
 

@@ -1,10 +1,7 @@
 package per.goweii.wanandroid.ui.viewmodel
 
-import androidx.lifecycle.viewModelScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
@@ -74,7 +71,9 @@ abstract class PagedArticleViewModel(
     private var nextPage: Int = firstPage
     private var pageJob: Job? = null
     private var isLoadingMoreActive: Boolean = false
-    private val collectJobs = SupervisorJob(viewModelScope.coroutineContext.job)
+    private val collectRequests = ArticleCollectRequests(articleRepository) { pending ->
+        _uiState.update { it.copy(collecting = pending) }
+    }
     private val changesDuringLoad = mutableMapOf<Int, Boolean>()
 
     init {
@@ -116,6 +115,7 @@ abstract class PagedArticleViewModel(
         pageJob = null
         isLoadingMoreActive = false
         changesDuringLoad.clear()
+        collectRequests.cancelAll()
         nextPage = firstPage
         _uiState.value = ArticlePageUiState()
         if (reload) {
@@ -233,25 +233,8 @@ abstract class PagedArticleViewModel(
 
     fun toggleCollect(article: ArticleModel, targetCollect: Boolean) {
         val id = article.id
-        var accepted = false
-        _uiState.update { state ->
-            if (id in state.collecting) {
-                state
-            } else {
-                accepted = true
-                state.copy(collecting = state.collecting + (id to targetCollect))
-            }
-        }
-        if (!accepted) return
-
-        launchSafely(collectJobs) {
-            val result = if (targetCollect) {
-                articleRepository.collectArticle(id)
-            } else {
-                articleRepository.uncollectArticle(id)
-            }
-            ensureActive()
-            _uiState.update { it.copy(collecting = it.collecting - id) }
+        launchSafely {
+            val result = collectRequests.submit(id, targetCollect) ?: return@launchSafely
             when (result) {
                 is AppResult.Success -> updateCollection(id, targetCollect)
                 is AppResult.Error -> _uiEvents.trySend(ArticlePageUiEvent.Error(result.message, id))
@@ -277,7 +260,7 @@ abstract class PagedArticleViewModel(
         pageJob?.cancel()
         pageJob = null
         isLoadingMoreActive = false
-        collectJobs.cancelChildren()
+        collectRequests.cancelAll()
         // 保留公开列表时沿用下一页，刷新成功后再随列表一起更新。
         val shouldReload = canAutoReloadOnAuth() && (loggedIn || !_uiState.value.hasLoadedOnce)
         _uiState.update { state ->

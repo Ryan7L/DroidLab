@@ -1,5 +1,7 @@
 package per.goweii.wanandroid.data.repository
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.WanApi
@@ -76,6 +78,8 @@ class ArticleRepository(
         emitEvent: Boolean,
     ): AppResult<Unit> = runNetworkCall {
         val response = if (collected) wanApi.collectArticle(articleId) else wanApi.uncollectArticle(articleId)
+        // 即使底层调用未响应取消，旧会话也不能发布收藏变更。
+        currentCoroutineContext().ensureActive()
         response.checkSuccess()
     }.onSuccess {
         if (emitEvent) {

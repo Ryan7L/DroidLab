@@ -1,10 +1,7 @@
 package per.goweii.wanandroid.feature.wxarticle.viewmodel
 
-import androidx.lifecycle.viewModelScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
@@ -16,6 +13,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import per.goweii.wanandroid.ui.base.BaseViewModel
+import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.WxArticleRepository
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
@@ -43,7 +41,9 @@ class WxArticleViewModel(
     private var nextPage: Int = FIRST_PAGE
     private var pageJob: Job? = null
     private var isLoadingMoreActive: Boolean = false
-    private val collectJobs = SupervisorJob(viewModelScope.coroutineContext.job)
+    private val collectRequests = ArticleCollectRequests(articleRepository) { pending ->
+        _uiState.update { it.copy(collecting = pending) }
+    }
     private val changesDuringLoad = mutableMapOf<Int, Boolean>()
 
     init {
@@ -171,25 +171,8 @@ class WxArticleViewModel(
 
     fun toggleCollect(article: ArticleModel, targetCollect: Boolean) {
         val id = article.id
-        var accepted = false
-        _uiState.update { state ->
-            if (id in state.collecting) {
-                state
-            } else {
-                accepted = true
-                state.copy(collecting = state.collecting + (id to targetCollect))
-            }
-        }
-        if (!accepted) return
-
-        launchSafely(collectJobs) {
-            val result = if (targetCollect) {
-                articleRepository.collectArticle(id)
-            } else {
-                articleRepository.uncollectArticle(id)
-            }
-            ensureActive()
-            _uiState.update { it.copy(collecting = it.collecting - id) }
+        launchSafely {
+            val result = collectRequests.submit(id, targetCollect) ?: return@launchSafely
             when (result) {
                 is AppResult.Success -> updateCollection(id, targetCollect)
                 is AppResult.Error -> _uiEvents.trySend(WxArticleUiEvent.Error(result.message, id))
@@ -215,7 +198,7 @@ class WxArticleViewModel(
         pageJob?.cancel()
         pageJob = null
         isLoadingMoreActive = false
-        collectJobs.cancelChildren()
+        collectRequests.cancelAll()
         // 保留公开列表时沿用下一页，刷新成功后再随列表一起更新。
         val shouldReload = loggedIn || !_uiState.value.hasLoadedOnce
         _uiState.update { state ->

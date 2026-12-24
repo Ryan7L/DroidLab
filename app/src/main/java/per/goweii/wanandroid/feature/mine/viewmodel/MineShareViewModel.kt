@@ -1,10 +1,7 @@
 package per.goweii.wanandroid.feature.mine.viewmodel
 
-import androidx.lifecycle.viewModelScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
@@ -16,6 +13,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import per.goweii.wanandroid.ui.base.BaseViewModel
+import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.CollectionRepository
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
@@ -44,7 +42,9 @@ class MineShareViewModel(
     private var nextPage: Int = FIRST_PAGE
     private var pageJob: Job? = null
     private var isLoadingMoreActive: Boolean = false
-    private val collectJobs = SupervisorJob(viewModelScope.coroutineContext.job)
+    private val collectRequests = ArticleCollectRequests(articleRepository) { pending ->
+        _uiState.update { it.copy(collecting = pending) }
+    }
     private val changesDuringLoad = mutableMapOf<Int, Boolean>()
 
     init {
@@ -92,25 +92,8 @@ class MineShareViewModel(
 
     fun toggleCollect(article: ArticleModel, targetCollect: Boolean) {
         val id = article.id
-        var accepted = false
-        _uiState.update { state ->
-            if (id in state.collecting) {
-                state
-            } else {
-                accepted = true
-                state.copy(collecting = state.collecting + (id to targetCollect))
-            }
-        }
-        if (!accepted) return
-
-        launchSafely(collectJobs) {
-            val result = if (targetCollect) {
-                articleRepository.collectArticle(id)
-            } else {
-                articleRepository.uncollectArticle(id)
-            }
-            ensureActive()
-            _uiState.update { it.copy(collecting = it.collecting - id) }
+        launchSafely {
+            val result = collectRequests.submit(id, targetCollect) ?: return@launchSafely
             when (result) {
                 is AppResult.Success -> updateCollection(id, targetCollect)
                 is AppResult.Error -> _uiEvents.trySend(ArticlePageUiEvent.Error(result.message, id))
@@ -243,7 +226,7 @@ class MineShareViewModel(
         pageJob?.cancel()
         pageJob = null
         isLoadingMoreActive = false
-        collectJobs.cancelChildren()
+        collectRequests.cancelAll()
         nextPage = FIRST_PAGE
         _uiState.update { state ->
             state.copy(
