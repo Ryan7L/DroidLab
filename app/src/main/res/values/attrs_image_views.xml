@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 本地移植自 com.github.goweii:PercentImageView / CropImageView 的属性定义 -->
+    <declare-styleable name="PercentImageView">
+        <attr name="piv_basics">
+            <enum name="width" value="0" />
+            <enum name="height" value="1" />
+        </attr>
+        <attr name="piv_percent" format="float" />
+    </declare-styleable>
+
+    <declare-styleable name="CropImageView">
+        <attr name="crop_type">
+            <enum name="center" value="0" />
+            <enum name="centerLeft" value="1" />
+            <enum name="centerRight" value="2" />
+            <enum name="centerTop" value="3" />
+            <enum name="centerBottom" value="4" />
+            <enum name="topLeft" value="5" />
+            <enum name="topRight" value="6" />
+            <enum name="bottomLeft" value="7" />
+            <enum name="bottomRight" value="8" />
+        </attr>
+        <attr name="crop_percent_x" format="float" />
+        <attr name="crop_percent_y" format="float" />
+        <attr name="crop_auto_move" format="boolean" />
+        <attr name="crop_auto_move_duration" format="integer" />
+        <attr name="crop_scale" format="float" />
+    </declare-styleable>
+</resources>

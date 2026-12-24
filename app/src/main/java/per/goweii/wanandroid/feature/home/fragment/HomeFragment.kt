@@ -23,7 +23,7 @@ import coil3.request.transformations
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import per.goweii.cropimageview.CropImageView
+import per.goweii.wanandroid.ui.widget.CropImageView
 import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
@@ -477,7 +477,7 @@ class HomeFragment :
     }
 
     private fun setSecondFloorDefBgColor() {
-        val base = binding.ivSecondFloorBackground.themeColor(R.attr.colorPrimary)
+        val base = binding.ivSecondFloorBackground.themeColor(androidx.appcompat.R.attr.colorPrimary)
         val darkened = base.changingColor(Color.BLACK, 0.5f)
         binding.ivSecondFloorBackground.setImageDrawable(ColorDrawable(darkened))
     }

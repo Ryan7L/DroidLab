@@ -53,7 +53,7 @@ class PrivacyPolicyDialog :
 
                     override fun updateDrawState(ds: TextPaint) {
                         val hostContext = context ?: return
-                        ds.color = hostContext.themeColor(R.attr.colorPrimary)
+                        ds.color = hostContext.themeColor(androidx.appcompat.R.attr.colorPrimary)
                         ds.isUnderlineText = false
                     }
                 },

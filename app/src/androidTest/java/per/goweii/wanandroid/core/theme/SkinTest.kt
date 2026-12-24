@@ -43,11 +43,11 @@ class SkinTest {
                         Skin.GOLD -> R.color.skin_gold_primary
                     })
                     val label = "skin=$skin night=$night"
-                    assertEquals(label, primary, context.themeColor(R.attr.colorPrimary))
-                    assertEquals(label, surface, context.themeColor(R.attr.colorSurface))
+                    assertEquals(label, primary, context.themeColor(androidx.appcompat.R.attr.colorPrimary))
+                    assertEquals(label, surface, context.themeColor(com.google.android.material.R.attr.colorSurface))
                     assertEquals(label, if (night) surface else primary,
                         context.themeColor(R.attr.colorHeaderBackground))
-                    assertTrue(label, Color.alpha(context.themeColor(R.attr.colorOnPrimary)) > 200)
+                    assertTrue(label, Color.alpha(context.themeColor(com.google.android.material.R.attr.colorOnPrimary)) > 200)
                     val brand = if (skin == Skin.GOLD && !night) {
                         base.getColor(R.color.skin_gold_content)
                     } else primary

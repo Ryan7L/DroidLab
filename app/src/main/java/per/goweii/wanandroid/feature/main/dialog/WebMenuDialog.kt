@@ -150,7 +150,7 @@ class WebMenuDialog :
 
     private fun setIconChecked(iv: ImageView, checked: Boolean) {
         if (checked) {
-            iv.setColorFilter(iv.themeColor(R.attr.colorOnPrimary))
+            iv.setColorFilter(iv.themeColor(com.google.android.material.R.attr.colorOnPrimary))
             iv.setBackgroundResource(R.drawable.bg_press_color_main_radius_max)
         } else {
             iv.setColorFilter(iv.themeColor(R.attr.colorIconPrimary))

@@ -63,7 +63,7 @@
 
         </RelativeLayout>
 
-        <per.goweii.percentimageview.percentimageview.PercentImageView
+        <per.goweii.wanandroid.ui.widget.PercentImageView
             android:id="@+id/layout_app_qrcode_share_iv_qrcode"
             android:layout_width="match_parent"
             android:layout_height="0dp"

@@ -4,7 +4,7 @@
 
 > **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3 + 全面生命周期感知。
 >
-> **当前总进度**：✅ **Phase 0 ~ Phase 5 与 Step 6.1、6.2 全部完成（全业务模块迁移 + Glide → Coil 3 + 旧框架退役 + 包名统一收口 + 弃用告警清零 + D 类纯函数工具 Kotlin 扩展化 + 工具类全面 Kotlin 化）** ｜ ⏳ **下一步进入 Step 6.3（老旧 UI 库治理 / 去 Jetifier，可选）与 Step 6.4（补齐核心单元测试）**
+> **当前总进度**：✅ **Phase 0 ~ Phase 5 与 Step 6.1 ~ 6.3 全部完成（全业务模块迁移 + Glide → Coil 3 + 旧框架退役 + 包名统一收口 + 弃用告警清零 + D 类纯函数工具 Kotlin 扩展化 + 工具类全面 Kotlin 化 + 老旧 UI 库治理 + 去 Jetifier）** ｜ ⏳ **下一步进入 Step 6.4（补齐核心单元测试）**
 
 ---
 
@@ -194,14 +194,14 @@ flowchart TD
   - ✅ **零引用旧控件死代码清理**：删除 7 个零引用 Java 自定义 View（`MoveCircleNavigator` / `ScaleCircleNavigator` / `EmailInputView` / `NoScrollViewPager` / `SignatureEditText` / `UserNameEditText` / `ColorCircleBackgroundView`，并从 `attrs.xml` 删除 `ColorCircleBackgroundView` 的 `declare-styleable` 及 5 个 `ccbv_color*` 属性）；删除死链 `ImageListPreviewDialog.kt` → `dialog_image_list_preview.xml` → `MultiTouchViewPager.java`。剩余 Java 文件 23 → 15；单测 112 用例全绿 + `compilePerDebugAndroidTestKotlin` 通过。
   - ✅ **第二条零引用预览死链清理**：删除 `ImagePreviewDialog.kt`、`ImageMenuDialog.kt`、`ImagePreviewView.kt`、`ImagePreviewContainer.kt` 与 `dialog_image_preview.xml`、`dialog_image_menu.xml`（共 6 文件，链内互引、链外 0 引用）；112 单测全绿、androidTest 编译通过。
   - ✅ **剩余 Java 文件 Kotlin 化（第一批）**：`core/l10n/L10nManager.java` → Kotlin `object`（@JvmStatic 兼容）；3 个 Pager Adapter（`FixedFragmentPagerAdapter` / `MultiFragmentPagerAdapter` / `TabFragmentPagerAdapter`，仍继承已废弃的 `FragmentPagerAdapter`/`FragmentStatePagerAdapter`，加 `@Suppress("DEPRECATION")` 保持原行为）→ Kotlin，嵌套 `Page` / `FragmentCreator` / `TabAdapter` / `PageTitle` API 保持。Java 文件 15 → 11。
-- [ ] **Step 6.3 老旧 UI 库治理、全面边到边与去 Jetifier（可选进阶，适配 AGP 10）**
+- [x] **Step 6.3 老旧 UI 库治理、全面边到边与去 Jetifier（可选进阶，适配 AGP 10）**
   - 已将标题栏迁移到 `TitleBar 11.0` 和自定义布局，并**彻底移除 `AnyLayer` 依赖**：全部底部/全屏/居中弹窗迁移至 `BaseBindingBottomSheetDialogFragment` / `BaseBindingDialogFragment`，Popup/顶部通知改用原生 `PopupWindow` 与窗口浮层，`ToastMaker` 改用前台栈顶浮层 + 原生 Toast 回退，自研 `MaxSizeFrameLayout` 替换 XML 控件。
   - 已**彻底移除 `com.daimajia.swipelayout` 依赖**：新增基于 `androidx.customview` `ViewDragHelper` 的 Kotlin 自研 `NestedSwipeLayout` + `SwipeGroup` 替换 5 处列表侧滑项（保留 `rv_item_collection_link` 行间距、方向过滤不劫持 `ViewPager`/`SwipeBack`、单开互斥与复用安全复位），新增 `VerticalTwoPageLayout` 替换 `AboutMeActivity` 底部二屏推拉；删除旧 `NestedSwipeLayout.java` 并补齐单测/布局测试。
   - 已将全仓 `ViewPager` 全面迁移至 **`ViewPager2`**（显式引入 `androidx-viewpager2`）：新增官方增强版 `NestedScrollableHost` 解决多级同向嵌套滑动冲突（`MainActivity` ↔ `MainFragment` ↔ `KnowledgeNavigationFragment`、`Project`/`Wx`、首页 `Banner`、`WebDialog` 内 `WebView`），新增 `ViewPager2Ext` 解决内部 `RecyclerView` 灵敏度过高与 `overScrollMode` 失效问题；4 个适配器全部升级为 `FragmentStateAdapter` / `RecyclerView.Adapter`（带稳定 `itemId` 与 `containsItem` 支持动态增删 Tab），`MagicIndicatorUtils` 改用 `OnPageChangeCallback` 桥接，14 个子 Fragment 懒加载从 `setMenuVisibility` 迁至 `ViewPager2` 官方 `onResume()` 生命周期。
   - 已**升级 Banner 1.4.10 → `io.github.youth5201314:banner:2.2.3`**：`HomeBannerHeaderAdapter` 重写为 `BannerImageAdapter`（继续用 Coil `ImageLoader.banner`），以底部 40dp 半透明标题栏 + 白色标题 + 右侧 `CircleIndicator` 还原旧版 `CIRCLE_INDICATOR_TITLE_INSIDE` 样式与 5 秒轮播；`NestedScrollableHost` 改读 `Banner.viewPager2`（旧 `bannerViewPager` 资源 id 已不存在）。
   - 已**替换 `MultiStateView` 为 WanAndroid 自研实现**：新增 `ui/state/MultiStateView.kt`（`ViewState` enum / `StateAnimation` / `showState` / 状态恢复）；新增 `attrs_multi_state_view.xml`、`motion_duration_state_change` 与 `androidx.transition` 依赖；`MultiStateUtils` 改用 `ViewState` 枚举，25 个布局的本地 FQCN 同步替换；移除 `com.github.Kennyc1012:MultiStateView`。
   - 已**彻底移除 `SwipeBack`**：删除依赖与 7 个 Activity 的 `SwipeBackAbility.*` 实现及 `LegacyInfraInitializer` 的 `SwipeBack.init`；用到的 6 个窗口转场动画与 2 个 style 迁为本地 `res/anim/activity_*.xml` + `ActivityAnim*` 样式（复用 `activity_anim_duration`）。
-  - 目标：关闭 `gradle.properties` 中的 `android.enableJetifier=true` 与 `android.nonTransitiveRClass=false`。
+  - ✅ **已去 Jetifier 并启用 nonTransitiveRClass**：`gradle.properties` 删除 `android.enableJetifier=true`、`android.nonTransitiveRClass=true`；移除无引用的 `PhotoView`/`KeyboardCompat` 依赖；将 `PercentImageView`（Kotlin）与 `CropImageView`（Java，support 导入换 androidx）移植到 `ui.widget` + 新增 `attrs_image_views.xml`，替换 11 个布局的 FQCN；flexbox 由 `com.google.android:flexbox:1.0.0` 升级为 `com.google.android.flexbox:flexbox:3.0.0`；`R.attr.colorPrimary`/`colorOnPrimary` 等库属性引用改为 `androidx.appcompat.R` / `com.google.android.material.R`（含 SkinTest）；依赖树已无 `com.android.support`，112 单测全绿 + androidTest 编译通过。
 - [ ] **Step 6.4 补齐核心单元测试**
   - 使用已配置的 `junit`、`robolectric`、`kotlinx-coroutines-test`、`turbine` 为 `Repository`、`AuthManager`、`AppEventBus` 与核心 `ViewModel` 补齐本地 JVM 单测。
 
@@ -217,4 +217,4 @@ flowchart TD
 | **Phase 3** | 切换本地刷新库（刷新+加载更多一体化）+ `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ✅ 已完成 |
 | **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Step 4.1 ~ 4.15 全量完成） | ✅ 已完成 |
 | **Phase 5** | Glide → Coil 3（`3.6.3`）独立专场迁移（`CoilInitializer` + 全局 `allowHardware(false)` + 移除 `core/glide` 与 Glide 依赖）与真机验证 | ✅ 已完成 |
-| **Phase 6** | 旧框架退场（Step 6.1 ✅）+ 包结构收口 & 弃用清理 & D 类纯函数工具 Kotlin 化（Step 6.2 ✅）+ 工具类全面 Kotlin 化 ✅ + 去 Jetifier（可选）+ 单元测试 | 🔄 进行中（Step 6.1、6.2 已完成） |
+| **Phase 6** | 旧框架退场（Step 6.1 ✅）+ 包结构收口 & 弃用清理 & D 类纯函数工具 Kotlin 化（Step 6.2 ✅）+ 工具类全面 Kotlin 化 + 老旧 UI 库治理 & 去 Jetifier（Step 6.3 ✅）+ 单元测试（Step 6.4 ⏳） | 🔄 进行中（Step 6.1 ~ 6.3 已完成） |

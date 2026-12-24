@@ -71,7 +71,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_share"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -100,7 +100,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_share_article"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -129,7 +129,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_collect"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -159,7 +159,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_read_later"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -194,7 +194,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_browser"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -223,7 +223,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_listen"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -252,7 +252,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_interrupt"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -282,7 +282,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_setting"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -317,7 +317,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_home"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -346,7 +346,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_refresh"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -375,7 +375,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_go_top"
                 android:layout_width="48dp"
                 android:layout_height="0dp"
@@ -405,7 +405,7 @@
             android:padding="10dp"
             tools:layout_width="100dp">
 
-            <per.goweii.percentimageview.percentimageview.PercentImageView
+            <per.goweii.wanandroid.ui.widget.PercentImageView
                 android:id="@+id/dialog_web_menu_iv_close_activity"
                 android:layout_width="48dp"
                 android:layout_height="0dp"

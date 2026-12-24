@@ -26,7 +26,7 @@ sqliteJdbc = "3.55.0.0"
 
 # Google / Material
 material = "1.14.0"
-flexbox = "1.0.0"
+flexbox = "3.0.0"
 playServicesAds = "25.6.0"
 
 # Networking, Serialization & Image Loading
@@ -39,16 +39,12 @@ xxPermissions = "28.3"
 # UI & Widgets
 bravh4 = "4.4.2"
 titleBar = "11.0"
-percentImageView = "1.0.2"
 roundedimageview = "2.3.0"
 circleimageview = "3.1.0"
-cropImageView = "1.2.1"
 magicIndicator = "1.7.0"
-photoView = "2.1.3"
 materialProgressBar = "1.6.1"
 banner = "2.2.3"
 revealLayout = "1.3.4"
-keyboardCompat = "1.0.0"
 heartView = "1.0.0"
 shadowLayout = "3.4.5"
 bounceScrollView = "1.5-androidx"
@@ -104,7 +100,7 @@ sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqliteJdbc" }
 
 # Google / Material
 material = { module = "com.google.android.material:material", version.ref = "material" }
-flexbox = { module = "com.google.android:flexbox", version.ref = "flexbox" }
+flexbox = { module = "com.google.android.flexbox:flexbox", version.ref = "flexbox" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
 
 # Networking, Image Loading & Permissions
@@ -122,16 +118,12 @@ xxpermissions = { module = "com.github.getActivity:XXPermissions", version.ref =
 # UI & Widgets
 bravh4 = { module = "io.github.cymchad:BaseRecyclerViewAdapterHelper4", version.ref = "bravh4" }
 title-bar = { module = "com.github.getActivity:TitleBar", version.ref = "titleBar" }
-percent-image-view = { module = "com.github.goweii:PercentImageView", version.ref = "percentImageView" }
 roundedimageview = { module = "com.makeramen:roundedimageview", version.ref = "roundedimageview" }
 circleimageview = { module = "de.hdodenhof:circleimageview", version.ref = "circleimageview" }
-crop-image-view = { module = "com.github.goweii:CropImageView", version.ref = "cropImageView" }
 magic-indicator = { module = "com.github.hackware1993:MagicIndicator", version.ref = "magicIndicator" }
-photo-view = { module = "com.github.chrisbanes:PhotoView", version.ref = "photoView" }
 material-progress-bar = { module = "me.zhanghai.android.materialprogressbar:library", version.ref = "materialProgressBar" }
 banner = { module = "io.github.youth5201314:banner", version.ref = "banner" }
 reveal-layout = { module = "com.github.goweii:RevealLayout", version.ref = "revealLayout" }
-keyboard-compat = { module = "com.github.goweii:KeyboardCompat", version.ref = "keyboardCompat" }
 heart-view = { module = "com.github.goweii:HeartView", version.ref = "heartView" }
 shadow-layout = { module = "com.github.lihangleo2:ShadowLayout", version.ref = "shadowLayout" }
 bounce-scroll-view = { module = "com.github.woxingxiao:BounceScrollView", version.ref = "bounceScrollView" }
