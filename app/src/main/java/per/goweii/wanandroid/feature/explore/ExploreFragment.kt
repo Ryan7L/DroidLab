@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.feature.explore
 
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Bundle

@@ -1,4 +1,4 @@
-package per.goweii.wanandroid.feature.explore
+package per.goweii.wanandroid.core.config
 
 enum class DailyNewsPlatform(
     val platformName: String,

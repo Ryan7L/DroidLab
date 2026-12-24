@@ -2,8 +2,7 @@ package per.goweii.wanandroid.core.config
 
 import per.goweii.wanandroid.core.ai.DeepSeek
 import per.goweii.wanandroid.core.storage.SPUtils
-import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
-import per.goweii.wanandroid.feature.mine.model.InterceptHost
+import per.goweii.wanandroid.core.web.policy.InterceptHost
 import per.goweii.wanandroid.core.web.policy.HostInterceptUtils
 import per.goweii.wanandroid.core.web.policy.HostRule
 

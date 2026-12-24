@@ -15,7 +15,7 @@ import kotlinx.coroutines.job
 import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.ExploreRepository
 import per.goweii.wanandroid.core.result.AppResult
-import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 
 /**
  * 发现页（今日热榜）ViewModel：

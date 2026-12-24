@@ -89,7 +89,7 @@ sealed interface PasscodeExecutionResult {
  */
 class PasscodeExecutor(
     private val authManager: AuthManager = AuthManager.getInstance(),
-    private val activationManager: ActivationManager = ActivationManager.getInstance(),
+    private val activationManager: ActivationManager,
     private val parser: PasscodeParser = PasscodeParser.Default,
     private val navigator: (PasscodeTarget) -> Boolean = PasscodeNavigator::go,
 ) {

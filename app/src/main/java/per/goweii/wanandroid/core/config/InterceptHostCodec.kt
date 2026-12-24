@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.core.config
 
 import kotlinx.serialization.json.Json
-import per.goweii.wanandroid.feature.mine.model.InterceptHost
+import per.goweii.wanandroid.core.web.policy.InterceptHost
 
 /**
  * 域名拦截黑白名单 JSON 编解码器（直接序列化 [InterceptHost]，兼容旧版字段结构）。

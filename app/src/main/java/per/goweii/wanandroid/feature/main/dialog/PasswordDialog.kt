@@ -19,7 +19,6 @@ import per.goweii.wanandroid.R
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.copyText
 import per.goweii.wanandroid.databinding.DialogPasswordBinding
-import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 
 /**
  * 玩口令识别居中弹窗（[BaseBindingDialogFragment] + [Passcode] + [per.goweii.wanandroid.domain.passcode.PasscodeExecutor]，
@@ -58,11 +57,11 @@ class PasswordDialog :
         binding.dialogPasswordTvOpen.text = currentPasscode.presentation.resolveActionLabel(hostContext)
 
         binding.dialogPasswordIvClose.setOnClickListener {
-            CopiedTextProcessor.getInstance().processed()
+            hostContext.appContainer.copiedTextProcessor.processed()
             dismissAllowingStateLoss()
         }
         binding.dialogPasswordTvOpen.setOnClickListener {
-            CopiedTextProcessor.getInstance().processed()
+            hostContext.appContainer.copiedTextProcessor.processed()
             val ctx = context?.applicationContext
             dismissAllowingStateLoss()
             if (ctx != null) {

@@ -105,15 +105,5 @@ class HomeRepository(
     companion object {
         private const val BANNER_VISIBLE = 1
 
-        @Volatile
-        private var instance: HomeRepository? = null
-
-        /** 获取全局 [HomeRepository] 单例。 */
-        fun getInstance(): HomeRepository = instance ?: synchronized(this) {
-            instance ?: HomeRepository(
-                wanApi = ApiManager.wanApi,
-                developerApi = ApiManager.developerApi,
-            ).also { instance = it }
-        }
     }
 }

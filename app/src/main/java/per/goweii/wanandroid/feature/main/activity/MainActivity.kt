@@ -171,7 +171,7 @@ open class MainActivity :
 
     override fun onStart() {
         super.onStart()
-        binding.vp.postDelayed({ CopiedTextProcessor.getInstance().process() }, 500L)
+        binding.vp.postDelayed({ appContainer.copiedTextProcessor.process() }, 500L)
     }
 
     override fun onDestroy() {
@@ -185,7 +185,7 @@ open class MainActivity :
     }
 
     private fun initCopiedTextProcessor() {
-        CopiedTextProcessor.getInstance().setProcessCallback(object : CopiedTextProcessor.ProcessCallback {
+        appContainer.copiedTextProcessor.setProcessCallback(object : CopiedTextProcessor.ProcessCallback {
             override fun isLink(link: String) {
                 showCopiedLinkDialog(link)
                 predefinedTaskQueen.get(TASK_WAN_PWD).complete()

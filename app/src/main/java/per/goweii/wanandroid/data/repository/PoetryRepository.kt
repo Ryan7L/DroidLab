@@ -1,12 +1,10 @@
 package per.goweii.wanandroid.data.repository
 
 import per.goweii.wanandroid.core.result.AppResult
-import per.goweii.wanandroid.core.network.NetworkConfig
 import per.goweii.wanandroid.core.network.error.ApiException
 import per.goweii.wanandroid.core.network.error.runNetworkCall
 import per.goweii.wanandroid.core.network.token.TokenManager
 import per.goweii.wanandroid.data.remote.ApiHosts
-import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.PoetryApi
 import per.goweii.wanandroid.data.remote.dto.poetry.SentenceDataDto
 
@@ -51,18 +49,5 @@ class PoetryRepository(
     companion object {
         /** 今日诗词 Token 在 [TokenManager] 中的存储标识。 */
         const val TOKEN_NAME: String = ApiHosts.POETRY_TOKEN_NAME
-
-        @Volatile
-        private var instance: PoetryRepository? = null
-
-        /** 获取全局 [PoetryRepository] 单例（依赖已初始化的 [NetworkConfig.tokenManager]）。 */
-        fun getInstance(): PoetryRepository = instance ?: synchronized(this) {
-            instance ?: run {
-                val tokenManager = checkNotNull(NetworkConfig.getInstance().tokenManager) {
-                    "NetworkConfig.tokenManager must be configured before accessing PoetryRepository."
-                }
-                PoetryRepository(ApiManager.poetryApi, tokenManager).also { instance = it }
-            }
-        }
     }
 }

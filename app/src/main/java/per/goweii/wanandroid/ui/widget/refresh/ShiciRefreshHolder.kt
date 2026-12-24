@@ -13,7 +13,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * 诗词刷新头预加载缓存（基于 [PoetryRepository] 协程接口，替代旧 `MainRequest.getJinrishici` / `RxLife`）。
  */
-class ShiciRefreshHolder private constructor() {
+class ShiciRefreshHolder private constructor(
+    private val poetryRepository: PoetryRepository,
+) {
 
     private val cache = CopyOnWriteArrayList<String>()
     private val requesting = AtomicBoolean(false)
@@ -30,7 +32,7 @@ class ShiciRefreshHolder private constructor() {
             try {
                 while (cache.size < MAX_SIZE) {
                     val result = try {
-                        PoetryRepository.getInstance().getSentence()
+                        poetryRepository.getSentence()
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Throwable) {
@@ -70,9 +72,19 @@ class ShiciRefreshHolder private constructor() {
         @Volatile
         private var instance: ShiciRefreshHolder? = null
 
+        @Volatile
+        private var repository: PoetryRepository? = null
+
+        /** 由 App Startup 的 [per.goweii.wanandroid.app.startup.RefreshLayoutInitializer] 注入容器实例。 */
+        fun install(repository: PoetryRepository) {
+            this.repository = repository
+        }
+
         @JvmStatic
         fun instance(): ShiciRefreshHolder = instance ?: synchronized(this) {
-            instance ?: ShiciRefreshHolder().also { instance = it }
+            instance ?: ShiciRefreshHolder(
+                checkNotNull(repository) { "ShiciRefreshHolder repository must be installed first" },
+            ).also { instance = it }
         }
     }
 }

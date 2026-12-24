@@ -8,9 +8,9 @@ import android.view.ViewGroup
 import android.widget.PopupWindow
 import androidx.core.graphics.drawable.toDrawable
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.databinding.DialogCopiedLinkBinding
-import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 
 /**
  * 剪贴板链接检测左下角浮层（原生非聚焦 [PopupWindow]，不阻断主页面手势交互）。
@@ -35,11 +35,11 @@ class CopiedLinkDialog(
         val binding = DialogCopiedLinkBinding.inflate(LayoutInflater.from(context))
         binding.dialogCopiedLinkTvLink.text = link
         binding.dialogCopiedLinkIvClose.setOnClickListener {
-            CopiedTextProcessor.getInstance().processed()
+            context.appContainer.copiedTextProcessor.processed()
             dismiss()
         }
         binding.dialogCopiedLinkRl.setOnClickListener {
-            CopiedTextProcessor.getInstance().processed()
+            context.appContainer.copiedTextProcessor.processed()
             dismiss()
             Router.routeTo(link)
         }

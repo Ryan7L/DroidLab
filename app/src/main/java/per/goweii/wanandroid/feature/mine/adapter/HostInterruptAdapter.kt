@@ -9,7 +9,7 @@ import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemHostInterruptBinding
 import per.goweii.wanandroid.databinding.RvItemHostInterruptFooterBinding
-import per.goweii.wanandroid.feature.mine.model.InterceptHost
+import per.goweii.wanandroid.core.web.policy.InterceptHost
 
 /**
  * 网页域名黑/白名单列表适配器（BRVAH 4 + ViewBinding）。

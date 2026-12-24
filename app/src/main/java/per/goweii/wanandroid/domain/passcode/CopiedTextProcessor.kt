@@ -1,19 +1,19 @@
 package per.goweii.wanandroid.domain.passcode
 
-import android.content.ClipboardManager
-import android.content.Context
 import androidx.core.net.toUri
-import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.util.Utils
 
 /**
- * 剪贴板链接与口令识别处理器（Kotlin + [per.goweii.wanandroid.domain.passcode.PasscodeParser]）。
+ * 剪贴板链接与口令识别处理器（业务解析）。
+ *
+ * 平台剪贴板文本由构造参数提供，口令解析由 [PasscodeParser] 注入；页面反馈仍通过
+ * [ProcessCallback] 回调。调用时机与去重规则保持不变。
  */
-class CopiedTextProcessor private constructor() {
-
-    private val clipboardManager: ClipboardManager? =
-        Utils.getAppContext().getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+class CopiedTextProcessor(
+    private val readClipboardText: () -> String,
+    private val parsePasscode: (String) -> Passcode?,
+    private val logIgnored: () -> Unit = { LogUtils.d("CopiedTextProcessor", "nothing") },
+) {
 
     private var processCallback: ProcessCallback? = null
     private var lastCopiedText: String? = null
@@ -30,28 +30,21 @@ class CopiedTextProcessor private constructor() {
     }
 
     fun process() {
-        val text = getPrimaryClipText()
+        val text = readClipboardText()
         currProcessText = text
         if (text.isNotEmpty() && isDiff(text)) {
             if (isLink(text)) {
                 processCallback?.isLink(text)
                 return
             }
-            val passcode = Utils.getAppContext().appContainer.passcodeParser.parse(text)
+            val passcode = parsePasscode(text)
             if (passcode != null) {
                 processCallback?.isPasscode(passcode)
                 return
             }
         }
         processCallback?.ignored()
-        LogUtils.d("CopiedTextProcessor", "nothing")
-    }
-
-    private fun getPrimaryClipText(): String {
-        val clip = clipboardManager?.primaryClip ?: return ""
-        if (clip.itemCount <= 0) return ""
-        val text = clip.getItemAt(0)?.text ?: return ""
-        return text.toString()
+        logIgnored()
     }
 
     private fun isDiff(text: String): Boolean = lastCopiedText != text
@@ -65,12 +58,5 @@ class CopiedTextProcessor private constructor() {
         fun isLink(link: String)
         fun isPasscode(passcode: Passcode)
         fun ignored()
-    }
-
-    companion object {
-        private val instance = CopiedTextProcessor()
-
-        @JvmStatic
-        fun getInstance(): CopiedTextProcessor = instance
     }
 }

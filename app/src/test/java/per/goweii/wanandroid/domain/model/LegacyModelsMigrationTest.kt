@@ -12,7 +12,7 @@ import per.goweii.wanandroid.data.remote.dto.developer.AdvertDisplayMode
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
 import per.goweii.wanandroid.domain.model.common.DateRange
 import per.goweii.wanandroid.domain.model.developer.AppAppearanceConfig
-import per.goweii.wanandroid.feature.mine.model.InterceptHost
+import per.goweii.wanandroid.core.web.policy.InterceptHost
 
 class LegacyModelsMigrationTest {
 

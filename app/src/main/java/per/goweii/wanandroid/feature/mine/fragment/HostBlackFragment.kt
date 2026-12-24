@@ -8,7 +8,7 @@ import per.goweii.wanandroid.databinding.FragmentHostInterruptBinding
 import per.goweii.wanandroid.feature.mine.adapter.HostInterruptAdapter
 import per.goweii.wanandroid.feature.mine.adapter.HostInterruptFooterAdapter
 import per.goweii.wanandroid.feature.mine.dialog.AddHostDialog
-import per.goweii.wanandroid.feature.mine.model.InterceptHost
+import per.goweii.wanandroid.core.web.policy.InterceptHost
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 import per.goweii.wanandroid.core.config.SettingUtils
 

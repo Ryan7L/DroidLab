@@ -2,7 +2,7 @@ package per.goweii.wanandroid.feature.explore.viewmodel
 
 import per.goweii.wanandroid.domain.model.trending.DailyNewsModel
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 
 /**
  * 发现页（今日热榜）页面状态。

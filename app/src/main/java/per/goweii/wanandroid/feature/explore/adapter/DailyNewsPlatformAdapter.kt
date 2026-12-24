@@ -7,7 +7,7 @@ import androidx.core.view.isInvisible
 import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemChoiceDailyNewsPlatformBinding
-import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 
 /**
  * 发现页平台选择弹窗列表适配器（BRVAH 4 + ViewBinding）。

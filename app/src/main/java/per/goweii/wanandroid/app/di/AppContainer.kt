@@ -5,10 +5,12 @@ import androidx.startup.AppInitializer
 import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.data.local.SharedPrefsSearchHistoryStore
 import per.goweii.wanandroid.domain.activation.ActivationManager
-import per.goweii.wanandroid.domain.activation.SharedPrefsActivationStore
+import per.goweii.wanandroid.data.local.SharedPrefsActivationStore
 import per.goweii.wanandroid.domain.passcode.PasscodeConfig
+import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 import per.goweii.wanandroid.domain.passcode.PasscodeExecutor
 import per.goweii.wanandroid.domain.passcode.PasscodeParser
+import per.goweii.wanandroid.core.util.ClipboardTextReader
 import per.goweii.wanandroid.data.remote.ApiManager
 import per.goweii.wanandroid.data.remote.api.DeveloperApi
 import per.goweii.wanandroid.data.remote.api.PoetryApi
@@ -93,6 +95,13 @@ class AppContainer(
             authManager = authManager,
             activationManager = activationManager,
             parser = passcodeParser,
+        )
+    }
+
+    val copiedTextProcessor: CopiedTextProcessor by lazy {
+        CopiedTextProcessor(
+            readClipboardText = { ClipboardTextReader.readPrimaryText() },
+            parsePasscode = passcodeParser::parse,
         )
     }
 

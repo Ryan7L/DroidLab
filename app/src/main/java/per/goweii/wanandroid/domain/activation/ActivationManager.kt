@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import per.goweii.wanandroid.core.auth.AuthManager
-import per.goweii.wanandroid.app.runtime.AppManager
 
 /**
  * 激活操作结果。
@@ -104,16 +103,4 @@ class ActivationManager(
         return codec.verify(currentUserId, savedCode)
     }
 
-    companion object {
-        @Volatile
-        private var instance: ActivationManager? = null
-
-        /** 获取全局 [ActivationManager] 单例。 */
-        fun getInstance(): ActivationManager = instance ?: synchronized(this) {
-            instance ?: ActivationManager(
-                authManager = AuthManager.getInstance(),
-                store = SharedPrefsActivationStore(AppManager.app),
-            ).also { instance = it }
-        }
-    }
 }

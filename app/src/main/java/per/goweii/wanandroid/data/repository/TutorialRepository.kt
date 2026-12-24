@@ -155,15 +155,5 @@ class TutorialRepository(
         private const val CHAPTER_VISIBLE = 1
         private const val ORDER_TYPE_ASCENDING = 1
 
-        @Volatile
-        private var instance: TutorialRepository? = null
-
-        /** 获取全局 [TutorialRepository] 单例。 */
-        fun getInstance(): TutorialRepository = instance ?: synchronized(this) {
-            instance ?: TutorialRepository(
-                wanApi = ApiManager.wanApi,
-                progressStore = SharedPrefsTutorialProgressStore(AppManager.app),
-            ).also { instance = it }
-        }
     }
 }

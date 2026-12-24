@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.feature.explore
 
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

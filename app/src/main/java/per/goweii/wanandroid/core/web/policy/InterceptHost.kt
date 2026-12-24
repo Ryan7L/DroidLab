@@ -1,4 +1,4 @@
-package per.goweii.wanandroid.feature.mine.model
+package per.goweii.wanandroid.core.web.policy
 
 import kotlinx.serialization.Serializable
 

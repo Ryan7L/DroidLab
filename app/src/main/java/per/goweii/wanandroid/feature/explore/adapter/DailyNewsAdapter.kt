@@ -9,7 +9,7 @@ import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.domain.model.trending.DailyNewsModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.databinding.RvItemArticleBinding
-import per.goweii.wanandroid.feature.explore.DailyNewsPlatform
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 
 internal object DailyNewsDiffCallback : DiffUtil.ItemCallback<DailyNewsModel>() {
     override fun areItemsTheSame(oldItem: DailyNewsModel, newItem: DailyNewsModel): Boolean =
