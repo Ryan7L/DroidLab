@@ -34,6 +34,7 @@
 | **Phase 6 — 额外清理：AppLike 旧生命周期体系退场** | ✅ 已完成 | 删除死代码 `AppLike`/`BaseAppLike`/`App`/`BaseApp` 及 `CoreInit`（`APP_LIKE_LIST` 从未注册实现，从未有实现类）；`WanApp` 转为 Kotlin 直接继承 `Application`（保留 `appContainer`）；5 处 `WanApp.*` 静态调用迁至 `ActivityStackManager`（新增 `recreateAllExcept`）与 `ProcessManager`；`core/base` 目录删除 |
 | **Phase 6 — 零引用旧控件死代码清理** | ✅ 已完成 | 删除 7 个零引用 Java View（`MoveCircleNavigator`/`ScaleCircleNavigator`/`EmailInputView`/`NoScrollViewPager`/`SignatureEditText`/`UserNameEditText`/`ColorCircleBackgroundView` + `attrs.xml` 的 `declare-styleable`）；删除死链 `ImageListPreviewDialog.kt` → `dialog_image_list_preview.xml` → `MultiTouchViewPager.java`；Java 文件 23 → 15，112 单测全绿 |
 | **Phase 6 — 第二条零引用预览死链清理** | ✅ 已完成 | 删除 `ImagePreviewDialog.kt` / `ImageMenuDialog.kt` / `ImagePreviewView.kt` / `ImagePreviewContainer.kt` / `dialog_image_preview.xml` / `dialog_image_menu.xml`（6 文件，链外 0 引用）；112 单测全绿 |
+| **Phase 6 — 剩余 Java 文件 Kotlin 化（第一批）** | ✅ 已完成 | `L10nManager` → Kotlin object；`FixedFragmentPagerAdapter` / `MultiFragmentPagerAdapter` / `TabFragmentPagerAdapter` → Kotlin（Page/FragmentCreator/TabAdapter 保持原 API）；Java 文件 15 → 11，112 单测全绿 |
 | **Phase 6 — Step 6.3 / 6.4** | ⏳ 下一步起点 | 治理老旧 UI 库与去 Jetifier（可选）；补齐核心单测 |
 
 > **提示**：Phase 0 ~ Phase 5、Step 6.1、Step 6.2（包名收口、弃用清理、D 类纯函数工具扩展化）及工具类全面 Kotlin 化（`core/util` 与 `utils` 包已无 Java）均已提交 Git。下一步可选推进 **Step 6.3（老旧 UI 库治理 / 去 Jetifier）** 与 **Step 6.4（补齐核心单测）**。
