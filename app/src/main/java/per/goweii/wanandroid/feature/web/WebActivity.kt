@@ -497,21 +497,8 @@ class WebActivity :
             return
         }
         webView.evaluateJavascript(JS_EXTRACT_SHARE_INFO) { raw ->
-            val parsed = runCatching {
-                val jsonText = JSONArray("[$raw]").optString(0)
-                JSONObject(jsonText)
-            }.getOrNull()
-            val title = parsed?.optString("title")?.takeIf { it.isNotBlank() } ?: fallbackTitle
-            val desc = parsed?.optString("desc").orEmpty()
-            val covers = mutableListOf<String>()
-            val imgArray = parsed?.optJSONArray("covers")
-            if (imgArray != null) {
-                for (i in 0 until imgArray.length()) {
-                    val src = imgArray.optString(i)
-                    if (src.isNotBlank()) covers += src
-                }
-            }
-            callback(url, covers, title, desc)
+            val info = PageShareInfoParser.parse(raw, url, fallbackTitle)
+            callback(info.url, info.covers, info.title, info.desc)
         }
     }
 
