@@ -1,6 +1,8 @@
 # DroidLab 现代化重构详细计划
 
 > [存量代码整理与等效验收方案](./CODE_QUALITY_PLAN.md) 按现有架构安排缺陷修复、列表复用、页面拆分和 XML 优化，并列出保持功能、视觉与交互的验收用例。
+>
+> **存量整理第一轮**　已完成日志、异常、分页与收藏治理，项目分类和知识体系试点共用列表绑定。PerDebug 153 个 JVM 测试、14 个设备测试通过，6 张默认配置对照图相同。后续工作和覆盖边界见方案第 11 节。
 
 > **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3 + 全面生命周期感知。
 >

@@ -3,7 +3,7 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**重构计划 Phase 0 ~ Phase 5 与 Step 6.1 ~ 6.4 已全部完成**（Step 6.2 包名统一收口、残留 Bean/Entity 清零、6 大顶层包整理、源码弃用清理与工具类 Kotlin 化已全部完成；Step 6.3 已完成 AnyLayer / swipelayout / ViewPager2 / Banner 2.x / MultiStateView / SwipeBack 替换，并关闭 Jetifier 与 nonTransitiveRClass；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 141 个用例全绿、编译零告警）
+> **当前接手起点**　原重构计划 Phase 0 ~ Phase 5 与 Step 6.1 ~ 6.4 已完成。后续按 [存量代码整理与等效验收方案](./CODE_QUALITY_PLAN.md) 第 11 节推进。第一轮已修复网络日志、异常、公开列表分页、首页四态和收藏取消问题，项目分类与知识体系复用了列表绑定。PerDebug 的 153 个 JVM 单测和 14 个设备测试通过。两页默认环境的 6 张对照图一致。下一批先验证父容器回顶和多配置显示，再评估扩展复用。
 >
 > **包结构说明（6 大顶层分层）**：`per.goweii.wanandroid` 下已彻底收口为 **`app` / `core` / `data` / `domain` / `ui` / `feature`** 六大顶层包（原 `per.goweii.refactory.*`、`common/`、`utils/`、`widget/`、`base/`、`ext/` 等已全部归位）。下文历史步骤记录中提及的旧路径请对应至当前 6 大顶层包。
 
