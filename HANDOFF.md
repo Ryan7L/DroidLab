@@ -1,5 +1,7 @@
 # DroidLab 重构项目 AI 交接文档（HANDOFF）
 
+> **后续优化请先读 [第二轮至第六轮交接手册](./DROIDLAB_HANDOFF.md)**。应用基线为 `cab72be6`，从第二轮 A0 开始。下文保留早期重构记录，涉及版本、变体与测试数量时请核对当前源码。
+
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  

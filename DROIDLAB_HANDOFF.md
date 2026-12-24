@@ -1,0 +1,418 @@
+# DroidLab 后续优化交接手册 · 第二轮至第六轮
+
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A 尚未开始**。本手册只安排后续工作，不代表已实施或已验收。
+
+> **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
+
+## 0. 给下一位 AI 的启动指令
+
+可直接复制下面这段，连同本文件一起交给新的会话。
+
+```text
+请在 DroidLab 的 refactory 分支继续存量代码整理。先读 DROIDLAB_HANDOFF.md，
+再核对 git status、最近提交及现有实现。原技术栈、已有功能、视觉效果和交互都必须保留。
+先确认 cab72be6 已包含在当前历史，或用手册里的关键文件核实等价版本。
+按第 3 节从第一项未完成工作开始。第一批优先补项目和知识体系的回顶、多配置基线，
+再做 A1 的四态渲染。A2 广场和搜索分开做。未明确要求全量推进时，先完成当前批次。
+不要重做旧迁移，不要把用户的未提交改动一起提交，不要自动推送。
+每个小批次都要检查差异、验证功能和 UI 并记录实际结果。无法运行的测试标为未验收。
+若额度或时间不足，按第 10 节记录最后完成的提交、失败项和下一步，从可独立验证的位置续做。
+```
+
+### 0.1 五分钟核对
+
+在 Windows PowerShell 的项目根目录执行。其他机器请替换本机路径。
+
+```powershell
+Set-Location 'F:\AndroidProj\DroidLab'
+git status --short --branch
+git log -12 --oneline
+git rev-parse --short HEAD
+git rev-list --left-right --count origin/refactory...HEAD
+git merge-base --is-ancestor cab72be6 HEAD
+$LASTEXITCODE
+```
+
+最后一条 Git 命令返回 0 表示基线在当前历史中，1 表示不在，其他值通常表示引用不存在或执行出错。远端跟踪引用可能过期，不能用领先数量代替版本核对。若仓库经过压缩提交、浅克隆或没有 Git 历史，先核对下面的实物。缺少关键实现时先取得正确工作副本，勿重置工作区或直接在旧版重做迁移。
+
+| 检查点 | 应存在的实现 |
+|---|---|
+| `ui/state/PageViewState.kt` | 枚举和 `MultiStateView.renderPageState`，EMPTY / ERROR 使用 `force = true` |
+| `ui/list/ArticleListBinding.kt` | `LifecycleOwner.bindArticleList`，当前由项目分类、知识体系两页使用 |
+| `ui/viewmodel/ArticleCollectRequests.kt` | 同一文章防重、请求身份校验、取消和清理，已在 6 处使用 |
+| `core/network/RetrofitClient.kt` | HTTP 诊断交给 `OkHttpEventListener`，无原始 BODY 日志拦截器 |
+| `ui/state/MultiStateView.kt` | 工程内自研控件。ViewPager2 与新版 Banner 已接入 |
+| `app/src/androidTest/…/ui/ArticleListScreenTest.kt` | 两个真实 Fragment 的固定响应、重试、生命周期和可选截图测试 |
+
+**阅读顺序**　先看本手册的当前批次和第 9、10 节，再按需看根目录 `CODE_QUALITY_PLAN.md` 的验收矩阵、`HANDOFF.md` 的工程约束、`REFACTORING_PLAN.md` 的迁移历史。历史文档中的旧包名、测试数量、待替换库与 flavor 数量存在过期内容。以用户最新要求、当前源码和实测结果为准。
+
+## 1. 项目约束和目录
+
+当前任务是降低重复和耦合，保留原有使用体验。不要因某个页面代码长就改写它的业务规则。
+
+| 维度 | 接手后应遵守的约束 |
+|---|---|
+| UI | 保留 AppCompat、XML、ViewBinding、TitleBar、MagicIndicator、原有加载图、空态、提示文案及所有现有视觉状态。默认、红、绿、粉、金五套皮肤和日夜模式独立验证 |
+| 交互 | 保留点击热区、防抖、长按、回顶、焦点、键盘避让、滚动方向与惯性、二楼阈值、状态栏、转场、侧滑、返回顺序。布局可优化，必须先证明等效 |
+| 技术 | Kotlin、协程、StateFlow、Channel / SharedFlow、MVVM、Repository、手动 DI、App Startup、OkHttp、Retrofit、kotlinx.serialization、Room + KSP、BRVAH 4、Coil 3。保持原有模块与依赖版本，技术栈替换不在本计划范围 |
+| 数据 | API 参数、分页起点、缓存键、旧偏好数据、Room 表、账号切换、外链和 Intent 参数保持兼容。禁止把真实凭据、个人数据或完整网络报文放进测试或交接包 |
+| 变更 | 纯整理、已确认缺陷修复、性能实验分开提交。新发现的行为问题先写复现步骤，不能用“代码清理”掩盖产品行为变化 |
+| 工作区 | 先识别用户的改动。只暂存本批指定文件，检查暂存差异。不要批量格式化、覆盖其他会话的代码、清空真机应用数据或推送远端 |
+
+四个运行模块为 `:app`、`:refresh-layout-kernel`、`:refresh-layout-ktx`、`:web-core`。`build-logic` 是独立的构建逻辑。以下源码路径默认相对 `app/src/main/java/per/goweii/wanandroid/`。
+
+| 目录 | 主要职责 | 审查时先问 |
+|---|---|---|
+| `app/` | 启动、进程、全局依赖装配 | 谁创建对象，是否多次初始化 |
+| `core/` | 网络、日志、认证、平台工具、主题、路由、Web 支撑 | 是否知道了不必要的业务页面 |
+| `data/` | API、DTO、映射、存储、Repository | 是否保持协议与旧数据兼容 |
+| `domain/` | 模型和可独立验证的业务规则 | 是否混入可以独立迁移的 Android 实现 |
+| `ui/` | 公共控件、基础类、通用渲染和列表 | 是否因一个页面特例变得难复用 |
+| `feature/` | 具体页面与业务交互 | 行为是否应留在页面内 |
+
+## 2. 已完成的工作与不能丢失的行为
+
+原 Phase 0～5 和 Step 6.1～6.4 已完成。ViewPager2、Banner、MultiStateView、SwipeBack 的替换已在第一轮前落地。当前 `android.nonTransitiveRClass=true`，无需重开 Jetifier。不要按旧交接记录重新执行这些迁移。
+
+| 第一轮本地提交 | 内容 | 后续不可破坏的行为 |
+|---|---|---|
+| `5e75d5a0`、`e0e0ff98` | 试点列表设备测试与截图等待条件 | 首次 RESUMED 才请求，恢复不重复加载，移除 Fragment 后解绑 Adapter |
+| `52b312d8` | 请求日志限制为受控摘要 | 不打印原始 URL、表单、请求头、响应体或异常原文，Release 保持关闭 |
+| `3fdc2194` | 异常处理 | 取消正常传播，严重错误不转成普通失败，系统异常原文不直接展示 |
+| `4f81a7fd`、`0675642b`、`be3f16dd` | 分页、搜索与首页四态 | 公开列表退出后保留下一页，刷新失败不退页，隐藏或空的辅助内容不掩盖首页主请求失败 |
+| `c3f0632b` | 收藏请求管理 | 同 ID 防重、不同 ID 可并行、取消后可再次点击、旧账号结果不广播也不解锁新请求 |
+| `2dc9cfae`、`cab72be6` | 两页公共绑定与记录 | 保留独立的回顶来源、XML、裁剪和页面加载时机 |
+
+上一轮 PerDebug 记录为 **153 个 JVM 测试、14 个设备测试通过**，设备套件显式启用了联网问答用例。Android 14 模拟器为 1080 × 2280、440 dpi。两页各三种稳定状态的截图与改前一致。仅覆盖 Fragment 可见视图，未包含宿主整窗、所有皮肤及真机手势。上次创建的临时模拟器已删除，旧序列号不可复用。这些结果是历史基线，本轮必须重新验证。
+
+## 3. 第二轮 A · 从这里开始
+
+**目标**　先验证上次试点的缺口，再消除等价的页面四态重复，最后扩大标准文章列表绑定的适用范围。本批不改 XML、主题、资源、依赖、ViewModel 业务规则和手势参数。
+
+### A0　补齐现有两页的基线
+
+1. 先运行第 9 节的 PerDebug 单测与设备测试编译，核实原有通过数。若上游已有新增测试，以实际结果为准。
+2. 复用 `ArticleListScreenTest` 的假数据和注入方式。现有用例只有两行且直接挂载子 Fragment，无法证明父容器回顶。新增**独立**的长列表场景，保留原有两行数据和截图。数据至少够滚动三屏，等待列表稳定后操作。
+3. 项目分类通过真正的 `ProjectFragment` 或等效父 Fragment 宿主触发 `ProjectViewModel.requestScrollTop(position)`。知识体系通过 Activity 作用域的 `KnowledgeArticleHostViewModel.requestScrollTop(position)`。分别验证错误位置不响应、匹配位置回到第 0 行、重建视图没有重复订阅。
+4. 固定同一设备、字体、数据和入口，补默认夜间与一套彩色皮肤对照。至少一次检查三键与手势导航、窄屏长标题、切页后返回。所有涉及公共样式的修改再扩展到完整主题矩阵。
+5. 无设备时可以先做 JVM 测试、编译与可独立验证的整理，把设备项写为待验收。不要把编译通过写成视觉通过。
+
+### A1　四态渲染，21 个等价候选
+
+在 `cab72be6` 的 `feature` 下核对到 22 个包含 CONTENT 直接转换的文件，其中 **21 个完整四态分支一致**。另一个是用户主页的双层状态。此前的 23 个文件统计还包括只处理刷新的 `MineFragment`，不可直接按数字批量替换。
+
+只替换下面这个完整分支，保留上下文中的状态提交、刷新开关、数据拼装、点击绑定和订阅顺序。
+
+```kotlin
+when (state.viewState) {
+    PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
+    PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
+    PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
+    PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
+}
+```
+
+复用第一轮已经存在的扩展。若 `PageViewState` 已无其他引用，移除其 import。大部分页面仍使用 `MultiStateUtils.setEmptyAndErrorClick`，不能连同它的 import 一起删除。
+
+```kotlin
+import per.goweii.wanandroid.ui.state.renderPageState
+
+// 原 when 所在位置
+binding.msv.renderPageState(state.viewState)
+```
+
+下表中的文件均位于 `feature/`，只列文件名，不含行号。每小组可独立提交。A2 同一文件会再次整理，文件数不要重复计算。
+
+| 分组 | 相对路径，省略 .kt | 特别检查 |
+|---|---|---|
+| A1a | `book/fragment/BookFragment` | 首页二楼中滚动、重试和退出 |
+| A1a | `book/activity/BookDetailsActivity` | 章节分页、阅读进度和当前章节 |
+| A1a | `knowledge/fragment/KnowledgeFragment` | 树形分类、点击跳转和回顶 |
+| A1a | `knowledge/activity/KnowledgeArticleActivity` | 宿主状态、初始选中子页，不与已迁移的子 Fragment 混淆 |
+| A1a | `navigation/fragment/NaviFragment` | 左右栏联动、标签、滚动定位 |
+| A1a | `main/fragment/BookmarkFragment` | 先确认入口和测试引用，不能顺便删除 |
+| A1b | `mine/activity/CoinActivity` | 头部积分、明细分页 |
+| A1b | `mine/activity/CoinRankActivity` | 排行信息、末页、个人入口 |
+| A1b | `mine/activity/MineShareActivity` | 删除、分享、收藏的局部刷新 |
+| A1b | `mine/activity/ReadLaterActivity` | Room 更新、侧滑、删到空列表 |
+| A1b | `mine/activity/ReadRecordActivity` | 阅读时间、清空、重新进入 |
+| A1b | `mine/fragment/CollectionArticleFragment` | 取消收藏、原文章 ID、失败恢复 |
+| A1b | `mine/fragment/CollectionLinkFragment` | 侧滑互斥、编辑、删除与确认弹窗 |
+| A1b | `mine/fragment/MessageReadedFragment` | 已读列表刷新、回到原位置，保留现有拼写 |
+| A1b | `mine/fragment/MessageUnreadFragment` | 已读后移除、未读数和空态 |
+| A1c | `explore/ExploreFragment` | 平台切换、刷新后保留所选平台 |
+| A1c | `home/fragment/HomeFragment` | Banner、置顶、普通列表、局部失败、二楼、底栏 |
+| A1c | `question/fragment/QuestionFragment` | 收藏回滚、问答入口、刷新与回顶 |
+| A1c | `wxarticle/fragment/WxArticleFragment` | 子 Tab、分类 ID 和懒加载 |
+| A1c | `main/fragment/UserArticleFragment` | 广场标题双击、分享按钮、删除同步，A2 再复用列表 |
+| A1c | `home/fragment/SearchResultFragment` | 搜索、清空、输入法和快速换词，A2 单独评估 |
+
+**必须保留的差异**
+
+- `home/activity/UserPageActivity` 的外层 `msv` 在 EMPTY 和 ERROR 都展示错误，内层 `msvList` 只区分 CONTENT 与其余情况，空态没有设置强制覆盖。保留用户信息头部、可见性和两套状态逻辑。
+- `mine/fragment/MineFragment` 下拉刷新可用，追加请求返回 `PageResult.Cancelled`。不要启用加载更多。
+- `MultiStateUtils.toEmpty/toError` 的默认 `force` 为 false。任何有自定义图文、不同目标控件、额外副作用或不同强制策略的分支都应保留。新分支若已改变，按现场实现重新判断。
+
+**验收**　每组检查 diff，应只看到等价的 when 替换和必要 import 调整。验证 LOADING → CONTENT、CONTENT → EMPTY、CONTENT → ERROR、ERROR → 重试、EMPTY → 重试。区分刷新失败保留内容与首次失败整页错误。执行第 9 节命令，列出未替换位置及理由。
+
+### A2　标准文章列表复用
+
+先读 `ui/list/ArticleListBinding.kt`、`ui/viewmodel/PagedArticleViewModel.kt` 和 `ui/adapter/ArticleListAdapter.kt`。现有函数负责 LinearLayoutManager、关闭 change 动画、Adapter、空错重试、请求分发、数据提交、末页状态、收藏回滚和错误提示。每个视图生命周期只绑定一次。原页面负责加载时机、宿主事件、导航和销毁解绑。
+
+**A2a 广场**　`feature/main/fragment/UserArticleFragment.kt` 是首选。保留标题双击的时间判断与右侧分享按钮，在原列表初始化处调用以下代码。
+
+```kotlin
+viewLifecycleOwner.bindArticleList(binding.rv, binding.srl, binding.msv, viewModel)
+```
+
+删除已由公共函数负责的旧初始化和两处重复收集。若 `observeState` 空了，可删除该覆盖，基类已有默认实现。保留 `onResume` 中的 `loadInitialIfNeeded()`、`scrollTop()` 与 `onDestroyView` 中先解绑 Adapter 再调父类。分享反馈和删除事件仍由 `UserArticleViewModel` 接收。验证一次点击只发一次请求、失败只提示一次、双击回顶、发布后刷新、删除后仅移除目标条目。
+
+**A2b 搜索**　`feature/home/fragment/SearchResultFragment.kt` 按下列差异逐项检查后再决定复用范围。
+
+| 当前差异 | 处理建议 |
+|---|---|
+| `setEnableOverScrollBounce(true)`、`setEnableOverScrollDrag(true)` | 保留显式设置和触底回弹，不假设库的默认值 |
+| `setEnableNestedScroll(true)`、`setEnablePureScrollMode(false)` | 保留原嵌套滚动和下拉行为，回归键盘弹出与收起 |
+| Activity 级 `SearchViewModel.commands` | 继续处理 `ExecuteSearch` 和 `ClearResult`，不引入 onResume 自动加载 |
+| 原订阅顺序为命令、状态、事件 | 现有公共函数在 initView 就启动收集。先测首次搜索和重建时序，必要时只共享渲染部分 |
+| 搜索快速切换 | 模拟旧词晚返回、清空后登录、重新输入同词、结果为空后重试。确认无旧数据闪回和重复请求 |
+
+优先保留搜索页专属设置，再调用可证明等效的公共逻辑。若无法保持订阅顺序，可拆出无副作用的列表渲染函数，让搜索页保留初始化与命令订阅。若收益很小，保留 A1 的四态复用即可，记录原因。不要给所有列表增加“是否搜索页”开关。
+
+**本批边界**　问答、公众号尚有独立 ViewModel。首页带 Banner、置顶和二楼，个人页有双层状态，我的分享有专属操作。A 阶段不强制接入整套绑定。新页面接入后不能保留第二份 `bindPageRequests`、`uiEvents` 或 Toast 逻辑。
+
+## 4. 第二轮 B～D · 继续整理公共代码
+
+### B　分页与 ViewModel
+
+先写“输入页码 → 响应 curPage → 下一次请求”的参数化或表驱动测试。每个接口再验证过滤条件、取消、重试、末页和账号变化。只有规则相同才共用函数。
+
+| 分类 | 当前入口 | 必须保留 |
+|---|---|---|
+| 从 0 开始 | 首页、知识体系、搜索、广场、收藏文章、书籍详情 | 常见下一页取 `curPage`，首两次请求 0、1 |
+| 从 1 开始 | 项目分类、公众号、问答、用户主页、我的分享、消息、积分和排行 | 常见下一页取 `curPage + 1`，首两次请求 1、2 |
+| 特例 | 最新项目接口、用户主页头部、首页多来源、Room 记录 | 最新项目与项目分类起点不同。无服务端分页的页面保持原策略 |
+
+1. 对照通用分页基类和 `WxArticleViewModel`、`QuestionViewModel`，先比首次加载、刷新取消追加、跨页收藏与回顶。若状态和事件结构始终不同，仅提取页码计算、数据合并或任务判定，不新增通用大基类。
+2. 验证两个公开列表加载两页后退出登录，序列应分别为 0、1、2 和 1、2、3。追加失败重试同页，末页不再发请求，刷新成功才替换列表和页码。私有数据遵守原有退出和账号隔离规则。
+3. 模拟刷新先于旧追加返回、切关键词或用户 ID、账号切换后旧结果迟到、相同文章在置顶和普通列表同时存在。检查 `pageJob`、`changesDuringLoad` 与 `collecting` 不被旧任务误清理。
+4. 事件发布保持单一来源，保留 `ArticleRepository` 与 `ArticleCollectStore` 各自的会话校验。不要把一次性事件替代可恢复状态。
+5. 结束条件是已消除一组真实重复，或有测试证明不同实现需要保留。记录各页面的页码和例外，不能按“基类覆盖率”验收。
+
+### C　依赖注入和包边界
+
+| 次序 | 对象 | 实施步骤 | 回归重点 |
+|---|---|---|---|
+| C1 | `app/di/AppContainer.kt` 与 Repository | 查 `HomeRepository`、`TutorialRepository`、`PoetryRepository` 的构造、默认值和 getInstance 调用。先改生产调用点，再清无引用入口 | 启动顺序、实例作用域、测试可注入、备用启动路径 |
+| C2 | `ui/widget/refresh/ShiciRefreshHolder.kt` | 当前仍调用 `PoetryRepository.getInstance()`。优先用现有容器或局部传入，确保网络初始化完毕 | 诗词头、断网回退、重复刷新、Token 获取 |
+| C3 | `DailyNewsPlatform` 与 `InterceptHost` | 排查 `core/config/SettingUtils`、`InterceptHostCodec`、相关 UI 和测试。共享配置类型按用途归位，不改存储语义 | 平台编码和默认值、黑白名单 JSON 字段、按 host 判等、读旧数据再重启 |
+| C4 | `domain/activation/ActivationStore.kt` | 保留记录与接口，将 SharedPreferences 实现移至 `data/local` 并由容器构造 | 偏好文件名、键、账号隔离、读取旧记录、退出后清理 |
+| C5 | `domain/passcode/CopiedTextProcessor` | 分开平台剪贴板读取、业务解析和页面反馈。保留既有调用时机和去重 | 未同意隐私时、重复内容、无权限、空文本、回到前台 |
+| C6 | `ui/adapter/ArticleListAdapter` | 梳理作者、分类和正文入口。优先复用已有路由或动作回调，同步核对 `CollectedArticleAdapter`、`MineShareArticleAdapter` | 作者为空、无分类、登录拦截、重复点击、外链返回栈 |
+
+`RouterMap`、`UrlOpenUtils`、`TtsNotification`、`LauncherIconManager` 等可能必须知道目标组件。记录合理例外。移动组件前核对 Manifest、启动图标别名、PendingIntent、深链和外部入口。本阶段维持现有注入方式，无明确收益时保留单一 AppContainer。
+
+### D　工具、命名与冗余清理
+
+- 按纯函数、Android 平台操作、视图辅助和业务规则整理 `core/util`、`core/ext`、`ui/util`。同名方法先核对空值、单位、线程与副作用。一次只处理一组调用方。
+- Kotlin 扩展迁移要核对 Java 调用、`@JvmStatic`、重载、XML 自定义控件构造、反射及序列化。命名变更与行为调整分开。
+- 清理候选至少检查 Kotlin / Java、Manifest、XML、生成 Binding、字符串动态引用、测试和三个 flavor。旧名 `layout_brvah_load_more.xml` 仍由 `DroidLabRefreshFooter` 使用，不能凭名字删除。
+- 每次删除附原路径、引用证据、保留原因或替代入口，清理本批造成的空目录。活跃布局合并留到第四轮。第二轮 65～90 个文件只是早期估算，不要求达到数量。
+
+## 5. 第三轮 · 按交互拆分大型页面
+
+**完成标准**　每次只迁走一个能明确描述输入、输出和释放时机的职责。界面代码仍使用原布局和绑定。行数只是基线，不设减行目标。先给原方法的进入条件、操作顺序、退出路径留记录，再移动逻辑。
+
+| 批次与源码（相对 feature/） | 建议从这些方法开始 | 暂留原页 | 必测路径 |
+|---|---|---|---|
+| 3A　`home/fragment/HomeFragment.kt`，510 行 | 先迁 `updateActionBarByConfig`、背景与图标颜色计算。再单独处理 `initSecondFloor` 监听 | Banner 可见性、宿主状态栏通信、Fragment 事务与生命周期顺序 | 无远程配置、纯色/图片背景、夜间、快速切 Tab、普通刷新与深拉分界、把手返回、旋转或重建 |
+| 3B　`main/activity/MainActivity.kt`，534 行 | 先拆稍后读横幅 `showReadLaterBanner` / `dismissReadLaterBanner`，再拆稳定版与测试版更新提示 | 隐私弹窗先后顺序、主窗口 Insets、前后台与剪贴板入口 | 冷启动、二次启动、横幅重复关闭、弹窗覆盖顺序、下载取消，googlePlay 不走应用内更新 |
+| 3C　`web/WebActivity.kt`，649 行 | 先拆地址栏焦点和按钮状态，再拆菜单、快捷弹窗、`extractPageShareInfo` | PageHost 组装、导航策略、返回优先级、页面销毁 | URL 编辑、收键盘、网页前进后退、站内外链接、阅读切换、销毁后迟到回调 |
+| 3D　`reader/ReaderActivity.kt`，997 行 | 参照现有 `reader/delegate/ReaderDiscussionDelegate`，分次处理 `setupFloatControls`、`toggleFloatIcons`、预览入口与朗读 | `mountReaderPageHost`、`mountBrowserFallbackHost`、锚点保存和 PageHost 释放 | 讨论锚点、阅读进度、掘金恢复、原文回退、TTS、站外收藏、渲染恢复、重建 |
+| 3E　`reader/preview/ImagePreviewActivity.kt`，895 行 | 先拆 `setupThumbnails` 与 `updatePageChrome`，再评估保存、分享和 MIME 处理 | 缩放矩阵、拖拽退出、转场坐标和返回动画 | 横竖长图、双击与双指、切图后下拉取消/退出、缩略图同步、保存失败与分享回退 |
+
+**每个页面的做法**
+
+1. 写出事件源、当前状态所有者、目标 View、延时任务、动画、监听器和销毁路径。在提取前记录一次打开、取消、返回和重建。
+2. 纯计算优先用局部函数。需要多步协作时再引入本功能内的委托类，只传必要控件和回调。不要在 ViewModel、全局单例中保存 Activity、Fragment 或 Binding。
+3. Fragment 在视图创建时绑定，在 `onDestroyView` 且 Binding 仍有效时释放。把原有解绑、动画取消、观察停止与资源释放顺序一起迁移。Activity 维持 `onPause` 的进度保存和 `onDestroy` 的释放。
+4. 对照初次打开和连续多次进入退出。若出现重复监听、返回行为不同、动画起点偏移、视图残留或跨页面写入，退回该职责。若新类需要完整页面及大量可写字段，先保留原方法，记录为什么不拆。
+
+## 6. 第四轮 · XML、样式与资源治理
+
+**先留对照，再优化结构。** 当前 `app/src/main/res/layout` 有 141 个受跟踪布局，按文件内容重新核对为 **6 组、13 个字节相同的 XML**。旧计划中的 14 个是早期版本统计。`fragment_knowledge_navigation.xml` 已带 `NestedScrollableHost`，与三份 Activity 布局不同，必须单独保留该手势容器。
+
+| 顺序 | 相同布局（省略 .xml） | 可行路线与风险 |
+|---|---|---|
+| 4A | `fragment_message_readed`、`fragment_message_unread` | 首批试点。先共享布局，保留两套 Adapter、已读逻辑、点击与刷新。下一提交单独评估最外层 LinearLayout |
+| 4B | `fragment_project_article`、`fragment_wx_article` | 共用前先验证分类入参、裁剪、滚动条、子页可见性和回顶。不要把知识体系页顺手并进来 |
+| 4C | `fragment_collection_article`、`fragment_collection_link` | 仅复用外壳，收藏文章、链接编辑、侧滑和删除交互仍独立 |
+| 4D | `rv_item_read_later`、`rv_item_read_record` | 核对 Binding 类型、时间字段、复制与打开、删除、行间距、单开和复用复位 |
+| 4E | `fragment_article_list`、`fragment_knowledge_article` | 先查前者是否仍在使用，若完全无引用单独删除，无需为死资源创造新抽象 |
+| 4F | `activity_collection`、`activity_host_interrupt`、`activity_message` | 评估相同标题/Tab 容器。先核对各自的安全区、状态保存与返回，收益很小时保留 |
+
+**4A 具体操作**
+
+1. 固定已读、未读两页的空列表、短列表、长列表、失败和重试。截取顶部、列表中部、底部及页脚，录制切页、标已读、返回、刷新和加载更多。
+2. 第一次只共用一份语义明确的消息列表 XML，同步更换两个 Fragment 的生成 Binding 类型与 inflate 引用。保留 View 树、ID、背景、`StateView_Center`、RecyclerView 属性。确认无旧引用后清理旧布局。单独验证和提交。
+3. 第二次评估移除最外层 LinearLayout。它承担 `?android:attr/colorBackground` 和父布局参数，删除前确认 MultiStateView 可以接管。检查 Binding 的 root 与 msv 字段变化、根 ID、父容器 LayoutParams、状态恢复、背景覆盖和无障碍顺序。
+4. 若去层后拿不到相同尺寸、绘制、触摸和恢复行为，保留原层级。共享 XML 的收益可单独保留。不要用负边距、强制延时、额外透明层或反复 requestLayout 掩盖差异。
+
+**全局样式规则**
+
+- 优先使用 `attrs_theme.xml`、`skins.xml`、`colors_skin.xml`、`values-night`、`styles_title_bar.xml`、`styles_text.xml`、`styles_widget.xml`、`dimens*.xml`。相同数值不代表同一语义，不全局替换所有 16dp。
+- 区分 `StateView_Top` 和 `StateView_Center`。检查 pressed、selected、disabled、深色、五种皮肤、字体放大和 RTL。国际化保留占位符、格式参数与换行。
+- 首页刷新控件与四态层级、二楼背景与遮罩、抽屉占位、主 Tab 底部 49dp 留位、侧滑双层、Web 容器和图片转场父布局均有交互职责。先核对父子索引、事件分发、Insets 与嵌套滚动，不能只凭层级截图判断冗余。
+- 保持 `TopBarLayout` 的顶部避让，根容器处理左右和底部，键盘与底栏不能叠加。保留原来的标题、字体基线、心形收藏动画、页脚跟随及侧滑复位。
+
+## 7. 第五轮 · 性能、内存与生命周期
+
+先复现，再定位，最后单独修改。固定设备、构建类型、系统设置、数据、缓存冷热、操作路径和采样窗口。模拟器适合找功能差异，最终流畅度判断优先使用同一台测试真机。没有测量数据时不宣称性能提升。
+
+| 批次 | 可复现操作 | 采集与定位 | 通过条件 |
+|---|---|---|---|
+| 5A 启动 | 同一入口冷启动、热返回、前后台切换，分开记录 | 系统跟踪、首帧和首个可交互时刻，检查 Startup、主线程 I/O 和重复初始化 | 可重复的耗时无退化，隐私、登录态和首屏初始化顺序不变 |
+| 5B 列表 | 固定长列表往返滚动、收藏、刷新、追加 | 比较完整绑定与 CollectPayload 次数、DiffUtil 标识、Coil 加载、帧耗时、重复请求 | 单项变更不造成非必要整表刷新，无图片错位、闪烁或动态标签叠加 |
+| 5C 主界面 | 切 Tab、拖二楼、侧滑行、关闭遮罩 | Layout Inspector、GPU 过度绘制、系统跟踪、动作录屏 | 绘制代价不升，原先的手势命中、动画速度和底栏位置保持一致 |
+| 5D 阅读与预览 | 同内容循环进入退出 Web、阅读、图片预览，建议 10 次，分别记录第 1、5、10 次 | Profiler、堆引用链、`dumpsys meminfo`，查 PageHost、WebView、Handler、动画、TTS、Bitmap 和监听器 | 释放后无持续累积的旧页面引用。区分正常缓存与泄漏，不手动 recycle Coil 回调的 Bitmap |
+| 5E 生命周期 | 旋转、后台恢复、销毁再建、快速切换用户或关键词 | 检查 `viewLifecycleOwner`、重复收集、旧任务、弹窗与事件次数 | 不访问已清空 Binding，无重复提示或旧数据回写，位置和输入按原约定恢复 |
+
+建议耗时场景预热后至少重复 5 次，记录样本数、中位数和范围。长滚动另看慢帧与高分位耗时。不要拿不同设备、不同构建类型或不同网络的数据比较。发现问题后记录证据、最小修改、改后复测和撤销方式。不要为一次测量永久添加监控依赖。
+
+## 8. 第六轮 · 全项目收尾与交付
+
+- [ ] **6A 功能清单**　按 `book / explore / home / knowledge / login / main / mine / navigation / project / question / reader / web / wxarticle` 逐一登记入口、登录态、核心路径、异常路径、返回和恢复。补充扫码、深链、通知、设置、更新、语言、换肤和自定义图标。
+- [ ] **6B 跨页一致性**　首页收藏 → 阅读页 → 收藏列表 → 取消 → 返回。搜索 → 用户页 → 登录或退出 → 返回继续翻页。消息标已读 → 切 Tab → 返回。检查数据、提示、位置和请求次数。
+- [ ] **6C 源码与资源**　回扫旧包、重复依赖、反向引用、空目录、失效文档、废弃 API 和无调用资源。保留有用途的兼容代码，给出例外说明。禁止按单次静态扫描整批删除。
+- [ ] **6D 构建矩阵**　汇总应用、刷新库与 Web 核心测试。涉及变体差异时核对三个 flavor、应用 ID、入口、资源和更新开关。签名与发布独立处理，不为验收上传包、动密钥或发布版本。
+- [ ] **6E 验收归档**　记录测试命令、版本、通过/失败/跳过数、截图、录屏、性能对照、未验证项、回退点。同步三份根文档和本手册的进度，避免让下一位 AI 重做已完成工作。
+- [ ] **6F 最终报告**　按用户可见行为写结论。分别陈述已验证、未覆盖、已知问题和保留原因。若存在阻塞或可重复的功能、视觉、性能回退，明确标记，不能宣称全部完成。
+
+## 9. 构建、验证和验收命令
+
+### 9.1 本地环境
+
+本机项目根目录 `F:\AndroidProj\DroidLab`，JDK 17 在 `D:\JDK17`，SDK 在 `D:\SDK`。其他机器按实际位置调整。基线为 minSdk 24，compileSdk / targetSdk 37。版本定义见 `build-logic/convention/src/main/kotlin/ProjectConfig.kt`。日常以 PerDebug 为主。
+
+| flavor | 应用 ID | 应用内更新 |
+|---|---|---|
+| per | `per.goweii.wanandroid` | 开启 |
+| com | `com.goweii.wanandroid` | 开启 |
+| googlePlay | `com.cuizhen.wanandroid` | 关闭 |
+
+以 `build-logic/convention/src/main/kotlin/droidlab.android.application.gradle.kts` 为准。旧文档写的“两种 flavor”不适用于当前快照。不要把另一台机器的 local.properties、密钥或 Gradle 缓存一起提交。
+
+### 9.2 日常验证
+
+```powershell
+$env:JAVA_HOME = 'D:\JDK17'
+.\gradlew.bat :app:testPerDebugUnitTest --offline --console=plain
+if ($LASTEXITCODE -ne 0) { throw 'PerDebug unit tests failed' }
+.\gradlew.bat :app:compilePerDebugAndroidTestKotlin --offline --console=plain
+if ($LASTEXITCODE -ne 0) { throw 'Instrumentation compilation failed' }
+git diff --check
+git diff --stat
+git status --short
+```
+
+`--offline` 依赖已有缓存。缺缓存时按当前环境权限正常获取依赖，别更改版本掩盖环境问题。Gradle 锁目录不可写时检查缓存路径与写权限。想强制重跑本地测试可将 `--rerun` 紧跟在测试任务后。设备测试编译成功不等于设备测试通过。
+
+```powershell
+$reports = Get-ChildItem 'app/build/test-results/testPerDebugUnitTest/TEST*.xml'
+if (!$reports) { throw 'No test reports' }
+$results = $reports | ForEach-Object {
+    ([xml](Get-Content -Raw -Encoding UTF8 -LiteralPath $_.FullName)).testsuite
+}
+$results | Measure-Object -Property tests,failures,errors,skipped -Sum | Format-Table Property,Sum
+```
+
+涉及资源、依赖或公共构建配置时，按范围追加 `:app:assembleComDebug`、`:app:assembleGooglePlayDebug`、`:app:lintPerDebug`。刷新库或 Web 核心有改动时，分别运行 `:refresh-layout-kernel:testDebugUnitTest`、`:refresh-layout-ktx:testDebugUnitTest`、`:web-core:testDebugUnitTest`。若任务名变化，用对应模块的 `tasks --all` 核实。历史上 `ReaderRequestGuardTest` 可能受 Robolectric 与 SDK 37 兼容性影响，须复查并独立记录，不能预判为本轮回归或直接忽略。
+
+### 9.3 设备测试
+
+优先使用隔离测试设备。此前连接的手机已安装同包名应用，直接覆盖或某些 connected 测试流程可能影响原数据。先核实设备列表，明确指定测试模拟器。下例要求新建的专用模拟器。应用限制 ARM ABI，x86_64 模拟器需支持相应 ARM 转译。上一轮使用了 Android 14 Google APIs 镜像。
+
+```powershell
+.\gradlew.bat :app:assemblePerDebug :app:assemblePerDebugAndroidTest --offline --console=plain
+if ($LASTEXITCODE -ne 0) { throw 'APK build failed' }
+adb devices -l
+$serial = Read-Host '输入专用测试模拟器序列号'
+if ($serial -notmatch '^emulator-[0-9]+$') { throw 'Expected a test emulator' }
+adb -s $serial shell getprop ro.boot.qemu.avd_name
+adb -s $serial shell getprop ro.product.cpu.abilist
+adb -s $serial shell pm list packages wanandroid
+```
+
+只在确认目标是本次可覆盖的测试环境后继续。以下路径对应基线产物，先核对实际文件名。
+
+```powershell
+adb -s $serial install -r -t app/build/outputs/apk/per/debug/app-per-debug.apk
+if ($LASTEXITCODE -ne 0) { throw 'App install failed' }
+adb -s $serial install -r -t app/build/outputs/apk/androidTest/per/debug/app-per-debug-androidTest.apk
+if ($LASTEXITCODE -ne 0) { throw 'Test install failed' }
+$runner = 'per.goweii.wanandroid.test/androidx.test.runner.AndroidJUnitRunner'
+adb -s $serial shell am instrument -w -e capture true -e class per.goweii.wanandroid.ui.ArticleListScreenTest $runner
+adb -s $serial shell am instrument -w $runner
+```
+
+如需复现上一轮含真实问答读取的验证，使用 `adb -s $serial shell am instrument -w -e liveSmoke true -e capture true $runner`。先确保可联网，使用测试环境，禁止真实账号写操作。该用例默认会跳过。除了退出码，还要检查输出中的 `OK`、`FAILURES`、超时、崩溃和条件跳过。设备相关用例包括 `SkinTest`、`EdgeToEdgeLayoutTest`、`MainTabLayoutTest`、`NestedSwipeLayoutTest`、`RefreshLayoutTest`、`QuestionViewModelTest`、`QuestionTabSmokeTest`、`ArticleListScreenTest` 与 `NetworkLogTest`。
+
+### 9.4 截图对照和重现
+
+交接压缩包内 `baseline/` 为第一轮验收后的 6 张固定数据截图。原本机路径 `build/quality-avd/AFTER/` 属于构建产物，清理 build 后可能消失。它们只适合同设备条件下复核两个旧试点，其他页面或新配置要重新采集自己的改前基线。
+
+- 采集前记下提交号、系统镜像、分辨率、密度、字体比例、语言、主题、导航、数据、账号状态、入口与滚动位置。先检查本次测试报告和截图时间，防止读到上次缓存。
+- `ArticleListScreenTest` 的截图保存在目标应用私有缓存，通过 `run-as` 读取 Debug 包。以下示例用 Base64 规避 Windows PowerShell 对二进制重定向的影响。目录按轮次和改前改后区分，避免覆盖基线。
+
+```powershell
+$out = Join-Path $PWD ('build/review-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+New-Item -ItemType Directory -Path $out | Out-Null
+$pkg = 'per.goweii.wanandroid'
+$files = @(adb -s $serial shell run-as $pkg ls cache | Where-Object {
+    $_ -match '^(Project|Knowledge)ArticleFragment-(CONTENT|ERROR|EMPTY)\.png$'
+})
+if ($files.Count -ne 6) { throw 'Expected six screen captures' }
+foreach ($name in $files) {
+    $data = adb -s $serial exec-out run-as $pkg base64 "cache/$name"
+    if ($LASTEXITCODE -ne 0) { throw "Capture failed $name" }
+    [IO.File]::WriteAllBytes((Join-Path $out $name), [Convert]::FromBase64String(($data -join '')))
+}
+Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
+```
+
+- 等待 View 完成布局、列表项有实际高度、透明度恢复、动画结束。不要为了过测试关闭生产动画或更改产品时序。截到白帧时先核实取图时机，再判断是否有 UI 回归。
+- 静态图先比文件哈希。不同则核对像素差异位置、状态、字体和系统配置。同一设备同一数据下，任何未解释的偏移、裁剪、涟漪、文字换行变化都需排查。动态图片和时间只允许遮住已说明的变化内容，不遮容器边界。
+- 手势录制要覆盖按下、越过阈值、松手、动画结束和再次操作。日间、夜间、一套彩色皮肤作为普通页面样本，公共样式覆盖五种皮肤 × 日夜。另测放大字体、英文长文本、阿拉伯语 RTL、窄屏、键盘弹出和两种系统导航。
+
+## 10. 断点、提交和回退
+
+每个批次的完成条件是改动范围可解释、目标测试通过、验收证据可定位、未覆盖项如实记录。首选小批本地提交，遵从当前会话的授权。已有用户暂存内容时保持其原状，不能把它一起提交。未经明确要求不推送。
+
+| 批次 | 当前状态 | 完成证据或下一步 |
+|---|---|---|
+| 第一轮 | 已验收，有限覆盖 | `cab72be6`，见第 2 节 |
+| A0 | 待做 | 父容器回顶、多配置对照 |
+| A1a / A1b / A1c | 待做 | 6 / 9 / 6 个等价候选，逐组验证 |
+| A2a / A2b | 待做 | 广场、搜索分开评估 |
+| 第二轮 B / C / D | 待做 | 分页、依赖、工具与冗余 |
+| 第三轮 3A～3E | 待做 | 每个页面逐一拆职责 |
+| 第四轮 4A～4F | 待做 | 从消息页试点，先复用再减层 |
+| 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
+| 第六轮 6A～6F | 待做 | 全项目复核与交付 |
+
+**续做记录模板**　每完成一组或必须中断时追加一条。若上下文紧张，优先保存前四行。
+
+```text
+日期、分支、最后通过的提交号
+当前批次、已完成步骤、未提交文件
+剩余任务、第一条可执行操作
+已知失败、复现条件、不得覆盖的用户改动
+目的、允许的行为变化、必须保留的差异
+验证命令及通过/失败/跳过数
+设备配置、截图/录屏位置、尚未覆盖的场景
+本批提交、对应回退点、后续依赖
+```
+
+出现 UI 或交互回退、重复请求、跨账号数据污染、生命周期泄漏或明显性能下降时，暂停向同类页面推广。先固定复现，再修复本批或按授权撤销对应提交。已提交的依赖从后往前处理，保留有效回归测试。禁止用全仓库重置或清理未跟踪文件的方式回退。
+
+**若只剩一次短会话**　优先完成一个可验证小组。不要为了完成文件数同时启动多个半成品。把现场写清，下一位 AI 可直接从记录继续。
