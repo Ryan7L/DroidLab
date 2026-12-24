@@ -18,14 +18,6 @@
         <attr name="bdl_openTopMarginStatusBarHeight" format="boolean|reference" />
     </declare-styleable>
 
-    <declare-styleable name="ColorCircleBackgroundView">
-        <attr name="ccbv_color1" format="color" />
-        <attr name="ccbv_color2" format="color" />
-        <attr name="ccbv_color3" format="color" />
-        <attr name="ccbv_color4" format="color" />
-        <attr name="ccbv_color5" format="color" />
-    </declare-styleable>
-
     <declare-styleable name="ParallaxStackLayout_Layout">
         <attr name="layout_parallaxDeviationX" format="dimension" />
         <attr name="layout_parallaxDeviationY" format="dimension" />
