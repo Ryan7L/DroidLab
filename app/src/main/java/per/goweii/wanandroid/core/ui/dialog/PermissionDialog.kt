@@ -18,18 +18,18 @@ class PermissionDialog private constructor(
 ) {
     private var isGoSetting: Boolean = false
     private var groupType: GroupType? = null
-    private var onNextListener: SimpleCallback<Void>? = null
-    private var onCloseListener: SimpleCallback<Void>? = null
+    private var onNextListener: SimpleCallback<Void?>? = null
+    private var onCloseListener: SimpleCallback<Void?>? = null
 
     fun setGoSetting(goSetting: Boolean): PermissionDialog = apply { isGoSetting = goSetting }
 
     fun setGroupType(groupType: GroupType?): PermissionDialog = apply { this.groupType = groupType }
 
-    fun setOnNextListener(onNextListener: SimpleCallback<Void>?): PermissionDialog = apply {
+    fun setOnNextListener(onNextListener: SimpleCallback<Void?>?): PermissionDialog = apply {
         this.onNextListener = onNextListener
     }
 
-    fun setOnCloseListener(onCloseListener: SimpleCallback<Void>?): PermissionDialog = apply {
+    fun setOnCloseListener(onCloseListener: SimpleCallback<Void?>?): PermissionDialog = apply {
         this.onCloseListener = onCloseListener
     }
 
@@ -51,8 +51,8 @@ class PermissionDialog private constructor(
 
         override val centerInWindow: Boolean = true
 
-        internal var onNextListener: SimpleCallback<Void>? = null
-        internal var onCloseListener: SimpleCallback<Void>? = null
+        internal var onNextListener: SimpleCallback<Void?>? = null
+        internal var onCloseListener: SimpleCallback<Void?>? = null
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)

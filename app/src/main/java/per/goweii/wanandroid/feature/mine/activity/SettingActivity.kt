@@ -153,7 +153,7 @@ class SettingActivity :
 
     private fun updateThemeModeUi() {
         val resId = when (SettingUtils.getInstance().themeMode) {
-            SettingUtils.ThemeMode.FOLLOW_SYSTEM, null -> R.string.follow_the_system
+            SettingUtils.ThemeMode.FOLLOW_SYSTEM -> R.string.follow_the_system
             SettingUtils.ThemeMode.LIGHT -> R.string.light_mode
             SettingUtils.ThemeMode.DARK -> R.string.dark_mode
         }

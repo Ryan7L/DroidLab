@@ -25,9 +25,9 @@ class TipDialog private constructor(
     private var msgCenter: Boolean = true
     private var singleBtnYes: Boolean = false
     private var cancelable: Boolean = true
-    private var callbackYes: SimpleCallback<Void>? = null
-    private var callbackNo: SimpleCallback<Void>? = null
-    private var onDismissListener: SimpleCallback<Void>? = null
+    private var callbackYes: SimpleCallback<Void?>? = null
+    private var callbackNo: SimpleCallback<Void?>? = null
+    private var onDismissListener: SimpleCallback<Void?>? = null
     private var fragment: TipDialogFragment? = null
 
     fun yesText(yesText: CharSequence?): TipDialog = apply { this.yesText = yesText }
@@ -52,11 +52,11 @@ class TipDialog private constructor(
 
     fun msgCenter(msgCenter: Boolean): TipDialog = apply { this.msgCenter = msgCenter }
 
-    fun onYes(callback: SimpleCallback<Void>?): TipDialog = apply { callbackYes = callback }
+    fun onYes(callback: SimpleCallback<Void?>?): TipDialog = apply { callbackYes = callback }
 
-    fun onNo(callback: SimpleCallback<Void>?): TipDialog = apply { callbackNo = callback }
+    fun onNo(callback: SimpleCallback<Void?>?): TipDialog = apply { callbackNo = callback }
 
-    fun onDismissListener(onDismissListener: SimpleCallback<Void>?): TipDialog = apply {
+    fun onDismissListener(onDismissListener: SimpleCallback<Void?>?): TipDialog = apply {
         this.onDismissListener = onDismissListener
     }
 
@@ -89,9 +89,9 @@ class TipDialog private constructor(
 
         override val centerInWindow: Boolean = true
 
-        internal var callbackYes: SimpleCallback<Void>? = null
-        internal var callbackNo: SimpleCallback<Void>? = null
-        internal var onDismissListener: SimpleCallback<Void>? = null
+        internal var callbackYes: SimpleCallback<Void?>? = null
+        internal var callbackNo: SimpleCallback<Void?>? = null
+        internal var onDismissListener: SimpleCallback<Void?>? = null
         private var dismissNotified: Boolean = false
 
         override fun onCreate(savedInstanceState: Bundle?) {
