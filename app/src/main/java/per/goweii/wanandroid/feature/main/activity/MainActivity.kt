@@ -4,13 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.viewpager2.widget.ViewPager2
@@ -25,7 +19,6 @@ import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.passcode.Passcode
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
-import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
@@ -44,6 +37,7 @@ import per.goweii.wanandroid.feature.main.dialog.AdvertDialog
 import per.goweii.wanandroid.feature.main.dialog.CopiedLinkDialog
 import per.goweii.wanandroid.feature.main.dialog.DownloadDialog
 import per.goweii.wanandroid.feature.main.dialog.PasswordDialog
+import per.goweii.wanandroid.feature.main.delegate.ReadLaterBannerDelegate
 import per.goweii.wanandroid.feature.main.dialog.PrivacyPolicyDialog
 import per.goweii.wanandroid.domain.model.developer.AppAppearanceConfig
 import per.goweii.wanandroid.feature.main.fragment.MainFragment
@@ -56,7 +50,6 @@ import per.goweii.wanandroid.core.config.PredefinedTaskQueen
 import per.goweii.wanandroid.core.config.RecommendManager
 import per.goweii.wanandroid.core.config.SettingUtils
 import per.goweii.wanandroid.core.config.UpdateUtils
-import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
  * 应用主容器 Activity（Kotlin + MVVM + [AppEventBus] + [PredefinedTaskQueen] 启动弹窗编排）。
@@ -77,7 +70,7 @@ open class MainActivity :
     private lateinit var pagerAdapter: FixedFragmentPagerAdapter
     private var copiedLinkDialog: CopiedLinkDialog? = null
     private var passwordDialog: PasswordDialog? = null
-    private var readLaterBannerView: View? = null
+    private val readLaterBanner: ReadLaterBannerDelegate by lazy { ReadLaterBannerDelegate(this) }
     private val predefinedTaskQueen = PredefinedTaskQueen()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -177,7 +170,7 @@ open class MainActivity :
     override fun onDestroy() {
         copiedLinkDialog?.dismiss()
         copiedLinkDialog = null
-        dismissReadLaterBanner()
+        readLaterBanner.dismiss()
         super.onDestroy()
         if (isFinishing && !LauncherIconManager.installationPending) {
             LauncherIconManager.update(applicationContext, SkinManager.current())
@@ -382,86 +375,10 @@ open class MainActivity :
                 completion.complete()
                 return@runnable
             }
-            showReadLaterBanner(readLaterModel) {
+            readLaterBanner.show(readLaterModel) {
                 completion.complete()
             }
         }
-    }
-
-    private fun showReadLaterBanner(
-        readLaterModel: ReadLaterModel,
-        onDismiss: () -> Unit,
-    ) {
-        val decorView = window?.decorView as? FrameLayout
-        if (decorView == null || isFinishing || isDestroyed) {
-            onDismiss()
-            return
-        }
-        dismissReadLaterBanner()
-
-        val banner = LayoutInflater.from(this)
-            .inflate(R.layout.dialog_read_later_notification, decorView, false)
-        banner.applySystemBarsPadding(top = true, left = true, right = true)
-        banner.findViewById<TextView>(R.id.dialog_read_later_notification_tv_title).text =
-            getString(R.string.read_on_or_not)
-        banner.findViewById<TextView>(R.id.dialog_read_later_notification_tv_desc).text =
-            readLaterModel.title
-
-        var finished = false
-        val autoDismissRunnable = Runnable {
-            if (!finished) {
-                finished = true
-                banner.animate()
-                    .translationY(-banner.height.toFloat().coerceAtLeast(200f))
-                    .alpha(0f)
-                    .setDuration(220L)
-                    .withEndAction {
-                        (banner.parent as? ViewGroup)?.removeView(banner)
-                        if (readLaterBannerView === banner) {
-                            readLaterBannerView = null
-                        }
-                        onDismiss()
-                    }
-                    .start()
-            }
-        }
-
-        banner.findViewById<View>(R.id.dialog_read_later_notification_ll_content).setOnClickListener {
-            banner.removeCallbacks(autoDismissRunnable)
-            if (!finished) {
-                finished = true
-                (banner.parent as? ViewGroup)?.removeView(banner)
-                if (readLaterBannerView === banner) {
-                    readLaterBannerView = null
-                }
-                UrlOpenUtils.with(readLaterModel.link).open(this)
-                onDismiss()
-            }
-        }
-
-        val lp = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP or Gravity.CENTER_HORIZONTAL,
-        )
-        banner.alpha = 0f
-        banner.translationY = -120f
-        decorView.addView(banner, lp)
-        readLaterBannerView = banner
-        banner.animate()
-            .translationY(0f)
-            .alpha(1f)
-            .setDuration(260L)
-            .start()
-        banner.postDelayed(autoDismissRunnable, 4000L)
-    }
-
-    private fun dismissReadLaterBanner() {
-        readLaterBannerView?.let { banner ->
-            banner.animate().cancel()
-            (banner.parent as? ViewGroup)?.removeView(banner)
-        }
-        readLaterBannerView = null
     }
 
     private fun showCopiedLinkDialog(link: String) {
