@@ -137,7 +137,9 @@ class KnowledgeViewModelTest {
         )
 
         assertEquals(PageResult.Success(hasMore = true), viewModel.refreshForPageRequest())
+        bus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = false))
         assertEquals(PageResult.Success(hasMore = false), viewModel.loadMoreForPageRequest())
+        assertEquals(PageResult.Cancelled, viewModel.loadMoreForPageRequest())
         assertEquals(listOf(0, 1), requestedPages)
         assertEquals(listOf(1001, 1002), viewModel.uiState.value.items.map { it.id })
         assertFalse(viewModel.uiState.value.hasMore)

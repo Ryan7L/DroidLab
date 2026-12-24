@@ -268,7 +268,7 @@ class UserPageViewModel(
         pageJob = null
         isLoadingMoreActive = false
         collectJobs.cancelChildren()
-        nextPage = FIRST_PAGE
+        // 保留公开列表时沿用下一页，刷新成功后再随列表一起更新。
         val current = _uiState.value
         val shouldReload = current.userId >= 0 && (loggedIn || !current.hasLoadedOnce)
         _uiState.update { state ->

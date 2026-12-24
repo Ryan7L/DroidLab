@@ -189,7 +189,7 @@ class QuestionViewModel(private val repository: ArticleRepository) : BaseViewMod
         pageJob = null
         isLoadingMoreActive = false
         collectJobs.cancelChildren()
-        nextPage = FIRST_PAGE
+        // 保留公开列表时沿用下一页，刷新成功后再随列表一起更新。
         val shouldReload = loggedIn || !_uiState.value.hasLoadedOnce
         _uiState.update { state ->
             state.copy(

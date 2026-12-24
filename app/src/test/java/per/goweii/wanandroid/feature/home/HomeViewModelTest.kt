@@ -1,6 +1,13 @@
 package per.goweii.wanandroid.feature.home
 
 import com.scwang.smart.refresh.layout.ktx.PageResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -281,6 +288,30 @@ class HomeViewModelTest {
         override fun saveHistory(history: List<String>) {
             data = history
         }
+    }
+
+    @Test
+    fun `cleared search ignores late responses and login without a keyword`() = runTest(testDispatcher) {
+        val bus = FlowEventBus<AppEvent>()
+        val pending = CompletableDeferred<Unit>()
+        val keywords = mutableListOf<String>()
+        val api = fakeWanApi(onSearchArticles = { _, keyword ->
+            keywords += keyword
+            if (keyword == "old") withContext(NonCancellable) { pending.await() }
+            WanResponse(code = 0, data = PageDto(datas = listOf(ArticleDto(id = 5, title = keyword))))
+        })
+        val vm = SearchResultViewModel(
+            SearchRepository(api, InMemoryHistoryStore(emptyList())),
+            ArticleRepository(api, bus), bus,
+        )
+        vm.search("old")
+        vm.clear()
+        bus.tryPost(AppEvent.AuthStateChanged(true))
+        assertTrue(vm.uiState.value.items.isEmpty())
+        vm.search("new")
+        pending.complete(Unit)
+        assertEquals(listOf("old", "new"), keywords)
+        assertEquals("new", vm.uiState.value.items.single().title)
     }
 
     private fun home(

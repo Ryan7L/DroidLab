@@ -278,7 +278,7 @@ abstract class PagedArticleViewModel(
         pageJob = null
         isLoadingMoreActive = false
         collectJobs.cancelChildren()
-        nextPage = firstPage
+        // 保留公开列表时沿用下一页，刷新成功后再随列表一起更新。
         val shouldReload = canAutoReloadOnAuth() && (loggedIn || !_uiState.value.hasLoadedOnce)
         _uiState.update { state ->
             state.copy(
