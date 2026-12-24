@@ -4,7 +4,7 @@
 
 > **目标技术栈**：Android View XML + ViewBinding + Kotlin + Coroutines / Flow + MVVM + 手动 DI（`AppContainer`）+ Jetpack App Startup + OkHttp 5 + Retrofit 3 + `kotlinx.serialization` + Room（KSP）+ BRVAH 4 + XXPermissions + 自研模块（`refresh-layout-kernel` / `refresh-layout-ktx` / `web-core`）+ Coil 3 + 全面生命周期感知。
 >
-> **当前总进度**：✅ **Phase 0 ~ Phase 5 与 Step 6.1 ~ 6.3 全部完成（全业务模块迁移 + Glide → Coil 3 + 旧框架退役 + 包名统一收口 + 弃用告警清零 + D 类纯函数工具 Kotlin 扩展化 + 工具类全面 Kotlin 化 + 老旧 UI 库治理 + 去 Jetifier）** ｜ ⏳ **下一步进入 Step 6.4（补齐核心单元测试）**
+> **当前总进度**：✅ **Phase 0 ~ Phase 5 与 Step 6.1 ~ 6.4 全部完成（全业务模块迁移 + Glide → Coil 3 + 旧框架退役 + 包名统一收口 + 弃用告警清零 + D 类纯函数工具 Kotlin 扩展化 + 工具类全面 Kotlin 化 + 老旧 UI 库治理 + 去 Jetifier）** ｜ ✅ **重构计划全部阶段（Phase 0 ~ Phase 5、Step 6.1 ~ 6.4）已完成**
 
 ---
 
@@ -202,10 +202,11 @@ flowchart TD
   - 已**替换 `MultiStateView` 为 WanAndroid 自研实现**：新增 `ui/state/MultiStateView.kt`（`ViewState` enum / `StateAnimation` / `showState` / 状态恢复）；新增 `attrs_multi_state_view.xml`、`motion_duration_state_change` 与 `androidx.transition` 依赖；`MultiStateUtils` 改用 `ViewState` 枚举，25 个布局的本地 FQCN 同步替换；移除 `com.github.Kennyc1012:MultiStateView`。
   - 已**彻底移除 `SwipeBack`**：删除依赖与 7 个 Activity 的 `SwipeBackAbility.*` 实现及 `LegacyInfraInitializer` 的 `SwipeBack.init`；用到的 6 个窗口转场动画与 2 个 style 迁为本地 `res/anim/activity_*.xml` + `ActivityAnim*` 样式（复用 `activity_anim_duration`）。
   - ✅ **已去 Jetifier 并启用 nonTransitiveRClass**：`gradle.properties` 删除 `android.enableJetifier=true`、`android.nonTransitiveRClass=true`；移除无引用的 `PhotoView`/`KeyboardCompat` 依赖；将 `PercentImageView`（Kotlin）与 `CropImageView`（Java，support 导入换 androidx）移植到 `ui.widget` + 新增 `attrs_image_views.xml`，替换 11 个布局的 FQCN；flexbox 由 `com.google.android:flexbox:1.0.0` 升级为 `com.google.android.flexbox:flexbox:3.0.0`；`R.attr.colorPrimary`/`colorOnPrimary` 等库属性引用改为 `androidx.appcompat.R` / `com.google.android.material.R`（含 SkinTest）；依赖树已无 `com.android.support`，112 单测全绿 + androidTest 编译通过。
-- [ ] **Step 6.4 补齐核心单元测试**
+- [x] **Step 6.4 补齐核心单元测试**
   - 使用已配置的 `junit`、`robolectric`、`kotlinx-coroutines-test`、`turbine` 为 `Repository`、`AuthManager`、`AppEventBus` 与核心 `ViewModel` 补齐本地 JVM 单测。
   - ✅ 第一批（+20 用例，112 → 132 全绿）：`FlowEventBusTest`（observe 子类型过滤、tryPost 投递 / 无订阅者不重放、粘性事件按类型隔离 / removeSticky / clearAllSticky、subscriberCount）、`AuthManagerTest`（登录 trim 与密码脱敏 + AuthStateChanged、输入校验、断网 logout 仍清本地会话并执行 cleaners、handleAuthExpired 幂等 + 一次性跳转标记、refreshUserInfo -1001 清理）、`ArticleRepositoryTest`（收藏 / 取消收藏 / 分享 / 网址收藏事件、失败不误发事件、getSquareArticles DTO→Domain 映射）。
   - ✅ 第二批（+5 用例，132 → 137 全绿）：新增 `HomeRepositoryTest`（双源 Banner 合并顺序 + 官方可见项按 order 排序过滤、单源失败降级、双源皆败错误信息、getTopArticles 全部 isTop 映射）。
+  - ✅ 第三批（+4 用例，137 → 141 全绿）：新增 `KnowledgeAndNavigationRepositoryTest`（getSystemTree 嵌套章节映射、getArticlesByChapter 的 page/cid/pageSize 透传与文章映射、错误响应、getNavigationList 过滤空分组）。
 
 ---
 
@@ -219,4 +220,4 @@ flowchart TD
 | **Phase 3** | 切换本地刷新库（刷新+加载更多一体化）+ `feature/question` 全链路试点 + BRVAH 4 公共 `ArticleListAdapter` | ✅ 已完成 |
 | **Phase 4** | Wave 1~3 全业务模块渐进迁 Kotlin + MVVM + BRVAH 4 + 本地刷新分页 + 接入 `:web-core`（Step 4.1 ~ 4.15 全量完成） | ✅ 已完成 |
 | **Phase 5** | Glide → Coil 3（`3.6.3`）独立专场迁移（`CoilInitializer` + 全局 `allowHardware(false)` + 移除 `core/glide` 与 Glide 依赖）与真机验证 | ✅ 已完成 |
-| **Phase 6** | 旧框架退场（Step 6.1 ✅）+ 包结构收口 & 弃用清理 & D 类纯函数工具 Kotlin 化（Step 6.2 ✅）+ 工具类全面 Kotlin 化 + 老旧 UI 库治理 & 去 Jetifier（Step 6.3 ✅）+ 单元测试（Step 6.4 ⏳） | 🔄 进行中（Step 6.1 ~ 6.3 已完成） |
+| **Phase 6** | 旧框架退场（Step 6.1 ✅）+ 包结构收口 & 弃用清理 & D 类纯函数工具 Kotlin 化（Step 6.2 ✅）+ 工具类全面 Kotlin 化 + 老旧 UI 库治理 & 去 Jetifier（Step 6.3 ✅）+ 单元测试（Step 6.4 ✅） | ✅ 已完成（Step 6.1 ~ 6.4 全部完成） |

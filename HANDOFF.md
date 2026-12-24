@@ -3,7 +3,7 @@
 > **生成时间**：2026-12-23  
 > **适用对象**：接手本项目的任意 AI 编程助手  
 > **总计划文档**：[REFACTORING_PLAN.md](./REFACTORING_PLAN.md)  
-> **当前接手起点**：**Phase 6 — Step 6.4（补齐核心单元测试）**（Step 6.2 包名统一收口、残留 Bean/Entity 清零、6 大顶层包整理、源码弃用清理与工具类 Kotlin 化已全部完成；Step 6.3 已完成 AnyLayer / swipelayout / ViewPager2 / Banner 2.x / MultiStateView / SwipeBack 替换，并关闭 Jetifier 与 nonTransitiveRClass；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 137 个用例全绿、编译零告警）
+> **当前接手起点**：**重构计划 Phase 0 ~ Phase 5 与 Step 6.1 ~ 6.4 已全部完成**（Step 6.2 包名统一收口、残留 Bean/Entity 清零、6 大顶层包整理、源码弃用清理与工具类 Kotlin 化已全部完成；Step 6.3 已完成 AnyLayer / swipelayout / ViewPager2 / Banner 2.x / MultiStateView / SwipeBack 替换，并关闭 Jetifier 与 nonTransitiveRClass；Phase 0 ~ Phase 5 与 Step 6.1 已完成，当前 `:app:testPerDebugUnitTest` 141 个用例全绿、编译零告警）
 >
 > **包结构说明（6 大顶层分层）**：`per.goweii.wanandroid` 下已彻底收口为 **`app` / `core` / `data` / `domain` / `ui` / `feature`** 六大顶层包（原 `per.goweii.refactory.*`、`common/`、`utils/`、`widget/`、`base/`、`ext/` 等已全部归位）。下文历史步骤记录中提及的旧路径请对应至当前 6 大顶层包。
 
@@ -41,9 +41,9 @@
 | **Phase 6 — Step 6.3 去 Jetifier + 旧 ImageView 本地化** | ✅ 已完成 | 关闭 `android.enableJetifier`、`android.nonTransitiveRClass=true`；移除 PhotoView/KeyboardCompat 依赖；PercentImageView（Kotlin）与 CropImageView（Java）移植到 `ui.widget` + `attrs_image_views.xml` 并替换 11 个布局 FQCN；flexbox 升 `com.google.android.flexbox:flexbox:3.0.0`；库 attr 引用改 appcompat/material R（含 SkinTest）；依赖树无 com.android.support，112 单测全绿 |
 | **Phase 6 — Step 6.4 第一批单测** | ✅ 已完成 | 新增 `FlowEventBusTest`(7) / `AuthManagerTest`(6) / `ArticleRepositoryTest`(7) 共 20 个 JVM 用例；:app:testPerDebugUnitTest 112 → 132 全绿 |
 | **Phase 6 — Step 6.4 第二批单测** | ✅ 已完成 | 新增 `HomeRepositoryTest`(5)：双源 Banner 合并排序过滤、降级、双源皆败、置顶 isTop 映射；:app:testPerDebugUnitTest 132 → 137 全绿 |
-| **Phase 6 — Step 6.4（续）** | ⏳ 下一步起点 | 继续补齐剩余 Repository / 核心 ViewModel 单测 |
+| **Phase 6 — Step 6.4 第三批单测** | ✅ 已完成 | 新增 `KnowledgeAndNavigationRepositoryTest`(4)：getSystemTree 嵌套映射、getArticlesByChapter 参数透传 + 映射 + 错误路径、getNavigationList 过滤空分组；:app:testPerDebugUnitTest 137 → 141 全绿 |
 
-> **提示**：Phase 0 ~ Phase 5、Step 6.1、Step 6.2（包名收口、弃用清理、D 类纯函数工具扩展化）及工具类全面 Kotlin 化（`core/util` 与 `utils` 包已无 Java）均已提交 Git。下一步推进 **Step 6.4（补齐核心单测）**。
+> **提示**：Phase 0 ~ Phase 5、Step 6.1、Step 6.2（包名收口、弃用清理、D 类纯函数工具扩展化）及工具类全面 Kotlin 化（`core/util` 与 `utils` 包已无 Java）均已提交 Git。重构计划 Phase 0 ~ Phase 5、Step 6.1 ~ 6.4 已全部完成并提交 Git。
 
 ---
 
