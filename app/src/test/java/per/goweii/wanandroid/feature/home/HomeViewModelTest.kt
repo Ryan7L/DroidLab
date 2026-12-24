@@ -283,6 +283,46 @@ class HomeViewModelTest {
         }
     }
 
+    private fun home(
+        api: WanApi,
+        bus: FlowEventBus<AppEvent> = FlowEventBus(),
+        showTop: () -> Boolean = { true },
+    ): HomeViewModel {
+        val articles = ArticleRepository(api, bus)
+        return HomeViewModel(
+            HomeRepository(api, fakeDeveloperApi(), articles), articles,
+            showTopProvider = showTop, eventBus = bus,
+        )
+    }
+
+    @Test
+    fun `logout retains public pages and a failed refresh does not rewind the cursor`() = runTest(testDispatcher) {
+        val pages = mutableListOf<Int>()
+        val bus = FlowEventBus<AppEvent>()
+        val vm = home(fakeWanApi(onGetArticles = { page ->
+            pages += page
+            if (pages.size == 4) throw IOException("refresh failed")
+            WanResponse(code = 0, data = PageDto(
+                curPage = page + 1, datas = listOf(ArticleDto(id = 10 + page, collect = page < 2)),
+                over = page == 3,
+            ))
+        }), bus)
+        vm.loadInitialIfNeeded()
+        vm.loadInitialIfNeeded()
+        vm.loadMoreForPageRequest()
+        bus.tryPost(AppEvent.AuthStateChanged(false))
+        assertTrue(vm.uiState.value.articles.none { it.isCollect })
+        vm.loadMoreForPageRequest()
+        assertEquals(listOf(0, 1, 2), pages)
+        bus.tryPost(AppEvent.AuthStateChanged(true))
+        assertEquals(PageViewState.CONTENT, vm.uiState.value.viewState)
+        assertEquals(PageResult.Success(false), vm.loadMoreForPageRequest())
+        bus.tryPost(AppEvent.AuthStateChanged(false))
+        assertEquals(PageResult.Cancelled, vm.loadMoreForPageRequest())
+        assertEquals(listOf(0, 1, 2, 0, 3), pages)
+        assertEquals(listOf(10, 11, 12, 13), vm.uiState.value.articles.map { it.id })
+    }
+
     private fun fakeWanApi(
         onGetBanners: suspend () -> WanResponse<List<BannerDto>> = { WanResponse(code = 0, data = emptyList()) },
         onGetTopArticles: suspend () -> WanResponse<List<ArticleDto>> = { WanResponse(code = 0, data = emptyList()) },
