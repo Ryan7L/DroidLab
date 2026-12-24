@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A 尚未开始**。本手册只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A0 已完成（见第 11 节）；A1 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -391,7 +391,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 批次 | 当前状态 | 完成证据或下一步 |
 |---|---|---|
 | 第一轮 | 已验收，有限覆盖 | `cab72be6`，见第 2 节 |
-| A0 | 待做 | 父容器回顶、多配置对照 |
+| A0 | 已完成（2026-12-24，`edc122e1`） | 第 11 节：父容器回顶设备用例、六张截图哈希一致与夜间/红皮肤/三键/窄屏对照 |
 | A1a / A1b / A1c | 待做 | 6 / 9 / 6 个等价候选，逐组验证 |
 | A2a / A2b | 待做 | 广场、搜索分开评估 |
 | 第二轮 B / C / D | 待做 | 分页、依赖、工具与冗余 |
@@ -416,3 +416,34 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 出现 UI 或交互回退、重复请求、跨账号数据污染、生命周期泄漏或明显性能下降时，暂停向同类页面推广。先固定复现，再修复本批或按授权撤销对应提交。已提交的依赖从后往前处理，保留有效回归测试。禁止用全仓库重置或清理未跟踪文件的方式回退。
 
 **若只剩一次短会话**　优先完成一个可验证小组。不要为了完成文件数同时启动多个半成品。把现场写清，下一位 AI 可直接从记录继续。
+
+---
+
+## 11. 执行记录（第二轮起）
+
+### A0 · 两页父容器回顶与配置基线（2026-12-24）
+
+**基线与环境**
+- 起点 `cab72be6`；接手时 `origin/refactory...HEAD` 为 0/19，`git merge-base --is-ancestor cab72be6 HEAD` 返回 0。`HANDOFF.md` 的 2 行链接修改与 `DROIDLAB_HANDOFF.md` 作为交接材料先提交（`7d5172bf`）。
+- 改动前：`:app:testPerDebugUnitTest --offline` 153 通过 / 0 失败 / 0 跳过 / 0 错误；`:app:compilePerDebugAndroidTestKotlin --offline` 成功。
+- 新建专用 AVD `droidlab-r2-api34`：Android 14 / API 34，google_apis x86_64，1080×2280，440 dpi，`hw.keyboard=yes`，4G RAM；`-no-window -no-snapshot -gpu swiftshader_indirect`，WHPX 可用。真机 `a3a30a23` 未安装、未操作。AVD 在 `D:\SDK\.android\avd\droidlab-r2-api34.avd`。
+
+**新增用例与结果**
+- 新增 `app/src/androidTest/java/per/goweii/wanandroid/ui/ArticleListScrollTopScreenTest.kt`（提交 `edc122e1`），独立于两行数据的 `ArticleListScreenTest`，不改它的数据和截图。40 条假数据，断言 `computeVerticalScrollRange() >= list.height * 3`。
+  - `projectCategoryScrollTopFromProjectFragmentHost`：真正的 `ProjectFragment` 父宿主（`childFragmentManager`，注入 `ProjectViewModel` / `ProjectArticleViewModel`）；`requestScrollTop(1)` 不滚动；`requestScrollTop(0)` 回到第 0 行；detach/attach 重建视图后一次请求只触发一次 `smoothScrollToPosition`（计数 `LinearLayoutManager`），再请求一次累计 2 次。
+  - `knowledgeArticleScrollTopFromActivityScopedHostViewModel`：Activity 作用域 `KnowledgeArticleHostViewModel`，同样三条断言通过。
+- `am instrument -w -e capture true` 全量：`OK (16 tests)`；其中 `QuestionTabSmokeTest` 未传 `liveSmoke` 时按 `assumeTrue` 条件跳过。该类比传参单独运行 `-e liveSmoke true -e capture true`：`OK (1 test)`（联网问答，用后已恢复 `isShowQA`）。
+- 六张 `ArticleListScreenTest` 截图（1080×2280）与第一轮 `build/quality-avd/AFTER` **逐文件 SHA-256 一致**（CONTENT `9470a3cf…`，EMPTY `298b5fb1…`，ERROR `81971af5…`；两页同哈希）。
+
+**多配置对照（同 emulator / 数据 / 入口，`ArticleListScreenTest -e capture true`）**
+- 夜间：App 默认主题是 LIGHT，`cmd uimode night yes` 不切换；改用 App 的 `shared_prefs/setting.xml` 中 `KEY_THEME_MODE=2`（DARK），force-stop 后重跑。六张均变化，CONTENT 平均亮度 245→22（Pillow 采样）。`KEY_SKIN=red`（日间）：CONTENT 78448→78098 字节且哈希变化；EMPTY/ERROR 与默认一致（这两态为中性配色）。
+- 三键：`settings put secure navigation_mode 0` 后用例通过；Fragment 位图与默认一致（`drawToBitmap` 不含系统导航条，不能替代整窗检查）。随后恢复手势 `2`。
+- 窄屏：`wm size 720x1560`（保持 440 dpi）后用例通过，三态位图均变小（89975/18464/22683），长标题换行生效；随后 `wm size reset`。
+- 真实 UI 冒烟：首次 `MainActivity` 隐私弹窗 Agree 后，底部 **Square → Home** 切页并返回，`uiautomator dump` 文本确认两页内容；随后恢复 `navigation_mode 2`、`wm size` 与 `setting.xml` 原文件。
+- 证据（未跟踪，在忽略的 `build/quality-r2/`）：`a0-instrument.txt`、`a0-live-smoke.txt`、`A0-AFTER/`（日间默认，同第一轮 AFTER）、`A0-AFTER-night/`、`A0-AFTER-red/`、`A0-AFTER-nav3/`、`A0-AFTER-narrow/`、`setting-default.xml`、`setting-night.xml`、`setting-red.xml`。
+
+**未覆盖 / 注意**
+- 当前模型不能读图，未做整窗、系统栏、皮肤页的人工目视比对；上述只用哈希、尺寸与平均亮度等数值，不宣称“目视通过”。
+- 未录屏，未在真机验证三键/手势切换动画，未做五皮肤×日夜完整矩阵（本批没改公共样式，按手册只补默认夜间 + 红色皮肤）。
+- 待第六轮核对：`ProjectFragment` 在 `app/src/main` 内**无生产引用**（主 Tab 为 Home / Square / [QA] / Navigation / Mine），入口可能已在早期迁移中移除，不是本批引入。`KnowledgeFragment` / `KnowledgeArticleActivity` 仍有引用（Navigation 主 Tab 的“知识体系”、文章标签）。
+- 复跑：`adb -s emulator-5554 shell am instrument -w -e capture true -e class per.goweii.wanandroid.ui.ArticleListScrollTopScreenTest per.goweii.wanandroid.test/androidx.test.runner.AndroidJUnitRunner`。
