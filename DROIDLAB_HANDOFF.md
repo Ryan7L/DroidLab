@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A0、A1 已完成（见第 11 节）；A2 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A 已完成（见第 11 节）；第二轮 B 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -393,7 +393,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第一轮 | 已验收，有限覆盖 | `cab72be6`，见第 2 节 |
 | A0 | 已完成（2026-12-24，`edc122e1`） | 第 11 节：父容器回顶设备用例、六张截图哈希一致与夜间/红皮肤/三键/窄屏对照 |
 | A1a / A1b / A1c | 已完成（2026-12-24） | 第 11 节；`91069cd6` / `84470381` / `d1903208` |
-| A2a / A2b | 待做 | 广场、搜索分开评估 |
+| A2a / A2b | 已完成（2026-12-24） | 第 11 节；`48d513ea` / `509f8821` |
 | 第二轮 B / C / D | 待做 | 分页、依赖、工具与冗余 |
 | 第三轮 3A～3E | 待做 | 每个页面逐一拆职责 |
 | 第四轮 4A～4F | 待做 | 从消息页试点，先复用再减层 |
@@ -458,3 +458,13 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - **未替换**：`UserPageActivity`（外层 EMPTY/ERROR 都展示错误，内层 `msvList` 只分 CONTENT 与其余；保留两套状态），`MineFragment`（只处理刷新）。`feature` 内现在只剩 `UserPageActivity` 1 处 `PageViewState.CONTENT -> MultiStateUtils.toContent`。
 - 验证（每组）：`git diff --check`；`:app:testPerDebugUnitTest --offline` 153 通过 / 0 失败 / 0 跳过；`:app:compilePerDebugAndroidTestKotlin --offline` 成功。A1 完成后重新安装 APK 跑 `am instrument -w -e capture true`：`OK (16 tests)`；六张截图与第一轮 AFTER 逐文件哈希仍一致（`build/quality-r2/A1-AFTER/`、`a1-instrument.txt`）。
 - 未覆盖：未对 A1 涉及的 21 页逐页真机走查；视觉复核仅限原有的两页六态截图。
+
+### A2 · 标准文章列表复用（2026-12-24）
+
+- `48d513ea` A2a 广场：`UserArticleFragment` 的 `LinearLayoutManager`、关闭 change 动画、Adapter、空错重试、刷新设置、`bindPageRequests`、两处 collect 改成 `viewLifecycleOwner.bindArticleList(binding.rv, binding.srl, binding.msv, viewModel)`。保留标题双击回顶（`Config.SCROLL_TOP_DOUBLE_CLICK_DELAY`）、右侧分享按钮、`onResume` 的 `loadInitialIfNeeded()`、`scrollTop()`、`onDestroyView` 先 `rv.adapter = null` 再 `super`。`observeState` 覆写变空后删除（基类默认即可）。`UserArticleViewModel` 的 `ArticleShared` 重试、`ArticleDeleted` 仅移除目标条目未改。
+- `509f8821` A2b 搜索：保留搜索页专属 `setEnableOverScrollBounce(true)`、`setEnableOverScrollDrag(true)`、`setEnableNestedScroll(true)`、`setEnablePureScrollMode(false)`（在 `bindArticleList` 前设置，公共函数不覆盖这四个），再 `bindArticleList`。`observeState` 只保留 activity 作用域 `SearchViewModel.commands` 的 `ExecuteSearch` / `ClearResult` 订阅。
+  - 订阅顺序评估：原为“命令 → 状态 → 事件”，复用后状态/事件由 `bindArticleList` 在 `initView` 启动、命令仍在 `observeState`；两者同一 `onViewCreated`、同一 `viewLifecycleOwner` STARTED 开始。命令只在用户提交时发射且 SharedFlow 无 replay，状态为 StateFlow（订阅即得当前值），两条路径没有相互依赖注册先后；因此采用完整复用。若后续回归出现时序问题，可退回到只共享列表渲染。
+- 验证：每组 `git diff --check`；`:app:testPerDebugUnitTest --offline` 153/0/0/0；`:app:compilePerDebugAndroidTestKotlin --offline` 成功。A2 完成后重装 APK 跑全量 instrument `OK (16 tests)`（`build/quality-r2/a2-instrument.txt`、`a2b-instrument.txt`）。
+- 模拟器真 UI 冒烟：主界面 Square Tab 加载真实列表成功；从首页搜索按钮打开 `SearchActivity`，输入 `Android` 提交 → 列表显示 Android 结果；点 `aiv_clear` 清空，输入 `Kotlin` 提交 → 列表刷新为 Kotlin 结果；无崩溃。未做登录写操作。
+- 未覆盖（自动化）：未新增专项 UI 计数用例验证“一次点击只发一次请求、失败只提示一次、失败提示次数、双击回顶、发布后刷新、删除后仅移除目标条目”。其中 0-based 分页、`ArticleShared` 刷新、`ArticleDeleted` 移除由既有 `MainBatchAViewModelTest` 覆盖；列表四态、分页/重试、收藏回滚的绑定由 A0 的公共函数设备用例与既有 JVM 覆盖。搜索的旧词晚返回、清空后登录、同词重搜、空结果后重试、首次搜索与重建时序没有专项自动化，保留到 5E 继续。
+- 备份/回退点：`48d513ea`（A2a）、`509f8821`（A2b）；再之前 `5d9bcea3` 为 A1 文档。
