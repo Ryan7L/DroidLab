@@ -205,6 +205,7 @@ flowchart TD
 - [ ] **Step 6.4 补齐核心单元测试**
   - 使用已配置的 `junit`、`robolectric`、`kotlinx-coroutines-test`、`turbine` 为 `Repository`、`AuthManager`、`AppEventBus` 与核心 `ViewModel` 补齐本地 JVM 单测。
   - ✅ 第一批（+20 用例，112 → 132 全绿）：`FlowEventBusTest`（observe 子类型过滤、tryPost 投递 / 无订阅者不重放、粘性事件按类型隔离 / removeSticky / clearAllSticky、subscriberCount）、`AuthManagerTest`（登录 trim 与密码脱敏 + AuthStateChanged、输入校验、断网 logout 仍清本地会话并执行 cleaners、handleAuthExpired 幂等 + 一次性跳转标记、refreshUserInfo -1001 清理）、`ArticleRepositoryTest`（收藏 / 取消收藏 / 分享 / 网址收藏事件、失败不误发事件、getSquareArticles DTO→Domain 映射）。
+  - ✅ 第二批（+5 用例，132 → 137 全绿）：新增 `HomeRepositoryTest`（双源 Banner 合并顺序 + 官方可见项按 order 排序过滤、单源失败降级、双源皆败错误信息、getTopArticles 全部 isTop 映射）。
 
 ---
 
