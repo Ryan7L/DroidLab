@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B 已完成（见第 11 节）；第二轮 C 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C 已完成（见第 11 节）；第二轮 D 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -394,7 +394,8 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | A0 | 已完成（2026-12-24，`edc122e1`） | 第 11 节：父容器回顶设备用例、六张截图哈希一致与夜间/红皮肤/三键/窄屏对照 |
 | A1a / A1b / A1c | 已完成（2026-12-24） | 第 11 节；`91069cd6` / `84470381` / `d1903208` |
 | A2a / A2b | 已完成（2026-12-24） | 第 11 节；`48d513ea` / `509f8821` |
-| 第二轮 B | 已完成（2026-12-24） | 第 11 节；`72176567` / `9763b980`。C / D 仍待做 |
+| 第二轮 B | 已完成（2026-12-24） | 第 11 节；`72176567` / `9763b980` |
+| 第二轮 C | 已完成（2026-12-24） | 第 11 节；`d87b7b86` / `4ecbea3f`。D 仍待做 |
 | 第三轮 3A～3E | 待做 | 每个页面逐一拆职责 |
 | 第四轮 4A～4F | 待做 | 从消息页试点，先复用再减层 |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
@@ -476,3 +477,13 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 新增 `app/src/test/java/.../ui/viewmodel/PagedArticleContractTest.kt`（7 个 `@Test`，表驱动覆盖六种来源，`9763b980`）：首次请求页；连续两页的请求页序列；curPage=10 时下一次请求 = 10+firstPage；过滤参数（cid / keyword / chapterId / 无）；末页后 loadMore 返回 Cancelled 不再请求；追加失败保留内容并重试同页；退出登录不重载且游标续接；追加在途中 refresh 取消旧任务并回到首页替换；搜索换词取消旧请求且旧结果不回来。
 - 验证：`:app:testPerDebugUnitTest --offline` **160** 通过 / 0 失败 / 0 跳过（原 153 + 7）；`:app:compilePerDebugAndroidTestKotlin` 成功；重装后全量 instrument `OK (16 tests)`（`build/quality-r2/b-instrument.txt`）。
 - 未覆盖：没有新增跨页收藏的专项契约（沿用既有 ArticleCollectRequests / ArticleCollectStore / Wx 测试）；“首页同文章同时置顶与普通”“切换用户 ID”仍只有既有 HomeRepository/HomeViewModel 测试；B 后未逐页真机走查。
+
+### C · 依赖注入与包边界（2026-12-24）
+
+- C1/C2（`d87b7b86`）：`HomeRepository` / `TutorialRepository` 的 `getInstance()` 无调用方，`PoetryRepository.getInstance()` 只有 `ShiciRefreshHolder` 一处，三者都删除。`ShiciRefreshHolder` 构造注入 `PoetryRepository`；`RefreshLayoutInitializer`（App Startup，主进程）调用 `ShiciRefreshHolder.install(context.appContainer.poetryRepository)`。解析容器 `poetryRepository` 会确保 NetworkInitializer / tokenManager 已就绪，`AppStartupInitializer.dependencies()` 里 NetworkInitializer 也排在 RefreshLayoutInitializer 之前。
+- C3：`DailyNewsPlatform` 从 `feature/explore` 移到 `core/config`；`InterceptHost` 从 `feature/mine/model` 移到 `core/web/policy`，引用 import 同步。prefs 文件名、键、JSON 字段、枚举 code 与 `fromCode` 默认值未改（`LegacyModelsMigrationTest`、`ExploreViewModelTest` 通过）。
+- C4：`SharedPrefsActivationStore` 移到 `data/local/SharedPrefsActivationStore.kt`（prefs 名 `wanandroid_activation_prefs`、键 `activation_user_id` / `activation_code` 未改）；`ActivationRecord` / `ActivationStore` 留在 domain；删除无引用的 `ActivationManager.getInstance()`，`PasscodeExecutor.activationManager` 改为必填（容器总是传入）。
+- C5：新增 `core/util/ClipboardTextReader.readPrimaryText()`（原读剪贴板代码原样搬运）；`CopiedTextProcessor` 构造为 `(readClipboardText, parsePasscode, logIgnored = { LogUtils.d(...) })`，移除 `getInstance()` 及其 Android / AppContainer 依赖；`AppContainer.copiedTextProcessor` 为唯一实例，`MainActivity`、`CopiedLinkDialog`、`PasswordDialog` 改用容器实例。`processed()`、`isDiff` 去重、回调、`onStart` 的 500ms 调用时机未改。
+- C5 测试：新增 `CopiedTextProcessorTest` 3 条（空文本 ignored 且不解析；口令解析→反馈→`processed()` 后同文本 ignored 且不再解析；普通文本解析后 ignored）。局限：JVM 单测里 `android.util.Log` 未 mock，日志改为可注入 `logIgnored`（生产默认仍 `LogUtils.d`）；链接判定依赖 `toUri()`（Android Uri），JVM 无法运行，**链接分支未加 JVM 用例**（分支代码未改，最初写的 1 条链接用例已删除）。
+- C6（`4ecbea3f`）：新增 `core/router/ArticleCardRouter`（openArticle / openAuthor / openCategory / openTag），复用原有 `UrlOpenUtils.with(article).open`、`UserPageActivity.start`、`KnowledgeArticleActivity.start/startTag`，`ArticleListAdapter` 不再 import feature 页面；`CollectedArticleAdapter.openCollectedArticle` 改用 `UrlOpenUtils.with(item.article)` 再覆盖 articleId / collectId / collected（最终参数与改前一致）；`MineShareArticleAdapter` 经同一 `bindArticleCard` / `bindArticleCardCollection` 自动覆盖。“作者为空 / 无分类 / 登录拦截 / 重复点击 / 外链返回栈”没有新增自动化，沿用原实现与既有测试；本次只集中跳转入口，未加行为守卫。
+- 验证：`d87b7b86` 后 JVM **163** 通过（153 + 7 B + 3 C5）/ 0 失败 / 0 跳过；`compilePerDebugAndroidTestKotlin` 成功；重装后全量 instrument `OK (16 tests)`（`build/quality-r2/c-instrument.txt`）。C6 后同样通过（`build/quality-r2/c6-instrument.txt`）。
