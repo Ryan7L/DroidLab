@@ -2,22 +2,14 @@ package per.goweii.wanandroid.feature.main.fragment
 
 import android.os.Bundle
 import androidx.fragment.app.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.SimpleItemAnimator
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
-import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
-import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.app.Config
-import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentUserArticleBinding
 import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
 import per.goweii.wanandroid.feature.main.viewmodel.UserArticleViewModel
-import per.goweii.wanandroid.ui.state.MultiStateUtils
-import per.goweii.wanandroid.ui.state.renderPageState
+import per.goweii.wanandroid.ui.list.bindArticleList
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 
 /**
@@ -44,47 +36,7 @@ class UserArticleFragment :
         binding.abc.rightView.setOnClickListener {
             ShareArticleActivity.start(requireContext())
         }
-
-        binding.rv.layoutManager = LinearLayoutManager(requireContext())
-        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-        binding.rv.adapter = ArticleListAdapter(viewModel::toggleCollect)
-
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            viewModel.retry()
-        }
-
-        with(binding.srl) {
-            setEnableRefresh(true)
-            setEnableLoadMore(false)
-            setEnableAutoLoadMore(true)
-            setEnableLoadMoreWhenContentNotFull(false)
-            setEnableFooterFollowWhenNoMoreData(true)
-            bindPageRequests(viewLifecycleOwner) { request ->
-                if (request.isRefresh) viewModel.refreshForPageRequest()
-                else viewModel.loadMoreForPageRequest()
-            }
-        }
-    }
-
-    override fun observeState() {
-        val adapter = binding.rv.adapter as ArticleListAdapter
-        collectWhenStarted(viewModel.uiState) { state ->
-            adapter.submitArticles(state.items, state.collecting)
-            val hasItems = state.items.isNotEmpty()
-            binding.srl.setEnableLoadMore(hasItems)
-            if (binding.srl.currentSnapshot().isFullyIdle) {
-                binding.srl.setNoMoreData(hasItems && !state.hasMore)
-            }
-            binding.msv.renderPageState(state.viewState)
-        }
-        collectWhenStarted(viewModel.uiEvents) { event ->
-            when (event) {
-                is ArticlePageUiEvent.Error -> {
-                    event.articleId?.let(adapter::restoreCollection)
-                    ToastMaker.showShort(event.message)
-                }
-            }
-        }
+        viewLifecycleOwner.bindArticleList(binding.rv, binding.srl, binding.msv, viewModel)
     }
 
     override fun onResume() {
