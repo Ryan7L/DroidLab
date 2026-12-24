@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
-import per.goweii.wanandroid.databinding.RvItemReadRecordBinding
+import per.goweii.wanandroid.databinding.RvItemReadListBinding
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.ui.widget.NestedSwipeLayout
 import per.goweii.wanandroid.ui.widget.SwipeGroup
@@ -32,7 +32,7 @@ class ReadRecordAdapter(
     private val onCopyLink: (ReadRecordModel) -> Unit,
     private val onOpenBrowser: (ReadRecordModel) -> Unit,
     private val onDelete: (ReadRecordModel) -> Unit,
-) : BaseQuickAdapter<ReadRecordModel, ViewBindingViewHolder<RvItemReadRecordBinding>>(ReadRecordDiffCallback) {
+) : BaseQuickAdapter<ReadRecordModel, ViewBindingViewHolder<RvItemReadListBinding>>(ReadRecordDiffCallback) {
 
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     private val swipeGroup = SwipeGroup()
@@ -64,14 +64,14 @@ class ReadRecordAdapter(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemReadRecordBinding> {
-        val binding = RvItemReadRecordBinding.inflate(LayoutInflater.from(context), parent, false)
+    ): ViewBindingViewHolder<RvItemReadListBinding> {
+        val binding = RvItemReadListBinding.inflate(LayoutInflater.from(context), parent, false)
         binding.sl.swipeGroup = swipeGroup
         return ViewBindingViewHolder(binding)
     }
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemReadRecordBinding>,
+        holder: ViewBindingViewHolder<RvItemReadListBinding>,
         position: Int,
         item: ReadRecordModel?,
     ) {
