@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 已完成（两段）、3E 已完成（两段）、3C 已完成两段、3B/3D 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样及真机 5C/5D/5E 部分采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3B 其余、3C 其余（菜单/快捷弹窗）、3D 其余、5C～5E 其余（侧滑行/遮罩点击/阅读页旋转等）、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 已完成（两段）、3E 已完成（两段）、3C 已完成两段、3D 已完成两段、3B 第一段、第四轮 4A～4F、第五轮 5A/5B 采样及真机 5C/5D/5E 部分采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3B 其余、3C 其余（菜单/快捷弹窗）、3D 其余（朗读/预览入口）、5C～5E 其余（侧滑行/遮罩点击/阅读页旋转等）、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -401,7 +401,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第三轮 3B | 部分完成（2026-12-24） | 第 11 节；`3499fd15`：稍后读横幅 → ReadLaterBannerDelegate；更新提示等其余未做 |
 | 第三轮 3C | 部分完成两段（2026-12-24） | 第 11 节；`de9e82d9`（地址栏）+ `57bd447c`（分享信息解析）；菜单/快捷弹窗未拆 |
 | 第三轮 3E | 已完成两段（2026-12-24） | 第 11 节；`4d6781a6`（缩略图/文案）+ `98dd4b2c`（保存/分享/MIME） |
-| 第三轮 3D | 部分完成（2026-12-24） | 第 11 节；`a4d5be8f`：浮球图标状态/动画 → ReaderFloatIconsDelegate；setupFloatControls 监听、朗读、预览入口未拆 |
+| 第三轮 3D | 部分完成两段（2026-12-24） | 第 11 节；`a4d5be8f`（浮球状态/动画）+ `c56617ca`（点击/触摸监听）；朗读/预览入口未拆 |
 | 第四轮 4A | 已完成（2026-12-24） | 第 11 节；`8224c8ea`：两页共用 `fragment_message_list.xml`；去最外层未做 |
 | 第四轮 4B～4F | 已完成（2026-12-24） | 第 11 节；`d62c6ead` / `d0065619` / `02d0eb01` / `46bb6a93` / `67506225` |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
@@ -553,6 +553,13 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - WebActivity 的 evaluateJavascript 回调只调用 `PageShareInfoParser.parse(raw, url, fallbackTitle)` 再 callback；删掉原手写 JSON 遍历块（JSONArray / JSONObject import 仍在别处使用）。
 - 新增 `PageShareInfoParserTest` 4 条（有效解析、空标题回退 + 缺字段、非法 raw、空 cover 跳过）→ JVM 163 → **167** 通过。
 - 未做：3C 的菜单与快捷弹窗（WebMenuDialog / WebQuickDialog）拆分；Web 页真机专项走查（分享菜单 / 朗读 / 地址栏）未做。
+
+### 3D · ReaderActivity（2026-12-24，第二段）
+
+- `c56617ca`：给 `ReaderFloatIconsDelegate` 加 `Callbacks` 接口与 `bindControls(callbacks)`，把原 `ReaderActivity.setupFloatControls` 的监听体（FloatIconTouchListener、vBack 点击/长按、分享/稍后读/原文/收藏/朗读的点击、wc 触摸收起、双击收藏）整体迁入。ReaderActivity 的 setupFloatControls 仅剩回调实现：onBack→onBackPressedDispatcher、onShare→shareQrcode、onReadLater→viewModel.toggleReadLater、onOpenOriginal→openOriginalPage、onListen→startListen、isLoggedIn→UserUtils.doIfLogin(this@ReaderActivity)、onCollectChecked→collectArticle/uncollectArticle、onCollectBlocked→switchCollectView(...)、onDoubleTapCollect→changeRevealLayoutCenterXY(rl 中心)+collectArticle。删 4 个未用 import（SuppressLint、View、FloatIconTouchListener、CollectView）。ReaderActivity 811 → 757 行。
+- 行为保持：CollectView 仍先走自己的 doIfLogin 包装再回调；回调内再次 doIfLogin 的顺序未改；每次点击后 `if (isVisible) toggle()` 相同；TouchListener 的 Icon 列表、onTouched→showTip(iconFor(v))、长按 toggle、wc 的 TouchDown/双击行为一致。
+- 真机冒烟（a3a30a23）：首页点“预防远大于治理：Android 架构指南” → ReaderActivity → 长按 fl_back 展开 → 点 aiv_read_later → 无 FATAL → 浮球图标节点消失（toggle 收起）→ back 回 MainActivity。设备套件 OK (16 tests)（`build/quality-r2/3d2-phone-instrument.txt`）；JVM 167 通过。
+- 未做：3D 的朗读 startListen 内部与预览入口（openCodePreview / openImagePreview）等未拆；未逐项验证讨论锚点/阅读进度/掘金恢复/原文回退/TTS/站外收藏/渲染恢复/重建。
 
 ### 4A · 消息列表布局共用（2026-12-24）
 
