@@ -10,7 +10,7 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.databinding.FragmentCollectionArticleBinding
+import per.goweii.wanandroid.databinding.FragmentCollectionListBinding
 import per.goweii.wanandroid.feature.mine.adapter.CollectedArticleAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.CollectionArticleUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.CollectionArticleViewModel
@@ -22,7 +22,7 @@ import per.goweii.wanandroid.ui.util.RvScrollTopUtils
  * 我的收藏-文章列表 Fragment（Kotlin + MVVM + BRVAH 4 + 本地刷新分页）。
  */
 class CollectionArticleFragment :
-    BaseBindingFragment<FragmentCollectionArticleBinding>(FragmentCollectionArticleBinding::inflate),
+    BaseBindingFragment<FragmentCollectionListBinding>(FragmentCollectionListBinding::inflate),
     RvScrollTopUtils.ScrollTop {
 
     private val viewModel by viewModels<CollectionArticleViewModel> {
