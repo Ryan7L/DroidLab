@@ -74,11 +74,12 @@ class ArticleListScreenTest {
                     val list = screen.requireView().findViewById<RecyclerView>(R.id.rv)
                     for (expected in listOf(ViewState.ERROR, ViewState.EMPTY, ViewState.CONTENT)) {
                         withTimeout(8000) {
-                            while (!state.isLaidOut || state.viewState != expected ||
-                                (expected == ViewState.CONTENT && list.childCount == 0)
+                            while (!state.isLaidOut || state.isLayoutRequested || state.viewState != expected ||
+                                (expected == ViewState.CONTENT && !list.rowsReady()) ||
+                                (expected != ViewState.CONTENT && state.getView(expected)?.isLaidOut != true)
                             ) delay(16)
                         }
-                        delay(550)
+                        if (expected != ViewState.CONTENT) delay(550) // 保留空态和错误态点击防抖间隔
                         captureIfRequested(screen, expected)
                         if (expected != ViewState.CONTENT) {
                             assertTrue(checkNotNull(state.getView(expected)).performClick())
@@ -96,6 +97,13 @@ class ArticleListScreenTest {
             }
         }
     }
+
+    private fun RecyclerView.rowsReady(): Boolean =
+        isShown && childCount == 2 && !hasPendingAdapterUpdates() && !isAnimating &&
+            (0 until childCount).all { index ->
+                val row = getChildAt(index)
+                row.isLaidOut && row.isShown && row.alpha == 1f && row.height > 0
+            }
 
     private fun fakeApi(pages: MutableList<Int>): WanApi = Proxy.newProxyInstance(
         WanApi::class.java.classLoader, arrayOf(WanApi::class.java),
