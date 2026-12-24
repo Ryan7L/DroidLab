@@ -25,7 +25,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import coil3.load
@@ -72,6 +71,7 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
 
     private lateinit var pagerAdapter: ImagePageAdapter
     private lateinit var thumbAdapter: ImageThumbAdapter
+    private lateinit var chromeDelegate: ImagePreviewChromeDelegate
     private val interpolator = FastOutSlowInInterpolator()
 
     private val isMultiImage: Boolean
@@ -113,13 +113,23 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         currentIndex = initialIndex
         articleTitle = payload.articleTitle?.trim().orEmpty()
         originRect = payload.originRect
+        chromeDelegate = ImagePreviewChromeDelegate(
+            activity = this,
+            binding = binding,
+            images = { images },
+            isMultiImage = { isMultiImage },
+            articleTitle = { articleTitle },
+            initialIndex = { initialIndex },
+        )
 
         setupToolbar()
         setupPager()
-        setupThumbnails()
+        chromeDelegate.setupThumbnails { position ->
+            binding.vpImages.setCurrentItem(position, true)
+        }?.let { thumbAdapter = it }
         setupControls()
         setupBackHandling()
-        updatePageChrome(currentIndex)
+        chromeDelegate.updatePageChrome(currentIndex)
         adjustViewportPaddingForBars()
         runSmoothEnterAnimation()
     }
@@ -163,7 +173,7 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
                     if (previousIndex != position) {
                         findZoomViewAt(previousIndex)?.resetZoom(notify = false)
                     }
-                    updatePageChrome(position)
+                    chromeDelegate.updatePageChrome(position)
                     updateZoomChip(findZoomViewAt(position)?.currentScale ?: ZoomableImageView.MIN_SCALE)
                     if (isMultiImage) {
                         thumbAdapter.select(position)
@@ -172,22 +182,6 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
                 }
             },
         )
-    }
-
-    private fun setupThumbnails() {
-        binding.rvThumbnails.isVisible = isMultiImage
-        if (!isMultiImage) return
-
-        thumbAdapter = ImageThumbAdapter(
-            items = images,
-            initialSelected = initialIndex,
-            onClick = { position ->
-                binding.vpImages.setCurrentItem(position, true)
-            },
-        )
-        binding.rvThumbnails.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
-        binding.rvThumbnails.adapter = thumbAdapter
-        binding.rvThumbnails.scrollToPosition(initialIndex)
     }
 
     private fun setupControls() {
@@ -251,37 +245,6 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
             binding.btnZoomToggle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin = zoomMarginBottom
             }
-        }
-    }
-
-    private fun updatePageChrome(position: Int) {
-        val item = images.getOrNull(position) ?: return
-
-        if (isMultiImage) {
-            binding.tvImageCounter.text = getString(R.string.image_preview_counter_format, position + 1, images.size)
-            binding.btnPrevImage.isEnabled = position > 0
-            binding.btnPrevImage.alpha = if (position > 0) 1f else 0.35f
-            binding.btnNextImage.isEnabled = position < images.lastIndex
-            binding.btnNextImage.alpha = if (position < images.lastIndex) 1f else 0.35f
-        }
-
-        val titleText = item.alt.ifBlank {
-            item.caption.ifBlank {
-                articleTitle.ifBlank { getString(R.string.image_preview_default_title) }
-            }
-        }
-        binding.tvImageTitle.text = titleText
-
-        val captionText = item.caption.ifBlank { item.alt }
-        if (captionText.isNotBlank()) {
-            binding.tvImageCaption.isVisible = true
-            binding.tvImageCaption.text = if (isMultiImage) {
-                getString(R.string.image_preview_caption_format, position + 1, captionText)
-            } else {
-                captionText
-            }
-        } else {
-            binding.tvImageCaption.isVisible = false
         }
     }
 
@@ -809,7 +772,7 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
     }
 
     /** 底部多图缩略图导航条适配器。 */
-    private class ImageThumbAdapter(
+    internal class ImageThumbAdapter(
         private val items: List<ReaderImageItem>,
         initialSelected: Int,
         private val onClick: (Int) -> Unit,
