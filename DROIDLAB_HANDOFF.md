@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A/3B/3C/3D/3E 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样及真机 5C/5D/5E 部分采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3A 第二段、3B 其余、3C 其余、3D 其余、3E 其余、5C～5E 其余（二楼深拉/侧滑/阅读页旋转等）、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 已完成（两段）、3B/3C/3D/3E 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样及真机 5C/5D/5E 部分采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3B 其余、3C 其余、3D 其余、3E 其余、5C～5E 其余（侧滑行/遮罩点击/阅读页旋转等）、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -397,7 +397,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第二轮 B | 已完成（2026-12-24） | 第 11 节；`72176567` / `9763b980` |
 | 第二轮 C | 已完成（2026-12-24） | 第 11 节；`d87b7b86` / `4ecbea3f`。D 仍待做 |
 | 第二轮 D | 已完成（D1 死代码清理，2026-12-24） | 第 11 节；`49040e61`。目录拆分/命名未做，见记录 |
-| 第三轮 3A | 部分完成（2026-12-24） | 第 11 节；`bc60c44a`：HomeFragment actionBar 委托已拆；`initSecondFloor` 未拆 |
+| 第三轮 3A | 已完成两段（2026-12-24） | 第 11 节；`bc60c44a`（actionBar）+ `fa31da31`（二楼监听） |
 | 第三轮 3B | 部分完成（2026-12-24） | 第 11 节；`3499fd15`：稍后读横幅 → ReadLaterBannerDelegate；更新提示等其余未做 |
 | 第三轮 3C | 部分完成（2026-12-24） | 第 11 节；`de9e82d9`：地址栏聚焦/按钮状态 → WebAddressBarDelegate；菜单/快捷弹窗等未拆 |
 | 第三轮 3E | 部分完成（2026-12-24） | 第 11 节；`4d6781a6`：缩略图条与页码/标题文案 → ImagePreviewChromeDelegate；保存/分享等未拆 |
@@ -533,6 +533,13 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 行为保持：图标容器/阴影/tip 的引用集合、`isVisible` 初值 false、200ms tip 动画、300ms 展开动画、rotation/translation/alpha 数值与监听器顺序照搬；`setupFloatControls` 的点击回调（分享/稍后读/原文/收藏/朗读/双击收藏/返回）仍留在 Activity、逐字未改。
 - 真机冒烟（a3a30a23，Android 12）：从首页点文章 → ReaderActivity；长按 fl_back → 浮球 5 个图标及 iv_close 的 UI 节点出现（y 1193–2243）→ 单点 fl_back 收起（图标节点消失）→ 返回 MainActivity；logcat 无 FATAL。设备套件 `OK (16 tests)`（`build/quality-r2/3d-phone-instrument.txt`）；JVM 163 通过。
 - 未做：3D 的 `setupFloatControls` 监听体、朗读、预览入口等其余拆分；未逐项验证讨论锚点/阅读进度/掘金恢复/原文回退/TTS/站外收藏/渲染恢复/重建。
+
+### 3A · HomeFragment（2026-12-24，第二段）
+
+- `fa31da31`：把 `initSecondFloor` 的监听体整体迁到 `feature/home/delegate/HomeSecondFloorDelegate`（fragment、binding + 4 个宿主回调：status icons / setSecondFloorExpanded / translateBottomBar / bannerAutoPlay）。此前 `bookFragment`、`onBackPressedCallback`、`abcAnim`、`enteringSecondFloor` 字段也移入 delegate；`resetEntering()` 供 onStop 与 CloseSecondFloor 事件调用，`release()` 供 onDestroyView（取消动画并清进入状态）。HomeFragment 只在 initView 创建 delegate 并调用 setup()。
+- 内部把 activity→fragment.activity、childFragmentManager→fragment.childFragmentManager、viewLifecycleOwner→fragment.viewLifecycleOwner、getString→fragment.getString、view→fragment.view 机械替换；`main?.` / `bannerHeaderAdapter?.` 改走回调。手势与动画常数、顺序未改（百分数 1.5、haptic、abcAnim、onDragging 的 alpha/scale、SimpleMultiListener 的 isSecondFloor 状态等）。406 → 219 行。
+- 真机冒烟（a3a30a23，Android 12）：启动 MainActivity → 深拉 3 次 → UI 显示「书籍教程」二楼 → `input keyevent 4` 返回「首页」；logcat 无 FATAL。设备套件 OK (16 tests)（`build/quality-r2/3a2-phone-instrument.txt`）；JVM 163 通过。
+- 未做：3A 相关交互未逐项复验（快速切 Tab、把手返回、旋转或重建、夜间/图片背景等）；按代码等价迁移 + 真机深拉/返回已验。
 
 ### 4A · 消息列表布局共用（2026-12-24）
 
