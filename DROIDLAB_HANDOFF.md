@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C 已完成（见第 11 节）；第二轮 D 尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C、D 已完成（见第 11 节）；第三轮尚未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -396,6 +396,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | A2a / A2b | 已完成（2026-12-24） | 第 11 节；`48d513ea` / `509f8821` |
 | 第二轮 B | 已完成（2026-12-24） | 第 11 节；`72176567` / `9763b980` |
 | 第二轮 C | 已完成（2026-12-24） | 第 11 节；`d87b7b86` / `4ecbea3f`。D 仍待做 |
+| 第二轮 D | 已完成（D1 死代码清理，2026-12-24） | 第 11 节；`49040e61`。目录拆分/命名未做，见记录 |
 | 第三轮 3A～3E | 待做 | 每个页面逐一拆职责 |
 | 第四轮 4A～4F | 待做 | 从消息页试点，先复用再减层 |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
@@ -487,3 +488,10 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - C5 测试：新增 `CopiedTextProcessorTest` 3 条（空文本 ignored 且不解析；口令解析→反馈→`processed()` 后同文本 ignored 且不再解析；普通文本解析后 ignored）。局限：JVM 单测里 `android.util.Log` 未 mock，日志改为可注入 `logIgnored`（生产默认仍 `LogUtils.d`）；链接判定依赖 `toUri()`（Android Uri），JVM 无法运行，**链接分支未加 JVM 用例**（分支代码未改，最初写的 1 条链接用例已删除）。
 - C6（`4ecbea3f`）：新增 `core/router/ArticleCardRouter`（openArticle / openAuthor / openCategory / openTag），复用原有 `UrlOpenUtils.with(article).open`、`UserPageActivity.start`、`KnowledgeArticleActivity.start/startTag`，`ArticleListAdapter` 不再 import feature 页面；`CollectedArticleAdapter.openCollectedArticle` 改用 `UrlOpenUtils.with(item.article)` 再覆盖 articleId / collectId / collected（最终参数与改前一致）；`MineShareArticleAdapter` 经同一 `bindArticleCard` / `bindArticleCardCollection` 自动覆盖。“作者为空 / 无分类 / 登录拦截 / 重复点击 / 外链返回栈”没有新增自动化，沿用原实现与既有测试；本次只集中跳转入口，未加行为守卫。
 - 验证：`d87b7b86` 后 JVM **163** 通过（153 + 7 B + 3 C5）/ 0 失败 / 0 跳过；`compilePerDebugAndroidTestKotlin` 成功；重装后全量 instrument `OK (16 tests)`（`build/quality-r2/c-instrument.txt`）。C6 后同样通过（`build/quality-r2/c6-instrument.txt`）。
+
+### D · 工具、命名与冗余清理（2026-12-24）
+
+- D1（`49040e61`）：用跨文件引用扫描（`app/src` 全部 Kotlin/Java/XML，排除 build）确认 33 个 util 函数其名称全仓库只出现一次（仅声明），删除：ViewExt `measureSize`/`setOnDebouncedClickListener`；AnimatorUtils `changeLargeViewSize`/`changeViewBgColor`/`changeViewHeight`/`changeViewWidth`/`doStringAnim`/`rotateCenter`；AppOpenUtils `openQQ`/`openWechat`/`openZFB`；ClickHelper `getDelay`/`onlyFirstIgnoreView`/`setDelay`；EditTextUtils 7 个；InputMethodUtils `disableShowSoftInput`；ResUtils `getAssets`；ShareUtils `shareLink`；SoftInputHelper `moveWithTranslation`；BitmapUtils `getBitmapFromPath`/`saveGallery2`；DisplayInfoUtils `dp2sp`/`px2sp`/`sp2dp`/`sp2px`；CacheUtils `getFilesDir`；Timer `setIncrease`（14 文件，475 行）。
+- 保留 override 方法（SoftInputHelper `onGlobalLayout`/`onGlobalFocusChanged`、ViewExt 匿名 `onViewAttachedToWindow`、Timer `handleMessage` 等）不删；同名/可能反射用的保守保留。曾误删 `ViewPager2Ext.disableOverScroll`/`reduceDragSensitivity`（被同文件 `configureStandard` 调用，扫描漏算），已回退该文件——静态计数还需检查同文件内调用。
+- 未做：`core/util` / `core/ext` / `ui/util` 的目录重排与同名方法语义归一（未发现确定可合并的同名冲突，未移动文件以免无谓 import 变动）；命名改动；资源无用扫描（`layout_brvah_load_more.xml` 仍被 `DroidLabRefreshFooter` 使用，不动）。D 的实质产出是 D1 的无调用函数清理。
+- 验证：`:app:testPerDebugUnitTest --offline` **163** / 0 失败 / 0 跳过；`:app:compilePerDebugAndroidTestKotlin` 成功；`:app:assembleComDebug`、`:app:assembleGooglePlayDebug` 成功（三 flavor）；重装后全量 instrument `OK (16 tests)`（`build/quality-r2/d-instrument.txt`）；`git diff --check` 干净（修掉两处 EOF 空行）。
