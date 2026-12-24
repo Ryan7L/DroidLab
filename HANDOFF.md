@@ -29,10 +29,11 @@
 | **Phase 5**（Glide → Coil 3 独立专场） | ✅ 已完成 | 工作区已验收通过：接入 Coil `3.6.3`（`coil` + `coil-network-okhttp` + `coil-gif`）与 `CoilInitializer`（共享 `RetrofitClient.getSharedOkHttpClient()` + 全局 `.allowHardware(false)` 解决软画布兼容闪退），迁移全部 9 处图片调用并彻底删除 `core/glide/`、`ImageLoader.java` 及 3 项 Glide 依赖；真机实测（启动、模糊弹窗、首页 Banner/列表、关于作者头像与全屏高斯模糊）通过 |
 | **Phase 6 — Step 6.1**（清除退役框架与 6 项旧依赖） | ✅ 已完成 | 工作区已验收通过：彻底删除 `core/mvp`/`core/surface`/旧 `BaseActivity`~`BaseEntity`/旧 `data/remote`/`MainRequest`/`event/`/`LegacyEventBridge`；`ShiciRefreshHolder`/`RecommendManager`/`ListDialog`/`UserUtils`/`AiClient`/`ConfigUtils`/`SettingUtils` 全面切至新架构；移除 `rxhttp`/`bravh`/`eventbus`/`gson`/`lazyfragment`/`disklrucache` |
 | **Phase 6 — Step 6.2 包名收口 + 弃用清理** | ✅ 已完成 | 原 `per.goweii.refactory.*`（173 主源码 + 8 测试）全量并入 `per.goweii.wanandroid.*` 同名子包，重写全部引用与 Manifest 注册；Kotlin/Java 弃用告警清零；修复 `ArticleCollectStoreTest` 总线隔离；103 单测全绿 + `compilePerDebugAndroidTestKotlin` 通过 |
-| **Phase 6 — Step 6.2 D 类纯函数工具（三批 9 个）** | ✅ 已完成 | `StringUtils`/`MD5Coder`/`RandomUtils`/`CopyUtils`/`IntentUtils`/`ShareUtils`/`AppOpenUtils`/`UriUtils`/`ColorUtils` 转为 Kotlin 扩展/顶层函数，累计删除 9 个旧 Java 文件并更新全部调用点；清零 `ViewConfiguration.getTouchSlop`/`BigDecimal.ROUND_DOWN` 等残余告警。剩余 `core/util` 为有状态/Android 重度辅助类，非 D 类纯函数范畴 |
+| **Phase 6 — Step 6.2 D 类纯函数工具（三批 9 个）** | ✅ 已完成 | `StringUtils`/`MD5Coder`/`RandomUtils`/`CopyUtils`/`IntentUtils`/`ShareUtils`/`AppOpenUtils`/`UriUtils`/`ColorUtils` 转为 Kotlin 扩展/顶层函数，累计删除 9 个旧 Java 文件并更新全部调用点；清零 `ViewConfiguration.getTouchSlop`/`BigDecimal.ROUND_DOWN` 等残余告警 |
+| **Phase 6 — 工具类全面 Kotlin 化（应用户要求）** | ✅ 已完成 | `core/util/**` 与 `utils/**` 全部剩余 Java 工具类（Utils/ResUtils/AppInfoUtils/LogUtils/DebugUtils/SPUtils/DisplayInfoUtils/FileUtils/CacheUtils/ClickHelper/InputMethodUtils/SoftInputHelper/EditTextUtils/AnimatorUtils/BitmapUtils/BitmapProcessor/FastBlur/listener/timer/SettingUtils/UpdateUtils/ADUtils/GuideSPUtils/MagicIndicatorUtils/RvScrollTopUtils）忠实转为 Kotlin，5 批提交；object+@JvmStatic / companion 单例 / fun interface / 属性兼容 Java getter-setter，API 与行为不变；两包已无 Java 文件，103 单测全绿、编译零告警 |
 | **Phase 6 — Step 6.3 / 6.4** | ⏳ 下一步起点 | 治理老旧 UI 库与去 Jetifier（可选）；补齐核心单测 |
 
-> **提示**：Phase 0 ~ Phase 5、Step 6.1 及 Step 6.2（包名收口、弃用清理、D 类纯函数工具扩展化）均已提交 Git。下一步可选推进 **Step 6.3（老旧 UI 库治理 / 去 Jetifier）** 与 **Step 6.4（补齐核心单测）**。
+> **提示**：Phase 0 ~ Phase 5、Step 6.1、Step 6.2（包名收口、弃用清理、D 类纯函数工具扩展化）及工具类全面 Kotlin 化（`core/util` 与 `utils` 包已无 Java）均已提交 Git。下一步可选推进 **Step 6.3（老旧 UI 库治理 / 去 Jetifier）** 与 **Step 6.4（补齐核心单测）**。
 
 ---
 
