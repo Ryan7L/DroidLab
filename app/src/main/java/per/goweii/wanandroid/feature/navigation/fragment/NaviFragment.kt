@@ -8,13 +8,13 @@ import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentKnowledgeNavigationChildBinding
 import per.goweii.wanandroid.feature.navigation.adapter.NaviAdapter
 import per.goweii.wanandroid.feature.navigation.viewmodel.NaviUiEvent
 import per.goweii.wanandroid.feature.navigation.viewmodel.NaviViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.ui.util.RvScrollTopUtils
 import per.goweii.wanandroid.core.router.UrlOpenUtils
 
@@ -44,12 +44,7 @@ class NaviFragment :
         val adapter = binding.rv.adapter as NaviAdapter
         collectWhenStarted(viewModel.uiState) { state ->
             adapter.submitList(state.items)
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {

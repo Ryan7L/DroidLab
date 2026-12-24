@@ -12,11 +12,11 @@ import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.databinding.FragmentBookmarkBinding
 import per.goweii.wanandroid.feature.main.adapter.BookmarkAdapter
 import per.goweii.wanandroid.feature.main.viewmodel.BookmarkViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
@@ -68,12 +68,7 @@ class BookmarkFragment :
         val adapter = binding.rv.adapter as BookmarkAdapter
         collectWhenStarted(viewModel.uiState) { state ->
             adapter.submitList(state.items)
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
     }
 }

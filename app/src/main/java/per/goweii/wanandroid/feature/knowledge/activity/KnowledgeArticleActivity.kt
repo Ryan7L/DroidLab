@@ -12,7 +12,6 @@ import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.ext.configureStandard
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.ui.adapter.MultiFragmentPagerAdapter
 import per.goweii.wanandroid.core.router.Router
@@ -23,6 +22,7 @@ import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeTabItem
 import per.goweii.wanandroid.domain.model.wan.TagModel
 import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 
 /**
  * 知识体系二级分类文章详情容器页（Kotlin + MVVM + ViewPager + MagicIndicator）。
@@ -85,12 +85,7 @@ class KnowledgeArticleActivity :
                     binding.vp.setCurrentItem(state.initialPosition, false)
                 }
             }
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
     }
 

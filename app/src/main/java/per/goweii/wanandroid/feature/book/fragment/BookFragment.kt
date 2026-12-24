@@ -12,7 +12,6 @@ import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.FragmentBookBinding
 import per.goweii.wanandroid.feature.book.activity.BookDetailsActivity
@@ -20,6 +19,7 @@ import per.goweii.wanandroid.feature.book.adapter.BookAdapter
 import per.goweii.wanandroid.feature.book.viewmodel.BookUiEvent
 import per.goweii.wanandroid.feature.book.viewmodel.BookViewModel
 import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.renderPageState
 
 /**
  * 教程列表页（首页二楼，Kotlin + MVVM + BRVAH 4，完整保留上拉关闭二楼手势与封面网格样式）。
@@ -70,12 +70,7 @@ class BookFragment :
         val adapter = binding.rv.adapter as BookAdapter
         collectWhenStarted(viewModel.uiState) { state ->
             adapter.submitList(state.items)
-            when (state.viewState) {
-                PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msv)
-                PageViewState.LOADING -> MultiStateUtils.toLoading(binding.msv)
-                PageViewState.ERROR -> MultiStateUtils.toError(binding.msv, force = true)
-                PageViewState.EMPTY -> MultiStateUtils.toEmpty(binding.msv, force = true)
-            }
+            binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
