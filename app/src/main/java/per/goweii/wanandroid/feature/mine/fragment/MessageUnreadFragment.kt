@@ -10,7 +10,7 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.databinding.FragmentMessageUnreadBinding
+import per.goweii.wanandroid.databinding.FragmentMessageListBinding
 import per.goweii.wanandroid.feature.mine.adapter.MessageUnreadAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.MessageListUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.MessageListViewModel
@@ -22,7 +22,7 @@ import per.goweii.wanandroid.core.router.UrlOpenUtils
  * 新站内消息 Fragment（Kotlin + MVVM + BRVAH 4 + 本地刷新分页）。
  */
 class MessageUnreadFragment :
-    BaseBindingFragment<FragmentMessageUnreadBinding>(FragmentMessageUnreadBinding::inflate) {
+    BaseBindingFragment<FragmentMessageListBinding>(FragmentMessageListBinding::inflate) {
 
     private val viewModel by viewModels<MessageListViewModel> {
         viewModelFactory {
