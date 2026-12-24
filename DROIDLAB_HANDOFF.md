@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C、D 已完成；第三轮 3A 第一段已完成、第四轮 4A 已完成（见第 11 节）；3A 第二段、3B～3E 与 4B～4F 未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**第二轮 A、B、C、D 已完成；第三轮 3A 第一段、第四轮 4A～4F 已完成（见第 11 节）；3A 第二段与 3B～3E 未开始**。本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -400,7 +400,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第三轮 3A | 部分完成（2026-12-24） | 第 11 节；`bc60c44a`：HomeFragment actionBar 委托已拆；`initSecondFloor` 未拆 |
 | 第三轮 3B～3E | 待做 | 每个页面逐一拆职责 |
 | 第四轮 4A | 已完成（2026-12-24） | 第 11 节；`8224c8ea`：两页共用 `fragment_message_list.xml`；去最外层未做 |
-| 第四轮 4B～4F | 待做 | 其余同内容布局治理 |
+| 第四轮 4B～4F | 已完成（2026-12-24） | 第 11 节；`d62c6ead` / `d0065619` / `02d0eb01` / `46bb6a93` / `67506225` |
 | 第五轮 5A～5E | 待做 | 有测量依据的专项优化 |
 | 第六轮 6A～6F | 待做 | 全项目复核与交付 |
 
@@ -510,3 +510,12 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - `8224c8ea`：`fragment_message_readed.xml` 与 `fragment_message_unread.xml` 原为字节相同（`git diff --no-index` 无输出）；把前者 `git mv` 为 `fragment_message_list.xml`（内容未改，rename similarity 100%），删除后者；`MessageReadedFragment` / `MessageUnreadFragment` 的 Binding 改为 `FragmentMessageListBinding`（每文件仅 import + 泛型行 2 处）。保留两套 Adapter、已读/未读逻辑、点击与刷新、`StateView_Center` 及所有 ID / 属性。
 - 未做：4A 第二次评估“移除最外层 LinearLayout”（保留原层级）；未对已读/未读页做设备截图或切页 / 标已读 / 返回 / 刷新 / 加载更多走查（消息页需要登录；本轮用字节相同 + 编译/单测/设备套件验证）。
 - 验证：JVM 163 / 0 / 0；`compilePerDebugAndroidTestKotlin` 成功；全量 instrument `OK (16 tests)`（`build/quality-r2/4a-instrument.txt`）；`:app:assembleComDebug`、`:app:assembleGooglePlayDebug`、`:app:lintPerDebug` 成功（lint SARIF 443 条既有告警，未逐条分类）。
+
+### 4B～4F · 其余相同布局（2026-12-24）
+
+- 4B `d62c6ead`：`fragment_project_article` / `fragment_wx_article`（字节相同）→ `fragment_category_article_list.xml`；`ProjectArticleFragment` / `WxArticleFragment` Binding → `FragmentCategoryArticleListBinding`。知识体系布局未并入。
+- 4C `d0065619`：`fragment_collection_article` / `fragment_collection_link` → `fragment_collection_list.xml`；两个 Fragment → `FragmentCollectionListBinding`。
+- 4D `02d0eb01`：`rv_item_read_later` / `rv_item_read_record` → `rv_item_read_list.xml`；`ReadLaterAdapter` / `ReadRecordAdapter` → `RvItemReadListBinding`。
+- 4F `46bb6a93`：`activity_collection` / `activity_host_interrupt` / `activity_message` → `activity_tab_host.xml`；三个 Activity → `ActivityTabHostBinding`；`EdgeToEdgeLayoutTest` 的 `R.layout.activity_message` 改为 `R.layout.activity_tab_host`。
+- 4E `67506225`：`fragment_article_list.xml` 无 Binding 引用 / 无文本引用 → 删除；`fragment_knowledge_article` 保留独立。
+- 每组均只改布局文件归属与 Binding 类型（rename similarity 100%，`git diff` 每 Fragment 仅 import + 泛型 2 行；4D 的 Adapter 因 `RvItemReadLaterBinding` 文本换成 `RvItemReadListBinding` 约 10 行）。验证：JVM 163 / 0 / 0；`compilePerDebugAndroidTestKotlin`；重装后全量 instrument `OK (16 tests)`（`4b/c/d/f-instrument.txt`）；4B 后六张截图与基线一致（`4b-AFTER/`）。4E 只做编译 + 单测（删死资源）。未做 4A 去最外层 LinearLayout；未做 4B～4F 的人工设备截图 / 切页 / 返回走查；4F 安全区/状态/返回由 `EdgeToEdgeLayoutTest` 及全量套件间接覆盖。
