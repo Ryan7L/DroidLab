@@ -33,7 +33,7 @@ class CoilBlurTransformation(
         if (softwareInput !== input && blurred !== softwareInput) {
             softwareInput.recycle()
         }
-        return blurred ?: input
+        return blurred
     }
 
     override fun equals(other: Any?): Boolean =
