@@ -204,6 +204,7 @@ flowchart TD
   - ✅ **已去 Jetifier 并启用 nonTransitiveRClass**：`gradle.properties` 删除 `android.enableJetifier=true`、`android.nonTransitiveRClass=true`；移除无引用的 `PhotoView`/`KeyboardCompat` 依赖；将 `PercentImageView`（Kotlin）与 `CropImageView`（Java，support 导入换 androidx）移植到 `ui.widget` + 新增 `attrs_image_views.xml`，替换 11 个布局的 FQCN；flexbox 由 `com.google.android:flexbox:1.0.0` 升级为 `com.google.android.flexbox:flexbox:3.0.0`；`R.attr.colorPrimary`/`colorOnPrimary` 等库属性引用改为 `androidx.appcompat.R` / `com.google.android.material.R`（含 SkinTest）；依赖树已无 `com.android.support`，112 单测全绿 + androidTest 编译通过。
 - [ ] **Step 6.4 补齐核心单元测试**
   - 使用已配置的 `junit`、`robolectric`、`kotlinx-coroutines-test`、`turbine` 为 `Repository`、`AuthManager`、`AppEventBus` 与核心 `ViewModel` 补齐本地 JVM 单测。
+  - ✅ 第一批（+20 用例，112 → 132 全绿）：`FlowEventBusTest`（observe 子类型过滤、tryPost 投递 / 无订阅者不重放、粘性事件按类型隔离 / removeSticky / clearAllSticky、subscriberCount）、`AuthManagerTest`（登录 trim 与密码脱敏 + AuthStateChanged、输入校验、断网 logout 仍清本地会话并执行 cleaners、handleAuthExpired 幂等 + 一次性跳转标记、refreshUserInfo -1001 清理）、`ArticleRepositoryTest`（收藏 / 取消收藏 / 分享 / 网址收藏事件、失败不误发事件、getSquareArticles DTO→Domain 映射）。
 
 ---
 
