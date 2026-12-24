@@ -2,24 +2,16 @@ package per.goweii.wanandroid.feature.home.fragment
 
 import android.animation.Animator
 import android.animation.ObjectAnimator
-import android.graphics.Bitmap
-import android.graphics.Color
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.activity.OnBackPressedCallback
-import androidx.core.view.doOnLayout
 import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
-import coil3.load
-import coil3.request.allowHardware
-import coil3.request.transformations
 import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
@@ -30,21 +22,17 @@ import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.core.image.CoilBlurTransformation
-import per.goweii.wanandroid.core.image.CoilImageLoaderHelper
 import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.changingColor
-import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.databinding.FragmentHomeBinding
 import per.goweii.wanandroid.feature.book.fragment.BookFragment
 import per.goweii.wanandroid.feature.home.activity.SearchActivity
 import per.goweii.wanandroid.feature.home.adapter.HomeBannerHeaderAdapter
+import per.goweii.wanandroid.feature.home.delegate.HomeActionBarDelegate
 import per.goweii.wanandroid.feature.home.viewmodel.HomeUiEvent
 import per.goweii.wanandroid.feature.home.viewmodel.HomeViewModel
 import per.goweii.wanandroid.feature.main.activity.ScanActivity
@@ -84,12 +72,12 @@ class HomeFragment :
     private var abcAnim: Animator? = null
     private val main get() = parentFragment as? MainFragment
     private var enteringSecondFloor = false
-    private var backgroundVersion = 0
-    private var headerDarkIcons: Boolean? = null
+    private var actionBar: HomeActionBarDelegate? = null
     val darkStatusIcons: Boolean?
-        get() = if (view == null || binding.dl.isClosed()) null else headerDarkIcons
+        get() = if (view == null || binding.dl.isClosed()) null else actionBar?.darkStatusIcons
 
     override fun initView(savedInstanceState: Bundle?) {
+        actionBar = HomeActionBarDelegate(this, binding) { main?.updateStatusIcons() }
         binding.abc.rightView.setOnClickListener {
             SearchActivity.start(requireContext())
         }
@@ -352,7 +340,7 @@ class HomeFragment :
                     bannerAdapter.setAutoPlay(event.enabled && binding.dl.isOpened())
                 }
 
-                is AppEvent.HomeActionBarConfig -> updateActionBarByConfig(event)
+                is AppEvent.HomeActionBarConfig -> actionBar?.updateByConfig(event)
                 else -> Unit
             }
         }
@@ -361,7 +349,7 @@ class HomeFragment :
     override fun loadData() {
         val config = ConfigUtils.getInstance().config
         if (config.isEnableAtNow) {
-            updateActionBarByConfig(
+            actionBar?.updateByConfig(
                 AppEvent.HomeActionBarConfig(
                     homeTitle = config.homeTitle,
                     actionBarBgColor = config.actionBarBgColor,
@@ -371,7 +359,7 @@ class HomeFragment :
                 ),
             )
         } else {
-            updateActionBarByConfig(AppEvent.HomeActionBarConfig())
+            actionBar?.updateByConfig(AppEvent.HomeActionBarConfig())
         }
         viewModel.loadInitialIfNeeded()
     }
@@ -402,7 +390,8 @@ class HomeFragment :
     }
 
     override fun onDestroyView() {
-        backgroundVersion++
+        actionBar?.invalidateBackground()
+        actionBar = null
         enteringSecondFloor = false
         abcAnim?.cancel()
         abcAnim = null
@@ -411,91 +400,6 @@ class HomeFragment :
         articleAdapter = null
         binding.rv.adapter = null
         super.onDestroyView()
-    }
-
-    private fun updateActionBarByConfig(config: AppEvent.HomeActionBarConfig) {
-        if (config.homeTitle == null) {
-            binding.abc.titleView.setText(R.string.homepage)
-        } else {
-            binding.abc.titleView.text = config.homeTitle
-        }
-        val version = ++backgroundVersion
-        setHeaderContentColor(binding.abc.themeColor(R.attr.colorHeaderContent))
-        changeActionBarBgColor(config.actionBarBgColor)
-        if (!config.actionBarBgImageUrl.isNullOrEmpty()) {
-            CoilImageLoaderHelper.loadBitmap(
-                context = requireContext(),
-                data = config.actionBarBgImageUrl,
-                allowHardware = false,
-                onSuccess = { bitmap: Bitmap ->
-                    if (view != null && version == backgroundVersion) {
-                        binding.topBar.background = BitmapDrawable(resources, bitmap)
-                        binding.topBar.doOnLayout { bar ->
-                            if (version != backgroundVersion || view == null) return@doOnLayout
-                            // BitmapDrawable 填满整个顶栏，采样状态栏所在的图像区域。
-                            val y = (bitmap.height * bar.paddingTop / (2 * bar.height.coerceAtLeast(1))).coerceIn(0, bitmap.height - 1)
-                            val lightSamples = (0 until 16).count { index ->
-                                EdgeToEdgeUtils.isLight(bitmap.getPixel(bitmap.width * (2 * index + 1) / 32, y))
-                            }
-                            headerDarkIcons = lightSamples >= 8
-                            main?.updateStatusIcons()
-                        }
-                    }
-                },
-            )
-        }
-        if (!config.secondFloorBgImageUrl.isNullOrEmpty()) {
-            binding.ivSecondFloorBackground.load(config.secondFloorBgImageUrl) {
-                allowHardware(false)
-                transformations(CoilBlurTransformation(config.secondFloorBgImageBlurPercent))
-            }
-        } else {
-            setSecondFloorDefBgColor()
-        }
-    }
-
-    private fun changeActionBarBgColor(colorStr: String?) {
-        if (!colorStr.isNullOrEmpty()) {
-            try {
-                val color = Color.parseColor(colorStr)
-                binding.topBar.setBackgroundColor(color)
-                headerDarkIcons = EdgeToEdgeUtils.isLight(color)
-                main?.updateStatusIcons()
-                changeActionBarMode(isColorLight(color))
-                return
-            } catch (_: IllegalArgumentException) {
-            }
-        }
-        binding.topBar.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
-        headerDarkIcons = null
-        main?.updateStatusIcons()
-    }
-
-    private fun setSecondFloorDefBgColor() {
-        val base = binding.ivSecondFloorBackground.themeColor(androidx.appcompat.R.attr.colorPrimary)
-        val darkened = base.changingColor(Color.BLACK, 0.5f)
-        binding.ivSecondFloorBackground.setImageDrawable(ColorDrawable(darkened))
-    }
-
-    private fun isColorLight(color: Int): Boolean {
-        val ctx = context
-        if (ctx != null && ThemeModeManager.isDarkMode(ctx)) {
-            return androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.1f
-        }
-        return EdgeToEdgeUtils.isLight(color)
-    }
-
-    private fun setHeaderContentColor(color: Int) {
-        binding.abc.titleView.setTextColor(color)
-        binding.abc.leftView.setTextColor(color)
-        binding.abc.rightView.setTextColor(color)
-        binding.abc.setRightIconTint(color)
-        binding.abc.setLeftIconTint(color)
-    }
-
-    private fun changeActionBarMode(darkIcon: Boolean) {
-        val attr = if (darkIcon) R.attr.colorIconDark else R.attr.colorIconLight
-        setHeaderContentColor(binding.abc.themeColor(attr))
     }
 
     companion object {
