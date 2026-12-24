@@ -175,7 +175,7 @@ class AboutActivity :
 
     @SuppressLint("DefaultLocale")
     private fun showShareDialog(data: AppVersionDto) {
-        CardShareDialog(this, R.layout.layout_app_qrcode_share) { view ->
+        CardShareDialog.show(this, R.layout.layout_app_qrcode_share) { view ->
             val tvName = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_name)
             val tvVersion = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_version)
             val ivQrcode = view.findViewById<ImageView>(R.id.layout_app_qrcode_share_iv_qrcode)
@@ -186,7 +186,7 @@ class AboutActivity :
                 { bitmap -> ivQrcode.setImageBitmap(bitmap) },
                 { },
             )
-        }.show()
+        }
     }
 
     private fun showLoadingDialog() {

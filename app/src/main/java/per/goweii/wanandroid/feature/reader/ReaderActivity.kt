@@ -605,14 +605,14 @@ class ReaderActivity :
             val covers = currentDoc.imageUrls.take(6)
             val title = viewModel.resolvedTitle()
             val desc = currentDoc.plainText.trim().take(120)
-            ArticleShareDialog(this, covers, title, desc, viewModel.resolvedUrl()).show()
+            ArticleShareDialog.show(this, covers, title, desc, viewModel.resolvedUrl())
             return
         }
         val url = viewModel.resolvedUrl()
         val fallbackTitle = viewModel.resolvedTitle()
         val webView = pageHost?.webView
         if (webView == null) {
-            ArticleShareDialog(this, emptyList(), fallbackTitle, "", url).show()
+            ArticleShareDialog.show(this, emptyList(), fallbackTitle, "", url)
             return
         }
         webView.evaluateJavascript(JS_EXTRACT_SHARE_INFO) { raw ->
@@ -631,7 +631,7 @@ class ReaderActivity :
                     if (src.isNotBlank()) covers += src
                 }
             }
-            ArticleShareDialog(this, covers, title, desc, url).show()
+            ArticleShareDialog.show(this, covers, title, desc, url)
         }
     }
 

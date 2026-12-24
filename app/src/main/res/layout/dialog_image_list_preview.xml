@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     tools:background="#000000">
 
-    <per.goweii.anylayer.widget.SwipeLayout
+    <FrameLayout
         android:id="@+id/dialog_image_list_preview_dl"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -16,7 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-    </per.goweii.anylayer.widget.SwipeLayout>
+    </FrameLayout>
 
     <per.goweii.wanandroid.core.ui.widget.TopBarLayout
         android:id="@+id/top_bar"

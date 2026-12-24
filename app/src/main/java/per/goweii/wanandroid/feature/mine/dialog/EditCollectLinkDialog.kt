@@ -1,72 +1,80 @@
 package per.goweii.wanandroid.feature.mine.dialog
 
 import android.content.Context
-import android.view.Gravity
+import android.os.Bundle
 import android.view.View
-import android.widget.EditText
-import per.goweii.anylayer.AnyLayer
-import per.goweii.anylayer.Layer
-import per.goweii.anylayer.widget.SwipeLayout
+import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
 import per.goweii.refactory.domain.model.wan.CollectWebsiteModel
-import per.goweii.wanandroid.R
+import per.goweii.refactory.ext.showSafely
 import per.goweii.wanandroid.core.util.EditTextUtils
 import per.goweii.wanandroid.core.util.InputMethodUtils
+import per.goweii.wanandroid.databinding.DialogEditCollectLinkBinding
 
 /**
- * 编辑收藏网址底部弹窗（完整保留 `dialog_edit_collect_link.xml` 样式与软键盘适配）。
+ * 编辑收藏网址底部弹层（[BaseBindingBottomSheetDialogFragment]，联合系统导航栏与软键盘安全区避让）。
  */
-object EditCollectLinkDialog {
-
-    fun show(
-        context: Context,
-        data: CollectWebsiteModel,
-        onConfirm: (name: String, link: String) -> Unit,
+class EditCollectLinkDialog :
+    BaseBindingBottomSheetDialogFragment<DialogEditCollectLinkBinding>(
+        DialogEditCollectLinkBinding::inflate,
     ) {
-        AnyLayer.dialog(context)
-            .setContentView(R.layout.dialog_edit_collect_link)
-            .setSwipeDismiss(SwipeLayout.Direction.BOTTOM)
-            .addSoftInputCompat(true, R.id.dialog_edit_collect_link_et_title)
-            .addSoftInputCompat(true, R.id.dialog_edit_collect_link_et_link)
-            .setBackgroundDimDefault()
-            .setCancelableOnClickKeyBack(true)
-            .setCancelableOnTouchOutside(true)
-            .setGravity(Gravity.BOTTOM)
-            .addOnBindDataListener { layer ->
-                val etTitle = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_title)
-                val etLink = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_link)
-                EditTextUtils.setTextWithSelection(etTitle, data.name)
-                EditTextUtils.setTextWithSelection(etLink, data.link)
-            }
-            .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                override fun onShow(layer: Layer) {
-                    val etTitle = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_title)
-                    val etLink = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_link)
-                    val listener = View.OnFocusChangeListener { _, _ ->
-                        if (!etTitle.isFocused && !etLink.isFocused) {
-                            InputMethodUtils.hide(etTitle)
-                            InputMethodUtils.hide(etLink)
-                        }
-                    }
-                    etTitle.onFocusChangeListener = listener
-                    etLink.onFocusChangeListener = listener
-                }
 
-                override fun onDismiss(layer: Layer) {
-                    val etTitle = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_title)
-                    val etLink = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_link)
-                    InputMethodUtils.hide(etTitle)
-                    InputMethodUtils.hide(etLink)
+    override val adjustForIme: Boolean = true
+
+    private var onConfirm: ((name: String, link: String) -> Unit)? = null
+
+    override fun initView(savedInstanceState: Bundle?) {
+        val args = arguments
+        val initialName = args?.getString(ARG_NAME).orEmpty()
+        val initialLink = args?.getString(ARG_LINK).orEmpty()
+
+        EditTextUtils.setTextWithSelection(binding.dialogEditCollectLinkEtTitle, initialName)
+        EditTextUtils.setTextWithSelection(binding.dialogEditCollectLinkEtLink, initialLink)
+
+        val focusListener = View.OnFocusChangeListener { _, _ ->
+            if (!binding.dialogEditCollectLinkEtTitle.isFocused &&
+                !binding.dialogEditCollectLinkEtLink.isFocused
+            ) {
+                InputMethodUtils.hide(binding.dialogEditCollectLinkEtTitle)
+                InputMethodUtils.hide(binding.dialogEditCollectLinkEtLink)
+            }
+        }
+        binding.dialogEditCollectLinkEtTitle.onFocusChangeListener = focusListener
+        binding.dialogEditCollectLinkEtLink.onFocusChangeListener = focusListener
+
+        binding.dialogEditCollectLinkTvNo.setOnClickListener {
+            dismissAllowingStateLoss()
+        }
+        binding.dialogEditCollectLinkTvYes.setOnClickListener {
+            val title = binding.dialogEditCollectLinkEtTitle.text.toString()
+            val link = binding.dialogEditCollectLinkEtLink.text.toString()
+            dismissAllowingStateLoss()
+            onConfirm?.invoke(title, link)
+        }
+    }
+
+    override fun onDestroyView() {
+        InputMethodUtils.hide(binding.dialogEditCollectLinkEtTitle)
+        InputMethodUtils.hide(binding.dialogEditCollectLinkEtLink)
+        super.onDestroyView()
+    }
+
+    companion object {
+        private const val TAG = "EditCollectLinkDialog"
+        private const val ARG_NAME = "arg_name"
+        private const val ARG_LINK = "arg_link"
+
+        fun show(
+            context: Context,
+            data: CollectWebsiteModel,
+            onConfirm: (name: String, link: String) -> Unit,
+        ) {
+            EditCollectLinkDialog().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_NAME, data.name)
+                    putString(ARG_LINK, data.link)
                 }
-            })
-            .addOnClickToDismissListener(R.id.dialog_edit_collect_link_tv_no)
-            .addOnClickToDismissListener(
-                { layer, _ ->
-                    val etTitle = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_title)
-                    val etLink = layer.requireView<EditText>(R.id.dialog_edit_collect_link_et_link)
-                    onConfirm(etTitle.text.toString(), etLink.text.toString())
-                },
-                R.id.dialog_edit_collect_link_tv_yes,
-            )
-            .show()
+                this.onConfirm = onConfirm
+            }.showSafely(context, TAG)
+        }
     }
 }

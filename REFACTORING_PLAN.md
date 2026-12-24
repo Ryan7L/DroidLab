@@ -183,7 +183,7 @@ flowchart TD
   - 将 `per.goweii.refactory.*` 与保留的 `per.goweii.wanandroid.*` 统一收口到单一包层级。
   - 清理源码弃用警告（`kotlinx.android.parcel` → `kotlinx.parcelize`、`overridePendingTransition` 等），整理 D 类稳定工具类为简洁 Kotlin 扩展。
 - [ ] **Step 6.3 老旧 UI 库治理、全面边到边与去 Jetifier（可选进阶，适配 AGP 10）**
-  - 已将标题栏迁移到 `TitleBar 11.0` 和自定义布局。继续评估 `Banner 1.4.10` → ViewPager2 / Banner 2、`SwipeLayout`、`MultiStateView`、`SwipeBack`（→ Predictive Back）、`AnyLayer`（→ Material 3 Dialog/BottomSheet）。
+  - 已将标题栏迁移到 `TitleBar 11.0` 和自定义布局，并**彻底移除 `AnyLayer` 依赖**：全部底部/全屏/居中弹窗迁移至 `BaseBindingBottomSheetDialogFragment` / `BaseBindingDialogFragment`，Popup/顶部通知改用原生 `PopupWindow` 与窗口浮层，`ToastMaker` 改用前台栈顶浮层 + 原生 Toast 回退，自研 `MaxSizeFrameLayout` 替换 XML 控件。继续评估 `Banner 1.4.10` → ViewPager2 / Banner 2、`SwipeLayout`、`MultiStateView`、`SwipeBack`（→ Predictive Back）。
   - 目标：关闭 `gradle.properties` 中的 `android.enableJetifier=true` 与 `android.nonTransitiveRClass=false`。
 - [ ] **Step 6.4 补齐核心单元测试**
   - 使用已配置的 `junit`、`robolectric`、`kotlinx-coroutines-test`、`turbine` 为 `Repository`、`AuthManager`、`AppEventBus` 与核心 `ViewModel` 补齐本地 JVM 单测。

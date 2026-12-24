@@ -36,7 +36,6 @@ xxPermissions = "28.3"
 
 # UI & Widgets
 bravh4 = "4.4.2"
-anyLayer = "5.0.0-alpha02"
 titleBar = "11.0"
 percentImageView = "1.0.2"
 roundedimageview = "2.3.0"
@@ -121,7 +120,6 @@ xxpermissions = { module = "com.github.getActivity:XXPermissions", version.ref =
 
 # UI & Widgets
 bravh4 = { module = "io.github.cymchad:BaseRecyclerViewAdapterHelper4", version.ref = "bravh4" }
-any-layer = { module = "com.github.goweii:AnyLayer", version.ref = "anyLayer" }
 title-bar = { module = "com.github.getActivity:TitleBar", version.ref = "titleBar" }
 percent-image-view = { module = "com.github.goweii:PercentImageView", version.ref = "percentImageView" }
 roundedimageview = { module = "com.makeramen:roundedimageview", version.ref = "roundedimageview" }

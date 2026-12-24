@@ -4,14 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.viewpager.widget.ViewPager
-import per.goweii.anylayer.Layer
-import per.goweii.anylayer.notification.NotificationLayer
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.data.remote.dto.developer.AdvertDto
 import per.goweii.refactory.data.remote.dto.developer.AppVersionDto
@@ -75,6 +77,7 @@ open class MainActivity :
     private lateinit var pagerAdapter: FixedFragmentPagerAdapter
     private var copiedLinkDialog: CopiedLinkDialog? = null
     private var passwordDialog: PasswordDialog? = null
+    private var readLaterBannerView: View? = null
     private val predefinedTaskQueen = PredefinedTaskQueen()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -171,6 +174,9 @@ open class MainActivity :
     }
 
     override fun onDestroy() {
+        copiedLinkDialog?.dismiss()
+        copiedLinkDialog = null
+        dismissReadLaterBanner()
         super.onDestroy()
         if (isFinishing && !LauncherIconManager.installationPending) {
             LauncherIconManager.update(applicationContext, SkinManager.current())
@@ -356,18 +362,15 @@ open class MainActivity :
             return
         }
         predefinedTaskQueen.get(TASK_ADVERT).runnable { completion ->
-            AdvertDialog(this)
-                .setAdvertBean(advertBean)
-                .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                    override fun onShow(layer: Layer) {
-                        ADUtils.getInstance().setAdShown()
-                    }
-
-                    override fun onDismiss(layer: Layer) {
-                        completion.complete()
-                    }
-                })
-                .show()
+            val shown = AdvertDialog.show(
+                context = this,
+                advertBean = advertBean,
+                onShow = { ADUtils.getInstance().setAdShown() },
+                onDismiss = { completion.complete() },
+            )
+            if (!shown) {
+                completion.complete()
+            }
         }
     }
 
@@ -381,27 +384,86 @@ open class MainActivity :
                 completion.complete()
                 return@runnable
             }
-            NotificationLayer(this)
-                .setContentView(R.layout.dialog_read_later_notification)
-                .addOnBindDataListener { layer ->
-                    val child = layer.requireView<View>(R.id.dialog_read_later_notification)
-                    child.applySystemBarsPadding(top = true, left = true, right = true)
-                    layer.requireView<TextView>(R.id.dialog_read_later_notification_tv_title).text =
-                        getString(R.string.read_on_or_not)
-                    layer.requireView<TextView>(R.id.dialog_read_later_notification_tv_desc).text =
-                        readLaterModel.title
-                }
-                .addOnClickToDismissListener({ _, _ ->
-                    UrlOpenUtils.with(readLaterModel.link).open(this)
-                }, R.id.dialog_read_later_notification_ll_content)
-                .addOnDismissListener(object : Layer.OnDismissListener {
-                    override fun onPreDismiss(layer: Layer) = Unit
-                    override fun onPostDismiss(layer: Layer) {
-                        completion.complete()
-                    }
-                })
-                .show()
+            showReadLaterBanner(readLaterModel) {
+                completion.complete()
+            }
         }
+    }
+
+    private fun showReadLaterBanner(
+        readLaterModel: ReadLaterModel,
+        onDismiss: () -> Unit,
+    ) {
+        val decorView = window?.decorView as? FrameLayout
+        if (decorView == null || isFinishing || isDestroyed) {
+            onDismiss()
+            return
+        }
+        dismissReadLaterBanner()
+
+        val banner = LayoutInflater.from(this)
+            .inflate(R.layout.dialog_read_later_notification, decorView, false)
+        banner.applySystemBarsPadding(top = true, left = true, right = true)
+        banner.findViewById<TextView>(R.id.dialog_read_later_notification_tv_title).text =
+            getString(R.string.read_on_or_not)
+        banner.findViewById<TextView>(R.id.dialog_read_later_notification_tv_desc).text =
+            readLaterModel.title
+
+        var finished = false
+        val autoDismissRunnable = Runnable {
+            if (!finished) {
+                finished = true
+                banner.animate()
+                    .translationY(-banner.height.toFloat().coerceAtLeast(200f))
+                    .alpha(0f)
+                    .setDuration(220L)
+                    .withEndAction {
+                        (banner.parent as? ViewGroup)?.removeView(banner)
+                        if (readLaterBannerView === banner) {
+                            readLaterBannerView = null
+                        }
+                        onDismiss()
+                    }
+                    .start()
+            }
+        }
+
+        banner.findViewById<View>(R.id.dialog_read_later_notification_ll_content).setOnClickListener {
+            banner.removeCallbacks(autoDismissRunnable)
+            if (!finished) {
+                finished = true
+                (banner.parent as? ViewGroup)?.removeView(banner)
+                if (readLaterBannerView === banner) {
+                    readLaterBannerView = null
+                }
+                UrlOpenUtils.with(readLaterModel.link).open(this)
+                onDismiss()
+            }
+        }
+
+        val lp = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+        )
+        banner.alpha = 0f
+        banner.translationY = -120f
+        decorView.addView(banner, lp)
+        readLaterBannerView = banner
+        banner.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .setDuration(260L)
+            .start()
+        banner.postDelayed(autoDismissRunnable, 4000L)
+    }
+
+    private fun dismissReadLaterBanner() {
+        readLaterBannerView?.let { banner ->
+            banner.animate().cancel()
+            (banner.parent as? ViewGroup)?.removeView(banner)
+        }
+        readLaterBannerView = null
     }
 
     private fun showCopiedLinkDialog(link: String) {
@@ -417,46 +479,43 @@ open class MainActivity :
             val task = predefinedTaskQueen.get(TASK_COPIED_LINK)
             if (!task.isCompleted) {
                 task.runnable { completion ->
-                    dialog.addOnDismissListener(object : Layer.OnDismissListener {
-                        override fun onPreDismiss(layer: Layer) = Unit
-                        override fun onPostDismiss(layer: Layer) {
-                            completion.complete()
-                        }
-                    })
+                    dialog.setOnDismissListener {
+                        copiedLinkDialog = null
+                        completion.complete()
+                    }
                     dialog.show()
                 }
                 return
             }
         }
+        dialog.setOnDismissListener { copiedLinkDialog = null }
         dialog.show()
     }
 
     private fun showWanPwdDialog(parser: WanPwdParser) {
         val current = passwordDialog
         if (current != null && parser != current.password) {
-            current.dismiss()
+            current.dismissAllowingStateLoss()
             passwordDialog = null
-        }
-        val dialog = passwordDialog ?: PasswordDialog(this, parser).also {
-            passwordDialog = it
         }
         if (!predefinedTaskQueen.isCompleted) {
             val task = predefinedTaskQueen.get(TASK_WAN_PWD)
             if (!task.isCompleted) {
                 task.runnable { completion ->
-                    dialog.addOnDismissListener(object : Layer.OnDismissListener {
-                        override fun onPreDismiss(layer: Layer) = Unit
-                        override fun onPostDismiss(layer: Layer) {
-                            passwordDialog = null
-                            completion.complete()
-                        }
-                    })
-                    dialog.show()
+                    passwordDialog = PasswordDialog.show(this, parser) {
+                        passwordDialog = null
+                        completion.complete()
+                    }
+                    if (passwordDialog == null) {
+                        completion.complete()
+                    }
                 }
                 return
             }
         }
-        dialog.show()
+        passwordDialog = PasswordDialog.show(this, parser) {
+            passwordDialog = null
+        }
     }
 
     private fun AdvertDto.toLegacyAdvertBean(): AdvertBean = AdvertBean().apply {

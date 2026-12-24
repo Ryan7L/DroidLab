@@ -1,18 +1,15 @@
 package per.goweii.wanandroid.feature.mine.dialog
 
 import android.content.Context
-import android.view.Gravity
+import android.os.Bundle
 import android.view.View
-import android.widget.EditText
-import android.widget.TextView
-import per.goweii.anylayer.AnyLayer
-import per.goweii.anylayer.Layer
-import per.goweii.anylayer.widget.SwipeLayout
-import per.goweii.wanandroid.R
+import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.refactory.ext.showSafely
 import per.goweii.wanandroid.core.util.InputMethodUtils
+import per.goweii.wanandroid.databinding.DialogInfoEditBinding
 
 /**
- * 通用单/多行文本输入底部弹窗（用于 AI API Key 等配置编辑）。
+ * 通用单/多行文本输入底部弹层构建器（底层基于 [InfoEditDialogFragment]，用于 AI API Key 等配置编辑）。
  */
 class InfoEditDialog private constructor(
     private val context: Context,
@@ -31,51 +28,70 @@ class InfoEditDialog private constructor(
     fun lines(lines: Int): InfoEditDialog = apply { this.lines = lines }
 
     fun show(onConfirm: (String) -> Unit) {
-        AnyLayer.dialog(context)
-            .setContentView(R.layout.dialog_info_edit)
-            .setSwipeDismiss(SwipeLayout.Direction.BOTTOM)
-            .addSoftInputCompat(true)
-            .setBackgroundDimDefault()
-            .setCancelableOnClickKeyBack(true)
-            .setCancelableOnTouchOutside(true)
-            .setGravity(Gravity.BOTTOM)
-            .addOnBindDataListener { layer ->
-                if (!title.isNullOrEmpty()) {
-                    layer.requireView<TextView>(R.id.dialog_info_edit_tv_title).text = title
-                }
-                val etInput = layer.requireView<EditText>(R.id.dialog_info_edit_et_input)
-                if (lines > 0) {
-                    etInput.setLines(lines)
-                }
-                if (!hint.isNullOrEmpty() || !text.isNullOrEmpty()) {
-                    etInput.setText(text)
-                    etInput.hint = hint
+        InfoEditDialogFragment().apply {
+            arguments = Bundle().apply {
+                putString(ARG_TITLE, title)
+                putString(ARG_HINT, hint)
+                putString(ARG_TEXT, text)
+                putInt(ARG_LINES, lines)
+            }
+            this.onConfirm = onConfirm
+        }.showSafely(context, TAG)
+    }
+
+    class InfoEditDialogFragment :
+        BaseBindingBottomSheetDialogFragment<DialogInfoEditBinding>(DialogInfoEditBinding::inflate) {
+
+        override val adjustForIme: Boolean = true
+
+        internal var onConfirm: ((String) -> Unit)? = null
+
+        override fun initView(savedInstanceState: Bundle?) {
+            val args = arguments
+            val title = args?.getString(ARG_TITLE)
+            val hint = args?.getString(ARG_HINT)
+            val text = args?.getString(ARG_TEXT)
+            val lines = args?.getInt(ARG_LINES, 1) ?: 1
+
+            if (!title.isNullOrEmpty()) {
+                binding.dialogInfoEditTvTitle.text = title
+            }
+            if (lines > 0) {
+                binding.dialogInfoEditEtInput.setLines(lines)
+            }
+            if (!hint.isNullOrEmpty() || !text.isNullOrEmpty()) {
+                binding.dialogInfoEditEtInput.setText(text)
+                binding.dialogInfoEditEtInput.hint = hint
+            }
+
+            binding.dialogInfoEditEtInput.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+                if (!hasFocus) {
+                    InputMethodUtils.hide(binding.dialogInfoEditEtInput)
                 }
             }
-            .addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                override fun onShow(layer: Layer) {
-                    val etInput = layer.requireView<EditText>(R.id.dialog_info_edit_et_input)
-                    etInput.onFocusChangeListener = View.OnFocusChangeListener { _, _ ->
-                        if (!etInput.isFocused) {
-                            InputMethodUtils.hide(etInput)
-                        }
-                    }
-                }
+            binding.dialogInfoEditTvNo.setOnClickListener {
+                dismissAllowingStateLoss()
+            }
+            binding.dialogInfoEditTvYes.setOnClickListener {
+                val input = binding.dialogInfoEditEtInput.text.toString()
+                dismissAllowingStateLoss()
+                onConfirm?.invoke(input)
+            }
+        }
 
-                override fun onDismiss(layer: Layer) {
-                    val etInput = layer.requireView<EditText>(R.id.dialog_info_edit_et_input)
-                    InputMethodUtils.hide(etInput)
-                }
-            })
-            .addOnClickToDismissListener(R.id.dialog_info_edit_tv_no)
-            .addOnClickToDismissListener({ layer, _ ->
-                val etInput = layer.requireView<EditText>(R.id.dialog_info_edit_et_input)
-                onConfirm(etInput.text.toString())
-            }, R.id.dialog_info_edit_tv_yes)
-            .show()
+        override fun onDestroyView() {
+            InputMethodUtils.hide(binding.dialogInfoEditEtInput)
+            super.onDestroyView()
+        }
     }
 
     companion object {
+        private const val TAG = "InfoEditDialogFragment"
+        private const val ARG_TITLE = "arg_title"
+        private const val ARG_HINT = "arg_hint"
+        private const val ARG_TEXT = "arg_text"
+        private const val ARG_LINES = "arg_lines"
+
         fun with(context: Context): InfoEditDialog = InfoEditDialog(context)
     }
 }

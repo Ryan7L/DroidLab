@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     tools:background="#000000">
 
-    <per.goweii.anylayer.widget.SwipeLayout
+    <FrameLayout
         android:id="@+id/dialog_image_preview_dl"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -34,7 +34,7 @@
 
         </per.goweii.wanandroid.widget.ImagePreviewContainer>
 
-    </per.goweii.anylayer.widget.SwipeLayout>
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/dialog_image_preview_ll_bar"

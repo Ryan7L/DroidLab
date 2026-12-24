@@ -1,123 +1,89 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import android.animation.Animator
-import android.animation.AnimatorSet
 import android.annotation.SuppressLint
 import android.content.Context
-import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.os.Bundle
 import coil3.dispose
 import coil3.load
 import coil3.request.allowHardware
 import coil3.request.error
 import coil3.request.placeholder
 import coil3.request.transformations
-import per.goweii.anylayer.dialog.DialogLayer
-import per.goweii.anylayer.utils.AnimatorHelper
-import per.goweii.anylayer.widget.SwipeLayout
+import per.goweii.refactory.base.BaseBindingDialogFragment
 import per.goweii.refactory.ext.applySystemBarsPadding
+import per.goweii.refactory.ext.showSafely
 import per.goweii.refactory.image.CoilScaleDownTransformation
 import per.goweii.refactory.image.ImageProgressInterceptor
 import per.goweii.refactory.image.ImageProgressListener
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.util.ext.gone
 import per.goweii.wanandroid.core.util.ext.visible
+import per.goweii.wanandroid.databinding.DialogImagePreviewBinding
 import per.goweii.wanandroid.widget.ImagePreviewView
 
 /**
- * 单图预览弹窗（基于 Coil 3 + [ImageProgressInterceptor] + [CoilScaleDownTransformation]，
- * 强制 `allowHardware(false)` 保证长按菜单保存相册与识别二维码安全读取像素）。
+ * 单图全屏预览弹窗（基于 [BaseBindingDialogFragment] + Coil 3 + [ImageProgressInterceptor] +
+ * [CoilScaleDownTransformation]，完整适配全屏 Edge-to-Edge 与浅色系统栏图标）。
  */
-class ImagePreviewDialog(
-    context: Context,
-    private val imageUrl: String,
-) : DialogLayer(context) {
+class ImagePreviewDialog :
+    BaseBindingDialogFragment<DialogImagePreviewBinding>(DialogImagePreviewBinding::inflate) {
 
+    override val fullScreenEdgeToEdge: Boolean = true
+    override val dimAmount: Float = 1f
+    override val darkBackgroundScrim: Boolean = true
+
+    private var imageUrl: String = ""
     private var imageMenuDialog: ImageMenuDialog? = null
     private var progressListener: ImageProgressListener? = null
 
-    init {
-        setBackgroundDimAmount(1f)
-        setInterceptKeyEvent(true)
-        setCancelableOnClickKeyBack(true)
-        setContentView(R.layout.dialog_image_preview)
-        setContentAnimator(object : AnimatorCreator {
-            override fun createInAnimator(target: View): Animator {
-                val llBar = requireView<LinearLayout>(R.id.dialog_image_preview_ll_bar)
-                val dl = requireView<SwipeLayout>(R.id.dialog_image_preview_dl)
-                return AnimatorSet().apply {
-                    playTogether(
-                        AnimatorHelper.createTopInAnim(llBar),
-                        AnimatorHelper.createZoomAlphaInAnim(dl),
-                    )
-                }
-            }
-
-            override fun createOutAnimator(target: View): Animator {
-                val llBar = requireView<LinearLayout>(R.id.dialog_image_preview_ll_bar)
-                val dl = requireView<SwipeLayout>(R.id.dialog_image_preview_dl)
-                return AnimatorSet().apply {
-                    playTogether(
-                        AnimatorHelper.createTopOutAnim(llBar),
-                        AnimatorHelper.createZoomAlphaOutAnim(dl),
-                    )
-                }
-            }
-        })
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        imageUrl = arguments?.getString(ARG_IMAGE_URL).orEmpty()
+        if (imageUrl.isBlank()) {
+            dismissAllowingStateLoss()
+        }
     }
 
-    private val llBar by lazy { requireView<LinearLayout>(R.id.dialog_image_preview_ll_bar) }
-    private val ivClose by lazy { requireView<ImageView>(R.id.dialog_image_preview_iv_close) }
-    private val ipv by lazy { requireView<ImagePreviewView>(R.id.dialog_image_preview_pv) }
-    private val dl by lazy { requireView<SwipeLayout>(R.id.dialog_image_preview_dl) }
-    private val tvTip by lazy { requireView<TextView>(R.id.dialog_image_preview_tv_tip) }
+    override fun applyInsets() {
+        binding.dialogImagePreviewLlBar.applySystemBarsPadding(left = true, top = true, right = true)
+        binding.dialogImagePreviewTvTip.applySystemBarsPadding(left = true, right = true, bottom = true)
+    }
 
     @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
-    override fun onAttach() {
-        super.onAttach()
-        llBar.applySystemBarsPadding(left = true, top = true, right = true)
-        ivClose.setOnClickListener { dismiss() }
-        ipv.onImagePreviewListener = object : ImagePreviewView.OnImagePreviewListener {
-            override fun onTap() {
-                dismiss()
-            }
+    override fun initView(savedInstanceState: Bundle?) {
+        if (imageUrl.isBlank()) return
 
-            override fun onTouching1() {
-                if (ipv.isShown) {
-                    dl.setSwipeDirection(SwipeLayout.Direction.BOTTOM)
+        binding.dialogImagePreviewIvClose.setOnClickListener { dismissAllowingStateLoss() }
+        binding.dialogImagePreviewPv.onImagePreviewListener =
+            object : ImagePreviewView.OnImagePreviewListener {
+                override fun onTap() {
+                    dismissAllowingStateLoss()
+                }
+
+                override fun onTouching1() = Unit
+                override fun onTouching2() = Unit
+                override fun onTouchingUp() = Unit
+
+                override fun onLongClick() {
+                    imageMenuDialog?.dismissAllowingStateLoss()
+                    ImageMenuDialog.create(
+                        context = requireContext(),
+                        iv = binding.dialogImagePreviewPv,
+                        fragmentManager = childFragmentManager,
+                    ) {
+                        imageMenuDialog = it
+                    }
                 }
             }
-
-            override fun onTouching2() {
-                if (ipv.isShown) {
-                    dl.setSwipeDirection(0)
-                }
-            }
-
-            override fun onTouchingUp() {
-                if (ipv.isShown) {
-                    dl.setSwipeDirection(SwipeLayout.Direction.BOTTOM)
-                }
-            }
-
-            override fun onLongClick() {
-                imageMenuDialog?.dismiss()
-                ImageMenuDialog.create(activity, ipv) {
-                    imageMenuDialog = it
-                }
-            }
-        }
 
         val listener = ImageProgressListener { progress ->
-            tvTip.post { updateProgressTip(progress) }
+            view?.post { updateProgressTip(progress) }
         }
         progressListener = listener
         ImageProgressInterceptor.addListener(imageUrl, listener)
         updateProgressTip(0f)
 
-        ipv.load(imageUrl) {
+        binding.dialogImagePreviewPv.load(imageUrl) {
             placeholder(R.drawable.shape_image_perview_place_holder)
             error(R.drawable.shape_image_perview_place_holder)
             allowHardware(false)
@@ -133,55 +99,52 @@ class ImagePreviewDialog(
                 },
             )
         }
-
-        dl.setSwipeDirection(SwipeLayout.Direction.BOTTOM)
-        dl.setOnSwipeListener(object : SwipeLayout.OnSwipeListener {
-            override fun onStart(direction: Int, fraction: Float) {
-                imageMenuDialog?.dismiss()
-            }
-
-            override fun onSwiping(direction: Int, fraction: Float) {
-                viewHolder.background.alpha = 1f - fraction
-                llBar.translationY = -llBar.bottom * fraction
-            }
-
-            override fun onEnd(direction: Int, fraction: Float) {
-                if (fraction == 1f) {
-                    dl.post { dismiss(false) }
-                }
-            }
-        })
     }
 
-    override fun onDetach() {
+    override fun onDestroyView() {
         progressListener?.let { ImageProgressInterceptor.removeListener(imageUrl, it) }
         progressListener = null
-        ipv.dispose()
-        super.onDetach()
+        binding.dialogImagePreviewPv.dispose()
+        imageMenuDialog = null
+        super.onDestroyView()
     }
 
     private fun updateProgressTip(progress: Float) {
-        if (!isShown) return
+        if (view == null || !isAdded) return
         when {
             progress >= 1f -> {
-                tvTip.gone()
-                tvTip.text = activity.getString(R.string.loaded_successfully)
+                binding.dialogImagePreviewTvTip.gone()
+                binding.dialogImagePreviewTvTip.text = getString(R.string.loaded_successfully)
             }
 
             progress < 0f -> {
-                tvTip.visible()
-                tvTip.text = activity.getString(R.string.loaded_failed)
+                binding.dialogImagePreviewTvTip.visible()
+                binding.dialogImagePreviewTvTip.text = getString(R.string.loaded_failed)
             }
 
             progress == 0f -> {
-                tvTip.visible()
-                tvTip.text = activity.getString(R.string.loading)
+                binding.dialogImagePreviewTvTip.visible()
+                binding.dialogImagePreviewTvTip.text = getString(R.string.loading)
             }
 
             else -> {
-                tvTip.visible()
-                tvTip.text = activity.getString(R.string.loading_n_percent, (progress * 100).toInt())
+                binding.dialogImagePreviewTvTip.visible()
+                binding.dialogImagePreviewTvTip.text =
+                    getString(R.string.loading_n_percent, (progress * 100).toInt())
             }
+        }
+    }
+
+    companion object {
+        private const val TAG = "ImagePreviewDialog"
+        private const val ARG_IMAGE_URL = "arg_image_url"
+
+        fun show(context: Context, imageUrl: String) {
+            ImagePreviewDialog().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_IMAGE_URL, imageUrl)
+                }
+            }.showSafely(context, TAG)
         }
     }
 }

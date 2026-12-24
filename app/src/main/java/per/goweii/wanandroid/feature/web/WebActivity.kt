@@ -23,7 +23,6 @@ import com.crayon.web.util.ContentUtils
 import java.net.URLEncoder
 import org.json.JSONArray
 import org.json.JSONObject
-import per.goweii.anylayer.Layer
 import per.goweii.refactory.base.BaseBindingActivity
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.ext.collectWhenStarted
@@ -145,7 +144,7 @@ class WebActivity :
         scrollTopAnimator?.cancel()
         scrollTopAnimator = null
         dismissQuickDialog()
-        webGuideDialog?.dismiss()
+        webGuideDialog?.dismissAllowingStateLoss()
         webGuideDialog = null
         super.onDestroy()
     }
@@ -395,12 +394,9 @@ class WebActivity :
                     }
                 },
             ).apply {
-                addOnDismissListener(object : Layer.OnDismissListener {
-                    override fun onPreDismiss(layer: Layer) = Unit
-                    override fun onPostDismiss(layer: Layer) {
-                        etTitle.clearFocus()
-                    }
-                })
+                setOnDismissListener {
+                    etTitle.clearFocus()
+                }
             }
         }
         webQuickDialog?.show()
@@ -412,16 +408,10 @@ class WebActivity :
 
     private fun showWebGuideDialogIfNeeded() {
         if (GuideSPUtils.getInstance().isWebGuideShown || webGuideDialog != null) return
-        webGuideDialog = WebGuideDialog(this).apply {
-            addOnVisibleChangeListener(object : Layer.OnVisibleChangedListener {
-                override fun onShow(layer: Layer) = Unit
-                override fun onDismiss(layer: Layer) {
-                    GuideSPUtils.getInstance().setWebGuideShown()
-                    webGuideDialog = null
-                }
-            })
+        webGuideDialog = WebGuideDialog.show(this) {
+            GuideSPUtils.getInstance().setWebGuideShown()
+            webGuideDialog = null
         }
-        webGuideDialog?.show()
     }
 
     private fun showMenuDialog() {
@@ -466,7 +456,7 @@ class WebActivity :
                 override fun onShare() {
                     extractPageShareInfo { url, covers, title, desc ->
                         if (!isFinishing && !isDestroyed) {
-                            ArticleShareDialog(this@WebActivity, covers, title, desc, url).show()
+                            ArticleShareDialog.show(this@WebActivity, covers, title, desc, url)
                         }
                     }
                 }

@@ -1,104 +1,119 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
-import android.view.Gravity
-import android.widget.TextView
+import android.os.Bundle
+import androidx.core.graphics.scale
+import androidx.fragment.app.FragmentManager
 import com.github.chrisbanes.photoview.PhotoView
-import per.goweii.anylayer.dialog.DialogLayer
-import per.goweii.anylayer.widget.SwipeLayout
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
+import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.refactory.ext.showSafely
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.permission.PermissionUtils
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.core.util.ext.gone
 import per.goweii.wanandroid.core.util.ext.visible
-import per.goweii.wanandroid.R
+import per.goweii.wanandroid.databinding.DialogImageMenuBinding
 import per.goweii.wanandroid.utils.UrlOpenUtils
 import kotlin.math.max
 
 /**
- * @author CuiZhen
- * @date 2020/3/7
+ * 图片长按操作底部弹层（保存相册 / 识别二维码，基于 [BaseBindingBottomSheetDialogFragment]）。
  */
-class ImageMenuDialog(
-        private val context: Context,
-        private val bitmap: Bitmap,
-        private val qrcode: String?
-) : DialogLayer(context) {
+class ImageMenuDialog :
+    BaseBindingBottomSheetDialogFragment<DialogImageMenuBinding>(DialogImageMenuBinding::inflate) {
 
-    companion object {
-        fun create(context: Context, iv: PhotoView, onCreate: (ImageMenuDialog) -> Unit) {
-            try {
-                val drawable = iv.drawable ?: return
-                val bd = drawable as BitmapDrawable
-                val bitmap = bd.bitmap ?: return
-                val scale: Float = max(720F / bitmap.width.toFloat(), 720F / bitmap.height.toFloat())
-                val newBitmap = if (scale < 1F) {
-                    val w = (bitmap.width * scale).toInt()
-                    val h = (bitmap.height * scale).toInt()
-                    val bitmapScaled = Bitmap.createScaledBitmap(bitmap, w, h, false)
-                    bitmapScaled
-                } else {
-                    bitmap
-                }
-                CodeDecoder(ZXingMultiDecodeQRCodeProcessor()).decode(newBitmap, onSuccess = {
-                    val dialog = ImageMenuDialog(context, bitmap, it.first().text).apply {
-                        show()
-                    }
-                    onCreate.invoke(dialog)
-                }, onFailure = {
-                    val dialog = ImageMenuDialog(context, bitmap, null).apply {
-                        show()
-                    }
-                    onCreate.invoke(dialog)
-                })
-            } catch (e: Exception) {
-            }
+    override val dimAmount: Float = 0.3f
+
+    private var bitmap: Bitmap? = null
+    private var qrcode: String? = null
+
+    override fun initView(savedInstanceState: Bundle?) {
+        val currentBitmap = bitmap
+        if (currentBitmap == null) {
+            dismissAllowingStateLoss()
+            return
         }
-    }
-
-    init {
-        setBackgroundDimAmount(0.3F)
-        setContentView(R.layout.dialog_image_menu)
-        setSwipeDismiss(SwipeLayout.Direction.BOTTOM)
-        setGravity(Gravity.BOTTOM)
-        addOnClickToDismissListener(R.id.dialog_image_menu_iv_dismiss)
-    }
-
-    private val tv_save by lazy { requireView<TextView>(R.id.dialog_image_menu_tv_save) }
-    private val tv_qrcode by lazy { requireView<TextView>(R.id.dialog_image_menu_tv_qrcode) }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onAttach() {
-        super.onAttach()
-        if (qrcode.isNullOrEmpty()) {
-            tv_qrcode.gone()
+        val qr = qrcode
+        if (qr.isNullOrEmpty()) {
+            binding.dialogImageMenuTvQrcode.gone()
         } else {
-            tv_qrcode.visible()
-            tv_qrcode.setOnClickListener {
-                UrlOpenUtils.with(qrcode).open(context)
-                dismiss()
+            binding.dialogImageMenuTvQrcode.visible()
+            binding.dialogImageMenuTvQrcode.setOnClickListener {
+                val hostContext = context
+                dismissAllowingStateLoss()
+                if (hostContext != null) {
+                    UrlOpenUtils.with(qr).open(hostContext)
+                }
             }
         }
-        tv_save.setOnClickListener {
-            saveBitmap(bitmap)
-            dismiss()
+        binding.dialogImageMenuTvSave.setOnClickListener {
+            saveBitmap(currentBitmap)
+            dismissAllowingStateLoss()
+        }
+        binding.dialogImageMenuIvDismiss.setOnClickListener {
+            dismissAllowingStateLoss()
         }
     }
 
-    private fun saveBitmap(bitmap: Bitmap) {
-        PermissionUtils.requestStorage(context, object : PermissionUtils.PermissionCallback {
+    private fun saveBitmap(targetBitmap: Bitmap) {
+        val hostContext = context ?: return
+        PermissionUtils.requestStorage(hostContext, object : PermissionUtils.PermissionCallback {
             override fun onGranted() {
-                if (BitmapUtils.saveGallery(bitmap, "wanandroid_article_image_${System.currentTimeMillis()}")) {
-                    ToastMaker.showShort(activity.getString(R.string.save_successful))
+                if (BitmapUtils.saveGallery(targetBitmap, "wanandroid_article_image_${System.currentTimeMillis()}")) {
+                    ToastMaker.showShort(hostContext.getString(R.string.save_successful))
                 } else {
-                    ToastMaker.showShort(activity.getString(R.string.save_failed))
+                    ToastMaker.showShort(hostContext.getString(R.string.save_failed))
                 }
             }
         })
+    }
+
+    companion object {
+        private const val TAG = "ImageMenuDialog"
+
+        fun create(
+            context: Context,
+            iv: PhotoView,
+            fragmentManager: FragmentManager? = null,
+            onCreate: (ImageMenuDialog) -> Unit,
+        ) {
+            try {
+                val bd = iv.drawable as? BitmapDrawable ?: return
+                val bitmap = bd.bitmap ?: return
+                val scale = max(720f / bitmap.width.toFloat(), 720f / bitmap.height.toFloat())
+                val decodeBitmap = if (scale < 1f) {
+                    bitmap.scale((bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), filter = false)
+                } else {
+                    bitmap
+                }
+
+                fun openDialog(qrText: String?) {
+                    val dialog = ImageMenuDialog().apply {
+                        this.bitmap = bitmap
+                        this.qrcode = qrText
+                    }
+                    val shown = if (fragmentManager != null) {
+                        dialog.showSafely(fragmentManager, TAG)
+                    } else {
+                        dialog.showSafely(context, TAG)
+                    }
+                    if (shown) {
+                        onCreate(dialog)
+                    }
+                }
+
+                CodeDecoder(ZXingMultiDecodeQRCodeProcessor()).decode(
+                    decodeBitmap,
+                    onSuccess = { results -> openDialog(results.firstOrNull()?.text) },
+                    onFailure = { openDialog(null) },
+                )
+            } catch (_: Exception) {
+            }
+        }
     }
 }

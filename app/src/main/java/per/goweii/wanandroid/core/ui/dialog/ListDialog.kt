@@ -1,38 +1,38 @@
 package per.goweii.wanandroid.core.ui.dialog
 
 import android.content.Context
-import android.view.Gravity
+import android.content.DialogInterface
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.anylayer.AnyLayer
-import per.goweii.anylayer.Layer
-import per.goweii.anylayer.widget.SwipeLayout
+import per.goweii.refactory.base.BaseBindingBottomSheetDialogFragment
+import per.goweii.refactory.ext.showSafely
 import per.goweii.refactory.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.databinding.BasicUiDialogListBinding
 import per.goweii.wanandroid.databinding.BasicUiRvItemDialogListBinding
 
 /**
- * 底部单选列表弹窗（BRVAH 4 + ViewBinding，替代旧 BRVAH 2 `ListDialog.java`）。
+ * 底部单选列表弹窗构建器（底层基于 [ListDialogFragment] + BRVAH 4 + ViewBinding，
+ * 自动遵循 Edge-to-Edge 底部安全区与动态皮肤主题）。
  */
 class ListDialog private constructor(
     private val context: Context,
 ) {
+    private var onItemSelectedListener: OnItemSelectedListener? = null
+    private var onDismissListener: OnDismissListener? = null
     private var title: CharSequence? = null
     private var yesText: CharSequence? = null
     private var noText: CharSequence? = null
     private var noBtn: Boolean = false
     private var singleBtnYes: Boolean = false
     private var cancelable: Boolean = true
-    private var onItemSelectedListener: OnItemSelectedListener? = null
-    private var onDismissListener: OnDismissListener? = null
     private val datas = mutableListOf<String>()
     private var currSelectPos: Int = -1
 
@@ -69,93 +69,140 @@ class ListDialog private constructor(
     }
 
     fun show() {
-        AnyLayer.dialog(context)
-            .setContentView(R.layout.basic_ui_dialog_list)
-            .setGravity(Gravity.BOTTOM)
-            .setBackgroundDimDefault()
-            .setSwipeDismiss(SwipeLayout.Direction.BOTTOM)
-            .setCancelableOnTouchOutside(cancelable)
-            .setCancelableOnClickKeyBack(cancelable)
-            .addOnBindDataListener { layer ->
-                val llYesNo = layer.requireView<LinearLayout>(R.id.basic_ui_ll_dialog_list_yes_no)
-                val vLineH = layer.requireView<View>(R.id.basic_ui_v_dialog_list_line_h)
-
-                if (noBtn) {
-                    vLineH.visibility = View.GONE
-                    llYesNo.visibility = View.GONE
-                } else {
-                    vLineH.visibility = View.VISIBLE
-                    llYesNo.visibility = View.VISIBLE
-                    val tvYes = layer.requireView<TextView>(R.id.basic_ui_tv_dialog_list_yes)
-                    val tvNo = layer.requireView<TextView>(R.id.basic_ui_tv_dialog_list_no)
-                    val vLine = layer.requireView<View>(R.id.basic_ui_v_dialog_list_line)
-                    if (yesText != null) {
-                        tvYes.text = yesText
-                    } else {
-                        tvYes.setText(R.string.dialog_btn_yes)
-                    }
-                    if (singleBtnYes) {
-                        tvNo.visibility = View.GONE
-                        vLine.visibility = View.GONE
-                    } else {
-                        tvNo.visibility = View.VISIBLE
-                        vLine.visibility = View.VISIBLE
-                        if (noText != null) {
-                            tvNo.text = noText
-                        } else {
-                            tvNo.setText(R.string.dialog_btn_no)
-                        }
-                    }
-                }
-
-                val tvTitle = layer.requireView<TextView>(R.id.basic_ui_tv_dialog_list_title)
-                val vTitleLineH = layer.requireView<View>(R.id.basic_ui_v_dialog_title_line_h)
-                if (title == null) {
-                    tvTitle.visibility = View.GONE
-                    vTitleLineH.visibility = View.GONE
-                } else {
-                    tvTitle.text = title
-                    vTitleLineH.visibility = View.VISIBLE
-                }
-
-                val rv = layer.requireView<RecyclerView>(R.id.basic_ui_rv_dialog_list)
-                rv.layoutManager = LinearLayoutManager(rv.context)
-                val adapter = DialogListAdapter(
-                    selectedPositionProvider = { currSelectPos },
-                    onItemClick = { position ->
-                        val previous = currSelectPos
-                        currSelectPos = position
-                        if (previous in datas.indices) {
-                            rv.adapter?.notifyItemChanged(previous)
-                        }
-                        rv.adapter?.notifyItemChanged(position)
-                        if (noBtn) {
-                            datas.getOrNull(currSelectPos)?.let { selected ->
-                                onItemSelectedListener?.onSelect(selected, currSelectPos)
-                            }
-                            layer.dismiss()
-                        }
-                    },
-                )
-                rv.adapter = adapter
-                adapter.submitList(datas.toList())
+        val fragment = ListDialogFragment().apply {
+            arguments = Bundle().apply {
+                putString(ARG_TITLE, title?.toString())
+                putString(ARG_YES_TEXT, yesText?.toString())
+                putString(ARG_NO_TEXT, noText?.toString())
+                putBoolean(ARG_NO_BTN, noBtn)
+                putBoolean(ARG_SINGLE_BTN_YES, singleBtnYes)
+                putBoolean(ARG_CANCELABLE, cancelable)
+                putStringArrayList(ARG_DATAS, ArrayList(datas))
+                putInt(ARG_SELECT_POS, currSelectPos)
             }
-            .addOnClickToDismissListener({ _, _ ->
+            this.onItemSelectedListener = this@ListDialog.onItemSelectedListener
+            this.onDismissListener = this@ListDialog.onDismissListener
+        }
+        fragment.showSafely(context, TAG)
+    }
+
+    class ListDialogFragment :
+        BaseBindingBottomSheetDialogFragment<BasicUiDialogListBinding>(
+            BasicUiDialogListBinding::inflate,
+        ) {
+
+        internal var onItemSelectedListener: OnItemSelectedListener? = null
+        internal var onDismissListener: OnDismissListener? = null
+
+        private var datas: List<String> = emptyList()
+        private var currSelectPos: Int = -1
+        private var noBtn: Boolean = false
+        private var dismissDispatched: Boolean = false
+
+        override fun onCreate(savedInstanceState: Bundle?) {
+            super.onCreate(savedInstanceState)
+            val args = arguments
+            if (args == null) {
+                dismissAllowingStateLoss()
+                return
+            }
+            datas = args.getStringArrayList(ARG_DATAS).orEmpty()
+            currSelectPos = savedInstanceState?.getInt(STATE_SELECT_POS, args.getInt(ARG_SELECT_POS, -1))
+                ?: args.getInt(ARG_SELECT_POS, -1)
+            noBtn = args.getBoolean(ARG_NO_BTN, false)
+            isCancelable = args.getBoolean(ARG_CANCELABLE, true)
+        }
+
+        override fun onSaveInstanceState(outState: Bundle) {
+            super.onSaveInstanceState(outState)
+            outState.putInt(STATE_SELECT_POS, currSelectPos)
+        }
+
+        override fun initView(savedInstanceState: Bundle?) {
+            val args = arguments ?: return
+            val title = args.getString(ARG_TITLE)
+            val yesText = args.getString(ARG_YES_TEXT)
+            val noText = args.getString(ARG_NO_TEXT)
+            val singleBtnYes = args.getBoolean(ARG_SINGLE_BTN_YES, false)
+
+            if (noBtn) {
+                binding.basicUiVDialogListLineH.visibility = View.GONE
+                binding.basicUiLlDialogListYesNo.visibility = View.GONE
+            } else {
+                binding.basicUiVDialogListLineH.visibility = View.VISIBLE
+                binding.basicUiLlDialogListYesNo.visibility = View.VISIBLE
+                binding.basicUiTvDialogListYes.text = yesText ?: getString(R.string.dialog_btn_yes)
+                if (singleBtnYes) {
+                    binding.basicUiTvDialogListNo.visibility = View.GONE
+                    binding.basicUiVDialogListLine.visibility = View.GONE
+                } else {
+                    binding.basicUiTvDialogListNo.visibility = View.VISIBLE
+                    binding.basicUiVDialogListLine.visibility = View.VISIBLE
+                    binding.basicUiTvDialogListNo.text = noText ?: getString(R.string.dialog_btn_no)
+                }
+            }
+
+            if (title == null) {
+                binding.basicUiTvDialogListTitle.visibility = View.GONE
+                binding.basicUiVDialogTitleLineH.visibility = View.GONE
+            } else {
+                binding.basicUiTvDialogListTitle.visibility = View.VISIBLE
+                binding.basicUiTvDialogListTitle.text = title
+                binding.basicUiVDialogTitleLineH.visibility = View.VISIBLE
+            }
+
+            binding.basicUiRvDialogList.layoutManager = LinearLayoutManager(requireContext())
+            val adapter = DialogListAdapter(
+                selectedPositionProvider = { currSelectPos },
+                onItemClick = { position ->
+                    val previous = currSelectPos
+                    currSelectPos = position
+                    if (previous in datas.indices) {
+                        binding.basicUiRvDialogList.adapter?.notifyItemChanged(previous)
+                    }
+                    binding.basicUiRvDialogList.adapter?.notifyItemChanged(position)
+                    if (noBtn) {
+                        datas.getOrNull(currSelectPos)?.let { selected ->
+                            onItemSelectedListener?.onSelect(selected, currSelectPos)
+                        }
+                        dismissAllowingStateLoss()
+                    }
+                },
+            )
+            binding.basicUiRvDialogList.adapter = adapter
+            adapter.submitList(datas)
+
+            binding.basicUiTvDialogListYes.setOnClickListener {
                 datas.getOrNull(currSelectPos)?.let { selected ->
                     onItemSelectedListener?.onSelect(selected, currSelectPos)
                 }
-            }, R.id.basic_ui_tv_dialog_list_yes)
-            .addOnClickToDismissListener(R.id.basic_ui_tv_dialog_list_no)
-            .addOnDismissListener(object : Layer.OnDismissListener {
-                override fun onPreDismiss(layer: Layer) {
-                    onDismissListener?.onPreDismiss(datas.getOrNull(currSelectPos), currSelectPos)
-                }
+                dismissAllowingStateLoss()
+            }
+            binding.basicUiTvDialogListNo.setOnClickListener {
+                dismissAllowingStateLoss()
+            }
+        }
 
-                override fun onPostDismiss(layer: Layer) {
-                    onDismissListener?.onPostDismiss(datas.getOrNull(currSelectPos), currSelectPos)
+        override fun onDismiss(dialog: DialogInterface) {
+            val selectedData = datas.getOrNull(currSelectPos)
+            val selectedPos = currSelectPos
+            val listener = onDismissListener
+            val hostDecorView = activity?.window?.decorView
+            if (!dismissDispatched) {
+                dismissDispatched = true
+                listener?.onPreDismiss(selectedData, selectedPos)
+            }
+            super.onDismiss(dialog)
+            if (listener != null) {
+                if (hostDecorView != null) {
+                    hostDecorView.post {
+                        listener.onPostDismiss(selectedData, selectedPos)
+                    }
+                } else {
+                    listener.onPostDismiss(selectedData, selectedPos)
                 }
-            })
-            .show()
+            }
+        }
     }
 
     private class DialogListAdapter(
@@ -209,6 +256,17 @@ class ListDialog private constructor(
     }
 
     companion object {
+        private const val TAG = "ListDialogFragment"
+        private const val ARG_TITLE = "arg_title"
+        private const val ARG_YES_TEXT = "arg_yes_text"
+        private const val ARG_NO_TEXT = "arg_no_text"
+        private const val ARG_NO_BTN = "arg_no_btn"
+        private const val ARG_SINGLE_BTN_YES = "arg_single_btn_yes"
+        private const val ARG_CANCELABLE = "arg_cancelable"
+        private const val ARG_DATAS = "arg_datas"
+        private const val ARG_SELECT_POS = "arg_select_pos"
+        private const val STATE_SELECT_POS = "state_select_pos"
+
         @JvmStatic
         fun with(context: Context): ListDialog = ListDialog(context)
     }

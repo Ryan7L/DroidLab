@@ -72,7 +72,6 @@ dependencies {
     // UI & Widgets
     implementation(project(":refresh-layout-kernel"))
     implementation(project(":refresh-layout-ktx"))
-    implementation(libs.any.layer)
     implementation(libs.title.bar)
     implementation(libs.percent.image.view)
     implementation(libs.roundedimageview)

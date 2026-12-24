@@ -44,7 +44,7 @@
             android:textAppearance="@style/TextAppearance.DroidLab.Label"
             tools:text="2019-03-15" />
 
-        <per.goweii.anylayer.widget.MaxSizeFrameLayout
+        <per.goweii.wanandroid.core.ui.widget.MaxSizeFrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/margin_def"
@@ -85,7 +85,7 @@
                 android:background="@drawable/bg_gradient_color_surface_to_transparent"
                 android:rotation="180" />
 
-        </per.goweii.anylayer.widget.MaxSizeFrameLayout>
+        </per.goweii.wanandroid.core.ui.widget.MaxSizeFrameLayout>
 
         <RelativeLayout
             android:layout_width="match_parent"

@@ -1,192 +1,149 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import android.animation.Animator
-import android.animation.AnimatorSet
-import android.animation.ValueAnimator
 import android.content.Context
+import android.os.Bundle
 import android.view.View
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
-import android.widget.ImageView
+import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import per.goweii.anylayer.dialog.DialogLayer
-import per.goweii.anylayer.utils.AnimatorHelper
+import per.goweii.refactory.base.BaseBindingDialogFragment
 import per.goweii.refactory.di.appContainer
+import per.goweii.refactory.ext.applySystemBarsPadding
+import per.goweii.refactory.ext.showSafely
 import per.goweii.refactory.result.AppResult
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.display.DisplayInfoUtils
+import per.goweii.wanandroid.databinding.DialogWebBinding
 import per.goweii.wanandroid.feature.main.adapter.WebDialogPagerAdapter
 import per.goweii.wanandroid.feature.main.model.ArticleBean
 import per.goweii.wanandroid.utils.UserUtils
 import per.goweii.wanandroid.widget.CollectView
 
 /**
- * 站内网页快速预览弹窗（如积分规则弹窗；基于 `:web-core` [WebDialogPagerAdapter] + `AppContainer` 协程仓库，
- * 已移除旧 `WebDialogPresenter` / `ReadLaterExecutor` 依赖）。
+ * 站内网页快速预览弹窗（如积分规则弹窗；基于 [BaseBindingDialogFragment] + `:web-core`
+ * [WebDialogPagerAdapter] + `AppContainer` 协程仓库，完整适配 Edge-to-Edge 系统栏安全区）。
  */
-class WebDialog private constructor(
-    context: Context,
-    topUrls: List<ArticleBean>?,
-    urls: List<ArticleBean>?,
-    private val currPos: Int,
-    private val singleTipMode: Boolean,
-) : DialogLayer(context) {
+class WebDialog :
+    BaseBindingDialogFragment<DialogWebBinding>(DialogWebBinding::inflate) {
 
+    override val fullScreenEdgeToEdge: Boolean = true
+
+    private var topUrls: List<ArticleBean>? = null
+    private var urls: List<ArticleBean>? = null
+    private var currPos: Int = 0
+    private var singleTipMode: Boolean = false
     private var onPageChangedListener: OnPageChangedListener? = null
-    private val adapter: WebDialogPagerAdapter
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-
-    init {
-        setContentView(R.layout.dialog_web)
-        setBackgroundDimDefault()
-        setCancelableOnTouchOutside(true)
-        setCancelableOnClickKeyBack(true)
-        addOnClickToDismissListener(R.id.dialog_web_iv_close)
-        setContentAnimator(object : AnimatorCreator {
-            override fun createInAnimator(target: View): Animator {
-                val vp = requireView<ViewPager>(R.id.dialog_web_vp)
-                val bar = target.findViewById<View>(R.id.dialog_web_rl_bottom_bar)
-                bar.translationY = 1000f
-                vp.pageMargin = DisplayInfoUtils.getInstance().dp2px(12f).toInt()
-                val vpMargin = ValueAnimator.ofInt(vp.pageMargin, 0).apply {
-                    interpolator = DecelerateInterpolator()
-                    addUpdateListener { animation ->
-                        vp.pageMargin = animation.animatedValue as Int
-                    }
-                    startDelay = 150L
-                    duration = 300L
-                }
-                val barAnim = AnimatorHelper.createBottomInAnim(bar).apply {
-                    duration = 300L
-                    startDelay = 150L
-                }
-                val vpAlpha = AnimatorHelper.createBottomInAnim(vp).apply {
-                    startDelay = 0L
-                    duration = 300L
-                }
-                return AnimatorSet().apply {
-                    playTogether(vpMargin, vpAlpha, barAnim)
-                }
-            }
-
-            override fun createOutAnimator(target: View): Animator {
-                val vp = requireView<ViewPager>(R.id.dialog_web_vp)
-                val bar = target.findViewById<View>(R.id.dialog_web_rl_bottom_bar)
-                val vpMargin = ValueAnimator.ofInt(vp.pageMargin, vp.pageMargin).apply {
-                    interpolator = AccelerateInterpolator()
-                    addUpdateListener { animation ->
-                        vp.pageMargin = animation.animatedValue as Int
-                    }
-                    startDelay = 0L
-                    duration = 300L
-                }
-                val barAnim = AnimatorHelper.createBottomOutAnim(bar).apply {
-                    duration = 300L
-                    startDelay = 0L
-                }
-                val vpAlpha = AnimatorHelper.createBottomOutAnim(vp).apply {
-                    startDelay = 150L
-                    duration = 300L
-                }
-                return AnimatorSet().apply {
-                    playTogether(vpMargin, vpAlpha, barAnim)
-                }
-            }
-        })
-        adapter = WebDialogPagerAdapter(activity, topUrls, urls)
-    }
+    private var pendingHostContext: Context? = null
+    private var adapter: WebDialogPagerAdapter? = null
 
     fun notifyDataSetChanged() {
-        adapter.notifyDataSetChanged()
+        adapter?.notifyDataSetChanged()
     }
 
     fun setOnPageChangedListener(listener: OnPageChangedListener?) {
         onPageChangedListener = listener
     }
 
-    override fun onAttach() {
-        super.onAttach()
-        val vp = requireView<ViewPager>(R.id.dialog_web_vp)
-        val ivReadLater = requireView<ImageView>(R.id.dialog_web_iv_read_later)
-        val cvCollect = requireView<CollectView>(R.id.dialog_web_cv_collect)
+    fun show() {
+        val hostContext = pendingHostContext ?: return
+        pendingHostContext = null
+        showSafely(hostContext, TAG)
+    }
+
+    override fun applyInsets() {
+        binding.dialogWebVp.applySystemBarsPadding(left = true, top = true, right = true, bottom = true)
+        binding.dialogWebRlBottomBar.applySystemBarsPadding(left = true, right = true, bottom = true)
+    }
+
+    override fun initView(savedInstanceState: Bundle?) {
+        if (topUrls == null && urls == null) {
+            dismissAllowingStateLoss()
+            return
+        }
+        val pagerAdapter = WebDialogPagerAdapter(requireActivity(), topUrls, urls)
+        adapter = pagerAdapter
+
+        binding.dialogWebIvClose.setOnClickListener {
+            dismissAllowingStateLoss()
+        }
 
         if (singleTipMode) {
-            ivReadLater.visibility = View.GONE
-            cvCollect.visibility = View.GONE
+            binding.dialogWebIvReadLater.visibility = View.GONE
+            binding.dialogWebCvCollect.visibility = View.GONE
         } else {
-            ivReadLater.visibility = View.VISIBLE
-            cvCollect.visibility = View.VISIBLE
-            ivReadLater.setOnClickListener {
-                val data = adapter.getArticleBean(vp.currentItem) ?: return@setOnClickListener
+            binding.dialogWebIvReadLater.visibility = View.VISIBLE
+            binding.dialogWebCvCollect.visibility = View.VISIBLE
+            binding.dialogWebIvReadLater.setOnClickListener {
+                val data = pagerAdapter.getArticleBean(binding.dialogWebVp.currentItem)
+                    ?: return@setOnClickListener
                 toggleReadLater(data)
             }
-            cvCollect.setOnClickListener(CollectView.OnClickListener { v ->
-                val data = adapter.getArticleBean(vp.currentItem) ?: return@OnClickListener
+            binding.dialogWebCvCollect.setOnClickListener(CollectView.OnClickListener { v ->
+                val data = pagerAdapter.getArticleBean(binding.dialogWebVp.currentItem)
+                    ?: return@OnClickListener
                 toggleCollect(data, v, targetCollect = v.isChecked)
             })
         }
 
-        vp.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+        binding.dialogWebVp.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
-                val data = adapter.getArticleBean(position) ?: return
-                cvCollect.setChecked(data.isCollect, true)
+                val data = pagerAdapter.getArticleBean(position) ?: return
+                binding.dialogWebCvCollect.setChecked(data.isCollect, true)
                 refreshReadLaterState(data.link)
                 onPageChangedListener?.onPageChanged(position, data)
             }
         })
 
-        adapter.setOnDoubleClickListener { data ->
+        pagerAdapter.setOnDoubleClickListener { data ->
             if (!singleTipMode) {
-                toggleCollect(data, cvCollect, targetCollect = true)
+                toggleCollect(data, binding.dialogWebCvCollect, targetCollect = true)
             }
         }
 
-        vp.adapter = adapter
-        vp.currentItem = currPos
-        adapter.getArticleBean(currPos)?.let { data ->
-            cvCollect.setChecked(data.isCollect, false)
+        binding.dialogWebVp.adapter = pagerAdapter
+        binding.dialogWebVp.currentItem = currPos
+        pagerAdapter.getArticleBean(currPos)?.let { data ->
+            binding.dialogWebCvCollect.setChecked(data.isCollect, false)
             refreshReadLaterState(data.link)
         }
     }
 
-    override fun onPreDismiss() {
-        super.onPreDismiss()
-        adapter.pauseAllWeb()
+    override fun onPause() {
+        super.onPause()
+        adapter?.pauseAllWeb()
     }
 
-    override fun onDetach() {
-        scope.cancel()
-        adapter.destroyAllWeb()
-        super.onDetach()
+    override fun onDestroyView() {
+        adapter?.destroyAllWeb()
+        adapter = null
+        super.onDestroyView()
     }
 
     private fun refreshReadLaterState(link: String?) {
         if (singleTipMode || link.isNullOrBlank()) return
-        scope.launch {
+        val hostContext = context ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
             val exists = try {
-                activity.appContainer.readLaterRepository.exists(link)
+                hostContext.appContainer.readLaterRepository.exists(link)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
                 false
             }
-            switchIvReadLaterState(exists)
+            if (view != null) {
+                switchIvReadLaterState(exists)
+            }
         }
     }
 
     private fun toggleReadLater(data: ArticleBean) {
         val link = data.link.orEmpty()
         if (link.isBlank()) return
-        val repo = activity.appContainer.readLaterRepository
-        scope.launch {
+        val hostContext = context ?: return
+        val repo = hostContext.appContainer.readLaterRepository
+        viewLifecycleOwner.lifecycleScope.launch {
             val exists = try {
                 repo.exists(link)
             } catch (e: CancellationException) {
@@ -201,7 +158,9 @@ class WebDialog private constructor(
                     throw e
                 } catch (_: Throwable) {
                 }
-                switchIvReadLaterState(false)
+                if (view != null) {
+                    switchIvReadLaterState(false)
+                }
             } else {
                 try {
                     repo.add(data.title.orEmpty(), link)
@@ -209,18 +168,21 @@ class WebDialog private constructor(
                     throw e
                 } catch (_: Throwable) {
                 }
-                switchIvReadLaterState(true)
+                if (view != null) {
+                    switchIvReadLaterState(true)
+                }
             }
         }
     }
 
     private fun toggleCollect(data: ArticleBean, collectView: CollectView, targetCollect: Boolean) {
-        if (!UserUtils.getInstance().doIfLogin(activity)) {
+        val hostActivity = activity ?: return
+        if (!UserUtils.getInstance().doIfLogin(hostActivity)) {
             collectView.setChecked(data.isCollect, false)
             return
         }
-        val repo = activity.appContainer.articleRepository
-        scope.launch {
+        val repo = hostActivity.appContainer.articleRepository
+        viewLifecycleOwner.lifecycleScope.launch {
             val result = if (targetCollect) {
                 if (data.id > 0) {
                     repo.collectArticle(data.id)
@@ -233,6 +195,7 @@ class WebDialog private constructor(
             } else {
                 repo.uncollectArticle(data.id)
             }
+            if (view == null) return@launch
             when (result) {
                 is AppResult.Success -> {
                     data.isCollect = targetCollect
@@ -248,9 +211,8 @@ class WebDialog private constructor(
     }
 
     private fun switchIvReadLaterState(checked: Boolean) {
-        val ivReadLater = requireView<ImageView>(R.id.dialog_web_iv_read_later)
         val attr = if (checked) R.attr.colorIconBrand else R.attr.colorHeaderContent
-        ivReadLater.setColorFilter(ivReadLater.themeColor(attr))
+        binding.dialogWebIvReadLater.setColorFilter(binding.dialogWebIvReadLater.themeColor(attr))
     }
 
     fun interface OnPageChangedListener {
@@ -258,10 +220,18 @@ class WebDialog private constructor(
     }
 
     companion object {
+        private const val TAG = "WebDialog"
+
         @JvmStatic
         fun create(context: Context, url: String): WebDialog {
             val bean = ArticleBean().apply { link = url }
-            return WebDialog(context, listOf(bean), null, 0, true)
+            return WebDialog().apply {
+                pendingHostContext = context
+                topUrls = listOf(bean)
+                urls = null
+                currPos = 0
+                singleTipMode = true
+            }
         }
 
         @JvmStatic
@@ -270,6 +240,12 @@ class WebDialog private constructor(
             topUrls: List<ArticleBean>?,
             urls: List<ArticleBean>?,
             currPos: Int,
-        ): WebDialog = WebDialog(context, topUrls, urls, currPos, false)
+        ): WebDialog = WebDialog().apply {
+            pendingHostContext = context
+            this.topUrls = topUrls
+            this.urls = urls
+            this.currPos = currPos
+            this.singleTipMode = false
+        }
     }
 }

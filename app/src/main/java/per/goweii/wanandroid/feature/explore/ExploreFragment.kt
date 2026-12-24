@@ -1,22 +1,21 @@
 package per.goweii.wanandroid.feature.explore
 
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.PopupWindow
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.anylayer.AnyLayer
-import per.goweii.anylayer.ktx.backgroundDimDefault
-import per.goweii.anylayer.ktx.contentView
-import per.goweii.anylayer.ktx.direction
-import per.goweii.anylayer.ktx.horizontal
-import per.goweii.anylayer.ktx.onBindData
-import per.goweii.anylayer.ktx.vertical
-import per.goweii.anylayer.popup.PopupLayer
 import per.goweii.refactory.base.BaseBindingFragment
 import per.goweii.refactory.di.appContainer
 import per.goweii.refactory.di.viewModelFactory
@@ -43,6 +42,7 @@ class ExploreFragment :
     BaseBindingFragment<FragmentExploreBinding>(FragmentExploreBinding::inflate) {
 
     private var pageVisible: Boolean = false
+    private var platformPopup: PopupWindow? = null
 
     private val viewModel by viewModels<ExploreViewModel> {
         viewModelFactory {
@@ -138,26 +138,51 @@ class ExploreFragment :
     }
 
     private fun showChoicePlatformDialog() {
+        platformPopup?.dismiss()
+        val hostContext = context ?: return
         val selectedPlatform = viewModel.uiState.value.platform
-        AnyLayer.popup(binding.topBar)
-            .backgroundDimDefault()
-            .direction(PopupLayer.Align.Direction.VERTICAL)
-            .horizontal(PopupLayer.Align.Horizontal.CENTER)
-            .vertical(PopupLayer.Align.Vertical.BELOW)
-            .contentView(R.layout.dialog_choice_daily_news_platform)
-            .onBindData layer@{
-                val rv = requireView<RecyclerView>(R.id.dialog_choice_daily_news_platform_rv)
-                rv.layoutManager = LinearLayoutManager(requireContext())
-                rv.adapter = DailyNewsPlatformAdapter(
-                    platforms = DailyNewsPlatform.entries.sortedBy { it.platformName },
-                    selectedPlatform = selectedPlatform,
-                    onPlatformClick = { platform ->
-                        this@layer.dismiss()
-                        viewModel.selectPlatform(platform)
-                    },
-                )
-            }
-            .show()
+        val rootContainer = FrameLayout(hostContext).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            setBackgroundColor(hostContext.themeColor(R.attr.colorDialogScrim))
+            setOnClickListener { platformPopup?.dismiss() }
+        }
+        val contentView = LayoutInflater.from(hostContext)
+            .inflate(R.layout.dialog_choice_daily_news_platform, rootContainer, false)
+        contentView.isClickable = true
+        val lp = (contentView.layoutParams as? FrameLayout.LayoutParams)
+            ?: FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+        lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        rootContainer.addView(contentView, lp)
+
+        val rv = contentView.findViewById<RecyclerView>(R.id.dialog_choice_daily_news_platform_rv)
+        rv.layoutManager = LinearLayoutManager(hostContext)
+        rv.adapter = DailyNewsPlatformAdapter(
+            platforms = DailyNewsPlatform.entries.sortedBy { it.platformName },
+            selectedPlatform = selectedPlatform,
+            onPlatformClick = { platform ->
+                platformPopup?.dismiss()
+                viewModel.selectPlatform(platform)
+            },
+        )
+
+        val popup = PopupWindow(
+            rootContainer,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            true,
+        ).apply {
+            isOutsideTouchable = true
+            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
+            setOnDismissListener { platformPopup = null }
+        }
+        platformPopup = popup
+        popup.showAsDropDown(binding.topBar)
     }
 
     @SuppressLint("SetTextI18n")
@@ -167,6 +192,8 @@ class ExploreFragment :
     }
 
     override fun onDestroyView() {
+        platformPopup?.dismiss()
+        platformPopup = null
         binding.rv.adapter = null
         super.onDestroyView()
     }
