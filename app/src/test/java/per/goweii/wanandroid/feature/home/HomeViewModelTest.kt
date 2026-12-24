@@ -323,6 +323,36 @@ class HomeViewModelTest {
         assertEquals(listOf(10, 11, 12, 13), vm.uiState.value.articles.map { it.id })
     }
 
+    @Test
+    fun `empty auxiliary responses cannot hide list failure and retry can return empty`() = runTest(testDispatcher) {
+        var fail = true
+        val vm = home(fakeWanApi(onGetArticles = {
+            if (fail) WanResponse(code = 500, message = "列表加载失败")
+            else WanResponse(code = 0, data = PageDto(over = true))
+        }))
+        assertTrue(vm.refreshForPageRequest() is PageResult.Failure)
+        assertEquals(PageViewState.ERROR, vm.uiState.value.viewState)
+        assertEquals("列表加载失败", vm.uiState.value.initialError)
+        fail = false
+        vm.retry()
+        assertEquals(PageViewState.EMPTY, vm.uiState.value.viewState)
+        assertEquals(null, vm.uiState.value.initialError)
+    }
+
+    @Test
+    fun `only visible top articles count when main list fails`() = runTest(testDispatcher) {
+        var showTop = true
+        val vm = home(fakeWanApi(
+            onGetTopArticles = { WanResponse(code = 0, data = listOf(ArticleDto(id = 12))) },
+            onGetArticles = { throw IOException("offline") },
+        ), showTop = { showTop })
+        assertTrue(vm.refreshForPageRequest() is PageResult.Failure)
+        assertEquals(PageViewState.CONTENT, vm.uiState.value.viewState)
+        showTop = false
+        assertTrue(vm.refreshForPageRequest() is PageResult.Failure)
+        assertEquals(PageViewState.ERROR, vm.uiState.value.viewState)
+    }
+
     private fun fakeWanApi(
         onGetBanners: suspend () -> WanResponse<List<BannerDto>> = { WanResponse(code = 0, data = emptyList()) },
         onGetTopArticles: suspend () -> WanResponse<List<ArticleDto>> = { WanResponse(code = 0, data = emptyList()) },

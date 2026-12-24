@@ -169,43 +169,30 @@ class HomeViewModel(
             val articlesPage = (articlesResult as? AppResult.Success)?.data
             val newArticles = articlesPage?.data?.let(::applyPendingCollectChanges)
 
-            val anySucceeded = newBanners != null || newTops != null || newArticles != null
-            if (articlesPage != null) {
-                nextPage = articlesPage.curPage
-            }
-
-            if (anySucceeded) {
-                _uiState.update { state ->
-                    state.copy(
-                        banners = newBanners ?: state.banners,
-                        topArticles = newTops ?: state.topArticles,
-                        articles = newArticles ?: state.articles,
-                        hasLoadedOnce = true,
-                        isInitialLoading = false,
-                        initialError = null,
-                        hasMore = articlesPage?.let { !it.over } ?: state.hasMore,
-                    )
-                }
-                if (articlesResult is AppResult.Error) {
-                    _uiEvents.trySend(HomeUiEvent.Error(articlesResult.message))
-                    PageResult.Failure(articlesResult.throwable)
+            val error = articlesResult as? AppResult.Error
+            if (articlesPage != null) nextPage = articlesPage.curPage
+            _uiState.update { state ->
+                val merged = state.copy(
+                    banners = newBanners ?: state.banners,
+                    topArticles = newTops ?: state.topArticles,
+                    articles = newArticles ?: state.articles,
+                    hasLoadedOnce = true,
+                    isInitialLoading = false,
+                    initialError = null,
+                    hasMore = articlesPage?.let { !it.over } ?: state.hasMore,
+                )
+                // 辅助接口返回空集合不代表页面有内容，保留旧列表时也不应整页报错。
+                if (error != null && merged.displayArticles.isEmpty() && !merged.hasVisibleBanner) {
+                    merged.copy(initialError = error.message)
                 } else {
-                    PageResult.Success(hasMore = articlesPage?.let { !it.over } ?: true)
+                    merged
                 }
+            }
+            if (error != null) {
+                _uiEvents.trySend(HomeUiEvent.Error(error.message))
+                PageResult.Failure(error.throwable)
             } else {
-                val primaryError = (articlesResult as? AppResult.Error)
-                    ?: (topResult as? AppResult.Error)
-                    ?: (bannerResult as? AppResult.Error)
-                val message = primaryError?.message ?: "首页加载失败"
-                _uiState.update { state ->
-                    state.copy(
-                        hasLoadedOnce = true,
-                        isInitialLoading = false,
-                        initialError = message.takeIf { state.displayArticles.isEmpty() && !state.hasVisibleBanner },
-                    )
-                }
-                _uiEvents.trySend(HomeUiEvent.Error(message))
-                PageResult.Failure(primaryError?.throwable)
+                PageResult.Success(hasMore = _uiState.value.hasMore)
             }
         } finally {
             if (pageJob === currentJob) {
