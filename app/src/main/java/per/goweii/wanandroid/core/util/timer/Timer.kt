@@ -35,11 +35,6 @@ class Timer private constructor() : Runnable {
         }
     }
 
-    fun setIncrease(increase: Boolean): Timer {
-        this.increase = increase
-        return this
-    }
-
     fun initial(milliseconds: Long): Timer {
         initial = milliseconds
         return this

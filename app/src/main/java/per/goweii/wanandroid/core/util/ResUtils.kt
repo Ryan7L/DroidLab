@@ -54,20 +54,4 @@ object ResUtils {
     @JvmStatic
     fun getInteger(@IntegerRes id: Int): Int = getResources().getInteger(id)
 
-    @JvmStatic
-    fun getAssets(fileName: String): String {
-        val stringBuilder = StringBuilder()
-        try {
-            val assetManager = Utils.getAppContext().assets
-            val bf = BufferedReader(InputStreamReader(assetManager.open(fileName)))
-            var line: String? = bf.readLine()
-            while (line != null) {
-                stringBuilder.append(line)
-                line = bf.readLine()
-            }
-        } catch (e: IOException) {
-            e.printStackTrace()
-        }
-        return stringBuilder.toString()
-    }
 }

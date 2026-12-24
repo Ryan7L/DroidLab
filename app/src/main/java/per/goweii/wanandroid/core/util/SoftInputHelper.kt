@@ -75,12 +75,6 @@ class SoftInputHelper private constructor(activity: Activity) :
         return this
     }
 
-    /** 设置 moveView 以 TranslationY 属性移动位置。 */
-    fun moveWithTranslation(): SoftInputHelper {
-        useScroll = false
-        return this
-    }
-
     override fun onGlobalLayout() {
         val isOpen = isSoftOpen()
         if (isOpen) {

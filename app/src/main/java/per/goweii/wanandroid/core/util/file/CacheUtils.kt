@@ -13,9 +13,6 @@ object CacheUtils {
         return (cacheFile ?: Utils.getAppContext().cacheDir).absolutePath
     }
 
-    @JvmStatic
-    fun getFilesDir(): String = Utils.getAppContext().filesDir.absolutePath
-
     /** 获取系统默认缓存文件夹内的缓存大小。 */
     @JvmStatic
     fun getTotalCacheSize(): String {

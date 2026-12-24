@@ -17,17 +17,11 @@ fun Context.openQQGroup(group: String): Boolean =
 fun Context.joinQQGroup(key: String): Boolean =
     openSchemeUrl("mqqopensdkapi://bizAgent/qm/qr?url=http%3A%2F%2Fqm.qq.com%2Fcgi-bin%2Fqm%2Fqr%3Ffrom%3Dapp%26p%3Dandroid%26k%3D$key")
 
-fun Context.openWechat(): Boolean = openApp(AppInfoUtils.PackageName.WECHAT)
-
 fun Context.openWechatQRCode(): Boolean = openApp(AppInfoUtils.PackageName.WECHAT) {
     putExtra("LauncherUI.From.Scaner.Shortcut", true)
 }
 
-fun Context.openQQ(): Boolean = openApp(AppInfoUtils.PackageName.QQ)
-
 fun Context.openZFBScan(): Boolean = openSchemeUrl("alipayqr://platformapi/startapp?saId=10000007")
-
-fun Context.openZFB(): Boolean = openSchemeUrl("alipayqr://platformapi/startapp")
 
 private fun Context.openSchemeUrl(url: String, newTask: Boolean = false): Boolean = try {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))

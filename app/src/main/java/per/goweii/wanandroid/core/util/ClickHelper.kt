@@ -12,23 +12,6 @@ object ClickHelper {
     private const val SAME_VIEW_SIZE = 10
 
     @JvmStatic
-    fun setDelay(delay: Long) {
-        DELAY = delay
-    }
-
-    @JvmStatic
-    fun getDelay(): Long = DELAY
-
-    @JvmStatic
-    fun onlyFirstIgnoreView(target: View, callback: Callback) {
-        val nowTime = System.currentTimeMillis()
-        if (nowTime - lastTime > DELAY) {
-            callback.onClick(target)
-            lastTime = nowTime
-        }
-    }
-
-    @JvmStatic
     fun onlyFirstSameView(target: View, callback: Callback) {
         val nowTime = System.currentTimeMillis()
         val id = target.id

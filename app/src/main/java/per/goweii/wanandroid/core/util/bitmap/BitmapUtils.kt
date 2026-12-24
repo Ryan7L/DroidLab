@@ -23,30 +23,6 @@ import java.io.OutputStream
  * 位图保存/读取工具（原 `BitmapUtils.java` 的 Kotlin 化，保留 Java 静态调用兼容）。
  */
 object BitmapUtils {
-    @Deprecated("Use saveGallery")
-    @Suppress("DEPRECATION")
-    @JvmStatic
-    fun saveGallery2(bmp: Bitmap, picName: String): File? {
-        var outStream: FileOutputStream? = null
-        return try {
-            val gallery = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-            val file = File(gallery, picName)
-            outStream = FileOutputStream(file.path)
-            bmp.compress(Bitmap.CompressFormat.JPEG, 100, outStream)
-            val intent = Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE)
-            intent.data = file.getFileUri()
-            Utils.getAppContext().sendBroadcast(intent)
-            file
-        } catch (e: Exception) {
-            null
-        } finally {
-            try {
-                outStream?.close()
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
-        }
-    }
 
     @Suppress("DEPRECATION")
     @JvmStatic
@@ -149,9 +125,4 @@ object BitmapUtils {
         }
     }
 
-    @JvmStatic
-    fun getBitmapFromPath(context: Context, path: String): Bitmap? {
-        val uri = getImageContentUri(context, path) ?: return null
-        return getBitmapFromUri(context, uri)
-    }
 }

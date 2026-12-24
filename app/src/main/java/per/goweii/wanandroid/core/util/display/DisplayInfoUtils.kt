@@ -77,14 +77,6 @@ class DisplayInfoUtils private constructor() {
 
     fun px2dp(px: Float): Float = px / density
 
-    fun sp2px(sp: Float): Float = sp * scaledDensity
-
-    fun px2sp(px: Float): Float = px / scaledDensity
-
-    fun dp2sp(dp: Float): Float = dp * density / scaledDensity
-
-    fun sp2dp(sp: Float): Float = sp * scaledDensity / density
-
     companion object {
         private val INSTANCE = DisplayInfoUtils()
 

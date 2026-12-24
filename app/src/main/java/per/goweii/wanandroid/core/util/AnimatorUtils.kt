@@ -25,35 +25,6 @@ import java.util.Random
  */
 object AnimatorUtils {
 
-    /** 改变一个 View 的宽度和高度（ScaleAnimation 方式）。 */
-    @JvmStatic
-    fun changeLargeViewSize(target: View, toWidth: Int, toHeight: Int, duration: Long, interpolator: Interpolator?) {
-        val params = target.layoutParams
-        val toX = toWidth.toFloat() / params.width.toFloat()
-        val toY = toHeight.toFloat() / params.height.toFloat()
-
-        val scaleAnimation = ScaleAnimation(1f, toX, 1f, toY, 0f, 0f)
-        scaleAnimation.duration = duration
-        scaleAnimation.fillAfter = true
-        scaleAnimation.interpolator = interpolator ?: DecelerateInterpolator()
-        scaleAnimation.setAnimationListener(object : Animation.AnimationListener {
-            override fun onAnimationStart(animation: Animation) {}
-
-            override fun onAnimationEnd(animation: Animation) {
-                val reset = ScaleAnimation(1f, 1f, 1f, 1f, 0f, 0f)
-                reset.duration = 0
-                reset.fillAfter = true
-                target.startAnimation(reset)
-                params.width = toWidth
-                params.height = toHeight
-                target.requestLayout()
-            }
-
-            override fun onAnimationRepeat(animation: Animation) {}
-        })
-        target.startAnimation(scaleAnimation)
-    }
-
     /** 改变一个 View 的宽度和高度（ValueAnimator 方式）。 */
     @JvmStatic
     fun changeViewSize(target: View, toWidth: Int, toHeight: Int, duration: Long, interpolator: TimeInterpolator?) {
@@ -70,58 +41,6 @@ object AnimatorUtils {
             target.requestLayout()
         }
         valueAnimator.start()
-    }
-
-    /** 改变一个 View 的宽度。 */
-    @JvmStatic
-    fun changeViewWidth(view: View, width: Int, duration: Long, interpolator: TimeInterpolator?) {
-        val valueAnimator = ValueAnimator.ofInt(view.layoutParams.width, width)
-        valueAnimator.duration = duration
-        valueAnimator.interpolator = interpolator ?: DecelerateInterpolator()
-        valueAnimator.addUpdateListener { animator ->
-            view.layoutParams.width = animator.animatedValue as Int
-            view.requestLayout()
-        }
-        valueAnimator.start()
-    }
-
-    /** 改变一个 View 的高度。 */
-    @JvmStatic
-    fun changeViewHeight(view: View, height: Int, duration: Long, interpolator: TimeInterpolator?) {
-        val lastH = view.height
-        val valueAnimator = ValueAnimator.ofInt(lastH, height)
-        valueAnimator.duration = duration
-        valueAnimator.interpolator = interpolator ?: DecelerateInterpolator()
-        valueAnimator.addUpdateListener { animator ->
-            view.layoutParams.height = animator.animatedValue as Int
-            view.requestLayout()
-        }
-        valueAnimator.start()
-    }
-
-    /** 改变一个 View 的背景色。 */
-    @JvmStatic
-    fun changeViewBgColor(view: View, colorFrom: Int, colorTo: Int, duration: Long, interpolator: TimeInterpolator?) {
-        val valueAnimator = ValueAnimator.ofFloat(0f, 1f)
-        valueAnimator.duration = duration
-        valueAnimator.interpolator = interpolator ?: DecelerateInterpolator()
-        valueAnimator.addUpdateListener { animator ->
-            val f = animator.animatedValue as Float
-            view.setBackgroundColor(colorFrom.changingColor(colorTo, f))
-        }
-        valueAnimator.start()
-    }
-
-    /** 旋转动画。 */
-    @JvmStatic
-    fun rotateCenter(target: View, fromDegrees: Float, toDegrees: Float, duration: Long) {
-        val centerX = target.width / 2.0f
-        val centerY = target.height / 2.0f
-        val rotateAnimation = RotateAnimation(fromDegrees, toDegrees, centerX, centerY)
-        rotateAnimation.duration = duration
-        rotateAnimation.fillAfter = true
-        rotateAnimation.interpolator = DecelerateInterpolator()
-        target.startAnimation(rotateAnimation)
     }
 
     @JvmStatic
@@ -240,51 +159,6 @@ object AnimatorUtils {
             0
         }
         doIntAnim(target, toi, duration)
-    }
-
-    @JvmStatic
-    fun doStringAnim(target: TextView?, from: String?, to: String?, duration: Long) {
-        if (from == null || to == null) return
-        if (TextUtils.equals(from, to)) return
-        val animator = ValueAnimator.ofObject(object : TypeEvaluator<String> {
-            private var startLength = 0
-            private var endLength = 0
-            private val baseBuilder = StringBuilder()
-            private val random = Random()
-
-            override fun evaluate(fraction: Float, startValue: String, endValue: String): String {
-                if (fraction == 0f) {
-                    startLength = startValue.length
-                    endLength = endValue.length
-                    val chars = (startValue + endValue).toCharArray()
-                    for (c in chars) {
-                        if (baseBuilder.indexOf(c.toString()) >= 0) continue
-                        when {
-                            c in '0'..'9' -> baseBuilder.append("0123456789")
-                            c in 'a'..'z' -> baseBuilder.append("abcdefghijklmnopqrstuvwxyz")
-                            c in 'A'..'Z' -> baseBuilder.append("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-                            else -> baseBuilder.append(c)
-                        }
-                    }
-                }
-                if (baseBuilder.isEmpty()) return endValue
-                if (fraction == 1f) return endValue
-                val length = (startLength + (endLength - startLength) * fraction).toInt()
-                val stringBuilder = StringBuilder()
-                for (i in 0 until length) {
-                    val number = random.nextInt(baseBuilder.length)
-                    stringBuilder.append(baseBuilder[number])
-                }
-                return stringBuilder.toString()
-            }
-        }, from, to)
-        animator.addUpdateListener { animation ->
-            val value = animation.animatedValue as String
-            target?.text = value
-        }
-        animator.duration = duration
-        animator.interpolator = DecelerateInterpolator()
-        animator.start()
     }
 
     @JvmStatic

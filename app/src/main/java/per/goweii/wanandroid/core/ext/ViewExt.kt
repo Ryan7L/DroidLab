@@ -11,23 +11,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 
 /**
- * 防重复点击监听，使用单调时钟避免系统时间跳变影响；[intervalMs] 为最小点击间隔（毫秒）。
- */
-fun View.setOnDebouncedClickListener(
-    intervalMs: Long = 500L,
-    onClick: (View) -> Unit,
-) {
-    var lastClickElapsedMs = -1L
-    setOnClickListener { view ->
-        val currentElapsedMs = SystemClock.elapsedRealtime()
-        if (lastClickElapsedMs < 0L || currentElapsedMs - lastClickElapsedMs >= intervalMs) {
-            lastClickElapsedMs = currentElapsedMs
-            onClick(view)
-        }
-    }
-}
-
-/**
  * 为 Edge-to-Edge 页面按需叠加系统栏（状态栏/导航栏/刘海区）Padding，同时保留 XML 初始 Padding。
  * [consume] 为 `true` 时消费 Insets，不再向下分发给子视图。
  */
@@ -120,26 +103,4 @@ fun View?.onPreDraw(block: View.() -> Unit) = this?.run {
             return true
         }
     })
-}
-
-fun View?.measureSize(): IntArray? {
-    this?.apply {
-        var lp: ViewGroup.LayoutParams? = layoutParams
-        if (lp == null) {
-            lp = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
-        }
-        val widthSpec = ViewGroup.getChildMeasureSpec(0, 0, lp.width)
-        val lpHeight = lp.height
-        val heightSpec = if (lpHeight > 0) {
-            View.MeasureSpec.makeMeasureSpec(lpHeight, View.MeasureSpec.EXACTLY)
-        } else {
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        }
-        measure(widthSpec, heightSpec)
-        return intArrayOf(measuredWidth, measuredHeight)
-    }
-    return null
 }

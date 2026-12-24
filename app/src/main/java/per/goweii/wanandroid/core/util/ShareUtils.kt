@@ -23,15 +23,3 @@ fun Context.shareBitmap(bitmap: Bitmap) {
         e.printStackTrace()
     }
 }
-
-fun Context.shareLink(url: String) {
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, url)
-    }
-    try {
-        startActivity(Intent.createChooser(intent, null))
-    } catch (e: ActivityNotFoundException) {
-        e.printStackTrace()
-    }
-}
