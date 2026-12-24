@@ -1,6 +1,6 @@
 # DroidLab 后续优化交接手册 · 第二轮至第六轮
 
-**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 已完成（两段）、3B/3C/3D/3E 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样及真机 5C/5D/5E 部分采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3B 其余、3C 其余、3D 其余、3E 其余、5C～5E 其余（侧滑行/遮罩点击/阅读页旋转等）、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
+**交接起点**　`refactory` 分支，应用代码基线 `cab72be6`。旧架构迁移和存量整理第一轮已完成。**已推进：第二轮 A～D、第三轮 3A 已完成（两段）、3E 已完成（两段）、3B/3C/3D 各自第一段、第四轮 4A～4F、第五轮 5A/5B 采样及真机 5C/5D/5E 部分采样、第六轮 6A～6F 的静态记录/构建矩阵（见第 11 节）。未做：3B 其余、3C 其余、3D 其余、5C～5E 其余（侧滑行/遮罩点击/阅读页旋转等）、6B 手工走查。** 本手册其余未勾选项只安排后续工作，不代表已实施或已验收。
 
 > **先确认版本。** 编写手册时，本地 `refactory` 比本机记录的 `origin/refactory` 领先 19 个提交。接手者需要能读取该工作区或包含这些改动的代码副本。只拿到手册、截图或旧远端分支时，不能假定已拿到第一轮代码。无需为交接自动推送仓库。
 
@@ -400,7 +400,7 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 | 第三轮 3A | 已完成两段（2026-12-24） | 第 11 节；`bc60c44a`（actionBar）+ `fa31da31`（二楼监听） |
 | 第三轮 3B | 部分完成（2026-12-24） | 第 11 节；`3499fd15`：稍后读横幅 → ReadLaterBannerDelegate；更新提示等其余未做 |
 | 第三轮 3C | 部分完成（2026-12-24） | 第 11 节；`de9e82d9`：地址栏聚焦/按钮状态 → WebAddressBarDelegate；菜单/快捷弹窗等未拆 |
-| 第三轮 3E | 部分完成（2026-12-24） | 第 11 节；`4d6781a6`：缩略图条与页码/标题文案 → ImagePreviewChromeDelegate；保存/分享等未拆 |
+| 第三轮 3E | 已完成两段（2026-12-24） | 第 11 节；`4d6781a6`（缩略图/文案）+ `98dd4b2c`（保存/分享/MIME） |
 | 第三轮 3D | 部分完成（2026-12-24） | 第 11 节；`a4d5be8f`：浮球图标状态/动画 → ReaderFloatIconsDelegate；setupFloatControls 监听、朗读、预览入口未拆 |
 | 第四轮 4A | 已完成（2026-12-24） | 第 11 节；`8224c8ea`：两页共用 `fragment_message_list.xml`；去最外层未做 |
 | 第四轮 4B～4F | 已完成（2026-12-24） | 第 11 节；`d62c6ead` / `d0065619` / `02d0eb01` / `46bb6a93` / `67506225` |
@@ -540,6 +540,12 @@ Get-ChildItem $out -Filter '*.png' | Get-FileHash | Format-Table Hash,Path
 - 内部把 activity→fragment.activity、childFragmentManager→fragment.childFragmentManager、viewLifecycleOwner→fragment.viewLifecycleOwner、getString→fragment.getString、view→fragment.view 机械替换；`main?.` / `bannerHeaderAdapter?.` 改走回调。手势与动画常数、顺序未改（百分数 1.5、haptic、abcAnim、onDragging 的 alpha/scale、SimpleMultiListener 的 isSecondFloor 状态等）。406 → 219 行。
 - 真机冒烟（a3a30a23，Android 12）：启动 MainActivity → 深拉 3 次 → UI 显示「书籍教程」二楼 → `input keyevent 4` 返回「首页」；logcat 无 FATAL。设备套件 OK (16 tests)（`build/quality-r2/3a2-phone-instrument.txt`）；JVM 163 通过。
 - 未做：3A 相关交互未逐项复验（快速切 Tab、把手返回、旋转或重建、夜间/图片背景等）；按代码等价迁移 + 真机深拉/返回已验。
+
+### 3E · ImagePreviewActivity（2026-12-24，第二段）
+
+- `98dd4b2c`：把 `saveCurrentImage` / `shareCurrentImage` 以及私有的 `shareImageUrlFallback`、`downloadImageBytes`、`downloadAndSaveToGallery`、`downloadToShareCache`、`inferMimeType`、`mimeToExtension` 和 `DownloadedImage`/`CachedShareImage` 两个嵌套类迁到 `ImagePreviewSaveShareDelegate`（activity: ComponentActivity、currentItem 回调、showHint 回调）。`isSavingOrSharing` 状态移入 delegate；按钮监听改为 `saveShare.saveCurrentImage()/shareCurrentImage()`；`showHint` 留在 Activity 传入 `::showHint`。
+- 行为保持：防重入、下载超时 10s/15s、重定向、contentType 优先 image/ 前缀、MediaStore IS_PENDING 原子写入、Android <10 落盘 + MediaScanner、缓存目录 `shared_images`、FileProvider 分享与文本链接回退、MIME/扩展映射原样。ImagePreviewActivity 858 → 688 行。
+- 验证：JVM 163；androidTest 编译；真机设备套件 OK (16 tests)（`build/quality-r2/3e2-phone-instrument.txt`）。**未做**：图片预览的保存/分享真机手工走查（未进入图片预览页），未验证 MIME 结果；3E 的缩放/下拉退出等仍未动。
 
 ### 4A · 消息列表布局共用（2026-12-24）
 
