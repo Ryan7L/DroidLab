@@ -27,7 +27,7 @@ import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.AppInfoUtils
 import per.goweii.wanandroid.core.util.AppOpenUtils
 import per.goweii.wanandroid.core.util.CopyUtils
-import per.goweii.wanandroid.core.util.RandomUtils
+import per.goweii.wanandroid.core.util.randomLetter
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.databinding.ActivityAboutMeBinding
 import per.goweii.wanandroid.feature.mine.viewmodel.AboutMeUiEvent
@@ -78,7 +78,7 @@ class AboutMeActivity :
             val content = getString(R.string.your_friend_orders_you_a_coffee_for_two)
             val key = appContainer.passcodeParser.format(
                 PasscodeType.ABOUT_AUTHOR,
-                RandomUtils.randomLetter(10),
+                10.randomLetter(),
             )
             CopyUtils.copyText(String.format(content, key))
             ToastMaker.showShort(getString(R.string.copied))

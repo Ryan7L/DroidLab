@@ -28,7 +28,7 @@ import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.util.CopyUtils
 import per.goweii.wanandroid.core.util.LogUtils
-import per.goweii.wanandroid.core.util.RandomUtils
+import per.goweii.wanandroid.core.util.randomLetter
 import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.databinding.ActivityUserPageBinding
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageUiEvent
@@ -216,7 +216,7 @@ class UserPageActivity :
 
     private fun copyWanWatchword(userId: Int) {
         val userIdStr = userId.toString()
-        var salt = RandomUtils.randomLetter((10 - userIdStr.length).coerceAtLeast(0))
+        var salt = (10 - userIdStr.length).coerceAtLeast(0).randomLetter()
         val encoded = StringBuilder()
         val random = Random()
         for (i in userIdStr.indices) {

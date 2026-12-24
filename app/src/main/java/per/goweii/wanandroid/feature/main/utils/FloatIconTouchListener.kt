@@ -96,7 +96,7 @@ class FloatIconTouchListener(
                         if (currTouchIcon != touchedIcon) {
                             currTouchIcon = touchedIcon
                             touchedIcon!!.view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                            onFloatTouchedListener.onTouched(touchedIcon!!.view)
+                            onFloatTouchedListener.onTouched(touchedIcon.view)
                         }
                     }
                 }

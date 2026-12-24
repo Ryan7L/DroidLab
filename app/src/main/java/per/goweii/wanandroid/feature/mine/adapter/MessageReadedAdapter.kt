@@ -10,7 +10,7 @@ import com.daimajia.swipe.SwipeLayout
 import per.goweii.wanandroid.domain.model.wan.MessageModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.util.StringUtils
+import per.goweii.wanandroid.core.util.removeAllBank
 import per.goweii.wanandroid.databinding.RvItemMessageReadedBinding
 import per.goweii.wanandroid.databinding.RvItemMessageUnreadBinding
 
@@ -89,7 +89,7 @@ class MessageReadedAdapter(
         contentBinding.tvUser.text = item.fromUser
         contentBinding.tvData.text = item.niceDate
         contentBinding.tvDetail.text = item.title
-        val content = StringUtils.removeAllBank(item.displayMessage, 2)
+        val content = item.displayMessage.removeAllBank(2)
         contentBinding.tvContent.isVisible = content.isNotEmpty()
         contentBinding.tvContent.text = content
         contentBinding.rlMessage.setOnClickListener {

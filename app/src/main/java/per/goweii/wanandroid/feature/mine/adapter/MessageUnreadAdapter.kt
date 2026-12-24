@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.domain.model.wan.MessageModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
-import per.goweii.wanandroid.core.util.StringUtils
+import per.goweii.wanandroid.core.util.removeAllBank
 import per.goweii.wanandroid.databinding.RvItemMessageUnreadBinding
 
 internal object MessageDiffCallback : DiffUtil.ItemCallback<MessageModel>() {
@@ -45,7 +45,7 @@ class MessageUnreadAdapter(
         b.tvUser.text = item.fromUser
         b.tvData.text = item.niceDate
         b.tvDetail.text = item.title
-        val content = StringUtils.removeAllBank(item.displayMessage, 2)
+        val content = item.displayMessage.removeAllBank(2)
         b.tvContent.isVisible = content.isNotEmpty()
         b.tvContent.text = content
         holder.itemView.setOnClickListener { onItemClick(item) }

@@ -16,7 +16,7 @@ import per.goweii.wanandroid.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.coder.MD5Coder
+import per.goweii.wanandroid.core.util.coder.md5
 import per.goweii.wanandroid.core.util.file.CacheUtils
 import per.goweii.wanandroid.core.util.file.FileUtils
 import per.goweii.wanandroid.databinding.DialogDownloadBinding
@@ -105,7 +105,7 @@ class DownloadDialog private constructor(
         private fun startDownload() {
             val hostContext = context ?: return
             val urls = listOfNotNull(url.takeIf { it.isNotBlank() }, urlBackup?.takeIf { it.isNotBlank() })
-            val fileName = "${MD5Coder.encode(url)}.apk"
+            val fileName = "${url.md5()}.apk"
             val targetFile = File(CacheUtils.getCacheDir(), fileName)
 
             downloadJob?.cancel()

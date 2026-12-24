@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import coil3.dispose
 import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
-import per.goweii.wanandroid.core.util.StringUtils
+import per.goweii.wanandroid.core.util.removeAllBank
 import per.goweii.wanandroid.core.util.listener.OnClickListener2
 import per.goweii.wanandroid.databinding.RvItemArticleBinding
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity
@@ -133,7 +133,7 @@ internal fun bindArticleCard(
         val hasDesc = !item.desc.isNullOrBlank()
         tvTitle.setSingleLine(hasDesc)
         tvDesc.isVisible = hasDesc
-        tvDesc.text = if (hasDesc) StringUtils.removeAllBank(item.desc, 2) else null
+        tvDesc.text = if (hasDesc) item.desc.removeAllBank(2) else null
         tvChapterName.text = listOfNotNull(item.superChapterName, item.chapterName)
             .filter(String::isNotBlank).joinToString("·")
         tvAuthor.onTap { UserPageActivity.start(it, item.userId) }

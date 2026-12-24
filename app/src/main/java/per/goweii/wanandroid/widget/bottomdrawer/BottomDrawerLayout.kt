@@ -325,8 +325,8 @@ class BottomDrawerLayout : FrameLayout, NestedScrollingParent2 {
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (abs(ev.rawX - mDownX) < ViewConfiguration.getTouchSlop() &&
-                        abs(ev.rawY - mDownY) < ViewConfiguration.getTouchSlop()) {
+                if (abs(ev.rawX - mDownX) < ViewConfiguration.get(context).scaledTouchSlop &&
+                        abs(ev.rawY - mDownY) < ViewConfiguration.get(context).scaledTouchSlop) {
                     judgeDragEnd()
                 }
             }
@@ -355,8 +355,8 @@ class BottomDrawerLayout : FrameLayout, NestedScrollingParent2 {
         mDragHelper.processTouchEvent(ev)
         when (ev.action and MotionEvent.ACTION_MASK) {
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (abs(ev.rawX - mDownX) < ViewConfiguration.getTouchSlop() &&
-                        abs(ev.rawY - mDownY) < ViewConfiguration.getTouchSlop()) {
+                if (abs(ev.rawX - mDownX) < ViewConfiguration.get(context).scaledTouchSlop &&
+                        abs(ev.rawY - mDownY) < ViewConfiguration.get(context).scaledTouchSlop) {
                     judgeDragEnd()
                 }
             }
