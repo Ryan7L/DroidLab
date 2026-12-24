@@ -79,9 +79,7 @@ fun Throwable.toAppError(): AppError = when (this) {
     is SSLException -> AppError.Network("安全连接失败，请检查系统时间或网络环境")
     is IOException -> AppError.Network("网络异常，请检查网络连接")
     is SerializationException -> AppError.Network("数据解析失败，请稍后重试")
-    else -> AppError.Unknown(
-        displayMessage = message?.takeIf { it.isNotBlank() } ?: "请求失败，请稍后重试",
-    )
+    else -> AppError.Unknown(displayMessage = "请求失败，请稍后重试")
 }
 
 /**
@@ -112,7 +110,7 @@ suspend inline fun <T> runNetworkCall(
     AppResult.Success(block())
 } catch (cancellationException: CancellationException) {
     throw cancellationException
-} catch (throwable: Throwable) {
+} catch (throwable: Exception) {
     throwable.toAppError().toResultError(throwable)
 }
 

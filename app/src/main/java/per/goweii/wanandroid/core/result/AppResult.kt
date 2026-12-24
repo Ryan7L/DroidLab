@@ -42,9 +42,9 @@ suspend inline fun <T> runCatchingResult(
     AppResult.Success(block())
 } catch (cancellationException: CancellationException) {
     throw cancellationException
-} catch (throwable: Throwable) {
+} catch (throwable: Exception) {
     AppResult.Error(
-        message = throwable.localizedMessage.orEmpty().ifBlank { "请求失败，请稍后重试" },
+        message = "请求失败，请稍后重试",
         throwable = throwable,
     )
 }
