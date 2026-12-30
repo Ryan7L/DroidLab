@@ -1,6 +1,13 @@
 package per.goweii.wanandroid.feature.main.activity
 
+import androidx.core.view.isInvisible
+import androidx.core.view.isGone
+import per.goweii.wanandroid.databinding.ActivityScanBinding
+import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.animation.Animator
+import androidx.core.view.WindowCompat
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
@@ -12,7 +19,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.WindowCompat
+import androidx.core.view.isVisible
 import com.hjq.permissions.XXPermissions
 import com.hjq.permissions.permission.PermissionLists
 import per.goweii.codex.decoder.CodeDecoder
@@ -23,19 +30,13 @@ import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import per.goweii.codex.processor.zxing.ZXingMultiScanQRCodeProcessor
 import per.goweii.codex.scanner.CameraProxy
 import per.goweii.codex.scanner.CodeScanner
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
-import per.goweii.wanandroid.core.ext.gone
-import per.goweii.wanandroid.core.ext.invisible
-import per.goweii.wanandroid.core.ext.visible
-import per.goweii.wanandroid.databinding.ActivityScanBinding
-import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.router.UrlOpener
 
 /**
- * 二维码扫描页（Kotlin + `BaseBindingActivity` + Activity Result `PickVisualMedia` 免存储权限选图）。
+ * 二维码扫描页（M3 重构版，对齐 `m3_scan/screen.png`）：
+ * 顶部 M3 导航栏 + 24dp 圆角深色取景卡片 + 底部相册/闪光灯悬浮胶囊 + 完整保留 Codex 扫码与相册选图逻辑。
  */
 class ScanActivity :
     BaseBindingActivity<ActivityScanBinding>(ActivityScanBinding::inflate) {
@@ -51,14 +52,9 @@ class ScanActivity :
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
     override fun initView(savedInstanceState: Bundle?) {
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
-        }
-        binding.scanControls.applySystemBarsPadding(left = true, right = true, bottom = true)
-        binding.llTip.applySystemBarsPadding(left = true, top = true, right = true, bottom = true)
+        binding.fl.applySystemBarsPadding(left = true, right = true, bottom = true)
         binding.ivClose.setOnClickListener { finish() }
-        binding.ivTorch.invisible()
+        binding.ivTorch.isGone = true
         binding.ivAlbum.setOnClickListener { startAlbum() }
         binding.ivTorch.setOnClickListener {
             codeScanner?.enableTorch(!binding.ivTorch.isSelected)
@@ -66,10 +62,11 @@ class ScanActivity :
         codeScanner = binding.codeScanner.apply {
             cameraProxyLiveData.observe(this@ScanActivity) { cameraProxy ->
                 cameraProxy?.torchState?.observe(this@ScanActivity) { torchState ->
-                    when (torchState) {
-                        CameraProxy.TORCH_ON -> binding.ivTorch.isSelected = true
-                        CameraProxy.TORCH_OFF -> binding.ivTorch.isSelected = false
-                    }
+                    val torchOn = torchState == CameraProxy.TORCH_ON
+                    binding.ivTorch.isSelected = torchOn
+                    binding.ivTorch.setBackgroundResource(
+                        if (torchOn) R.drawable.bg_pill_primary else R.drawable.bg_scan_pill,
+                    )
                 }
             }
             addProcessor(ZXingMultiScanQRCodeProcessor())
@@ -106,8 +103,9 @@ class ScanActivity :
     private fun startScan() {
         val cameraPermission = PermissionLists.getCameraPermission()
         if (XXPermissions.isGrantedPermission(this, cameraPermission)) {
-            binding.ivTorch.visible()
-            binding.finderView.visible()
+            binding.ivTorch.isVisible = true
+            binding.finderView.isVisible = true
+            binding.tvScanHint.isVisible = true
             codeScanner?.startScan()
             return
         }
@@ -128,8 +126,9 @@ class ScanActivity :
             .permission(cameraPermission)
             .request { _, deniedList ->
                 if (deniedList.isEmpty()) {
-                    binding.ivTorch.visible()
-                    binding.finderView.visible()
+                    binding.ivTorch.isVisible = true
+                    binding.finderView.isVisible = true
+                    binding.tvScanHint.isVisible = true
                     codeScanner?.startScan()
                     return@request
                 }
@@ -141,8 +140,9 @@ class ScanActivity :
                             hideTip()
                             XXPermissions.startPermissionActivity(this, deniedList) { _, stillDenied ->
                                 if (stillDenied.isEmpty()) {
-                                    binding.ivTorch.visible()
-                                    binding.finderView.visible()
+                                    binding.ivTorch.isVisible = true
+                                    binding.finderView.isVisible = true
+                                    binding.tvScanHint.isVisible = true
                                     codeScanner?.startScan()
                                 } else {
                                     startScan()
@@ -164,8 +164,8 @@ class ScanActivity :
     }
 
     private fun stopScan() {
-        binding.ivTorch.invisible()
-        binding.finderView.invisible()
+        binding.ivTorch.isGone = true
+        binding.finderView.isInvisible = true
         codeScanner?.stopScan()
     }
 
@@ -211,10 +211,10 @@ class ScanActivity :
     }
 
     private fun onQRCodeSuccess(result: String) {
-        LogUtils.d("ScanActivity", "result=$result")
+        AppLogger.d("result=$result", "ScanActivity")
         window.decorView.postDelayed({
             if (!isFinishing && !isDestroyed) {
-                UrlOpenUtils.with(result).open(this)
+                UrlOpener.with(result).open(this)
                 finish()
             }
         }, 300L)
@@ -234,21 +234,23 @@ class ScanActivity :
     ) {
         binding.tvTipText.text = text
         binding.tvTipBtnSure.text = btnSure
+        binding.tvScanHint.isGone = true
         if (btnCancel.isNullOrEmpty()) {
-            binding.tvTipBtnCancel.gone()
+            binding.tvTipBtnCancel.isGone = true
         } else {
-            binding.tvTipBtnCancel.visible()
+            binding.tvTipBtnCancel.isVisible = true
             binding.tvTipBtnCancel.text = btnCancel
             binding.tvTipBtnCancel.setOnClickListener(onCancel)
         }
+        binding.tvTipBtnSure.setOnClickListener(onSure)
         binding.llTip.setOnClickListener(onSure)
         cancelTipAnim()
         tvTipAnim = ObjectAnimator.ofFloat(binding.llTip, "alpha", 0f, 1f).apply {
-            duration = 300L
+            duration = 260L
             interpolator = DecelerateInterpolator()
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationStart(animation: Animator) {
-                    binding.llTip.visible()
+                    binding.llTip.isVisible = true
                 }
             })
             start()
@@ -257,23 +259,24 @@ class ScanActivity :
 
     private fun hideTip() {
         cancelTipAnim()
-        if (binding.llTip.visibility != View.VISIBLE) return
+        if (!binding.llTip.isVisible) return
         binding.tvTipText.text = ""
         binding.tvTipBtnSure.text = ""
         binding.tvTipBtnCancel.text = ""
-        binding.tvTipBtnCancel.gone()
+        binding.tvTipBtnCancel.isGone = true
         binding.tvTipBtnCancel.setOnClickListener(null)
+        binding.tvTipBtnSure.setOnClickListener(null)
         binding.llTip.setOnClickListener(null)
         tvTipAnim = ObjectAnimator.ofFloat(binding.llTip, "alpha", 1f, 0f).apply {
-            duration = 300L
+            duration = 240L
             interpolator = DecelerateInterpolator()
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationStart(animation: Animator) {
-                    binding.llTip.visible()
+                    binding.llTip.isVisible = true
                 }
 
                 override fun onAnimationEnd(animation: Animator) {
-                    binding.llTip.gone()
+                    binding.llTip.isGone = true
                 }
             })
             start()
@@ -285,9 +288,9 @@ class ScanActivity :
         fun start(activity: Activity) {
             activity.startActivity(Intent(activity, ScanActivity::class.java))
             @Suppress("DEPRECATION")
-        activity.overridePendingTransition(
-            R.anim.activity_open_bottom_in,
-            R.anim.activity_open_alpha_out,
+            activity.overridePendingTransition(
+                R.anim.activity_open_bottom_in,
+                R.anim.activity_open_alpha_out,
             )
         }
     }

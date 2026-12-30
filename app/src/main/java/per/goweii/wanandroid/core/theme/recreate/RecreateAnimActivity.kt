@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.drawToBitmap
+import per.goweii.wanandroid.ui.motion.UiMotion
 
 class RecreateAnimActivity : AppCompatActivity() {
     companion object {
@@ -19,6 +20,10 @@ class RecreateAnimActivity : AppCompatActivity() {
                 return
             }
 
+            if (!UiMotion(activity).enabled) {
+                action.run()
+                return
+            }
             val window = activity.window
             val decorView = window.decorView
             val bitmap = decorView.drawToBitmap()
@@ -72,8 +77,10 @@ class RecreateAnimActivity : AppCompatActivity() {
     }
 
     private fun doAnim(imageView: ImageView) {
+        val motion = UiMotion(this)
         imageView.animate()
-            .setDuration(500)
+            .setDuration(motion.medium)
+            .setInterpolator(motion.standard)
             .alpha(0F)
             .withEndAction {
                 finish()

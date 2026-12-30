@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_list_page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
+
+    <!-- 共用 M3 二级列表页顶栏（供排行 / 我的分享 / 稍后阅读 / 阅读历史 / 开源项目共用） -->
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="6dp">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/setting_cd_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="积分排行榜" />
+
+            <ImageButton
+                android:id="@+id/btn_action"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@null"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:visibility="gone"
+                app:tint="?attr/colorOnSurfaceVariant"
+                tools:src="@drawable/ic_add"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
+
+    <per.goweii.wanandroid.ui.state.MultiStateView
+        android:id="@+id/msv"
+        style="@style/StateView.Center"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.scwang.smart.refresh.layout.SmartRefreshLayout
+            android:id="@+id/srl"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingTop="6dp"
+                android:paddingBottom="20dp"
+                android:scrollbars="none" />
+        </com.scwang.smart.refresh.layout.SmartRefreshLayout>
+    </per.goweii.wanandroid.ui.state.MultiStateView>
+
+</LinearLayout>

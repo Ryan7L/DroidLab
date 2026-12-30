@@ -2,6 +2,7 @@ package per.goweii.wanandroid.core.web.reader.discussion
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -78,7 +79,7 @@ class WanDiscussionAnchorStore(
         override fun readRaw(): String? = prefs.getString(KEY_ANCHORS, null)
 
         override fun writeRaw(raw: String) {
-            prefs.edit().putString(KEY_ANCHORS, raw).apply()
+            prefs.edit { putString(KEY_ANCHORS, raw) }
         }
     }
 

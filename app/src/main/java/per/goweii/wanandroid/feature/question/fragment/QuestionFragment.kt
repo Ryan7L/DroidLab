@@ -2,68 +2,68 @@ package per.goweii.wanandroid.feature.question.fragment
 
 import android.os.Bundle
 import androidx.fragment.app.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.SimpleItemAnimator
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
-import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
-import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.auth.LoginGate
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.FragmentQuestionBinding
-import per.goweii.wanandroid.ui.state.PageViewState
+import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
+import per.goweii.wanandroid.feature.question.adapter.QuestionAdapter
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
-import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
-import per.goweii.wanandroid.ui.state.MultiStateUtils
-import per.goweii.wanandroid.ui.state.renderPageState
-import per.goweii.wanandroid.ui.util.RvScrollTopUtils
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.ui.util.ScrollTopHelper
+import per.goweii.wanandroid.ui.util.observePagedArticleState
+import per.goweii.wanandroid.ui.util.setOnDoubleClickListener
+import per.goweii.wanandroid.ui.util.setupPagedArticleList
 
-class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQuestionBinding::inflate),
-    RvScrollTopUtils.ScrollTop {
+/**
+ * 问答（每日一问）Tab 页面（M3 视觉重构版）：
+ * 对齐 `m3_question/screen.png`：顶部「每日一问 + 发起提问 tonal 胶囊」，列表采用专属 [QuestionAdapter] 卡片。
+ */
+class QuestionFragment :
+    BaseBindingFragment<FragmentQuestionBinding>(FragmentQuestionBinding::inflate),
+    ScrollTopHelper.ScrollTop {
 
     private val viewModel by viewModels<QuestionViewModel> {
         viewModelFactory { QuestionViewModel(appContainer.articleRepository) }
     }
 
+    private lateinit var questionAdapter: QuestionAdapter
+
+    /** 供宿主 [per.goweii.wanandroid.feature.main.fragment.MainFragment] 切至「问答」Tab 时同步状态栏深浅色图标。 */
+    val darkStatusIcons: Boolean
+        get() = EdgeToEdgeUtils.isLight(
+            requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
+        )
+
     override fun initView(savedInstanceState: Bundle?) {
-        binding.rv.layoutManager = LinearLayoutManager(requireContext())
-        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-        binding.rv.adapter = ArticleListAdapter(viewModel::toggleCollect)
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) { viewModel.retry() }
-        with(binding.srl) {
-            setEnableRefresh(true)
-            setEnableLoadMore(false)
-            setEnableAutoLoadMore(true)
-            setEnableLoadMoreWhenContentNotFull(false)
-            setEnableFooterFollowWhenNoMoreData(true)
-            bindPageRequests(viewLifecycleOwner) { request ->
-                if (request.isRefresh) viewModel.refreshForPageRequest()
-                else viewModel.loadMoreForPageRequest()
+        binding.tvTitle.setOnDoubleClickListener { scrollTop() }
+        binding.btnAsk.setOnClickListener {
+            if (LoginGate.requireLogin(requireContext())) {
+                ShareArticleActivity.start(requireContext())
             }
         }
+
+        questionAdapter = QuestionAdapter(viewModel::toggleCollect)
+        setupPagedArticleList(
+            recyclerView = binding.rv,
+            refreshLayout = binding.srl,
+            multiStateView = binding.msv,
+            adapter = questionAdapter,
+            viewModel = viewModel,
+            applyBottomInsets = false,
+        )
     }
 
     override fun observeState() {
-        val adapter = binding.rv.adapter as ArticleListAdapter
-        collectWhenStarted(viewModel.uiState) { state ->
-            adapter.submitArticles(state.items, state.collecting)
-            val hasItems = state.items.isNotEmpty()
-            binding.srl.setEnableLoadMore(hasItems)
-            // 手势发起的请求由 KTX 凭证收尾。仅在空闲时同步首屏、登录或视图重建后的分页状态。
-            if (binding.srl.currentSnapshot().isFullyIdle) {
-                binding.srl.setNoMoreData(hasItems && !state.hasMore)
-            }
-            binding.msv.renderPageState(state.viewState)
-        }
-        collectWhenStarted(viewModel.uiEvents) { event ->
-            when (event) {
-                is ArticlePageUiEvent.Error -> {
-                    event.articleId?.let(adapter::restoreCollection)
-                    ToastMaker.showShort(event.message)
-                }
-            }
-        }
+        observePagedArticleState(
+            viewModel = viewModel,
+            refreshLayout = binding.srl,
+            multiStateView = binding.msv,
+            submitArticles = questionAdapter::submitArticles,
+            restoreCollection = questionAdapter::restoreCollection,
+        )
     }
 
     override fun onResume() {
@@ -72,7 +72,7 @@ class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQu
     }
 
     override fun scrollTop() {
-        if (view != null) RvScrollTopUtils.smoothScrollTop(binding.rv)
+        if (view != null) ScrollTopHelper.smoothScrollTop(binding.rv)
     }
 
     override fun onDestroyView() {
@@ -81,6 +81,7 @@ class QuestionFragment : BaseBindingFragment<FragmentQuestionBinding>(FragmentQu
     }
 
     companion object {
-        @JvmStatic fun create() = QuestionFragment()
+        @JvmStatic
+        fun create() = QuestionFragment()
     }
 }

@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
-import per.goweii.wanandroid.core.config.SettingUtils
-import per.goweii.wanandroid.core.config.SettingUtils.ThemeMode
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.core.config.SettingStore.ThemeMode
 
 object ThemeModeManager {
     @JvmStatic
@@ -18,7 +18,7 @@ object ThemeModeManager {
 
     @JvmStatic
     fun applyMode(context: Context) {
-        val mode = SettingUtils.getInstance().themeMode
+        val mode = SettingStore.getInstance().themeMode
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // The system also uses this setting for the starting window.
             context.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(

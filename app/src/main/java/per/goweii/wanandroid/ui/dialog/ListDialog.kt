@@ -1,26 +1,30 @@
 package per.goweii.wanandroid.ui.dialog
 
+import androidx.core.os.bundleOf
+import androidx.core.view.isGone
 import android.content.Context
 import android.content.DialogInterface
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.StringRes
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.databinding.BasicUiDialogListBinding
-import per.goweii.wanandroid.databinding.BasicUiRvItemDialogListBinding
+import per.goweii.wanandroid.databinding.DialogListBinding
+import per.goweii.wanandroid.databinding.ItemDialogListBinding
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 
 /**
- * 底部单选列表弹窗构建器（底层基于 [ListDialogFragment] + BRVAH 4 + ViewBinding，
- * 自动遵循 Edge-to-Edge 底部安全区与动态皮肤主题）。
+ * 底部单选列表弹窗构建器（M3 28dp 圆角 BottomSheet + 选中胶囊态 + Checkmark）。
  */
 class ListDialog private constructor(
     private val context: Context,
@@ -70,16 +74,16 @@ class ListDialog private constructor(
 
     fun show() {
         val fragment = ListDialogFragment().apply {
-            arguments = Bundle().apply {
-                putString(ARG_TITLE, title?.toString())
-                putString(ARG_YES_TEXT, yesText?.toString())
-                putString(ARG_NO_TEXT, noText?.toString())
-                putBoolean(ARG_NO_BTN, noBtn)
-                putBoolean(ARG_SINGLE_BTN_YES, singleBtnYes)
-                putBoolean(ARG_CANCELABLE, cancelable)
-                putStringArrayList(ARG_DATAS, ArrayList(datas))
-                putInt(ARG_SELECT_POS, currSelectPos)
-            }
+            arguments = bundleOf(
+                ARG_TITLE to title?.toString(),
+                ARG_YES_TEXT to yesText?.toString(),
+                ARG_NO_TEXT to noText?.toString(),
+                ARG_NO_BTN to noBtn,
+                ARG_SINGLE_BTN_YES to singleBtnYes,
+                ARG_CANCELABLE to cancelable,
+                ARG_DATAS to ArrayList(datas),
+                ARG_SELECT_POS to currSelectPos,
+            )
             this.onItemSelectedListener = this@ListDialog.onItemSelectedListener
             this.onDismissListener = this@ListDialog.onDismissListener
         }
@@ -87,10 +91,11 @@ class ListDialog private constructor(
     }
 
     class ListDialogFragment :
-        BaseBindingBottomSheetDialogFragment<BasicUiDialogListBinding>(
-            BasicUiDialogListBinding::inflate,
+        BaseBindingBottomSheetDialogFragment<DialogListBinding>(
+            DialogListBinding::inflate,
         ) {
 
+    
         internal var onItemSelectedListener: OnItemSelectedListener? = null
         internal var onDismissListener: OnDismissListener? = null
 
@@ -126,41 +131,37 @@ class ListDialog private constructor(
             val singleBtnYes = args.getBoolean(ARG_SINGLE_BTN_YES, false)
 
             if (noBtn) {
-                binding.basicUiVDialogListLineH.visibility = View.GONE
-                binding.basicUiLlDialogListYesNo.visibility = View.GONE
+                binding.llDialogListYesNo.isGone = true
             } else {
-                binding.basicUiVDialogListLineH.visibility = View.VISIBLE
-                binding.basicUiLlDialogListYesNo.visibility = View.VISIBLE
-                binding.basicUiTvDialogListYes.text = yesText ?: getString(R.string.dialog_btn_yes)
+                binding.llDialogListYesNo.isVisible = true
+                binding.tvDialogListYes.text = yesText ?: getString(R.string.dialog_btn_yes)
                 if (singleBtnYes) {
-                    binding.basicUiTvDialogListNo.visibility = View.GONE
-                    binding.basicUiVDialogListLine.visibility = View.GONE
+                    binding.tvDialogListNo.isGone = true
                 } else {
-                    binding.basicUiTvDialogListNo.visibility = View.VISIBLE
-                    binding.basicUiVDialogListLine.visibility = View.VISIBLE
-                    binding.basicUiTvDialogListNo.text = noText ?: getString(R.string.dialog_btn_no)
+                    binding.tvDialogListNo.isVisible = true
+                    binding.tvDialogListNo.text = noText ?: getString(R.string.dialog_btn_no)
                 }
             }
 
             if (title == null) {
-                binding.basicUiTvDialogListTitle.visibility = View.GONE
-                binding.basicUiVDialogTitleLineH.visibility = View.GONE
+                binding.tvDialogListTitle.isGone = true
+                binding.vDialogTitleLineH.isGone = true
             } else {
-                binding.basicUiTvDialogListTitle.visibility = View.VISIBLE
-                binding.basicUiTvDialogListTitle.text = title
-                binding.basicUiVDialogTitleLineH.visibility = View.VISIBLE
+                binding.tvDialogListTitle.isVisible = true
+                binding.tvDialogListTitle.text = title
+                binding.vDialogTitleLineH.isVisible = true
             }
 
-            binding.basicUiRvDialogList.layoutManager = LinearLayoutManager(requireContext())
+            binding.rvDialogList.layoutManager = LinearLayoutManager(binding.rvDialogList.context)
             val adapter = DialogListAdapter(
                 selectedPositionProvider = { currSelectPos },
                 onItemClick = { position ->
                     val previous = currSelectPos
                     currSelectPos = position
                     if (previous in datas.indices) {
-                        binding.basicUiRvDialogList.adapter?.notifyItemChanged(previous)
+                        binding.rvDialogList.adapter?.notifyItemChanged(previous)
                     }
-                    binding.basicUiRvDialogList.adapter?.notifyItemChanged(position)
+                    binding.rvDialogList.adapter?.notifyItemChanged(position)
                     if (noBtn) {
                         datas.getOrNull(currSelectPos)?.let { selected ->
                             onItemSelectedListener?.onSelect(selected, currSelectPos)
@@ -169,16 +170,16 @@ class ListDialog private constructor(
                     }
                 },
             )
-            binding.basicUiRvDialogList.adapter = adapter
+            binding.rvDialogList.adapter = adapter
             adapter.submitList(datas)
 
-            binding.basicUiTvDialogListYes.setOnClickListener {
+            binding.tvDialogListYes.setOnClickListener {
                 datas.getOrNull(currSelectPos)?.let { selected ->
                     onItemSelectedListener?.onSelect(selected, currSelectPos)
                 }
                 dismissAllowingStateLoss()
             }
-            binding.basicUiTvDialogListNo.setOnClickListener {
+            binding.tvDialogListNo.setOnClickListener {
                 dismissAllowingStateLoss()
             }
         }
@@ -208,15 +209,15 @@ class ListDialog private constructor(
     private class DialogListAdapter(
         private val selectedPositionProvider: () -> Int,
         private val onItemClick: (Int) -> Unit,
-    ) : BaseQuickAdapter<String, ViewBindingViewHolder<BasicUiRvItemDialogListBinding>>() {
+    ) : BaseQuickAdapter<String, ViewBindingViewHolder<ItemDialogListBinding>>() {
 
         override fun onCreateViewHolder(
             context: Context,
             parent: ViewGroup,
             viewType: Int,
-        ): ViewBindingViewHolder<BasicUiRvItemDialogListBinding> {
-            val binding = BasicUiRvItemDialogListBinding.inflate(
-                LayoutInflater.from(context),
+        ): ViewBindingViewHolder<ItemDialogListBinding> {
+            val binding = ItemDialogListBinding.inflate(
+                LayoutInflater.from(parent.context),
                 parent,
                 false,
             )
@@ -224,20 +225,33 @@ class ListDialog private constructor(
         }
 
         override fun onBindViewHolder(
-            holder: ViewBindingViewHolder<BasicUiRvItemDialogListBinding>,
+            holder: ViewBindingViewHolder<ItemDialogListBinding>,
             position: Int,
             item: String?,
         ) {
             item ?: return
-            val tvName = holder.binding.basicUiTvDialogListName
-            val colorAttr = if (holder.bindingAdapterPosition == selectedPositionProvider()) {
-                R.attr.colorTextBrand
-            } else {
-                R.attr.colorTextPrimary
-            }
-            tvName.setTextColor(tvName.themeColor(colorAttr))
-            tvName.text = item
-            holder.binding.root.setOnClickListener {
+            val b = holder.binding
+            val selected = holder.bindingAdapterPosition == selectedPositionProvider()
+            b.cardItem.setCardBackgroundColor(
+                if (selected) {
+                    b.cardItem.themeColor(com.google.android.material.R.attr.colorSecondaryContainer)
+                } else {
+                    Color.TRANSPARENT
+                },
+            )
+            b.tvDialogListName.setTextColor(
+                b.tvDialogListName.themeColor(
+                    if (selected) {
+                        com.google.android.material.R.attr.colorOnSecondaryContainer
+                    } else {
+                        com.google.android.material.R.attr.colorOnSurface
+                    },
+                ),
+            )
+            b.tvDialogListName.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+            b.tvDialogListName.text = item
+            b.ivCheck.isVisible = selected
+            b.cardItem.setOnClickListener {
                 val pos = holder.bindingAdapterPosition
                 if (pos != RecyclerView.NO_POSITION) {
                     onItemClick(pos)

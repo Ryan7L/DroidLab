@@ -1,43 +1,55 @@
 package per.goweii.wanandroid.feature.mine.fragment
 
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.app.Config
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
+import com.scwang.smart.refresh.layout.api.RefreshHeader
+import com.scwang.smart.refresh.layout.api.RefreshFooter
+import androidx.core.widget.NestedScrollView
+import androidx.core.view.isInvisible
+import android.widget.TextView
+import android.graphics.drawable.ColorDrawable
 import android.annotation.SuppressLint
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.viewModels
-import com.scwang.smart.refresh.layout.api.RefreshFooter
-import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import java.text.NumberFormat
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.app.Config
+import per.goweii.wanandroid.core.theme.Skin
+import per.goweii.wanandroid.core.theme.SkinManager
+import per.goweii.wanandroid.core.theme.recreate.RecreateAnimation
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.app.runtime.AppManager
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.FragmentMineBinding
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
-import per.goweii.wanandroid.feature.mine.activity.AboutMeActivity
+import per.goweii.wanandroid.feature.mine.activity.AboutAuthorActivity
 import per.goweii.wanandroid.feature.mine.activity.CoinActivity
 import per.goweii.wanandroid.feature.mine.activity.CollectionActivity
 import per.goweii.wanandroid.feature.mine.activity.MessageActivity
-import per.goweii.wanandroid.feature.mine.activity.MineShareActivity
-import per.goweii.wanandroid.feature.mine.activity.OpenActivity
+import per.goweii.wanandroid.feature.mine.activity.MyShareActivity
+import per.goweii.wanandroid.feature.mine.activity.OpenSourceActivity
 import per.goweii.wanandroid.feature.mine.activity.ReadLaterActivity
 import per.goweii.wanandroid.feature.mine.activity.ReadRecordActivity
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity
 import per.goweii.wanandroid.feature.mine.activity.UserInfoActivity
+import per.goweii.wanandroid.feature.mine.viewmodel.MineUiState
 import per.goweii.wanandroid.feature.mine.viewmodel.MineViewModel
-import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.ui.dialog.ListDialog
 
 /**
- * 我的页 Tab Fragment（Kotlin + MVVM + AuthManager + 本地刷新，完整保留毛玻璃滚动拉伸与原版入口样式）。
+ * 我的页 Tab Fragment（M3 视觉重构版）：
+ * - 遵循 `UI_MOTION_GUIDE.md`：保留底栏切页克制反馈，不为 Tab 重播列表入场，为快捷瓷砖与主操作按钮提供 0.97 轻压回弹；
+ * - 完整保留原版登录态响应、未读消息角标、下拉刷新与所有业务入口，新增收藏数/阅读历史实时计数与主题皮肤快捷切换。
  */
 class MineFragment :
     BaseBindingFragment<FragmentMineBinding>(FragmentMineBinding::inflate) {
@@ -47,58 +59,82 @@ class MineFragment :
             MineViewModel(
                 authManager = appContainer.authManager,
                 mineRepository = appContainer.mineRepository,
+                readRecordRepository = appContainer.readRecordRepository,
             )
         }
     }
 
-    private var avatarLoadedUserId: Int = -1
+    private var loadedAvatarUrl: String? = null
+    private val integerFormat: NumberFormat by lazy { NumberFormat.getIntegerInstance() }
+
+    /** 供宿主 [per.goweii.wanandroid.feature.main.fragment.MainFragment] 在切至「我的」Tab 时同步状态栏深浅色图标。 */
+    val darkStatusIcons: Boolean
+        get() = EdgeToEdgeUtils.isLight(
+            requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
+        )
 
     override fun initView(savedInstanceState: Bundle?) {
-        val openProfile = View.OnClickListener {
-            if (requireLogin()) {
-                UserInfoActivity.start(requireContext())
-            }
-        }
-        binding.civUserIcon.setOnClickListener(openProfile)
-        binding.tvUserName.setOnClickListener(openProfile)
-
-        binding.llCoin.setOnClickListener {
-            if (requireLogin()) CoinActivity.start(requireContext())
-        }
-        binding.llShare.setOnClickListener {
-            if (requireLogin()) MineShareActivity.start(requireContext())
-        }
-        binding.llCollect.setOnClickListener {
-            if (requireLogin()) CollectionActivity.start(requireContext())
-        }
-        binding.llReadLater.setOnClickListener {
-            ReadLaterActivity.start(requireContext())
-        }
-        binding.llReadRecord.setOnClickListener {
-            ReadRecordActivity.start(requireContext())
-        }
-        binding.llAboutMe.setOnClickListener {
-            AboutMeActivity.start(requireContext())
-        }
-        binding.llOpen.setOnClickListener {
-            OpenActivity.start(requireContext())
-        }
-        binding.llSetting.setOnClickListener {
-            SettingActivity.start(requireContext())
-        }
-        binding.ab.aivNotification.setOnClickListener {
+        // 顶部操作栏
+        binding.btnMineShare.setOnClickListener { shareApp() }
+        binding.aivNotification.setOnClickListener {
             if (requireLogin()) {
                 MessageActivity.start(requireContext())
                 viewModel.refreshUnreadCount()
             }
         }
 
-        binding.nsv.setOnScrollChangeListener(
-            NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
-                if (view == null) return@OnScrollChangeListener
-                setIvBlurHeight(binding.rlUserInfo.measuredHeight - scrollY)
-            },
-        )
+        // Hero 个人资料卡片与三栏统计
+        val openProfileOrLogin = View.OnClickListener {
+            if (requireLogin()) {
+                UserInfoActivity.start(requireContext())
+            }
+        }
+        binding.flAvatarBox.setOnClickListener(openProfileOrLogin)
+        binding.tvUserName.setOnClickListener(openProfileOrLogin)
+        binding.btnProfileAction.setOnClickListener(openProfileOrLogin)
+
+        binding.llStatCoin.setOnClickListener {
+            if (requireLogin()) CoinActivity.start(requireContext())
+        }
+        binding.llStatRank.setOnClickListener {
+            CoinActivity.startRank(requireContext())
+        }
+        binding.llStatFav.setOnClickListener {
+            if (requireLogin()) CollectionActivity.start(requireContext())
+        }
+
+        // 四宫格快捷瓷砖
+        binding.llCoin.setOnClickListener {
+            if (requireLogin()) CoinActivity.start(requireContext())
+        }
+        binding.llCollect.setOnClickListener {
+            if (requireLogin()) CollectionActivity.start(requireContext())
+        }
+        binding.llShare.setOnClickListener {
+            if (requireLogin()) MyShareActivity.start(requireContext())
+        }
+        binding.llReadLater.setOnClickListener {
+            ReadLaterActivity.start(requireContext())
+        }
+
+        // 分组菜单行
+        binding.llReadRecord.setOnClickListener {
+            ReadRecordActivity.start(requireContext())
+        }
+        binding.llOpen.setOnClickListener {
+            OpenSourceActivity.start(requireContext())
+        }
+        binding.llThemeSkin.setOnClickListener {
+            showSkinDialog()
+        }
+        binding.llSetting.setOnClickListener {
+            SettingActivity.start(requireContext())
+        }
+        binding.llAboutMe.setOnClickListener {
+            AboutAuthorActivity.start(requireContext())
+        }
+
+        refreshSkinBadge()
 
         with(binding.srl) {
             setEnableAutoLoadMore(false)
@@ -106,31 +142,6 @@ class MineFragment :
             setEnableOverScrollDrag(true)
             setEnableNestedScroll(true)
             setEnableLoadMore(false)
-            setOnMultiListener(object : SimpleMultiListener() {
-                override fun onHeaderMoving(
-                    header: RefreshHeader,
-                    isDragging: Boolean,
-                    percent: Float,
-                    offset: Int,
-                    headerHeight: Int,
-                    maxDragHeight: Int,
-                ) {
-                    if (view == null) return
-                    setIvBlurHeight(binding.rlUserInfo.measuredHeight - binding.nsv.scrollY + offset)
-                }
-
-                override fun onFooterMoving(
-                    footer: RefreshFooter,
-                    isDragging: Boolean,
-                    percent: Float,
-                    offset: Int,
-                    footerHeight: Int,
-                    maxDragHeight: Int,
-                ) {
-                    if (view == null) return
-                    setIvBlurHeight(binding.rlUserInfo.measuredHeight - binding.nsv.scrollY - offset)
-                }
-            })
             bindPageRequests(viewLifecycleOwner) { request ->
                 if (request.isRefresh) {
                     viewModel.refreshForPageRequest()
@@ -141,68 +152,136 @@ class MineFragment :
         }
     }
 
-    @SuppressLint("SetTextI18n")
     override fun observeState() {
-        val tvNotification = binding.root.findViewById<TextView>(R.id.tv_notification)
         collectWhenStarted(viewModel.uiState) { state ->
-            binding.srl.setEnablePureScrollMode(!state.isLoggedIn)
-            binding.srl.setEnableRefresh(state.isLoggedIn)
-
-            if (state.isLoggedIn) {
-                if (avatarLoadedUserId != state.userId) {
-                    avatarLoadedUserId = state.userId
-                    ImageLoader.userIcon(binding.civUserIcon, "")
-                    ImageLoader.userBlur(binding.ivBlur, "")
-                }
-                binding.tvUserName.text = state.username
-                binding.llUserLevelRanking.isInvisible = false
-                binding.tvCoin.text = state.coinCount?.toString().orEmpty()
-                binding.tvUserLevel.text = state.level?.toString() ?: "--"
-                binding.tvUserRanking.text = state.rank ?: "--"
-            } else {
-                avatarLoadedUserId = -1
-                binding.civUserIcon.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
-                binding.ivBlur.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
-                binding.tvUserName.setText(R.string.go_to_sign_in)
-                binding.llUserLevelRanking.isInvisible = true
-                binding.tvUserLevel.text = "--"
-                binding.tvUserRanking.text = "--"
-                binding.tvCoin.text = ""
-            }
-
-            if (tvNotification != null) {
-                if (state.unreadCount > 0) {
-                    tvNotification.isVisible = true
-                    tvNotification.text = if (state.unreadCount > Config.NOTIFICATION_MAX_SHOW_COUNT) {
-                        "${Config.NOTIFICATION_MAX_SHOW_COUNT}+"
-                    } else {
-                        state.unreadCount.toString()
-                    }
-                } else {
-                    tvNotification.isVisible = false
-                }
-            }
+            renderState(state)
         }
     }
 
     override fun onResume() {
         super.onResume()
+        refreshSkinBadge()
         viewModel.loadInitialIfNeeded()
+        (parentFragment as? per.goweii.wanandroid.feature.main.fragment.MainFragment)?.updateStatusIcons()
+    }
+
+    override fun onDestroyView() {
+        loadedAvatarUrl = null
+        super.onDestroyView()
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun renderState(state: MineUiState) {
+        binding.srl.setEnablePureScrollMode(!state.isLoggedIn)
+        binding.srl.setEnableRefresh(state.isLoggedIn)
+
+        val emptyPlaceholder = getString(R.string.mine_stat_empty)
+        if (state.isLoggedIn) {
+            renderAvatar(state.avatarUrl)
+            binding.tvUserName.text = state.username
+            binding.tvUserSub.text = state.level?.let { level ->
+                getString(R.string.mine_user_subtitle_fmt, state.userId, level)
+            } ?: getString(R.string.mine_user_id_fmt, state.userId)
+            binding.btnProfileAction.setText(R.string.mine_action_profile)
+            binding.tvCoin.text = state.coinCount?.let { integerFormat.format(it) } ?: emptyPlaceholder
+            binding.tvUserRanking.text = state.rank?.takeIf { it.isNotBlank() }?.let { "#$it" }
+                ?: emptyPlaceholder
+            binding.tvCollectCount.text = state.collectCount?.let { integerFormat.format(it) }
+                ?: emptyPlaceholder
+        } else {
+            loadedAvatarUrl = null
+            binding.civUserIcon.isVisible = false
+            binding.ivAvatarPlaceholder.isVisible = true
+            binding.tvUserName.setText(R.string.mine_guest_name)
+            binding.tvUserSub.setText(R.string.mine_guest_subtitle)
+            binding.btnProfileAction.setText(R.string.mine_action_login)
+            binding.tvCoin.text = emptyPlaceholder
+            binding.tvUserRanking.text = emptyPlaceholder
+            binding.tvCollectCount.text = emptyPlaceholder
+        }
+
+        if (state.unreadCount > 0) {
+            binding.tvNotification.isVisible = true
+            binding.tvNotification.text = if (state.unreadCount > Config.NOTIFICATION_MAX_SHOW_COUNT) {
+                "${Config.NOTIFICATION_MAX_SHOW_COUNT}+"
+            } else {
+                state.unreadCount.toString()
+            }
+        } else {
+            binding.tvNotification.isVisible = false
+        }
+
+        if (state.readRecordCount > 0) {
+            binding.tvReadRecordCount.isVisible = true
+            binding.tvReadRecordCount.text =
+                getString(R.string.mine_menu_read_record_fmt, state.readRecordCount)
+        } else {
+            binding.tvReadRecordCount.isVisible = false
+        }
+    }
+
+    private fun renderAvatar(avatarUrl: String) {
+        if (avatarUrl.isBlank()) {
+            loadedAvatarUrl = null
+            binding.civUserIcon.isVisible = false
+            binding.ivAvatarPlaceholder.isVisible = true
+            return
+        }
+        binding.civUserIcon.isVisible = true
+        binding.ivAvatarPlaceholder.isVisible = false
+        if (loadedAvatarUrl != avatarUrl) {
+            loadedAvatarUrl = avatarUrl
+            ImageLoader.userIcon(binding.civUserIcon, avatarUrl)
+        }
+    }
+
+    private fun refreshSkinBadge() {
+        binding.tvThemeBadge.setText(SkinManager.current().labelRes)
+    }
+
+    private fun showSkinDialog() {
+        val hostActivity = activity ?: return
+        val skins = Skin.entries
+        val names = skins.map { getString(it.labelRes) }
+        val selectedSkin = SkinManager.current()
+        val selectedPos = skins.indexOf(selectedSkin)
+
+        ListDialog.with(hostActivity)
+            .cancelable(true)
+            .title(getString(R.string.skin))
+            .datas(names)
+            .currSelectPos(selectedPos)
+            .onItemSelectedListener { _, pos ->
+                if (selectedPos != pos) {
+                    SkinManager.select(skins[pos])
+                }
+            }
+            .onDismissListener(object : ListDialog.OnDismissListener {
+                override fun onPreDismiss(data: String?, pos: Int) = Unit
+
+                override fun onPostDismiss(data: String?, pos: Int) {
+                    if (selectedSkin == SkinManager.current()) return
+                    RecreateAnimation(hostActivity) {
+                        SkinManager.recreateActivities()
+                    }.start()
+                }
+            })
+            .show()
+    }
+
+    private fun shareApp() {
+        val shareText = "${AppManager.appName} · https://www.wanandroid.com"
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.mine_cd_share)))
     }
 
     private fun requireLogin(): Boolean {
         if (appContainer.authManager.isLoggedIn) return true
         AuthActivity.startQuickLogin(requireContext())
         return false
-    }
-
-    private fun setIvBlurHeight(height: Int) {
-        val target = height.coerceAtLeast(0)
-        val params = binding.ivBlur.layoutParams
-        if (params.height != target) {
-            params.height = target
-            binding.ivBlur.requestLayout()
-        }
     }
 
     companion object {

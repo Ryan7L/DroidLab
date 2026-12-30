@@ -1,10 +1,9 @@
 package per.goweii.wanandroid.feature.reader
 
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
@@ -14,9 +13,7 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.crayon.web.browser.WebAssetHost
-import com.crayon.web.browser.WebDownloadRequest
 import com.crayon.web.browser.WebPageHost
-import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.reader.ReaderImageItem
 import com.crayon.web.reader.ReaderRequestGuard
@@ -25,17 +22,28 @@ import com.crayon.web.reader.ReaderWebBridge
 import com.crayon.web.theme.ReaderTypography
 import com.crayon.web.util.ContentUtils
 import com.google.android.gms.ads.AdSize
-import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
 import org.json.JSONObject
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.core.ad.BannerAdProvider
+import per.goweii.wanandroid.core.ad.GoogleAdUnitIds
+import per.goweii.wanandroid.core.auth.LoginGate
+import per.goweii.wanandroid.core.config.RecommendLoader
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.router.Router
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.tts.TtsManager
+import per.goweii.wanandroid.core.tts.TtsSource
+import per.goweii.wanandroid.core.ext.copyText
+import per.goweii.wanandroid.core.ext.openBrowser
 import per.goweii.wanandroid.core.web.policy.FallbackReaderNavigationPolicy
 import per.goweii.wanandroid.core.web.policy.ReaderNavigationPolicy
 import per.goweii.wanandroid.core.web.policy.UrlIdentity
@@ -43,34 +51,27 @@ import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.reader.WanReaderHtmlRenderer
 import per.goweii.wanandroid.core.web.reader.site.JuejinPageRecovery
 import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.ad.BannerAdProvider
-import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.theme.ThemeModeManager
-import per.goweii.wanandroid.core.tts.TtsManager
-import per.goweii.wanandroid.core.tts.TtsSource
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.util.openBrowser
-import per.goweii.wanandroid.databinding.ActivityArticleBinding
+import per.goweii.wanandroid.databinding.ActivityReaderBinding
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
 import per.goweii.wanandroid.feature.reader.delegate.ReaderDiscussionDelegate
 import per.goweii.wanandroid.feature.reader.delegate.ReaderFloatIconsDelegate
 import per.goweii.wanandroid.feature.reader.delegate.ReaderPreviewDelegate
+import per.goweii.wanandroid.feature.reader.delegate.ReaderScrollProgressDelegate
+import per.goweii.wanandroid.feature.reader.delegate.ReaderWebLifecycleDelegate
 import per.goweii.wanandroid.feature.web.WebActivity
-import per.goweii.wanandroid.core.ad.GoogleAdUnitIds
-import per.goweii.wanandroid.core.image.ImageLoader
-import per.goweii.wanandroid.core.config.RecommendManager
-import per.goweii.wanandroid.core.auth.UserUtils
+import per.goweii.wanandroid.feature.web.WebErrorViewBinder
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.motion.UiMotion
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import kotlin.coroutines.resume
 
 /**
- * 文章阅读页：
- * - 完整保留老版 DroidLab UI 外壳（[ActivityArticleBinding] + 轻量 [WebViewFooterLayout] + 左下角浮球）；
+ * 文章阅读页（沉浸式无顶栏正文 + 左下角 M3 Speed-Dial 进度环浮球 + `:web-core` 引擎）：
  * - 业务状态收敛至 [ReaderViewModel]（[ReaderPageState] 互斥状态机、共享收藏仓库、Room 稍后读流、阅读进度恢复）；
- * - 底层阅读引擎使用 `:web-core`，降级原网页通过 [FallbackReaderNavigationPolicy] 防止文章身份错位。
+ * - 遇到 HTTP 404/410/5xx 或主文档加载失败时展示共用 M3 错误页（支持重新加载与外部浏览器打开）。
  */
 class ReaderActivity :
-    BaseBindingActivity<ActivityArticleBinding>(ActivityArticleBinding::inflate) {
+    BaseBindingActivity<ActivityReaderBinding>(ActivityReaderBinding::inflate) {
 
     private val viewModel: ReaderViewModel by viewModels {
         ReaderViewModel.factory(
@@ -94,15 +95,117 @@ class ReaderActivity :
     private var lastFallbackUrl: String? = null
     private var recoveryJob: Job? = null
 
+    private val motion by lazy { UiMotion(this) }
+    private val scrollProgressDelegate: ReaderScrollProgressDelegate by lazy {
+        ReaderScrollProgressDelegate(
+            isActive = { !isFinishing && !isDestroyed },
+            isFallbackMode = { isFallbackBrowserMode },
+            currentWebView = { pageHost?.webView },
+            fallbackContainer = { binding.wc },
+            onProgressBarUpdate = { progress, animated ->
+                binding.layoutReaderFloatBtn.pb.setProgressCompat(progress, animated && motion.enabled)
+            },
+            onReaderProgressReported = { percent ->
+                viewModel.onReadProgressChanged(percent)
+            },
+        )
+    }
+    private val webLifecycleDelegate: ReaderWebLifecycleDelegate by lazy {
+        ReaderWebLifecycleDelegate(
+            progressDelegate = scrollProgressDelegate,
+            callbacks = object : ReaderWebLifecycleDelegate.Callbacks {
+                override fun hasActiveDocument(): Boolean = viewModel.uiState.value.activeDocument != null
+
+                override fun currentWebViewUrl(): String = pageHost?.webView?.url.orEmpty()
+
+                override fun currentWebViewTitle(): String = pageHost?.webView?.title.orEmpty()
+
+                override fun isBoundFallbackDocument(url: String): Boolean =
+                    fallbackPolicy?.isBoundDocument(url) != false
+
+                override fun onReaderPageFinished() {
+                    discussionDelegate.onPageFinished(pageHost?.webView)
+                    scrollProgressDelegate.syncReaderProgress(pageHost?.webView)
+                    showArticleFooter()
+                }
+
+                override fun onReaderPageError(description: String) {
+                    viewModel.switchToBrowserFallback(description)
+                }
+
+                override fun onReaderRendererRecovered() {
+                    discussionDelegate.onRendererRecovered(
+                        webView = pageHost?.webView,
+                        content = viewModel.uiState.value.pageState as? ReaderPageState.Content,
+                        sessionAnchor = viewModel.currentDiscussionAnchor(),
+                        sessionProgress = viewModel.currentSessionProgress(),
+                    )
+                }
+
+                override fun onReaderWebViewReady(webView: WebView) {
+                    bridge.attach(webView)
+                    discussionDelegate.attachWebView(webView)
+                }
+
+                override fun onReaderWebViewReleasing(webView: WebView) {
+                    bridge.detach()
+                    discussionDelegate.detachWebView()
+                }
+
+                override fun onFallbackPageStarted() {
+                    recoveryJob?.cancel()
+                }
+
+                override fun onFallbackInitialPageFinished(resolvedUrl: String) {
+                    fallbackPolicy?.onInitialPageFinished(resolvedUrl)
+                }
+
+                override fun onFallbackTitleResolved(title: String) {
+                    viewModel.onFallbackTitleResolved(title)
+                }
+
+                override fun onFallbackTryRecoverJuejin(resolvedUrl: String) {
+                    tryRecoverJuejin(resolvedUrl)
+                }
+
+                override fun onFallbackPageFinishedFooter() {
+                    showArticleFooter()
+                }
+
+                override fun onFallbackPageError(message: String, httpStatusCode: Int?, url: String) {
+                    viewModel.showPageError(
+                        message = message,
+                        httpStatusCode = httpStatusCode,
+                        url = url.ifBlank { viewModel.resolvedUrl() },
+                    )
+                }
+
+                override fun onNavigationBlocked() {
+                    ToastMaker.showShort(getString(R.string.web_navigation_blocked))
+                }
+
+                override fun onRendererRecoveredToast() {
+                    ToastMaker.showShort(getString(R.string.web_renderer_restarted))
+                }
+
+                override fun onOpenExternalDownload(url: String) {
+                    this@ReaderActivity.openBrowser(url)
+                }
+            },
+        )
+    }
     private val floatIconsDelegate: ReaderFloatIconsDelegate by lazy { ReaderFloatIconsDelegate(binding) }
     private val previewDelegate: ReaderPreviewDelegate by lazy {
         ReaderPreviewDelegate(this, binding) { viewModel.resolvedTitle() }
     }
 
-    override fun initView(savedInstanceState: Bundle?) {
-        EdgeToEdgeUtils.applyTopSpacer(binding.ab)
-        EdgeToEdgeUtils.setDarkStatusIcons(this, !ThemeModeManager.isDarkMode(this))
+    override val applyDefaultBottomSystemBarInset: Boolean = false
 
+    override fun applyInsets() {
+        binding.root.applySystemBarsPadding(left = true, top = true, right = true, bottom = true)
+    }
+
+    override fun initView(savedInstanceState: Bundle?) {
         val initialUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
             .ifBlank { intent.getStringExtra(EXTRA_COMPAT_URL).orEmpty() }
             .trim()
@@ -130,22 +233,25 @@ class ReaderActivity :
 
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
-            if (binding.activityArticleFloatBtn.cvCollect.isChecked != state.collected) {
+            if (binding.layoutReaderFloatBtn.cvCollect.isChecked != state.collected) {
                 switchCollectView(state.collected, anim = false)
             }
             switchReadLaterIcon(state.readLater)
 
             when (val pageState = state.pageState) {
                 is ReaderPageState.Loading -> {
-                    updateProgress(20)
+                    WebErrorViewBinder.hide(binding.webErrorView)
+                    scrollProgressDelegate.resetForNewPage(initialLoadingProgress = 20)
                 }
 
                 is ReaderPageState.Content -> {
+                    WebErrorViewBinder.hide(binding.webErrorView)
                     discussionDelegate.onContentState(
                         state = pageState,
                         webView = pageHost?.webView,
                         loadFullHtml = { html ->
                             lastFallbackUrl = null
+                            scrollProgressDelegate.resetForNewPage()
                             if (isFallbackBrowserMode || pageHost == null) {
                                 mountReaderPageHost()
                             }
@@ -155,15 +261,18 @@ class ReaderActivity :
                 }
 
                 is ReaderPageState.BrowserFallback -> {
+                    WebErrorViewBinder.hide(binding.webErrorView)
                     if (lastFallbackUrl != pageState.url) {
                         lastFallbackUrl = pageState.url
+                        scrollProgressDelegate.resetForNewPage()
                         discussionDelegate.resetForFallback()
                         mountBrowserFallbackHost(pageState.url)
                     }
                 }
 
                 is ReaderPageState.Error -> {
-                    updateProgress(0)
+                    scrollProgressDelegate.resetForError()
+                    renderErrorState(pageState)
                 }
             }
         }
@@ -197,12 +306,14 @@ class ReaderActivity :
     )
 
     override fun onPause() {
+        floatIconsDelegate.cancelAnimations()
         discussionDelegate.flushAnchor(pageHost?.webView)
         viewModel.flushReadProgress()
         super.onPause()
     }
 
     override fun onDestroy() {
+        scrollProgressDelegate.release()
         recoveryJob?.cancel()
         viewModel.flushReadProgress()
         floatIconsDelegate.cancelAnimations()
@@ -234,7 +345,7 @@ class ReaderActivity :
                 }
 
                 override fun onProgress(percent: Float) {
-                    viewModel.onReadProgressChanged(percent)
+                    scrollProgressDelegate.onReaderScrollProgress(percent)
                 }
             },
         )
@@ -260,16 +371,16 @@ class ReaderActivity :
             navigationPolicy = readerPolicy,
             requestInterceptors = listOf(ReaderRequestGuard()),
             assetHost = assetHost,
-            pageLifecycle = readerPageLifecycle,
+            pageLifecycle = webLifecycleDelegate.readerLifecycle,
         ).also { it.attachTo(this) }
     }
 
     /** 正文提取失败时无缝切至原网页浏览器内核；用户点击其他文章链接时交给 [WebActivity] 防止身份错位。 */
     private fun mountBrowserFallbackHost(url: String) {
         if (isFinishing || isDestroyed) return
+        scrollProgressDelegate.onFallbackPageStarted()
         pageHost?.release()
         isFallbackBrowserMode = true
-        updateProgress(15)
         val policy = FallbackReaderNavigationPolicy(
             initialUrl = url,
             onOpenExternalPage = { targetUrl ->
@@ -284,113 +395,10 @@ class ReaderActivity :
             themeSource = themeSource,
             navigationPolicy = policy,
             requestInterceptors = listOf(WanCookieBridge.SyncInterceptor()),
-            pageLifecycle = browserFallbackLifecycle,
+            pageLifecycle = webLifecycleDelegate.browserFallbackLifecycle,
         ).also {
             it.attachTo(this)
             it.loadUrl(url)
-        }
-    }
-
-    private val readerPageLifecycle = object : WebPageLifecycle {
-        override fun onPageStarted(url: String) {
-            if (viewModel.uiState.value.activeDocument != null) {
-                updateProgress(65)
-            }
-        }
-
-        override fun onPageFinished(url: String) {
-            updateProgress(0)
-            discussionDelegate.onPageFinished(pageHost?.webView)
-            showArticleFooter()
-        }
-
-        override fun onProgressChanged(progress: Int) {
-            if (viewModel.uiState.value.activeDocument != null) {
-                updateProgress(if (progress in 1..99) (50 + progress / 2) else 0)
-            }
-        }
-
-        override fun onPageError(errorCode: Int, description: String, url: String) {
-            updateProgress(0)
-            viewModel.switchToBrowserFallback(description)
-        }
-
-        override fun onNavigationBlocked(url: String) {
-            updateProgress(0)
-            ToastMaker.showShort(getString(R.string.web_navigation_blocked))
-        }
-
-        override fun onRendererRecovered() {
-            discussionDelegate.onRendererRecovered(
-                webView = pageHost?.webView,
-                content = viewModel.uiState.value.pageState as? ReaderPageState.Content,
-                sessionAnchor = viewModel.currentDiscussionAnchor(),
-                sessionProgress = viewModel.currentSessionProgress(),
-            )
-            ToastMaker.showShort(getString(R.string.web_renderer_restarted))
-        }
-
-        override fun onWebViewReady(webView: WebView) {
-            bridge.attach(webView)
-            discussionDelegate.attachWebView(webView)
-        }
-
-        override fun onWebViewReleasing(webView: WebView) {
-            bridge.detach()
-            discussionDelegate.detachWebView()
-        }
-    }
-
-    private val browserFallbackLifecycle = object : WebPageLifecycle {
-        override fun onPageStarted(url: String) {
-            recoveryJob?.cancel()
-            updateProgress(15)
-        }
-
-        override fun onPageFinished(url: String) {
-            updateProgress(0)
-            val resolvedUrl = pageHost?.webView?.url?.takeIf { it.isNotBlank() } ?: url
-            fallbackPolicy?.onInitialPageFinished(resolvedUrl)
-            if (fallbackPolicy?.isBoundDocument(resolvedUrl) != false) {
-                pageHost?.webView?.title?.takeIf { it.isNotBlank() }?.let { resolvedTitle ->
-                    viewModel.onFallbackTitleResolved(resolvedTitle)
-                }
-                tryRecoverJuejin(resolvedUrl)
-            }
-            showArticleFooter()
-        }
-
-        override fun onProgressChanged(progress: Int) {
-            updateProgress(if (progress in 1..99) progress else 0)
-        }
-
-        override fun onPageError(errorCode: Int, description: String, url: String) {
-            updateProgress(0)
-            if (description.isNotBlank()) {
-                ToastMaker.showShort(description)
-            }
-        }
-
-        override fun onNavigationBlocked(url: String) {
-            updateProgress(0)
-            ToastMaker.showShort(getString(R.string.web_navigation_blocked))
-        }
-
-        override fun onRendererRecovered() {
-            ToastMaker.showShort(getString(R.string.web_renderer_restarted))
-        }
-
-        override fun onDownloadRequested(request: WebDownloadRequest) {
-            if (ContentUtils.isHttpOrHttps(request.url)) {
-                this@ReaderActivity.openBrowser(request.url)
-            }
-        }
-
-        override fun onTitleChanged(title: String) {
-            val currentUrl = pageHost?.webView?.url.orEmpty()
-            if (title.isNotBlank() && (currentUrl.isBlank() || fallbackPolicy?.isBoundDocument(currentUrl) != false)) {
-                viewModel.onFallbackTitleResolved(title)
-            }
         }
     }
 
@@ -425,25 +433,26 @@ class ReaderActivity :
     }
 
     private fun setupFloatControls() {
-        floatIconsDelegate.bindControls(object : ReaderFloatIconsDelegate.Callbacks {
-            override fun onBack() = onBackPressedDispatcher.onBackPressed()
-            override fun onShare() = shareQrcode()
-            override fun onReadLater() = viewModel.toggleReadLater()
-            override fun onOpenOriginal() = openOriginalPage()
-            override fun onListen() = startListen()
-            override fun isLoggedIn(): Boolean = UserUtils.getInstance().doIfLogin(this@ReaderActivity)
-            override fun onCollectChecked(checked: Boolean) {
-                if (checked) viewModel.collectArticle() else viewModel.uncollectArticle()
-            }
-            override fun onCollectBlocked() = switchCollectView(viewModel.uiState.value.collected, anim = false)
-            override fun onDoubleTapCollect() {
-                changeRevealLayoutCenterXY(
-                    binding.activityArticleFloatBtn.rl.width * 0.5f,
-                    binding.activityArticleFloatBtn.rl.height * 0.5f,
-                )
-                viewModel.collectArticle()
-            }
-        })
+        floatIconsDelegate.bindControls(
+            object : ReaderFloatIconsDelegate.Callbacks {
+                override fun onShare() = shareQrcode()
+                override fun onReadLater() = viewModel.toggleReadLater()
+                override fun onOpenOriginal() = openOriginalPage()
+                override fun onListen() = startListen()
+                override fun isLoggedIn(): Boolean = LoginGate.requireLogin(this@ReaderActivity)
+                override fun onCollectChecked(checked: Boolean) {
+                    if (checked) viewModel.collectArticle() else viewModel.uncollectArticle()
+                }
+                override fun onCollectBlocked() = switchCollectView(viewModel.uiState.value.collected, anim = false)
+                override fun onDoubleTapCollect() {
+                    changeRevealLayoutCenterXY(
+                        binding.layoutReaderFloatBtn.rl.width * 0.5f,
+                        binding.layoutReaderFloatBtn.rl.height * 0.5f,
+                    )
+                    viewModel.collectArticle()
+                }
+            },
+        )
     }
     private fun setupBackHandling() {
         onBackPressedDispatcher.addCallback(
@@ -468,10 +477,6 @@ class ReaderActivity :
                 }
             },
         )
-    }
-
-    private fun updateProgress(progress: Int) {
-        binding.activityArticleFloatBtn.pb.progress = progress.coerceIn(0, 100)
     }
 
     private fun openOriginalPage() {
@@ -591,14 +596,35 @@ class ReaderActivity :
         }
     }
 
+    private fun renderErrorState(error: ReaderPageState.Error) {
+        val targetUrl = error.url.ifBlank { viewModel.resolvedUrl() }
+        WebErrorViewBinder.show(
+            binding = binding.webErrorView,
+            statusCode = error.httpStatusCode,
+            description = error.message,
+            url = targetUrl,
+            onRetry = {
+                lastFallbackUrl = null
+                viewModel.loadArticle(
+                    renderer = renderer,
+                    theme = themeSource.resolve(this),
+                    typography = readerTypography(),
+                    forceRefresh = true,
+                )
+            },
+            onOpenBrowser = { url ->
+                if (ContentUtils.isHttpOrHttps(url)) openBrowser(url)
+            },
+        )
+    }
+
     private fun copyCode(text: String) {
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-        clipboard.setPrimaryClip(ClipData.newPlainText("code", text))
+        copyText(text)
         ToastMaker.showShort(getString(R.string.reader_code_copied))
     }
 
     private fun showArticleFooter() {
-        RecommendManager.getInstance().getRecommend { recommend ->
+        RecommendLoader.getInstance().getRecommend { recommend ->
             recommend?.articleFooter?.let { articleFooter ->
                 binding.llFooter.isVisible = true
                 binding.tvFooterTitle.isVisible = articleFooter.title.isNotBlank()
@@ -634,19 +660,26 @@ class ReaderActivity :
     }
 
     private fun changeRevealLayoutCenterXY(x: Float, y: Float) {
-        binding.activityArticleFloatBtn.rl.setCenter(x, y)
-        binding.activityArticleFloatBtn.cvCollect.setCenter(x, y)
+        binding.layoutReaderFloatBtn.rl.setCenter(x, y)
+        binding.layoutReaderFloatBtn.cvCollect.setCenter(x, y)
     }
 
     private fun switchCollectView(collected: Boolean, anim: Boolean = true) {
-        binding.activityArticleFloatBtn.rl.setChecked(collected, anim)
-        binding.activityArticleFloatBtn.cvCollect.setChecked(collected, anim)
+        binding.layoutReaderFloatBtn.rl.setChecked(collected, anim && motion.enabled)
+        binding.layoutReaderFloatBtn.cvCollect.setChecked(collected, anim && motion.enabled)
+        binding.layoutReaderFloatBtn.tvCollectTip.setText(
+            if (collected) R.string.reader_float_collected else R.string.reader_float_collect,
+        )
     }
 
     private fun switchReadLaterIcon(readLater: Boolean) {
-        binding.activityArticleFloatBtn.aivReadLater.setImageResource(
-            if (readLater) R.drawable.ic_read_later_added else R.drawable.ic_read_later,
-        )
+        val iconView = binding.layoutReaderFloatBtn.aivReadLater
+        val tintAttr = if (readLater) {
+            androidx.appcompat.R.attr.colorPrimary
+        } else {
+            com.google.android.material.R.attr.colorOnSurface
+        }
+        iconView.imageTintList = ColorStateList.valueOf(iconView.themeColor(tintAttr))
     }
 
     companion object {

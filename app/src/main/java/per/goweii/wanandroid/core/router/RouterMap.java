@@ -7,11 +7,10 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import per.goweii.wanandroid.core.util.Utils;
+import per.goweii.wanandroid.app.runtime.AppManager;
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity;
-import per.goweii.wanandroid.feature.main.activity.ArticleListActivity;
 import per.goweii.wanandroid.feature.web.WebActivity;
-import per.goweii.wanandroid.feature.mine.activity.AboutMeActivity;
+import per.goweii.wanandroid.feature.mine.activity.AboutAuthorActivity;
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity;
 
 /**
@@ -24,8 +23,7 @@ public enum RouterMap {
     WEB("/main/web", WebActivity.class),
     USER_PAGE("/main/user_page", UserPageActivity.class),
     SETTING("/mine/setting", SettingActivity.class),
-    ABOUT_ME("/mine/about_me", AboutMeActivity.class),
-    ARTICLE_LIST("/main/article_list", ArticleListActivity.class);
+    ABOUT_ME("/mine/about_me", AboutAuthorActivity.class);
 
     private final String path;
     private final Class<? extends Activity> clazz;
@@ -85,10 +83,10 @@ public enum RouterMap {
     void navigation(String url) {
         if (clazz == null) return;
         try {
-            Intent intent = new Intent(Utils.getAppContext(), clazz);
+            Intent intent = new Intent(AppManager.getApp(), clazz);
             intent.putExtra(Router.PARAM_URL, url);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            Utils.getAppContext().startActivity(intent);
+            AppManager.getApp().startActivity(intent);
         } catch (Exception ignore) {
         }
     }

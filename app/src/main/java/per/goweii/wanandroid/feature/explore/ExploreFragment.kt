@@ -1,92 +1,106 @@
 package per.goweii.wanandroid.feature.explore
 
-import per.goweii.wanandroid.core.config.DailyNewsPlatform
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import com.scwang.smart.refresh.layout.ktx.bindPageRequests
+import com.scwang.smart.refresh.layout.ktx.PageResult
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.core.content.ContextCompat
+import android.widget.PopupWindow
+import android.widget.FrameLayout
 import android.annotation.SuppressLint
+import android.app.Dialog
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.PopupWindow
-import androidx.core.content.ContextCompat
+import android.view.Window
+import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
-import com.scwang.smart.refresh.layout.ktx.PageResult
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.ext.dpToPx
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.ResUtils
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
+import per.goweii.wanandroid.databinding.DialogExplorePlatformsBinding
 import per.goweii.wanandroid.databinding.FragmentExploreBinding
 import per.goweii.wanandroid.feature.explore.adapter.DailyNewsAdapter
 import per.goweii.wanandroid.feature.explore.adapter.DailyNewsPlatformAdapter
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreUiEvent
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreViewModel
 import per.goweii.wanandroid.feature.reader.ReaderActivity
-import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.motion.FilterChipMotion
+import per.goweii.wanandroid.ui.motion.UiMotion
+import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
-import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.ui.util.ScrollTopHelper
+import per.goweii.wanandroid.ui.util.configureRefreshOnly
+import per.goweii.wanandroid.ui.util.setOnDoubleClickListener
+import per.goweii.wanandroid.ui.util.setupLinearList
 
 /**
- * 发现页（今日热榜，Kotlin + MVVM + StateFlow + BRVAH 4 + 本地刷新框架）。
+ * 发现页（今日编程热榜，M3 视觉重构版）：
+ * - 对接新版 `https://news.orz.ai/api/v1/dailynews/` 编程技术源；
+ * - 顶部平台标签栏严格按「全部平台」多选勾选结果动态展示，并支持一键全选/取消全选与本地持久化。
  */
 class ExploreFragment :
     BaseBindingFragment<FragmentExploreBinding>(FragmentExploreBinding::inflate) {
 
-    private var platformPopup: PopupWindow? = null
+    private var platformDialog: Dialog? = null
+    private lateinit var newsAdapter: DailyNewsAdapter
+    private val allPlatforms: List<DailyNewsPlatform> = DailyNewsPlatform.entries
+    private var renderedPlatforms: List<DailyNewsPlatform> = emptyList()
+    private val chipViews = LinkedHashMap<DailyNewsPlatform, TextView>()
+    private val chipMotions = LinkedHashMap<DailyNewsPlatform, FilterChipMotion>()
+    private var lastSelectedPlatform: DailyNewsPlatform? = null
 
     private val viewModel by viewModels<ExploreViewModel> {
         viewModelFactory {
+            val settings = SettingStore.getInstance()
             ExploreViewModel(
                 repository = appContainer.exploreRepository,
-                initialPlatform = SettingUtils.getInstance().dailyNewsPlatform,
-                onPlatformChanged = { SettingUtils.getInstance().dailyNewsPlatform = it },
+                initialPlatform = settings.dailyNewsPlatform,
+                initialEnabledPlatforms = settings.enabledDailyNewsPlatforms,
+                onPlatformChanged = { settings.dailyNewsPlatform = it },
+                onEnabledPlatformsChanged = { settings.enabledDailyNewsPlatforms = it },
             )
         }
     }
 
+    /** 供宿主 [per.goweii.wanandroid.feature.main.activity.MainActivity] 滑至发现页时同步状态栏深浅色图标。 */
+    val darkStatusIcons: Boolean
+        get() = EdgeToEdgeUtils.isLight(
+            requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
+        )
+
     override fun initView(savedInstanceState: Bundle?) {
-        val arrowDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)!!.mutate()
-        arrowDrawable.setTint(requireContext().themeColor(R.attr.colorHeaderContent))
-        arrowDrawable.setBounds(0, 0, arrowDrawable.intrinsicWidth, arrowDrawable.intrinsicHeight)
-        binding.abc.titleView.maxWidth = requireContext().dpToPx(300)
-        binding.abc.titleView.compoundDrawablePadding =
-            ResUtils.getDimens(R.dimen.margin_very_thin).toInt()
-        binding.abc.titleView.setCompoundDrawablesRelative(null, null, arrowDrawable, null)
-        updateTitle(viewModel.uiState.value.platform)
-        binding.abc.titleView.setOnClickListener {
+        binding.btnBack.setOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+        binding.tvTitle.setOnDoubleClickListener {
+            if (view != null) ScrollTopHelper.smoothScrollTop(binding.rv)
+        }
+        binding.btnAllPlatforms.setOnClickListener {
             showChoicePlatformDialog()
         }
 
-        with(binding.srl) {
-            setEnableAutoLoadMore(false)
-            setEnableOverScrollBounce(true)
-            setEnableOverScrollDrag(true)
-            setEnableNestedScroll(true)
-            setEnablePureScrollMode(false)
-            setEnableRefresh(true)
-            setEnableLoadMore(false)
-            bindPageRequests(viewLifecycleOwner) { request ->
-                if (request.isRefresh) {
-                    viewModel.refreshForPageRequest()
-                } else {
-                    PageResult.Cancelled
-                }
-            }
-        }
+        rebuildPlatformChips(viewModel.uiState.value.enabledPlatforms, viewModel.uiState.value.platform)
 
-        binding.rv.layoutManager = LinearLayoutManager(requireContext())
-        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-        binding.rv.adapter = DailyNewsAdapter { item ->
+        binding.srl.configureRefreshOnly(
+            owner = viewLifecycleOwner,
+            onRefresh = viewModel::refreshForPageRequest,
+        )
+
+        newsAdapter = DailyNewsAdapter { item ->
             ReaderActivity.start(
                 requireContext(),
                 item.url,
@@ -97,18 +111,24 @@ class ExploreFragment :
                 -1,
             )
         }
+        binding.rv.setupLinearList(newsAdapter, applyBottomInsets = false)
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
+        MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retry()
         }
     }
 
     override fun observeState() {
-        val adapter = binding.rv.adapter as DailyNewsAdapter
         collectWhenStarted(viewModel.uiState) { state ->
-            updateTitle(state.platform)
-            adapter.currentPlatform = state.platform
-            adapter.submitList(state.items)
+            val tabsChanged = renderedPlatforms != state.enabledPlatforms
+            if (tabsChanged) {
+                rebuildPlatformChips(state.enabledPlatforms, state.platform)
+            }
+            val platformChanged = lastSelectedPlatform != null && lastSelectedPlatform != state.platform
+            lastSelectedPlatform = state.platform
+            syncSelectedChip(state.platform, animate = platformChanged && !tabsChanged)
+            newsAdapter.currentPlatform = state.platform
+            newsAdapter.submitList(state.items)
             binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
@@ -123,63 +143,144 @@ class ExploreFragment :
         viewModel.loadInitialIfNeeded()
     }
 
-    private fun showChoicePlatformDialog() {
-        platformPopup?.dismiss()
-        val hostContext = context ?: return
-        val selectedPlatform = viewModel.uiState.value.platform
-        val rootContainer = FrameLayout(hostContext).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT,
-            )
-            setBackgroundColor(hostContext.themeColor(R.attr.colorDialogScrim))
-            setOnClickListener { platformPopup?.dismiss() }
-        }
-        val contentView = LayoutInflater.from(hostContext)
-            .inflate(R.layout.dialog_choice_daily_news_platform, rootContainer, false)
-        contentView.isClickable = true
-        val lp = (contentView.layoutParams as? FrameLayout.LayoutParams)
-            ?: FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
-        lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        rootContainer.addView(contentView, lp)
-
-        val rv = contentView.findViewById<RecyclerView>(R.id.dialog_choice_daily_news_platform_rv)
-        rv.layoutManager = LinearLayoutManager(hostContext)
-        rv.adapter = DailyNewsPlatformAdapter(
-            platforms = DailyNewsPlatform.entries.sortedBy { it.platformName },
-            selectedPlatform = selectedPlatform,
-            onPlatformClick = { platform ->
-                platformPopup?.dismiss()
-                viewModel.selectPlatform(platform)
-            },
-        )
-
-        val popup = PopupWindow(
-            rootContainer,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            true,
-        ).apply {
-            isOutsideTouchable = true
-            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
-            setOnDismissListener { platformPopup = null }
-        }
-        platformPopup = popup
-        popup.showAsDropDown(binding.topBar)
+    override fun onStop() {
+        chipMotions.values.forEach(FilterChipMotion::settle)
+        super.onStop()
     }
 
-    @SuppressLint("SetTextI18n")
-    private fun updateTitle(platform: DailyNewsPlatform) {
-        val titleName = requireContext().getString(R.string.today_trending)
-        binding.abc.titleView.text = "$titleName·${platform.platformName}"
+    private fun rebuildPlatformChips(
+        enabledPlatforms: List<DailyNewsPlatform>,
+        activePlatform: DailyNewsPlatform,
+    ) {
+        renderedPlatforms = enabledPlatforms
+        chipViews.clear()
+        chipMotions.clear()
+        binding.llPlatformChips.removeAllViews()
+        val inflater = LayoutInflater.from(requireContext())
+        for (platform in enabledPlatforms) {
+            val chip = inflater.inflate(
+                R.layout.item_knowledge_tab_chip,
+                binding.llPlatformChips,
+                false,
+            ) as TextView
+            chip.text = platform.platformName
+            val motion = FilterChipMotion(chip, emphasize = true)
+            motion.select(platform == activePlatform, animate = false)
+            chip.setOnClickListener {
+                if (viewModel.uiState.value.platform == platform) {
+                    ScrollTopHelper.smoothScrollTop(binding.rv)
+                } else {
+                    viewModel.selectPlatform(platform)
+                }
+            }
+            chipViews[platform] = chip
+            chipMotions[platform] = motion
+            binding.llPlatformChips.addView(chip)
+        }
+    }
+
+    private fun syncSelectedChip(selected: DailyNewsPlatform, animate: Boolean) {
+        val motionEnabled = animate && UiMotion(requireContext()).enabled
+        chipMotions.forEach { (platform, motion) ->
+            motion.select(platform == selected, animate = motionEnabled)
+        }
+        val targetChip = chipViews[selected] ?: return
+        binding.hsvPlatforms.post {
+            if (view == null) return@post
+            val scrollX = (targetChip.left + targetChip.width / 2 - binding.hsvPlatforms.width / 2)
+                .coerceAtLeast(0)
+            if (motionEnabled) {
+                binding.hsvPlatforms.smoothScrollTo(scrollX, 0)
+            } else {
+                binding.hsvPlatforms.scrollTo(scrollX, 0)
+            }
+        }
+    }
+
+    private fun showChoicePlatformDialog() {
+        platformDialog?.dismiss()
+        val ctx = requireContext()
+        val initialSelected = viewModel.uiState.value.enabledPlatforms
+
+        val dialogBinding = DialogExplorePlatformsBinding.inflate(LayoutInflater.from(ctx))
+        lateinit var gridAdapter: DailyNewsPlatformAdapter
+
+        fun renderSelectionSummary(count: Int) {
+            dialogBinding.tvSubtitle.text = if (count == 0) {
+                getString(R.string.explore_platform_min_one)
+            } else {
+                getString(R.string.explore_platform_dialog_subtitle_fmt, count, allPlatforms.size)
+            }
+            dialogBinding.btnSelectAll.setText(
+                if (count >= allPlatforms.size) {
+                    R.string.explore_deselect_all
+                } else {
+                    R.string.explore_select_all
+                },
+            )
+            val canConfirm = count > 0
+            dialogBinding.btnConfirm.isEnabled = canConfirm
+            dialogBinding.btnConfirm.alpha = if (canConfirm) 1f else 0.45f
+        }
+
+        gridAdapter = DailyNewsPlatformAdapter(
+            platforms = allPlatforms,
+            initialSelected = initialSelected,
+            onSelectionChanged = { selected -> renderSelectionSummary(selected.size) },
+        )
+        renderSelectionSummary(initialSelected.size)
+
+        dialogBinding.btnSelectAll.setOnClickListener {
+            if (gridAdapter.isAllSelected()) {
+                gridAdapter.clearSelection()
+            } else {
+                gridAdapter.selectAll()
+            }
+        }
+
+        dialogBinding.rvPlatforms.layoutManager = GridLayoutManager(ctx, 2)
+        (dialogBinding.rvPlatforms.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+        dialogBinding.rvPlatforms.adapter = gridAdapter
+
+        val dialog = Dialog(ctx).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(dialogBinding.root)
+            setCanceledOnTouchOutside(true)
+            setOnDismissListener { platformDialog = null }
+        }
+
+        dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnConfirm.setOnClickListener {
+            val chosen = gridAdapter.currentSelection()
+            if (chosen.isEmpty()) {
+                ToastMaker.showShort(getString(R.string.explore_platform_min_one))
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            viewModel.updateEnabledPlatforms(chosen)
+        }
+
+        dialog.show()
+        dialog.window?.let { window ->
+            val dm = ctx.resources.displayMetrics
+            val horizontalInset = ctx.dpToPx(20) * 2
+            val maxHeight = (dm.heightPixels * 0.72f).toInt()
+            window.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
+            window.setGravity(Gravity.CENTER)
+            window.setLayout(
+                (dm.widthPixels - horizontalInset).coerceAtLeast(ViewGroup.LayoutParams.WRAP_CONTENT),
+                maxHeight,
+            )
+        }
+        platformDialog = dialog
     }
 
     override fun onDestroyView() {
-        platformPopup?.dismiss()
-        platformPopup = null
+        platformDialog?.dismiss()
+        platformDialog = null
+        renderedPlatforms = emptyList()
+        chipMotions.clear()
+        chipViews.clear()
         binding.rv.adapter = null
         super.onDestroyView()
     }

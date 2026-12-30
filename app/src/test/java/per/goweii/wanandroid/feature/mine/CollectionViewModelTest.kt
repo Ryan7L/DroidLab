@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.mine
 
-import androidx.fragment.app.FragmentActivity
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -11,20 +10,13 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import per.goweii.wanandroid.core.auth.AuthManager
-import per.goweii.wanandroid.core.auth.AuthSession
-import per.goweii.wanandroid.core.auth.AuthSessionStore
-import per.goweii.wanandroid.core.auth.BiometricPromptConfig
-import per.goweii.wanandroid.core.auth.BiometricStatus
-import per.goweii.wanandroid.core.auth.biometric.BiometricAuthenticator
-import per.goweii.wanandroid.core.auth.biometric.BiometricCredentialStore
-import per.goweii.wanandroid.core.auth.biometric.BiometricCryptoEngine
-import per.goweii.wanandroid.core.auth.biometric.BiometricPromptOutcome
-import per.goweii.wanandroid.core.auth.biometric.EncryptedBiometricPayload
-import per.goweii.wanandroid.core.auth.biometric.StoredBiometricRecord
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.wan.ArticleDto
 import per.goweii.wanandroid.data.remote.dto.wan.CoinInfoDto
@@ -35,14 +27,12 @@ import per.goweii.wanandroid.data.remote.dto.wan.ShareArticlesDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.CollectionRepository
-import per.goweii.wanandroid.core.event.AppEvent
-import per.goweii.wanandroid.core.event.FlowEventBus
-import per.goweii.wanandroid.ui.state.PageViewState
 import per.goweii.wanandroid.feature.mine.viewmodel.CollectionArticleViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.CollectionLinkViewModel
-import per.goweii.wanandroid.feature.mine.viewmodel.MineShareViewModel
-import java.lang.reflect.Proxy
-import javax.crypto.Cipher
+import per.goweii.wanandroid.feature.mine.viewmodel.MyShareViewModel
+import per.goweii.wanandroid.testing.StubWanApi
+import per.goweii.wanandroid.testing.createTestAuthManager
+import per.goweii.wanandroid.ui.state.PageViewState
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CollectionViewModelTest {
@@ -159,7 +149,7 @@ class CollectionViewModelTest {
         }
 
     @Test
-    fun `MineShareViewModel paginates 1-based, deletes share, and refreshes on ArticleShared`() =
+    fun `MyShareViewModel paginates 1-based, deletes share, and refreshes on ArticleShared`() =
         runTest(testDispatcher) {
             val bus = FlowEventBus<AppEvent>()
             var fetchCount = 0
@@ -181,7 +171,7 @@ class CollectionViewModelTest {
                 onDeleteMySharedArticle = { WanResponse(code = 0, data = Unit) },
             )
             val repo = CollectionRepository(createAuthManager(api, bus), api, bus)
-            val vm = MineShareViewModel(repo, ArticleRepository(api, bus), bus)
+            val vm = MyShareViewModel(repo, ArticleRepository(api, bus), bus)
 
             vm.loadInitialIfNeeded()
             assertEquals(listOf(701), vm.uiState.value.items.map { it.id })
@@ -196,18 +186,66 @@ class CollectionViewModelTest {
             assertEquals(beforeShare + 1, fetchCount)
         }
 
+    @Test
+    fun `MyShareViewModel counts only loaded audit states and decrements total once on delete`() =
+        runTest(testDispatcher) {
+            val bus = FlowEventBus<AppEvent>()
+            val allItems = (1..40).map { i ->
+                ArticleDto(
+                    id = i,
+                    title = "Share-$i",
+                    audit = if (i <= 38) 1 else 0,
+                )
+            }
+            val api = fakeWanApi(
+                onGetMySharedArticles = { page ->
+                    val slice = if (page == 1) allItems.subList(0, 20) else allItems.subList(20, 40)
+                    WanResponse(
+                        code = 0,
+                        data = ShareArticlesDto(
+                            coinInfo = CoinInfoDto(userId = 7, username = "alice"),
+                            shareArticles = PageDto(
+                                curPage = page,
+                                datas = slice,
+                                over = page >= 2,
+                                total = 40,
+                            ),
+                        ),
+                    )
+                },
+                onDeleteMySharedArticle = { WanResponse(code = 0, data = Unit) },
+            )
+            val repo = CollectionRepository(createAuthManager(api, bus), api, bus)
+            val vm = MyShareViewModel(repo, ArticleRepository(api, bus), bus)
+
+            vm.loadInitialIfNeeded()
+            val page1 = vm.uiState.value
+            assertEquals(40, page1.displayTotalCount)
+            assertEquals(20, page1.passedCount)
+            assertEquals(0, page1.pendingCount)
+            assertTrue(page1.isPartialStats)
+
+            vm.setFilter(per.goweii.wanandroid.feature.mine.viewmodel.ShareAuditFilter.PENDING)
+            assertTrue(vm.uiState.value.isFilteredEmptyWithMore)
+
+            // Deleting while total > loaded must decrement totalCount exactly once even with event + callback
+            vm.deleteShare(page1.items.first())
+            assertEquals(39, vm.uiState.value.totalCount)
+            assertEquals(19, vm.uiState.value.passedCount)
+
+            // Loading page 2 populates the 2 pending items and completes counts
+            assertEquals(PageResult.Success(hasMore = false), vm.loadMoreForPageRequest())
+            val full = vm.uiState.value
+            assertEquals(37, full.passedCount)
+            assertEquals(2, full.pendingCount)
+            assertEquals(2, full.filteredItems.size)
+            assertFalse(full.isPartialStats)
+        }
+
     private fun createAuthManager(
         api: WanApi,
         eventBus: FlowEventBus<AppEvent>,
-    ): AuthManager = AuthManager(
-        wanApi = api,
-        cookieJar = null,
-        sessionStore = InMemorySessionStore(),
-        biometricAuthenticator = StubBiometricAuthenticator,
-        biometricCryptoEngine = StubBiometricCryptoEngine,
-        biometricCredentialStore = InMemoryBiometricCredentialStore(),
-        eventBus = eventBus,
-    )
+    ): AuthManager = createTestAuthManager(wanApi = api, eventBus = eventBus)
 
     private fun fakeWanApi(
         onGetCollectList: suspend (Int) -> WanResponse<PageDto<CollectArticleDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },
@@ -219,77 +257,26 @@ class CollectionViewModelTest {
         onDeleteCollectWebsite: suspend (Int) -> WanResponse<Unit> = { WanResponse(code = 0, data = Unit) },
         onGetMySharedArticles: suspend (Int) -> WanResponse<ShareArticlesDto> = { WanResponse(code = 0, data = ShareArticlesDto()) },
         onDeleteMySharedArticle: suspend (Int) -> WanResponse<Unit> = { WanResponse(code = 0, data = Unit) },
-    ): WanApi = Proxy.newProxyInstance(
-        WanApi::class.java.classLoader,
-        arrayOf(WanApi::class.java),
-    ) { _, method, args ->
-        @Suppress("UNCHECKED_CAST")
-        when (method.name) {
-            "getCollectList" -> (onGetCollectList as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+    ): WanApi = object : StubWanApi() {
+        override suspend fun getCollectList(page: Int, pageSize: Int?): WanResponse<PageDto<CollectArticleDto>> =
+            onGetCollectList(page)
 
-            "uncollectFromMine" -> (onUncollectFromMine as Function3<Int, Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args[1] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+        override suspend fun uncollectFromMine(id: Int, originId: Int): WanResponse<Unit> =
+            onUncollectFromMine(id, originId)
 
-            "getCollectWebsites" -> (onGetCollectWebsites as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
+        override suspend fun getCollectWebsites(): WanResponse<List<FriendLinkDto>> =
+            onGetCollectWebsites()
 
-            "updateCollectWebsite" -> (onUpdateCollectWebsite as Function4<Int, String, String, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args[1] as String, args[2] as String, args.last() as kotlin.coroutines.Continuation<Any?>)
+        override suspend fun updateCollectWebsite(id: Int, name: String, link: String): WanResponse<FriendLinkDto> =
+            onUpdateCollectWebsite(id, name, link)
 
-            "deleteCollectWebsite" -> (onDeleteCollectWebsite as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+        override suspend fun deleteCollectWebsite(id: Int): WanResponse<Unit> =
+            onDeleteCollectWebsite(id)
 
-            "getMySharedArticles" -> (onGetMySharedArticles as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+        override suspend fun getMySharedArticles(page: Int, pageSize: Int?): WanResponse<ShareArticlesDto> =
+            onGetMySharedArticles(page)
 
-            "deleteMySharedArticle" -> (onDeleteMySharedArticle as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            else -> throw UnsupportedOperationException("Unexpected WanApi call: ${method.name}")
-        }
-    } as WanApi
-
-    private class InMemorySessionStore : AuthSessionStore {
-        private var session: AuthSession? = null
-        override fun load(): AuthSession? = session
-        override fun save(session: AuthSession) {
-            this.session = session
-        }
-
-        override fun clear() {
-            session = null
-        }
-    }
-
-    private object StubBiometricAuthenticator : BiometricAuthenticator {
-        override fun checkStatus(): BiometricStatus = BiometricStatus.NO_HARDWARE
-        override suspend fun authenticate(
-            activity: FragmentActivity,
-            config: BiometricPromptConfig,
-            cipher: Cipher,
-        ): BiometricPromptOutcome = error("Not used")
-    }
-
-    private object StubBiometricCryptoEngine : BiometricCryptoEngine {
-        override fun createEncryptCipher(): Cipher = error("Not used")
-        override fun createDecryptCipher(iv: ByteArray): Cipher = error("Not used")
-        override fun encrypt(cipher: Cipher, plainText: String): EncryptedBiometricPayload = error("Not used")
-        override fun decrypt(cipher: Cipher, ciphertext: ByteArray): String = error("Not used")
-        override fun deleteKey() = Unit
-    }
-
-    private class InMemoryBiometricCredentialStore : BiometricCredentialStore {
-        private var record: StoredBiometricRecord? = null
-        override fun hasCredentials(): Boolean = record != null
-        override fun getBoundUsername(): String? = record?.username
-        override fun load(): StoredBiometricRecord? = record
-        override fun save(username: String, payload: EncryptedBiometricPayload) {
-            record = StoredBiometricRecord(username, payload.iv, payload.ciphertext)
-        }
-
-        override fun clear() {
-            record = null
-        }
+        override suspend fun deleteMySharedArticle(articleId: Int): WanResponse<Unit> =
+            onDeleteMySharedArticle(articleId)
     }
 }

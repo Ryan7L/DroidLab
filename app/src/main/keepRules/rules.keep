@@ -1,18 +1,13 @@
 # Modern R8 keep rules (AGP 9.3+ source-set convention).
-# Files in src/<variant>/keepRules/*.keep are picked up automatically by AGP.
-#
-# Legacy global ProGuard flags (-optimizationpasses, -dontpreverify, -ignorewarnings,
-# -printmapping, etc.) and rules already covered by proguard-android-optimize.txt,
-# AAPT2, or library consumer rules (Gson, OkHttp, Room, Glide, AndroidX, Coroutines)
-# have been intentionally removed.
+# Files in src/<variant>/keepRules/*.keep are picked up automatically by AGP
+# alongside proguard-android-optimize.txt and library consumer rules (kotlinx.serialization,
+# Room, Retrofit, OkHttp, AndroidX Startup/Lifecycle/WebKit, Coil, Material).
 
-# Preserve Serializable contracts for data models / IPC if used.
--keepclassmembers class * implements java.io.Serializable {
-    static final long serialVersionUID;
-    private static final java.io.ObjectStreamField[] serialPersistentFields;
-    !static !transient <fields>;
-    private void writeObject(java.io.ObjectOutputStream);
-    private void readObject(java.io.ObjectInputStream);
-    java.lang.Object writeReplace();
-    java.lang.Object readResolve();
+# ViewPager2Ext.reduceDragSensitivity reflects these internal fields to reduce accidental
+# horizontal paging while scrolling vertical lists.
+-keepclassmembers class androidx.viewpager2.widget.ViewPager2 {
+    androidx.recyclerview.widget.RecyclerView mRecyclerView;
+}
+-keepclassmembers class androidx.recyclerview.widget.RecyclerView {
+    int mTouchSlop;
 }

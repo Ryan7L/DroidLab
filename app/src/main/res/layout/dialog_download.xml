@@ -1,101 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="46dp"
     android:layout_gravity="center"
-    android:background="@drawable/bg_round_medium"
-    android:backgroundTint="?attr/colorSurface"
-    android:orientation="vertical">
+    android:layout_marginStart="24dp"
+    android:layout_marginEnd="24dp"
+    android:maxWidth="340dp">
 
-    <ImageView
-        android:id="@+id/iv_dialog_download_close"
-        android:layout_alignParentEnd="true"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
-        android:alpha="0.1"
-        android:padding="5dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_close"/>
-
-    <TextView
-        android:id="@+id/tv_dialog_download_state"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="15dp"
-        android:layout_marginEnd="16dp"
-        android:text="@string/dialog_download_state_downloading"
-        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-    <ProgressBar
-        android:id="@+id/pb_dialog_download"
-        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-        android:layout_width="match_parent"
-        android:layout_height="15dp"
-        android:layout_below="@+id/tv_dialog_download_state"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="15dp"
-        android:layout_marginEnd="16dp"
-        android:max="100"
-        android:progress="0"
-        android:progressDrawable="@drawable/basic_ui_dialog_download_progress_bg"
-        tools:progress="50" />
-
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/pb_dialog_download"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="15dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="15dp">
+        android:background="@drawable/bg_dialog_surface_28"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <!-- 标题行：版本更新下载 + 圆形关闭按钮 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_dialog_download_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/download_title"
+                android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/iv_dialog_download_close"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_surface_high_circle"
+                android:contentDescription="@string/cancel"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_close"
+                app:tint="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tv_dialog_download_progress"
-            android:layout_width="wrap_content"
+            android:id="@+id/tv_dialog_download_desc"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:gravity="center"
-            tools:text="10%"
-            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary" />
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/download_desc"
+            android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
+        <ProgressBar
+            android:id="@+id/pb_dialog_download"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginTop="16dp"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/bg_download_progress"
+            tools:progress="68" />
+
+        <!-- 第一行：安装包大小（左）+ 进度百分比（右） -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_alignParentEnd="true"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_dialog_download_apk_size"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="安装包大小：20.8 MB" />
+
+            <TextView
+                android:id="@+id/tv_dialog_download_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="68%" />
+        </LinearLayout>
+
+        <!-- 第二行：主色状态文案（左）+ 等宽速率（右） -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_dialog_download_state"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/dialog_download_state_downloading"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                android:textColor="?attr/colorPrimary"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tv_dialog_download_speed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
-                tools:text="1MB/s" />
-
-            <TextView
-                android:id="@+id/tv_dialog_download_line"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:layout_marginStart="5dp"
-                android:visibility="invisible"
-                android:layout_marginEnd="5dp"
-                android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
-                android:text="|" />
-
-            <TextView
-                android:id="@+id/tv_dialog_download_apk_size"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textAppearance="@style/TextAppearance.DroidLab.Caption.Secondary"
-                tools:text="40M" />
-
+                android:fontFamily="monospace"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelMedium"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
+                tools:text="2.4 MB/s" />
         </LinearLayout>
-
-    </RelativeLayout>
-
-</RelativeLayout>
+    </LinearLayout>
+</per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout>

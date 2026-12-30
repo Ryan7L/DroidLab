@@ -9,8 +9,16 @@ import per.goweii.wanandroid.db.WanDb
  * 阅读历史本地数据仓库（基于 Room suspend + Flow，替代旧 ReadRecordExecutor）。
  */
 class ReadRecordRepository(
-    private val daoProvider: () -> ReadRecordDao = { WanDb.db().readRecordDao() },
+    private val clockMs: () -> Long,
+    private val daoProvider: () -> ReadRecordDao,
 ) {
+    constructor(
+        daoProvider: () -> ReadRecordDao = { WanDb.db().readRecordDao() },
+    ) : this(
+        clockMs = { System.currentTimeMillis() },
+        daoProvider = daoProvider,
+    )
+
     private val dao: ReadRecordDao get() = daoProvider()
 
     fun observeAll(): Flow<List<ReadRecordModel>> = dao.observeAll()
@@ -18,19 +26,12 @@ class ReadRecordRepository(
     fun observeByLink(link: String): Flow<ReadRecordModel?> = dao.observeByLink(link)
 
     suspend fun addOrUpdate(title: String, link: String, maxCount: Int = DEFAULT_MAX_COUNT) {
-        val now = System.currentTimeMillis()
-        val existing = dao.findByLink(link)
-        if (existing == null) {
-            dao.insert(ReadRecordModel(link, title, now, now, 0))
-            if (maxCount > 0) {
-                dao.deleteIfMaxCount(maxCount)
-            }
-        } else {
-            dao.updateLastTime(link, now)
-            if (title.isNotBlank() && title != existing.title) {
-                dao.updateTitle(link, title)
-            }
-        }
+        dao.upsertRecord(
+            link = link,
+            title = title,
+            now = clockMs(),
+            maxCount = maxCount,
+        )
     }
 
     suspend fun updateTitle(link: String, title: String) {
@@ -38,7 +39,7 @@ class ReadRecordRepository(
     }
 
     suspend fun updatePercent(link: String, percent: Int) {
-        dao.updatePercent(link, percent, System.currentTimeMillis())
+        dao.updatePercent(link, percent, clockMs())
     }
 
     suspend fun remove(link: String) {

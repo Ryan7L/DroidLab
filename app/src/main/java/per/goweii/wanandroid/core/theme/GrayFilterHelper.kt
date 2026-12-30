@@ -7,7 +7,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.os.Bundle
 import android.view.View
-import per.goweii.wanandroid.core.config.ConfigUtils
+import per.goweii.wanandroid.core.config.AppConfigStore
 
 /**
  * @author CuiZhen
@@ -26,7 +26,7 @@ object GrayFilterHelper : Application.ActivityLifecycleCallbacks {
     }
 
     private fun refresh(activity: Activity) {
-        val config = ConfigUtils.getInstance().config
+        val config = AppConfigStore.getInstance().config
         if (config.isEnableAtNow && config.grayFilter) {
             enable(activity)
         } else {

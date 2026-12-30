@@ -8,6 +8,8 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.FrameLayout
+import androidx.core.view.children
+import androidx.core.view.isNotEmpty
 import androidx.viewpager2.widget.ViewPager2
 import com.youth.banner.Banner
 import kotlin.math.abs
@@ -43,7 +45,7 @@ class NestedScrollableHost @JvmOverloads constructor(
         }
 
     private val child: View?
-        get() = if (childCount > 0) getChildAt(0) else null
+        get() = if (isNotEmpty()) getChildAt(0) else null
 
     private fun canChildScroll(orientation: Int, delta: Float): Boolean {
         val direction = -delta.sign.toInt()
@@ -64,8 +66,7 @@ class NestedScrollableHost @JvmOverloads constructor(
     }
 
     private fun findFirstWebView(group: ViewGroup): WebView? {
-        for (i in 0 until group.childCount) {
-            val c = group.getChildAt(i)
+        for (c in group.children) {
             if (c is WebView) return c
             if (c is ViewGroup) {
                 findFirstWebView(c)?.let { return it }

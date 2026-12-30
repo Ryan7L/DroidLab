@@ -1,25 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    tools:context=".feature.home.activity.SearchActivity">
 
+    <!-- 顶栏（56dp）：全胶囊 M3 SearchBar（返回 + 输入框 + 清除 + 主色「搜索」胶囊） -->
     <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
 
-        <include
-            android:id="@+id/ab"
-            layout="@layout/action_bar_search" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginVertical="6dp"
+            android:background="@drawable/bg_search_bar_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="5dp">
 
+            <ImageView
+                android:id="@+id/aiv_back"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/setting_cd_back"
+                android:focusable="true"
+                android:padding="9dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_chevron_left"
+                android:stateListAnimator="@animator/press"
+                app:tint="?attr/colorOnSurface" />
+
+            <EditText
+                android:id="@+id/et_search"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="2dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:ellipsize="end"
+                android:hint="@string/use_spaces_to_separate_multiple_keywords"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:lines="1"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant" />
+
+            <ImageView
+                android:id="@+id/aiv_clear"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:alpha="0.8"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/clear"
+                android:focusable="true"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_close"
+                android:stateListAnimator="@animator/press"
+                android:visibility="invisible"
+                app:tint="?attr/colorOnSurfaceVariant"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/aiv_search"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="2dp"
+                android:background="@drawable/bg_btn_filled_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="56dp"
+                android:paddingHorizontal="14dp"
+                android:stateListAnimator="@animator/press"
+                android:text="@string/home_search_desc"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelMedium"
+                android:textColor="?attr/colorOnPrimary"
+                android:textStyle="bold" />
+        </LinearLayout>
     </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
     <FrameLayout
         android:id="@+id/fl"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?android:attr/colorBackground" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="?attr/colorSurface" />
 
 </LinearLayout>

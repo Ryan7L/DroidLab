@@ -32,11 +32,11 @@ class Material3WebThemeSource : WebThemeSource {
             Configuration.UI_MODE_NIGHT_YES
 
         val surface = opaqueOver(
-            resolveColor(context, MaterialR.attr.colorSurface, R.color.white),
+            resolveColor(context, MaterialR.attr.colorSurface, R.color.blue_light_surface),
             if (isDark) Color.BLACK else Color.WHITE,
         )
         val surfaceContainer = opaqueOver(
-            resolveColor(context, MaterialR.attr.colorSurfaceVariant, R.color.gray_50),
+            resolveColor(context, MaterialR.attr.colorSurfaceVariant, R.color.blue_light_surfaceVariant),
             surface,
         )
         val surfaceContainerLow = ColorUtils.blendARGB(
@@ -45,29 +45,25 @@ class Material3WebThemeSource : WebThemeSource {
             if (isDark) 0.55f else 0.65f,
         )
         val onSurface = opaqueOver(
-            resolveColor(context, MaterialR.attr.colorOnSurface, R.color.gray_750),
+            resolveColor(context, MaterialR.attr.colorOnSurface, R.color.blue_light_onSurface),
             surface,
         )
         val onSurfaceVariant = opaqueOver(
-            resolveColor(context, R.attr.colorTextSecondary, R.color.gray_600),
+            resolveColor(context, MaterialR.attr.colorOnSurfaceVariant, R.color.blue_light_onSurfaceVariant),
             surface,
         )
         val rawPrimary = opaqueOver(
-            resolveColor(context, AppCompatR.attr.colorPrimary, R.color.blue_500),
-            surface,
-        )
-        val brandText = opaqueOver(
-            resolveColor(context, R.attr.colorTextBrand, R.color.blue_500),
+            resolveColor(context, AppCompatR.attr.colorPrimary, R.color.blue_light_primary),
             surface,
         )
         val primary = ensureContrast(
-            foreground = brandText,
+            foreground = rawPrimary,
             background = surface,
             target = onSurface,
             minContrast = 4.5,
         )
         val onPrimary = opaqueOver(
-            resolveColor(context, MaterialR.attr.colorOnPrimary, R.color.white),
+            resolveColor(context, MaterialR.attr.colorOnPrimary, R.color.blue_light_onPrimary),
             rawPrimary,
         )
 
@@ -79,9 +75,9 @@ class Material3WebThemeSource : WebThemeSource {
             if (isDark) 0.24f else 0.14f,
         )
         val preferredOnPrimaryContainer = if (isDark) {
-            ColorUtils.blendARGB(brandText, Color.WHITE, 0.35f)
+            ColorUtils.blendARGB(rawPrimary, Color.WHITE, 0.35f)
         } else {
-            ColorUtils.blendARGB(brandText, onSurface, 0.35f)
+            ColorUtils.blendARGB(rawPrimary, onSurface, 0.35f)
         }
         val onPrimaryContainer = ensureContrast(
             foreground = preferredOnPrimaryContainer,
@@ -94,7 +90,7 @@ class Material3WebThemeSource : WebThemeSource {
             ColorUtils.blendARGB(surfaceContainer, onSurface, 0.18f)
         } else {
             opaqueOver(
-                resolveColor(context, R.attr.colorDivider, R.color.gray_100),
+                resolveColor(context, MaterialR.attr.colorOutlineVariant, R.color.blue_light_outlineVariant),
                 surface,
             )
         }

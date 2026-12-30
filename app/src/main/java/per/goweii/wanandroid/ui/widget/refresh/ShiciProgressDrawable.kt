@@ -8,6 +8,7 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.view.animation.LinearInterpolator
+import androidx.core.graphics.withTranslation
 
 /**
  * 诗词下拉刷新头十二格渐变转轮（每秒旋转一圈）。
@@ -52,24 +53,23 @@ class ShiciProgressDrawable : Drawable(), Animatable {
         val barHalfThickness = (radius / 11f).coerceAtLeast(1f)
         val innerRadius = radius * 5f / 11f
 
-        canvas.save()
-        canvas.translate(b.left + w / 2f, b.top + h / 2f)
-        canvas.rotate(30f * step)
-        repeat(PETAL_COUNT) { index ->
-            paint.alpha = baseAlpha * (index + 5) / 16
-            canvas.drawRoundRect(
-                innerRadius,
-                -barHalfThickness,
-                radius,
-                barHalfThickness,
-                barHalfThickness,
-                barHalfThickness,
-                paint,
-            )
-            canvas.rotate(30f)
+        canvas.withTranslation(b.left + w / 2f, b.top + h / 2f) {
+            rotate(30f * step)
+            repeat(PETAL_COUNT) { index ->
+                paint.alpha = baseAlpha * (index + 5) / 16
+                drawRoundRect(
+                    innerRadius,
+                    -barHalfThickness,
+                    radius,
+                    barHalfThickness,
+                    barHalfThickness,
+                    barHalfThickness,
+                    paint,
+                )
+                rotate(30f)
+            }
+            paint.alpha = baseAlpha
         }
-        paint.alpha = baseAlpha
-        canvas.restore()
     }
 
     override fun setAlpha(alpha: Int) {

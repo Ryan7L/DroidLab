@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.wanandroid.databinding.RvItemCollectionLinkBinding
+import per.goweii.wanandroid.databinding.ItemCollectionLinkBinding
 import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.ui.widget.NestedSwipeLayout
@@ -21,7 +21,7 @@ internal object CollectWebsiteDiffCallback : DiffUtil.ItemCallback<CollectWebsit
 }
 
 /**
- * 收藏网址侧滑列表适配器（BRVAH 4 + ViewBinding + [SwipeGroup] 单开协调）。
+ * 收藏网址侧滑列表适配器（M3 卡片样式 + 4 键侧滑协调）。
  */
 class CollectionLinkAdapter(
     private val onOpenDetail: (CollectWebsiteModel) -> Unit,
@@ -29,17 +29,9 @@ class CollectionLinkAdapter(
     private val onOpenBrowser: (CollectWebsiteModel) -> Unit,
     private val onEdit: (CollectWebsiteModel) -> Unit,
     private val onDelete: (CollectWebsiteModel) -> Unit,
-) : BaseQuickAdapter<CollectWebsiteModel, ViewBindingViewHolder<RvItemCollectionLinkBinding>>(CollectWebsiteDiffCallback) {
+) : BaseQuickAdapter<CollectWebsiteModel, ViewBindingViewHolder<ItemCollectionLinkBinding>>(CollectWebsiteDiffCallback) {
 
     private val swipeGroup = SwipeGroup()
-
-    private val scrollListener = object : RecyclerView.OnScrollListener() {
-        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-            if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-                closeAll()
-            }
-        }
-    }
 
     fun closeAll(exclude: NestedSwipeLayout? = null) {
         swipeGroup.closeAll(except = exclude, smooth = true)
@@ -47,12 +39,11 @@ class CollectionLinkAdapter(
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
-        recyclerView.addOnScrollListener(scrollListener)
+        swipeGroup.attachToRecyclerView(recyclerView)
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        recyclerView.removeOnScrollListener(scrollListener)
-        swipeGroup.closeAll(smooth = false)
+        swipeGroup.detachFromRecyclerView(recyclerView)
         super.onDetachedFromRecyclerView(recyclerView)
     }
 
@@ -60,14 +51,14 @@ class CollectionLinkAdapter(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemCollectionLinkBinding> {
-        val binding = RvItemCollectionLinkBinding.inflate(LayoutInflater.from(context), parent, false)
+    ): ViewBindingViewHolder<ItemCollectionLinkBinding> {
+        val binding = ItemCollectionLinkBinding.inflate(LayoutInflater.from(context), parent, false)
         binding.sl.swipeGroup = swipeGroup
         return ViewBindingViewHolder(binding)
     }
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemCollectionLinkBinding>,
+        holder: ViewBindingViewHolder<ItemCollectionLinkBinding>,
         position: Int,
         item: CollectWebsiteModel?,
     ) {
@@ -93,6 +84,18 @@ class CollectionLinkAdapter(
             onEdit(item)
         }
         b.tvDelete.setOnClickListener {
+            closeAll()
+            onDelete(item)
+        }
+        b.btnPillEdit.setOnClickListener {
+            closeAll()
+            onEdit(item)
+        }
+        b.btnPillCopy.setOnClickListener {
+            closeAll()
+            onCopyLink(item)
+        }
+        b.btnPillDelete.setOnClickListener {
             closeAll()
             onDelete(item)
         }

@@ -13,9 +13,9 @@ enum class PageViewState {
 /** 标准列表使用默认图文。自定义空态或需要保留内容的页面自行渲染。 */
 internal fun MultiStateView.renderPageState(state: PageViewState) {
     when (state) {
-        PageViewState.CONTENT -> MultiStateUtils.toContent(this)
-        PageViewState.LOADING -> MultiStateUtils.toLoading(this)
-        PageViewState.ERROR -> MultiStateUtils.toError(this, force = true)
-        PageViewState.EMPTY -> MultiStateUtils.toEmpty(this, force = true)
+        PageViewState.CONTENT -> MultiStateHelper.toContent(this)
+        PageViewState.LOADING -> MultiStateHelper.toLoading(this)
+        PageViewState.ERROR -> MultiStateHelper.toError(this, force = true)
+        PageViewState.EMPTY -> MultiStateHelper.toEmpty(this, force = true)
     }
 }

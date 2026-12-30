@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.core.ext
 
+import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.fragment.app.DialogFragment
@@ -7,16 +8,23 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 
 /**
- * 从任意 [Context] 向上解包查找宿主 [FragmentActivity]。
+ * 从任意 [Context] 向上解包查找宿主 [Activity]（带自引用保护，防止异常 `ContextWrapper` 死循环）。
  */
-fun Context.findFragmentActivity(): FragmentActivity? {
+fun Context.findActivity(): Activity? {
     var current: Context? = this
-    while (current is ContextWrapper) {
-        if (current is FragmentActivity) return current
-        current = current.baseContext
+    while (current != null) {
+        if (current is Activity) return current
+        val next = (current as? ContextWrapper)?.baseContext ?: return null
+        if (next === current) return null
+        current = next
     }
     return null
 }
+
+/**
+ * 从任意 [Context] 向上解包查找宿主 [FragmentActivity]。
+ */
+fun Context.findFragmentActivity(): FragmentActivity? = findActivity() as? FragmentActivity
 
 /**
  * 安全展示 [DialogFragment]：在状态已保存或宿主已销毁时静默忽略，避免 `IllegalStateException`，

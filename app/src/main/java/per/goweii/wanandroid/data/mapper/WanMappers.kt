@@ -14,7 +14,7 @@ import per.goweii.wanandroid.data.remote.dto.wan.CollectArticleDto
 import per.goweii.wanandroid.data.remote.dto.wan.FriendLinkDto
 import per.goweii.wanandroid.data.remote.dto.wan.HotKeyDto
 import per.goweii.wanandroid.data.remote.dto.wan.MessageDto
-import per.goweii.wanandroid.data.remote.dto.wan.NaviDto
+import per.goweii.wanandroid.data.remote.dto.wan.NavigationDto
 import per.goweii.wanandroid.data.remote.dto.wan.PageDto
 import per.goweii.wanandroid.data.remote.dto.wan.ShareArticlesDto
 import per.goweii.wanandroid.data.remote.dto.wan.TagDto
@@ -28,7 +28,7 @@ import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
 import per.goweii.wanandroid.domain.model.wan.CollectedArticleModel
 import per.goweii.wanandroid.domain.model.wan.HotKeyModel
 import per.goweii.wanandroid.domain.model.wan.MessageModel
-import per.goweii.wanandroid.domain.model.wan.NaviModel
+import per.goweii.wanandroid.domain.model.wan.NavigationModel
 import per.goweii.wanandroid.domain.model.wan.PageModel
 import per.goweii.wanandroid.domain.model.wan.TagModel
 import per.goweii.wanandroid.domain.model.wan.UserCoinModel
@@ -138,23 +138,34 @@ fun ArticleDto.toDomain(isTop: Boolean = false): ArticleModel = ArticleModel(
     type = type,
     userId = userId,
     isTop = isTop,
+    audit = audit,
 )
 
 /** 将导航分组 DTO 转换为领域模型（自动解码分组名与导航项标题的 HTML 实体）。 */
-fun NaviDto.toDomain(): NaviModel = NaviModel(
+fun NavigationDto.toDomain(): NavigationModel = NavigationModel(
     cid = cid,
     name = decodeHtmlText(name),
     articles = articles.map { it.toDomain(isTop = false) },
 )
 
-/** 将每日热榜 DTO 转换为领域模型（自动解码标题中的 HTML 实体）。 */
-fun TrendingDto.toDomain(): DailyNewsModel = DailyNewsModel(
-    title = decodeHtmlText(title),
-    url = url.trim(),
-    content = content.orEmpty().trim(),
-    source = source.orEmpty().trim(),
-    publishTime = publishTime.orEmpty().trim(),
-)
+/** 将每日热榜 DTO 转换为领域模型（自动解码标题与正文中的 HTML 实体，兼容 rank / score 新字段）。 */
+fun TrendingDto.toDomain(): DailyNewsModel {
+    val rawContent = content?.takeIf(String::isNotBlank) ?: desc.orEmpty()
+    val rawScore = score?.takeUnless { it.isString && it.content.isBlank() }
+        ?.takeIf { it !is kotlinx.serialization.json.JsonNull }
+        ?.content
+        .orEmpty()
+        .trim()
+    return DailyNewsModel(
+        title = decodeHtmlText(title),
+        url = url.trim(),
+        content = decodeHtmlText(rawContent),
+        source = source.orEmpty().trim(),
+        publishTime = publishTime.orEmpty().trim(),
+        rank = rank?.takeIf { it > 0 },
+        score = rawScore,
+    )
+}
 
 /** 将搜索热词 DTO 转换为领域模型。 */
 fun HotKeyDto.toDomain(): HotKeyModel = HotKeyModel(

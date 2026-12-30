@@ -2,7 +2,6 @@ package per.goweii.wanandroid.core.l10n
 
 import android.content.Context
 import android.content.res.XmlResourceParser
-import android.text.TextUtils
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.os.LocaleListCompat
@@ -61,24 +60,24 @@ object L10nManager {
     fun isSameLocale(a: Locale?, b: Locale?): Boolean {
         if (a === b) return true
         if (a == null || b == null) return false
-        if (!TextUtils.equals(a.language, b.language)) {
+        if (a.language != b.language) {
             return false
         }
         val countryA = a.country
         val countryB = b.country
-        if (TextUtils.isEmpty(countryA) || TextUtils.isEmpty(countryB)) {
+        if (countryA.isNullOrEmpty() || countryB.isNullOrEmpty()) {
             return true
         }
-        return TextUtils.equals(countryA, countryB)
+        return countryA == countryB
     }
 
     @JvmStatic
     fun getDisplayName(locale: Locale): String =
-        if (TextUtils.isEmpty(locale.country)) locale.displayLanguage else locale.displayName
+        if (locale.country.isNullOrEmpty()) locale.displayLanguage else locale.displayName
 
     @JvmStatic
     fun getNativeDisplayName(locale: Locale): String =
-        if (TextUtils.isEmpty(locale.country)) {
+        if (locale.country.isNullOrEmpty()) {
             locale.getDisplayLanguage(locale)
         } else {
             locale.getDisplayName(locale)
@@ -94,7 +93,7 @@ object L10nManager {
                     if (parser.eventType == XmlResourceParser.START_TAG) {
                         if ("locale" == parser.name) {
                             val name = parser.getAttributeValue(ANDROID_NAMESPACE, "name")
-                            if (!TextUtils.isEmpty(name)) {
+                            if (!name.isNullOrEmpty()) {
                                 locales.add(Locale.forLanguageTag(name))
                             }
                         }

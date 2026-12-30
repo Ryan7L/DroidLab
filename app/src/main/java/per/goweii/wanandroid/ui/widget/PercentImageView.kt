@@ -3,6 +3,7 @@ package per.goweii.wanandroid.ui.widget
 import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.core.content.withStyledAttributes
 import per.goweii.wanandroid.R
 
 /**
@@ -23,10 +24,10 @@ class PercentImageView @JvmOverloads constructor(
     private var mHeightMeasureSize: Int = 0
 
     init {
-        val typedArray = context.obtainStyledAttributes(attrs, R.styleable.PercentImageView)
-        mBasics = typedArray.getInt(R.styleable.PercentImageView_piv_basics, BASICS_WIDTH)
-        mPercent = typedArray.getFloat(R.styleable.PercentImageView_piv_percent, 1.0f)
-        typedArray.recycle()
+        context.withStyledAttributes(attrs, R.styleable.PercentImageView) {
+            mBasics = getInt(R.styleable.PercentImageView_piv_basics, BASICS_WIDTH)
+            mPercent = getFloat(R.styleable.PercentImageView_piv_percent, 1.0f)
+        }
     }
 
     fun setBasics(basics: Int) {

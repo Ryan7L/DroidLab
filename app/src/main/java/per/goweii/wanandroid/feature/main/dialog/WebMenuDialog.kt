@@ -1,27 +1,31 @@
 package per.goweii.wanandroid.feature.main.dialog
 
+import androidx.core.os.bundleOf
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.core.web.policy.HostInterceptPolicy
+import per.goweii.wanandroid.core.ext.showSafely
 import android.content.Context
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.net.toUri
-import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
-import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.core.web.policy.HostInterceptUtils
+import androidx.core.view.isVisible
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.auth.LoginGate
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.DialogWebMenuBinding
-import per.goweii.wanandroid.feature.mine.activity.HostInterruptActivity
+import per.goweii.wanandroid.feature.mine.activity.HostInterceptActivity
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity
-import per.goweii.wanandroid.core.config.SettingUtils
-import per.goweii.wanandroid.core.auth.UserUtils
 
 /**
- * 网页/阅读页更多操作底部弹层（[BaseBindingBottomSheetDialogFragment] + Edge-to-Edge 底部安全区）。
+ * 网页/阅读页更多操作 M3 底部弹层（[BaseBindingBottomSheetDialogFragment] + Edge-to-Edge 底部安全区）。
  */
 class WebMenuDialog :
     BaseBindingBottomSheetDialogFragment<DialogWebMenuBinding>(DialogWebMenuBinding::inflate) {
+
 
     private var listener: OnMenuClickListener? = null
 
@@ -32,137 +36,88 @@ class WebMenuDialog :
         val readLater = args?.getBoolean(ARG_READ_LATER, false) ?: false
 
         val host = url.takeIf { it.isNotBlank() }?.toUri()?.host.orEmpty()
-        if (host.isEmpty()) {
-            binding.dialogWebMenuTvHost.visibility = View.GONE
-        } else {
-            binding.dialogWebMenuTvHost.visibility = View.VISIBLE
+        binding.dialogWebMenuTvHost.isVisible = host.isNotEmpty()
+        if (host.isNotEmpty()) {
             binding.dialogWebMenuTvHost.text = getString(R.string.this_webpage_is_provided_by, host)
         }
 
+        binding.dialogWebMenuSwReader.isChecked = false
         switchCollectState(binding.dialogWebMenuIvCollect, binding.dialogWebMenuTvCollect, collected)
-        switchReadLaterState(binding.dialogWebMenuIvReadLater, readLater)
+        setIconChecked(binding.dialogWebMenuIvReadLater, readLater)
         switchInterruptState(binding.dialogWebMenuIvInterrupt, binding.dialogWebMenuTvInterrupt)
 
-        binding.dialogWebMenuLlReader.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onReaderMode()
+        bindAction(binding.dialogWebMenuLlReader) { listener?.onReaderMode() }
+        bindAction(binding.dialogWebMenuItemShare) { listener?.onShare() }
+        bindAction(binding.dialogWebMenuItemShareArticle) { view ->
+            if (LoginGate.requireLogin(view.context)) listener?.onShareArticle()
         }
-        binding.dialogWebMenuIvShareArticle.setOnClickListener { view ->
-            dismissAllowingStateLoss()
-            if (UserUtils.getInstance().doIfLogin(view.context)) {
-                listener?.onShareArticle()
+        bindAction(binding.dialogWebMenuItemCollect) { view ->
+            if (LoginGate.requireLogin(view.context)) listener?.onCollect()
+        }
+        bindAction(binding.dialogWebMenuItemReadLater) { listener?.onReadLater() }
+        bindAction(binding.dialogWebMenuItemWanpwd) { listener?.onCopyWanPwd() }
+        bindAction(binding.dialogWebMenuItemRefresh) { listener?.onRefresh() }
+        bindAction(binding.dialogWebMenuItemGoTop) { listener?.onGoTop() }
+        bindAction(binding.dialogWebMenuItemCloseActivity) { listener?.onCloseActivity() }
+        bindAction(binding.dialogWebMenuItemBrowser) { listener?.onOpenInBrowser() }
+        bindAction(binding.dialogWebMenuItemListen) { listener?.onListen() }
+        bindAction(binding.dialogWebMenuItemSetting) { context?.let(SettingActivity::start) }
+        binding.dialogWebMenuIvDismiss.setOnClickListener { dismissAllowingStateLoss() }
+
+        binding.dialogWebMenuItemInterrupt.setOnClickListener {
+            SettingStore.getInstance().urlInterceptType = when (SettingStore.getInstance().urlInterceptType) {
+                HostInterceptPolicy.TYPE_ONLY_WHITE -> HostInterceptPolicy.TYPE_INTERCEPT_BLACK
+                HostInterceptPolicy.TYPE_INTERCEPT_BLACK -> HostInterceptPolicy.TYPE_NOTHING
+                else -> HostInterceptPolicy.TYPE_ONLY_WHITE
             }
-        }
-        binding.dialogWebMenuIvCollect.setOnClickListener { view ->
-            dismissAllowingStateLoss()
-            if (UserUtils.getInstance().doIfLogin(view.context)) {
-                listener?.onCollect()
-            }
-        }
-        binding.dialogWebMenuIvReadLater.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onReadLater()
-        }
-        binding.dialogWebMenuIvHome.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onHome()
-        }
-        binding.dialogWebMenuIvRefresh.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onRefresh()
-        }
-        binding.dialogWebMenuIvGoTop.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onGoTop()
-        }
-        binding.dialogWebMenuIvCloseActivity.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onCloseActivity()
-        }
-        binding.dialogWebMenuIvDismiss.setOnClickListener {
-            dismissAllowingStateLoss()
-        }
-        binding.dialogWebMenuIvSetting.setOnClickListener {
-            val hostContext = context
-            dismissAllowingStateLoss()
-            if (hostContext != null) {
-                SettingActivity.start(hostContext)
-            }
-        }
-        binding.dialogWebMenuIvShare.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onShare()
-        }
-        binding.dialogWebMenuIvBrowser.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onOpenInBrowser()
-        }
-        binding.dialogWebMenuIvListen.setOnClickListener {
-            dismissAllowingStateLoss()
-            listener?.onListen()
-        }
-        binding.dialogWebMenuIvInterrupt.setOnClickListener {
-            val nextType = when (SettingUtils.getInstance().urlInterceptType) {
-                HostInterceptUtils.TYPE_ONLY_WHITE -> HostInterceptUtils.TYPE_INTERCEPT_BLACK
-                HostInterceptUtils.TYPE_INTERCEPT_BLACK -> HostInterceptUtils.TYPE_NOTHING
-                else -> HostInterceptUtils.TYPE_ONLY_WHITE
-            }
-            SettingUtils.getInstance().urlInterceptType = nextType
             switchInterruptState(binding.dialogWebMenuIvInterrupt, binding.dialogWebMenuTvInterrupt)
         }
-        binding.dialogWebMenuIvInterrupt.setOnLongClickListener {
+        binding.dialogWebMenuItemInterrupt.setOnLongClickListener {
             val hostContext = context
             dismissAllowingStateLoss()
-            if (hostContext != null) {
-                HostInterruptActivity.start(hostContext)
-            }
+            hostContext?.let(HostInterceptActivity::start)
             true
         }
     }
 
+    private inline fun bindAction(view: View, crossinline action: (View) -> Unit) {
+        view.setOnClickListener { target ->
+            dismissAllowingStateLoss()
+            action(target)
+        }
+    }
+
     private fun switchCollectState(ivCollect: ImageView, tvCollect: TextView, collected: Boolean) {
+        ivCollect.setImageResource(
+            if (collected) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_border,
+        )
         setIconChecked(ivCollect, collected)
         tvCollect.setText(if (collected) R.string.collected else R.string.collect)
     }
 
-    private fun switchReadLaterState(ivReadLater: ImageView, readLater: Boolean) {
-        setIconChecked(ivReadLater, readLater)
-    }
-
     private fun switchInterruptState(ivInterrupt: ImageView, tvInterrupt: TextView) {
-        when (SettingUtils.getInstance().urlInterceptType) {
-            HostInterceptUtils.TYPE_ONLY_WHITE -> {
-                setIconChecked(ivInterrupt, true)
-                tvInterrupt.text = HostInterceptUtils.getName(HostInterceptUtils.TYPE_ONLY_WHITE)
-            }
-
-            HostInterceptUtils.TYPE_INTERCEPT_BLACK -> {
-                setIconChecked(ivInterrupt, true)
-                tvInterrupt.text = HostInterceptUtils.getName(HostInterceptUtils.TYPE_INTERCEPT_BLACK)
-            }
-
-            else -> {
-                setIconChecked(ivInterrupt, false)
-                tvInterrupt.text = HostInterceptUtils.getName(HostInterceptUtils.TYPE_NOTHING)
-            }
-        }
+        val type = SettingStore.getInstance().urlInterceptType
+        setIconChecked(ivInterrupt, type != HostInterceptPolicy.TYPE_NOTHING)
+        tvInterrupt.text = HostInterceptPolicy.getName(type)
     }
 
     private fun setIconChecked(iv: ImageView, checked: Boolean) {
-        if (checked) {
-            iv.setColorFilter(iv.themeColor(com.google.android.material.R.attr.colorOnPrimary))
-            iv.setBackgroundResource(R.drawable.bg_press_color_main_radius_max)
+        val tintAttr = if (checked) {
+            com.google.android.material.R.attr.colorOnPrimary
         } else {
-            iv.setColorFilter(iv.themeColor(R.attr.colorIconPrimary))
-            iv.setBackgroundResource(R.drawable.bg_press_color_surface_top_radius_max)
+            com.google.android.material.R.attr.colorOnSurface
         }
+        iv.imageTintList = ColorStateList.valueOf(iv.themeColor(tintAttr))
+        iv.setBackgroundResource(
+            if (checked) R.drawable.bg_web_menu_circle_checked else R.drawable.bg_web_menu_circle,
+        )
     }
 
     interface OnMenuClickListener {
         fun onShareArticle()
         fun onCollect()
         fun onReadLater()
-        fun onHome()
+        fun onCopyWanPwd()
         fun onRefresh()
         fun onGoTop()
         fun onCloseActivity()
@@ -187,11 +142,11 @@ class WebMenuDialog :
             listener: OnMenuClickListener,
         ) {
             WebMenuDialog().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_URL, url)
-                    putBoolean(ARG_COLLECTED, collected)
-                    putBoolean(ARG_READ_LATER, readLater)
-                }
+                arguments = bundleOf(
+                ARG_URL to url,
+                ARG_COLLECTED to collected,
+                ARG_READ_LATER to readLater,
+            )
                 this.listener = listener
             }.showSafely(context, TAG)
         }

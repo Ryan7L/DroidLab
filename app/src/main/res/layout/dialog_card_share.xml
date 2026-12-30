@@ -5,14 +5,16 @@
     android:id="@+id/dialog_card_share_rl_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:background="?attr/colorDialogScrim">
+    tools:background="#99000000">
 
     <per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout
         android:id="@+id/dialog_card_share_fl_card"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_centerHorizontal="true"
-        android:maxWidth="320dp">
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:maxWidth="340dp">
 
         <com.scwang.smart.refresh.layout.SmartRefreshLayout
             android:id="@+id/dialog_card_share_srl_card"
@@ -27,8 +29,8 @@
                 android:clipToPadding="false"
                 android:fillViewport="true"
                 android:overScrollMode="never"
-                android:paddingTop="@dimen/margin_middle"
-                android:paddingBottom="160dp">
+                android:paddingTop="24dp"
+                android:paddingBottom="112dp">
 
                 <LinearLayout
                     android:id="@+id/dialog_card_share_ll_card"
@@ -37,85 +39,56 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     tools:ignore="UselessLeaf" />
-
             </per.goweii.wanandroid.ui.widget.ListenableNestedScrollView>
-
         </com.scwang.smart.refresh.layout.SmartRefreshLayout>
-
     </per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout>
 
+    <!-- 底部 M3 双胶囊操作栏（保存到相册 / 立即分享） -->
     <LinearLayout
         android:id="@+id/dialog_card_share_ll_btn"
         android:layout_width="match_parent"
-        android:layout_height="160dp"
+        android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:background="@drawable/shape_dialog_card_share_btn_mask"
-        android:baselineAligned="false"
-        android:gravity="center">
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="24dp">
 
-        <LinearLayout
-            android:id="@+id/dialog_card_share_ll_album"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="@dimen/margin_middle"
-            android:gravity="center"
-            android:orientation="vertical">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dialog_card_share_iv_album"
+            android:stateListAnimator="@animator/press"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/save_to_album"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+            android:textStyle="bold"
+            app:cornerRadius="26dp"
+            app:icon="@drawable/ic_download"
+            app:iconGravity="textStart"
+            app:iconSize="18dp" />
 
-            <per.goweii.wanandroid.ui.widget.PercentImageView
-                android:id="@+id/dialog_card_share_iv_album"
-                android:layout_width="48dp"
-                android:layout_height="0dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_press_color_surface_radius_max"
-                android:gravity="center"
-                android:padding="13dp"
-                android:src="@drawable/ic_album"
-                android:tint="?attr/colorIconPrimary" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:singleLine="true"
-                android:text="@string/save_to_album"
-                android:textColor="?attr/colorTextOnShadow"
-                android:textSize="@dimen/text_notes" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/dialog_card_share_ll_share"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="@dimen/margin_middle"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <per.goweii.wanandroid.ui.widget.PercentImageView
-                android:id="@+id/dialog_card_share_iv_share"
-                android:layout_width="48dp"
-                android:layout_height="0dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_press_color_surface_radius_max"
-                android:gravity="center"
-                android:padding="13dp"
-                android:src="@drawable/ic_share"
-                android:tint="?attr/colorIconPrimary" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:singleLine="true"
-                android:text="@string/share_now"
-                android:textColor="?attr/colorTextOnShadow"
-                android:textSize="@dimen/text_notes" />
-
-        </LinearLayout>
-
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dialog_card_share_iv_share"
+            android:stateListAnimator="@animator/press"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/share_now"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+            android:textStyle="bold"
+            app:cornerRadius="26dp"
+            app:icon="@drawable/ic_share"
+            app:iconGravity="textStart"
+            app:iconSize="18dp" />
     </LinearLayout>
-
 </RelativeLayout>

@@ -1,21 +1,21 @@
 package per.goweii.wanandroid.feature.main.delegate
 
 import android.app.Activity
+import android.widget.TextView
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.TextView
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
-import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
+import per.goweii.wanandroid.databinding.DialogReadLaterNotificationBinding
 
 /**
- * 首页“稍后读”顶部横幅：显示、点击打开、4 秒自动消失与移除。
- *
- * 由 MainActivity 持有；只保存当前横幅 View，不进入 ViewModel 或全局单例。
+ * 首页“稍后读”顶部横幅（M3 20dp 浮卡，对齐 `m3_readlater/screen.png`）：
+ * 显示、点击打开、4 秒自动平滑收起与移除。
  */
 class ReadLaterBannerDelegate(private val activity: Activity) {
     private var bannerView: View? = null
@@ -28,20 +28,22 @@ class ReadLaterBannerDelegate(private val activity: Activity) {
         }
         dismiss()
 
-        val banner = LayoutInflater.from(activity)
-            .inflate(R.layout.dialog_read_later_notification, decorView, false)
+        val binding = DialogReadLaterNotificationBinding.inflate(
+            LayoutInflater.from(activity),
+            decorView,
+            false,
+        )
+        val banner = binding.root
         banner.applySystemBarsPadding(top = true, left = true, right = true)
-        banner.findViewById<TextView>(R.id.dialog_read_later_notification_tv_title).text =
-            activity.getString(R.string.read_on_or_not)
-        banner.findViewById<TextView>(R.id.dialog_read_later_notification_tv_desc).text =
-            readLaterModel.title
+        binding.dialogReadLaterNotificationTvTitle.text = activity.getString(R.string.read_on_or_not)
+        binding.dialogReadLaterNotificationTvDesc.text = readLaterModel.title
 
         var finished = false
         val autoDismissRunnable = Runnable {
             if (!finished) {
                 finished = true
                 banner.animate()
-                    .translationY(-banner.height.toFloat().coerceAtLeast(200f))
+                    .translationY(-banner.height.toFloat().coerceAtLeast(220f))
                     .alpha(0f)
                     .setDuration(220L)
                     .withEndAction {
@@ -55,7 +57,7 @@ class ReadLaterBannerDelegate(private val activity: Activity) {
             }
         }
 
-        banner.findViewById<View>(R.id.dialog_read_later_notification_ll_content).setOnClickListener {
+        binding.dialogReadLaterNotificationLlContent.setOnClickListener {
             banner.removeCallbacks(autoDismissRunnable)
             if (!finished) {
                 finished = true
@@ -63,7 +65,7 @@ class ReadLaterBannerDelegate(private val activity: Activity) {
                 if (bannerView === banner) {
                     bannerView = null
                 }
-                UrlOpenUtils.with(readLaterModel.link).open(activity)
+                UrlOpener.with(readLaterModel.link).open(activity)
                 onDismiss()
             }
         }

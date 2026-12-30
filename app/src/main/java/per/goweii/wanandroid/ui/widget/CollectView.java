@@ -1,14 +1,18 @@
 package per.goweii.wanandroid.ui.widget;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.View;
+import android.widget.ImageView;
+
+import androidx.core.widget.ImageViewCompat;
 
 import per.goweii.heartview.HeartView;
 import per.goweii.reveallayout.RevealLayout;
 import per.goweii.wanandroid.R;
-import per.goweii.wanandroid.core.auth.UserUtils;
+import per.goweii.wanandroid.core.auth.LoginGate;
 
 /**
  * @author CuiZhen
@@ -40,28 +44,32 @@ public class CollectView extends RevealLayout {
         typedArray.recycle();
         setCheckWithExpand(true);
         setUncheckWithExpand(false);
-        setAnimDuration(500);
+        setAnimDuration(getResources().getInteger(R.integer.motion_duration_medium));
         setAllowRevert(true);
     }
 
     @Override
     protected int getCheckedLayoutId() {
-        return R.layout.layout_collect_view_checked;
+        int id = super.getCheckedLayoutId();
+        return id != 0 ? id : R.layout.layout_collect_view_checked;
     }
 
     @Override
     protected int getUncheckedLayoutId() {
-        return R.layout.layout_collect_view_unchecked;
+        int id = super.getUncheckedLayoutId();
+        return id != 0 ? id : R.layout.layout_collect_view_unchecked;
     }
 
     @Override
     protected View createUncheckedView() {
         View view = super.createUncheckedView();
-        if (view instanceof HeartView) {
-            HeartView heartView = (HeartView) view;
-            if (mUncheckedColor != 0) {
+        if (mUncheckedColor != 0) {
+            if (view instanceof HeartView) {
+                HeartView heartView = (HeartView) view;
                 heartView.setColor(mUncheckedColor);
                 heartView.setEdgeColor(mUncheckedColor);
+            } else if (view instanceof ImageView) {
+                ImageViewCompat.setImageTintList((ImageView) view, ColorStateList.valueOf(mUncheckedColor));
             }
         }
         return view;
@@ -72,7 +80,7 @@ public class CollectView extends RevealLayout {
         setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (UserUtils.getInstance().doIfLogin(v.getContext())) {
+                if (LoginGate.requireLogin(v.getContext())) {
                     if (mOnClickListener != null) {
                         mOnClickListener.onClick(CollectView.this);
                     }

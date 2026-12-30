@@ -13,7 +13,7 @@ import per.goweii.wanandroid.core.network.error.BusinessException
 import per.goweii.wanandroid.core.network.error.runNetworkCall
 import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.data.remote.ApiHosts
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.wan.AuthDto
 import per.goweii.wanandroid.data.remote.dto.wan.UserInfoDto
@@ -536,7 +536,7 @@ class AuthManager(
             val application = AppManager.app
             val networkConfig = NetworkConfig.getInstance()
             return AuthManager(
-                wanApi = ApiManager.wanApi,
+                wanApi = ApiRegistry.wanApi,
                 cookieJar = networkConfig.cookieJar,
                 sessionStore = SharedPrefsAuthSessionStore(application, networkConfig.defaultJson),
                 biometricAuthenticator = AndroidBiometricAuthenticator(application),

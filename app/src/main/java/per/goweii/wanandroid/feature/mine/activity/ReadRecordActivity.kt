@@ -1,80 +1,77 @@
 package per.goweii.wanandroid.feature.mine.activity
 
+import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.dialog.TipDialog
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import androidx.recyclerview.widget.SimpleItemAnimator
 import android.content.Context
+import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.SimpleItemAnimator
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import androidx.core.view.isVisible
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.dialog.TipDialog
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.copyText
-import per.goweii.wanandroid.core.util.openBrowser
-import per.goweii.wanandroid.databinding.ActivityReadRecordBinding
+import per.goweii.wanandroid.core.ext.copyText
+import per.goweii.wanandroid.core.ext.openBrowser
+import per.goweii.wanandroid.databinding.ActivityListPageBinding
 import per.goweii.wanandroid.feature.mine.adapter.ReadRecordAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadRecordUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadRecordViewModel
-import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
-import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.ui.util.configurePureScroll
+import per.goweii.wanandroid.ui.util.setupLinearList
 
 /**
- * 阅读历史列表页（Kotlin + MVVM + Room `Flow` 实时驱动 + BRVAH 4）。
+ * 阅读历史列表页（M3 视觉重构版：复用共用 M3 列表容器 + 来源域名标签/再次打开胶囊 + 3 键侧滑操作）。
  */
 class ReadRecordActivity :
-    BaseBindingActivity<ActivityReadRecordBinding>(ActivityReadRecordBinding::inflate) {
+    BaseBindingActivity<ActivityListPageBinding>(ActivityListPageBinding::inflate) {
+
+    override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private val viewModel by viewModels<ReadRecordViewModel> {
         viewModelFactory { ReadRecordViewModel(appContainer.readRecordRepository) }
     }
 
     override fun initView(savedInstanceState: Bundle?) {
-        binding.abc.rightView.setOnClickListener {
-            TipDialog.with(this)
-                .message(R.string.are_you_sure_you_want_to_delete_them_all)
-                .onYes { viewModel.removeAll() }
-                .show()
+        binding.tvTitle.setText(R.string.reading_history)
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.btnAction.apply {
+            isVisible = true
+            setImageResource(R.drawable.ic_delete)
+            contentDescription = getString(R.string.read_list_clear_cd)
+            setOnClickListener {
+                TipDialog.with(this@ReadRecordActivity)
+                    .message(R.string.are_you_sure_you_want_to_delete_them_all)
+                    .onYes { viewModel.removeAll() }
+                    .show()
+            }
         }
 
-        with(binding.srl) {
-            setEnableRefresh(false)
-            setEnableLoadMore(false)
-            setEnablePureScrollMode(true)
-            setEnableOverScrollBounce(true)
-            setEnableOverScrollDrag(true)
-            setEnableNestedScroll(true)
-        }
-
-        binding.rv.layoutManager = LinearLayoutManager(this)
-        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-        binding.rv.adapter = ReadRecordAdapter(
-            onOpenDetail = { item ->
-                UrlOpenUtils.with(item.link).title(item.title).open(this)
-            },
-            onCopyLink = { item ->
-                copyText(item.link)
-                ToastMaker.showShort(getString(R.string.copied))
-            },
-            onOpenBrowser = { item ->
-                if (item.link.isBlank()) {
-                    ToastMaker.showShort(getString(R.string.the_link_is_empty))
-                } else {
-                    this.openBrowser(item.link)
-                }
-            },
-            onDelete = { item ->
-                viewModel.remove(item.link)
-            },
+        binding.srl.configurePureScroll()
+        binding.rv.setupLinearList(
+            ReadRecordAdapter(
+                onOpenDetail = { item -> UrlOpener.with(item.link).title(item.title).open(this) },
+                onCopyLink = { item ->
+                    copyText(item.link)
+                    ToastMaker.showShort(getString(R.string.copied))
+                },
+                onOpenBrowser = { item ->
+                    if (item.link.isBlank()) {
+                        ToastMaker.showShort(getString(R.string.the_link_is_empty))
+                    } else {
+                        openBrowser(item.link)
+                    }
+                },
+                onDelete = { item -> viewModel.remove(item.link) },
+            ),
         )
-
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            viewModel.retry()
-        }
+        MultiStateHelper.setEmptyAndErrorClick(binding.msv) { viewModel.retry() }
     }
 
     override fun observeState() {

@@ -34,16 +34,13 @@ abstract class BaseBottomSheetDialogFragment(
     protected open val dimAmount: Float = 0.6f
 
     @StyleRes
-    protected open fun resolveThemeOverlayRes(): Int = SkinManager.current().overlay ?: 0
+    protected open fun resolveThemeOverlayRes(): Int = 0
 
     override fun getTheme(): Int = R.style.AppTheme_BottomSheetDialog
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = BottomSheetDialog(requireContext(), theme)
-        val overlayRes = resolveThemeOverlayRes()
-        if (overlayRes != 0) {
-            dialog.context.theme.applyStyle(overlayRes, true)
-        }
+        SkinManager.applyToContext(dialog.context, resolveThemeOverlayRes())
         dialog.behavior.apply {
             skipCollapsed = true
             state = BottomSheetBehavior.STATE_EXPANDED

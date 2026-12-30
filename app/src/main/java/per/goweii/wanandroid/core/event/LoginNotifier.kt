@@ -6,7 +6,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.core.util.listener.SimpleCallback
 
 /**
  * 生命周期感知的登录状态事件分发器（替代 LocalBroadcastManager）
@@ -31,11 +30,11 @@ object LoginNotifier {
      * 在 LifecycleOwner 处于 RESUMED 状态时自动收集登录事件，离开前台自动取消，销毁时自动清理
      */
     @JvmStatic
-    fun observe(owner: LifecycleOwner, callback: SimpleCallback<Int>) {
+    fun observe(owner: LifecycleOwner, callback: (Int) -> Unit) {
         owner.lifecycleScope.launch {
             owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _events.collect { type ->
-                    callback.onResult(type)
+                    callback(type)
                 }
             }
         }

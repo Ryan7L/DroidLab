@@ -13,19 +13,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.wan.FriendLinkDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
-import java.lang.reflect.Proxy
+import per.goweii.wanandroid.testing.StubWanApi
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ArticleCollectStoreTest {
 
-    private class FakeWanApi : WanApi by unstubbedApi() {
+    private class FakeWanApi : StubWanApi() {
         val collectCalls = mutableListOf<Int>()
         val uncollectCalls = mutableListOf<Int>()
         var deferredCollect: CompletableDeferred<WanResponse<Unit>>? = null
@@ -191,14 +190,5 @@ class ArticleCollectStoreTest {
         } finally {
             scope.cancel()
         }
-    }
-
-    companion object {
-        private fun unstubbedApi(): WanApi = Proxy.newProxyInstance(
-            WanApi::class.java.classLoader,
-            arrayOf(WanApi::class.java),
-        ) { _, method, _ ->
-            error("Unstubbed WanApi method: ${method.name}")
-        } as WanApi
     }
 }

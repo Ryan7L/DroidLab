@@ -4,14 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface"
+    tools:context=".feature.home.fragment.HomeFragment">
 
+    <!-- 二楼背景与教程容器 -->
     <per.goweii.wanandroid.ui.widget.CropImageView
         android:id="@+id/iv_second_floor_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="?attr/colorHeaderBackground"
+        android:src="?attr/colorSurfaceContainerLow"
         tools:ignore="ContentDescription" />
 
     <FrameLayout
@@ -24,25 +25,94 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- 顶栏（56dp）：左扫一扫 | 中品牌徽章 + DroidLab（双击回顶） | 右搜索 -->
         <per.goweii.wanandroid.ui.widget.TopBarLayout
             android:id="@+id/top_bar"
-            style="@style/Widget.DroidLab.TopBar">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface">
 
-            <com.hjq.bar.TitleBar
-                android:id="@+id/abc"
-                style="@style/Widget.DroidLab.TitleBar"
-                android:layout_marginStart="@dimen/basic_ui_action_bar_icon_margin"
-                android:layout_marginEnd="@dimen/basic_ui_action_bar_icon_margin"
-                app:leftIcon="@drawable/ic_scan"
-                app:title="@string/homepage"
-                app:rightIcon="@drawable/ic_search" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:paddingHorizontal="6dp">
 
+                <ImageButton
+                    android:id="@+id/btn_scan"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/home_scan_desc"
+                    android:padding="10dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_scan"
+                    android:stateListAnimator="@animator/press"
+                    app:tint="?attr/colorOnSurface" />
+
+                <LinearLayout
+                    android:id="@+id/ll_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginHorizontal="52dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp">
+
+                    <FrameLayout
+                        android:id="@+id/fl_brand_badge"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:background="@drawable/bg_home_logo_badge">
+
+                        <ImageView
+                            android:id="@+id/iv_brand_logo"
+                            android:layout_width="16dp"
+                            android:layout_height="11dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_brand_logo"
+                            app:tint="?attr/colorOnPrimary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tv_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/home_brand_title"
+                        android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btn_search"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/home_search_desc"
+                    android:padding="10dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_search"
+                    android:stateListAnimator="@animator/press"
+                    app:tint="?attr/colorOnSurface" />
+            </FrameLayout>
         </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
+        <!-- 一楼首页与二楼抽屉容器 -->
         <per.goweii.wanandroid.ui.widget.bottomdrawer.BottomDrawerLayout
             android:id="@+id/dl"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             app:bdl_closeHeight="@dimen/bottom_bar_height"
             app:bdl_enable="true"
             app:bdl_open="true"
@@ -65,8 +135,10 @@
 
                     <per.goweii.wanandroid.ui.state.MultiStateView
                         android:id="@+id/msv"
-                        style="@style/StateView_Center"
-                        android:background="?android:attr/colorBackground">
+                        style="@style/StateView.Center"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="?attr/colorSurface">
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rv"
@@ -74,9 +146,10 @@
                             android:layout_height="match_parent"
                             android:clipToPadding="false"
                             android:overScrollMode="never"
-                            android:scrollbars="vertical"
-                            tools:layoutmanager="LinearLayoutManager"
-                            tools:listitem="@layout/rv_item_article" />
+                            android:paddingBottom="16dp"
+                            android:scrollbars="none"
+                            tools:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                            tools:listitem="@layout/item_article" />
 
                     </per.goweii.wanandroid.ui.state.MultiStateView>
 
@@ -92,7 +165,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:alpha="0"
-                        android:background="?attr/colorSurface" />
+                        android:background="@drawable/bg_second_floor_sheet_mask" />
 
                     <FrameLayout
                         android:id="@+id/v_dl_content_handle"
@@ -102,14 +175,10 @@
                         android:alpha="0">
 
                         <View
-                            android:layout_width="24dp"
+                            android:layout_width="40dp"
                             android:layout_height="4dp"
                             android:layout_gravity="center"
-                            android:layout_marginStart="16dp"
-                            android:layout_marginEnd="16dp"
-                            android:background="@drawable/bg_solid_round_color_foreground_top_radius_max"
-                            android:backgroundTint="?attr/colorIconTertiary"
-                            android:padding="15dp" />
+                            android:background="@drawable/bg_second_floor_handle" />
 
                     </FrameLayout>
 

@@ -4,10 +4,10 @@ import androidx.core.net.toUri
 import com.crayon.web.browser.WebNavigationDecision
 import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebNavigationRequest
-import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.config.SettingStore
 
 /**
- * 原网页导航策略：http/https 实时联动 [SettingUtils] 与 [HostInterceptUtils] 的域名拦截设置，
+ * 原网页导航策略：http/https 实时联动 [SettingStore] 与 [HostInterceptPolicy] 的域名拦截设置，
  * 白名单外部 scheme 交由系统拉起，其余一律拦截。
  */
 class WanNavigationPolicy : WebNavigationPolicy {
@@ -32,8 +32,8 @@ class WanNavigationPolicy : WebNavigationPolicy {
     }
 
     private fun shouldInterceptHost(host: String?): Boolean {
-        SettingUtils.getInstance()
-        return HostInterceptUtils.shouldIntercept(host)
+        SettingStore.getInstance()
+        return HostInterceptPolicy.shouldIntercept(host)
     }
 
     private companion object {

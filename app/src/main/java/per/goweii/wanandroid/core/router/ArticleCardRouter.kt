@@ -9,12 +9,12 @@ import per.goweii.wanandroid.feature.knowledge.activity.KnowledgeArticleActivity
 /**
  * 文章卡片（作者、分类、标签、正文）的共享导航入口。
  *
- * 复用既有 `Activity.start` 与 [UrlOpenUtils]（保留原 Intent 参数与返回栈），
+ * 复用既有 `Activity.start` 与 [UrlOpener]（保留原 Intent 参数与返回栈），
  * 让 `ui/adapter` 不再直接导入 feature 页面。与 `RouterMap` 一样属于“必须知道目标组件”的合理例外。
  */
 object ArticleCardRouter {
     fun openArticle(context: Context, article: ArticleModel) {
-        UrlOpenUtils.with(article).open(context)
+        UrlOpener.with(article).open(context)
     }
 
     fun openAuthor(context: Context, article: ArticleModel) {

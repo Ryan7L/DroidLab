@@ -1,49 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    tools:context=".feature.knowledge.activity.KnowledgeArticleActivity">
 
+    <!-- 顶栏（56dp）：返回 + 粗体一级体系标题 -->
     <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar"
-        app:navigateBack="true">
-
-        <com.hjq.bar.TitleBar
-            android:id="@+id/abc"
-            style="@style/Widget.DroidLab.TitleBar.Back"
-            app:title="@string/body_of_knowledge" />
-
-    </per.goweii.wanandroid.ui.widget.TopBarLayout>
-
-    <per.goweii.wanandroid.ui.state.MultiStateView
-        android:id="@+id/msv"
-        style="@style/StateView_Center">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="14dp">
 
-            <net.lucode.hackware.magicindicator.MagicIndicator
-                android:id="@+id/mi"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/action_bar_bottom_tab_height"
-                android:background="?attr/colorHeaderBackground"
-                android:overScrollMode="never"
-                android:scrollbars="none" />
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:stateListAnimator="@animator/press"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/setting_cd_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_chevron_left"
+                app:tint="?attr/colorOnSurfaceVariant" />
 
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/vp"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:overScrollMode="never"
-                android:scrollbars="none" />
-
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
+                tools:text="Jetpack 核心组件" />
         </LinearLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
+    <!-- 横向滚动 M3 Filter Chips 二级分类切换条 -->
+    <HorizontalScrollView
+        android:id="@+id/hsv_chips"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:minHeight="42dp"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/ll_chips"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="8dp" />
+    </HorizontalScrollView>
+
+    <per.goweii.wanandroid.ui.state.MultiStateView
+        android:id="@+id/msv"
+        style="@style/StateView.Center"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/vp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never" />
     </per.goweii.wanandroid.ui.state.MultiStateView>
 
 </LinearLayout>

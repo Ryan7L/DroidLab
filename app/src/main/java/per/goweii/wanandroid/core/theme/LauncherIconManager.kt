@@ -4,7 +4,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
-import per.goweii.wanandroid.core.storage.SPUtils
+import per.goweii.wanandroid.app.runtime.AppManager
+import per.goweii.wanandroid.core.storage.SharedPrefsStore
 import per.goweii.wanandroid.feature.main.activity.MainActivity
 import per.goweii.wanandroid.feature.main.activity.theme.MainActivityGold
 import per.goweii.wanandroid.feature.main.activity.theme.MainActivityGreen
@@ -12,21 +13,21 @@ import per.goweii.wanandroid.feature.main.activity.theme.MainActivityPink
 import per.goweii.wanandroid.feature.main.activity.theme.MainActivityRed
 
 object LauncherIconManager {
-    private val preferences by lazy { SPUtils.newInstance("launcher_theme") }
+    private val preferences by lazy { SharedPrefsStore(AppManager.app, "launcher_theme") }
 
     @JvmStatic
     var installationPending: Boolean
-        get() = preferences.get("willInstall", false)
+        get() = preferences.getBoolean("willInstall", false)
         set(value) {
-            preferences.save("willInstall", value)
+            preferences.putBoolean("willInstall", value)
         }
 
     private fun component(context: Context, skin: Skin) = ComponentName(context, when (skin) {
         Skin.DEFAULT -> MainActivity::class.java
-        Skin.RED -> MainActivityRed::class.java
-        Skin.GREEN -> MainActivityGreen::class.java
-        Skin.PINK -> MainActivityPink::class.java
-        Skin.GOLD -> MainActivityGold::class.java
+        Skin.VIOLET -> MainActivityRed::class.java
+        Skin.TEAL -> MainActivityGreen::class.java
+        Skin.ROSE -> MainActivityPink::class.java
+        Skin.AMBER -> MainActivityGold::class.java
     })
 
     @JvmStatic

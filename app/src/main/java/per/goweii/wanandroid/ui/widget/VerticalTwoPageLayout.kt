@@ -13,7 +13,7 @@ import kotlin.math.abs
  * 上下双屏联动推拉容器（用于「关于作者」信息页 ↔ 赞赏码页切换，
  * 复刻原 `SwipeLayout(drag_edge="bottom", show_mode="pull_out")` 效果）。
  *
- * 子视图约定（与 `activity_about_me.xml` 现有顺序一致）：
+ * 子视图约定（与 `activity_about_author.xml` 现有顺序一致）：
  * - Child 0：底部二屏（赞赏页），默认位于主屏正下方；
  * - Child 1：默认主屏（作者信息页），上拉时与二屏同步向上平移。
  *

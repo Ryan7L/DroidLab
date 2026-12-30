@@ -2,7 +2,7 @@ package per.goweii.wanandroid.core.auth.biometric
 
 import android.content.Context
 import android.util.Base64
-import per.goweii.wanandroid.core.storage.SharedPrefsHelper
+import per.goweii.wanandroid.core.storage.SharedPrefsStore
 
 /**
  * 持久化存储的加密生物识别凭证记录。
@@ -53,14 +53,14 @@ interface BiometricCredentialStore {
 }
 
 /**
- * 基于 [SharedPrefsHelper] 的加密凭证持久化实现。
+ * 基于 [SharedPrefsStore] 的加密凭证持久化实现。
  */
 class SharedPrefsBiometricCredentialStore(
     context: Context,
     prefsName: String = PREFS_NAME,
 ) : BiometricCredentialStore {
 
-    private val prefs = SharedPrefsHelper(context.applicationContext, prefsName)
+    private val prefs = SharedPrefsStore(context.applicationContext, prefsName)
 
     override fun hasCredentials(): Boolean =
         !prefs.getStringOrNull(KEY_CIPHERTEXT).isNullOrBlank() &&

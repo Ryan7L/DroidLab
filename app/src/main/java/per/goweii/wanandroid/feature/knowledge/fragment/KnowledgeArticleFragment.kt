@@ -1,23 +1,25 @@
 package per.goweii.wanandroid.feature.knowledge.fragment
 
 import android.os.Bundle
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.databinding.FragmentKnowledgeArticleBinding
+import per.goweii.wanandroid.databinding.PageRefreshListBinding
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleHostViewModel
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleViewModel
-import per.goweii.wanandroid.ui.list.bindArticleList
-import per.goweii.wanandroid.ui.util.RvScrollTopUtils
+import per.goweii.wanandroid.ui.adapter.ArticleAdapter
+import per.goweii.wanandroid.ui.util.ScrollTopHelper
+import per.goweii.wanandroid.ui.util.observePagedArticleState
+import per.goweii.wanandroid.ui.util.setupPagedArticleList
 
 /**
- * 知识体系二级分类文章分页列表页（Kotlin + MVVM + BRVAH 4 + 本地刷新库分页）。
+ * 知识体系二级分类文章分页列表页（M3 卡片列表 + BRVAH 4 + 本地刷新库分页）。
  */
 class KnowledgeArticleFragment :
-    BaseBindingFragment<FragmentKnowledgeArticleBinding>(FragmentKnowledgeArticleBinding::inflate) {
+    BaseBindingFragment<PageRefreshListBinding>(PageRefreshListBinding::inflate) {
 
     private val chapterId: Int
         get() = arguments?.getInt(ARG_CHAPTER_ID, -1) ?: -1
@@ -39,14 +41,34 @@ class KnowledgeArticleFragment :
         viewModelFactory { KnowledgeArticleHostViewModel(appContainer.knowledgeRepository) }
     }
 
+    private lateinit var articleAdapter: ArticleAdapter
+
     override fun initView(savedInstanceState: Bundle?) {
-        viewLifecycleOwner.bindArticleList(binding.rv, binding.srl, binding.msv, viewModel)
+        articleAdapter = ArticleAdapter(
+            enableCategoryClick = false,
+            onCollect = viewModel::toggleCollect,
+        )
+        setupPagedArticleList(
+            recyclerView = binding.rv,
+            refreshLayout = binding.srl,
+            multiStateView = binding.msv,
+            adapter = articleAdapter,
+            viewModel = viewModel,
+            applyBottomInsets = true,
+        )
     }
 
     override fun observeState() {
+        observePagedArticleState(
+            viewModel = viewModel,
+            refreshLayout = binding.srl,
+            multiStateView = binding.msv,
+            submitArticles = articleAdapter::submitArticles,
+            restoreCollection = articleAdapter::restoreCollection,
+        )
         collectWhenStarted(hostViewModel.scrollTopEvents) { targetPos ->
             if (targetPos == tabPosition && view != null) {
-                RvScrollTopUtils.smoothScrollTop(binding.rv)
+                ScrollTopHelper.smoothScrollTop(binding.rv)
             }
         }
     }

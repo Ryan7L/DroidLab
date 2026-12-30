@@ -7,6 +7,8 @@ import android.graphics.PaintFlagsDrawFilter
 import android.graphics.Rect
 import android.view.View
 import android.widget.ImageView
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withScale
 
 /**
  * 位图快照/裁剪/缩放处理器（原 `BitmapProcessor.java` 的 Kotlin 化，包内可见）。
@@ -65,16 +67,15 @@ internal class BitmapProcessor private constructor() {
         val newScale = if (scale > 0) scale else 1f
         val w = (from.width * newScale).toInt()
         val h = (from.height * newScale).toInt()
-        val output = Bitmap.createBitmap(if (w <= 0) 1 else w, if (h <= 0) 1 else h, Bitmap.Config.ARGB_8888)
+        val output = createBitmap(if (w <= 0) 1 else w, if (h <= 0) 1 else h)
         val canvas = reuseOrCreateCanvas()
         canvas.setBitmap(output)
         canvas.drawFilter = if (antiAlias) reuseOrCreateFilter() else null
-        canvas.save()
-        canvas.scale(newScale, newScale)
-        if (bgColor != 0) canvas.drawColor(bgColor)
-        from.draw(canvas)
-        if (fgColor != 0) canvas.drawColor(fgColor)
-        canvas.restore()
+        canvas.withScale(newScale, newScale) {
+            if (bgColor != 0) drawColor(bgColor)
+            from.draw(this)
+            if (fgColor != 0) drawColor(fgColor)
+        }
         return output
     }
 
@@ -104,7 +105,7 @@ internal class BitmapProcessor private constructor() {
                 rt.bottom = rf.height()
             }
         }
-        val output = Bitmap.createBitmap(rt.width(), rt.height(), Bitmap.Config.ARGB_8888)
+        val output = createBitmap(rt.width(), rt.height())
         val canvas = reuseOrCreateCanvas()
         canvas.setBitmap(output)
         canvas.drawFilter = if (antiAlias) reuseOrCreateFilter() else null
@@ -134,7 +135,7 @@ internal class BitmapProcessor private constructor() {
             Bitmap.Config.ALPHA_8 -> Bitmap.Config.ALPHA_8
             else -> Bitmap.Config.ARGB_8888
         }
-        val output = Bitmap.createBitmap(w, h, newConfig)
+        val output = createBitmap(w, h, newConfig)
         val canvas = reuseOrCreateCanvas()
         canvas.setBitmap(output)
         canvas.drawFilter = if (antiAlias) reuseOrCreateFilter() else null

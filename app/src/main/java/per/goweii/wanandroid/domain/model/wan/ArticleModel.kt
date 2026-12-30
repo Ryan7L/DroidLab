@@ -37,7 +37,9 @@ data class ArticleModel(
      * 收藏前的原文 id（仅收藏列表条目有值；主动添加的收藏为 -1）。
      * 取消收藏 `lg/uncollect/{id}/json` 时作为 originId 参数传入。
      */
-    val originId: Int = -1
+    val originId: Int = -1,
+    /** 审核状态：`1` 表示已通过审核，`0` 表示审核中。 */
+    val audit: Int = 1,
 )
 
 /**

@@ -23,13 +23,13 @@ import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
-import per.goweii.wanandroid.core.permission.PermissionUtils
+import per.goweii.wanandroid.core.permission.PermissionHelper
 import per.goweii.wanandroid.core.theme.LauncherIconManager
 import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.ui.dialog.UpdateDialog
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.log.LogUtils
+import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.databinding.ActivityMainBinding
 import per.goweii.wanandroid.feature.explore.ExploreFragment
@@ -43,13 +43,14 @@ import per.goweii.wanandroid.domain.model.developer.AppAppearanceConfig
 import per.goweii.wanandroid.feature.main.fragment.MainFragment
 import per.goweii.wanandroid.feature.main.viewmodel.MainStartupEvent
 import per.goweii.wanandroid.feature.main.viewmodel.MainViewModel
-import per.goweii.wanandroid.core.config.ADUtils
-import per.goweii.wanandroid.core.config.ConfigUtils
+import per.goweii.wanandroid.core.config.AdvertPolicyStore
+import per.goweii.wanandroid.core.config.AppConfigStore
 import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 import per.goweii.wanandroid.core.config.PredefinedTaskQueen
-import per.goweii.wanandroid.core.config.RecommendManager
-import per.goweii.wanandroid.core.config.SettingUtils
-import per.goweii.wanandroid.core.config.UpdateUtils
+import per.goweii.wanandroid.core.config.RecommendLoader
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.core.config.UpdateStore
+import androidx.core.graphics.drawable.toDrawable
 
 /**
  * 应用主容器 Activity（Kotlin + MVVM + [AppEventBus] + [PredefinedTaskQueen] 启动弹窗编排）。
@@ -76,10 +77,12 @@ open class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            LogUtils.d("LauncherIconManager", "MainActivity onCreate setNotInstall")
+            AppLogger.d("MainActivity onCreate setNotInstall", "LauncherIconManager")
             LauncherIconManager.installationPending = false
         }
-        window.setBackgroundDrawable(ColorDrawable(themeColor(android.R.attr.colorBackground)))
+        window.setBackgroundDrawable(
+            themeColor(com.google.android.material.R.attr.colorSurface).toDrawable(),
+        )
     }
 
     override fun initView(savedInstanceState: Bundle?) {
@@ -122,7 +125,7 @@ open class MainActivity :
         showPrivacyPolicyDialog()
 
         viewModel.loadStartupTasks()
-        RecommendManager.getInstance().load()
+        RecommendLoader.getInstance().load()
     }
 
     override fun onResume() {
@@ -131,14 +134,31 @@ open class MainActivity :
     }
 
     private fun refreshPageStatusIcons() {
+        val defaultLight = EdgeToEdgeUtils.isLight(
+            themeColor(com.google.android.material.R.attr.colorSurface),
+        )
+        if (binding.vp.currentItem == 0) {
+            val explore = supportFragmentManager.fragments.filterIsInstance<ExploreFragment>().firstOrNull()
+            val dark = explore?.darkStatusIcons ?: defaultLight
+            EdgeToEdgeUtils.setDarkStatusIcons(this, dark)
+            return
+        }
         val main = supportFragmentManager.fragments.filterIsInstance<MainFragment>().firstOrNull()
         if (main?.view != null) main.updateStatusIcons() else updateMainStatusIcons(null)
     }
 
     // 外层 ViewPager 的发现页没有底部 Tab，离屏首页加载完背景时也不能改变它的状态栏。
     fun updateMainStatusIcons(homeDark: Boolean?) {
-        val dark = homeDark?.takeIf { binding.vp.currentItem == 1 }
-            ?: EdgeToEdgeUtils.isLight(themeColor(R.attr.colorHeaderBackground))
+        val defaultLight = EdgeToEdgeUtils.isLight(
+            themeColor(com.google.android.material.R.attr.colorSurface),
+        )
+        if (binding.vp.currentItem == 0) {
+            val explore = supportFragmentManager.fragments.filterIsInstance<ExploreFragment>().firstOrNull()
+            val dark = explore?.darkStatusIcons ?: defaultLight
+            EdgeToEdgeUtils.setDarkStatusIcons(this, dark)
+            return
+        }
+        val dark = homeDark ?: defaultLight
         EdgeToEdgeUtils.setDarkStatusIcons(this, dark)
     }
 
@@ -213,7 +233,7 @@ open class MainActivity :
             secondFloorBgImageUrl = homePage?.secondFloorBgUrl,
             secondFloorBgImageBlurPercent = homePage?.secondFloorBgBlur?.toFloat() ?: 0f,
         )
-        ConfigUtils.getInstance().setConfig(appearanceConfig)
+        AppConfigStore.getInstance().setConfig(appearanceConfig)
         if (oldSkin != SkinManager.current()) {
             ActivityStackManager.recreateAll()
         }
@@ -227,7 +247,7 @@ open class MainActivity :
             return
         }
         predefinedTaskQueen.get(TASK_UPDATE).runnable { completion ->
-            val updateUtils = UpdateUtils.getInstance()
+            val updateUtils = UpdateStore.getInstance()
             val shouldForce = updateUtils.shouldForceUpdate(
                 data.forceUpdate,
                 data.versionCode,
@@ -281,7 +301,7 @@ open class MainActivity :
             return
         }
         predefinedTaskQueen.get(TASK_BETA_UPDATE).runnable { completion ->
-            val updateUtils = UpdateUtils.getInstance()
+            val updateUtils = UpdateStore.getInstance()
             val shouldForce = updateUtils.shouldForceUpdate(
                 data.forceUpdate,
                 data.versionCode,
@@ -325,7 +345,7 @@ open class MainActivity :
 
     private fun download(url: String, urlBackup: String, isForce: Boolean) {
         predefinedTaskQueen.get(TASK_DOWNLOAD).runnable { completion ->
-            PermissionUtils.requestStorage(this, object : PermissionUtils.PermissionCallback {
+            PermissionHelper.requestStorage(this, object : PermissionHelper.PermissionCallback {
                 override fun onGranted() {
                     DownloadDialog.with(this@MainActivity, isForce, url, urlBackup) {
                         completion.complete()
@@ -348,7 +368,7 @@ open class MainActivity :
             predefinedTaskQueen.get(TASK_ADVERT).complete()
             return
         }
-        if (!ADUtils.getInstance().shouldShowAD(advertDto)) {
+        if (!AdvertPolicyStore.getInstance().shouldShowAD(advertDto)) {
             predefinedTaskQueen.get(TASK_ADVERT).complete()
             return
         }
@@ -356,7 +376,7 @@ open class MainActivity :
             val shown = AdvertDialog.show(
                 context = this,
                 advert = advertDto,
-                onShow = { ADUtils.getInstance().setAdShown() },
+                onShow = { AdvertPolicyStore.getInstance().setAdShown() },
                 onDismiss = { completion.complete() },
             )
             if (!shown) {
@@ -371,7 +391,7 @@ open class MainActivity :
             return
         }
         predefinedTaskQueen.get(TASK_READ_LATER).runnable { completion ->
-            if (!SettingUtils.getInstance().isShowReadLaterNotification) {
+            if (!SettingStore.getInstance().isShowReadLaterNotification) {
                 completion.complete()
                 return@runnable
             }

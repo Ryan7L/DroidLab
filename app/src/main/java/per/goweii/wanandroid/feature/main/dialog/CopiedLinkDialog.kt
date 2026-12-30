@@ -13,7 +13,7 @@ import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.databinding.DialogCopiedLinkBinding
 
 /**
- * 剪贴板链接检测左下角浮层（原生非聚焦 [PopupWindow]，不阻断主页面手势交互）。
+ * 剪贴板链接检测左下角浮层（M3 主色悬浮胶囊卡 + 非聚焦 [PopupWindow]，不阻断主页面手势交互）。
  */
 class CopiedLinkDialog(
     private val targetView: View,
@@ -31,15 +31,15 @@ class CopiedLinkDialog(
         if (current != null && current.isShowing) return
         if (!targetView.isAttachedToWindow) return
 
-        val context = targetView.context
-        val binding = DialogCopiedLinkBinding.inflate(LayoutInflater.from(context))
+        val hostContext = targetView.context
+        val binding = DialogCopiedLinkBinding.inflate(LayoutInflater.from(hostContext))
         binding.dialogCopiedLinkTvLink.text = link
         binding.dialogCopiedLinkIvClose.setOnClickListener {
-            context.appContainer.copiedTextProcessor.processed()
+            hostContext.appContainer.copiedTextProcessor.processed()
             dismiss()
         }
         binding.dialogCopiedLinkRl.setOnClickListener {
-            context.appContainer.copiedTextProcessor.processed()
+            hostContext.appContainer.copiedTextProcessor.processed()
             dismiss()
             Router.routeTo(link)
         }
@@ -58,10 +58,18 @@ class CopiedLinkDialog(
             }
         }
         popupWindow = popup
-        val bottomOffset = context.resources.getDimensionPixelSize(R.dimen.bottom_bar_height) +
+        val bottomOffset = hostContext.resources.getDimensionPixelSize(R.dimen.bottom_bar_height) +
             targetView.paddingBottom
         val leftOffset = targetView.paddingLeft
         popup.showAtLocation(targetView, Gravity.BOTTOM or Gravity.START, leftOffset, bottomOffset)
+
+        binding.root.alpha = 0f
+        binding.root.translationY = 24f
+        binding.root.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(200L)
+            .start()
     }
 
     fun dismiss() {

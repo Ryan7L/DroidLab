@@ -1,17 +1,21 @@
 package per.goweii.wanandroid.ui.dialog
 
+import androidx.core.os.bundleOf
+import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.View
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.databinding.BasicUiDialogUpdateBinding
+import per.goweii.wanandroid.app.runtime.AppManager
+import per.goweii.wanandroid.databinding.DialogUpdateBinding
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 
 /**
- * 版本更新提示弹窗（底层基于 [UpdateDialogFragment]）。
+ * 版本更新提示弹窗（M3 设计对齐版：向上升级图标 + 版本标题与渠道副标题 + 可滚动更新日志 + 当前版本/发布日期对比信息条）。
  */
 class UpdateDialog private constructor(
     private val context: Context,
@@ -32,7 +36,7 @@ class UpdateDialog private constructor(
 
     fun setUrl(url: String?): UpdateDialog = apply { this.url = url }
 
-    fun setUrlBackup(url: String?): UpdateDialog = apply { this.urlBackup = url }
+    fun setUrlBackup(urlBackup: String?): UpdateDialog = apply { this.urlBackup = urlBackup }
 
     fun setForce(force: Boolean): UpdateDialog = apply { this.force = force }
 
@@ -54,25 +58,25 @@ class UpdateDialog private constructor(
 
     fun show() {
         UpdateDialogFragment().apply {
-            arguments = Bundle().apply {
-                putBoolean(ARG_TEST, test)
-                putString(ARG_URL, url)
-                putString(ARG_URL_BACKUP, urlBackup)
-                putInt(ARG_VERSION_CODE, versionCode)
-                putString(ARG_VERSION_NAME, versionName)
-                putString(ARG_TIME, time)
-                putString(ARG_DESCRIPTION, description)
-                putBoolean(ARG_FORCE, force)
-            }
+            arguments = bundleOf(
+                ARG_TEST to test,
+                ARG_URL to url,
+                ARG_URL_BACKUP to urlBackup,
+                ARG_VERSION_CODE to versionCode,
+                ARG_VERSION_NAME to versionName,
+                ARG_TIME to time,
+                ARG_DESCRIPTION to description,
+                ARG_FORCE to force,
+            )
             this.onUpdateListener = this@UpdateDialog.onUpdateListener
             this.onDismissListener = this@UpdateDialog.onDismissListener
         }.showSafely(context, TAG)
     }
 
     class UpdateDialogFragment :
-        BaseBindingDialogFragment<BasicUiDialogUpdateBinding>(BasicUiDialogUpdateBinding::inflate) {
+        BaseBindingDialogFragment<DialogUpdateBinding>(DialogUpdateBinding::inflate) {
 
-        override val centerInWindow: Boolean = true
+            override val centerInWindow: Boolean = true
 
         internal var onUpdateListener: OnUpdateListener? = null
         internal var onDismissListener: OnDismissListener? = null
@@ -94,54 +98,57 @@ class UpdateDialog private constructor(
             val url = args.getString(ARG_URL)
             val urlBackup = args.getString(ARG_URL_BACKUP)
             val versionCode = args.getInt(ARG_VERSION_CODE, 0)
-            val versionName = args.getString(ARG_VERSION_NAME)
-            val time = args.getString(ARG_TIME)
+            val versionName = args.getString(ARG_VERSION_NAME).orEmpty().trim()
+            val time = args.getString(ARG_TIME).orEmpty().trim()
             val description = args.getString(ARG_DESCRIPTION)
             val isForce = args.getBoolean(ARG_FORCE, false)
 
-            if (isTest) {
-                binding.basicUiTvDialogUpdateTitle.setTextColor(
-                    binding.basicUiTvDialogUpdateTitle.themeColor(R.attr.colorEmphasis),
-                )
-                binding.basicUiTvDialogUpdateTitle.setText(R.string.dialog_update_test_title)
+            val baseTitle = getString(
+                if (isTest) R.string.dialog_update_test_title else R.string.dialog_update_title,
+            )
+            val formattedVersion = versionName.takeIf { it.isNotEmpty() }
+                ?.let { if (it.startsWith("v", ignoreCase = true)) it else "v$it" }
+            binding.tvDialogUpdateTitle.text = if (formattedVersion != null) {
+                "$baseTitle $formattedVersion"
             } else {
-                binding.basicUiTvDialogUpdateTitle.setTextColor(
-                    binding.basicUiTvDialogUpdateTitle.themeColor(R.attr.colorTextBrand),
-                )
-                binding.basicUiTvDialogUpdateTitle.setText(R.string.dialog_update_title)
+                baseTitle
             }
 
-            if (versionName.isNullOrEmpty()) {
-                binding.basicUiTvDialogUpdateVersionName.visibility = View.GONE
+            binding.tvDialogUpdateSubtitle.setText(
+                if (isTest) R.string.update_type_beta else R.string.update_type_stable,
+            )
+            binding.tvDialogUpdateSubtitle.setTextColor(
+                binding.tvDialogUpdateSubtitle.themeColor(
+                    if (isTest) {
+                        com.google.android.material.R.attr.colorTertiary
+                    } else {
+                        androidx.appcompat.R.attr.colorPrimary
+                    },
+                ),
+            )
+
+            binding.tvDialogUpdateDescription.text = description
+
+            binding.tvDialogUpdateCurrentVersion.text = getString(
+                R.string.update_current_version_fmt,
+                AppManager.versionName,
+            )
+            if (time.isEmpty()) {
+                binding.tvDialogUpdateTime.isGone = true
             } else {
-                binding.basicUiTvDialogUpdateVersionName.visibility = View.VISIBLE
-                binding.basicUiTvDialogUpdateVersionName.text = versionName
+                binding.tvDialogUpdateTime.isVisible = true
+                binding.tvDialogUpdateTime.text = getString(R.string.update_release_date_fmt, time)
             }
 
-            if (time.isNullOrEmpty()) {
-                binding.basicUiTvDialogUpdateTime.visibility = View.GONE
-            } else {
-                binding.basicUiTvDialogUpdateTime.visibility = View.VISIBLE
-                binding.basicUiTvDialogUpdateTime.text = time
-            }
+            binding.tvDialogUpdateNo.visibility = if (isForce) View.GONE else View.VISIBLE
 
-            binding.basicUiTvDialogUpdateDescription.text = description
-
-            if (isForce) {
-                binding.basicUiTvDialogUpdateNo.visibility = View.GONE
-                binding.basicUiVDialogUpdateLine.visibility = View.GONE
-            } else {
-                binding.basicUiTvDialogUpdateNo.visibility = View.VISIBLE
-                binding.basicUiVDialogUpdateLine.visibility = View.VISIBLE
-            }
-
-            binding.basicUiTvDialogUpdateYes.setOnClickListener {
+            binding.tvDialogUpdateYes.setOnClickListener {
                 dismissAllowingStateLoss()
                 onUpdateListener?.onDownload(url.orEmpty(), urlBackup.orEmpty(), isForce)
             }
-            binding.basicUiTvDialogUpdateNo.setOnClickListener {
+            binding.tvDialogUpdateNo.setOnClickListener {
                 dismissAllowingStateLoss()
-                onUpdateListener?.onIgnore(versionName.orEmpty(), versionCode)
+                onUpdateListener?.onIgnore(versionName, versionCode)
             }
         }
 

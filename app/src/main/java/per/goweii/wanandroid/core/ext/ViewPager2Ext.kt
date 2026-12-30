@@ -36,13 +36,3 @@ fun ViewPager2.reduceDragSensitivity(factor: Int = 2) {
         // 反射受限时静默回退默认灵敏度
     }
 }
-
-/** 沿父视图链向上查找最近的宿主 [ViewPager2]。 */
-fun View.findParentViewPager2(): ViewPager2? {
-    var current: ViewParent? = parent
-    while (current != null) {
-        if (current is ViewPager2) return current
-        current = current.parent
-    }
-    return null
-}

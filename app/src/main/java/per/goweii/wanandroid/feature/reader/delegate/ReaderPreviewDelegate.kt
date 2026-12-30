@@ -5,11 +5,10 @@ import android.graphics.Rect
 import androidx.core.app.ActivityOptionsCompat
 import com.crayon.web.reader.ReaderImageItem
 import com.crayon.web.reader.ReaderViewportRect
-import kotlin.math.roundToInt
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.databinding.ActivityArticleBinding
+import per.goweii.wanandroid.databinding.ActivityReaderBinding
 import per.goweii.wanandroid.feature.reader.preview.CodePreviewActivity
 import per.goweii.wanandroid.feature.reader.preview.ImagePreviewActivity
+import kotlin.math.roundToInt
 
 /**
  * 阅读页的代码/图片预览入口：构造 Intent、转场动画选项与视口坐标换算。
@@ -19,7 +18,7 @@ import per.goweii.wanandroid.feature.reader.preview.ImagePreviewActivity
  */
 class ReaderPreviewDelegate(
     private val activity: Activity,
-    private val binding: ActivityArticleBinding,
+    private val binding: ActivityReaderBinding,
     private val articleTitle: () -> String,
 ) {
 
@@ -32,12 +31,7 @@ class ReaderPreviewDelegate(
             sectionTitle = sectionTitle,
             articleTitle = articleTitle(),
         )
-        val options = ActivityOptionsCompat.makeCustomAnimation(
-            activity,
-            R.anim.preview_enter,
-            R.anim.preview_hold,
-        )
-        activity.startActivity(intent, options.toBundle())
+        activity.startActivity(intent)
     }
 
     fun openImagePreview(

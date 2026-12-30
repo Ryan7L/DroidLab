@@ -1,10 +1,10 @@
 package per.goweii.wanandroid.ui.viewmodel
 
+import kotlinx.coroutines.job
 import androidx.annotation.MainThread
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.job
 import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.data.repository.ArticleRepository
 

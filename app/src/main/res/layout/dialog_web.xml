@@ -1,59 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:background="#8F11131B">
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/dialog_web_vp"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:scrollbars="none"
-        tools:background="?attr/colorDialogScrim" />
+        android:scrollbars="none" />
 
-    <RelativeLayout
+    <!-- M3 Expressive 底部悬浮胶囊操作坞 + 独立关闭圆钮 -->
+    <LinearLayout
         android:id="@+id/dialog_web_rl_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:layout_marginBottom="@dimen/margin_def">
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="18dp">
 
-        <ImageView
-            android:id="@+id/dialog_web_iv_read_later"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="@dimen/margin_middle"
-            android:layout_toStartOf="@+id/dialog_web_iv_close"
-            android:padding="13dp"
-            android:src="@drawable/ic_read_later_added"
-            android:tint="?attr/colorHeaderContent"
-            tools:ignore="UseAppTint" />
+        <LinearLayout
+            android:id="@+id/dialog_web_action_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_filter_chip_normal"
+            android:elevation="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="4dp">
 
-        <ImageView
+            <LinearLayout
+                android:id="@+id/dialog_web_iv_read_later"
+                android:stateListAnimator="@animator/press"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_web_dialog_pill_idle"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="15dp">
+
+                <ImageView
+                    android:id="@+id/dialog_web_iv_read_later_icon"
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_bookmark"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/dialog_web_tv_read_later"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/web_menu_read_later"
+                    android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialog_web_btn_collect"
+                android:stateListAnimator="@animator/press"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_web_dialog_pill_idle"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="15dp">
+
+                <ImageView
+                    android:id="@+id/dialog_web_iv_collect_icon"
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_favorite_border"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/dialog_web_tv_collect"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/collect"
+                    android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageButton
             android:id="@+id/dialog_web_iv_close"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_centerInParent="true"
-            android:background="@drawable/bg_round_full"
-            android:backgroundTint="?attr/colorSurface"
+            android:stateListAnimator="@animator/press"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_oval_surface_stroked_ripple"
+            android:contentDescription="@string/close"
+            android:elevation="8dp"
             android:padding="13dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_close"
-            android:tint="?attr/colorIconPrimary"
-            tools:ignore="UseAppTint" />
+            app:tint="?attr/colorOnSurface" />
+    </LinearLayout>
 
-        <per.goweii.wanandroid.ui.widget.CollectView
-            android:id="@+id/dialog_web_cv_collect"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="@dimen/margin_middle"
-            android:layout_toEndOf="@+id/dialog_web_iv_close"
-            android:padding="12dp" />
-
-    </RelativeLayout>
-
-</RelativeLayout>
+</LinearLayout>

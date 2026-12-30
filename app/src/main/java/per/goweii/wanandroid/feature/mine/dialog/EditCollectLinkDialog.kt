@@ -1,17 +1,20 @@
 package per.goweii.wanandroid.feature.mine.dialog
 
-import android.content.Context
-import android.os.Bundle
-import android.view.View
-import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
+import androidx.core.os.bundleOf
 import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
+import android.content.Context
+import android.view.View
+import android.os.Bundle
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.core.util.EditTextUtils
-import per.goweii.wanandroid.core.util.InputMethodUtils
+import per.goweii.wanandroid.core.ext.setTextWithSelection
+import per.goweii.wanandroid.core.ext.hideSoftInput
 import per.goweii.wanandroid.databinding.DialogEditCollectLinkBinding
+import per.goweii.wanandroid.ui.motion.bindInputMotion
 
 /**
- * 编辑收藏网址底部弹层（[BaseBindingBottomSheetDialogFragment]，联合系统导航栏与软键盘安全区避让）。
+ * 编辑 / 新增收藏网址底部弹层（M3 BottomSheet 样式，保留软键盘安全区避让）。
  */
 class EditCollectLinkDialog :
     BaseBindingBottomSheetDialogFragment<DialogEditCollectLinkBinding>(
@@ -24,42 +27,38 @@ class EditCollectLinkDialog :
 
     override fun initView(savedInstanceState: Bundle?) {
         val args = arguments
+        val isAddMode = args?.getBoolean(ARG_ADD_MODE, false) ?: false
         val initialName = args?.getString(ARG_NAME).orEmpty()
         val initialLink = args?.getString(ARG_LINK).orEmpty()
 
-        EditTextUtils.setTextWithSelection(binding.dialogEditCollectLinkEtTitle, initialName)
-        EditTextUtils.setTextWithSelection(binding.dialogEditCollectLinkEtLink, initialLink)
+        binding.dialogEditCollectLinkTvTitle.setText(
+            if (isAddMode) R.string.col_add_link_title else R.string.edit_link_title,
+        )
+        binding.dialogEditCollectLinkEtTitle.setTextWithSelection(initialName)
+        binding.dialogEditCollectLinkEtLink.setTextWithSelection(initialLink)
 
-        val focusListener = View.OnFocusChangeListener { _, _ ->
-            if (!binding.dialogEditCollectLinkEtTitle.isFocused &&
-                !binding.dialogEditCollectLinkEtLink.isFocused
-            ) {
-                InputMethodUtils.hide(binding.dialogEditCollectLinkEtTitle)
-                InputMethodUtils.hide(binding.dialogEditCollectLinkEtLink)
-            }
-        }
-        binding.dialogEditCollectLinkEtTitle.onFocusChangeListener = focusListener
-        binding.dialogEditCollectLinkEtLink.onFocusChangeListener = focusListener
-
+        binding.tilLink.bindInputMotion(viewLifecycleOwner)
+        binding.tilTitle.bindInputMotion(viewLifecycleOwner)
         binding.dialogEditCollectLinkTvNo.setOnClickListener {
             dismissAllowingStateLoss()
         }
         binding.dialogEditCollectLinkTvYes.setOnClickListener {
-            val title = binding.dialogEditCollectLinkEtTitle.text.toString()
-            val link = binding.dialogEditCollectLinkEtLink.text.toString()
+            val title = binding.dialogEditCollectLinkEtTitle.text?.toString().orEmpty().trim()
+            val link = binding.dialogEditCollectLinkEtLink.text?.toString().orEmpty().trim()
             dismissAllowingStateLoss()
             onConfirm?.invoke(title, link)
         }
     }
 
     override fun onDestroyView() {
-        InputMethodUtils.hide(binding.dialogEditCollectLinkEtTitle)
-        InputMethodUtils.hide(binding.dialogEditCollectLinkEtLink)
+        binding.dialogEditCollectLinkEtTitle.hideSoftInput()
+        binding.dialogEditCollectLinkEtLink.hideSoftInput()
         super.onDestroyView()
     }
 
     companion object {
         private const val TAG = "EditCollectLinkDialog"
+        private const val ARG_ADD_MODE = "arg_add_mode"
         private const val ARG_NAME = "arg_name"
         private const val ARG_LINK = "arg_link"
 
@@ -69,10 +68,23 @@ class EditCollectLinkDialog :
             onConfirm: (name: String, link: String) -> Unit,
         ) {
             EditCollectLinkDialog().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_NAME, data.name)
-                    putString(ARG_LINK, data.link)
-                }
+                arguments = bundleOf(
+                ARG_ADD_MODE to false,
+                ARG_NAME to data.name,
+                ARG_LINK to data.link,
+            )
+                this.onConfirm = onConfirm
+            }.showSafely(context, TAG)
+        }
+
+        fun showAdd(
+            context: Context,
+            onConfirm: (name: String, link: String) -> Unit,
+        ) {
+            EditCollectLinkDialog().apply {
+                arguments = bundleOf(
+                ARG_ADD_MODE to true,
+            )
                 this.onConfirm = onConfirm
             }.showSafely(context, TAG)
         }

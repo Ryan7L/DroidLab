@@ -1,216 +1,315 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
 
-    <ImageView
-        android:id="@+id/iv_blur"
+    <per.goweii.wanandroid.ui.widget.TopBarLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
-        android:layout_height="260dp"
-        android:background="?attr/colorHeaderBackground"
-        android:scaleType="centerCrop"
-        android:tint="?attr/colorMineBlurOverlay"
-        tools:ignore="UseAppTint" />
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="8dp">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/setting_cd_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Ryan7L" />
+
+            <ImageButton
+                android:id="@+id/btn_watchword"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/wan_watchword"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_share"
+                app:tint="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
     <per.goweii.wanandroid.ui.state.MultiStateView
         android:id="@+id/msv"
-        style="@style/StateView_Center">
+        style="@style/StateView.Center"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <com.scwang.smart.refresh.layout.SmartRefreshLayout
             android:id="@+id/srl"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:srlEnablePureScrollMode="true">
+            android:layout_height="match_parent">
 
-            <LinearLayout
+            <androidx.coordinatorlayout.widget.CoordinatorLayout
+                android:id="@+id/cl"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:orientation="vertical">
+                android:background="@android:color/transparent">
 
-                <androidx.coordinatorlayout.widget.CoordinatorLayout
-                    android:id="@+id/cl"
+                <com.google.android.material.appbar.AppBarLayout
+                    android:id="@+id/abl"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@android:color/transparent">
+                    android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
+                    app:elevation="0dp">
 
-                    <com.google.android.material.appbar.AppBarLayout
-                        android:id="@+id/abl"
+                    <LinearLayout
+                        android:id="@+id/rl_user_info"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@android:color/transparent"
-                        app:elevation="0dp">
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="16dp"
+                        android:background="@drawable/bg_hero_primary_24"
+                        android:orientation="vertical"
+                        android:padding="18dp"
+                        app:layout_scrollFlags="scroll|enterAlwaysCollapsed">
 
-                        <com.google.android.material.appbar.CollapsingToolbarLayout
-                            android:id="@+id/ctbl"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            app:contentScrim="@android:color/transparent"
-                            app:layout_scrollFlags="scroll|exitUntilCollapsed">
-
-                            <RelativeLayout
-                                android:id="@+id/rl_user_info"
+                            <LinearLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="260dp"
-                                app:layout_collapseMode="parallax"
-                                app:layout_collapseParallaxMultiplier="0.6"
-                                app:layout_scrollFlags="scroll|enterAlways">
+                                android:layout_height="wrap_content"
+                                android:baselineAligned="false"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
 
-                                <com.makeramen.roundedimageview.RoundedImageView
-                                    android:id="@+id/civ_user_icon"
-                                    android:layout_width="80dp"
-                                    android:layout_height="80dp"
-                                    android:layout_centerHorizontal="true"
-                                    android:layout_marginTop="80dp"
-                                    android:background="?attr/colorSurfaceOverlay"
-                                    android:scaleType="centerCrop"
-                                    app:riv_corner_radius="80dp"
-                                    app:riv_mutate_background="true" />
+                                <FrameLayout
+                                    android:layout_width="60dp"
+                                    android:layout_height="60dp"
+                                    android:background="@drawable/bg_mine_avatar_squircle">
 
-                                <TextView
-                                    android:id="@+id/tv_user_name"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_below="@+id/civ_user_icon"
-                                    android:layout_centerHorizontal="true"
-                                    android:layout_marginTop="10dp"
-                                    android:text="-----"
-                                    android:textColor="?attr/colorHeaderContent"
-                                    android:textSize="@dimen/text_headline" />
+                                    <ImageView
+                                        android:layout_width="32dp"
+                                        android:layout_height="32dp"
+                                        android:layout_gravity="center"
+                                        android:contentDescription="@string/mine_cd_avatar"
+                                        android:src="@drawable/ic_brand_logo"
+                                        app:tint="?attr/colorOnPrimary" />
+
+                                    <com.makeramen.roundedimageview.RoundedImageView
+                                        android:id="@+id/civ_user_icon"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:contentDescription="@string/mine_cd_avatar"
+                                        android:scaleType="centerCrop"
+                                        app:riv_corner_radius="18dp" />
+                                </FrameLayout>
 
                                 <LinearLayout
-                                    android:id="@+id/ll_id_coin_rank"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_below="@+id/tv_user_name"
-                                    android:layout_centerHorizontal="true"
-                                    android:layout_marginTop="5dp"
-                                    android:alpha="0.8">
+                                    android:layout_marginStart="14dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
 
-                                    <LinearLayout
-                                        android:id="@+id/ll_user_id"
+                                    <TextView
+                                        android:id="@+id/tv_user_name"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_below="@+id/tv_user_name"
-                                        android:layout_centerHorizontal="true"
-                                        android:orientation="horizontal">
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                                        android:textColor="?attr/colorOnPrimaryContainer"
+                                        android:textStyle="bold"
+                                        tools:text="Ryan7L" />
 
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="ID:"
-                                            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header" />
-
-                                        <TextView
-                                            android:id="@+id/tv_user_id"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="-----"
-                                            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header" />
-
-                                    </LinearLayout>
-
-                                    <View
-                                        android:layout_width="10dp"
-                                        android:layout_height="0dp" />
-
-                                    <LinearLayout
-                                        android:id="@+id/ll_user_coin"
+                                    <TextView
+                                        android:id="@+id/tv_user_id"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:orientation="horizontal">
+                                        android:layout_marginTop="3dp"
+                                        android:alpha="0.85"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                                        android:textColor="?attr/colorOnPrimaryContainer"
+                                        tools:text="ID: 108492 · Lv.18 开发者" />
+                                </LinearLayout>
+                            </LinearLayout>
 
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="@string/points_with_colon"
-                                            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="16dp"
+                                android:background="@drawable/bg_surface_lowest_radius_16"
+                                android:baselineAligned="false"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingTop="12dp"
+                                android:paddingBottom="12dp">
 
-                                        <TextView
-                                            android:id="@+id/tv_user_coin"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="--"
-                                            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header" />
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
 
-                                    </LinearLayout>
-
-                                    <View
-                                        android:layout_width="10dp"
-                                        android:layout_height="0dp" />
-
-                                    <LinearLayout
-                                        android:id="@+id/ll_user_ranking"
+                                    <TextView
+                                        android:id="@+id/tv_user_coin"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:orientation="horizontal">
+                                        android:fontFamily="monospace"
+                                        android:text="@string/mine_stat_empty"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.TitleMedium"
+                                        android:textColor="?attr/colorPrimary"
+                                        android:textStyle="bold"
+                                        tools:text="2,860" />
 
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="@string/ranking_with_colon"
-                                            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header" />
-
-                                        <TextView
-                                            android:id="@+id/tv_user_ranking"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="--"
-                                            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header" />
-
-                                    </LinearLayout>
-
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="@string/mine_stat_coin"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.LabelSmall"
+                                        android:textColor="?attr/colorOnSurfaceVariant" />
                                 </LinearLayout>
 
-                            </RelativeLayout>
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:alpha="0.45"
+                                    android:background="?attr/colorOutlineVariant" />
 
-                        </com.google.android.material.appbar.CollapsingToolbarLayout>
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
 
-                    </com.google.android.material.appbar.AppBarLayout>
+                                    <TextView
+                                        android:id="@+id/tv_user_ranking"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="monospace"
+                                        android:text="@string/mine_stat_empty"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.TitleMedium"
+                                        android:textColor="?attr/colorPrimary"
+                                        android:textStyle="bold"
+                                        tools:text="#12" />
 
-                    <per.goweii.wanandroid.ui.state.MultiStateView
-                        android:id="@+id/msv_list"
-                        style="@style/StateView_Center"
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="@string/mine_stat_rank"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.LabelSmall"
+                                        android:textColor="?attr/colorOnSurfaceVariant" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:alpha="0.45"
+                                    android:background="?attr/colorOutlineVariant" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tv_user_shares"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="monospace"
+                                        android:text="@string/mine_stat_empty"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.TitleMedium"
+                                        android:textColor="?attr/colorPrimary"
+                                        android:textStyle="bold"
+                                        tools:text="48" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="@string/userpage_stat_shares"
+                                        android:textAppearance="@style/TextAppearance.DroidLab.LabelSmall"
+                                        android:textColor="?attr/colorOnSurfaceVariant" />
+                                </LinearLayout>
+                            </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/ll_section_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginEnd="18dp"
+                        android:layout_marginBottom="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        app:layout_scrollFlags="scroll|enterAlwaysCollapsed">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/userpage_section_title"
+                            android:textAppearance="@style/TextAppearance.DroidLab.TitleSmall"
+                            android:textColor="?attr/colorPrimary"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_section_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="共 48 篇" />
+                    </LinearLayout>
+                </com.google.android.material.appbar.AppBarLayout>
+
+                <per.goweii.wanandroid.ui.state.MultiStateView
+                    android:id="@+id/msv_list"
+                    style="@style/StateView.Center"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                    app:msv_viewState="empty">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="?android:attr/colorBackground"
-                        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-                        app:msv_viewState="empty">
-
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/rv"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="?android:attr/colorBackground"
-                            android:overScrollMode="never"
-                            android:scrollbars="none"
-                            tools:layoutmanager="LinearLayoutManager"
-                            tools:listitem="@layout/rv_item_article" />
-
-                    </per.goweii.wanandroid.ui.state.MultiStateView>
-
-                </androidx.coordinatorlayout.widget.CoordinatorLayout>
-
-            </LinearLayout>
-
+                        android:clipToPadding="false"
+                        android:overScrollMode="never"
+                        android:paddingBottom="20dp"
+                        android:scrollbars="none"
+                        tools:listitem="@layout/item_article" />
+                </per.goweii.wanandroid.ui.state.MultiStateView>
+            </androidx.coordinatorlayout.widget.CoordinatorLayout>
         </com.scwang.smart.refresh.layout.SmartRefreshLayout>
-
     </per.goweii.wanandroid.ui.state.MultiStateView>
 
-    <per.goweii.wanandroid.ui.widget.TopBarLayout
-        android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar"
-        android:background="@android:color/transparent"
-        app:navigateBack="true">
-
-        <com.hjq.bar.TitleBar
-            android:id="@+id/abc"
-            style="@style/Widget.DroidLab.TitleBar.Back"
-            app:rightHorizontalPadding="15dp"
-            app:rightTitle="@string/wan_watchword" />
-
-    </per.goweii.wanandroid.ui.widget.TopBarLayout>
-
-</FrameLayout>
+</LinearLayout>

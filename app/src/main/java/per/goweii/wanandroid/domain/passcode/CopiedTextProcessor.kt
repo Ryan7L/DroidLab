@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.domain.passcode
 
 import androidx.core.net.toUri
-import per.goweii.wanandroid.core.log.LogUtils
+import per.goweii.wanandroid.core.log.AppLogger
 
 /**
  * 剪贴板链接与口令识别处理器（业务解析）。
@@ -12,7 +12,7 @@ import per.goweii.wanandroid.core.log.LogUtils
 class CopiedTextProcessor(
     private val readClipboardText: () -> String,
     private val parsePasscode: (String) -> Passcode?,
-    private val logIgnored: () -> Unit = { LogUtils.d("CopiedTextProcessor", "nothing") },
+    private val logIgnored: () -> Unit = { AppLogger.d("nothing", "CopiedTextProcessor") },
 ) {
 
     private var processCallback: ProcessCallback? = null

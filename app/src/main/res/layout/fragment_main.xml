@@ -3,14 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    tools:background="?android:attr/colorBackground"
-    tools:context=".module.main.activity.MainActivity">
+    android:background="?attr/colorSurface"
+    tools:context=".feature.main.fragment.MainFragment">
 
     <!--
-        这里的 49dp 只留给应用自己的首页、广场等按钮。系统导航栏已由 MainActivity 避让。
-        普通页面在按钮上方结束，所以列表、刷新页脚和空状态都不需要再留底部间距。
-        下拉进入二楼时，MainFragment 临时移除这个间距，让抽屉把手占用原来按钮的位置。
+        底部预留 bottom_bar_height 给 M3 胶囊导航栏，系统导航栏由 MainActivity 统一避让。
+        首页下拉进入二楼时，MainFragment 临时将 vp_tab 底部间距清零，让二楼把手占用该空间。
     -->
     <per.goweii.wanandroid.ui.widget.NestedScrollableHost
         android:layout_width="match_parent"
@@ -31,19 +29,20 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="?attr/colorSurface">
+        android:background="?attr/colorSurfaceContainer">
 
         <LinearLayout
             android:id="@+id/ll_bottom_bar"
             android:layout_width="match_parent"
             android:layout_height="@dimen/bottom_bar_height"
             android:baselineAligned="false"
-            android:orientation="horizontal" />
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp" />
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="@dimen/line_thin"
-            android:background="?attr/colorDivider" />
+            android:layout_height="0.5dp"
+            android:background="?attr/colorOutlineVariant" />
 
     </FrameLayout>
 

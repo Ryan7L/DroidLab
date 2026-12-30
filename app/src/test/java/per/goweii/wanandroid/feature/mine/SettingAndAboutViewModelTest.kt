@@ -35,9 +35,9 @@ import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.DeveloperConfigRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.FlowEventBus
-import per.goweii.wanandroid.feature.mine.viewmodel.AboutMeViewModel
-import per.goweii.wanandroid.feature.mine.viewmodel.AboutUiEvent
-import per.goweii.wanandroid.feature.mine.viewmodel.AboutViewModel
+import per.goweii.wanandroid.feature.mine.viewmodel.AboutAuthorViewModel
+import per.goweii.wanandroid.feature.mine.viewmodel.AboutAppUiEvent
+import per.goweii.wanandroid.feature.mine.viewmodel.AboutAppViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.SettingUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.SettingViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.UpdateCheckTrigger
@@ -99,7 +99,7 @@ class SettingAndAboutViewModelTest {
     }
 
     @Test
-    fun `AboutViewModel checks stable then falls back to beta update`() = runTest(testDispatcher) {
+    fun `AboutAppViewModel checks stable then falls back to beta update`() = runTest(testDispatcher) {
         val stableDto = AppVersionDto(versionCode = 92, versionName = "2.3.6", downloadUrl = "https://example.com/stable.apk")
         val betaDto = AppVersionDto(versionCode = 93, versionName = "2.3.7-beta1", downloadUrl = "https://example.com/beta.apk")
         val repo = DeveloperConfigRepository(
@@ -108,31 +108,31 @@ class SettingAndAboutViewModelTest {
                 onGetBetaAppVersion = { DevResponse(code = 0, data = betaDto) },
             )
         )
-        val vm = AboutViewModel(
+        val vm = AboutAppViewModel(
             developerConfigRepository = repo,
             isNewerVersion = { code, _ -> code > 92 },
         )
 
-        val events = mutableListOf<AboutUiEvent>()
+        val events = mutableListOf<AboutAppUiEvent>()
         val collector = launch { vm.uiEvents.collect { events += it } }
 
         vm.checkUpdate(UpdateCheckTrigger.NOTICE)
         assertEquals(UpdateStatus.BetaAvailable(betaDto), vm.uiState.value.updateStatus)
-        assertEquals(listOf(AboutUiEvent.ShowUpdateDialog(betaDto, isBeta = true)), events)
+        assertEquals(listOf(AboutAppUiEvent.ShowUpdateDialog(betaDto, isBeta = true)), events)
 
         vm.checkUpdate(UpdateCheckTrigger.SHARE)
-        assertEquals(AboutUiEvent.ShowShareDialog(stableDto), events.last())
+        assertEquals(AboutAppUiEvent.ShowShareDialog(stableDto), events.last())
 
         collector.cancel()
     }
 
     @Test
-    fun `AboutMeViewModel loads developer info from DeveloperConfigRepository`() = runTest(testDispatcher) {
+    fun `AboutAuthorViewModel loads developer info from DeveloperConfigRepository`() = runTest(testDispatcher) {
         val dto = DeveloperInfoDto(name = "DroidLab", githubUrl = "https://github.com/example")
         val repo = DeveloperConfigRepository(
             fakeDeveloperApi(onGetDeveloperInfo = { DevResponse(code = 0, data = dto) })
         )
-        val vm = AboutMeViewModel(repo)
+        val vm = AboutAuthorViewModel(repo)
 
         vm.loadDeveloperInfo()
         assertEquals(dto, vm.uiState.value.developerInfo)

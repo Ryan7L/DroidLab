@@ -30,6 +30,8 @@ sealed interface ReaderPageState {
 
     data class Error(
         val message: String,
+        val httpStatusCode: Int? = null,
+        val url: String = "",
     ) : ReaderPageState
 }
 

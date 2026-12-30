@@ -57,6 +57,10 @@ class FloatIconTouchListener(
                 rect.set(0, 0, icon.view.width, icon.view.height)
                 icon.touched = rect.contains(e.x.toInt(), e.y.toInt())
                 icons.forEach {
+                    if (!it.view.isShown || !it.view.isEnabled) {
+                        it.touched = false
+                        return@forEach
+                    }
                     it.view.getLocationOnScreen(location)
                     rect.set(location[0], location[1], location[0] + it.view.width, location[1] + it.view.height)
                     if (rect.contains(e.rawX.toInt(), e.rawY.toInt())) {
@@ -109,17 +113,19 @@ class FloatIconTouchListener(
                         icon.view.performClick()
                     }
                 } else {
-                    currTouchIcon?.let {
-                        if (it == icon) {
-                            it.view.performClick()
-                        } else {
-                            it.view.performClick()
-                        }
-                    }
+                    currTouchIcon?.view?.takeIf { it.isShown && it.isEnabled }?.performClick()
                 }
+                cancel()
             }
+            MotionEvent.ACTION_CANCEL -> cancel()
         }
         return true
+    }
+
+    fun cancel() {
+        if (this::icon.isInitialized) icon.view.removeCallbacks(this)
+        if (currTouchIcon != null) onFloatTouchedListener.onTouched(null)
+        currTouchIcon = null
     }
 
     override fun run() {

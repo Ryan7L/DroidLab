@@ -5,7 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import per.goweii.wanandroid.core.log.AppLogger
-import per.goweii.wanandroid.core.storage.SharedPrefsHelper
+import per.goweii.wanandroid.core.storage.SharedPrefsStore
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.security.GeneralSecurityException
@@ -20,7 +20,7 @@ import javax.crypto.spec.GCMParameterSpec
  * 通用加密 Token 管理器。
  *
  * 支持多个 API 的 Token 统一管理，通过 `name` 命名空间隔离：
- * - 磁盘存储：基于 Android Keystore（AES-256-GCM）加密后写入 [SharedPrefsHelper]，零废弃库依赖；
+ * - 磁盘存储：基于 Android Keystore（AES-256-GCM）加密后写入 [SharedPrefsStore]，零废弃库依赖；
  * - 内存缓存：命中内存时 O(1) 返回，避免拦截器在每次请求中重复触发 Keystore 加解密；
  * - 并发控制：每个命名空间独立 [Mutex]，防止并发请求重复触发远程获取；
  * - 异常容错：遇到 OEM Keystore 重置或密文损坏时自动清理失效条目并返回 null，允许上层重新获取。
@@ -34,7 +34,7 @@ import javax.crypto.spec.GCMParameterSpec
  */
 class TokenManager(context: Context) {
 
-    private val prefs = SharedPrefsHelper(context.applicationContext, PREFS_NAME)
+    private val prefs = SharedPrefsStore(context.applicationContext, PREFS_NAME)
 
     /** 内存缓存，避免高频请求反复触发 Keystore 解密 */
     private val memoryCache = ConcurrentHashMap<String, String>()

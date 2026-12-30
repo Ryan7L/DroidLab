@@ -90,7 +90,8 @@ object ProcessManager {
      */
     private fun getProcessNameFromActivityManager(context: Context): String? {
         val activityManager =
-            context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return null
+            androidx.core.content.ContextCompat.getSystemService(context, ActivityManager::class.java)
+                ?: return null
         return activityManager.runningAppProcesses
             ?.firstOrNull { it.pid == PID }
             ?.processName
@@ -114,7 +115,7 @@ object ProcessManager {
      */
     fun getRunningProcesses(context: Context): List<ActivityManager.RunningAppProcessInfo> {
         val activityManager =
-            context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            androidx.core.content.ContextCompat.getSystemService(context, ActivityManager::class.java)
                 ?: return emptyList()
         return activityManager.runningAppProcesses ?: emptyList()
     }

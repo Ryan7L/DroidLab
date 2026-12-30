@@ -4,67 +4,49 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:orientation="vertical">
+    android:clipToPadding="false">
 
     <per.goweii.wanandroid.ui.widget.ParallaxStackLayout
         android:id="@+id/dialog_advert_psl"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_above="@+id/dialog_advert_rl_close"
         android:layout_centerInParent="true" />
 
-    <RelativeLayout
+    <FrameLayout
         android:id="@+id/dialog_advert_rl_close"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="@dimen/margin_middle">
+        android:layout_marginBottom="36dp">
 
-        <me.zhanghai.android.materialprogressbar.MaterialProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/dialog_advert_pb_close"
-            style="@style/Widget.MaterialProgressBar.ProgressBar.Small.NoPadding"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_alignStart="@+id/dialog_advert_sl_close"
-            android:layout_alignTop="@+id/dialog_advert_sl_close"
-            android:layout_alignEnd="@+id/dialog_advert_sl_close"
-            android:layout_alignBottom="@+id/dialog_advert_sl_close"
-            android:layout_marginStart="5dp"
-            android:layout_marginTop="7dp"
-            android:layout_marginEnd="5dp"
-            android:layout_marginBottom="7dp"
-            android:max="100"
-            app:mpb_determinateCircularProgressStyle="normal"
-            app:mpb_progressStyle="circular"
-            app:mpb_progressTint="?attr/colorPrimary"
-            app:mpb_showProgressBackground="false"
-            app:mpb_useIntrinsicPadding="false"
-            tools:progress="30" />
-
-        <com.lihang.ShadowLayout
-            android:id="@+id/dialog_advert_sl_close"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:hl_cornerRadius="22dp"
-            app:hl_layoutBackground="@android:color/transparent"
-            app:hl_shadowColor="?attr/colorShadow"
-            app:hl_shadowLimit="8dp"
-            app:hl_shadowOffsetY="2dp">
+            android:layout_gravity="center"
+            android:indeterminate="false"
+            android:max="100"
+            app:indicatorColor="?attr/colorPrimary"
+            app:indicatorInset="0dp"
+            app:indicatorSize="48dp"
+            app:trackColor="#33FFFFFF"
+            app:trackThickness="2.5dp"
+            tools:progress="65" />
 
-            <ImageView
-                android:id="@+id/dialog_advert_iv_close"
-                android:layout_width="@dimen/button_height"
-                android:layout_height="@dimen/button_height"
-                android:background="@drawable/bg_round_full"
-                android:backgroundTint="?attr/colorSurface"
-                android:padding="13dp"
-                android:src="@drawable/ic_close"
-                android:tint="?attr/colorIconPrimary"
-                tools:ignore="ContentDescription,UseAppTint" />
-
-        </com.lihang.ShadowLayout>
-
-    </RelativeLayout>
+        <ImageButton
+            android:id="@+id/dialog_advert_iv_close"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_advert_close_circle"
+            android:contentDescription="@string/close"
+            android:padding="11dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            android:stateListAnimator="@animator/press"
+            app:tint="@android:color/white" />
+    </FrameLayout>
 
 </RelativeLayout>

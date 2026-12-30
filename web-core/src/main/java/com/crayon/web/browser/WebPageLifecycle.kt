@@ -14,8 +14,11 @@ interface WebPageLifecycle {
     fun onTitleChanged(title: String) = Unit
     fun onHistoryChanged(canGoBack: Boolean, canGoForward: Boolean) = Unit
 
-    /** 仅主文档加载失败时回调。 */
+    /** 仅主文档网络/内核级加载失败时回调。 */
     fun onPageError(errorCode: Int, description: String, url: String) = Unit
+
+    /** 仅主文档收到 HTTP 4xx/5xx 响应（如 404 / 410 / 500）时回调。 */
+    fun onHttpError(statusCode: Int, reasonPhrase: String, url: String) = Unit
 
     /** 主文档主动加载或页面跳转被 [WebNavigationPolicy] 拦截时回调。 */
     fun onNavigationBlocked(url: String) = Unit

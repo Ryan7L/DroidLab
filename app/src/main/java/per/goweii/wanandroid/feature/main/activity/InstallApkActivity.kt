@@ -5,11 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import per.goweii.wanandroid.ui.base.BaseActivity
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
-import per.goweii.wanandroid.core.permission.PermissionUtils
+import per.goweii.wanandroid.core.permission.PermissionHelper
 import per.goweii.wanandroid.core.theme.LauncherIconManager
 import per.goweii.wanandroid.core.theme.Skin
-import per.goweii.wanandroid.core.util.DownloadUtils
-import per.goweii.wanandroid.core.log.LogUtils
+import per.goweii.wanandroid.core.ext.installApk
+import per.goweii.wanandroid.core.log.AppLogger
 import java.io.File
 
 /**
@@ -45,16 +45,16 @@ class InstallApkActivity : BaseActivity() {
         }
         if (hasRequestedInstall) return
         hasRequestedInstall = true
-        PermissionUtils.requestInstallPackages(this, object : PermissionUtils.PermissionCallback {
+        PermissionHelper.requestInstallPackages(this, object : PermissionHelper.PermissionCallback {
             override fun onGranted() {
-                LogUtils.d("LauncherIconManager", "installApk")
+                AppLogger.d("installApk", "LauncherIconManager")
                 LauncherIconManager.installationPending = true
                 if (!LauncherIconManager.isDefault(applicationContext)) {
                     ActivityStackManager.finishAll()
                     LauncherIconManager.update(applicationContext, Skin.DEFAULT)
                     start(this@InstallApkActivity, file)
                 } else {
-                    DownloadUtils.installApk(this@InstallApkActivity, file)
+                    this@InstallApkActivity.installApk(file)
                     finish()
                 }
             }

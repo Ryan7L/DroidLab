@@ -6,35 +6,43 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.core.auth.AuthState
-import per.goweii.wanandroid.ui.base.BaseViewModel
-import per.goweii.wanandroid.data.repository.MineRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.data.repository.MineRepository
+import per.goweii.wanandroid.data.repository.ReadRecordRepository
+import per.goweii.wanandroid.ui.base.BaseViewModel
 
 /** 我的页 UI 状态快照。 */
 data class MineUiState(
     val isLoggedIn: Boolean = false,
     val userId: Int = 0,
     val username: String = "",
+    val avatarUrl: String = "",
     val coinCount: Int? = null,
     val level: Int? = null,
     val rank: String? = null,
+    val collectCount: Int? = null,
     val unreadCount: Int = 0,
+    val readRecordCount: Int = 0,
 )
 
 /**
  * 个人中心 ViewModel：
- * - 响应式订阅 [AuthManager.authState]，实时驱动登录/未登录态、积分/等级/排名展示；
+ * - 响应式订阅 [AuthManager.authState]，实时驱动登录/未登录态、积分/等级/排名/收藏数展示；
+ * - 可选订阅 [ReadRecordRepository.observeAll]，实时反馈本地阅读历史条目数；
  * - 负责未读站内消息数拉取并通过 [AppEvent.MessageUnreadCountChanged] 同步主框架底栏角标。
  */
 class MineViewModel(
     private val authManager: AuthManager,
     private val mineRepository: MineRepository,
+    private val readRecordRepository: ReadRecordRepository? = null,
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
 
@@ -59,10 +67,12 @@ class MineViewModel(
                                 isLoggedIn = true,
                                 userId = newUserId,
                                 username = session.user.displayName,
+                                avatarUrl = session.user.icon,
                                 coinCount = coin?.coinCount ?: it.coinCount.takeUnless { userChanged },
                                 level = coin?.level ?: it.level.takeUnless { userChanged },
                                 rank = coin?.rank?.takeIf { r -> r.isNotBlank() }
                                     ?: it.rank.takeUnless { userChanged },
+                                collectCount = session.collectCount,
                             )
                         }
                         if (userChanged) {
@@ -75,7 +85,9 @@ class MineViewModel(
                         val wasLoggedIn = lastLoggedInUserId != 0
                         lastLoggedInUserId = 0
                         hasFetchedRemote = false
-                        _uiState.value = MineUiState()
+                        _uiState.update { current ->
+                            MineUiState(readRecordCount = current.readRecordCount)
+                        }
                         if (wasLoggedIn) {
                             eventBus.tryPost(AppEvent.MessageUnreadCountChanged(0))
                         }
@@ -89,6 +101,17 @@ class MineViewModel(
                 if (event is AppEvent.MessageUnreadUpdated) {
                     refreshUnreadCount()
                 }
+            }
+        }
+
+        if (readRecordRepository != null) {
+            launchSafely {
+                readRecordRepository.observeAll()
+                    .map { it.size }
+                    .distinctUntilChanged()
+                    .collect { count ->
+                        _uiState.update { it.copy(readRecordCount = count) }
+                    }
             }
         }
     }

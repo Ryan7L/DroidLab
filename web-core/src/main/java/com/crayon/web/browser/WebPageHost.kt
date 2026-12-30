@@ -347,6 +347,21 @@ class WebPageHost(
                 }
             }
 
+            override fun onReceivedHttpError(
+                view: WebView,
+                request: WebResourceRequest,
+                errorResponse: WebResourceResponse,
+            ) {
+                super.onReceivedHttpError(view, request, errorResponse)
+                if (request.isForMainFrame && errorResponse.statusCode >= 400) {
+                    pageLifecycle?.onHttpError(
+                        errorResponse.statusCode,
+                        errorResponse.reasonPhrase.orEmpty(),
+                        request.url.toString(),
+                    )
+                }
+            }
+
             @RequiresApi(Build.VERSION_CODES.O)
             override fun onRenderProcessGone(
                 view: WebView,

@@ -13,6 +13,7 @@ import per.goweii.wanandroid.domain.passcode.PasscodeTarget
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.reader.WanArticleStore
@@ -20,8 +21,8 @@ import per.goweii.wanandroid.core.event.LoginNotifier
 import per.goweii.wanandroid.core.router.Param
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.router.RouterMap
-import per.goweii.wanandroid.core.util.AppInfoUtils
-import per.goweii.wanandroid.core.util.openQQChat
+import per.goweii.wanandroid.core.ext.PACKAGE_QQ
+import per.goweii.wanandroid.core.ext.openQQChat
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 
 /**
@@ -48,7 +49,7 @@ class AppStartupInitializer : Initializer<Unit> {
                         }
 
                         is PasscodeTarget.QqContact -> {
-                            if (AppInfoUtils.isAppInstalled(appContext, AppInfoUtils.PackageName.QQ)) {
+                            if (AppManager.isAppInstalled(PACKAGE_QQ)) {
                                 appContext.openQQChat(target.qqNumber)
                             }
                         }

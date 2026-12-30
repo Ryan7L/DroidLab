@@ -1,20 +1,21 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
+import java.util.Locale
+import java.util.Date
 import android.content.Context
+import java.text.SimpleDateFormat
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.text.HtmlCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.data.local.model.ReadLaterModel
-import per.goweii.wanandroid.databinding.RvItemReadListBinding
+import per.goweii.wanandroid.databinding.ItemReadLaterBinding
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.ui.widget.NestedSwipeLayout
 import per.goweii.wanandroid.ui.widget.SwipeGroup
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 internal object ReadLaterDiffCallback : DiffUtil.ItemCallback<ReadLaterModel>() {
     override fun areItemsTheSame(oldItem: ReadLaterModel, newItem: ReadLaterModel): Boolean =
@@ -25,25 +26,17 @@ internal object ReadLaterDiffCallback : DiffUtil.ItemCallback<ReadLaterModel>() 
 }
 
 /**
- * 稍后阅读侧滑列表适配器（BRVAH 4 + ViewBinding + [SwipeGroup] 单开协调）。
+ * 稍后阅读侧滑列表适配器（M3 卡片样式 + 3 键侧滑协调）。
  */
 class ReadLaterAdapter(
     private val onOpenDetail: (ReadLaterModel) -> Unit,
     private val onCopyLink: (ReadLaterModel) -> Unit,
     private val onOpenBrowser: (ReadLaterModel) -> Unit,
     private val onDelete: (ReadLaterModel) -> Unit,
-) : BaseQuickAdapter<ReadLaterModel, ViewBindingViewHolder<RvItemReadListBinding>>(ReadLaterDiffCallback) {
+) : BaseQuickAdapter<ReadLaterModel, ViewBindingViewHolder<ItemReadLaterBinding>>(ReadLaterDiffCallback) {
 
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     private val swipeGroup = SwipeGroup()
-
-    private val scrollListener = object : RecyclerView.OnScrollListener() {
-        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-            if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-                closeAll()
-            }
-        }
-    }
 
     fun closeAll(exclude: NestedSwipeLayout? = null) {
         swipeGroup.closeAll(except = exclude, smooth = true)
@@ -51,12 +44,11 @@ class ReadLaterAdapter(
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
-        recyclerView.addOnScrollListener(scrollListener)
+        swipeGroup.attachToRecyclerView(recyclerView)
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        recyclerView.removeOnScrollListener(scrollListener)
-        swipeGroup.closeAll(smooth = false)
+        swipeGroup.detachFromRecyclerView(recyclerView)
         super.onDetachedFromRecyclerView(recyclerView)
     }
 
@@ -64,14 +56,15 @@ class ReadLaterAdapter(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemReadListBinding> {
-        val binding = RvItemReadListBinding.inflate(LayoutInflater.from(context), parent, false)
+    ): ViewBindingViewHolder<ItemReadLaterBinding> {
+        val binding = ItemReadLaterBinding.inflate(LayoutInflater.from(context), parent, false)
         binding.sl.swipeGroup = swipeGroup
+        binding.ivIcon.setImageResource(R.drawable.ic_bookmark)
         return ViewBindingViewHolder(binding)
     }
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemReadListBinding>,
+        holder: ViewBindingViewHolder<ItemReadLaterBinding>,
         position: Int,
         item: ReadLaterModel?,
     ) {

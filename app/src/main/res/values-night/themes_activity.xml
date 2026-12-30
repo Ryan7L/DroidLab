@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cold-start launcher window backgrounds for each M3 skin (Night) -->
+    <style name="AppTheme.Main.Teal" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/teal_dark_surface</item>
+    </style>
+
+    <style name="AppTheme.Main.Amber" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/amber_dark_surface</item>
+    </style>
+
+    <style name="AppTheme.Main.Violet" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/violet_dark_surface</item>
+    </style>
+
+    <style name="AppTheme.Main.Rose" parent="AppTheme.Main">
+        <item name="colorSplashBackground">@color/rose_dark_surface</item>
+    </style>
+</resources>

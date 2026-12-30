@@ -468,6 +468,73 @@ class HomeViewModelTest {
         assertTrue(vm.uiState.value.collecting.isEmpty())
     }
 
+    @Test
+    fun `HomeViewModel renders regular articles before slow banner and ignores stale banner after auth switch`() =
+        runTest(testDispatcher) {
+            val bus = FlowEventBus<AppEvent>()
+            val firstBannerGate = CompletableDeferred<WanResponse<List<BannerDto>>>()
+            var bannerCalls = 0
+            val wanApi = fakeWanApi(
+                onGetBanners = {
+                    if (++bannerCalls == 1) {
+                        firstBannerGate.await()
+                    } else {
+                        WanResponse(
+                            code = 0,
+                            data = listOf(BannerDto(id = 2, title = "新会话Banner", imagePath = "https://img/2.png", url = "https://wan.com/2", isVisible = 1)),
+                        )
+                    }
+                },
+                onGetTopArticles = {
+                    WanResponse(code = 0, data = listOf(ArticleDto(id = 99, title = "置顶")))
+                },
+                onGetArticles = {
+                    WanResponse(
+                        code = 0,
+                        data = PageDto(curPage = 1, datas = listOf(ArticleDto(id = 1, title = "普通文章")), over = true),
+                    )
+                },
+            )
+            val vm = home(wanApi, bus)
+
+            vm.loadInitialIfNeeded()
+            // 轮播尚未返回时，普通文章和置顶必须已经可见
+            assertEquals(PageViewState.CONTENT, vm.uiState.value.viewState)
+            assertEquals(listOf(99, 1), vm.uiState.value.displayArticles.map { it.id })
+            assertTrue(vm.uiState.value.banners.isEmpty())
+
+            // displayArticles 在仅更新 collecting 或 banners 时应复用原列表引用
+            val beforeDisplay = vm.uiState.value.displayArticles
+            val collectGate = CompletableDeferred<Unit>()
+            val collectVm = home(
+                fakeWanApi(
+                    onGetTopArticles = { WanResponse(code = 0, data = listOf(ArticleDto(id = 99, title = "置顶"))) },
+                    onGetArticles = { WanResponse(code = 0, data = PageDto(curPage = 1, datas = listOf(ArticleDto(id = 1, title = "普通文章")), over = true)) },
+                    onCollect = {
+                        collectGate.await()
+                        WanResponse(code = 0)
+                    },
+                ),
+            )
+            collectVm.loadInitialIfNeeded()
+            val cachedRef = collectVm.uiState.value.displayArticles
+            collectVm.toggleCollect(collectVm.uiState.value.articles.single(), true)
+            assertTrue(cachedRef === collectVm.uiState.value.displayArticles)
+            collectGate.complete(Unit)
+
+            // 切号触发新刷新后，旧轮次的迟到轮播不得覆盖新会话轮播
+            bus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = true))
+            assertEquals(listOf("新会话Banner"), vm.uiState.value.banners.map { it.title })
+            firstBannerGate.complete(
+                WanResponse(
+                    code = 0,
+                    data = listOf(BannerDto(id = 1, title = "旧轮次Banner", imagePath = "https://img/1.png", url = "https://wan.com/1", isVisible = 1)),
+                ),
+            )
+            assertEquals(listOf("新会话Banner"), vm.uiState.value.banners.map { it.title })
+            assertTrue(beforeDisplay.isNotEmpty())
+        }
+
     private fun fakeWanApi(
         onCollect: suspend (Int) -> WanResponse<Unit> = { error("Unexpected collectArticle") },
         onGetBanners: suspend () -> WanResponse<List<BannerDto>> = { WanResponse(code = 0, data = emptyList()) },

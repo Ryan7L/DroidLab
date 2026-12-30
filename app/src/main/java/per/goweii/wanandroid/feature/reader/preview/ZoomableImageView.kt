@@ -1,6 +1,7 @@
 package per.goweii.wanandroid.feature.reader.preview
 
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Matrix
 import android.graphics.RectF
@@ -11,7 +12,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.ViewConfiguration
 import androidx.appcompat.widget.AppCompatImageView
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import per.goweii.wanandroid.ui.motion.UiMotion
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -52,6 +53,13 @@ class ZoomableImageView @JvmOverloads constructor(
     private val displayRect = RectF()
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private val motion by lazy { UiMotion(context) }
+    private var insetTop = 0f
+    private var insetBottom = 0f
+    private val fitHeight get() = (height - paddingTop - paddingBottom - insetTop - insetBottom).coerceAtLeast(1f)
+    private var downScreenY = 0f
+    private var downScreenX = 0f
+    private var multiTouch = false
     private var zoomAnimator: ValueAnimator? = null
 
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -74,7 +82,7 @@ class ZoomableImageView @JvmOverloads constructor(
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
                 cancelZoomAnimation()
-                isPullDismissing = false
+                cancelPull()
                 parent?.requestDisallowInterceptTouchEvent(true)
                 return true
             }
@@ -85,7 +93,7 @@ class ZoomableImageView @JvmOverloads constructor(
                 val current = currentScale
                 val target = (current * factor).coerceIn(MIN_SCALE, MAX_SCALE)
                 val appliedFactor = target / current
-                supplementMatrix.postScale(appliedFactor, appliedFactor, detector.focusX, detector.focusY)
+                supplementMatrix.postScale(appliedFactor, appliedFactor, detector.focusX, detector.focusY - insetTop)
                 applyMatrix()
                 onScaleChanged?.invoke(currentScale)
                 return true
@@ -97,7 +105,7 @@ class ZoomableImageView @JvmOverloads constructor(
         context,
         object : GestureDetector.SimpleOnGestureListener() {
             override fun onSingleTapConfirmed(event: MotionEvent): Boolean {
-                onSingleTap?.invoke()
+                performClick()
                 return true
             }
 
@@ -126,6 +134,15 @@ class ZoomableImageView @JvmOverloads constructor(
         }
     }
 
+    /** 只改变图片适配矩阵，工具栏过渡中无需反复测量整个 ViewPager。 */
+    internal fun fitBetweenBars(top: Float, bottom: Float) {
+        if (insetTop == top && insetBottom == bottom) return
+        insetTop = top
+        insetBottom = bottom
+        updateBaseMatrix()
+        applyMatrix()
+    }
+
     /** 重置缩放和平移至 1.0x 居中基准态。 */
     fun resetZoom(notify: Boolean = false) {
         cancelZoomAnimation()
@@ -141,32 +158,47 @@ class ZoomableImageView @JvmOverloads constructor(
     fun animateZoomTo(targetScale: Float, focusX: Float = width / 2f, focusY: Float = height / 2f) {
         val clampedScale = targetScale.coerceIn(MIN_SCALE, MAX_SCALE)
         val startScale = currentScale
-        if (abs(clampedScale - startScale) < 0.01f) return
-
         cancelZoomAnimation()
-        var previousScale = startScale
-        zoomAnimator = ValueAnimator.ofFloat(startScale, clampedScale).apply {
-            duration = ZOOM_ANIM_DURATION_MS
-            interpolator = FastOutSlowInInterpolator()
-            addUpdateListener { animator ->
-                val animatedScale = animator.animatedValue as Float
-                val deltaFactor = animatedScale / previousScale
-                previousScale = animatedScale
-                supplementMatrix.postScale(deltaFactor, deltaFactor, focusX, focusY)
-                // 回到基准倍率附近时直接归零附加矩阵，避免浮点误差残留偏移
-                if (animatedScale <= MIN_SCALE + 0.005f) {
-                    supplementMatrix.reset()
-                }
-                applyMatrix()
-                onScaleChanged?.invoke(currentScale)
+        fun applyScale(scale: Float) {
+            if (scale == MIN_SCALE) {
+                supplementMatrix.reset()
+            } else {
+                val factor = scale / currentScale
+                supplementMatrix.postScale(factor, factor, focusX, focusY - insetTop)
             }
+            applyMatrix()
+            onScaleChanged?.invoke(currentScale)
+        }
+        if (!motion.enabled || abs(clampedScale - startScale) < 0.01f) {
+            applyScale(clampedScale)
+            return
+        }
+        zoomAnimator = ValueAnimator.ofFloat(startScale, clampedScale).apply {
+            duration = motion.medium
+            interpolator = motion.standard
+            addUpdateListener { applyScale(it.animatedValue as Float) }
             start()
         }
     }
 
+    private fun cancelPull() {
+        if (!isPullDismissing) return
+        isPullDismissing = false
+        onPullDismissEnd?.invoke(false)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        onSingleTap?.invoke()
+        return true
+    }
+
+    // 单击已通过 gestureDetector.onSingleTapConfirmed 转发至 performClick()
+    @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (drawable == null) return super.onTouchEvent(event)
 
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) cancelZoomAnimation()
         scaleDetector.onTouchEvent(event)
         gestureDetector.onTouchEvent(event)
 
@@ -175,6 +207,9 @@ class ZoomableImageView @JvmOverloads constructor(
                 activePointerId = event.getPointerId(0)
                 lastTouchX = event.x
                 lastTouchY = event.y
+                multiTouch = false
+                downScreenX = event.rawX
+                downScreenY = event.rawY
                 downTouchX = event.x
                 downTouchY = event.y
                 isDragging = false
@@ -185,7 +220,8 @@ class ZoomableImageView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
-                isPullDismissing = false
+                multiTouch = true
+                cancelPull()
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
 
@@ -214,8 +250,10 @@ class ZoomableImageView @JvmOverloads constructor(
                         }
                     }
                 } else {
-                    val totalDeltaX = touchX - downTouchX
-                    val totalDeltaY = touchY - downTouchY
+                    if (multiTouch) return true
+                    // 父层会随手势平移和缩放，局部坐标会把上一帧位移反馈给下一帧。
+                    val totalDeltaX = event.rawX - downScreenX
+                    val totalDeltaY = event.rawY - downScreenY
                     // 1.0x 态下纵向主导下滑触发下拉关闭，阻断横向翻页
                     if (!isPullDismissing && totalDeltaY > touchSlop && totalDeltaY > abs(totalDeltaX) * 1.3f) {
                         isPullDismissing = true
@@ -223,7 +261,7 @@ class ZoomableImageView @JvmOverloads constructor(
                     }
                     if (isPullDismissing) {
                         val dragY = max(0f, totalDeltaY)
-                        val progress = (dragY / max(height * 0.35f, 1f)).coerceIn(0f, 1f)
+                        val progress = (dragY / max(fitHeight * 0.35f, 1f)).coerceIn(0f, 1f)
                         onPullDismissUpdate?.invoke(dragY, progress)
                     }
                 }
@@ -247,10 +285,9 @@ class ZoomableImageView @JvmOverloads constructor(
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (isPullDismissing) {
-                    val pointerIndex = event.findPointerIndex(activePointerId)
-                    val totalDeltaY = if (pointerIndex >= 0) event.getY(pointerIndex) - downTouchY else 0f
+                    val totalDeltaY = event.rawY - downScreenY
                     val shouldDismiss = event.actionMasked == MotionEvent.ACTION_UP &&
-                        totalDeltaY > max(height * 0.16f, DISMISS_MIN_DP * resources.displayMetrics.density)
+                        totalDeltaY > max(fitHeight * 0.16f, DISMISS_MIN_DP * resources.displayMetrics.density)
                     isPullDismissing = false
                     onPullDismissEnd?.invoke(shouldDismiss)
                 }
@@ -278,7 +315,7 @@ class ZoomableImageView @JvmOverloads constructor(
     private fun updateBaseMatrix() {
         val currentDrawable = drawable ?: return
         val viewWidth = (width - paddingLeft - paddingRight).toFloat()
-        val viewHeight = (height - paddingTop - paddingBottom).toFloat()
+        val viewHeight = fitHeight
         val drawableWidth = currentDrawable.intrinsicWidth.toFloat()
         val drawableHeight = currentDrawable.intrinsicHeight.toFloat()
         if (viewWidth <= 0f || viewHeight <= 0f || drawableWidth <= 0f || drawableHeight <= 0f) return
@@ -298,6 +335,7 @@ class ZoomableImageView @JvmOverloads constructor(
         clampTranslation()
         drawMatrix.set(baseMatrix)
         drawMatrix.postConcat(supplementMatrix)
+        drawMatrix.postTranslate(0f, insetTop)
         imageMatrix = drawMatrix
     }
 
@@ -305,7 +343,7 @@ class ZoomableImageView @JvmOverloads constructor(
     private fun clampTranslation() {
         val rect = computeDisplayRect() ?: return
         val viewWidth = (width - paddingLeft - paddingRight).toFloat()
-        val viewHeight = (height - paddingTop - paddingBottom).toFloat()
+        val viewHeight = fitHeight
         if (viewWidth <= 0f || viewHeight <= 0f) return
 
         val deltaX = when {
@@ -357,7 +395,6 @@ class ZoomableImageView @JvmOverloads constructor(
 
         /** 双击时还原 1.0x 与放大至 1.5x 的分界倍率。 */
         private const val DOUBLE_TAP_THRESHOLD = 1.15f
-        private const val ZOOM_ANIM_DURATION_MS = 220L
 
         /** 下拉关闭触发的最小绝对位移（dp）。 */
         private const val DISMISS_MIN_DP = 96f

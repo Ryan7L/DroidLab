@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.domain.model.wan
 
+import androidx.core.net.toUri
 import android.net.Uri
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -32,7 +33,7 @@ data class MessageModel(
             .substring(0, rawMessage.length.coerceAtMost(20))
             .split(' ')
             .joinToString(",")
-        return Uri.parse(fullLink)
+        return fullLink.toUri()
             .buildUpon()
             .appendQueryParameter("fid", fromUserId.toString())
             .appendQueryParameter("date", formattedDate)

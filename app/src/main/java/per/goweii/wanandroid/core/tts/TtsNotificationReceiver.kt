@@ -3,7 +3,7 @@ package per.goweii.wanandroid.core.tts
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import per.goweii.wanandroid.core.log.LogUtils
+import per.goweii.wanandroid.core.log.AppLogger
 
 @Suppress("FunctionName")
 class TtsNotificationReceiver : BroadcastReceiver() {
@@ -17,7 +17,7 @@ class TtsNotificationReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        LogUtils.d(TAG, "onReceive: ${intent.action}")
+        AppLogger.d("onReceive: ${intent.action}", TAG)
         if (intent.action == ACTION_PLAY(context)) {
             TtsManager.getInstance(context).resume()
         } else if (intent.action == ACTION_PAUSE(context)) {

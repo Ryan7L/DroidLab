@@ -1,46 +1,51 @@
 package per.goweii.wanandroid.feature.home.activity
 
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.BuildConfig
+import per.goweii.wanandroid.ui.state.PageViewState
+import per.goweii.wanandroid.domain.passcode.PasscodeType
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import kotlin.math.abs
+import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
+import com.scwang.smart.refresh.layout.ktx.bindPageRequests
+import com.scwang.smart.refresh.layout.api.RefreshHeader
+import com.scwang.smart.refresh.layout.api.RefreshFooter
+import androidx.recyclerview.widget.SimpleItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.SimpleItemAnimator
-import com.scwang.smart.refresh.layout.api.RefreshFooter
-import com.scwang.smart.refresh.layout.api.RefreshHeader
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
+import java.text.NumberFormat
 import java.util.Random
-import kotlin.math.abs
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
-import per.goweii.wanandroid.domain.passcode.PasscodeType
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
-import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.BuildConfig
-import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.copyText
-import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.util.randomLetter
-import per.goweii.wanandroid.core.util.ResUtils
+import per.goweii.wanandroid.core.ext.copyText
+import per.goweii.wanandroid.core.ext.randomLetter
 import per.goweii.wanandroid.databinding.ActivityUserPageBinding
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageUiEvent
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageViewModel
-import per.goweii.wanandroid.core.image.ImageLoader
-import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.adapter.ArticleAdapter
+import per.goweii.wanandroid.ui.state.MultiStateHelper
+import per.goweii.wanandroid.ui.util.configurePagedRefresh
+import per.goweii.wanandroid.ui.util.setupLinearList
+import per.goweii.wanandroid.ui.util.syncLoadMoreState
 
 /**
- * 分享人主页（Kotlin + MVVM + BRVAH 4 `ArticleListAdapter` + 本地刷新分页，完整保留视差模糊背景与玩口令分享）。
+ * 分享人主页（M3 视觉重构版：PrimaryContainer 头部信息卡 + 可折叠文章列表，完整保留玩口令分享与收藏交互）。
  */
 class UserPageActivity :
     BaseBindingActivity<ActivityUserPageBinding>(ActivityUserPageBinding::inflate) {
+
+    override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private val viewModel by viewModels<UserPageViewModel> {
         viewModelFactory {
@@ -52,130 +57,72 @@ class UserPageActivity :
     }
 
     private var currentUserId: Int = -1
-    private var headerImagesBoundUserId: Int = -1
 
     override fun initView(savedInstanceState: Bundle?) {
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+
         currentUserId = resolveUserIdFromIntent(intent, fallback = -1)
-        binding.abc.rightView.isVisible = currentUserId >= 0
+        binding.btnWatchword.isVisible = currentUserId >= 0
+        binding.btnWatchword.setOnClickListener { copyWanWatchword(currentUserId) }
 
-        binding.abc.rightView.setOnClickListener {
-            copyWanWatchword(currentUserId)
-        }
-
-        with(binding.srl) {
-            setEnableAutoLoadMore(true)
-            setEnableLoadMoreWhenContentNotFull(false)
-            setEnableFooterFollowWhenNoMoreData(true)
-            setEnableOverScrollBounce(true)
-            setEnableOverScrollDrag(true)
-            setEnableNestedScroll(true)
-            setEnablePureScrollMode(false)
-            setEnableRefresh(true)
-            setEnableLoadMore(false)
-            bindPageRequests(this@UserPageActivity) { request ->
-                if (request.isRefresh) {
-                    viewModel.refreshForPageRequest()
-                } else {
-                    viewModel.loadMoreForPageRequest()
-                }
-            }
-            setOnMultiListener(object : SimpleMultiListener() {
-                override fun onHeaderMoving(
-                    header: RefreshHeader,
-                    isDragging: Boolean,
-                    percent: Float,
-                    offset: Int,
-                    headerHeight: Int,
-                    maxDragHeight: Int,
-                ) {
-                    binding.ivBlur.layoutParams.height = binding.rlUserInfo.measuredHeight + offset
-                    binding.ivBlur.requestLayout()
-                }
-
-                override fun onFooterMoving(
-                    footer: RefreshFooter,
-                    isDragging: Boolean,
-                    percent: Float,
-                    offset: Int,
-                    footerHeight: Int,
-                    maxDragHeight: Int,
-                ) {
-                    binding.ivBlur.layoutParams.height = binding.rlUserInfo.measuredHeight - offset
-                    binding.ivBlur.requestLayout()
-                }
-            })
-        }
-
-        binding.rv.layoutManager = LinearLayoutManager(this)
-        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-        binding.rv.adapter = ArticleListAdapter(
-            onCollect = { article, collect -> viewModel.toggleCollect(article, collect) },
+        binding.srl.configurePagedRefresh(
+            owner = this,
+            onRefresh = viewModel::refreshForPageRequest,
+            onLoadMore = viewModel::loadMoreForPageRequest,
         )
-
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
-            viewModel.retry()
-        }
-
-        binding.abl.addOnOffsetChangedListener { abl, offset ->
-            val range = abl.totalScrollRange
-            if (range > 0 && abs(offset) == range) {
-                binding.abc.titleView.alpha = 1f
-                binding.topBar.setBackgroundColor(binding.abc.themeColor(R.attr.colorHeaderBackground))
-                binding.rlUserInfo.alpha = 1f
-            } else {
-                binding.abc.titleView.alpha = 0f
-                binding.topBar.setBackgroundColor(Color.TRANSPARENT)
-                binding.rlUserInfo.alpha = if (range > 0) 1f - (abs(offset).toFloat() / range.toFloat()) else 1f
-            }
-        }
-        binding.topBar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
-            binding.ctbl.minimumHeight = bar.height
-            binding.ctbl.scrimVisibleHeightTrigger = bar.height
-        }
+        binding.rv.setupLinearList(
+            ArticleAdapter(showAuthor = false, onCollect = viewModel::toggleCollect),
+        )
+        MultiStateHelper.setEmptyAndErrorClick(binding.msv) { viewModel.retry() }
     }
 
     override fun observeState() {
-        val adapter = binding.rv.adapter as ArticleListAdapter
+        val adapter = binding.rv.adapter as ArticleAdapter
+        val numberFormat = NumberFormat.getIntegerInstance()
         collectWhenStarted(viewModel.uiState) { state ->
             when (state.outerViewState) {
                 PageViewState.CONTENT -> {
-                    MultiStateUtils.toContent(binding.msv)
+                    MultiStateHelper.toContent(binding.msv)
                     val coin = state.coinInfo
                     if (coin != null) {
-                        binding.abc.titleView.text = coin.username
+                        binding.tvTitle.text = coin.username
                         binding.tvUserName.text = coin.username
-                        binding.tvUserId.text = coin.userId.toString()
-                        binding.tvUserCoin.text = coin.coinCount.toString()
-                        binding.tvUserRanking.text = coin.rank
-                        if (headerImagesBoundUserId != coin.userId) {
-                            headerImagesBoundUserId = coin.userId
-                            ImageLoader.userIcon(binding.civUserIcon, "")
-                            ImageLoader.userBlur(binding.ivBlur, "")
+                        binding.tvUserId.text = if (coin.level > 0) {
+                            getString(R.string.mine_user_subtitle_fmt, coin.userId, coin.level)
+                        } else {
+                            getString(R.string.mine_user_id_fmt, coin.userId)
                         }
+                        binding.tvUserCoin.text = numberFormat.format(coin.coinCount)
+                        binding.tvUserRanking.text = coin.rank.takeIf { it.isNotBlank() }?.let { "#$it" }
+                            ?: getString(R.string.mine_stat_empty)
                     }
+                    binding.tvUserShares.text = state.totalArticleCount.toString()
+                    binding.tvSectionCount.text = getString(
+                        R.string.userpage_section_count_fmt,
+                        state.totalArticleCount,
+                    )
                     binding.msvList.isVisible = true
                     adapter.submitArticles(state.items, state.collecting)
-                    val hasItems = state.items.isNotEmpty()
-                    binding.srl.setEnableLoadMore(hasItems)
-                    if (binding.srl.currentSnapshot().isFullyIdle) {
-                        binding.srl.setNoMoreData(hasItems && !state.hasMore)
-                    }
+                    binding.srl.syncLoadMoreState(
+                        hasItems = state.items.isNotEmpty(),
+                        hasMore = state.hasMore,
+                    )
                     when (state.listViewState) {
-                        PageViewState.CONTENT -> MultiStateUtils.toContent(binding.msvList)
-                        else -> MultiStateUtils.toEmpty(binding.msvList)
+                        PageViewState.CONTENT -> MultiStateHelper.toContent(binding.msvList)
+                        else -> MultiStateHelper.toEmpty(binding.msvList)
                     }
                 }
 
                 PageViewState.LOADING -> {
                     binding.msvList.isVisible = false
-                    MultiStateUtils.toLoading(binding.msv)
+                    MultiStateHelper.toLoading(binding.msv)
                 }
 
                 PageViewState.ERROR,
                 PageViewState.EMPTY,
                 -> {
                     binding.msvList.isVisible = false
-                    MultiStateUtils.toError(binding.msv, force = true)
+                    MultiStateHelper.toError(binding.msv, force = true)
                 }
             }
         }
@@ -197,10 +144,9 @@ class UserPageActivity :
         super.onNewIntent(intent)
         setIntent(intent)
         val newUserId = resolveUserIdFromIntent(intent, fallback = currentUserId)
-        binding.abc.rightView.isVisible = newUserId >= 0
+        binding.btnWatchword.isVisible = newUserId >= 0
         if (currentUserId != newUserId) {
             currentUserId = newUserId
-            headerImagesBoundUserId = -1
             viewModel.loadUser(newUserId)
         }
     }
@@ -228,10 +174,10 @@ class UserPageActivity :
             salt = salt.substring(cut)
         }
         encoded.append(salt)
-        val content = ResUtils.getString(R.string.your_friend_has_shared_a_mystery_user_with_you)
+        val content = getString(R.string.your_friend_has_shared_a_mystery_user_with_you)
         val key = appContainer.passcodeParser.format(PasscodeType.USER_PROFILE, encoded.toString())
         val text = String.format(content, key)
-        LogUtils.d("UserPageActivity", text)
+        AppLogger.d(text, "UserPageActivity")
         copyText(text)
         ToastMaker.showShort(getString(R.string.copied))
     }

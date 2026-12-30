@@ -10,8 +10,8 @@ import per.goweii.wanandroid.domain.passcode.PasscodeConfig
 import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 import per.goweii.wanandroid.domain.passcode.PasscodeExecutor
 import per.goweii.wanandroid.domain.passcode.PasscodeParser
-import per.goweii.wanandroid.core.util.ClipboardTextReader
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.core.ext.readClipboardPrimaryText
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.DeveloperApi
 import per.goweii.wanandroid.data.remote.api.PoetryApi
 import per.goweii.wanandroid.data.remote.api.TrendingApi
@@ -26,13 +26,11 @@ import per.goweii.wanandroid.data.repository.MessageRepository
 import per.goweii.wanandroid.data.repository.MineRepository
 import per.goweii.wanandroid.data.repository.NavigationRepository
 import per.goweii.wanandroid.data.repository.PoetryRepository
-import per.goweii.wanandroid.data.repository.ProjectRepository
 import per.goweii.wanandroid.data.repository.ReadLaterRepository
 import per.goweii.wanandroid.data.repository.ReadRecordRepository
 import per.goweii.wanandroid.data.repository.SearchRepository
 import per.goweii.wanandroid.data.repository.TutorialRepository
 import per.goweii.wanandroid.data.repository.UserPageRepository
-import per.goweii.wanandroid.data.repository.WxArticleRepository
 import per.goweii.wanandroid.core.download.ApkDownloader
 import per.goweii.wanandroid.core.network.NetworkConfig
 import per.goweii.wanandroid.core.network.NetworkMonitor
@@ -65,10 +63,10 @@ class AppContainer(
             .initializeComponent(NetworkInitializer::class.java)
     }
 
-    val wanApi: WanApi get() = ApiManager.wanApi
-    val poetryApi: PoetryApi get() = ApiManager.poetryApi
-    val trendingApi: TrendingApi get() = ApiManager.trendingApi
-    val developerApi: DeveloperApi get() = ApiManager.developerApi
+    val wanApi: WanApi get() = ApiRegistry.wanApi
+    val poetryApi: PoetryApi get() = ApiRegistry.poetryApi
+    val trendingApi: TrendingApi get() = ApiRegistry.trendingApi
+    val developerApi: DeveloperApi get() = ApiRegistry.developerApi
 
     val authManager: AuthManager by lazy {
         retrofitClient
@@ -100,13 +98,16 @@ class AppContainer(
 
     val copiedTextProcessor: CopiedTextProcessor by lazy {
         CopiedTextProcessor(
-            readClipboardText = { ClipboardTextReader.readPrimaryText() },
+            readClipboardText = { readClipboardPrimaryText() },
             parsePasscode = passcodeParser::parse,
         )
     }
 
     val articleRepository: ArticleRepository by lazy {
-        ArticleRepository(wanApi = wanApi)
+        ArticleRepository(
+            wanApi = wanApi,
+            onAuthExpired = authManager::handleAuthExpired,
+        )
     }
 
     val homeRepository: HomeRepository by lazy {
@@ -118,7 +119,11 @@ class AppContainer(
     }
 
     val collectionRepository: CollectionRepository by lazy {
-        CollectionRepository(authManager = authManager, wanApi = wanApi)
+        CollectionRepository(
+            authManager = authManager,
+            wanApi = wanApi,
+            articleRepository = articleRepository,
+        )
     }
 
     val messageRepository: MessageRepository by lazy {
@@ -135,14 +140,6 @@ class AppContainer(
 
     val navigationRepository: NavigationRepository by lazy {
         NavigationRepository(wanApi = wanApi)
-    }
-
-    val wxArticleRepository: WxArticleRepository by lazy {
-        WxArticleRepository(wanApi = wanApi)
-    }
-
-    val projectRepository: ProjectRepository by lazy {
-        ProjectRepository(wanApi = wanApi)
     }
 
     val knowledgeRepository: KnowledgeRepository by lazy {

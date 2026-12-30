@@ -1,8 +1,12 @@
 package per.goweii.wanandroid.feature.login.activity
 
-import android.app.Activity
-import android.content.Context
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.ContextWrapper
+import android.content.Context
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
@@ -10,15 +14,12 @@ import kotlinx.coroutines.launch
 import per.goweii.wanandroid.core.auth.BiometricAuthException
 import per.goweii.wanandroid.core.auth.BiometricFailureReason
 import per.goweii.wanandroid.core.auth.BiometricPromptConfig
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.core.ext.findActivity
 import per.goweii.wanandroid.core.result.AppResult
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityQuickLoginBinding
 
 /**
- * 生物识别快捷登录透明过渡页：直接复用 [per.goweii.wanandroid.core.auth.AuthManager.loginWithBiometric]，
+ * 生物识别快捷登录透明过渡页（M3 `AppTheme.M3.Router`）：直接复用 [per.goweii.wanandroid.core.auth.AuthManager.loginWithBiometric]，
  * 认证失败或用户取消时按需平滑降级至密码登录页。
  */
 class QuickLoginActivity :
@@ -88,7 +89,7 @@ class QuickLoginActivity :
 
         @JvmStatic
         fun startForUse(context: Context, startPasswordLoginOnFail: Boolean) {
-            val activity = findActivity(context)
+            val activity = context.findActivity()
             context.startActivity(
                 Intent(context, QuickLoginActivity::class.java).apply {
                     putExtra(PARAMS_START_PASSWORD_LOGIN_ON_FAIL, startPasswordLoginOnFail)
@@ -99,15 +100,6 @@ class QuickLoginActivity :
             )
             @Suppress("DEPRECATION")
             activity?.overridePendingTransition(0, 0)
-        }
-
-        private fun findActivity(context: Context): Activity? {
-            var current: Context? = context
-            while (current is ContextWrapper) {
-                if (current is Activity) return current
-                current = current.baseContext
-            }
-            return null
         }
     }
 }

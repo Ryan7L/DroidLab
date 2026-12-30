@@ -1,10 +1,11 @@
 package per.goweii.wanandroid.ui.widget
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
 import android.widget.FrameLayout
+import androidx.core.content.withStyledAttributes
 import kotlin.math.min
+import per.goweii.wanandroid.R
 
 /**
  * 支持 `android:maxWidth` 与 `android:maxHeight` 尺寸上限约束的轻量 [FrameLayout]
@@ -34,14 +35,16 @@ class MaxSizeFrameLayout @JvmOverloads constructor(
 
     init {
         if (attrs != null) {
-            @SuppressLint("ResourceType")
-            val ta = context.obtainStyledAttributes(
-                attrs,
-                intArrayOf(android.R.attr.maxWidth, android.R.attr.maxHeight),
-            )
-            maxWidth = ta.getDimensionPixelSize(0, Int.MAX_VALUE)
-            maxHeight = ta.getDimensionPixelSize(1, Int.MAX_VALUE)
-            ta.recycle()
+            context.withStyledAttributes(attrs, R.styleable.MaxSizeFrameLayout) {
+                maxWidth = getDimensionPixelSize(
+                    R.styleable.MaxSizeFrameLayout_android_maxWidth,
+                    Int.MAX_VALUE,
+                )
+                maxHeight = getDimensionPixelSize(
+                    R.styleable.MaxSizeFrameLayout_android_maxHeight,
+                    Int.MAX_VALUE,
+                )
+            }
         }
     }
 

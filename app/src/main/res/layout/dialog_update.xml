@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_marginStart="24dp"
+    android:layout_marginEnd="24dp"
+    android:maxWidth="340dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_dialog_surface_28"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="20dp">
+
+        <!-- 顶部升级箭头图标 + 版本标题与渠道副标题 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_mine_quick_icon">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_go_top"
+                    app:tint="?attr/colorOnPrimaryContainer" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_dialog_update_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/dialog_update_title"
+                    android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold"
+                    tools:text="发现新版本 v2.0.0" />
+
+                <TextView
+                    android:id="@+id/tv_dialog_update_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/update_type_stable"
+                    android:textAppearance="@style/TextAppearance.DroidLab.LabelMedium"
+                    android:textColor="?attr/colorPrimary"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 更新日志直接排版，保持清晰呼吸感 -->
+        <per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:maxHeight="180dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <TextView
+                    android:id="@+id/tv_dialog_update_description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:lineSpacingExtra="6dp"
+                    android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="1. 全新 Material 3 设计语言与日夜模式\n2. 支持 5 套主题皮肤实时切换与纯矢量图标\n3. 优化文章阅读器排版与收藏网址同步速度" />
+            </ScrollView>
+        </per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout>
+
+        <!-- 当前版本 / 发布日期对比信息条 -->
+        <LinearLayout
+            android:id="@+id/ll_version_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_surface_low_radius_16"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/tv_dialog_update_current_version"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="当前版本：v1.9.4" />
+
+            <TextView
+                android:id="@+id/tv_dialog_update_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="发布日期：2026-12-25" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tv_dialog_update_no"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="80dp"
+                android:text="@string/dialog_update_no"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tv_dialog_update_yes"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="96dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="@string/dialog_update_yes"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                app:cornerRadius="22dp" />
+        </LinearLayout>
+    </LinearLayout>
+</per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout>

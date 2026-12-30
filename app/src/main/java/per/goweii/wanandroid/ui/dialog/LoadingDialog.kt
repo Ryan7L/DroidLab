@@ -2,12 +2,13 @@ package per.goweii.wanandroid.ui.dialog
 
 import android.content.Context
 import android.os.Bundle
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.databinding.BasicUiDialogLoadingBinding
+import per.goweii.wanandroid.databinding.DialogLoadingBinding
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
+import per.goweii.wanandroid.ui.motion.UiMotion
 
 /**
- * 引用计数 Loading 弹窗（底层基于 [LoadingDialogFragment]）。
+ * 引用计数 Loading 弹窗（M3 24dp 浮层卡片 + CircularProgressIndicator）。
  */
 class LoadingDialog private constructor(
     private val context: Context,
@@ -40,10 +41,10 @@ class LoadingDialog private constructor(
     }
 
     class LoadingDialogFragment :
-        BaseBindingDialogFragment<BasicUiDialogLoadingBinding>(BasicUiDialogLoadingBinding::inflate) {
+        BaseBindingDialogFragment<DialogLoadingBinding>(DialogLoadingBinding::inflate) {
 
-        override val centerInWindow: Boolean = true
-        override val dimAmount: Float = 0f
+            override val centerInWindow: Boolean = true
+        override val dimAmount: Float = 0.2f
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
@@ -51,21 +52,28 @@ class LoadingDialog private constructor(
         }
 
         override fun initView(savedInstanceState: Bundle?) {
-            binding.root.scaleX = 0.85f
-            binding.root.scaleY = 0.85f
+            val motion = UiMotion(binding.root.context)
+            if (!motion.enabled) return
+            binding.root.scaleX = 0.88f
+            binding.root.scaleY = 0.88f
             binding.root.alpha = 0f
             binding.root.animate()
                 .scaleX(1f)
                 .scaleY(1f)
                 .alpha(1f)
-                .setDuration(ANIM_DURATION)
+                .setDuration(motion.short)
+                .setInterpolator(motion.enter)
                 .start()
+        }
+
+        override fun onDestroyView() {
+            binding.root.animate().cancel()
+            super.onDestroyView()
         }
     }
 
     companion object {
         private const val TAG = "LoadingDialogFragment"
-        private const val ANIM_DURATION = 200L
 
         @JvmStatic
         fun with(context: Context): LoadingDialog = LoadingDialog(context)

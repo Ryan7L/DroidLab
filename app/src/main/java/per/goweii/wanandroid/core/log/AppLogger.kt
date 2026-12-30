@@ -93,6 +93,8 @@ object AppLogger {
         return File(baseDir, LOG_DIR_NAME)
     }
 
+    @JvmStatic
+    @JvmOverloads
     fun v(message: String, tag: String? = null) {
         if (!initialized.get() || !isDebugEnabled) return
         resolveTaggedLogger(tag)?.v(message) ?: XLog.v(message)
@@ -105,6 +107,8 @@ object AppLogger {
         }
     }
 
+    @JvmStatic
+    @JvmOverloads
     fun d(message: String, tag: String? = null) {
         if (!initialized.get() || !isDebugEnabled) return
         resolveTaggedLogger(tag)?.d(message) ?: XLog.d(message)
@@ -117,6 +121,8 @@ object AppLogger {
         }
     }
 
+    @JvmStatic
+    @JvmOverloads
     fun i(message: String, tag: String? = null) {
         if (!initialized.get() || !isDebugEnabled) return
         resolveTaggedLogger(tag)?.i(message) ?: XLog.i(message)
@@ -130,6 +136,8 @@ object AppLogger {
     }
 
     /** 输出警告日志（Release 模式下同样生效）。 */
+    @JvmStatic
+    @JvmOverloads
     fun w(message: String, throwable: Throwable? = null, tag: String? = null) {
         if (!initialized.get()) return
         val taggedLogger = resolveTaggedLogger(tag)
@@ -142,6 +150,8 @@ object AppLogger {
     }
 
     /** 输出错误日志（Release 模式下同样生效）。 */
+    @JvmStatic
+    @JvmOverloads
     fun e(message: String, throwable: Throwable? = null, tag: String? = null) {
         if (!initialized.get()) return
         val taggedLogger = resolveTaggedLogger(tag)

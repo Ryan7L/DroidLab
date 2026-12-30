@@ -12,7 +12,6 @@ import com.scwang.smart.refresh.layout.api.RefreshHeader
 import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.util.ResUtils
 import per.goweii.wanandroid.databinding.FragmentHomeBinding
 import per.goweii.wanandroid.feature.book.fragment.BookFragment
 import per.goweii.wanandroid.feature.main.utils.BottomDrawerViewOutlineProvider
@@ -22,8 +21,7 @@ import per.goweii.wanandroid.ui.widget.refresh.ShiciRefreshHeader
 /**
  * 首页二楼（教程抽屉）：下拉触发、拖动跟随、开合回调与返回键处理。
  *
- * 原 HomeFragment.initSecondFloor 的监听体迁入；只持有 Fragment、binding 与宿主回调，
- * 不进入 ViewModel 或全局单例。手势/动画常数与调用顺序与原实现一致。
+ * 完整保留原版二楼手势、触觉反馈、抽屉圆角过渡与返回键拦截逻辑，适配 [FragmentHomeBinding]。
  */
 class HomeSecondFloorDelegate(
     private val fragment: Fragment,
@@ -41,19 +39,19 @@ class HomeSecondFloorDelegate(
     fun setup() {
         val hostActivity = fragment.activity ?: return
         val shiciRefreshHeader = binding.srl.getRefreshHeader() as? ShiciRefreshHeader
-        shiciRefreshHeader?.setColor(hostActivity.themeColor(R.attr.colorHeaderContent))
+        // 下拉默认露出 M3 浅/深色表面背景，诗词刷新头使用 colorOnSurfaceVariant 确保日夜模式均清晰可读。
+        shiciRefreshHeader?.setColor(
+            binding.srl.themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant),
+        )
 
         val existingBook = fragment.childFragmentManager.findFragmentByTag(BookFragment::class.java.name) as? BookFragment
-        bookFragment = if (existingBook == null) {
-            BookFragment().also { created ->
+        bookFragment = existingBook
+            ?: BookFragment().also { created ->
                 fragment.childFragmentManager.beginTransaction()
                     .add(R.id.fl_dl_second_floor, created, BookFragment::class.java.name)
                     .hide(created)
                     .commitAllowingStateLoss()
             }
-        } else {
-            existingBook
-        }
 
         val backCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -64,8 +62,8 @@ class HomeSecondFloorDelegate(
         hostActivity.onBackPressedDispatcher.addCallback(fragment.viewLifecycleOwner, backCallback)
 
         binding.flDlSecondFloor.setPadding(0, 0, 0, binding.dl.getCloseHeight())
-        binding.ivSecondFloorBackground.setAutoMoveDuration(20_000)
-        binding.ivSecondFloorBackground.setSmoothMoveAnimDuration(0)
+        binding.ivSecondFloorBackground.autoMoveDuration = 20_000
+        binding.ivSecondFloorBackground.smoothMoveAnimDuration = 0
         binding.ivSecondFloorBackground.setCropScale(1.3f)
         binding.ivSecondFloorBackground.setCropType(CropImageView.CropType.CENTER)
         binding.vDlContentMask.setOnClickListener {
@@ -103,7 +101,7 @@ class HomeSecondFloorDelegate(
         }
         binding.dl.onDragEnd { }
 
-        val outlineProvider = BottomDrawerViewOutlineProvider(ResUtils.getDimens(R.dimen.round_radius))
+        val outlineProvider = BottomDrawerViewOutlineProvider(fragment.resources.getDimension(R.dimen.round_radius))
         outlineProvider.setToView(binding.flDlContent)
         binding.dl.onDragging { f ->
             onTranslateBottomBar(f)
@@ -194,7 +192,6 @@ class HomeSecondFloorDelegate(
                 }
                 binding.srl.closeHeaderOrFooter()
                 binding.srl.finishRefresh()
-                // 扩大可用高度后再启动动画，拖动距离以新的抽屉高度为准。
                 enteringSecondFloor = true
                 onSecondFloorExpandedChanged(true)
                 binding.dl.doOnNextLayout {
@@ -214,12 +211,12 @@ class HomeSecondFloorDelegate(
         })
     }
 
-    /** onStop / CloseSecondFloor 时取消“进入二楼”的挂起状态（原 enteringSecondFloor = false）。 */
+    /** `onStop` / `CloseSecondFloor` 时取消“进入二楼”的挂起状态。 */
     fun resetEntering() {
         enteringSecondFloor = false
     }
 
-    /** 视图销毁时取消动画并释放状态（原 onDestroyView 中的 enteringSecondFloor / abcAnim）。 */
+    /** 视图销毁时取消动画并释放状态。 */
     fun release() {
         enteringSecondFloor = false
         abcAnim?.cancel()

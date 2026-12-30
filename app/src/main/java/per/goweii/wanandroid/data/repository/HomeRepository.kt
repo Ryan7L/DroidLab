@@ -5,7 +5,7 @@ import per.goweii.wanandroid.core.network.error.ApiException
 import per.goweii.wanandroid.core.network.error.runNetworkCall
 import per.goweii.wanandroid.data.mapper.toBannerModels
 import per.goweii.wanandroid.data.mapper.toDomain
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.DeveloperApi
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
@@ -18,8 +18,8 @@ import kotlinx.coroutines.coroutineScope
  * 首页数据仓库：提供双源合并轮播图（Developer 推荐 + WanAndroid 官方）、置顶文章、首页文章分页及收藏状态切换。
  */
 class HomeRepository(
-    private val wanApi: WanApi = ApiManager.wanApi,
-    private val developerApi: DeveloperApi = ApiManager.developerApi,
+    private val wanApi: WanApi = ApiRegistry.wanApi,
+    private val developerApi: DeveloperApi = ApiRegistry.developerApi,
     private val articleRepository: ArticleRepository = ArticleRepository(wanApi),
 ) {
 

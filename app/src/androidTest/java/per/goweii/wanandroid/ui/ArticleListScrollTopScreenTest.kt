@@ -1,8 +1,8 @@
 package per.goweii.wanandroid.ui
 
 import android.content.Context
-import android.view.View
 import android.view.ViewGroup
+import android.view.View
 import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -28,75 +28,18 @@ import per.goweii.wanandroid.data.remote.dto.wan.PageDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.KnowledgeRepository
-import per.goweii.wanandroid.data.repository.ProjectRepository
 import per.goweii.wanandroid.feature.knowledge.fragment.KnowledgeArticleFragment
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleHostViewModel
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleViewModel
-import per.goweii.wanandroid.feature.project.fragment.ProjectArticleFragment
-import per.goweii.wanandroid.feature.project.fragment.ProjectFragment
-import per.goweii.wanandroid.feature.project.viewmodel.ProjectArticleViewModel
-import per.goweii.wanandroid.feature.project.viewmodel.ProjectViewModel
 import per.goweii.wanandroid.ui.state.MultiStateView
 import per.goweii.wanandroid.ui.state.MultiStateView.ViewState
 import per.goweii.wanandroid.ui.widget.refresh.launchTestMain
 import java.lang.reflect.Proxy
 
 /**
- * 第二轮 A0：父容器发起的回顶。
- *
- * 与 [ArticleListScreenTest] 的两行数据、四态截图无关：本用例单独使用足够滚动三屏的数据，
- * 通过真正的 [ProjectFragment] 父 Fragment 与 Activity 作用域 [KnowledgeArticleHostViewModel] 发起回顶。
+ * 第二轮 A0：父容器发起的回顶（通过 Activity 作用域 [KnowledgeArticleHostViewModel] 发起回顶）。
  */
 class ArticleListScrollTopScreenTest {
-    @Test
-    fun projectCategoryScrollTopFromProjectFragmentHost() = runBlocking {
-        val activity = launchTestMain()
-        withContext(Dispatchers.Main) {
-            try {
-                val host = FrameLayout(activity).apply { id = View.generateViewId() }
-                activity.addContentView(host, FrameLayout.LayoutParams(-1, -1))
-                val api = longListApi()
-                val bus = FlowEventBus<AppEvent>()
-                val repository = ProjectRepository(api)
-                val articles = ArticleRepository(api, bus)
-
-                val parent = ProjectFragment()
-                val manager = activity.supportFragmentManager
-                manager.beginTransaction().add(host.id, parent)
-                    .setMaxLifecycle(parent, Lifecycle.State.CREATED).commitNow()
-                val parentViewModel = ViewModelProvider(
-                    parent,
-                    viewModelFactory { ProjectViewModel(repository) },
-                )[ProjectViewModel::class.java]
-                manager.beginTransaction()
-                    .setMaxLifecycle(parent, Lifecycle.State.RESUMED).commitNow()
-
-                // 子 FragmentManager 只会到父 Fragment 的视图里找容器。把占满高度的 ViewPager 隐藏后，
-                // 新容器才能在父页面根 LinearLayout 中获得大于 0 的高度。
-                val parentRoot = parent.requireView() as ViewGroup
-                (parent.requireView().findViewById<View>(R.id.vp).parent as View).visibility = View.GONE
-                val container = FrameLayout(activity).apply { id = View.generateViewId() }
-                parentRoot.addView(container, android.widget.LinearLayout.LayoutParams(-1, -1))
-                val child = ProjectArticleFragment.create(CHAPTER_ID, TAB_POSITION)
-                val childManager = parent.childFragmentManager
-                childManager.beginTransaction().add(container.id, child)
-                    .setMaxLifecycle(child, Lifecycle.State.CREATED).commitNow()
-                ViewModelProvider(
-                    child,
-                    viewModelFactory { ProjectArticleViewModel(CHAPTER_ID, repository, articles, bus) },
-                )[ProjectArticleViewModel::class.java]
-                childManager.beginTransaction()
-                    .setMaxLifecycle(child, Lifecycle.State.RESUMED).commitNow()
-
-                verifyLongListScrollTop(child) { position -> parentViewModel.requestScrollTop(position) }
-                assertTrue(parent.isResumed)
-                manager.beginTransaction().remove(parent).commitNow()
-            } finally {
-                activity.finish()
-            }
-        }
-    }
-
     @Test
     fun knowledgeArticleScrollTopFromActivityScopedHostViewModel() = runBlocking {
         val activity = launchTestMain()

@@ -1,39 +1,34 @@
 package per.goweii.wanandroid.feature.reader.preview
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
-import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.drawable.DrawableCompat
-import androidx.core.view.MenuItemCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.doOnPreDraw
-import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.databinding.ActivityCodePreviewBinding
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.motion.FilterChipMotion
+import per.goweii.wanandroid.ui.motion.UiMotion
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import kotlin.math.roundToInt
 
 /**
- * 代码全屏预览页：
- * 支持左侧行号、轻量语法着色、横向滚动/自动换行切换、字号步进（11~22sp）与一键复制。
+ * 代码全屏 M3 预览页（跟随系统日/夜模式）：
+ * - 顶栏双行工具条：关闭、文件名/元信息、主色「复制代码」胶囊 + 自动换行切换、A-/A+ 字号调节、语言徽章；
+ * - 取消底部 Dock，释放全屏代码阅读空间，支持左侧行号同步对齐与轻语法着色。
  */
-class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(ActivityCodePreviewBinding::inflate) {
+class CodePreviewActivity :
+    BaseBindingActivity<ActivityCodePreviewBinding>(ActivityCodePreviewBinding::inflate) {
 
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
@@ -42,21 +37,17 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
     private var lineCount: Int = 1
     private var isWordWrap: Boolean = false
     private var fontSizeSp: Int = DEFAULT_FONT_SIZE_SP
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val surfaceBg = themeColor(com.google.android.material.R.attr.colorSurface)
-        val isLightSurface = ColorUtils.calculateLuminance(surfaceBg) > 0.5
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = isLightSurface
-            isAppearanceLightNavigationBars = isLightSurface
+    private val motion by lazy { UiMotion(this) }
+    private val wrapMotion by lazy { FilterChipMotion(binding.btnWordWrap) }
+    private val resetCopyButtonRunnable = Runnable {
+        if (!isFinishing && !isDestroyed) {
+            binding.btnCopyAll.setText(R.string.code_copy_btn)
+            binding.btnCopyAll.setBackgroundResource(R.drawable.bg_btn_filled_pill)
         }
     }
 
     override fun applyInsets() {
-        binding.appBar.applySystemBarsPadding(left = true, top = true, right = true)
-        binding.llCodeBody.applySystemBarsPadding(left = true, right = true)
-        binding.llBottomDock.applySystemBarsPadding(left = true, right = true, bottom = true)
+        binding.scrollCodeVertical.applySystemBarsPadding(left = true, right = true, bottom = true)
     }
 
     override fun initView(savedInstanceState: Bundle?) {
@@ -80,15 +71,14 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
         lineCount = rawCode.count { it == '\n' } + 1
 
         setupHeader(payload)
-        setupToolbar()
-        setupBottomDock()
-        setupBackHandling()
+        setupControls()
         applyFontSize()
         renderCode()
         applyWrapMode()
     }
 
     override fun onDestroy() {
+        binding.btnCopyAll.removeCallbacks(resetCopyButtonRunnable)
         if (isFinishing && payloadKey != INVALID_KEY) {
             ReaderPreviewPayloadStore.removeCode(payloadKey)
         }
@@ -99,55 +89,20 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
         val displayLanguage = formatLanguageName(payload.language)
         val fileTitle = inferFileTitle(payload.language, payload.sectionTitle)
         binding.tvCodeFilename.text = fileTitle
-
-        val sectionHint = payload.sectionTitle?.takeIf { it.isNotBlank() && it != fileTitle }
-        binding.tvCodeMeta.text = if (sectionHint != null) {
-            getString(R.string.code_preview_meta_with_hint_format, displayLanguage, lineCount, sectionHint)
-        } else {
-            getString(R.string.code_preview_meta_format, displayLanguage, lineCount)
-        }
+        binding.tvLanguageBadge.text = displayLanguage
 
         val articleTitle = payload.articleTitle?.trim().orEmpty()
-        if (articleTitle.isNotEmpty()) {
-            binding.tvArticleSource.isVisible = true
-            binding.tvArticleSource.text = getString(R.string.code_preview_source_format, articleTitle)
+        binding.tvCodeMeta.text = if (articleTitle.isNotEmpty()) {
+            getString(R.string.code_meta_with_source_fmt, lineCount, articleTitle)
         } else {
-            binding.tvArticleSource.text = fileTitle
+            getString(R.string.code_meta_fmt, lineCount)
         }
     }
 
-    private fun setupToolbar() {
-        binding.toolbar.navigationIcon?.mutate()?.let { icon ->
-            DrawableCompat.setTint(icon, themeColor(R.attr.colorIconPrimary))
-            binding.toolbar.navigationIcon = icon
-        }
-        binding.toolbar.inflateMenu(R.menu.menu_code_preview)
-        binding.toolbar.menu.findItem(R.id.action_copy_code)?.let { copyItem ->
-            MenuItemCompat.setIconTintList(
-                copyItem,
-                ColorStateList.valueOf(themeColor(R.attr.colorIconPrimary)),
-            )
-        }
-        binding.toolbar.setNavigationOnClickListener { closeWithTransition() }
-        binding.toolbar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.action_toggle_wrap -> {
-                    toggleWrapMode()
-                    true
-                }
-
-                R.id.action_copy_code -> {
-                    copyCodeToClipboard()
-                    true
-                }
-
-                else -> false
-            }
-        }
-        binding.tvWrapModeBadge.setOnClickListener { toggleWrapMode() }
-    }
-
-    private fun setupBottomDock() {
+    private fun setupControls() {
+        binding.btnClose.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.btnCopyAll.setOnClickListener { copyCodeToClipboard() }
+        binding.btnWordWrap.setOnClickListener { toggleWrapMode() }
         binding.btnFontDecrease.setOnClickListener {
             if (fontSizeSp > MIN_FONT_SIZE_SP) {
                 fontSizeSp--
@@ -162,22 +117,9 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
                 syncLineNumbersAfterLayout()
             }
         }
-        binding.btnCopyAll.setOnClickListener { copyCodeToClipboard() }
-    }
-
-    private fun setupBackHandling() {
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() {
-                    closeWithTransition()
-                }
-            },
-        )
     }
 
     private fun renderCode() {
-        // 先展示基础行号与纯文本，避免大代码块首帧白屏；异步完成后替换为语法着色 Spannable
         binding.tvLineNumbers.text = buildSimpleLineNumbers(lineCount)
         if (rawCode.length <= SYNC_HIGHLIGHT_THRESHOLD) {
             binding.tvCodeContent.text = CodeSyntaxHighlighter.highlight(this, rawCode)
@@ -199,21 +141,8 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
         applyWrapMode()
     }
 
-    /** 切换横向滚动与自动换行布局，并在视口测量完成后同步左侧行号对齐。 */
     private fun applyWrapMode() {
-        binding.tvWrapModeBadge.setText(
-            if (isWordWrap) R.string.code_preview_mode_wrap else R.string.code_preview_mode_scroll,
-        )
-        val wrapMenuItem = binding.toolbar.menu.findItem(R.id.action_toggle_wrap)
-        if (wrapMenuItem != null) {
-            val tintColor = if (isWordWrap) {
-                themeColor(R.attr.colorIconBrand)
-            } else {
-                themeColor(R.attr.colorIconSecondary)
-            }
-            MenuItemCompat.setIconTintList(wrapMenuItem, ColorStateList.valueOf(tintColor))
-        }
-
+        wrapMotion.select(isWordWrap, motion.enabled)
         binding.scrollCodeHorizontal.doOnPreDraw {
             val viewportWidth = binding.scrollCodeHorizontal.width
             if (isWordWrap && viewportWidth > 0) {
@@ -238,7 +167,6 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
         }
     }
 
-    /** 同步调整行号栏与正文区字号及等比行高，保证双栏基线逐行对齐。 */
     private fun applyFontSize() {
         val lineHeightPx = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
@@ -253,24 +181,19 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
             binding.tvCodeContent.lineHeight = lineHeightPx
         }
 
-        binding.tvFontSize.text = getString(R.string.code_preview_font_size_format, fontSizeSp)
         binding.btnFontDecrease.isEnabled = fontSizeSp > MIN_FONT_SIZE_SP
         binding.btnFontDecrease.alpha = if (fontSizeSp > MIN_FONT_SIZE_SP) 1f else 0.38f
         binding.btnFontIncrease.isEnabled = fontSizeSp < MAX_FONT_SIZE_SP
         binding.btnFontIncrease.alpha = if (fontSizeSp < MAX_FONT_SIZE_SP) 1f else 0.38f
     }
 
-    /**
-     * 布局完成后同步左侧行号：
-     * 横向滚动模式直接输出 `1..N`；自动换行模式下按 TextView 实际视觉行数逐行生成，
-     * 仅逻辑新行输出行号、折行续行留空，保持行号与代码严格对齐。
-     */
     private fun syncLineNumbersAfterLayout() {
         if (!isWordWrap) {
             binding.tvLineNumbers.text = buildSimpleLineNumbers(lineCount)
             return
         }
         binding.tvCodeContent.doOnPreDraw {
+            if (!isWordWrap) return@doOnPreDraw
             val layout = binding.tvCodeContent.layout
             if (layout == null) {
                 binding.tvLineNumbers.text = buildSimpleLineNumbers(lineCount)
@@ -294,23 +217,17 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
     }
 
     private fun copyCodeToClipboard() {
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-        clipboard.setPrimaryClip(ClipData.newPlainText("code", rawCode))
+        copyText(rawCode)
+        binding.btnCopyAll.removeCallbacks(resetCopyButtonRunnable)
+        binding.btnCopyAll.setText(R.string.code_copied_btn)
+        binding.btnCopyAll.setBackgroundResource(R.drawable.bg_code_copied_pill)
+        binding.btnCopyAll.postDelayed(resetCopyButtonRunnable, COPIED_FEEDBACK_MS)
         ToastMaker.showShort(getString(R.string.reader_code_copied))
     }
 
-    private fun closeWithTransition() {
-        finish()
-        applyExitTransition()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun applyExitTransition() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, R.anim.preview_exit)
-        } else {
-            overridePendingTransition(0, R.anim.preview_exit)
-        }
+    override fun onStop() {
+        wrapMotion.settle()
+        super.onStop()
     }
 
     private fun buildSimpleLineNumbers(count: Int): String =
@@ -321,7 +238,6 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
             }
         }
 
-    /** 统一换行符为 LF 并去除末尾多余空行。 */
     private fun normalizeLineEndings(source: String): String =
         source.replace("\r\n", "\n").replace('\r', '\n').trimEnd('\n')
 
@@ -390,10 +306,10 @@ class CodePreviewActivity : BaseBindingActivity<ActivityCodePreviewBinding>(Acti
         private const val MIN_FONT_SIZE_SP = 11
         private const val MAX_FONT_SIZE_SP = 22
         private const val CODE_LINE_HEIGHT_MULTIPLIER = 1.54f
+        private const val COPIED_FEEDBACK_MS = 1_400L
         private const val SYNC_HIGHLIGHT_THRESHOLD = 4_000
         private const val INTENT_FALLBACK_MAX_LENGTH = 32_000
 
-        /** 构建代码全屏预览 Intent：优先走进程内缓存，短代码同步写入 Intent 兜底重建恢复。 */
         fun createIntent(
             context: Context,
             code: String,

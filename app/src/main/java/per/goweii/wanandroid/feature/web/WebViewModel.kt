@@ -132,6 +132,7 @@ class WebViewModel(
             it.copy(
                 pendingUrl = null,
                 isLoading = false,
+                loadProgress = 0,
             )
         }
     }
@@ -180,6 +181,8 @@ class WebViewModel(
                 currentTitle = nextTitle,
                 pendingUrl = null,
                 isLoading = true,
+                loadProgress = 12,
+                errorState = null,
             )
         }
         viewModelScope.launch {
@@ -217,6 +220,7 @@ class WebViewModel(
                 currentTitle = cleanTitle.ifEmpty { it.currentTitle },
                 pendingUrl = null,
                 isLoading = false,
+                loadProgress = 100,
             )
         }
         if (cleanTitle.isNotEmpty()) {
@@ -227,7 +231,12 @@ class WebViewModel(
     }
 
     fun onProgressChanged(progress: Int) {
-        _uiState.update { it.copy(isLoading = progress in 1..99) }
+        _uiState.update {
+            it.copy(
+                isLoading = progress in 1..99,
+                loadProgress = progress.coerceIn(0, 100),
+            )
+        }
     }
 
     fun onHistoryChanged(canGoBack: Boolean, canGoForward: Boolean) {
@@ -255,6 +264,41 @@ class WebViewModel(
             it.copy(
                 pendingUrl = null,
                 isLoading = false,
+                loadProgress = 0,
+            )
+        }
+    }
+
+    fun onPageLoadError(description: String, url: String) {
+        pendingNavigationSource = null
+        val targetUrl = url.trim().ifBlank { _uiState.value.currentUrl }
+        _uiState.update {
+            it.copy(
+                pendingUrl = null,
+                isLoading = false,
+                loadProgress = 0,
+                errorState = WebPageErrorState(
+                    statusCode = null,
+                    description = description.trim(),
+                    url = targetUrl,
+                ),
+            )
+        }
+    }
+
+    fun onHttpError(statusCode: Int, reasonPhrase: String, url: String) {
+        pendingNavigationSource = null
+        val targetUrl = url.trim().ifBlank { _uiState.value.currentUrl }
+        _uiState.update {
+            it.copy(
+                pendingUrl = null,
+                isLoading = false,
+                loadProgress = 0,
+                errorState = WebPageErrorState(
+                    statusCode = statusCode,
+                    description = reasonPhrase.trim(),
+                    url = targetUrl,
+                ),
             )
         }
     }

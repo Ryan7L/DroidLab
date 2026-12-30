@@ -1,112 +1,114 @@
 package per.goweii.wanandroid.core.util.bitmap
 
+import java.io.OutputStream
+import java.io.IOException
+import java.io.FileNotFoundException
+import android.text.TextUtils
 import android.content.ContentValues
-import android.content.Context
 import android.content.Intent
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.text.TextUtils
-import per.goweii.wanandroid.core.util.Utils
+import androidx.annotation.WorkerThread
+import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.core.util.file.CacheUtils
-import per.goweii.wanandroid.core.util.getFileUri
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
-import java.io.IOException
-import java.io.OutputStream
 
 /**
- * 位图保存/读取工具（原 `BitmapUtils.java` 的 Kotlin 化，保留 Java 静态调用兼容）。
+ * 位图保存/读取工具（统一在后台线程写入相册与共享缓存，避免主线程磁盘 IO 与残留脏记录）。
  */
 object BitmapUtils {
 
+    private const val SHARED_IMAGES_DIR = "shared_images"
+
+    @WorkerThread
     @Suppress("DEPRECATION")
     @JvmStatic
     fun saveGallery(bmp: Bitmap, picName: String): Boolean {
-        val contentValues = ContentValues()
-        contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, picName)
-        contentValues.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
+        val resolver = AppManager.app.contentResolver
+        val fileName = if (picName.endsWith(".jpg", ignoreCase = true) ||
+            picName.endsWith(".jpeg", ignoreCase = true)
+        ) {
+            picName
         } else {
-            val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-            val file = File(dir, picName)
-            contentValues.put(MediaStore.MediaColumns.DATA, file.path)
+            "$picName.jpg"
         }
-        val insertUri = Utils.getAppContext().contentResolver
-            .insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues) ?: return false
-        var outputStream: OutputStream? = null
-        return try {
-            val stream = Utils.getAppContext().contentResolver.openOutputStream(insertUri)
-            outputStream = stream
-            bmp.compress(Bitmap.CompressFormat.JPEG, 100, stream!!)
-            true
-        } catch (e: FileNotFoundException) {
-            false
-        } finally {
-            try {
-                outputStream?.close()
-            } catch (e: IOException) {
-                e.printStackTrace()
+        val contentValues = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            } else {
+                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+                if (!dir.exists()) dir.mkdirs()
+                put(MediaStore.MediaColumns.DATA, File(dir, fileName).path)
             }
+        }
+        val insertUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+            ?: return false
+        return try {
+            val compressed = resolver.openOutputStream(insertUri)?.use { stream ->
+                bmp.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+            } ?: false
+            if (!compressed) {
+                deleteQuietly(resolver, insertUri)
+                return false
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val publishValues = ContentValues().apply {
+                    put(MediaStore.Images.Media.IS_PENDING, 0)
+                }
+                val updated = resolver.update(insertUri, publishValues, null, null)
+                if (updated <= 0) {
+                    deleteQuietly(resolver, insertUri)
+                    return false
+                }
+            }
+            true
+        } catch (_: Exception) {
+            deleteQuietly(resolver, insertUri)
+            false
         }
     }
 
+    private fun deleteQuietly(resolver: android.content.ContentResolver, uri: Uri) {
+        try {
+            resolver.delete(uri, null, null)
+        } catch (_: Exception) {
+        }
+    }
+
+    @WorkerThread
     @JvmStatic
     fun saveBitmapToCache(bm: Bitmap): File? = saveBitmapToCache(bm, null)
 
+    @WorkerThread
     @JvmStatic
     fun saveBitmapToCache(bm: Bitmap, name: String?): File? {
-        var outStream: FileOutputStream? = null
+        val dir = File(CacheUtils.getCacheDir(), SHARED_IMAGES_DIR).apply { mkdirs() }
+        val fileName = if (name.isNullOrEmpty()) "${System.currentTimeMillis()}.jpg" else name
+        val target = File(dir, fileName)
         return try {
-            val dir = CacheUtils.getCacheDir()
-            val fileName = if (name.isNullOrEmpty()) "${System.currentTimeMillis()}.jpg" else name
-            val f = File(dir, fileName)
-            val stream = FileOutputStream(f)
-            outStream = stream
-            bm.compress(Bitmap.CompressFormat.JPEG, 100, stream)
-            stream.flush()
-            stream.close()
-            f
-        } catch (e: IOException) {
-            e.printStackTrace()
-            null
-        } finally {
-            try {
-                outStream?.close()
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    @JvmStatic
-    fun getImageContentUri(context: Context, path: String): Uri? {
-        context.contentResolver.query(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-            arrayOf(MediaStore.Images.Media._ID),
-            "${MediaStore.Images.Media.DATA}=? ",
-            arrayOf(path),
-            null,
-        ).use { cursor ->
-            if (cursor != null && cursor.moveToFirst()) {
-                val id = cursor.getInt(cursor.getColumnIndex(MediaStore.MediaColumns._ID))
-                val baseUri = Uri.parse("content://media/external/images/media")
-                return Uri.withAppendedPath(baseUri, "" + id)
-            } else {
-                return if (File(path).exists()) {
-                    val values = ContentValues()
-                    values.put(MediaStore.Images.Media.DATA, path)
-                    context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                } else {
-                    null
+            val compressed = FileOutputStream(target).use { stream ->
+                bm.compress(Bitmap.CompressFormat.JPEG, 100, stream).also {
+                    stream.flush()
                 }
             }
+            if (compressed && target.length() > 0L) {
+                target
+            } else {
+                target.delete()
+                null
+            }
+        } catch (_: Exception) {
+            target.delete()
+            null
         }
     }
 
@@ -114,15 +116,11 @@ object BitmapUtils {
     @JvmStatic
     fun getBitmapFromUri(context: Context, uri: Uri): Bitmap? {
         return try {
-            val parcelFileDescriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: return null
-            val fileDescriptor = parcelFileDescriptor.fileDescriptor
-            val image = BitmapFactory.decodeFileDescriptor(fileDescriptor)
-            parcelFileDescriptor.close()
-            image
-        } catch (e: Exception) {
-            e.printStackTrace()
+            context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor)
+            }
+        } catch (_: Exception) {
             null
         }
     }
-
 }

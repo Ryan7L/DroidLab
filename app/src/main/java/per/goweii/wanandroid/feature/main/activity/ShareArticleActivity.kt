@@ -1,34 +1,37 @@
 package per.goweii.wanandroid.feature.main.activity
 
+import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.dialog.LoadingDialog
+import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
+import android.text.Editable
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
 import androidx.activity.viewModels
 import androidx.core.net.toUri
+import androidx.core.widget.doAfterTextChanged
 import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.auth.LoginGate
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
-import per.goweii.wanandroid.ui.dialog.LoadingDialog
-import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.util.InputMethodUtils
-import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.util.listener.SimpleTextWatcher
+import per.goweii.wanandroid.core.ext.hideSoftInput
 import per.goweii.wanandroid.databinding.ActivityShareArticleBinding
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleUiEvent
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleViewModel
-import per.goweii.wanandroid.core.router.UrlOpenUtils
-import per.goweii.wanandroid.core.auth.UserUtils
+import per.goweii.wanandroid.ui.motion.bindInputMotion
+import per.goweii.wanandroid.ui.widget.MotionActionButton
 
 /**
- * 分享文章到广场页（Kotlin + MVVM + `:web-core` [WebPageHost] 自动抓取链接标题）。
+ * 分享文章到广场页（M3 视觉重构版：OutlinedBox 输入框 + 自动抓取网页标题 + 52dp Pill 发布按钮）。
  */
 class ShareArticleActivity :
     BaseBindingActivity<ActivityShareArticleBinding>(ActivityShareArticleBinding::inflate) {
@@ -38,33 +41,39 @@ class ShareArticleActivity :
     }
 
     private var webPageHost: WebPageHost? = null
-    private var loadingDialog: LoadingDialog? = null
 
     override fun applyInsets() {
         EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
     }
 
     override fun initView(savedInstanceState: Bundle?) {
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.tvOpen.setOnClickListener {
-            UrlOpenUtils.with(binding.etLink.text.toString())
-                .title(binding.etTitle.text.toString())
+            UrlOpener.with(binding.etLink.text?.toString().orEmpty())
+                .title(binding.etTitle.text?.toString().orEmpty())
                 .open(this)
         }
         binding.tvRefresh.setOnClickListener {
-            refreshTitle(binding.etLink.text.toString())
+            refreshTitle(binding.etLink.text?.toString())
         }
+        val titleMotion = binding.tilTitle.bindInputMotion(this)
+        val linkMotion = binding.tilLink.bindInputMotion(this)
         binding.tvShare.setOnClickListener {
-            val title = binding.etTitle.text.toString()
+            val title = binding.etTitle.text?.toString().orEmpty()
             if (title.isEmpty()) {
                 binding.etTitle.requestFocus()
+                binding.tilTitle.error = getString(R.string.share_title_required)
+                titleMotion.invalid()
                 return@setOnClickListener
             }
-            val link = binding.etLink.text.toString()
+            val link = binding.etLink.text?.toString().orEmpty()
             if (link.isEmpty()) {
                 binding.etLink.requestFocus()
+                binding.tilLink.error = getString(R.string.please_enter_the_url)
+                linkMotion.invalid()
                 return@setOnClickListener
             }
-            InputMethodUtils.hide(binding.etLink)
+            binding.etLink.hideSoftInput()
             viewModel.shareArticle(title, link)
         }
 
@@ -78,36 +87,45 @@ class ShareArticleActivity :
         } else {
             resetTitle(title)
         }
-        binding.etLink.addTextChangedListener(object : SimpleTextWatcher() {
-            override fun afterTextChanged(s: Editable) {
-                refreshTitle(s.toString())
-            }
-        })
+        val sharerName = appContainer.authManager.currentUser
+            ?.let { it.nickname.ifBlank { it.publicName }.ifBlank { it.username } }
+            ?.takeIf { it.isNotBlank() }
+            ?: "DroidLab"
+        binding.tvPreviewMeta.text = getString(R.string.share_preview_meta_fmt, sharerName)
+        updatePreviewTitle(binding.etTitle.text?.toString().orEmpty())
+
+        binding.etTitle.doAfterTextChanged { s ->
+            val text = s?.toString().orEmpty()
+            if (text.isNotEmpty()) binding.tilTitle.error = null
+            updatePreviewTitle(text)
+        }
+        binding.etLink.doAfterTextChanged { s ->
+            val text = s?.toString().orEmpty()
+            if (text.isNotEmpty()) binding.tilLink.error = null
+            refreshTitle(text)
+        }
     }
 
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             if (state.isSubmitting) {
-                if (loadingDialog == null) {
-                    loadingDialog = LoadingDialog.with(this)
-                }
-                loadingDialog?.show()
-            } else {
-                loadingDialog?.clear()
-                loadingDialog = null
+                binding.tvShare.show(MotionActionButton.State.LOADING, getString(R.string.loading))
+            } else if (binding.tvShare.actionState != MotionActionButton.State.SUCCESS) {
+                binding.tvShare.show(MotionActionButton.State.IDLE)
             }
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
-                ShareArticleUiEvent.ShareSuccess -> finish()
+                ShareArticleUiEvent.ShareSuccess -> {
+                    binding.tvShare.show(MotionActionButton.State.SUCCESS, getString(R.string.complete))
+                    finish()
+                }
                 is ShareArticleUiEvent.ShareFailed -> ToastMaker.showShort(event.message)
             }
         }
     }
 
     override fun onDestroy() {
-        loadingDialog?.clear()
-        loadingDialog = null
         webPageHost?.release()
         webPageHost = null
         super.onDestroy()
@@ -122,7 +140,7 @@ class ShareArticleActivity :
     }
 
     private fun refreshTitle(url: String?) {
-        LogUtils.i(TAG, "refreshTitle=$url")
+        AppLogger.i("refreshTitle=$url", TAG)
         webPageHost?.stopLoading()
         if (!isCorrectUrl(url)) {
             resetTitle("")
@@ -151,9 +169,21 @@ class ShareArticleActivity :
 
     private fun resetTitle(title: String) {
         if (isFinishing || isDestroyed) return
-        if (binding.etTitle.text.toString() == title) return
+        if (binding.etTitle.text?.toString() == title) return
         binding.etTitle.setText(title)
         binding.etTitle.setSelection(title.length)
+        updatePreviewTitle(title)
+    }
+
+    private fun updatePreviewTitle(rawTitle: String) {
+        val trimmed = rawTitle.trim()
+        if (trimmed.isEmpty()) {
+            binding.tvPreviewTitle.setText(R.string.share_preview_title_hint)
+            binding.tvPreviewTitle.alpha = 0.55f
+        } else {
+            binding.tvPreviewTitle.text = trimmed
+            binding.tvPreviewTitle.alpha = 1f
+        }
     }
 
     companion object {
@@ -171,7 +201,7 @@ class ShareArticleActivity :
 
         @JvmStatic
         fun start(context: Context, title: String, link: String) {
-            if (!UserUtils.getInstance().doIfLogin(context)) return
+            if (!LoginGate.requireLogin(context)) return
             val intent = Intent(context, ShareArticleActivity::class.java).apply {
                 putExtra("title", title)
                 putExtra("link", link)

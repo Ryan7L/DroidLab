@@ -3,7 +3,7 @@ package per.goweii.wanandroid.core.auth
 import android.content.Context
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.network.NetworkConfig
-import per.goweii.wanandroid.core.storage.SharedPrefsHelper
+import per.goweii.wanandroid.core.storage.SharedPrefsStore
 import kotlinx.serialization.json.Json
 
 /**
@@ -21,7 +21,7 @@ interface AuthSessionStore {
 }
 
 /**
- * 基于 [SharedPrefsHelper] + `kotlinx.serialization` 的会话快照存储实现。
+ * 基于 [SharedPrefsStore] + `kotlinx.serialization` 的会话快照存储实现。
  *
  * 仅存储非敏感的展示型用户信息（不含明文密码），并在反序列化异常时自动清理损坏数据。
  */
@@ -31,7 +31,7 @@ class SharedPrefsAuthSessionStore(
     prefsName: String = PREFS_NAME,
 ) : AuthSessionStore {
 
-    private val prefs = SharedPrefsHelper(context.applicationContext, prefsName)
+    private val prefs = SharedPrefsStore(context.applicationContext, prefsName)
 
     override fun load(): AuthSession? {
         val rawSessionJson = prefs.getStringOrNull(KEY_SESSION_JSON) ?: return null

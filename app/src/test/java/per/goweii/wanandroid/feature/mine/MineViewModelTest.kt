@@ -165,17 +165,17 @@ class MineViewModelTest {
             val authManager = createAuthManager(api)
             val vm = CoinViewModel(MineRepository(authManager = authManager, wanApi = api))
 
-            vm.loadInitialIfNeeded()
+            vm.loadInitialIfNeeded(per.goweii.wanandroid.feature.mine.viewmodel.CoinTab.RECORD)
             val first = vm.uiState.value
-            assertEquals(520, first.totalCoin)
-            assertEquals(PageViewState.CONTENT, first.viewState)
-            assertEquals("2026-12-23 09:00:00", first.items.first().time)
-            assertEquals("签到积分10+2", first.items.first().title)
+            assertEquals(520, first.myCoinInfo?.coinCount)
+            assertEquals(PageViewState.CONTENT, first.activeViewState)
+            assertEquals("2026-12-23 09:00:00", first.recordItems.first().time)
+            assertEquals("签到积分10+2", first.recordItems.first().title)
 
             val more = vm.loadMoreForPageRequest()
             assertEquals(PageResult.Success(hasMore = false), more)
             assertEquals(listOf(1, 2), pages)
-            assertEquals("分享文章", vm.uiState.value.items.last().title)
+            assertEquals("分享文章", vm.uiState.value.recordItems.last().title)
         }
 
     @Test

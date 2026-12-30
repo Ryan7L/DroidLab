@@ -125,7 +125,9 @@ class ReaderViewModel(
     ) {
         val url = boundUrl
         if (url.isBlank() || !ContentUtils.isHttpOrHttps(url)) {
-            _uiState.update { it.copy(pageState = ReaderPageState.Error("只支持 http/https 文章地址")) }
+            _uiState.update {
+                it.copy(pageState = ReaderPageState.Error("只支持 http/https 文章地址", url = url))
+            }
             _uiEvents.trySend(ReaderUiEvent.ShowMessageRes(R.string.reader_invalid_url))
             return
         }
@@ -159,7 +161,16 @@ class ReaderViewModel(
                         }
 
                         is ReaderLoadResult.Failure -> {
-                            switchToBrowserFallback(result.message, allowArticleRecovery = true)
+                            val status = result.httpStatusCode
+                            if (status == HTTP_NOT_FOUND || status == HTTP_GONE) {
+                                showPageError(
+                                    message = result.message,
+                                    httpStatusCode = status,
+                                    url = url,
+                                )
+                            } else {
+                                switchToBrowserFallback(result.message, allowArticleRecovery = true)
+                            }
                         }
                     }
                 }
@@ -493,6 +504,22 @@ class ReaderViewModel(
         }
     }
 
+    fun showPageError(
+        message: String,
+        httpStatusCode: Int? = null,
+        url: String = resolvedUrl(),
+    ) {
+        _uiState.update {
+            it.copy(
+                pageState = ReaderPageState.Error(
+                    message = message,
+                    httpStatusCode = httpStatusCode,
+                    url = url.ifBlank { boundUrl },
+                ),
+            )
+        }
+    }
+
     fun resolvedUrl(): String =
         _uiState.value.activeDocument?.sourceUrl?.takeIf { it.isNotBlank() } ?: boundUrl
 
@@ -501,6 +528,8 @@ class ReaderViewModel(
             ?: _uiState.value.title.ifBlank { boundUrl }
 
     companion object {
+        private const val HTTP_NOT_FOUND = 404
+        private const val HTTP_GONE = 410
         private const val MIN_RESTORE_PROGRESS = 0.02f
         private const val MAX_RESTORE_PROGRESS = 0.98f
         private const val PROGRESS_MIN_DELTA = 0.02f

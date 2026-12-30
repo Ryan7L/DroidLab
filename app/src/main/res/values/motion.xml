@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<integer name="activity_anim_duration">350</integer>
+    <integer name="motion_duration_state_change">120</integer>
+
+<!-- M3 Motion Durations -->
+    <integer name="motion_duration_press">100</integer>
+    <integer name="motion_duration_short">180</integer>
+    <integer name="motion_duration_exit">220</integer>
+    <integer name="motion_duration_medium">300</integer>
+    <integer name="motion_duration_long">450</integer>
+
+</resources>

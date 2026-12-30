@@ -1,29 +1,26 @@
 package per.goweii.wanandroid.ui.viewmodel
 
 import com.scwang.smart.refresh.layout.ktx.PageResult
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.job
-import per.goweii.wanandroid.ui.base.BaseViewModel
-import per.goweii.wanandroid.data.repository.ArticleRepository
-import per.goweii.wanandroid.domain.model.wan.ArticleModel
-import per.goweii.wanandroid.domain.model.wan.PageModel
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.domain.model.wan.PageModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
+import per.goweii.wanandroid.ui.paging.PageRequestController
 import per.goweii.wanandroid.ui.state.PageViewState
 
 /**
- * 通用文章分页列表 UI 状态快照（供项目、体系、搜索、广场等复用 BRVAH 4 `ArticleListAdapter` 的列表页共用）。
+ * 通用文章分页列表 UI 状态快照（供体系、搜索、广场、问答等文章列表页共用）。
  */
 data class ArticlePageUiState(
     val items: List<ArticleModel> = emptyList(),
@@ -54,7 +51,7 @@ sealed interface ArticlePageUiEvent {
  * 通用文章分页列表 ViewModel 基类：
  * - 同时支持 0-based（`firstPage = 0`，响应 `curPage = page + 1`）与 1-based（`firstPage = 1`，响应 `curPage = page`），
  *   下一页统一按 `page.curPage + firstPage` 推进；
- * - 统一处理刷新优先取消上拉加载、并发收藏防抖与失败还原、加载期收藏变更合并及跨页 `AppEventBus` 同步。
+ * - 委托 [PageRequestController] 管理刷新优先取消追加与游标推进，结合 [applyCollectChanges] 合并加载期收藏变更。
  */
 abstract class PagedArticleViewModel(
     private val firstPage: Int,
@@ -68,9 +65,7 @@ abstract class PagedArticleViewModel(
     private val _uiEvents = Channel<ArticlePageUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<ArticlePageUiEvent> = _uiEvents.receiveAsFlow()
 
-    private var nextPage: Int = firstPage
-    private var pageJob: Job? = null
-    private var isLoadingMoreActive: Boolean = false
+    private val pager = PageRequestController(firstPage = firstPage)
     private val collectRequests = ArticleCollectRequests(articleRepository) { pending ->
         _uiState.update { it.copy(collecting = pending) }
     }
@@ -81,8 +76,7 @@ abstract class PagedArticleViewModel(
             eventBus.events.collect { event ->
                 when (event) {
                     is AppEvent.ArticleCollectChanged -> {
-                        val id = event.originId?.takeIf { it > 0 } ?: event.articleId
-                        updateCollection(id.toInt(), event.collected)
+                        updateCollection(event.targetArticleId(), event.collected)
                     }
 
                     is AppEvent.AuthStateChanged -> onAuthChanged(event.isLoggedIn)
@@ -111,12 +105,9 @@ abstract class PagedArticleViewModel(
 
     /** 重置分页状态与已加载列表，并按需重新发起首屏加载（供关键词切换或筛选变更使用）。 */
     protected fun resetState(reload: Boolean) {
-        pageJob?.cancel()
-        pageJob = null
-        isLoadingMoreActive = false
+        pager.cancel(resetCursor = true)
         changesDuringLoad.clear()
         collectRequests.cancelAll()
-        nextPage = firstPage
         _uiState.value = ArticlePageUiState()
         if (reload) {
             retry()
@@ -124,7 +115,7 @@ abstract class PagedArticleViewModel(
     }
 
     fun loadInitialIfNeeded() {
-        if (!_uiState.value.hasLoadedOnce && pageJob == null) {
+        if (!_uiState.value.hasLoadedOnce && !pager.isLoading) {
             retry()
         }
     }
@@ -137,7 +128,7 @@ abstract class PagedArticleViewModel(
 
     suspend fun loadMoreForPageRequest(): PageResult = loadPage(append = true)
 
-    private suspend fun loadPage(append: Boolean): PageResult = coroutineScope {
+    private suspend fun loadPage(append: Boolean): PageResult {
         val invalidReason = validateBeforeLoad()
         if (invalidReason != null) {
             _uiState.update { state ->
@@ -147,88 +138,62 @@ abstract class PagedArticleViewModel(
                     initialError = invalidReason,
                 )
             }
-            return@coroutineScope PageResult.Failure(IllegalArgumentException(invalidReason))
+            return PageResult.Failure(IllegalArgumentException(invalidReason))
         }
 
-        val before = _uiState.value
-        if (append) {
-            if (pageJob != null || !before.hasMore || before.items.isEmpty()) {
-                return@coroutineScope PageResult.Cancelled
-            }
-        } else if (pageJob != null) {
-            if (isLoadingMoreActive) {
-                pageJob?.cancel()
-                pageJob = null
-                isLoadingMoreActive = false
-            } else {
-                return@coroutineScope PageResult.Cancelled
-            }
-        }
-
-        val currentJob = coroutineContext.job
-        val requestPage = if (append) nextPage else firstPage
-        pageJob = currentJob
-        isLoadingMoreActive = append
-        changesDuringLoad.clear()
-
-        if (!append) {
-            _uiState.update { state ->
-                state.copy(
-                    isInitialLoading = state.items.isEmpty(),
-                    initialError = null,
-                )
-            }
-        }
-
-        try {
-            val result = fetchPage(requestPage)
-            ensureActive()
-            when (result) {
-                is AppResult.Success -> {
-                    val page = result.data
-                    val pendingChanges = changesDuringLoad.toMap()
-                    val received = page.data.map { item ->
-                        pendingChanges[item.id]?.let { item.copy(isCollect = it) } ?: item
-                    }
-                    nextPage = page.curPage + firstPage
-                    _uiState.update { state ->
-                        state.copy(
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = null,
-                            items = if (append) {
-                                (state.items + received).distinctBy { it.id }
-                            } else {
-                                received
-                            },
-                            hasMore = !page.over,
-                        )
-                    }
-                    PageResult.Success(hasMore = !page.over)
-                }
-
-                is AppResult.Error -> {
-                    _uiState.update { state ->
-                        state.copy(
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = result.message.takeIf { state.items.isEmpty() },
-                        )
-                    }
-                    _uiEvents.trySend(ArticlePageUiEvent.Error(result.message))
-                    PageResult.Failure(result.throwable)
-                }
-            }
-        } finally {
-            if (pageJob === currentJob) {
-                pageJob = null
-                isLoadingMoreActive = false
+        return pager.execute(
+            append = append,
+            canAppend = {
+                val state = _uiState.value
+                state.hasMore && state.items.isNotEmpty()
+            },
+            onStart = { isAppend ->
                 changesDuringLoad.clear()
-                if (!currentJob.isActive) {
+                if (!isAppend) {
+                    _uiState.update { state ->
+                        state.copy(
+                            isInitialLoading = state.items.isEmpty(),
+                            initialError = null,
+                        )
+                    }
+                }
+            },
+            fetch = { page -> fetchPage(page) },
+            nextPageOf = { page -> page.curPage + firstPage },
+            hasMoreOf = { page -> !page.over },
+            onSuccess = { page, isAppend ->
+                val received = applyCollectChanges(page.data, changesDuringLoad)
+                _uiState.update { state ->
+                    state.copy(
+                        hasLoadedOnce = true,
+                        isInitialLoading = false,
+                        initialError = null,
+                        items = if (isAppend) {
+                            (state.items + received).distinctBy { it.id }
+                        } else {
+                            received
+                        },
+                        hasMore = !page.over,
+                    )
+                }
+            },
+            onError = { error ->
+                _uiState.update { state ->
+                    state.copy(
+                        hasLoadedOnce = true,
+                        isInitialLoading = false,
+                        initialError = error.message.takeIf { state.items.isEmpty() },
+                    )
+                }
+                _uiEvents.trySend(ArticlePageUiEvent.Error(error.message))
+            },
+            onFinish = { wasActive ->
+                changesDuringLoad.clear()
+                if (!wasActive) {
                     _uiState.update { it.copy(isInitialLoading = false) }
                 }
-            }
-        }
+            },
+        )
     }
 
     fun toggleCollect(article: ArticleModel, targetCollect: Boolean) {
@@ -243,29 +208,22 @@ abstract class PagedArticleViewModel(
     }
 
     private fun updateCollection(id: Int, collected: Boolean) {
-        if (pageJob != null) changesDuringLoad[id] = collected
+        if (pager.isLoading) changesDuringLoad[id] = collected
         _uiState.update { state ->
-            val index = state.items.indexOfFirst { it.id == id && it.isCollect != collected }
-            if (index < 0) {
-                state
-            } else {
-                val updated = state.items.toMutableList()
-                updated[index] = state.items[index].copy(isCollect = collected)
-                state.copy(items = updated)
-            }
+            val updated = updateArticleCollectState(state.items, id, collected)
+            if (updated === state.items) state else state.copy(items = updated)
         }
     }
 
     private fun onAuthChanged(loggedIn: Boolean) {
-        pageJob?.cancel()
-        pageJob = null
-        isLoadingMoreActive = false
+        pager.cancel(resetCursor = false)
+        changesDuringLoad.clear()
         collectRequests.cancelAll()
         // 保留公开列表时沿用下一页，刷新成功后再随列表一起更新。
         val shouldReload = canAutoReloadOnAuth() && (loggedIn || !_uiState.value.hasLoadedOnce)
         _uiState.update { state ->
             state.copy(
-                items = state.items.map { if (it.isCollect) it.copy(isCollect = false) else it },
+                items = clearArticleCollectFlags(state.items),
                 collecting = emptyMap(),
                 isInitialLoading = false,
             )

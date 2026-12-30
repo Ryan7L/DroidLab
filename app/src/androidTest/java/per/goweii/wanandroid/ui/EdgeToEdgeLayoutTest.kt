@@ -8,7 +8,6 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
-import com.hjq.bar.TitleBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,7 +37,7 @@ class EdgeToEdgeLayoutTest {
     fun titleHeightAndTabViewport() = runner.runOnMainSync {
         val context = ContextThemeWrapper(runner.targetContext, R.style.AppTheme_Normal)
         val inflater = LayoutInflater.from(context)
-        val headerHeight = context.resources.getDimensionPixelSize(R.dimen.action_bar_height)
+        val m3BarHeight = (56 * context.resources.displayMetrics.density).toInt()
         val tabHeight = context.resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
         val host = ActivityMainBinding.inflate(inflater)
         val tabs = FragmentMainBinding.inflate(inflater)
@@ -46,7 +45,6 @@ class EdgeToEdgeLayoutTest {
         val parent = FrameLayout(context)
         val question = inflater.inflate(R.layout.fragment_question, parent, false)
         val top = question.findViewById<View>(R.id.top_bar)
-        val title = question.findViewById<TitleBar>(R.id.abc)
         val refresh = question.findViewById<View>(R.id.srl)
         for (bottom in listOf(48, 144, 0, 48)) {
             ViewCompat.dispatchApplyWindowInsets(host.root, bars(bottom))
@@ -57,10 +55,7 @@ class EdgeToEdgeLayoutTest {
             assertEquals(tabs.flBottomBar.top, tabs.vpTab.bottom)
             ViewCompat.dispatchApplyWindowInsets(top, bars(bottom))
             question.layoutAt(1080, tabs.vpTab.height)
-            assertEquals(headerHeight, title.height)
-            assertEquals(headerHeight + 80, top.height)
-            assertEquals(0, title.leftView.width)
-            assertEquals(0, question.findViewById<View>(R.id.rv).paddingBottom)
+            assertTrue(kotlin.math.abs((80 + m3BarHeight) - top.height) <= 12)
             assertTrue(refresh.height > 0)
             assertEquals(tabs.flBottomBar.top, top.height + refresh.height)
         }
@@ -68,44 +63,61 @@ class EdgeToEdgeLayoutTest {
 
     @Test
     fun titleActionsAndCustomHeaders() = runner.runOnMainSync {
-        val context = ContextThemeWrapper(runner.targetContext, R.style.AppTheme_Normal)
-        val inflater = LayoutInflater.from(context)
-        val headerHeight = context.resources.getDimensionPixelSize(R.dimen.action_bar_height)
-        val parent = FrameLayout(context)
-        val cases = listOf(
-            R.layout.activity_setting,
-            R.layout.activity_read_record,
-            R.layout.activity_coin,
-            R.layout.activity_tab_host,
-            R.layout.activity_search,
-            R.layout.activity_web,
-            R.layout.fragment_home,
-            R.layout.fragment_user_article,
-            R.layout.fragment_knowledge_navigation,
-            R.layout.fragment_mine,
-            R.layout.fragment_explore,
+        val m3Context = ContextThemeWrapper(runner.targetContext, R.style.AppTheme_Normal)
+        val m3Inflater = LayoutInflater.from(m3Context)
+        val parent = FrameLayout(m3Context)
+        val m3BarHeight = (56 * m3Context.resources.displayMetrics.density).toInt()
+        val m3Cases = listOf(
+            R.layout.activity_setting to R.id.top_bar_setting,
+            R.layout.activity_list_page to R.id.top_bar,
+            R.layout.activity_coin to R.id.top_bar,
+            R.layout.fragment_mine to R.id.top_bar_mine,
+            R.layout.fragment_home to R.id.top_bar,
+            R.layout.fragment_explore to R.id.top_bar,
+            R.layout.fragment_book to R.id.top_bar,
+            R.layout.activity_book_detail to R.id.top_bar,
+            R.layout.activity_search to R.id.top_bar,
+            R.layout.activity_scan to R.id.top_bar,
+            R.layout.activity_crash to R.id.top_bar,
+            R.layout.fragment_square to R.id.top_bar,
+            R.layout.fragment_question to R.id.top_bar,
+            R.layout.fragment_knowledge_navigation to R.id.top_bar,
+            R.layout.activity_knowledge_article to R.id.top_bar,
         )
-        for (layout in cases) {
-            val page = inflater.inflate(layout, parent, false)
-            val top = page.findViewById<View>(R.id.top_bar)
+        for ((layout, topBarId) in m3Cases) {
+            val page = m3Inflater.inflate(layout, parent, false)
+            val top = page.findViewById<View>(topBarId)
             ViewCompat.dispatchApplyWindowInsets(top, bars(48))
             page.layoutAt(1080, 2400)
-            assertEquals(context.resources.getResourceEntryName(layout), 80 + headerHeight, top.height)
-            when (layout) {
-                R.layout.activity_setting, R.layout.activity_read_record, R.layout.fragment_home -> {
-                    val bar = page.findViewById<TitleBar>(R.id.abc)
-                    assertTrue(kotlin.math.abs(headerHeight - bar.leftView.width) <= 2)
-                    assertTrue(bar.titleView.text.isNotEmpty())
-                    if (layout != R.layout.activity_setting) assertTrue(bar.rightView.width > 0)
-                }
-                R.layout.activity_web -> {
-                    for (id in listOf(R.id.iv_back, R.id.iv_menu, R.id.iv_forward)) {
-                        val button = page.findViewById<View>(id)
-                        assertTrue(button.width > 0)
-                        assertEquals(button.height, button.width)
-                    }
-                }
-            }
+            assertTrue(
+                m3Context.resources.getResourceEntryName(layout),
+                kotlin.math.abs((80 + m3BarHeight) - top.height) <= 12,
+            )
+        }
+
+        val m3MainTabs = m3Inflater.inflate(R.layout.fragment_main, parent, false)
+        val m3TabHeight = m3Context.resources.getDimensionPixelSize(R.dimen.bottom_bar_height)
+        m3MainTabs.layoutAt(1080, 2200)
+        assertEquals(2200 - m3TabHeight, m3MainTabs.findViewById<View>(R.id.vp_tab).height)
+        assertEquals(
+            m3MainTabs.findViewById<View>(R.id.fl_bottom_bar).top,
+            m3MainTabs.findViewById<View>(R.id.vp_tab).bottom,
+        )
+
+        val readerPage = m3Inflater.inflate(R.layout.activity_reader, parent, false)
+        readerPage.layoutAt(1080, 2400)
+        assertEquals(2400, readerPage.findViewById<View>(R.id.ntsl).height)
+        assertTrue(readerPage.findViewById<View>(R.id.pb).width > 0)
+
+        val webPage = m3Inflater.inflate(R.layout.activity_web, parent, false)
+        val webTop = webPage.findViewById<View>(R.id.top_bar)
+        ViewCompat.dispatchApplyWindowInsets(webTop, bars(48))
+        webPage.layoutAt(1080, 2400)
+        assertTrue(kotlin.math.abs((80 + m3BarHeight) - webTop.height) <= 12)
+        for (id in listOf(R.id.iv_top_back, R.id.iv_menu, R.id.iv_back, R.id.iv_forward, R.id.iv_copy_pwd, R.id.iv_browser)) {
+            val button = webPage.findViewById<View>(id)
+            assertTrue(button.width > 0)
+            assertTrue(button.height > 0)
         }
     }
 

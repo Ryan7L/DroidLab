@@ -1,47 +1,49 @@
 package per.goweii.wanandroid.feature.reader.preview
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import coil3.load
 import coil3.request.crossfade
 import com.crayon.web.reader.ReaderImageItem
-import java.net.URL
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.dpToPx
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.databinding.ActivityImagePreviewBinding
 import per.goweii.wanandroid.databinding.ItemImagePreviewPageBinding
 import per.goweii.wanandroid.databinding.ItemImagePreviewThumbBinding
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.motion.MotionFraction
+import per.goweii.wanandroid.ui.motion.UiMotion
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
- * 文章图片预览（单图 / 多图自适应）：
- * - 基于透明无系统弹窗动画主题 + 点击源图坐标缩放展开，消除弹窗跳变；
- * - 支持双指捏合缩放、双击/按钮 100%↔150% 切换、多图 ViewPager2 与缩略图条联动、下滑手势平滑关闭；
- * - 支持保存原图到相册与系统分享图片（基于 Coil 3 加载）。
+ * 文章图片 M3 预览页（单图 / 多图自适应）：
+ * - 基于透明无系统弹窗动画主题 + 点击源图坐标缩放展开；
+ * - 支持双指捏合缩放、顶栏缩放胶囊 100%↔150% 切换、多图 ViewPager2 与缩略图条联动、下滑关闭；
+ * - 底部提供保存图片、识别二维码、分享图片三个 M3 胶囊操作。
  */
-class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(ActivityImagePreviewBinding::inflate) {
+class ImagePreviewActivity :
+    BaseBindingActivity<ActivityImagePreviewBinding>(ActivityImagePreviewBinding::inflate) {
 
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
@@ -54,20 +56,28 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
 
     private var isChromeVisible: Boolean = true
     private var isDismissing: Boolean = false
-    private var isSavingOrSharing: Boolean = false
 
     private lateinit var pagerAdapter: ImagePageAdapter
     private lateinit var thumbAdapter: ImageThumbAdapter
     private lateinit var chromeDelegate: ImagePreviewChromeDelegate
     private lateinit var saveShare: ImagePreviewSaveShareDelegate
-    private val interpolator = FastOutSlowInInterpolator()
+    private val motion by lazy { UiMotion(this) }
+    private val chrome by lazy { MotionFraction(motion, 1f) { renderScene() } }
+    private val scene by lazy { MotionFraction(motion, 1f) { renderScene() } }
+    private val pull by lazy { MotionFraction(motion, 0f) { renderScene() } }
+    private var pullDistance = 0f
+    private var originX = 0f
+    private var originY = 0f
+    private var originScale = 1f
+    private var dismissAnimator: ValueAnimator? = null
+    private val edgeOffset by lazy { dpToPx(8).toFloat() }
 
     private val isMultiImage: Boolean
         get() = images.size > 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 画廊固定深色表面 (#111520)，确保状态栏与导航栏图标始终为浅色高对比
+        // 画廊固定深色表面 (#0F1218)，确保状态栏与导航栏图标始终为浅色高对比
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -98,16 +108,16 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
 
         images = payload.images
         initialIndex = payload.initialIndex.coerceIn(0, images.lastIndex)
-        currentIndex = initialIndex
+        currentIndex = savedInstanceState?.getInt(STATE_POSITION, initialIndex)?.coerceIn(images.indices) ?: initialIndex
         articleTitle = payload.articleTitle?.trim().orEmpty()
-        originRect = payload.originRect
+        originRect = payload.originRect.takeIf { savedInstanceState == null }
         chromeDelegate = ImagePreviewChromeDelegate(
             activity = this,
             binding = binding,
             images = { images },
             isMultiImage = { isMultiImage },
             articleTitle = { articleTitle },
-            initialIndex = { initialIndex },
+            initialIndex = { currentIndex },
         )
         saveShare = ImagePreviewSaveShareDelegate(
             activity = this,
@@ -115,37 +125,57 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
             showHint = ::showHint,
         )
 
-        setupToolbar()
         setupPager()
         chromeDelegate.setupThumbnails { position ->
-            binding.vpImages.setCurrentItem(position, true)
+            binding.vpImages.setCurrentItem(position, motion.enabled && abs(position - currentIndex) == 1)
         }?.let { thumbAdapter = it }
         setupControls()
         setupBackHandling()
         chromeDelegate.updatePageChrome(currentIndex)
-        adjustViewportPaddingForBars()
-        runSmoothEnterAnimation()
+        val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> renderScene() }
+        binding.appBar.addOnLayoutChangeListener(layoutListener)
+        binding.llGalleryBottom.addOnLayoutChangeListener(layoutListener)
+        binding.imagePreviewRoot.doOnPreDraw {
+            if (!isDismissing) enterGallery(savedInstanceState == null)
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        originRect = null
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(STATE_POSITION, currentIndex)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onStop() {
+        if (isDismissing) {
+            dismissAnimator?.end()
+        } else if (images.isNotEmpty()) {
+            scene.finish()
+            chrome.finish()
+            pull.snap(0f)
+        }
+        super.onStop()
     }
 
     override fun onDestroy() {
+        dismissAnimator?.removeAllListeners()
+        dismissAnimator?.cancel()
+        binding.vpImages.adapter = null
         if (isFinishing && payloadKey != INVALID_KEY) {
             ReaderPreviewPayloadStore.removeImages(payloadKey)
         }
         super.onDestroy()
     }
 
-    private fun setupToolbar() {
-        binding.toolbar.navigationIcon?.mutate()?.let { icon ->
-            DrawableCompat.setTint(icon, ContextCompat.getColor(this, R.color.gallery_on_surface))
-            binding.toolbar.navigationIcon = icon
-        }
-        binding.toolbar.setNavigationOnClickListener { animateDismiss(fromPull = false) }
-        binding.tvImageCounter.isVisible = isMultiImage
-    }
-
     private fun setupPager() {
         pagerAdapter = ImagePageAdapter(
             items = images,
+            motion = motion,
+            fitImage = ::fitImage,
             onSingleTap = { toggleChromeVisibility() },
             onScaleChanged = { position, scale ->
                 if (position == currentIndex) {
@@ -157,7 +187,7 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         )
         binding.vpImages.adapter = pagerAdapter
         binding.vpImages.offscreenPageLimit = 1
-        binding.vpImages.setCurrentItem(initialIndex, false)
+        binding.vpImages.setCurrentItem(currentIndex, false)
         binding.vpImages.registerOnPageChangeCallback(
             object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
@@ -167,10 +197,12 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
                         findZoomViewAt(previousIndex)?.resetZoom(notify = false)
                     }
                     chromeDelegate.updatePageChrome(position)
+                    renderScene()
                     updateZoomChip(findZoomViewAt(position)?.currentScale ?: ZoomableImageView.MIN_SCALE)
                     if (isMultiImage) {
                         thumbAdapter.select(position)
-                        binding.rvThumbnails.smoothScrollToPosition(position)
+                        if (motion.enabled) binding.rvThumbnails.smoothScrollToPosition(position)
+                        else binding.rvThumbnails.scrollToPosition(position)
                     }
                 }
             },
@@ -178,17 +210,18 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
     }
 
     private fun setupControls() {
+        binding.btnClose.setOnClickListener { animateDismiss(fromPull = false) }
         binding.btnPrevImage.isVisible = isMultiImage
         binding.btnNextImage.isVisible = isMultiImage
 
         binding.btnPrevImage.setOnClickListener {
             if (currentIndex > 0) {
-                binding.vpImages.setCurrentItem(currentIndex - 1, true)
+                binding.vpImages.setCurrentItem(currentIndex - 1, motion.enabled)
             }
         }
         binding.btnNextImage.setOnClickListener {
             if (currentIndex < images.lastIndex) {
-                binding.vpImages.setCurrentItem(currentIndex + 1, true)
+                binding.vpImages.setCurrentItem(currentIndex + 1, motion.enabled)
             }
         }
         binding.btnZoomToggle.setOnClickListener {
@@ -201,6 +234,7 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
             zoomView.animateZoomTo(target)
         }
         binding.btnSaveImage.setOnClickListener { saveShare.saveCurrentImage() }
+        binding.btnScanQr.setOnClickListener { saveShare.scanCurrentImageQrCode() }
         binding.btnShareImage.setOnClickListener { saveShare.shareCurrentImage() }
     }
 
@@ -215,201 +249,95 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         )
     }
 
-    private fun adjustViewportPaddingForBars() {
-        binding.appBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            syncViewportInsets()
-        }
-        binding.llGalleryBottom.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            syncViewportInsets()
-        }
-        binding.imagePreviewRoot.doOnPreDraw { syncViewportInsets() }
-    }
-
-    private fun syncViewportInsets() {
-        if (!isChromeVisible) {
-            binding.vpImages.updatePadding(top = 0, bottom = 0)
-            return
-        }
-        val topBarHeight = binding.appBar.height
-        val bottomBarHeight = binding.llGalleryBottom.height
-        if (topBarHeight > 0 || bottomBarHeight > 0) {
-            binding.vpImages.updatePadding(top = topBarHeight, bottom = bottomBarHeight)
-            val zoomMarginBottom = bottomBarHeight + dpToPx(12)
-            binding.btnZoomToggle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = zoomMarginBottom
-            }
-        }
-    }
-
     private fun updateZoomChip(scale: Float) {
         val percent = (scale * 100f).roundToInt()
-        val iconRes: Int
         when {
-            percent <= 105 -> {
-                binding.btnZoomToggle.setText(R.string.image_preview_zoom_100)
-                iconRes = R.drawable.ic_zoom_in
-            }
-
-            abs(percent - 150) <= 6 -> {
-                binding.btnZoomToggle.setText(R.string.image_preview_zoom_150)
-                iconRes = R.drawable.ic_zoom_out
-            }
-
-            else -> {
-                binding.btnZoomToggle.text = getString(R.string.image_preview_zoom_custom_format, percent)
-                iconRes = R.drawable.ic_zoom_out
-            }
-        }
-        binding.btnZoomToggle.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0)
-    }
-
-    /** 从点击源图的屏幕位置平滑放大展开至全屏；无源图坐标时以轻缩放淡入。 */
-    private fun runSmoothEnterAnimation() {
-        val slideOffset = dpToPx(20).toFloat()
-        binding.viewGalleryScrim.alpha = 0f
-        binding.appBar.alpha = 0f
-        binding.appBar.translationY = -slideOffset
-        binding.llGalleryBottom.alpha = 0f
-        binding.llGalleryBottom.translationY = slideOffset
-        binding.btnZoomToggle.alpha = 0f
-        if (isMultiImage) {
-            binding.btnPrevImage.alpha = 0f
-            binding.btnNextImage.alpha = 0f
-        }
-
-        binding.imagePreviewRoot.doOnPreDraw {
-            val rect = originRect
-            val viewport = binding.vpImages
-            if (rect != null && viewport.width > 0 && viewport.height > 0) {
-                val viewportScreenLocation = IntArray(2)
-                viewport.getLocationOnScreen(viewportScreenLocation)
-                val viewportCenterX = viewportScreenLocation[0] + viewport.width / 2f
-                val viewportCenterY = viewportScreenLocation[1] + viewport.height / 2f
-                val startScale = (rect.width().toFloat() / viewport.width.toFloat()).coerceIn(0.28f, 0.96f)
-                viewport.scaleX = startScale
-                viewport.scaleY = startScale
-                viewport.translationX = rect.exactCenterX() - viewportCenterX
-                viewport.translationY = rect.exactCenterY() - viewportCenterY
-                viewport.alpha = 0.25f
-            } else {
-                viewport.scaleX = 0.92f
-                viewport.scaleY = 0.92f
-                viewport.alpha = 0f
-            }
-
-            viewport.animate()
-                .scaleX(1f)
-                .scaleY(1f)
-                .translationX(0f)
-                .translationY(0f)
-                .alpha(1f)
-                .setDuration(ENTER_DURATION_MS)
-                .setInterpolator(interpolator)
-                .start()
-
-            binding.viewGalleryScrim.animate()
-                .alpha(1f)
-                .setDuration(ENTER_DURATION_MS)
-                .setInterpolator(interpolator)
-                .start()
-
-            binding.appBar.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(ENTER_DURATION_MS)
-                .setInterpolator(interpolator)
-                .start()
-
-            binding.llGalleryBottom.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(ENTER_DURATION_MS)
-                .setInterpolator(interpolator)
-                .start()
-
-            binding.btnZoomToggle.animate()
-                .alpha(1f)
-                .setDuration(ENTER_DURATION_MS)
-                .setInterpolator(interpolator)
-                .start()
-
-            if (isMultiImage) {
-                binding.btnPrevImage.animate()
-                    .alpha(if (currentIndex > 0) 1f else 0.35f)
-                    .setDuration(ENTER_DURATION_MS)
-                    .setInterpolator(interpolator)
-                    .start()
-                binding.btnNextImage.animate()
-                    .alpha(if (currentIndex < images.lastIndex) 1f else 0.35f)
-                    .setDuration(ENTER_DURATION_MS)
-                    .setInterpolator(interpolator)
-                    .start()
-            }
+            percent <= 105 -> binding.btnZoomToggle.setText(R.string.image_preview_zoom_100)
+            abs(percent - 150) <= 6 -> binding.btnZoomToggle.setText(R.string.image_preview_zoom_150)
+            else -> binding.btnZoomToggle.text = getString(R.string.image_preview_zoom_custom_format, percent)
         }
     }
 
-    /** 下拉关闭手势跟手反馈：同步缩小画面、衰减遮罩并加速淡出工具栏。 */
-    private fun handlePullDismissUpdate(dragY: Float, progress: Float) {
-        if (isDismissing) return
-        val scale = (1f - progress * 0.24f).coerceIn(0.76f, 1f)
-        binding.vpImages.translationY = dragY
-        binding.vpImages.scaleX = scale
-        binding.vpImages.scaleY = scale
-        binding.viewGalleryScrim.alpha = (1f - progress * 0.78f).coerceIn(0.15f, 1f)
-
-        val chromeAlpha = (1f - progress * 2.2f).coerceIn(0f, 1f)
-        if (isChromeVisible) {
-            binding.appBar.alpha = chromeAlpha
-            binding.llGalleryBottom.alpha = chromeAlpha
-            binding.btnZoomToggle.alpha = chromeAlpha
-            if (isMultiImage) {
-                binding.btnPrevImage.alpha = chromeAlpha * (if (currentIndex > 0) 1f else 0.35f)
-                binding.btnNextImage.alpha = chromeAlpha * (if (currentIndex < images.lastIndex) 1f else 0.35f)
-            }
-        }
+    private fun fitImage(image: ZoomableImageView) {
+        image.fitBetweenBars(binding.appBar.height * chrome.value, binding.llGalleryBottom.height * chrome.value)
     }
 
-    /** 结束下拉关闭手势：达标则触发退场动画，否则弹性回弹归位。 */
-    private fun handlePullDismissEnd(shouldDismiss: Boolean) {
-        if (isDismissing) return
-        if (shouldDismiss) {
-            animateDismiss(fromPull = true)
+    private fun enterGallery(animate: Boolean) {
+        if (!animate || !motion.enabled) {
+            scene.snap(1f)
             return
         }
-        binding.vpImages.animate()
-            .translationY(0f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(SPRING_BACK_DURATION_MS)
-            .setInterpolator(interpolator)
-            .start()
-        binding.viewGalleryScrim.animate()
-            .alpha(1f)
-            .setDuration(SPRING_BACK_DURATION_MS)
-            .setInterpolator(interpolator)
-            .start()
-        if (isChromeVisible) {
-            binding.appBar.animate().alpha(1f).setDuration(SPRING_BACK_DURATION_MS).start()
-            binding.llGalleryBottom.animate().alpha(1f).setDuration(SPRING_BACK_DURATION_MS).start()
-            binding.btnZoomToggle.animate().alpha(1f).setDuration(SPRING_BACK_DURATION_MS).start()
+        val viewport = binding.vpImages
+        val rect = originRect
+        val shared = rect != null && !rect.isEmpty && viewport.width > 0 &&
+            currentIndex == initialIndex && findZoomViewAt(currentIndex)?.drawable != null
+        if (shared) {
+            val location = IntArray(2)
+            viewport.getLocationOnScreen(location)
+            originScale = (rect.width().toFloat() / viewport.width).coerceIn(0.15f, 1f)
+            originX = rect.exactCenterX() - location[0] - viewport.width / 2f
+            originY = rect.exactCenterY() - location[1] - viewport.height / 2f -
+                (binding.appBar.height - binding.llGalleryBottom.height) * originScale / 2f
+        } else {
+            originRect = null
+        }
+        scene.snap(0f)
+        scene.moveTo(1f, if (shared) motion.long else motion.medium, motion.enter)
+    }
+
+    /** 入场、下拉和工具栏只在这里合成。翻页更新按钮可用性，不单独覆盖透明度。 */
+    private fun renderScene() {
+        if (isDismissing) return
+        val reveal = scene.value
+        val drag = pull.value
+        val bars = chrome.value
+        val alpha = bars * reveal * (1f - drag * 2.2f).coerceAtLeast(0f)
+        val scale = (originScale + (1f - originScale) * reveal) * (1f - drag * 0.18f)
+        with(binding) {
+            vpImages.translationX = originX * (1f - reveal)
+            vpImages.translationY = originY * (1f - reveal) + pullDistance * drag
+            vpImages.scaleX = scale
+            vpImages.scaleY = scale
+            vpImages.alpha = reveal
+            viewGalleryScrim.alpha = reveal * (1f - drag * 0.78f)
+            val offset = (1f - bars * reveal) * edgeOffset
+            appBar.translationY = -offset
+            llGalleryBottom.translationY = offset
+            appBar.alpha = alpha
+            llGalleryBottom.alpha = alpha
+            val visibility = if (bars == 0f) View.INVISIBLE else View.VISIBLE
+            appBar.visibility = visibility
+            llGalleryBottom.visibility = visibility
             if (isMultiImage) {
-                binding.btnPrevImage.animate()
-                    .alpha(if (currentIndex > 0) 1f else 0.35f)
-                    .setDuration(SPRING_BACK_DURATION_MS)
-                    .start()
-                binding.btnNextImage.animate()
-                    .alpha(if (currentIndex < images.lastIndex) 1f else 0.35f)
-                    .setDuration(SPRING_BACK_DURATION_MS)
-                    .start()
+                btnPrevImage.visibility = visibility
+                btnNextImage.visibility = visibility
+                btnPrevImage.alpha = alpha * if (currentIndex > 0) 1f else 0.35f
+                btnNextImage.alpha = alpha * if (currentIndex < images.lastIndex) 1f else 0.35f
+            }
+            val pages = vpImages.getChildAt(0) as RecyclerView
+            for (i in 0 until pages.childCount) {
+                val holder = pages.getChildViewHolder(pages.getChildAt(i)) as? ImagePageAdapter.PageViewHolder
+                holder?.binding?.ivFullImage?.let(::fitImage)
             }
         }
     }
 
-    /** 单击切换沉浸态：滑出/滑入顶栏、底栏与翻页缩放浮层控件。 */
+    private fun handlePullDismissUpdate(dragY: Float, progress: Float) {
+        if (isDismissing) return
+        if (scene.value != 1f) scene.finish()
+        pullDistance = if (progress > 0f) dragY / progress else 0f
+        pull.snap(progress)
+    }
+
+    private fun handlePullDismissEnd(shouldDismiss: Boolean) {
+        if (isDismissing) return
+        if (shouldDismiss) animateDismiss(fromPull = true)
+        else pull.moveTo(0f, motion.exit, motion.standard)
+    }
+
     private fun toggleChromeVisibility() {
         if (isDismissing) return
         isChromeVisible = !isChromeVisible
-        syncViewportInsets()
         WindowCompat.getInsetsController(window, window.decorView).apply {
             if (isChromeVisible) {
                 systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
@@ -419,112 +347,44 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
                 hide(WindowInsetsCompat.Type.systemBars())
             }
         }
-        val targetAlpha = if (isChromeVisible) 1f else 0f
-        val topShift = if (isChromeVisible) 0f else -binding.appBar.height.toFloat().coerceAtLeast(1f)
-        val bottomShift = if (isChromeVisible) 0f else binding.llGalleryBottom.height.toFloat().coerceAtLeast(1f)
-
-        binding.appBar.animate()
-            .alpha(targetAlpha)
-            .translationY(topShift)
-            .setDuration(CHROME_TOGGLE_DURATION_MS)
-            .setInterpolator(interpolator)
-            .start()
-
-        binding.llGalleryBottom.animate()
-            .alpha(targetAlpha)
-            .translationY(bottomShift)
-            .setDuration(CHROME_TOGGLE_DURATION_MS)
-            .setInterpolator(interpolator)
-            .start()
-
-        binding.btnZoomToggle.animate()
-            .alpha(targetAlpha)
-            .setDuration(CHROME_TOGGLE_DURATION_MS)
-            .start()
-        binding.btnZoomToggle.isClickable = isChromeVisible
-
-        if (isMultiImage) {
-            binding.btnPrevImage.animate()
-                .alpha(if (isChromeVisible) (if (currentIndex > 0) 1f else 0.35f) else 0f)
-                .setDuration(CHROME_TOGGLE_DURATION_MS)
-                .start()
-            binding.btnNextImage.animate()
-                .alpha(if (isChromeVisible) (if (currentIndex < images.lastIndex) 1f else 0.35f) else 0f)
-                .setDuration(CHROME_TOGGLE_DURATION_MS)
-                .start()
-            binding.btnPrevImage.isClickable = isChromeVisible
-            binding.btnNextImage.isClickable = isChromeVisible
-        }
+        chrome.moveTo(if (isChromeVisible) 1f else 0f)
     }
 
-    /** 执行画廊退场动效：未翻页且非下拉触发时回缩至原图坐标，否则原地缩淡或顺势下落退出。 */
     private fun animateDismiss(fromPull: Boolean) {
         if (isDismissing) return
         isDismissing = true
-
-        val slideOffset = dpToPx(20).toFloat()
-        binding.viewGalleryScrim.animate()
-            .alpha(0f)
-            .setDuration(EXIT_DURATION_MS)
-            .setInterpolator(interpolator)
-            .start()
-
-        binding.appBar.animate()
-            .alpha(0f)
-            .translationY(-slideOffset)
-            .setDuration(EXIT_DURATION_MS)
-            .setInterpolator(interpolator)
-            .start()
-
-        binding.llGalleryBottom.animate()
-            .alpha(0f)
-            .translationY(slideOffset)
-            .setDuration(EXIT_DURATION_MS)
-            .setInterpolator(interpolator)
-            .start()
-
-        binding.btnZoomToggle.animate().alpha(0f).setDuration(120L).start()
-        if (isMultiImage) {
-            binding.btnPrevImage.animate().alpha(0f).setDuration(120L).start()
-            binding.btnNextImage.animate().alpha(0f).setDuration(120L).start()
-        }
-
+        scene.snap(scene.value)
+        chrome.snap(chrome.value)
+        pull.snap(pull.value)
         val viewport = binding.vpImages
-        val rect = originRect
-        val returnToOrigin = !fromPull && currentIndex == initialIndex &&
-            rect != null && viewport.width > 0 && viewport.height > 0
-
-        if (returnToOrigin) {
-            val viewportScreenLocation = IntArray(2)
-            viewport.getLocationOnScreen(viewportScreenLocation)
-            val viewportCenterX = viewportScreenLocation[0] + viewport.width / 2f
-            val viewportCenterY = viewportScreenLocation[1] + viewport.height / 2f
-            val targetScale = (rect.width().toFloat() / viewport.width.toFloat()).coerceIn(0.28f, 0.96f)
-            viewport.animate()
-                .scaleX(targetScale)
-                .scaleY(targetScale)
-                .translationX(rect.exactCenterX() - viewportCenterX)
-                .translationY(rect.exactCenterY() - viewportCenterY)
-                .alpha(0f)
-                .setDuration(EXIT_DURATION_MS)
-                .setInterpolator(interpolator)
-                .withEndAction { finishWithoutAnimation() }
-                .start()
-        } else {
-            val exitTranslationY = if (fromPull) {
-                viewport.translationY + dpToPx(72)
-            } else {
-                0f
+        if (!motion.enabled || !viewport.isLaidOut) {
+            finishWithoutAnimation()
+            return
+        }
+        val shared = !fromPull && originRect != null && currentIndex == initialIndex &&
+            chrome.value == 1f && findZoomViewAt(currentIndex)?.currentScale == ZoomableImageView.MIN_SCALE
+        val startX = viewport.translationX
+        val startY = viewport.translationY
+        val startScale = viewport.scaleX
+        val endX = if (shared) originX else startX
+        val endY = if (shared) originY else startY + if (fromPull) dpToPx(48).toFloat() else edgeOffset
+        val endScale = if (shared) originScale else startScale
+        val layers = listOf(viewport, binding.viewGalleryScrim, binding.appBar, binding.llGalleryBottom,
+            binding.btnPrevImage, binding.btnNextImage)
+        val alphas = layers.map { it.alpha }
+        dismissAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = motion.exit
+            interpolator = motion.leave
+            addUpdateListener {
+                val p = it.animatedFraction
+                viewport.translationX = startX + (endX - startX) * p
+                viewport.translationY = startY + (endY - startY) * p
+                viewport.scaleX = startScale + (endScale - startScale) * p
+                viewport.scaleY = viewport.scaleX
+                layers.forEachIndexed { i, layer -> layer.alpha = alphas[i] * (1f - p) }
             }
-            viewport.animate()
-                .scaleX(0.86f)
-                .scaleY(0.86f)
-                .translationY(exitTranslationY)
-                .alpha(0f)
-                .setDuration(EXIT_DURATION_MS)
-                .setInterpolator(interpolator)
-                .withEndAction { finishWithoutAnimation() }
-                .start()
+            doOnEnd { if (!isFinishing && !isDestroyed) finishWithoutAnimation() }
+            start()
         }
     }
 
@@ -550,9 +410,10 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         }
     }
 
-    /** 画廊大图分页适配器，每页承载一个 [ZoomableImageView]。 */
     private class ImagePageAdapter(
         private val items: List<ReaderImageItem>,
+        private val motion: UiMotion,
+        private val fitImage: (ZoomableImageView) -> Unit,
         private val onSingleTap: () -> Unit,
         private val onScaleChanged: (Int, Float) -> Unit,
         private val onPullDismissUpdate: (Float, Float) -> Unit,
@@ -585,16 +446,13 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
             imageView.onPullDismissUpdate = onPullDismissUpdate
             imageView.onPullDismissEnd = onPullDismissEnd
 
+            fitImage(imageView)
             progress.isVisible = true
             imageView.load(item.url) {
-                crossfade(160)
+                crossfade(if (motion.enabled) motion.short.toInt() else 0)
                 listener(
-                    onSuccess = { _, _ ->
-                        progress.isVisible = false
-                    },
-                    onError = { _, _ ->
-                        progress.isVisible = false
-                    },
+                    onSuccess = { _, _ -> progress.isVisible = false },
+                    onError = { _, _ -> progress.isVisible = false },
                 )
             }
         }
@@ -602,7 +460,6 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         override fun getItemCount(): Int = items.size
     }
 
-    /** 底部多图缩略图导航条适配器。 */
     internal class ImageThumbAdapter(
         private val items: List<ReaderImageItem>,
         initialSelected: Int,
@@ -617,8 +474,8 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
             if (position == selectedPosition || position !in items.indices) return
             val previousPosition = selectedPosition
             selectedPosition = position
-            notifyItemChanged(previousPosition)
-            notifyItemChanged(position)
+            notifyItemChanged(previousPosition, true)
+            notifyItemChanged(position, true)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ThumbViewHolder {
@@ -631,22 +488,25 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         }
 
         override fun onBindViewHolder(holder: ThumbViewHolder, position: Int) {
-            val item = items[position]
+            renderSelection(holder, position)
+            holder.binding.ivThumb.load(items[position].url) { crossfade(false) }
+            holder.itemView.setOnClickListener {
+                val adapterPosition = holder.bindingAdapterPosition
+                if (adapterPosition != RecyclerView.NO_POSITION) onClick(adapterPosition)
+            }
+        }
+
+        override fun onBindViewHolder(holder: ThumbViewHolder, position: Int, payloads: MutableList<Any>) {
+            if (payloads.isEmpty()) onBindViewHolder(holder, position) else renderSelection(holder, position)
+        }
+
+        private fun renderSelection(holder: ThumbViewHolder, position: Int) {
             val isSelected = position == selectedPosition
             holder.binding.thumbContainer.foreground = ContextCompat.getDrawable(
                 holder.itemView.context,
                 if (isSelected) R.drawable.bg_gallery_thumb_active else R.drawable.bg_gallery_thumb_normal,
             )
             holder.binding.ivThumb.alpha = if (isSelected) 1f else 0.72f
-            holder.binding.ivThumb.load(item.url) {
-                crossfade(120)
-            }
-            holder.itemView.setOnClickListener {
-                val adapterPosition = holder.bindingAdapterPosition
-                if (adapterPosition != RecyclerView.NO_POSITION) {
-                    onClick(adapterPosition)
-                }
-            }
         }
 
         override fun getItemCount(): Int = items.size
@@ -658,12 +518,8 @@ class ImagePreviewActivity : BaseBindingActivity<ActivityImagePreviewBinding>(Ac
         private const val EXTRA_ARTICLE_TITLE_FALLBACK = "extra_image_article_title_fallback"
 
         private const val INVALID_KEY = -1L
-        private const val ENTER_DURATION_MS = 260L
-        private const val EXIT_DURATION_MS = 210L
-        private const val SPRING_BACK_DURATION_MS = 200L
-        private const val CHROME_TOGGLE_DURATION_MS = 180L
+        private const val STATE_POSITION = "gallery_position"
 
-        /** 构建图片预览 Intent：通过进程内缓存传递完整列表与源图坐标，单图 URL 作为兜底。 */
         fun createIntent(
             context: Context,
             images: List<ReaderImageItem>,

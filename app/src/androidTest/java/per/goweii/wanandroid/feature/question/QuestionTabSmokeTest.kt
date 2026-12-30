@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.feature.question
 
+import per.goweii.wanandroid.ui.widget.CollectView
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -23,13 +24,11 @@ import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.book.fragment.BookFragment
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity
 import per.goweii.wanandroid.feature.home.fragment.HomeFragment
-import per.goweii.wanandroid.feature.main.fragment.BookmarkFragment
 import per.goweii.wanandroid.feature.main.fragment.MainFragment
 import per.goweii.wanandroid.feature.mine.fragment.MineFragment
 import per.goweii.wanandroid.feature.question.fragment.QuestionFragment
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
-import per.goweii.wanandroid.core.config.SettingUtils
-import per.goweii.wanandroid.ui.widget.CollectView
+import per.goweii.wanandroid.core.config.SettingStore
 import per.goweii.wanandroid.ui.widget.bottomdrawer.BottomDrawerLayout
 import per.goweii.wanandroid.ui.widget.refresh.launchTestMain
 
@@ -38,7 +37,7 @@ class QuestionTabSmokeTest {
     @Test
     fun realQuestionTab() = runBlocking {
         org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("liveSmoke") == "true")
-        val settings = SettingUtils.getInstance()
+        val settings = SettingStore.getInstance()
         val previous = settings.isShowQA
         settings.isShowQA = true
         try {
@@ -61,11 +60,11 @@ class QuestionTabSmokeTest {
                     check(first.items.isNotEmpty()) { "No rows: ${first.initialError}" }
                     withTimeout(5000) { while (list.childCount == 0) delay(16) }
                     val article = first.items.first()
-                    val heart = list.findViewHolderForAdapterPosition(0)!!.itemView.findViewById<CollectView>(R.id.cv_collect)
+                    fun heart() = list.findViewHolderForAdapterPosition(0)?.itemView?.findViewById<View>(R.id.btn_collect)
                     AppEventBus.tryPost(AppEvent.ArticleCollectChanged(article.id.toLong(), collected = true))
-                    withTimeout(3000) { while (!heart.isChecked) delay(16) }
+                    withTimeout(3000) { while (heart()?.isSelected != true) delay(16) }
                     AppEventBus.tryPost(AppEvent.ArticleCollectChanged(article.id.toLong(), collected = false))
-                    withTimeout(3000) { while (heart.isChecked) delay(16) }
+                    withTimeout(3000) { while (heart()?.isSelected != false) delay(16) }
                     assertTrue(refresh.autoRefresh())
                     withTimeout(20000) { while (!refresh.currentSnapshot().isFullyIdle) delay(16) }
                     val size = list.adapter!!.itemCount
@@ -111,16 +110,6 @@ class QuestionTabSmokeTest {
                     delay(300)
                     drag(book.requireView().findViewById(R.id.srl), down = false)
                     withTimeout(4000) { while (!drawer.isOpened()) delay(25) }
-
-                    // 旧书签页已没有主界面入口，单独挂载以验证拖动监听器。
-                    val bookmark = BookmarkFragment()
-                    activity.supportFragmentManager.beginTransaction()
-                        .add(android.R.id.content, bookmark).commitNow()
-                    delay(300)
-                    val bookmarkLayout = bookmark.requireView().findViewById<SmartRefreshLayout>(R.id.srl)
-                    assertTrue(!bookmarkLayout.currentSnapshot().canStartLoadMore)
-                    drag(bookmarkLayout, down = false)
-                    activity.supportFragmentManager.beginTransaction().remove(bookmark).commitNow()
 
                     val runner = InstrumentationRegistry.getInstrumentation()
                     val monitor = runner.addMonitor(UserPageActivity::class.java.name, null, false)

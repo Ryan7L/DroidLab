@@ -1,12 +1,8 @@
 package per.goweii.wanandroid.feature.mine
 
-import androidx.fragment.app.FragmentActivity
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -18,16 +14,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import per.goweii.wanandroid.core.auth.AuthManager
-import per.goweii.wanandroid.core.auth.AuthSession
-import per.goweii.wanandroid.core.auth.AuthSessionStore
-import per.goweii.wanandroid.core.auth.BiometricPromptConfig
-import per.goweii.wanandroid.core.auth.BiometricStatus
-import per.goweii.wanandroid.core.auth.biometric.BiometricAuthenticator
-import per.goweii.wanandroid.core.auth.biometric.BiometricCredentialStore
-import per.goweii.wanandroid.core.auth.biometric.BiometricCryptoEngine
-import per.goweii.wanandroid.core.auth.biometric.BiometricPromptOutcome
-import per.goweii.wanandroid.core.auth.biometric.EncryptedBiometricPayload
-import per.goweii.wanandroid.core.auth.biometric.StoredBiometricRecord
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.wan.MessageDto
 import per.goweii.wanandroid.data.remote.dto.wan.PageDto
@@ -36,18 +24,14 @@ import per.goweii.wanandroid.data.repository.MessageRepository
 import per.goweii.wanandroid.data.repository.ReadLaterRepository
 import per.goweii.wanandroid.data.repository.ReadRecordRepository
 import per.goweii.wanandroid.domain.model.wan.MessageModel
-import per.goweii.wanandroid.core.event.AppEvent
-import per.goweii.wanandroid.core.event.FlowEventBus
-import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.data.local.dao.ReadLaterDao
-import per.goweii.wanandroid.data.local.dao.ReadRecordDao
-import per.goweii.wanandroid.data.local.model.ReadLaterModel
-import per.goweii.wanandroid.data.local.model.ReadRecordModel
 import per.goweii.wanandroid.feature.mine.viewmodel.MessageListViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadRecordViewModel
-import java.lang.reflect.Proxy
-import javax.crypto.Cipher
+import per.goweii.wanandroid.testing.InMemoryReadLaterDao
+import per.goweii.wanandroid.testing.InMemoryReadRecordDao
+import per.goweii.wanandroid.testing.StubWanApi
+import per.goweii.wanandroid.testing.createTestAuthManager
+import per.goweii.wanandroid.ui.state.PageViewState
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReadAndMessageViewModelTest {
@@ -102,6 +86,40 @@ class ReadAndMessageViewModelTest {
 
             vm.remove("https://example.com/1")
             assertEquals(PageViewState.EMPTY, vm.uiState.value.viewState)
+        }
+
+    @Test
+    fun `ReadRecordRepository concurrent addOrUpdate avoids conflict and preserves firstTime and maxProgress`() =
+        runTest(testDispatcher) {
+            var now = 1_000L
+            val dao = FakeReadRecordDao()
+            val repo = ReadRecordRepository(daoProvider = { dao }, clockMs = { now })
+
+            // 首次写入与并发重复写入同一链接不会抛主键冲突
+            repo.addOrUpdate("初版标题", "https://example.com/same", maxCount = 2)
+            now = 2_000L
+            repo.updatePercent("https://example.com/same", 7500)
+
+            now = 3_000L
+            val job1 = launch { repo.addOrUpdate("", "https://example.com/same", maxCount = 2) }
+            val job2 = launch { repo.addOrUpdate("更新后标题", "https://example.com/same", maxCount = 2) }
+            job1.join()
+            job2.join()
+
+            val record = repo.findByLink("https://example.com/same")!!
+            assertEquals(1, dao.state.value.size)
+            assertEquals(1_000L, record.time)
+            assertEquals(3_000L, record.lastTime)
+            assertEquals(7500, record.percent)
+            assertEquals("更新后标题", record.title)
+
+            // maxCount 裁剪生效
+            now = 4_000L
+            repo.addOrUpdate("文章2", "https://example.com/2", maxCount = 2)
+            now = 5_000L
+            repo.addOrUpdate("文章3", "https://example.com/3", maxCount = 2)
+            assertEquals(2, dao.state.value.size)
+            assertEquals(listOf("https://example.com/3", "https://example.com/2"), dao.state.value.map { it.link })
         }
 
     @Test
@@ -208,175 +226,66 @@ class ReadAndMessageViewModelTest {
         assertEquals("https://wanandroid.com/wenda/show/100", model.buildTargetLink())
     }
 
-    private class FakeReadLaterDao : ReadLaterDao {
-        private val state = MutableStateFlow<List<ReadLaterModel>>(emptyList())
+    @Test
+    fun `MessageListViewModel deleteMessage decrements totalCount once and refills empty page`() =
+        runTest(testDispatcher) {
+            val bus = FlowEventBus<AppEvent>()
+            var fetchCalls = 0
+            val api = fakeWanApi(
+                onGetReadMessages = { _ ->
+                    fetchCalls++
+                    val items = if (fetchCalls == 1) {
+                        listOf(MessageDto(id = 10, tag = "评论", fromUser = "A", title = "T1", fullLink = "https://wanandroid.com/1"))
+                    } else {
+                        listOf(MessageDto(id = 20, tag = "系统", fromUser = "B", title = "T2", fullLink = "https://wanandroid.com/2"))
+                    }
+                    WanResponse(
+                        code = 0,
+                        data = PageDto(
+                            curPage = 1,
+                            datas = items,
+                            over = fetchCalls >= 2,
+                            total = if (fetchCalls == 1) 10 else 9,
+                        ),
+                    )
+                },
+                onDeleteMessage = { WanResponse(code = 0, data = Unit) },
+            )
+            val repo = MessageRepository(createAuthManager(api, bus), api, bus)
+            val vm = MessageListViewModel(unreadOnly = false, messageRepository = repo, eventBus = bus)
 
-        override suspend fun insert(vararg mode: ReadLaterModel) {
-            val current = state.value.associateBy { it.link }.toMutableMap()
-            mode.forEach { current[it.link] = it }
-            state.value = current.values.sortedByDescending { it.time }
+            vm.loadInitialIfNeeded()
+            assertEquals(10, vm.uiState.value.totalCount)
+            assertEquals(1, fetchCalls)
+
+            // Deleting the only item on page 1 while hasMore=true must decrement once and trigger refill
+            vm.deleteMessage(vm.uiState.value.items.first())
+            assertEquals(2, fetchCalls)
+            assertEquals(listOf(20), vm.uiState.value.items.map { it.id })
+            assertEquals(9, vm.uiState.value.totalCount)
         }
 
-        override suspend fun delete(link: String) {
-            state.value = state.value.filterNot { it.link == link }
-        }
+    private fun FakeReadLaterDao() = InMemoryReadLaterDao()
 
-        override suspend fun deleteAll() {
-            state.value = emptyList()
-        }
-
-        override suspend fun findAll(offset: Int, count: Int): List<ReadLaterModel> =
-            state.value.drop(offset).take(count)
-
-        override suspend fun findLately(count: Int): List<ReadLaterModel> =
-            state.value.take(count)
-
-        override suspend fun findByLink(link: String): List<ReadLaterModel> =
-            state.value.filter { it.link == link }
-
-        override fun observeAll(): Flow<List<ReadLaterModel>> = state
-
-        override fun observeLately(count: Int): Flow<List<ReadLaterModel>> =
-            state.map { it.take(count) }
-
-        override fun observeExists(link: String): Flow<Boolean> =
-            state.map { list -> list.any { it.link == link } }
-    }
-
-    private class FakeReadRecordDao : ReadRecordDao {
-        private val state = MutableStateFlow<List<ReadRecordModel>>(emptyList())
-
-        override suspend fun insert(vararg mode: ReadRecordModel) {
-            val current = state.value.associateBy { it.link }.toMutableMap()
-            mode.forEach { current[it.link] = it }
-            state.value = current.values.sortedByDescending { it.lastTime }
-        }
-
-        override suspend fun updateLastTime(link: String, lastTime: Long) {
-            state.value = state.value.map {
-                if (it.link == link) it.copy(lastTime = lastTime) else it
-            }.sortedByDescending { it.lastTime }
-        }
-
-        override suspend fun updateTitle(link: String, title: String) {
-            state.value = state.value.map {
-                if (it.link == link) it.copy(title = title) else it
-            }
-        }
-
-        override suspend fun updatePercent(link: String, percent: Int, lastTime: Long) {
-            state.value = state.value.map {
-                if (it.link == link && it.percent < percent) {
-                    it.copy(percent = percent, lastTime = lastTime)
-                } else {
-                    it
-                }
-            }.sortedByDescending { it.lastTime }
-        }
-
-        override suspend fun findByLink(link: String): ReadRecordModel? =
-            state.value.firstOrNull { it.link == link }
-
-        override suspend fun delete(link: String) {
-            state.value = state.value.filterNot { it.link == link }
-        }
-
-        override suspend fun deleteAll() {
-            state.value = emptyList()
-        }
-
-        override suspend fun findAll(offset: Int, count: Int): List<ReadRecordModel> =
-            state.value.drop(offset).take(count)
-
-        override suspend fun findByLinks(links: List<String>): List<ReadRecordModel> =
-            state.value.filter { it.link in links }
-
-        override suspend fun deleteIfMaxCount(maxCount: Int) {
-            state.value = state.value.take(maxCount)
-        }
-
-        override fun observeAll(): Flow<List<ReadRecordModel>> = state
-
-        override fun observeByLink(link: String): Flow<ReadRecordModel?> =
-            state.map { list -> list.firstOrNull { it.link == link } }
-    }
+    private fun FakeReadRecordDao() = InMemoryReadRecordDao()
 
     private fun createAuthManager(
         wanApi: WanApi,
         eventBus: FlowEventBus<AppEvent>,
-    ): AuthManager = AuthManager(
-        wanApi = wanApi,
-        cookieJar = null,
-        sessionStore = InMemorySessionStore(),
-        biometricAuthenticator = StubBiometricAuthenticator,
-        biometricCryptoEngine = StubBiometricCryptoEngine,
-        biometricCredentialStore = InMemoryBiometricCredentialStore(),
-        eventBus = eventBus,
-    )
+    ): AuthManager = createTestAuthManager(wanApi = wanApi, eventBus = eventBus)
 
     private fun fakeWanApi(
         onGetUnreadMessages: suspend (Int) -> WanResponse<PageDto<MessageDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },
         onGetReadMessages: suspend (Int) -> WanResponse<PageDto<MessageDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },
         onDeleteMessage: suspend (Int) -> WanResponse<Unit> = { WanResponse(code = 0, data = Unit) },
-    ): WanApi = Proxy.newProxyInstance(
-        WanApi::class.java.classLoader,
-        arrayOf(WanApi::class.java),
-    ) { _, method, args ->
-        @Suppress("UNCHECKED_CAST")
-        when (method.name) {
-            "getUnreadMessages" -> (onGetUnreadMessages as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+    ): WanApi = object : StubWanApi() {
+        override suspend fun getUnreadMessages(page: Int, pageSize: Int?): WanResponse<PageDto<MessageDto>> =
+            onGetUnreadMessages(page)
 
-            "getReadMessages" -> (onGetReadMessages as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+        override suspend fun getReadMessages(page: Int, pageSize: Int?): WanResponse<PageDto<MessageDto>> =
+            onGetReadMessages(page)
 
-            "deleteMessage" -> (onDeleteMessage as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            else -> throw UnsupportedOperationException("Unexpected WanApi call: ${method.name}")
-        }
-    } as WanApi
-
-    private class InMemorySessionStore : AuthSessionStore {
-        private var session: AuthSession? = null
-        override fun load(): AuthSession? = session
-        override fun save(session: AuthSession) {
-            this.session = session
-        }
-
-        override fun clear() {
-            session = null
-        }
-    }
-
-    private object StubBiometricAuthenticator : BiometricAuthenticator {
-        override fun checkStatus(): BiometricStatus = BiometricStatus.NO_HARDWARE
-        override suspend fun authenticate(
-            activity: FragmentActivity,
-            config: BiometricPromptConfig,
-            cipher: Cipher,
-        ): BiometricPromptOutcome = error("Not used")
-    }
-
-    private object StubBiometricCryptoEngine : BiometricCryptoEngine {
-        override fun createEncryptCipher(): Cipher = error("Not used")
-        override fun createDecryptCipher(iv: ByteArray): Cipher = error("Not used")
-        override fun encrypt(cipher: Cipher, plainText: String): EncryptedBiometricPayload = error("Not used")
-        override fun decrypt(cipher: Cipher, ciphertext: ByteArray): String = error("Not used")
-        override fun deleteKey() = Unit
-    }
-
-    private class InMemoryBiometricCredentialStore : BiometricCredentialStore {
-        private var record: StoredBiometricRecord? = null
-        override fun hasCredentials(): Boolean = record != null
-        override fun getBoundUsername(): String? = record?.username
-        override fun load(): StoredBiometricRecord? = record
-        override fun save(username: String, payload: EncryptedBiometricPayload) {
-            record = StoredBiometricRecord(username, payload.iv, payload.ciphertext)
-        }
-
-        override fun clear() {
-            record = null
-        }
+        override suspend fun deleteMessage(id: Int): WanResponse<Unit> =
+            onDeleteMessage(id)
     }
 }

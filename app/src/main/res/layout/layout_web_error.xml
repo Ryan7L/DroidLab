@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ll_web_error_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="28dp"
+    android:paddingVertical="24dp"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <ImageView
+        android:id="@+id/iv_web_error"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_error" />
+
+    <TextView
+        android:id="@+id/tv_web_error_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="26dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_error_badge_pill"
+        android:gravity="center"
+        android:paddingHorizontal="12dp"
+        android:textAppearance="@style/TextAppearance.DroidLab.Mono"
+        android:textColor="?attr/colorOnErrorContainer"
+        android:textStyle="bold"
+        tools:text="HTTP 404" />
+
+    <TextView
+        android:id="@+id/tv_web_error_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+        android:textColor="?attr/colorOnSurface"
+        android:textStyle="bold"
+        tools:text="页面不存在" />
+
+    <TextView
+        android:id="@+id/tv_web_error_desc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.25"
+        android:maxWidth="280dp"
+        android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="该文章链接可能已失效、被作者删除或地址有误" />
+
+    <TextView
+        android:id="@+id/tv_web_error_url"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_surface_low_radius_16"
+        android:ellipsize="middle"
+        android:maxWidth="296dp"
+        android:maxLines="1"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="5dp"
+        android:textAppearance="@style/TextAppearance.DroidLab.Mono"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="https://wanandroid.com/article/404" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_web_error_retry"
+            android:stateListAnimator="@animator/press"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="118dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/web_error_retry"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+            android:textStyle="bold"
+            app:cornerRadius="22dp"
+            app:icon="@drawable/ic_refresh"
+            app:iconGravity="textStart"
+            app:iconSize="18dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_web_error_browser"
+            android:stateListAnimator="@animator/press"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="118dp"
+            android:paddingHorizontal="18dp"
+            android:text="@string/web_error_open_browser"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+            android:textStyle="bold"
+            app:cornerRadius="22dp"
+            app:icon="@drawable/ic_browser"
+            app:iconGravity="textStart"
+            app:iconSize="18dp" />
+    </LinearLayout>
+
+</LinearLayout>

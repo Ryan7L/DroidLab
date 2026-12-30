@@ -1,21 +1,22 @@
 package per.goweii.wanandroid.feature.mine.viewmodel
 
-import com.scwang.smart.refresh.layout.ktx.PageResult
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
+import per.goweii.wanandroid.core.result.AppResult
+import kotlinx.coroutines.job
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import com.scwang.smart.refresh.layout.ktx.PageResult
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.job
-import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.MineRepository
 import per.goweii.wanandroid.domain.model.wan.UserCoinModel
-import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.ui.paging.PageRequestController
 import per.goweii.wanandroid.ui.state.PageViewState
 
 /** 积分排行榜 UI 状态。 */
@@ -56,12 +57,10 @@ class CoinRankViewModel(
     private val _uiEvents = Channel<CoinRankUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<CoinRankUiEvent> = _uiEvents.receiveAsFlow()
 
-    private var nextPage: Int = FIRST_PAGE
-    private var pageJob: Job? = null
-    private var isLoadingMoreActive: Boolean = false
+    private val pager = PageRequestController(firstPage = FIRST_PAGE)
 
     fun loadInitialIfNeeded() {
-        if (!_uiState.value.hasLoadedOnce && pageJob == null) {
+        if (!_uiState.value.hasLoadedOnce && !pager.isLoading) {
             retry()
         }
     }
@@ -74,82 +73,57 @@ class CoinRankViewModel(
 
     suspend fun loadMoreForPageRequest(): PageResult = loadPage(append = true)
 
-    private suspend fun loadPage(append: Boolean): PageResult = coroutineScope {
-        val before = _uiState.value
-        if (append) {
-            if (pageJob != null || !before.hasMore || before.items.isEmpty()) {
-                return@coroutineScope PageResult.Cancelled
+    private suspend fun loadPage(append: Boolean): PageResult = pager.execute(
+        append = append,
+        canAppend = {
+            val state = _uiState.value
+            state.hasMore && state.items.isNotEmpty()
+        },
+        onStart = { isAppend ->
+            if (!isAppend) {
+                _uiState.update { state ->
+                    state.copy(
+                        isInitialLoading = state.items.isEmpty(),
+                        initialError = null,
+                    )
+                }
             }
-        } else if (pageJob != null) {
-            if (isLoadingMoreActive) {
-                pageJob?.cancel()
-                pageJob = null
-                isLoadingMoreActive = false
-            } else {
-                return@coroutineScope PageResult.Cancelled
-            }
-        }
-
-        val currentJob = coroutineContext.job
-        val requestPage = if (append) nextPage else FIRST_PAGE
-        pageJob = currentJob
-        isLoadingMoreActive = append
-
-        if (!append) {
+        },
+        fetch = { page -> mineRepository.getCoinRank(page) },
+        nextPageOf = { page -> page.curPage + FIRST_PAGE },
+        hasMoreOf = { page -> !page.over },
+        onSuccess = { page, isAppend ->
             _uiState.update { state ->
+                val merged = if (isAppend) {
+                    (state.items + page.data).distinctBy { it.userId }
+                } else {
+                    page.data
+                }
                 state.copy(
-                    isInitialLoading = state.items.isEmpty(),
+                    items = merged,
+                    hasLoadedOnce = true,
+                    isInitialLoading = false,
                     initialError = null,
+                    hasMore = !page.over,
                 )
             }
-        }
-
-        try {
-            val result = mineRepository.getCoinRank(requestPage)
-            ensureActive()
-            when (result) {
-                is AppResult.Success -> {
-                    val page = result.data
-                    nextPage = page.curPage + FIRST_PAGE
-                    _uiState.update { state ->
-                        val merged = if (append) {
-                            (state.items + page.data).distinctBy { it.userId }
-                        } else {
-                            page.data
-                        }
-                        state.copy(
-                            items = merged,
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = null,
-                            hasMore = !page.over,
-                        )
-                    }
-                    PageResult.Success(hasMore = !page.over)
-                }
-
-                is AppResult.Error -> {
-                    _uiState.update { state ->
-                        state.copy(
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = result.message.takeIf { state.items.isEmpty() },
-                        )
-                    }
-                    _uiEvents.trySend(CoinRankUiEvent.Error(result.message))
-                    PageResult.Failure(result.throwable)
-                }
+        },
+        onError = { error ->
+            _uiState.update { state ->
+                state.copy(
+                    hasLoadedOnce = true,
+                    isInitialLoading = false,
+                    initialError = error.message.takeIf { state.items.isEmpty() },
+                )
             }
-        } finally {
-            if (pageJob === currentJob) {
-                pageJob = null
-                isLoadingMoreActive = false
-                if (!currentJob.isActive) {
-                    _uiState.update { it.copy(isInitialLoading = false) }
-                }
+            _uiEvents.trySend(CoinRankUiEvent.Error(error.message))
+        },
+        onFinish = { wasActive ->
+            if (!wasActive) {
+                _uiState.update { it.copy(isInitialLoading = false) }
             }
-        }
-    }
+        },
+    )
 
     private companion object {
         const val FIRST_PAGE = 1

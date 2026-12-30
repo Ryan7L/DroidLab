@@ -1,7 +1,7 @@
 package per.goweii.wanandroid.data.repository
 
 import per.goweii.wanandroid.data.mapper.toDomain
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
@@ -13,7 +13,7 @@ import per.goweii.wanandroid.core.result.AppResult
  * 知识体系数据仓库（`tree/json` 与 `article/list/{page}/json?cid=...`，体系文章页码 0-based）。
  */
 class KnowledgeRepository(
-    private val wanApi: WanApi = ApiManager.wanApi,
+    private val wanApi: WanApi = ApiRegistry.wanApi,
 ) {
     /** 拉取两级知识体系目录树。 */
     suspend fun getSystemTree(): AppResult<List<ChapterModel>> = runNetworkCall {

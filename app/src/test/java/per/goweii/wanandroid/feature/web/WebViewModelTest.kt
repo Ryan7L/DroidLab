@@ -5,10 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -20,20 +17,17 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import per.goweii.wanandroid.data.remote.api.WanApi
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
+import per.goweii.wanandroid.core.web.state.ArticleCollectStore
+import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.ReadLaterRepository
 import per.goweii.wanandroid.data.repository.ReadRecordRepository
-import per.goweii.wanandroid.core.event.AppEvent
-import per.goweii.wanandroid.core.event.FlowEventBus
-import per.goweii.wanandroid.core.web.state.ArticleCollectStore
-import per.goweii.wanandroid.data.local.dao.ReadLaterDao
-import per.goweii.wanandroid.data.local.dao.ReadRecordDao
-import per.goweii.wanandroid.data.local.model.ReadLaterModel
-import per.goweii.wanandroid.data.local.model.ReadRecordModel
-import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
-import java.lang.reflect.Proxy
+import per.goweii.wanandroid.testing.InMemoryReadLaterDao
+import per.goweii.wanandroid.testing.InMemoryReadRecordDao
+import per.goweii.wanandroid.testing.StubWanApi
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WebViewModelTest {
@@ -64,7 +58,7 @@ class WebViewModelTest {
 
     @Test
     fun blockedAddressBarNavigationPreservesCurrentPageIdentity() = runTest {
-        val fakeRecordDao = FakeReadRecordDao()
+        val fakeRecordDao = InMemoryReadRecordDao()
         val vm = createViewModel(recordDao = fakeRecordDao)
         val urlA = "https://www.wanandroid.com/article/100"
         val urlB = "https://blocked.example.com/evil"
@@ -85,7 +79,7 @@ class WebViewModelTest {
 
     @Test
     fun navigatingToNewPageClearsPreviousTitleBeforeRecordingHistory() = runTest {
-        val fakeRecordDao = FakeReadRecordDao()
+        val fakeRecordDao = InMemoryReadRecordDao()
         val vm = createViewModel(recordDao = fakeRecordDao)
         val urlA = "https://www.wanandroid.com/article/100"
         val urlB = "https://developer.android.com/guide"
@@ -194,10 +188,34 @@ class WebViewModelTest {
         assertTrue(event is WebUiEvent.ShowMessage)
     }
 
+    @Test
+    fun http404SetsErrorStateAndNextPageClearsIt() = runTest {
+        val vm = createViewModel()
+        val missingUrl = "https://www.wanandroid.com/article/404"
+        vm.initialize(
+            url = missingUrl,
+            title = "",
+            articleId = -1,
+            collectId = -1,
+            collected = false,
+        )
+
+        vm.onHttpError(statusCode = 404, reasonPhrase = "Not Found", url = missingUrl)
+
+        val error = vm.uiState.value.errorState
+        assertEquals(404, error?.statusCode)
+        assertEquals(missingUrl, error?.url)
+        assertFalse(vm.uiState.value.isLoading)
+
+        vm.onPageStarted("https://www.wanandroid.com/article/2")
+        assertEquals(null, vm.uiState.value.errorState)
+        assertTrue(vm.uiState.value.isLoading)
+    }
+
     private fun createViewModel(
         api: FakeWanApi = FakeWanApi(),
         laterDao: FakeReadLaterDao = FakeReadLaterDao(),
-        recordDao: FakeReadRecordDao = FakeReadRecordDao(),
+        recordDao: InMemoryReadRecordDao = InMemoryReadRecordDao(),
     ): WebViewModel {
         val store = ArticleCollectStore(ArticleRepository(api), FlowEventBus(), storeScope)
         val delegate = ArticleActionDelegate(
@@ -208,7 +226,7 @@ class WebViewModelTest {
         return WebViewModel(delegate)
     }
 
-    private class FakeWanApi : WanApi by unstubbedApi() {
+    private class FakeWanApi : StubWanApi() {
         val collectedArticles = mutableListOf<Int>()
         override suspend fun collectArticle(articleId: Int): WanResponse<Unit> {
             collectedArticles += articleId
@@ -216,71 +234,17 @@ class WebViewModelTest {
         }
     }
 
-    private class FakeReadLaterDao : ReadLaterDao {
-        private val items = MutableStateFlow<Map<String, ReadLaterModel>>(emptyMap())
+    private class FakeReadLaterDao : InMemoryReadLaterDao() {
         var failWrites = false
 
         override suspend fun insert(vararg mode: ReadLaterModel) {
             if (failWrites) throw IllegalStateException("disk full")
-            items.value = items.value + mode.associateBy { it.link }
+            super.insert(*mode)
         }
 
         override suspend fun delete(link: String) {
             if (failWrites) throw IllegalStateException("disk full")
-            items.value = items.value - link
+            super.delete(link)
         }
-
-        override suspend fun deleteAll() {
-            items.value = emptyMap()
-        }
-
-        override suspend fun findAll(offset: Int, count: Int) = items.value.values.toList()
-        override suspend fun findLately(count: Int) = items.value.values.take(count)
-        override suspend fun findByLink(link: String) = listOfNotNull(items.value[link])
-        override fun observeAll(): Flow<List<ReadLaterModel>> = items.map { it.values.toList() }
-        override fun observeLately(count: Int): Flow<List<ReadLaterModel>> = items.map { it.values.take(count) }
-        override fun observeExists(link: String): Flow<Boolean> = items.map { it.containsKey(link) }
-    }
-
-    private class FakeReadRecordDao : ReadRecordDao {
-        private val records = LinkedHashMap<String, ReadRecordModel>()
-
-        override suspend fun insert(vararg mode: ReadRecordModel) {
-            mode.forEach { records[it.link] = it }
-        }
-
-        override suspend fun updateLastTime(link: String, lastTime: Long) {
-            records[link]?.let { records[link] = it.copy(lastTime = lastTime) }
-        }
-
-        override suspend fun updateTitle(link: String, title: String) {
-            records[link]?.let { records[link] = it.copy(title = title) }
-        }
-
-        override suspend fun updatePercent(link: String, percent: Int, lastTime: Long) {
-            records[link]?.let { existing ->
-                if (existing.percent < percent) {
-                    records[link] = existing.copy(percent = percent, lastTime = lastTime)
-                }
-            }
-        }
-
-        override suspend fun findByLink(link: String): ReadRecordModel? = records[link]
-        override suspend fun delete(link: String) { records.remove(link) }
-        override suspend fun deleteAll() { records.clear() }
-        override suspend fun findAll(offset: Int, count: Int) = records.values.toList()
-        override suspend fun findByLinks(links: List<String>) = links.mapNotNull { records[it] }
-        override suspend fun deleteIfMaxCount(maxCount: Int) = Unit
-        override fun observeAll(): Flow<List<ReadRecordModel>> = MutableStateFlow(records.values.toList())
-        override fun observeByLink(link: String): Flow<ReadRecordModel?> = MutableStateFlow(records[link])
-    }
-
-    companion object {
-        private fun unstubbedApi(): WanApi = Proxy.newProxyInstance(
-            WanApi::class.java.classLoader,
-            arrayOf(WanApi::class.java),
-        ) { _, method, _ ->
-            error("Unstubbed WanApi method: ${method.name}")
-        } as WanApi
     }
 }

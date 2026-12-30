@@ -45,8 +45,11 @@ sealed interface ReaderLoadResult {
         val discussion: ReaderDiscussion? = null,
     ) : ReaderLoadResult
 
-    /** 抓取或正文提取失败，[message] 供阅读页展示错误引导。 */
-    data class Failure(val message: String) : ReaderLoadResult
+    /** 抓取或正文提取失败，[message] 供阅读页展示错误引导，[httpStatusCode] 保留 HTTP 状态码。 */
+    data class Failure(
+        val message: String,
+        val httpStatusCode: Int? = null,
+    ) : ReaderLoadResult
 }
 
 /**
@@ -223,7 +226,10 @@ class WanReaderRepository(
 
             val fetchResult = fetcher.fetch(normalizedUrl)
             if (fetchResult is FetchResult.Failure) {
-                return@withLock ReaderLoadResult.Failure(fetchResult.message)
+                return@withLock ReaderLoadResult.Failure(
+                    message = fetchResult.message,
+                    httpStatusCode = fetchResult.httpStatusCode,
+                )
             }
             (val finalUrl, val html, val contentType, val charset) = (fetchResult as FetchResult.Success).page
             val extractionResult = withContext(Dispatchers.Default) {

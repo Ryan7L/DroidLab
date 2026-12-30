@@ -5,55 +5,70 @@
     android:id="@+id/ll_tab"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:paddingTop="6dp"
-    android:paddingBottom="4dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     tools:layout_height="@dimen/bottom_bar_height">
 
-    <per.goweii.wanandroid.ui.widget.PercentImageView
-        android:id="@+id/iv_tab_icon"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_above="@+id/tv_tab_name"
+    <!-- M3 64×32dp 胶囊指示器与图标容器（背景层独立缩放，避免拉伸图标） -->
+    <FrameLayout
+        android:id="@+id/fl_tab_pill"
+        android:layout_width="64dp"
+        android:layout_height="32dp"
         android:layout_alignParentTop="true"
         android:layout_centerHorizontal="true"
-        android:layout_centerVertical="true"
-        android:layout_marginBottom="4dp"
-        android:scaleType="fitCenter"
-        android:tint="@color/selector_tab_icon"
-        app:piv_basics="height"
-        app:piv_percent="1"
-        tools:src="@drawable/ic_bottom_bar_mine" />
+        android:layout_marginTop="7dp">
+
+        <View
+            android:id="@+id/v_tab_pill"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/selector_nav_pill_bg" />
+
+        <ImageView
+            android:id="@+id/iv_tab_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            app:tint="@color/selector_tab_icon"
+            tools:src="@drawable/ic_nav_home" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tv_tab_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
+        android:layout_below="@id/fl_tab_pill"
         android:layout_centerHorizontal="true"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
         android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.DroidLab.LabelSmall"
         android:textColor="@color/selector_tab_text"
-        android:textSize="@dimen/text_badge"
-        tools:text="@string/mine" />
+        tools:text="@string/homepage" />
 
-    <FrameLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:layout_marginEnd="-5dp"
-        android:layout_marginStart="15dp"
-        android:layout_alignTop="@+id/iv_tab_icon"
-        android:layout_alignStart="@+id/iv_tab_icon"
-        android:layout_alignEnd="@+id/iv_tab_icon">
-
-        <TextView
-            style="@style/Widget.DroidLab.Badge"
-            android:id="@+id/tv_tab_msg"
-            android:layout_gravity="center"
-            android:visibility="gone"
-            tools:text="9"
-            tools:visibility="visible" />
-    </FrameLayout>
+    <!-- 未读消息角标 -->
+    <TextView
+        android:id="@+id/tv_tab_msg"
+        android:layout_width="wrap_content"
+        android:layout_height="16dp"
+        android:layout_alignTop="@id/fl_tab_pill"
+        android:layout_alignEnd="@id/fl_tab_pill"
+        android:layout_marginTop="1dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_badge_pill"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="16dp"
+        android:paddingHorizontal="4dp"
+        android:textColor="?attr/colorOnError"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:ignore="SmallSp"
+        tools:text="9"
+        tools:visibility="visible" />
 
 </RelativeLayout>

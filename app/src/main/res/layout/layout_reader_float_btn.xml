@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingHorizontal="14dp"
+    android:paddingBottom="24dp"
+    tools:ignore="UseCompoundDrawables"
+    tools:showIn="@layout/activity_reader">
+
+    <!-- 分享 -->
+    <LinearLayout
+        android:id="@+id/rl_icon_share"
+        style="@style/Widget.DroidLab.ReaderFloat.Row"
+        tools:translationY="-280dp"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/aiv_share"
+            style="@style/Widget.DroidLab.ReaderFloat.SubIcon"
+            android:contentDescription="@string/reader_float_share"
+            android:src="@drawable/ic_share" />
+
+        <TextView
+            android:id="@+id/tv_share_tip"
+            style="@style/Widget.DroidLab.ReaderFloat.Tip"
+            android:text="@string/reader_float_share"
+            tools:alpha="1"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- 原网页 -->
+    <LinearLayout
+        android:id="@+id/rl_icon_open"
+        style="@style/Widget.DroidLab.ReaderFloat.Row"
+        tools:translationY="-224dp"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/aiv_open"
+            style="@style/Widget.DroidLab.ReaderFloat.SubIcon"
+            android:contentDescription="@string/reader_float_web"
+            android:src="@drawable/ic_browser" />
+
+        <TextView
+            android:id="@+id/tv_open_tip"
+            style="@style/Widget.DroidLab.ReaderFloat.Tip"
+            android:text="@string/reader_float_web"
+            tools:alpha="1"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- 听文章 -->
+    <LinearLayout
+        android:id="@+id/rl_icon_listen"
+        style="@style/Widget.DroidLab.ReaderFloat.Row"
+        tools:translationY="-168dp"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/aiv_listen"
+            style="@style/Widget.DroidLab.ReaderFloat.SubIcon"
+            android:contentDescription="@string/reader_float_listen"
+            android:src="@drawable/ic_mic" />
+
+        <TextView
+            android:id="@+id/tv_listen_tip"
+            style="@style/Widget.DroidLab.ReaderFloat.Tip"
+            android:text="@string/reader_float_listen"
+            tools:alpha="1"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- 稍后阅读 -->
+    <LinearLayout
+        android:id="@+id/rl_icon_read_later"
+        style="@style/Widget.DroidLab.ReaderFloat.Row"
+        tools:translationY="-112dp"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/aiv_read_later"
+            style="@style/Widget.DroidLab.ReaderFloat.SubIcon"
+            android:contentDescription="@string/reader_float_read_later"
+            android:src="@drawable/ic_bookmark" />
+
+        <TextView
+            android:id="@+id/tv_read_later_tip"
+            style="@style/Widget.DroidLab.ReaderFloat.Tip"
+            android:text="@string/reader_float_read_later"
+            tools:alpha="1"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- 收藏 -->
+    <LinearLayout
+        android:id="@+id/rl_icon_collect"
+        style="@style/Widget.DroidLab.ReaderFloat.Row"
+        tools:translationY="-56dp"
+        tools:visibility="visible">
+
+        <per.goweii.wanandroid.ui.widget.CollectView
+            android:id="@+id/cv_collect"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/bg_oval_surface_stroked_ripple"
+            android:elevation="4dp"
+            android:padding="12dp"
+            app:rl_checkedLayout="@layout/layout_collect_view_checked"
+            app:rl_uncheckedLayout="@layout/layout_collect_view_unchecked" />
+
+        <TextView
+            android:id="@+id/tv_collect_tip"
+            style="@style/Widget.DroidLab.ReaderFloat.Tip"
+            android:text="@string/reader_float_collect"
+            tools:alpha="1"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- 主浮球（带阅读进度环，短按直接展开/收起 5 项快捷操作） -->
+    <FrameLayout
+        android:id="@+id/rl_icon_back"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="start|bottom"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <FrameLayout
+            android:id="@+id/fl_back"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_reader_fab_main"
+            android:elevation="6dp">
+
+            <per.goweii.reveallayout.RevealLayout
+                android:id="@+id/rl"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:rl_allowRevert="true"
+                app:rl_checkedLayout="@layout/layout_reader_collect_checked"
+                app:rl_uncheckedLayout="@layout/layout_reader_collect_unchecked"
+                tools:rl_checked="false" />
+
+            <ImageView
+                android:id="@+id/iv_close"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_reader_fab_main"
+                android:contentDescription="@string/reader_float_menu_cd"
+                android:padding="14dp"
+                android:src="@drawable/ic_close"
+                android:visibility="invisible"
+                app:tint="?attr/colorOnSecondaryContainer" />
+
+            <View
+                android:id="@+id/v_back"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/reader_float_menu_cd" />
+        </FrameLayout>
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/pb"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:elevation="7dp"
+            android:indeterminate="false"
+            android:max="100"
+            app:indicatorColor="?attr/colorPrimary"
+            app:indicatorInset="0dp"
+            app:indicatorSize="56dp"
+            app:indicatorTrackGapSize="0dp"
+            app:trackColor="@android:color/transparent"
+            app:trackThickness="3dp"
+            tools:progress="35" />
+    </FrameLayout>
+
+</FrameLayout>

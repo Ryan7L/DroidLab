@@ -1,20 +1,25 @@
 package per.goweii.wanandroid.feature.home.fragment
 
+import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.core.config.AppConfigStore
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import com.scwang.smart.refresh.layout.ktx.bindPageRequests
+import androidx.recyclerview.widget.SimpleItemAnimator
 import android.os.Bundle
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.SimpleItemAnimator
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.ui.adapter.ArticleListAdapter
 import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.FragmentHomeBinding
 import per.goweii.wanandroid.feature.home.activity.SearchActivity
 import per.goweii.wanandroid.feature.home.adapter.HomeBannerHeaderAdapter
@@ -24,67 +29,69 @@ import per.goweii.wanandroid.feature.home.viewmodel.HomeUiEvent
 import per.goweii.wanandroid.feature.home.viewmodel.HomeViewModel
 import per.goweii.wanandroid.feature.main.activity.ScanActivity
 import per.goweii.wanandroid.feature.main.fragment.MainFragment
-import per.goweii.wanandroid.core.config.ConfigUtils
-import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.adapter.ArticleAdapter
+import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
-import per.goweii.wanandroid.ui.util.RvScrollTopUtils
-import per.goweii.wanandroid.core.config.SettingUtils
-import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.ui.util.ScrollTopHelper
+import per.goweii.wanandroid.ui.util.configurePagedRefresh
+import per.goweii.wanandroid.ui.util.setOnDoubleClickListener
+import per.goweii.wanandroid.ui.util.setupLinearList
+import per.goweii.wanandroid.ui.util.syncLoadMoreState
 
 /**
- * 首页主视图（Kotlin + MVVM + BRVAH 4 `ArticleListAdapter` + 本地刷新分页，
- * 完整保留二楼教程下拉抽屉、诗词刷新头、双源轮播图与远程顶栏皮肤配置）。
+ * 首页主视图（M3 视觉重构版）：
+ * 完整保留二楼教程下拉抽屉、诗词刷新头、M3 圆角双源轮播图、远程顶栏皮肤配置与共享 [ArticleAdapter] 列表。
  */
 class HomeFragment :
     BaseBindingFragment<FragmentHomeBinding>(FragmentHomeBinding::inflate),
-    RvScrollTopUtils.ScrollTop {
+    ScrollTopHelper.ScrollTop {
 
     private val viewModel by viewModels<HomeViewModel> {
         viewModelFactory {
             HomeViewModel(
                 homeRepository = appContainer.homeRepository,
                 articleRepository = appContainer.articleRepository,
-                showBannerProvider = { SettingUtils.getInstance().isShowBanner },
-                showTopProvider = { SettingUtils.getInstance().isShowTop },
+                showBannerProvider = { SettingStore.getInstance().isShowBanner },
+                showTopProvider = { SettingStore.getInstance().isShowTop },
             )
         }
     }
 
     private var bannerHeaderAdapter: HomeBannerHeaderAdapter? = null
-    private var articleAdapter: ArticleListAdapter? = null
+    private var articleAdapter: ArticleAdapter? = null
+    private var lastTopArticleCount: Int = 0
     private val main get() = parentFragment as? MainFragment
     private var actionBar: HomeActionBarDelegate? = null
     private var secondFloor: HomeSecondFloorDelegate? = null
+
     val darkStatusIcons: Boolean?
-        get() = if (view == null || binding.dl.isClosed()) null else actionBar?.darkStatusIcons
+        get() {
+            if (view == null) return null
+            if (binding.dl.isClosed()) {
+                return EdgeToEdgeUtils.isLight(
+                    requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
+                )
+            }
+            return actionBar?.darkStatusIcons ?: EdgeToEdgeUtils.isLight(
+                requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
+            )
+        }
 
     override fun initView(savedInstanceState: Bundle?) {
         actionBar = HomeActionBarDelegate(this, binding) { main?.updateStatusIcons() }
-        binding.abc.rightView.setOnClickListener {
+        binding.btnSearch.setOnClickListener {
             SearchActivity.start(requireContext())
         }
-        binding.abc.leftView.setOnClickListener {
+        binding.btnScan.setOnClickListener {
             activity?.let { ScanActivity.start(it) }
         }
+        binding.llTitle.setOnDoubleClickListener { scrollTop() }
 
-        with(binding.srl) {
-            setEnableRefresh(true)
-            setEnableLoadMore(false)
-            setEnableAutoLoadMore(true)
-            setEnableLoadMoreWhenContentNotFull(false)
-            setEnableFooterFollowWhenNoMoreData(true)
-            setEnableOverScrollBounce(true)
-            setEnableOverScrollDrag(true)
-            setEnableNestedScroll(true)
-            setEnablePureScrollMode(false)
-            bindPageRequests(viewLifecycleOwner) { request ->
-                if (request.isRefresh) {
-                    viewModel.refreshForPageRequest()
-                } else {
-                    viewModel.loadMoreForPageRequest()
-                }
-            }
-        }
+        binding.srl.configurePagedRefresh(
+            owner = viewLifecycleOwner,
+            onRefresh = viewModel::refreshForPageRequest,
+            onLoadMore = viewModel::loadMoreForPageRequest,
+        )
 
         secondFloor = HomeSecondFloorDelegate(
             fragment = this,
@@ -95,26 +102,27 @@ class HomeFragment :
             onBannerAutoPlay = { bannerHeaderAdapter?.setAutoPlay(it) },
         ).also { it.setup() }
 
-        val bannerAdapter = HomeBannerHeaderAdapter { banner ->
-            if (banner.isDeveloperBanner) {
-                Router.routeTo(banner.route)
+        val bannerAdapter = HomeBannerHeaderAdapter { (val title, val route, val isDeveloperBanner) ->
+            if (isDeveloperBanner) {
+                Router.routeTo(route)
             } else {
-                UrlOpenUtils.with(banner.route)
-                    .title(banner.title)
+                UrlOpener.with(route)
+                    .title(title)
                     .open(requireContext())
             }
         }
-        val articles = ArticleListAdapter(
+        val articles = ArticleAdapter(
             onCollect = { article, collect -> viewModel.toggleCollect(article, collect) },
         )
         bannerHeaderAdapter = bannerAdapter
         articleAdapter = articles
 
-        binding.rv.layoutManager = LinearLayoutManager(requireContext())
-        (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-        binding.rv.adapter = ConcatAdapter(bannerAdapter, articles)
+        binding.rv.setupLinearList(
+            ConcatAdapter(bannerAdapter, articles),
+            applyBottomInsets = false,
+        )
 
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
+        MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retry()
         }
     }
@@ -124,13 +132,31 @@ class HomeFragment :
         val bannerAdapter = bannerHeaderAdapter ?: return
 
         collectWhenStarted(viewModel.uiState) { state ->
+            val lm = binding.rv.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
+            val firstPos = lm?.findFirstVisibleItemPosition() ?: -1
+            val atTop = firstPos <= 0 && (lm?.findViewByPosition(0)?.top ?: 0) >= 0
+            val hadBanner = bannerAdapter.itemCount > 0
+            val prevTopCount = lastTopArticleCount
+            val nextTopCount = if (state.showTop) state.topArticles.size else 0
+            lastTopArticleCount = nextTopCount
+
             bannerAdapter.submitBanners(state.banners, state.showBanner)
             articles.submitArticles(state.displayArticles, state.collecting)
-            val hasArticles = state.articles.isNotEmpty()
-            binding.srl.setEnableLoadMore(hasArticles)
-            if (binding.srl.currentSnapshot().isFullyIdle) {
-                binding.srl.setNoMoreData(hasArticles && !state.hasMore)
+
+            val headerInserted = (!hadBanner && bannerAdapter.itemCount > 0) ||
+                (prevTopCount == 0 && nextTopCount > 0)
+            if (atTop && headerInserted) {
+                binding.rv.post {
+                    if (view != null) {
+                        (binding.rv.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)
+                            ?.scrollToPositionWithOffset(0, 0)
+                    }
+                }
             }
+            binding.srl.syncLoadMoreState(
+                hasItems = state.articles.isNotEmpty(),
+                hasMore = state.hasMore,
+            )
             binding.msv.renderPageState(state.viewState)
         }
 
@@ -149,6 +175,7 @@ class HomeFragment :
                     secondFloor?.resetEntering()
                     binding.dl.open(300)
                 }
+
                 is AppEvent.BannerAutoSwitch -> {
                     bannerAdapter.setAutoPlay(event.enabled && binding.dl.isOpened())
                 }
@@ -160,7 +187,7 @@ class HomeFragment :
     }
 
     override fun loadData() {
-        val config = ConfigUtils.getInstance().config
+        val config = AppConfigStore.getInstance().config
         if (config.isEnableAtNow) {
             actionBar?.updateByConfig(
                 AppEvent.HomeActionBarConfig(
@@ -198,7 +225,7 @@ class HomeFragment :
 
     override fun scrollTop() {
         if (view != null) {
-            RvScrollTopUtils.smoothScrollTop(binding.rv)
+            ScrollTopHelper.smoothScrollTop(binding.rv)
         }
     }
 

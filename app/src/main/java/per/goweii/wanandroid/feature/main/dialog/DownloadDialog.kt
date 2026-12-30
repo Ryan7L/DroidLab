@@ -1,6 +1,11 @@
 package per.goweii.wanandroid.feature.main.dialog
 
+import androidx.core.os.bundleOf
+import java.io.File
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.R
 import android.annotation.SuppressLint
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import android.app.Activity
 import android.content.DialogInterface
 import android.os.Bundle
@@ -8,23 +13,19 @@ import android.view.View
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.core.download.ApkDownloader
 import per.goweii.wanandroid.core.download.DownloadState
 import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.coder.md5
+import per.goweii.wanandroid.core.ext.md5
 import per.goweii.wanandroid.core.util.file.CacheUtils
 import per.goweii.wanandroid.core.util.file.FileUtils
 import per.goweii.wanandroid.databinding.DialogDownloadBinding
 import per.goweii.wanandroid.feature.main.activity.InstallApkActivity
-import java.io.File
 
 /**
- * 版本更新下载弹窗（基于 [DownloadDialogFragment] + OkHttp 5 协程 [ApkDownloader] 流式下载）。
+ * 版本更新下载弹窗（M3 28dp 圆角进度卡片 + OkHttp 5 协程 [ApkDownloader] 流式下载）。
  */
 class DownloadDialog private constructor(
     private val fragment: DownloadDialogFragment,
@@ -36,7 +37,7 @@ class DownloadDialog private constructor(
     class DownloadDialogFragment :
         BaseBindingDialogFragment<DialogDownloadBinding>(DialogDownloadBinding::inflate) {
 
-        override val centerInWindow: Boolean = true
+            override val centerInWindow: Boolean = true
 
         internal var isAutoInstall: Boolean = true
         internal var onDismissListener: OnDismissListener? = null
@@ -117,9 +118,10 @@ class DownloadDialog private constructor(
                             DownloadState.Starting -> preDownload()
                             is DownloadState.Downloading -> {
                                 if (state.contentLength > 0L) {
-                                    binding.tvDialogDownloadApkSize.text =
-                                        FileUtils.formatSize(state.contentLength.toDouble())
-                                    binding.tvDialogDownloadLine.visibility = View.VISIBLE
+                                    binding.tvDialogDownloadApkSize.text = getString(
+                                        R.string.download_size_fmt,
+                                        FileUtils.formatSize(state.contentLength.toDouble()),
+                                    )
                                 }
                                 setProgress(state.progressPercent)
                                 val speedText = ApkDownloader.formatSpeed(state.bytesPerSecond)
@@ -161,7 +163,7 @@ class DownloadDialog private constructor(
             if (progress >= 100) {
                 binding.tvDialogDownloadState.setText(R.string.dialog_download_state_install)
                 binding.tvDialogDownloadState.setTextColor(
-                    binding.tvDialogDownloadState.themeColor(R.attr.colorTextBrand),
+                    binding.tvDialogDownloadState.themeColor(androidx.appcompat.R.attr.colorPrimary),
                 )
             }
         }
@@ -186,11 +188,11 @@ class DownloadDialog private constructor(
             onDismissListener: OnDismissListener?,
         ): DownloadDialog {
             val fragment = DownloadDialogFragment().apply {
-                arguments = Bundle().apply {
-                    putBoolean(ARG_FORCE, isForce)
-                    putString(ARG_URL, url)
-                    putString(ARG_URL_BACKUP, urlBackup)
-                }
+                arguments = bundleOf(
+                ARG_FORCE to isForce,
+                ARG_URL to url,
+                ARG_URL_BACKUP to urlBackup,
+            )
                 this.onDismissListener = onDismissListener
             }
             if (!fragment.showSafely(activity, TAG)) {

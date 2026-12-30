@@ -4,14 +4,16 @@ import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Context
-import android.graphics.Color
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.core.animation.doOnCancel
+import androidx.core.animation.doOnEnd
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.theme.themeColor
 import kotlin.math.min
 import kotlin.random.Random
 
@@ -24,17 +26,21 @@ class LogoAnimView : FrameLayout, Runnable {
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
 
+    private val mascotTint: Int = context.themeColor(com.google.android.material.R.attr.colorOnPrimary)
+
     private val logo: ImageView = ImageView(context).apply {
         setImageResource(R.drawable.logo)
-        setColorFilter(Color.WHITE)
+        setColorFilter(mascotTint)
         scaleType = ImageView.ScaleType.FIT_CENTER
     }
     private val eyeLeft: ImageView = ImageView(context).apply {
         setImageResource(R.drawable.bg_white_circle)
+        setColorFilter(mascotTint)
         scaleType = ImageView.ScaleType.FIT_CENTER
     }
     private val eyeRight: ImageView = ImageView(context).apply {
         setImageResource(R.drawable.bg_white_circle)
+        setColorFilter(mascotTint)
         scaleType = ImageView.ScaleType.FIT_CENTER
     }
 
@@ -43,10 +49,10 @@ class LogoAnimView : FrameLayout, Runnable {
             gravity = Gravity.CENTER
         })
         addViewInLayout(eyeLeft, childCount, LayoutParams(0, 0).apply {
-            gravity = Gravity.LEFT
+            gravity = Gravity.START
         })
         addViewInLayout(eyeRight, childCount, LayoutParams(0, 0).apply {
-            gravity = Gravity.RIGHT
+            gravity = Gravity.END
         })
     }
 
@@ -74,8 +80,10 @@ class LogoAnimView : FrameLayout, Runnable {
     }
 
     override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
+        removeCallbacks(this)
         eyeAnim?.cancel()
+        eyeAnim = null
+        super.onDetachedFromWindow()
     }
 
     private var eyeAnim: Animator? = null
@@ -88,7 +96,7 @@ class LogoAnimView : FrameLayout, Runnable {
                     ObjectAnimator.ofFloat(eyeRight, "translationY", eyeRight.translationY, eyeRight.height.toFloat())
             )
             interpolator = DecelerateInterpolator()
-            duration = 200
+            duration = 110
             onEnd(onEnd)
         }.also {
             eyeAnim?.cancel()
@@ -103,8 +111,8 @@ class LogoAnimView : FrameLayout, Runnable {
                     ObjectAnimator.ofFloat(eyeLeft, "translationY", eyeLeft.translationY, 0F),
                     ObjectAnimator.ofFloat(eyeRight, "translationY", eyeRight.translationY, 0F)
             )
-            interpolator = AccelerateInterpolator()
-            duration = 200
+            interpolator = DecelerateInterpolator()
+            duration = 190
             onEnd(onEnd)
         }.also {
             eyeAnim?.cancel()
@@ -133,7 +141,15 @@ class LogoAnimView : FrameLayout, Runnable {
     }
 
     fun randomBlink() {
+        removeCallbacks(this)
         postDelayed(this, Random.nextLong(1000L) + 2000L)
+    }
+
+    fun setEyesImmediately(closed: Boolean) {
+        removeCallbacks(this)
+        eyeAnim?.cancel()
+        eyeLeft.translationY = if (closed) eyeLeft.height.toFloat() else 0f
+        eyeRight.translationY = if (closed) eyeRight.height.toFloat() else 0f
     }
 
     override fun run() {
@@ -143,19 +159,8 @@ class LogoAnimView : FrameLayout, Runnable {
     }
 
     private fun Animator.onEnd(onEnd: (() -> Unit)? = null) {
-        addListener(object : Animator.AnimatorListener {
-            override fun onAnimationRepeat(animation: Animator) {
-            }
-
-            override fun onAnimationEnd(animation: Animator) {
-                onEnd?.invoke()
-            }
-
-            override fun onAnimationCancel(animation: Animator) {
-            }
-
-            override fun onAnimationStart(animation: Animator) {
-            }
-        })
+        var cancelled = false
+        doOnCancel { cancelled = true }
+        doOnEnd { if (!cancelled) onEnd?.invoke() }
     }
 }

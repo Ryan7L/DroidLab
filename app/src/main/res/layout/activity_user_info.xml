@@ -1,136 +1,371 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <ImageView
-        android:id="@+id/iv_blur"
-        android:layout_width="match_parent"
-        android:layout_height="260dp"
-        android:background="?attr/colorHeaderBackground"
-        android:scaleType="centerCrop"
-        android:tint="?attr/colorMineBlurOverlay"
-        tools:ignore="UseAppTint" />
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
 
     <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar"
-        android:background="@android:color/transparent"
-        app:navigateBack="true">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
 
-        <com.hjq.bar.TitleBar
-            android:id="@+id/abc"
-            style="@style/Widget.DroidLab.TitleBar.Back"
-            app:title="@string/personal_data" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="12dp">
 
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/setting_cd_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/personal_data"
+                android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold" />
+        </LinearLayout>
     </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
-    <com.makeramen.roundedimageview.RoundedImageView
-        android:id="@+id/civ_user_icon"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="110dp"
-        android:background="?attr/colorSurfaceOverlay"
-        android:scaleType="centerCrop"
-        app:riv_corner_radius="80dp"
-        app:riv_mutate_background="true" />
-
-    <com.scwang.smart.refresh.layout.SmartRefreshLayout
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nsv"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@+id/iv_blur"
-        android:background="?attr/colorPanel"
-        app:srlEnablePureScrollMode="true">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
-        <ScrollView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:overScrollMode="never"
-            android:scrollbars="none">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="28dp">
 
+            <!-- 居中头像区（带相机角标，点击提示暂不支持） -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingBottom="8dp">
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/line_thin"
-                    android:layout_marginStart="@dimen/margin_def"
-                    android:layout_marginEnd="@dimen/margin_def"
-                    android:background="?attr/colorDivider" />
+                <FrameLayout
+                    android:id="@+id/fl_avatar"
+                    android:stateListAnimator="@animator/press"
+                    android:layout_width="86dp"
+                    android:layout_height="86dp"
+                    android:clickable="true"
+                    android:focusable="true">
 
-                <LinearLayout
-                    android:id="@+id/ll_user_id"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
+                    <FrameLayout
+                        android:layout_width="78dp"
+                        android:layout_height="78dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_mine_avatar_squircle">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/wan_id"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
+                        <ImageView
+                            android:id="@+id/iv_avatar_placeholder"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/mine_cd_avatar"
+                            android:src="@drawable/ic_brand_logo"
+                            app:tint="?attr/colorOnPrimary" />
 
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_marginStart="@dimen/margin_small"
-                        android:layout_marginEnd="@dimen/margin_small"
-                        android:layout_weight="1" />
+                        <com.makeramen.roundedimageview.RoundedImageView
+                            android:id="@+id/civ_user_icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/mine_cd_avatar"
+                            android:scaleType="centerCrop"
+                            app:riv_corner_radius="22dp" />
+                    </FrameLayout>
 
-                    <TextView
-                        android:id="@+id/tv_user_id"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="123123" />
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/bg_userinfo_cam_badge"
+                        android:elevation="2dp">
 
-                </LinearLayout>
+                        <ImageView
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_camera"
+                            app:tint="?attr/colorPrimary" />
+                    </FrameLayout>
+                </FrameLayout>
 
-                <LinearLayout
-                    android:id="@+id/ll_user_name"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/username"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_marginStart="@dimen/margin_small"
-                        android:layout_marginEnd="@dimen/margin_small"
-                        android:layout_weight="1" />
-
-                    <TextView
-                        android:id="@+id/tv_user_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="xxxx" />
-
-                </LinearLayout>
-
+                <TextView
+                    android:id="@+id/tv_avatar_hint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp"
+                    android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="点击更换头像 · UID 164173" />
             </LinearLayout>
 
-        </ScrollView>
+            <!-- 分组一：公开资料 -->
+            <TextView
+                style="@style/Widget.DroidLab.Setting.GroupLabel"
+                android:layout_marginTop="12dp"
+                android:text="@string/userinfo_group_public" />
 
-    </com.scwang.smart.refresh.layout.SmartRefreshLayout>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.DroidLab.Setting.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-</RelativeLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/ll_nickname"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:text="@string/userinfo_nickname"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tv_nickname"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="0dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:maxWidth="240dp"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textStyle="bold"
+                            tools:text="CrayonRyan" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_bio"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:text="@string/userinfo_bio"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tv_bio"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="0dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:maxWidth="240dp"
+                            android:text="@string/userinfo_not_set" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_tech_stack"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:text="@string/userinfo_tech_stack"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tv_tech_stack"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="0dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:maxWidth="240dp"
+                            android:text="@string/userinfo_not_set" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 分组二：账号信息 -->
+            <TextView
+                style="@style/Widget.DroidLab.Setting.GroupLabel"
+                android:layout_marginTop="16dp"
+                android:text="@string/userinfo_group_account" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.DroidLab.Setting.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/ll_email"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:text="@string/userinfo_email"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tv_row_email"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:maxWidth="220dp"
+                            android:text="@string/userinfo_unbound"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_github"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:text="@string/userinfo_github"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tv_row_github"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:maxWidth="220dp"
+                            android:text="@string/userinfo_unbound" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_change_pwd"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:text="@string/userinfo_change_pwd"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:text="@string/userinfo_go_edit"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_user_id"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <TextView
+                            style="@style/Widget.DroidLab.Setting.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:text="@string/wan_id"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tv_user_id"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="0dp"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:gravity="end"
+                            android:maxWidth="220dp"
+                            tools:text="164173" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_save"
+                android:stateListAnimator="@animator/press"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/userinfo_save_btn"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                android:textStyle="bold"
+                app:cornerRadius="26dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

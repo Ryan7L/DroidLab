@@ -1,19 +1,19 @@
 package per.goweii.wanandroid.data.local
 
 import android.content.Context
-import per.goweii.wanandroid.core.storage.SharedPrefsHelper
+import per.goweii.wanandroid.core.storage.SharedPrefsStore
 import per.goweii.wanandroid.domain.activation.ActivationRecord
 import per.goweii.wanandroid.domain.activation.ActivationStore
 
 /**
- * 基于 [SharedPrefsHelper] 的激活记录持久化实现（文件名、键名保持不变以读取旧记录）。
+ * 基于 [SharedPrefsStore] 的激活记录持久化实现（文件名、键名保持不变以读取旧记录）。
  */
 class SharedPrefsActivationStore(
     context: Context,
     prefsName: String = PREFS_NAME,
 ) : ActivationStore {
 
-    private val prefs = SharedPrefsHelper(context.applicationContext, prefsName)
+    private val prefs = SharedPrefsStore(context.applicationContext, prefsName)
 
     override fun load(): ActivationRecord? {
         val userId = prefs.getStringOrNull(KEY_USER_ID)?.takeIf { it.isNotBlank() } ?: return null

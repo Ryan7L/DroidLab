@@ -1,94 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layout_app_qrcode_share_ll_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center"
-    android:maxWidth="320dp">
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="4dp"
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="1dp">
 
-    <RelativeLayout
-        android:id="@+id/layout_app_qrcode_share_ll_card"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:clickable="true"
-        android:focusable="true"
         android:orientation="vertical">
 
-        <RelativeLayout
-            android:id="@+id/layout_app_qrcode_share_rl_logo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/margin_middle"
-            android:layout_marginTop="@dimen/margin_middle"
-            android:layout_marginEnd="@dimen/margin_middle">
-
-            <com.makeramen.roundedimageview.RoundedImageView
-                android:id="@+id/dialog_qrcode_share_riv_logo"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:background="@color/share_card_brand"
-                android:padding="10dp"
-                android:src="@drawable/logo"
-                app:riv_corner_radius="16dp"
-                app:riv_mutate_background="true" />
-
-            <TextView
-                android:id="@+id/layout_app_qrcode_share_tv_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignTop="@+id/dialog_qrcode_share_riv_logo"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="10dp"
-                android:layout_toEndOf="@+id/dialog_qrcode_share_riv_logo"
-                android:textColor="@color/black_a93"
-                android:textSize="@dimen/text_headline"
-                android:textStyle="bold"
-                tools:text="@string/app_label" />
-
-            <TextView
-                android:id="@+id/layout_app_qrcode_share_tv_version"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignBottom="@+id/dialog_qrcode_share_riv_logo"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginStart="16dp"
-                android:layout_marginBottom="10dp"
-                android:layout_toEndOf="@+id/dialog_qrcode_share_riv_logo"
-                android:textColor="@color/black_a67"
-                android:textSize="@dimen/text_title"
-                tools:text="2.0.15(67)" />
-
-        </RelativeLayout>
-
-        <per.goweii.wanandroid.ui.widget.PercentImageView
-            android:id="@+id/layout_app_qrcode_share_iv_qrcode"
+        <!-- 顶部品牌主色横幅 -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_below="@+id/layout_app_qrcode_share_rl_logo"
-            android:layout_centerHorizontal="true"
-            android:layout_marginStart="@dimen/margin_middle"
-            android:layout_marginTop="@dimen/margin_middle"
-            android:layout_marginEnd="@dimen/margin_middle"
-            android:background="@color/white"
-            app:piv_basics="width"
-            app:piv_percent="1"
-            tools:src="?attr/colorIconPrimary" />
+            android:layout_height="wrap_content"
+            android:background="?attr/colorPrimaryContainer"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="20dp">
+
+            <FrameLayout
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_mine_avatar_squircle">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_brand_logo"
+                    app:tint="?attr/colorOnPrimary" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/layout_app_qrcode_share_tv_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textStyle="bold"
+                    tools:text="DroidLab" />
+
+                <TextView
+                    android:id="@+id/layout_app_qrcode_share_tv_version"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:alpha="0.85"
+                    android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    tools:text="2.0.15(67)" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 居中白底二维码容器（确保暗色模式下二维码依然高对比可扫） -->
+        <FrameLayout
+            android:layout_width="224dp"
+            android:layout_height="224dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_surface_low_radius_16"
+            android:backgroundTint="#FFFFFF"
+            android:padding="14dp">
+
+            <per.goweii.wanandroid.ui.widget.PercentImageView
+                android:id="@+id/layout_app_qrcode_share_iv_qrcode"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                app:piv_basics="width"
+                app:piv_percent="1" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/layout_app_qrcode_share_tv_tip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/layout_app_qrcode_share_iv_qrcode"
-            android:layout_centerHorizontal="true"
-            android:layout_marginTop="@dimen/margin_def"
-            android:layout_marginBottom="@dimen/margin_middle"
-            android:textColor="@color/black_a67"
-            android:textSize="@dimen/text_content"
-            android:text="@string/scan_the_code_to_download_and_install" />
-
-    </RelativeLayout>
-
-</per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout>
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="22dp"
+            android:text="@string/scan_the_code_to_download_and_install"
+            android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

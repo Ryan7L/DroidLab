@@ -12,7 +12,7 @@ import per.goweii.wanandroid.data.remote.dto.wan.FriendLinkDto
 import per.goweii.wanandroid.data.remote.dto.wan.HarmonyIndexDto
 import per.goweii.wanandroid.data.remote.dto.wan.HotKeyDto
 import per.goweii.wanandroid.data.remote.dto.wan.MessageDto
-import per.goweii.wanandroid.data.remote.dto.wan.NaviDto
+import per.goweii.wanandroid.data.remote.dto.wan.NavigationDto
 import per.goweii.wanandroid.data.remote.dto.wan.PageDto
 import per.goweii.wanandroid.data.remote.dto.wan.PopularColumnDto
 import per.goweii.wanandroid.data.remote.dto.wan.ShareArticlesDto
@@ -97,7 +97,7 @@ interface WanApi : ApiService {
 
     /** 导航数据。 */
     @GET("navi/json")
-    suspend fun getNavigation(): WanResponse<List<NaviDto>>
+    suspend fun getNavigation(): WanResponse<List<NavigationDto>>
 
     // ==================== 4. 项目 ====================
 

@@ -27,11 +27,8 @@ import per.goweii.wanandroid.data.remote.dto.wan.PageDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.KnowledgeRepository
-import per.goweii.wanandroid.data.repository.ProjectRepository
 import per.goweii.wanandroid.feature.knowledge.fragment.KnowledgeArticleFragment
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleViewModel
-import per.goweii.wanandroid.feature.project.fragment.ProjectArticleFragment
-import per.goweii.wanandroid.feature.project.viewmodel.ProjectArticleViewModel
 import per.goweii.wanandroid.ui.state.MultiStateView
 import per.goweii.wanandroid.ui.state.MultiStateView.ViewState
 import per.goweii.wanandroid.ui.widget.refresh.launchTestMain
@@ -48,7 +45,7 @@ class ArticleListScreenTest {
                 val host = FrameLayout(activity).apply { id = View.generateViewId() }
                 activity.addContentView(host, FrameLayout.LayoutParams(-1, -1))
                 val manager = activity.supportFragmentManager
-                for (screen in listOf(ProjectArticleFragment.create(20, 0), KnowledgeArticleFragment.create(20, 0))) {
+                for (screen in listOf(KnowledgeArticleFragment.create(20, 0))) {
                     val pages = mutableListOf<Int>()
                     val api = fakeApi(pages)
                     val bus = FlowEventBus<AppEvent>()
@@ -56,17 +53,10 @@ class ArticleListScreenTest {
                     // 在首个视图创建前为该 Fragment 提供独立的 ViewModel。
                     manager.beginTransaction().add(host.id, screen)
                         .setMaxLifecycle(screen, Lifecycle.State.CREATED).commitNow()
-                    val firstPage = if (screen is ProjectArticleFragment) {
-                        ViewModelProvider(screen, viewModelFactory {
-                            ProjectArticleViewModel(20, ProjectRepository(api), articles, bus)
-                        })[ProjectArticleViewModel::class.java]
-                        1
-                    } else {
-                        ViewModelProvider(screen, viewModelFactory {
-                            KnowledgeArticleViewModel(20, KnowledgeRepository(api), articles, bus)
-                        })[KnowledgeArticleViewModel::class.java]
-                        0
-                    }
+                    ViewModelProvider(screen, viewModelFactory {
+                        KnowledgeArticleViewModel(20, KnowledgeRepository(api), articles, bus)
+                    })[KnowledgeArticleViewModel::class.java]
+                    val firstPage = 0
                     manager.beginTransaction().setMaxLifecycle(screen, Lifecycle.State.STARTED).commitNow()
                     assertTrue(pages.isEmpty())
                     manager.beginTransaction().setMaxLifecycle(screen, Lifecycle.State.RESUMED).commitNow()

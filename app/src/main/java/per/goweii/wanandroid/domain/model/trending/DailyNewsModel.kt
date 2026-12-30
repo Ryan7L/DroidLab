@@ -9,4 +9,6 @@ data class DailyNewsModel(
     val content: String = "",
     val source: String = "",
     val publishTime: String = "",
+    val rank: Int? = null,
+    val score: String = "",
 )

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="28dp">
+
+    <TextView
+        android:id="@+id/tv_toast_msg"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_toast_pill"
+        android:elevation="8dp"
+        android:gravity="center"
+        android:lineSpacingExtra="2dp"
+        android:maxWidth="300dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="11dp"
+        android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceInverse"
+        android:textStyle="bold"
+        tools:text="已收藏文章并同步至云端" />
+
+</FrameLayout>

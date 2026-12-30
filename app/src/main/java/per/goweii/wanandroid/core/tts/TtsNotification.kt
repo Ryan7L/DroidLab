@@ -17,7 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import coil3.request.Disposable
-import per.goweii.wanandroid.core.image.CoilImageLoaderHelper
+import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.feature.main.activity.RouterActivity
 
@@ -100,7 +100,7 @@ class TtsNotification(val context: Context) {
     private fun loadCover() {
         coverDisposable?.dispose()
         val coverUrl = source?.cover ?: return
-        coverDisposable = CoilImageLoaderHelper.loadBitmap(
+        coverDisposable = ImageLoader.loadBitmap(
             context = context,
             data = coverUrl,
             sizePx = 200,

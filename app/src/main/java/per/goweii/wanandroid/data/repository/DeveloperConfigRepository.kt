@@ -1,6 +1,6 @@
 package per.goweii.wanandroid.data.repository
 
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.DeveloperApi
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
 import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
@@ -18,7 +18,7 @@ import per.goweii.wanandroid.core.result.AppResult
  * 远程静态配置数据仓库（基于 [DeveloperApi]，用于版本更新、开发者简介、首页外观、广告弹窗及灰化开关）。
  */
 class DeveloperConfigRepository(
-    private val developerApi: DeveloperApi = ApiManager.developerApi,
+    private val developerApi: DeveloperApi = ApiRegistry.developerApi,
 ) {
     suspend fun getDeveloperInfo(): AppResult<DeveloperInfoDto> = runDevCall("获取开发者信息失败") {
         developerApi.getDeveloperInfo()

@@ -1,16 +1,16 @@
 package per.goweii.wanandroid.core.util
 
+import per.goweii.wanandroid.R
 import android.app.Activity
+import androidx.core.view.updateLayoutParams
 import android.view.View
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import per.goweii.wanandroid.core.ext.requestApplyInsetsWhenAttached
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
 
 object EdgeToEdgeUtils {
@@ -20,9 +20,10 @@ object EdgeToEdgeUtils {
     fun isLight(@ColorInt color: Int): Boolean = ColorUtils.calculateLuminance(color) >= 0.382
 
     fun applyBarColors(activity: Activity) {
+        val lightSurface = isLight(activity.themeColor(com.google.android.material.R.attr.colorSurface))
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-            isAppearanceLightStatusBars = isLight(activity.themeColor(R.attr.colorHeaderBackground))
-            isAppearanceLightNavigationBars = isLight(activity.themeColor(com.google.android.material.R.attr.colorSurface))
+            isAppearanceLightStatusBars = lightSurface
+            isAppearanceLightNavigationBars = lightSurface
         }
     }
 
@@ -41,16 +42,6 @@ object EdgeToEdgeUtils {
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
             val safe = insets.getInsets(types)
             v.updatePadding(left = left + safe.left, right = right + safe.right, bottom = bottom + safe.bottom)
-            insets
-        }
-        view.requestApplyInsetsWhenAttached()
-    }
-
-    /** 用于阅读页和折叠内容的独立占位，随窗口、刘海和系统栏显隐更新。 */
-    fun applyTopSpacer(view: View) {
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            val top = insets.getInsets(safeArea).top
-            if (v.layoutParams.height != top) v.updateLayoutParams { height = top }
             insets
         }
         view.requestApplyInsetsWhenAttached()

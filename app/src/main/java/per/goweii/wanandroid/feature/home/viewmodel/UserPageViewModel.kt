@@ -1,28 +1,33 @@
 package per.goweii.wanandroid.feature.home.viewmodel
 
-import com.scwang.smart.refresh.layout.ktx.PageResult
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
+import per.goweii.wanandroid.domain.model.wan.UserCoinModel
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.data.repository.UserPageRepository
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
+import kotlinx.coroutines.job
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import com.scwang.smart.refresh.layout.ktx.PageResult
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.job
-import per.goweii.wanandroid.ui.base.BaseViewModel
-import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
-import per.goweii.wanandroid.data.repository.ArticleRepository
-import per.goweii.wanandroid.data.repository.UserPageRepository
-import per.goweii.wanandroid.domain.model.wan.ArticleModel
-import per.goweii.wanandroid.domain.model.wan.UserCoinModel
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.ui.paging.PageRequestController
 import per.goweii.wanandroid.ui.state.PageViewState
+import per.goweii.wanandroid.ui.viewmodel.applyCollectChanges
+import per.goweii.wanandroid.ui.viewmodel.clearArticleCollectFlags
+import per.goweii.wanandroid.ui.viewmodel.targetArticleId
+import per.goweii.wanandroid.ui.viewmodel.updateArticleCollectState
 
 /** 用户主页 UI 状态（同时描述外层资料四态与内层分享文章列表态）。 */
 data class UserPageUiState(
@@ -34,6 +39,7 @@ data class UserPageUiState(
     val initialError: String? = null,
     val hasMore: Boolean = true,
     val collecting: Map<Int, Boolean> = emptyMap(),
+    val totalArticleCount: Int = 0,
 ) {
     val outerViewState: PageViewState
         get() = when {
@@ -66,9 +72,7 @@ class UserPageViewModel(
     private val _uiEvents = Channel<UserPageUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<UserPageUiEvent> = _uiEvents.receiveAsFlow()
 
-    private var nextPage: Int = FIRST_PAGE
-    private var pageJob: Job? = null
-    private var isLoadingMoreActive: Boolean = false
+    private val pager = PageRequestController(firstPage = FIRST_PAGE)
     private val collectRequests = ArticleCollectRequests(articleRepository) { pending ->
         _uiState.update { it.copy(collecting = pending) }
     }
@@ -79,8 +83,7 @@ class UserPageViewModel(
             eventBus.events.collect { event ->
                 when (event) {
                     is AppEvent.ArticleCollectChanged -> {
-                        val id = event.originId?.takeIf { it > 0 } ?: event.articleId
-                        updateCollection(id.toInt(), event.collected)
+                        updateCollection(event.targetArticleId(), event.collected)
                     }
 
                     is AppEvent.AuthStateChanged -> onAuthChanged(event.isLoggedIn)
@@ -93,15 +96,12 @@ class UserPageViewModel(
     /** 首次绑定或 `onNewIntent` 切换用户时加载目标用户主页。 */
     fun loadUser(userId: Int) {
         val current = _uiState.value
-        if (current.userId == userId && (current.hasLoadedOnce || pageJob != null)) {
+        if (current.userId == userId && (current.hasLoadedOnce || pager.isLoading)) {
             return
         }
-        pageJob?.cancel()
-        pageJob = null
-        isLoadingMoreActive = false
+        pager.cancel(resetCursor = true)
         changesDuringLoad.clear()
         collectRequests.cancelAll()
-        nextPage = FIRST_PAGE
         _uiState.value = UserPageUiState(userId = userId, isInitialLoading = true)
         retry()
     }
@@ -114,7 +114,7 @@ class UserPageViewModel(
 
     suspend fun loadMoreForPageRequest(): PageResult = loadPage(append = true)
 
-    private suspend fun loadPage(append: Boolean): PageResult = coroutineScope {
+    private suspend fun loadPage(append: Boolean): PageResult {
         val targetUserId = _uiState.value.userId
         if (targetUserId < 0) {
             _uiState.update {
@@ -124,102 +124,67 @@ class UserPageViewModel(
                     initialError = "无效的用户 ID",
                 )
             }
-            return@coroutineScope PageResult.Failure(IllegalArgumentException("Invalid userId=$targetUserId"))
+            return PageResult.Failure(IllegalArgumentException("Invalid userId=$targetUserId"))
         }
 
-        val before = _uiState.value
-        if (append) {
-            if (pageJob != null || !before.hasMore || before.items.isEmpty()) {
-                return@coroutineScope PageResult.Cancelled
-            }
-        } else if (pageJob != null) {
-            if (isLoadingMoreActive) {
-                pageJob?.cancel()
-                pageJob = null
-                isLoadingMoreActive = false
-            } else {
-                return@coroutineScope PageResult.Cancelled
-            }
-        }
-
-        val currentJob = coroutineContext.job
-        val requestPage = if (append) nextPage else FIRST_PAGE
-        pageJob = currentJob
-        isLoadingMoreActive = append
-        changesDuringLoad.clear()
-
-        if (!append) {
-            _uiState.update { state ->
-                state.copy(
-                    isInitialLoading = state.coinInfo == null,
-                    initialError = null,
-                )
-            }
-        }
-
-        try {
-            val result = userPageRepository.getUserShareArticles(userId = targetUserId, page = requestPage)
-            ensureActive()
-            if (_uiState.value.userId != targetUserId) {
-                return@coroutineScope PageResult.Cancelled
-            }
-            when (result) {
-                is AppResult.Success -> {
-                    val userPage = result.data
-                    val page = userPage.shareArticles
-                    val synced = if (changesDuringLoad.isEmpty()) {
-                        page.data
-                    } else {
-                        page.data.map { item ->
-                            val changed = changesDuringLoad[item.id]
-                            if (changed != null && changed != item.isCollect) {
-                                item.copy(isCollect = changed)
-                            } else {
-                                item
-                            }
-                        }
-                    }
-                    nextPage = page.curPage + FIRST_PAGE
-                    _uiState.update { state ->
-                        val mergedItems = if (append) {
-                            (state.items + synced).distinctBy { it.id }
-                        } else {
-                            synced
-                        }
-                        state.copy(
-                            coinInfo = userPage.coinInfo,
-                            items = mergedItems,
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = null,
-                            hasMore = !page.over,
-                        )
-                    }
-                    PageResult.Success(hasMore = !page.over)
-                }
-
-                is AppResult.Error -> {
-                    _uiState.update { state ->
-                        state.copy(
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = result.message.takeIf { state.coinInfo == null },
-                        )
-                    }
-                    _uiEvents.trySend(UserPageUiEvent.Error(result.message))
-                    PageResult.Failure(result.throwable)
-                }
-            }
-        } finally {
-            if (pageJob === currentJob) {
-                pageJob = null
-                isLoadingMoreActive = false
+        return pager.execute(
+            append = append,
+            canAppend = {
+                val state = _uiState.value
+                state.hasMore && state.items.isNotEmpty()
+            },
+            onStart = { isAppend ->
                 changesDuringLoad.clear()
-                if (!currentJob.isActive) {
+                if (!isAppend) {
+                    _uiState.update { state ->
+                        state.copy(
+                            isInitialLoading = state.coinInfo == null,
+                            initialError = null,
+                        )
+                    }
+                }
+            },
+            fetch = { page -> userPageRepository.getUserShareArticles(userId = targetUserId, page = page) },
+            shouldCommit = { _uiState.value.userId == targetUserId },
+            nextPageOf = { userPage -> userPage.shareArticles.curPage + FIRST_PAGE },
+            hasMoreOf = { userPage -> !userPage.shareArticles.over },
+            onSuccess = { userPage, isAppend ->
+                val page = userPage.shareArticles
+                val synced = applyCollectChanges(page.data, changesDuringLoad)
+                _uiState.update { state ->
+                    val mergedItems = if (isAppend) {
+                        (state.items + synced).distinctBy { it.id }
+                    } else {
+                        synced
+                    }
+                    state.copy(
+                        coinInfo = userPage.coinInfo,
+                        items = mergedItems,
+                        hasLoadedOnce = true,
+                        isInitialLoading = false,
+                        initialError = null,
+                        hasMore = !page.over,
+                        totalArticleCount = if (page.total > 0) page.total else mergedItems.size,
+                    )
+                }
+            },
+            onError = { error ->
+                _uiState.update { state ->
+                    state.copy(
+                        hasLoadedOnce = true,
+                        isInitialLoading = false,
+                        initialError = error.message.takeIf { state.coinInfo == null },
+                    )
+                }
+                _uiEvents.trySend(UserPageUiEvent.Error(error.message))
+            },
+            onFinish = { wasActive ->
+                changesDuringLoad.clear()
+                if (!wasActive) {
                     _uiState.update { it.copy(isInitialLoading = false) }
                 }
-            }
-        }
+            },
+        )
     }
 
     fun toggleCollect(article: ArticleModel, targetCollect: Boolean) {
@@ -234,30 +199,23 @@ class UserPageViewModel(
     }
 
     private fun updateCollection(id: Int, collected: Boolean) {
-        if (pageJob != null) changesDuringLoad[id] = collected
+        if (pager.isLoading) changesDuringLoad[id] = collected
         _uiState.update { state ->
-            val index = state.items.indexOfFirst { it.id == id && it.isCollect != collected }
-            if (index < 0) {
-                state
-            } else {
-                val updated = state.items.toMutableList()
-                updated[index] = state.items[index].copy(isCollect = collected)
-                state.copy(items = updated)
-            }
+            val updated = updateArticleCollectState(state.items, id, collected)
+            if (updated === state.items) state else state.copy(items = updated)
         }
     }
 
     private fun onAuthChanged(loggedIn: Boolean) {
-        pageJob?.cancel()
-        pageJob = null
-        isLoadingMoreActive = false
+        pager.cancel(resetCursor = false)
+        changesDuringLoad.clear()
         collectRequests.cancelAll()
         // 保留公开列表时沿用下一页，刷新成功后再随列表一起更新。
         val current = _uiState.value
         val shouldReload = current.userId >= 0 && (loggedIn || !current.hasLoadedOnce)
         _uiState.update { state ->
             state.copy(
-                items = state.items.map { if (it.isCollect) it.copy(isCollect = false) else it },
+                items = clearArticleCollectFlags(state.items),
                 collecting = emptyMap(),
                 isInitialLoading = false,
             )

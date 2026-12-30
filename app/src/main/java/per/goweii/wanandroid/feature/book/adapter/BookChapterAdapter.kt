@@ -1,82 +1,121 @@
 package per.goweii.wanandroid.feature.book.adapter
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.view.LayoutInflater
+import per.goweii.wanandroid.feature.book.viewmodel.BookChapterItem
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import android.view.View
+import android.content.Context
+import android.annotation.SuppressLint
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.databinding.RvItemBookChapterBinding
-import per.goweii.wanandroid.feature.book.viewmodel.BookChapterItem
+import per.goweii.wanandroid.databinding.ItemBookChapterBinding
+import per.goweii.wanandroid.feature.book.viewmodel.BookChapterEntry
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-internal object BookChapterDiffCallback : DiffUtil.ItemCallback<BookChapterItem>() {
-    override fun areItemsTheSame(oldItem: BookChapterItem, newItem: BookChapterItem): Boolean =
-        oldItem.article.id == newItem.article.id
+internal object BookChapterEntryDiffCallback : DiffUtil.ItemCallback<BookChapterEntry>() {
+    override fun areItemsTheSame(oldItem: BookChapterEntry, newItem: BookChapterEntry): Boolean =
+        oldItem.item.article.id == newItem.item.article.id
 
-    override fun areContentsTheSame(oldItem: BookChapterItem, newItem: BookChapterItem): Boolean =
+    override fun areContentsTheSame(oldItem: BookChapterEntry, newItem: BookChapterEntry): Boolean =
         oldItem == newItem
 }
 
 /**
- * 教程章节列表适配器（BRVAH 4 + ViewBinding，完整保留 `rv_item_book_chapter.xml` 样式与学习状态展示）。
+ * 教程章节列表适配器（M3 分组卡片风格，对齐 `m3_book/screen.png`）：
+ * 左侧序号方徽 + 章节标题 + 阅读状态/时间行 + M3 圆角细进度条 + 右侧完成对勾/箭头。
  */
 class BookChapterAdapter(
-    private val onChapterClick: (BookChapterItem) -> Unit,
-) : BaseQuickAdapter<BookChapterItem, ViewBindingViewHolder<RvItemBookChapterBinding>>(BookChapterDiffCallback) {
+    private val onChapterClick: (BookChapterEntry) -> Unit,
+) : BaseQuickAdapter<BookChapterEntry, ViewBindingViewHolder<ItemBookChapterBinding>>(BookChapterEntryDiffCallback) {
 
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
 
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemBookChapterBinding> =
-        ViewBindingViewHolder(RvItemBookChapterBinding.inflate(LayoutInflater.from(context), parent, false))
+    ): ViewBindingViewHolder<ItemBookChapterBinding> =
+        ViewBindingViewHolder(
+            ItemBookChapterBinding.inflate(LayoutInflater.from(context), parent, false),
+        )
 
-    @SuppressLint("SetTextI18n")
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemBookChapterBinding>,
+        holder: ViewBindingViewHolder<ItemBookChapterBinding>,
         position: Int,
-        item: BookChapterItem?,
+        item: BookChapterEntry?,
     ) {
         item ?: return
         val binding = holder.binding
-        binding.tvTitle.text = "${position + 1}. ${item.article.title}"
-        binding.llState.visibility = View.VISIBLE
+        val chapter = item.item
+        val isLast = position == itemCount - 1
 
-        if (item.lastReadTime == 0L) {
-            binding.tvState.setText(R.string.not_learned)
-            binding.tvState.setTextColor(binding.tvState.themeColor(R.attr.colorTextTertiary))
-            binding.pbPercent.visibility = View.INVISIBLE
-            binding.tvTime.visibility = View.INVISIBLE
-        } else {
-            binding.tvTime.visibility = View.VISIBLE
-            binding.tvTime.text = dateFormat.format(Date(item.lastReadTime))
-            if (item.readPercent >= LEARNED_THRESHOLD) {
-                binding.tvState.setText(R.string.already_learned)
-                binding.tvState.setTextColor(binding.tvState.themeColor(R.attr.colorEmphasis))
-                binding.pbPercent.visibility = View.INVISIBLE
-            } else {
-                val percentInt = (item.readPercent * 100).toInt()
-                binding.tvState.text = context.getString(R.string.learned_n_percent, percentInt)
-                binding.tvState.setTextColor(binding.tvState.themeColor(R.attr.colorTextBrand))
-                binding.pbPercent.visibility = View.VISIBLE
+        binding.llItemRoot.setBackgroundResource(
+            if (isLast) R.drawable.bg_group_card_bottom else R.drawable.bg_group_card_mid,
+        )
+        binding.vDivider.isVisible = !isLast
+
+        val colorPrimary = binding.root.themeColor(androidx.appcompat.R.attr.colorPrimary)
+        val colorOnPrimaryContainer = binding.root.themeColor(
+            com.google.android.material.R.attr.colorOnPrimaryContainer,
+        )
+        val colorOnSurfaceVariant = binding.root.themeColor(
+            com.google.android.material.R.attr.colorOnSurfaceVariant,
+        )
+
+        binding.tvIndex.text = item.chapterNumber.toString()
+        val hasProgress = chapter.lastReadTime > 0L
+        binding.tvIndex.setBackgroundResource(
+            if (hasProgress) R.drawable.bg_primary_container_10 else R.drawable.bg_book_chapter_index_idle,
+        )
+        binding.tvIndex.setTextColor(if (hasProgress) colorOnPrimaryContainer else colorOnSurfaceVariant)
+
+        binding.tvTitle.text = chapter.article.title
+
+        when {
+            chapter.isLearned -> {
+                binding.tvState.setText(R.string.book_chapter_status_learned)
+                binding.tvState.setTextColor(colorOnSurfaceVariant)
+                binding.tvState.setTypeface(binding.tvState.typeface, Typeface.NORMAL)
+                binding.tvTime.text = dateFormat.format(Date(chapter.lastReadTime))
+                binding.pbPercent.progress = PROGRESS_MAX
+                binding.ivStatus.setImageResource(R.drawable.ic_check)
+                binding.ivStatus.imageTintList = ColorStateList.valueOf(colorPrimary)
+            }
+
+            chapter.isInProgress -> {
+                val percentInt = (chapter.readPercent * 100).toInt().coerceIn(1, 99)
+                binding.tvState.text = context.getString(R.string.book_chapter_status_progress_fmt, percentInt)
+                binding.tvState.setTextColor(colorPrimary)
+                binding.tvState.setTypeface(binding.tvState.typeface, Typeface.BOLD)
+                binding.tvTime.text = dateFormat.format(Date(chapter.lastReadTime))
+                binding.pbPercent.progress = (chapter.readPercent * PROGRESS_MAX).toInt().coerceIn(0, PROGRESS_MAX)
+                binding.ivStatus.setImageResource(R.drawable.ic_chevron_right)
+                binding.ivStatus.imageTintList = ColorStateList.valueOf(colorPrimary)
+            }
+
+            else -> {
+                binding.tvState.setText(R.string.book_chapter_status_unread)
+                binding.tvState.setTextColor(colorOnSurfaceVariant)
+                binding.tvState.setTypeface(binding.tvState.typeface, Typeface.NORMAL)
+                binding.tvTime.setText(R.string.book_chapter_not_started)
+                binding.pbPercent.progress = 0
+                binding.ivStatus.setImageResource(R.drawable.ic_chevron_right)
+                binding.ivStatus.imageTintList = ColorStateList.valueOf(colorOnSurfaceVariant)
             }
         }
-        binding.pbPercent.max = PROGRESS_MAX
-        binding.pbPercent.progress = (item.readPercent * PROGRESS_MAX).toInt().coerceIn(0, PROGRESS_MAX)
+
         holder.itemView.setOnClickListener { onChapterClick(item) }
     }
 
     private companion object {
-        const val LEARNED_THRESHOLD = 0.98f
         const val PROGRESS_MAX = 10000
     }
 }

@@ -21,8 +21,11 @@ sealed interface FetchResult {
     /** 抓取成功，返回最终重定向地址、解码后的 HTML 原文及编码元信息。 */
     data class Success(val page: FetchedPage) : FetchResult
 
-    /** 抓取失败，[message] 可直接用于界面提示。 */
-    data class Failure(val message: String) : FetchResult
+    /** 抓取失败，[message] 可直接用于界面提示，[httpStatusCode] 保留服务端 HTTP 状态码（如 404）。 */
+    data class Failure(
+        val message: String,
+        val httpStatusCode: Int? = null,
+    ) : FetchResult
 }
 
 /**
@@ -92,7 +95,10 @@ class WanArticleFetcher {
     ): FetchResult? {
         if (!isActive()) return null
         if (!response.isSuccessful) {
-            return FetchResult.Failure("网页请求失败（HTTP ${response.code}）")
+            return FetchResult.Failure(
+                message = "网页请求失败（HTTP ${response.code}）",
+                httpStatusCode = response.code,
+            )
         }
         val contentType = response.header("Content-Type")
         if (contentType != null &&

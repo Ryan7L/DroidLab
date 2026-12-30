@@ -9,18 +9,19 @@ import com.scwang.smart.refresh.layout.api.RefreshLayout
 import com.scwang.smart.refresh.layout.constant.RefreshState
 import com.scwang.smart.refresh.layout.simple.SimpleComponent
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.databinding.LayoutBrvahLoadMoreBinding
+import per.goweii.wanandroid.databinding.LayoutRefreshFooterBinding
 
-/** 复用旧列表的底栏布局，加载和重试均由本地 SmartRefreshLayout 驱动。 */
+/**
+ * 全局 M3 上拉加载更多底栏（透明背景融入任意 M3 列表表面 + M3 圆形进度环 + 细分割线到底态 + 点击重试）。
+ */
 @SuppressLint("RestrictedApi")
 class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0), RefreshFooter {
-    private val binding = LayoutBrvahLoadMoreBinding.inflate(LayoutInflater.from(context), this, true)
+    private val binding: LayoutRefreshFooterBinding
     private var noMore = false
     private var pendingRetryAfterClose = false
 
     init {
-        setBackgroundColor(themeColor(android.R.attr.colorBackground))
+        binding = LayoutRefreshFooterBinding.inflate(LayoutInflater.from(context), this, true)
         render(RefreshState.None)
     }
 
@@ -45,8 +46,14 @@ class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0
                     post { if (isAttachedToWindow && !noMore) refreshLayout.autoLoadMore() }
                 }
             }
-            RefreshState.PullUpToLoad, RefreshState.ReleaseToLoad, RefreshState.PullUpCanceled,
-            RefreshState.LoadReleased, RefreshState.Loading -> render(newState)
+
+            RefreshState.PullUpToLoad,
+            RefreshState.ReleaseToLoad,
+            RefreshState.PullUpCanceled,
+            RefreshState.LoadReleased,
+            RefreshState.Loading,
+            -> render(newState)
+
             else -> Unit
         }
     }
@@ -69,11 +76,13 @@ class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0
         loadMoreLoadFailView.isVisible = !noMore && failed
         loadMoreLoadingView.isVisible = !noMore && !failed
         loadingProgress.isVisible = loading
-        loadingText.setText(when {
-            loading -> R.string.brvah_loading
-            state == RefreshState.ReleaseToLoad -> R.string.load_more_release
-            else -> R.string.load_more_pull_up
-        })
+        loadingText.setText(
+            when {
+                loading -> R.string.brvah_loading
+                state == RefreshState.ReleaseToLoad -> R.string.load_more_release
+                else -> R.string.load_more_pull_up
+            },
+        )
     }
 
     override fun onDetachedFromWindow() {

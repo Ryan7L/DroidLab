@@ -57,7 +57,12 @@ class NetworkMonitor(
     context: Context,
 ) {
     private val connectivityManager =
-        context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        requireNotNull(
+            androidx.core.content.ContextCompat.getSystemService(
+                context.applicationContext,
+                ConnectivityManager::class.java,
+            ),
+        )
 
     private val isRegistered = AtomicBoolean(false)
 

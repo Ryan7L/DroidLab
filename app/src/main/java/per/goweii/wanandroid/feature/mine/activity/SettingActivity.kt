@@ -1,40 +1,45 @@
 package per.goweii.wanandroid.feature.mine.activity
 
+import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.feature.mine.viewmodel.SettingViewModel
+import per.goweii.wanandroid.feature.mine.viewmodel.SettingUiEvent
+import per.goweii.wanandroid.databinding.ActivitySettingBinding
+import per.goweii.wanandroid.core.theme.recreate.RecreateAnimation
+import per.goweii.wanandroid.core.ai.AiProvider
+import per.goweii.wanandroid.app.Constant
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.web.policy.HostInterceptPolicy
+import android.annotation.SuppressLint
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.core.web.policy.HostInterceptUtils
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.app.Constant
-import per.goweii.wanandroid.core.ai.AiProvider
 import per.goweii.wanandroid.core.l10n.L10nManager
-import per.goweii.wanandroid.core.theme.recreate.RecreateAnimation
 import per.goweii.wanandroid.core.theme.Skin
 import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.ThemeModeManager
+import per.goweii.wanandroid.app.runtime.AppManager
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.ui.dialog.ListDialog
 import per.goweii.wanandroid.ui.dialog.LoadingDialog
 import per.goweii.wanandroid.ui.dialog.TipDialog
 import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.databinding.ActivitySettingBinding
-import per.goweii.wanandroid.feature.mine.viewmodel.SettingUiEvent
-import per.goweii.wanandroid.feature.mine.viewmodel.SettingViewModel
-import per.goweii.wanandroid.core.config.SettingUtils
-import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 /**
- * 系统设置页（Kotlin + MVVM + [per.goweii.wanandroid.core.auth.AuthManager.logout]）。
+ * 系统设置页（M3 视觉重构版：4 组圆角设置卡、MaterialSwitch 整行可点、Android 12+ Material You 动态取色开关与 5 套皮肤切换）。
  */
 class SettingActivity :
     BaseBindingActivity<ActivitySettingBinding>(ActivitySettingBinding::inflate) {
+
+    override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private val viewModel by viewModels<SettingViewModel> {
         viewModelFactory { SettingViewModel(appContainer.authManager) }
@@ -45,13 +50,22 @@ class SettingActivity :
     private var initialShowTop: Boolean = false
     private var initialUrlIntercept: Int = 0
     private var loadingDialog: LoadingDialog? = null
+    private var suppressDynamicColorListener: Boolean = false
 
     override fun initView(savedInstanceState: Bundle?) {
-        val settingUtils = SettingUtils.getInstance()
+        EdgeToEdgeUtils.applyContentInsets(binding.nsvSetting)
+
+        val settingUtils = SettingStore.getInstance()
+
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+
         updateLanguageUi()
         updateThemeModeUi()
+        setupDynamicColorRow()
         updateSkinUi()
+        binding.tvCurrVersion.text = "v${AppManager.versionName}"
 
+        // 首页与阅读偏好开关（整行点击同步切换 MaterialSwitch）
         initialShowQA = settingUtils.isShowQA
         binding.scShowQa.isChecked = initialShowQA
         initialShowTop = settingUtils.isShowTop
@@ -59,8 +73,9 @@ class SettingActivity :
         initialShowBanner = settingUtils.isShowBanner
         binding.scShowBanner.isChecked = initialShowBanner
         binding.scShowReadLaterNotification.isChecked = settingUtils.isShowReadLaterNotification
+
         initialUrlIntercept = settingUtils.urlInterceptType
-        binding.tvInterceptHost.text = HostInterceptUtils.getName(initialUrlIntercept)
+        binding.tvInterceptHost.text = HostInterceptPolicy.getName(initialUrlIntercept)
 
         binding.scShowQa.setOnCheckedChangeListener { _, isChecked ->
             settingUtils.isShowQA = isChecked
@@ -75,12 +90,18 @@ class SettingActivity :
             settingUtils.isShowReadLaterNotification = isChecked
         }
 
+        binding.llReadLaterNotification.setOnClickListener { binding.scShowReadLaterNotification.toggle() }
+        binding.llShowQa.setOnClickListener { binding.scShowQa.toggle() }
+        binding.llShowBanner.setOnClickListener { binding.scShowBanner.toggle() }
+        binding.llShowTop.setOnClickListener { binding.scShowTop.toggle() }
+
+        // 页面跳转与弹窗入口
         binding.llLanguage.setOnClickListener { LanguageActivity.start(this) }
         binding.llThemeMode.setOnClickListener { showThemeModeDialog() }
         binding.llSkin.setOnClickListener { showSkinDialog() }
         binding.rlInterceptHost.setOnClickListener { showInterceptHostDialog() }
         binding.rlInterceptHost.setOnLongClickListener {
-            HostInterruptActivity.start(this)
+            HostInterceptActivity.start(this)
             true
         }
         binding.llAi.setOnClickListener { AiSettingActivity.start(this) }
@@ -90,9 +111,9 @@ class SettingActivity :
                 .onYes { viewModel.clearCache() }
                 .show()
         }
-        binding.llAbout.setOnClickListener { AboutActivity.start(this) }
+        binding.llAbout.setOnClickListener { AboutAppActivity.start(this) }
         binding.llPrivacyPolicy.setOnClickListener {
-            UrlOpenUtils.with(Constant.PRIVACY_POLICY_URL).open(this)
+            UrlOpener.with(Constant.PRIVACY_POLICY_URL).open(this)
         }
         binding.llLogout.setOnClickListener {
             TipDialog.with(this)
@@ -126,20 +147,42 @@ class SettingActivity :
 
     override fun onResume() {
         super.onResume()
-        val settingUtils = SettingUtils.getInstance()
-        if (settingUtils.isAiEnabled) {
-            val aiProvider = AiProvider.getProvider(settingUtils.aiProvider)
-            val aiModel = aiProvider.getModel(settingUtils.aiModel)
-            binding.tvAi.text = "${aiModel.name} (${aiProvider.name})"
-        } else {
-            binding.tvAi.setText(R.string.disabled)
-        }
+        updateLanguageUi()
+        updateThemeModeUi()
+        updateSkinUi()
+        updateAiUi()
     }
 
     override fun onDestroy() {
         dismissLoadingDialog()
         postSettingChangedEvent()
         super.onDestroy()
+    }
+
+    private fun setupDynamicColorRow() {
+        val available = SkinManager.isDynamicColorAvailable()
+        binding.dividerDynamicColor.isVisible = available
+        binding.llDynamicColor.isVisible = available
+        if (!available) {
+            binding.llDynamicPalette.isVisible = false
+            return
+        }
+
+        val enabled = SkinManager.isDynamicColorEnabled()
+        suppressDynamicColorListener = true
+        binding.scDynamicColor.isChecked = enabled
+        suppressDynamicColorListener = false
+        binding.llDynamicPalette.isVisible = enabled
+
+        binding.llDynamicColor.setOnClickListener { binding.scDynamicColor.toggle() }
+        binding.scDynamicColor.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressDynamicColorListener) return@setOnCheckedChangeListener
+            if (SkinManager.isDynamicColorEnabled() == isChecked) return@setOnCheckedChangeListener
+            SkinManager.setDynamicColorEnabled(isChecked)
+            RecreateAnimation(this@SettingActivity) {
+                SkinManager.recreateActivities()
+            }.start()
+        }
     }
 
     private fun updateLanguageUi() {
@@ -152,28 +195,46 @@ class SettingActivity :
     }
 
     private fun updateThemeModeUi() {
-        val resId = when (SettingUtils.getInstance().themeMode) {
-            SettingUtils.ThemeMode.FOLLOW_SYSTEM -> R.string.follow_the_system
-            SettingUtils.ThemeMode.LIGHT -> R.string.light_mode
-            SettingUtils.ThemeMode.DARK -> R.string.dark_mode
+        val resId = when (SettingStore.getInstance().themeMode) {
+            SettingStore.ThemeMode.FOLLOW_SYSTEM -> R.string.follow_the_system
+            SettingStore.ThemeMode.LIGHT -> R.string.light_mode
+            SettingStore.ThemeMode.DARK -> R.string.dark_mode
         }
         binding.tvThemeMode.setText(resId)
     }
 
     private fun updateSkinUi() {
-        binding.tvSkin.setText(SkinManager.current().labelRes)
+        val dynamicEnabled = SkinManager.isDynamicColorEnabled()
+        binding.llDynamicPalette.isVisible = dynamicEnabled
+        if (dynamicEnabled) {
+            binding.tvSkin.setText(R.string.setting_skin_follow_wallpaper)
+        } else {
+            binding.tvSkin.setText(SkinManager.current().labelRes)
+        }
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun updateAiUi() {
+        val settingUtils = SettingStore.getInstance()
+        if (settingUtils.isAiEnabled) {
+            val aiProvider = AiProvider.getProvider(settingUtils.aiProvider)
+            val aiModel = aiProvider.getModel(settingUtils.aiModel)
+            binding.tvAi.text = "${aiModel.name} (${aiProvider.name})"
+        } else {
+            binding.tvAi.setText(R.string.disabled)
+        }
     }
 
     private fun showThemeModeDialog() {
-        val themeModes = SettingUtils.ThemeMode.entries
+        val themeModes = SettingStore.ThemeMode.entries
         val names = themeModes.map { mode ->
             when (mode) {
-                SettingUtils.ThemeMode.FOLLOW_SYSTEM -> getString(R.string.follow_the_system)
-                SettingUtils.ThemeMode.LIGHT -> getString(R.string.light_mode)
-                SettingUtils.ThemeMode.DARK -> getString(R.string.dark_mode)
+                SettingStore.ThemeMode.FOLLOW_SYSTEM -> getString(R.string.follow_the_system)
+                SettingStore.ThemeMode.LIGHT -> getString(R.string.light_mode)
+                SettingStore.ThemeMode.DARK -> getString(R.string.dark_mode)
             }
         }
-        val selectedMode = SettingUtils.getInstance().themeMode
+        val selectedMode = SettingStore.getInstance().themeMode
         val selectedPos = themeModes.indexOf(selectedMode)
 
         ListDialog.with(this)
@@ -183,14 +244,14 @@ class SettingActivity :
             .currSelectPos(selectedPos)
             .onItemSelectedListener { _, pos ->
                 if (selectedPos != pos) {
-                    SettingUtils.getInstance().themeMode = themeModes[pos]
+                    SettingStore.getInstance().themeMode = themeModes[pos]
                 }
             }
             .onDismissListener(object : ListDialog.OnDismissListener {
                 override fun onPreDismiss(data: String?, pos: Int) = Unit
 
                 override fun onPostDismiss(data: String?, pos: Int) {
-                    if (selectedMode == SettingUtils.getInstance().themeMode) return
+                    if (selectedMode == SettingStore.getInstance().themeMode) return
                     RecreateAnimation(this@SettingActivity) {
                         ThemeModeManager.applyMode(this@SettingActivity)
                     }.start()
@@ -202,8 +263,9 @@ class SettingActivity :
     private fun showSkinDialog() {
         val skins = Skin.entries
         val names = skins.map { getString(it.labelRes) }
+        val wasDynamicEnabled = SkinManager.isDynamicColorEnabled()
         val selectedSkin = SkinManager.current()
-        val selectedPos = skins.indexOf(selectedSkin)
+        val selectedPos = if (wasDynamicEnabled) -1 else skins.indexOf(selectedSkin)
 
         ListDialog.with(this)
             .cancelable(true)
@@ -211,7 +273,10 @@ class SettingActivity :
             .datas(names)
             .currSelectPos(selectedPos)
             .onItemSelectedListener { _, pos ->
-                if (selectedPos != pos) {
+                if (wasDynamicEnabled) {
+                    SkinManager.setDynamicColorEnabled(false)
+                }
+                if (selectedSkin != skins[pos] || wasDynamicEnabled) {
                     SkinManager.select(skins[pos])
                 }
             }
@@ -219,7 +284,9 @@ class SettingActivity :
                 override fun onPreDismiss(data: String?, pos: Int) = Unit
 
                 override fun onPostDismiss(data: String?, pos: Int) {
-                    if (selectedSkin == SkinManager.current()) return
+                    val changed = selectedSkin != SkinManager.current() ||
+                        wasDynamicEnabled != SkinManager.isDynamicColorEnabled()
+                    if (!changed) return
                     RecreateAnimation(this@SettingActivity) {
                         SkinManager.recreateActivities()
                     }.start()
@@ -233,20 +300,20 @@ class SettingActivity :
             .cancelable(true)
             .title(getString(R.string.web_blocking))
             .datas(
-                HostInterceptUtils.getName(HostInterceptUtils.TYPE_NOTHING),
-                HostInterceptUtils.getName(HostInterceptUtils.TYPE_ONLY_WHITE),
-                HostInterceptUtils.getName(HostInterceptUtils.TYPE_INTERCEPT_BLACK),
+                HostInterceptPolicy.getName(HostInterceptPolicy.TYPE_NOTHING),
+                HostInterceptPolicy.getName(HostInterceptPolicy.TYPE_ONLY_WHITE),
+                HostInterceptPolicy.getName(HostInterceptPolicy.TYPE_INTERCEPT_BLACK),
             )
-            .currSelectPos(SettingUtils.getInstance().urlInterceptType)
+            .currSelectPos(SettingStore.getInstance().urlInterceptType)
             .onItemSelectedListener { _, pos ->
-                binding.tvInterceptHost.text = HostInterceptUtils.getName(pos)
-                SettingUtils.getInstance().urlInterceptType = pos
+                binding.tvInterceptHost.text = HostInterceptPolicy.getName(pos)
+                SettingStore.getInstance().urlInterceptType = pos
             }
             .show()
     }
 
     private fun postSettingChangedEvent() {
-        val settingUtils = SettingUtils.getInstance()
+        val settingUtils = SettingStore.getInstance()
         val showQaChanged = initialShowQA != settingUtils.isShowQA
         val showTopChanged = initialShowTop != settingUtils.isShowTop
         val showBannerChanged = initialShowBanner != settingUtils.isShowBanner

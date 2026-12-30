@@ -8,7 +8,7 @@ import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.wan.ArticleDto
 import per.goweii.wanandroid.data.remote.dto.wan.ChapterDto
-import per.goweii.wanandroid.data.remote.dto.wan.NaviDto
+import per.goweii.wanandroid.data.remote.dto.wan.NavigationDto
 import per.goweii.wanandroid.data.remote.dto.wan.PageDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import java.lang.reflect.Proxy
@@ -89,8 +89,8 @@ class KnowledgeAndNavigationRepositoryTest {
                 WanResponse(
                     code = 0,
                     data = listOf(
-                        NaviDto(cid = 1, name = "empty", articles = emptyList()),
-                        NaviDto(
+                        NavigationDto(cid = 1, name = "empty", articles = emptyList()),
+                        NavigationDto(
                             cid = 2,
                             name = "links",
                             articles = listOf(ArticleDto(id = 7, title = "site", link = "https://example.com")),
@@ -112,7 +112,7 @@ class KnowledgeAndNavigationRepositoryTest {
         onGetSystemTree: suspend () -> WanResponse<List<ChapterDto>> = { error("Unexpected getSystemTree") },
         onGetArticlesByChapter: suspend (Int, Int, Int?) -> WanResponse<PageDto<ArticleDto>> =
             { _, _, _ -> error("Unexpected getArticlesByChapter") },
-        onGetNavigation: suspend () -> WanResponse<List<NaviDto>> = { error("Unexpected getNavigation") },
+        onGetNavigation: suspend () -> WanResponse<List<NavigationDto>> = { error("Unexpected getNavigation") },
     ): WanApi = Proxy.newProxyInstance(
         WanApi::class.java.classLoader,
         arrayOf(WanApi::class.java),
@@ -136,9 +136,9 @@ class KnowledgeAndNavigationRepositoryTest {
 
             "getNavigation" -> {
                 @Suppress("UNCHECKED_CAST")
-                val continuation = args.last() as kotlin.coroutines.Continuation<WanResponse<List<NaviDto>>>
+                val continuation = args.last() as kotlin.coroutines.Continuation<WanResponse<List<NavigationDto>>>
                 @Suppress("UNCHECKED_CAST")
-                val invokeSuspend = onGetNavigation as Function1<kotlin.coroutines.Continuation<WanResponse<List<NaviDto>>>, Any?>
+                val invokeSuspend = onGetNavigation as Function1<kotlin.coroutines.Continuation<WanResponse<List<NavigationDto>>>, Any?>
                 invokeSuspend.invoke(continuation)
             }
 

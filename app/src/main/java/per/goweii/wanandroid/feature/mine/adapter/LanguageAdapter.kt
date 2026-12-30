@@ -1,40 +1,41 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
+import java.util.Locale
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import android.content.Context
-import android.view.LayoutInflater
 import android.view.View
+import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.l10n.L10nManager
-import per.goweii.wanandroid.databinding.RvItemLanguageBinding
-import java.util.Locale
+import per.goweii.wanandroid.databinding.ItemLanguageBinding
 
 data class LanguageItem(
     val locale: Locale?,
 )
 
 /**
- * 应用语言选择列表适配器（BRVAH 4 + ViewBinding）。
+ * 应用语言选择列表适配器（M3 视觉重构版：BRVAH 4 + ViewBinding）。
  */
 class LanguageAdapter(
     private val appLocale: Locale?,
     private val sysLocale: Locale?,
-) : BaseQuickAdapter<LanguageItem, ViewBindingViewHolder<RvItemLanguageBinding>>(LanguageDiffCallback) {
+) : BaseQuickAdapter<LanguageItem, ViewBindingViewHolder<ItemLanguageBinding>>(LanguageDiffCallback) {
 
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemLanguageBinding> {
-        val binding = RvItemLanguageBinding.inflate(LayoutInflater.from(context), parent, false)
+    ): ViewBindingViewHolder<ItemLanguageBinding> {
+        val binding = ItemLanguageBinding.inflate(LayoutInflater.from(context), parent, false)
         return ViewBindingViewHolder(binding)
     }
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemLanguageBinding>,
+        holder: ViewBindingViewHolder<ItemLanguageBinding>,
         position: Int,
         item: LanguageItem?,
     ) {
@@ -44,19 +45,19 @@ class LanguageAdapter(
         if (locale == null) {
             b.tvTitle.setText(R.string.follow_the_system)
             if (sysLocale == null) {
-                b.tvSubtitle.visibility = View.INVISIBLE
+                b.tvSubtitle.isVisible = false
             } else {
-                b.tvSubtitle.visibility = View.VISIBLE
+                b.tvSubtitle.isVisible = true
                 b.tvSubtitle.text = L10nManager.getNativeDisplayName(sysLocale)
             }
-            b.ivChecked.visibility = if (appLocale == null) View.VISIBLE else View.INVISIBLE
+            b.rbChecked.isChecked = appLocale == null
         } else {
             b.tvTitle.text = L10nManager.getDisplayName(locale)
-            b.tvSubtitle.visibility = View.VISIBLE
+            b.tvSubtitle.isVisible = true
             b.tvSubtitle.text = L10nManager.getNativeDisplayName(locale)
-            b.ivChecked.visibility =
-                if (L10nManager.isSameLocale(locale, appLocale)) View.VISIBLE else View.INVISIBLE
+            b.rbChecked.isChecked = L10nManager.isSameLocale(locale, appLocale)
         }
+        b.vDivider.isVisible = position < items.lastIndex
     }
 
     private object LanguageDiffCallback : DiffUtil.ItemCallback<LanguageItem>() {

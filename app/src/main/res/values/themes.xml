@@ -1,72 +1,289 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base Theme -->
-    <style name="Base.Theme.DroidLab" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">?android:attr/colorBackground</item>
+    <!-- =========================================================
+         M3 Base Theme (Light)
+         ========================================================= -->
+    <style name="Base.Theme.DroidLab" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="colorPrimaryDark">@android:color/transparent</item>
         <item name="colorAccent">?attr/colorPrimary</item>
-        <item name="colorTextBrand">?attr/colorPrimary</item>
-        <item name="colorIconBrand">?attr/colorTextBrand</item>
-        <item name="colorOnSurface">?attr/colorTextPrimary</item>
-        <item name="colorIconPrimary">?attr/colorOnSurface</item>
-        <item name="colorIconSecondary">?attr/colorTextSecondary</item>
-        <item name="colorIconTertiary">?attr/colorTextTertiary</item>
-        <item name="colorNeutral">?attr/colorTextTertiary</item>
-        <item name="colorDialogScrim">@color/black_a67</item>
-        <item name="colorPrimaryShadow">@color/blue_700_a60</item>
-        <item name="colorOnEmphasis">@color/black_a93</item>
-        <item name="colorOnSecondary">@color/black_a93</item>
+
+        <!-- M3 Shape & Motion -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.DroidLab.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.DroidLab.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.DroidLab.Large</item>
+        <item name="motionDurationLong2">450</item>
+        <item name="motionDurationMedium2">300</item>
+        <item name="motionDurationShort3">180</item>
+
+        <item name="colorSplashBackground">?attr/colorSurface</item>
     </style>
 
     <style name="Theme.DroidLab.Base" parent="Base.Theme.DroidLab" />
 
-    <!-- Day Palette -->
+    <!-- =========================================================
+         1. 默认皮肤：玩蓝 (Cobalt Blue) - Light
+         ========================================================= -->
     <style name="Theme.DroidLab" parent="Theme.DroidLab.Base">
-        <item name="colorPrimary">@color/blue_500</item>
-        <item name="colorPrimaryAlpha">@color/blue_500_a60</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/green_500</item>
-        <item name="colorEmphasis">@color/orange_500</item>
-        <item name="colorControlHighlight">@color/black_a07</item>
-        <item name="android:colorBackground">@color/gray_50</item>
-        <item name="colorBackgroundAlpha">@color/gray_50_a80</item>
-        <item name="colorPanel">@color/white</item>
-        <item name="colorPanelVariant">@color/gray_50</item>
-        <item name="colorSurface">@color/white</item>
-        <item name="colorSurfaceOverlay">@color/black_a07</item>
-        <item name="colorSurfaceVariant">@color/gray_50</item>
-        <item name="colorSurfaceVariantAlpha">@color/gray_50_a80</item>
-        <item name="colorShadow">@color/black_a08</item>
-        <item name="colorDivider">@color/gray_100</item>
-        <item name="colorTextPrimary">@color/gray_750</item>
-        <item name="colorTextPrimaryMuted">@color/gray_750_a53</item>
-        <item name="colorTextSecondary">@color/gray_600</item>
-        <item name="colorTextTertiary">@color/gray_500</item>
-        <item name="colorTextFaint">@color/gray_300</item>
-        <item name="colorTextInverse">@color/white</item>
-        <item name="colorTextOnShadow">@color/white</item>
-        <item name="colorIconLight">@color/white</item>
-        <item name="colorIconDark">@color/gray_750</item>
-        <item name="colorHeaderContentMuted">@color/white_a53</item>
-        <item name="colorDialogBackground">@color/white</item>
-        <item name="colorToastBackground">@color/gray_900_a80</item>
-        <item name="colorToastContent">@color/white</item>
-        <item name="colorHeaderBackground">?attr/colorPrimary</item>
-        <item name="colorHeaderContent">?attr/colorOnPrimary</item>
+        <item name="colorPrimary">@color/blue_light_primary</item>
+        <item name="colorOnPrimary">@color/blue_light_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/blue_light_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/blue_light_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/blue_light_secondary</item>
+        <item name="colorOnSecondary">@color/blue_light_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/blue_light_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/blue_light_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/blue_light_tertiary</item>
+        <item name="colorOnTertiary">@color/blue_light_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/blue_light_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/blue_light_onTertiaryContainer</item>
+        <item name="colorError">@color/blue_light_error</item>
+        <item name="colorOnError">@color/blue_light_onError</item>
+        <item name="colorErrorContainer">@color/blue_light_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/blue_light_onErrorContainer</item>
+        <item name="android:colorBackground">@color/blue_light_surface</item>
+        <item name="colorOnBackground">@color/blue_light_onSurface</item>
+        <item name="colorSurface">@color/blue_light_surface</item>
+        <item name="colorSurfaceBright">@color/blue_light_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/blue_light_surfaceDim</item>
+        <item name="colorSurfaceContainerLowest">@color/blue_light_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/blue_light_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/blue_light_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/blue_light_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/blue_light_surfaceContainerHighest</item>
+        <item name="colorSurfaceVariant">@color/blue_light_surfaceVariant</item>
+        <item name="colorOnSurface">@color/blue_light_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/blue_light_onSurfaceVariant</item>
+        <item name="colorOutline">@color/blue_light_outline</item>
+        <item name="colorOutlineVariant">@color/blue_light_outlineVariant</item>
+        <item name="colorSurfaceInverse">@color/blue_light_surfaceInverse</item>
+        <item name="colorOnSurfaceInverse">@color/blue_light_onSurfaceInverse</item>
+        <item name="colorPrimaryInverse">@color/blue_light_primaryInverse</item>
+        <item name="colorPrimaryFixed">@color/blue_fixed_primary</item>
+        <item name="colorOnPrimaryFixed">@color/blue_fixed_onPrimary</item>
+        <item name="colorPrimaryFixedDim">@color/blue_fixed_primaryDim</item>
+        <item name="colorOnPrimaryFixedVariant">@color/blue_fixed_onPrimaryVariant</item>
+        <item name="colorSecondaryFixed">@color/blue_fixed_secondary</item>
+        <item name="colorOnSecondaryFixed">@color/blue_fixed_onSecondary</item>
+        <item name="colorSecondaryFixedDim">@color/blue_fixed_secondaryDim</item>
+        <item name="colorOnSecondaryFixedVariant">@color/blue_fixed_onSecondaryVariant</item>
+        <item name="colorTertiaryFixed">@color/blue_fixed_tertiary</item>
+        <item name="colorOnTertiaryFixed">@color/blue_fixed_onTertiary</item>
+        <item name="colorTertiaryFixedDim">@color/blue_fixed_tertiaryDim</item>
+        <item name="colorOnTertiaryFixedVariant">@color/blue_fixed_onTertiaryVariant</item>
     </style>
 
-    <!-- App Theme -->
-    <style name="AppTheme.Base" parent="Theme.DroidLab">
-        <item name="colorSplashBackground">?attr/colorPrimary</item>
-        <item name="colorAboutBlurOverlay">?attr/colorMineBlurOverlay</item>
-        <item name="colorHeartOuter">?attr/colorEmphasis</item>
+    <!-- =========================================================
+         2. 翡冷翠 (Teal) Skin Overlay - Light
+         ========================================================= -->
+    <style name="ThemeOverlay.DroidLab.Skin.Teal" parent="">
+        <item name="colorPrimary">@color/teal_light_primary</item>
+        <item name="colorOnPrimary">@color/teal_light_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/teal_light_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/teal_light_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/teal_light_secondary</item>
+        <item name="colorOnSecondary">@color/teal_light_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/teal_light_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/teal_light_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/teal_light_tertiary</item>
+        <item name="colorOnTertiary">@color/teal_light_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/teal_light_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/teal_light_onTertiaryContainer</item>
+        <item name="colorError">@color/teal_light_error</item>
+        <item name="colorOnError">@color/teal_light_onError</item>
+        <item name="colorErrorContainer">@color/teal_light_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/teal_light_onErrorContainer</item>
+        <item name="android:colorBackground">@color/teal_light_surface</item>
+        <item name="colorOnBackground">@color/teal_light_onSurface</item>
+        <item name="colorSurface">@color/teal_light_surface</item>
+        <item name="colorSurfaceBright">@color/teal_light_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/teal_light_surfaceDim</item>
+        <item name="colorSurfaceContainerLowest">@color/teal_light_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/teal_light_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/teal_light_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/teal_light_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/teal_light_surfaceContainerHighest</item>
+        <item name="colorSurfaceVariant">@color/teal_light_surfaceVariant</item>
+        <item name="colorOnSurface">@color/teal_light_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/teal_light_onSurfaceVariant</item>
+        <item name="colorOutline">@color/teal_light_outline</item>
+        <item name="colorOutlineVariant">@color/teal_light_outlineVariant</item>
+        <item name="colorSurfaceInverse">@color/teal_light_surfaceInverse</item>
+        <item name="colorOnSurfaceInverse">@color/teal_light_onSurfaceInverse</item>
+        <item name="colorPrimaryInverse">@color/teal_light_primaryInverse</item>
+        <item name="colorPrimaryFixed">@color/teal_fixed_primary</item>
+        <item name="colorOnPrimaryFixed">@color/teal_fixed_onPrimary</item>
+        <item name="colorPrimaryFixedDim">@color/teal_fixed_primaryDim</item>
+        <item name="colorOnPrimaryFixedVariant">@color/teal_fixed_onPrimaryVariant</item>
+        <item name="colorSecondaryFixed">@color/teal_fixed_secondary</item>
+        <item name="colorOnSecondaryFixed">@color/teal_fixed_onSecondary</item>
+        <item name="colorSecondaryFixedDim">@color/teal_fixed_secondaryDim</item>
+        <item name="colorOnSecondaryFixedVariant">@color/teal_fixed_onSecondaryVariant</item>
+        <item name="colorTertiaryFixed">@color/teal_fixed_tertiary</item>
+        <item name="colorOnTertiaryFixed">@color/teal_fixed_onTertiary</item>
+        <item name="colorTertiaryFixedDim">@color/teal_fixed_tertiaryDim</item>
+        <item name="colorOnTertiaryFixedVariant">@color/teal_fixed_onTertiaryVariant</item>
     </style>
 
-    <style name="AppTheme" parent="AppTheme.Base">
-        <item name="colorLoginBackground">?attr/colorPrimary</item>
-        <item name="colorMineBlurOverlay">@color/black_a07</item>
-        <item name="colorScrollbar">@color/black_a13</item>
-        <item name="colorHeartUnchecked">?attr/colorPrimary</item>
-        <item name="colorHeartCenter">@color/orange_300</item>
+    <!-- =========================================================
+         3. 琥珀橘 (Amber) Skin Overlay - Light
+         ========================================================= -->
+    <style name="ThemeOverlay.DroidLab.Skin.Amber" parent="">
+        <item name="colorPrimary">@color/amber_light_primary</item>
+        <item name="colorOnPrimary">@color/amber_light_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/amber_light_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/amber_light_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/amber_light_secondary</item>
+        <item name="colorOnSecondary">@color/amber_light_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/amber_light_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/amber_light_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/amber_light_tertiary</item>
+        <item name="colorOnTertiary">@color/amber_light_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/amber_light_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/amber_light_onTertiaryContainer</item>
+        <item name="colorError">@color/amber_light_error</item>
+        <item name="colorOnError">@color/amber_light_onError</item>
+        <item name="colorErrorContainer">@color/amber_light_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/amber_light_onErrorContainer</item>
+        <item name="android:colorBackground">@color/amber_light_surface</item>
+        <item name="colorOnBackground">@color/amber_light_onSurface</item>
+        <item name="colorSurface">@color/amber_light_surface</item>
+        <item name="colorSurfaceBright">@color/amber_light_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/amber_light_surfaceDim</item>
+        <item name="colorSurfaceContainerLowest">@color/amber_light_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/amber_light_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/amber_light_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/amber_light_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/amber_light_surfaceContainerHighest</item>
+        <item name="colorSurfaceVariant">@color/amber_light_surfaceVariant</item>
+        <item name="colorOnSurface">@color/amber_light_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/amber_light_onSurfaceVariant</item>
+        <item name="colorOutline">@color/amber_light_outline</item>
+        <item name="colorOutlineVariant">@color/amber_light_outlineVariant</item>
+        <item name="colorSurfaceInverse">@color/amber_light_surfaceInverse</item>
+        <item name="colorOnSurfaceInverse">@color/amber_light_onSurfaceInverse</item>
+        <item name="colorPrimaryInverse">@color/amber_light_primaryInverse</item>
+        <item name="colorPrimaryFixed">@color/amber_fixed_primary</item>
+        <item name="colorOnPrimaryFixed">@color/amber_fixed_onPrimary</item>
+        <item name="colorPrimaryFixedDim">@color/amber_fixed_primaryDim</item>
+        <item name="colorOnPrimaryFixedVariant">@color/amber_fixed_onPrimaryVariant</item>
+        <item name="colorSecondaryFixed">@color/amber_fixed_secondary</item>
+        <item name="colorOnSecondaryFixed">@color/amber_fixed_onSecondary</item>
+        <item name="colorSecondaryFixedDim">@color/amber_fixed_secondaryDim</item>
+        <item name="colorOnSecondaryFixedVariant">@color/amber_fixed_onSecondaryVariant</item>
+        <item name="colorTertiaryFixed">@color/amber_fixed_tertiary</item>
+        <item name="colorOnTertiaryFixed">@color/amber_fixed_onTertiary</item>
+        <item name="colorTertiaryFixedDim">@color/amber_fixed_tertiaryDim</item>
+        <item name="colorOnTertiaryFixedVariant">@color/amber_fixed_onTertiaryVariant</item>
     </style>
+
+    <!-- =========================================================
+         4. 暮光紫 (Violet) Skin Overlay - Light
+         ========================================================= -->
+    <style name="ThemeOverlay.DroidLab.Skin.Violet" parent="">
+        <item name="colorPrimary">@color/violet_light_primary</item>
+        <item name="colorOnPrimary">@color/violet_light_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/violet_light_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/violet_light_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/violet_light_secondary</item>
+        <item name="colorOnSecondary">@color/violet_light_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/violet_light_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/violet_light_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/violet_light_tertiary</item>
+        <item name="colorOnTertiary">@color/violet_light_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/violet_light_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/violet_light_onTertiaryContainer</item>
+        <item name="colorError">@color/violet_light_error</item>
+        <item name="colorOnError">@color/violet_light_onError</item>
+        <item name="colorErrorContainer">@color/violet_light_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/violet_light_onErrorContainer</item>
+        <item name="android:colorBackground">@color/violet_light_surface</item>
+        <item name="colorOnBackground">@color/violet_light_onSurface</item>
+        <item name="colorSurface">@color/violet_light_surface</item>
+        <item name="colorSurfaceBright">@color/violet_light_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/violet_light_surfaceDim</item>
+        <item name="colorSurfaceContainerLowest">@color/violet_light_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/violet_light_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/violet_light_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/violet_light_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/violet_light_surfaceContainerHighest</item>
+        <item name="colorSurfaceVariant">@color/violet_light_surfaceVariant</item>
+        <item name="colorOnSurface">@color/violet_light_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/violet_light_onSurfaceVariant</item>
+        <item name="colorOutline">@color/violet_light_outline</item>
+        <item name="colorOutlineVariant">@color/violet_light_outlineVariant</item>
+        <item name="colorSurfaceInverse">@color/violet_light_surfaceInverse</item>
+        <item name="colorOnSurfaceInverse">@color/violet_light_onSurfaceInverse</item>
+        <item name="colorPrimaryInverse">@color/violet_light_primaryInverse</item>
+        <item name="colorPrimaryFixed">@color/violet_fixed_primary</item>
+        <item name="colorOnPrimaryFixed">@color/violet_fixed_onPrimary</item>
+        <item name="colorPrimaryFixedDim">@color/violet_fixed_primaryDim</item>
+        <item name="colorOnPrimaryFixedVariant">@color/violet_fixed_onPrimaryVariant</item>
+        <item name="colorSecondaryFixed">@color/violet_fixed_secondary</item>
+        <item name="colorOnSecondaryFixed">@color/violet_fixed_onSecondary</item>
+        <item name="colorSecondaryFixedDim">@color/violet_fixed_secondaryDim</item>
+        <item name="colorOnSecondaryFixedVariant">@color/violet_fixed_onSecondaryVariant</item>
+        <item name="colorTertiaryFixed">@color/violet_fixed_tertiary</item>
+        <item name="colorOnTertiaryFixed">@color/violet_fixed_onTertiary</item>
+        <item name="colorTertiaryFixedDim">@color/violet_fixed_tertiaryDim</item>
+        <item name="colorOnTertiaryFixedVariant">@color/violet_fixed_onTertiaryVariant</item>
+    </style>
+
+    <!-- =========================================================
+         5. 蔷薇粉 (Rose) Skin Overlay - Light
+         ========================================================= -->
+    <style name="ThemeOverlay.DroidLab.Skin.Rose" parent="">
+        <item name="colorPrimary">@color/rose_light_primary</item>
+        <item name="colorOnPrimary">@color/rose_light_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/rose_light_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/rose_light_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/rose_light_secondary</item>
+        <item name="colorOnSecondary">@color/rose_light_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/rose_light_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/rose_light_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/rose_light_tertiary</item>
+        <item name="colorOnTertiary">@color/rose_light_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/rose_light_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/rose_light_onTertiaryContainer</item>
+        <item name="colorError">@color/rose_light_error</item>
+        <item name="colorOnError">@color/rose_light_onError</item>
+        <item name="colorErrorContainer">@color/rose_light_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/rose_light_onErrorContainer</item>
+        <item name="android:colorBackground">@color/rose_light_surface</item>
+        <item name="colorOnBackground">@color/rose_light_onSurface</item>
+        <item name="colorSurface">@color/rose_light_surface</item>
+        <item name="colorSurfaceBright">@color/rose_light_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/rose_light_surfaceDim</item>
+        <item name="colorSurfaceContainerLowest">@color/rose_light_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/rose_light_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/rose_light_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/rose_light_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/rose_light_surfaceContainerHighest</item>
+        <item name="colorSurfaceVariant">@color/rose_light_surfaceVariant</item>
+        <item name="colorOnSurface">@color/rose_light_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/rose_light_onSurfaceVariant</item>
+        <item name="colorOutline">@color/rose_light_outline</item>
+        <item name="colorOutlineVariant">@color/rose_light_outlineVariant</item>
+        <item name="colorSurfaceInverse">@color/rose_light_surfaceInverse</item>
+        <item name="colorOnSurfaceInverse">@color/rose_light_onSurfaceInverse</item>
+        <item name="colorPrimaryInverse">@color/rose_light_primaryInverse</item>
+        <item name="colorPrimaryFixed">@color/rose_fixed_primary</item>
+        <item name="colorOnPrimaryFixed">@color/rose_fixed_onPrimary</item>
+        <item name="colorPrimaryFixedDim">@color/rose_fixed_primaryDim</item>
+        <item name="colorOnPrimaryFixedVariant">@color/rose_fixed_onPrimaryVariant</item>
+        <item name="colorSecondaryFixed">@color/rose_fixed_secondary</item>
+        <item name="colorOnSecondaryFixed">@color/rose_fixed_onSecondary</item>
+        <item name="colorSecondaryFixedDim">@color/rose_fixed_secondaryDim</item>
+        <item name="colorOnSecondaryFixedVariant">@color/rose_fixed_onSecondaryVariant</item>
+        <item name="colorTertiaryFixed">@color/rose_fixed_tertiary</item>
+        <item name="colorOnTertiaryFixed">@color/rose_fixed_onTertiary</item>
+        <item name="colorTertiaryFixedDim">@color/rose_fixed_tertiaryDim</item>
+        <item name="colorOnTertiaryFixedVariant">@color/rose_fixed_onTertiaryVariant</item>
+    </style>
+
+    <!-- App Theme (M3) -->
+    <style name="AppTheme" parent="Theme.DroidLab" />
 </resources>

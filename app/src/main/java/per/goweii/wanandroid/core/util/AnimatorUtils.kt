@@ -1,47 +1,25 @@
 package per.goweii.wanandroid.core.util
 
-import android.animation.Animator
 import android.animation.ObjectAnimator
-import android.animation.TimeInterpolator
 import android.animation.TypeEvaluator
 import android.animation.ValueAnimator
-import android.text.TextUtils
 import android.view.View
-import android.view.ViewGroup
 import android.view.animation.AccelerateInterpolator
-import android.view.animation.Animation
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.Interpolator
 import android.view.animation.OvershootInterpolator
-import android.view.animation.RotateAnimation
-import android.view.animation.ScaleAnimation
 import android.widget.TextView
+import androidx.core.animation.doOnEnd
+import androidx.core.view.isGone
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.util.Random
+import java.util.Locale
 
 /**
  * 动画帮助类（原 `AnimatorUtils.java` 的 Kotlin 化，保留 Java 静态调用兼容）。
  */
 object AnimatorUtils {
-
-    /** 改变一个 View 的宽度和高度（ValueAnimator 方式）。 */
-    @JvmStatic
-    fun changeViewSize(target: View, toWidth: Int, toHeight: Int, duration: Long, interpolator: TimeInterpolator?) {
-        val params = target.layoutParams
-        val fromWidth = params.width
-        val fromHeight = params.height
-        val valueAnimator = ValueAnimator.ofFloat(0f, 1f)
-        valueAnimator.duration = duration
-        valueAnimator.interpolator = interpolator ?: DecelerateInterpolator()
-        valueAnimator.addUpdateListener { animator ->
-            val f = animator.animatedValue as Float
-            params.width = (fromWidth + (toWidth - fromWidth) * f).toInt()
-            params.height = (fromHeight + (toHeight - fromHeight) * f).toInt()
-            target.requestLayout()
-        }
-        valueAnimator.start()
-    }
 
     @JvmStatic
     fun translationX(view: View, start: Int, end: Int, duration: Long) {
@@ -102,7 +80,7 @@ object AnimatorUtils {
         val format = "%.${scaleCount}f"
         animator.addUpdateListener { animation ->
             val value = animation.animatedValue as Float
-            target?.text = String.format(format, value)
+            target?.text = String.format(Locale.US, format, value)
         }
         animator.duration = duration
         animator.interpolator = DecelerateInterpolator()
@@ -134,7 +112,7 @@ object AnimatorUtils {
         val animator = ValueAnimator.ofInt(from, to)
         animator.addUpdateListener { animation ->
             val value = animation.animatedValue as Int
-            target?.text = String.format("%d", value)
+            target?.text = value.toString()
         }
         animator.duration = duration
         animator.interpolator = DecelerateInterpolator()
@@ -163,8 +141,7 @@ object AnimatorUtils {
 
     @JvmStatic
     fun flipHorizontal(target: View, oldView: View, newView: View, time: Long, downUp: Boolean) {
-        val tag = target.tag
-        if (tag is String && TextUtils.equals("flipHorizontal", tag)) return
+        if (target.tag == "flipHorizontal") return
         val from1: Float
         val to1: Float
         val from2: Float
@@ -178,27 +155,18 @@ object AnimatorUtils {
         animator1.interpolator = AccelerateInterpolator(2.0f)
         val animator2 = ObjectAnimator.ofFloat(target, "rotationX", from2, to2).setDuration(time)
         animator2.interpolator = OvershootInterpolator(2.0f)
-        animator1.addListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animation: Animator) {}
-
-            override fun onAnimationEnd(animation: Animator) {
-                oldView.visibility = View.GONE
-                newView.visibility = View.VISIBLE
-                animator2.start()
-            }
-
-            override fun onAnimationCancel(animation: Animator) {}
-
-            override fun onAnimationRepeat(animation: Animator) {}
-        })
+        animator1.doOnEnd {
+            oldView.isGone = true
+            newView.isVisible = true
+            animator2.start()
+        }
         target.tag = "flipHorizontal"
         animator1.start()
     }
 
     @JvmStatic
     fun flipVertical(target: View, oldView: View, newView: View, time: Long, cameraDistance: Float, leftRight: Boolean) {
-        val tag = target.tag
-        if (tag is String && TextUtils.equals("flipVertical", tag)) return
+        if (target.tag == "flipVertical") return
         val from1: Float
         val to1: Float
         val from2: Float
@@ -214,20 +182,12 @@ object AnimatorUtils {
         animator1.interpolator = AccelerateInterpolator(2.0f)
         val animator2 = ObjectAnimator.ofFloat(target, "rotationY", from2, to2).setDuration(time)
         animator2.interpolator = OvershootInterpolator(2.0f)
-        animator1.addListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animation: Animator) {}
-
-            override fun onAnimationEnd(animation: Animator) {
-                target.tag = null
-                oldView.visibility = View.INVISIBLE
-                newView.visibility = View.VISIBLE
-                animator2.start()
-            }
-
-            override fun onAnimationCancel(animation: Animator) {}
-
-            override fun onAnimationRepeat(animation: Animator) {}
-        })
+        animator1.doOnEnd {
+            target.tag = null
+            oldView.isInvisible = true
+            newView.isVisible = true
+            animator2.start()
+        }
         target.tag = "flipVertical"
         animator1.start()
     }

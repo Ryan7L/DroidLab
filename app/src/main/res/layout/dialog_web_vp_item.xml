@@ -3,32 +3,129 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:background="?attr/colorDialogScrim">
+    android:layout_height="match_parent">
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="76dp"
-        android:layout_marginBottom="76dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="14dp"
         app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="@dimen/round_radius"
-        app:cardElevation="0dp"
-        tools:context=".module.main.activity.MainActivity">
+        app:cardCornerRadius="24dp"
+        app:cardElevation="8dp"
+        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeWidth="1dp">
 
-        <per.goweii.wanandroid.ui.widget.NestedScrollableHost
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <per.goweii.wanandroid.ui.widget.WebContainer
-                android:id="@+id/dialog_web_wc"
+            <!-- 悬浮卡片顶栏：域名胶囊 + 全屏阅读 ↗ -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="wrap_content"
+                android:background="?attr/colorSurfaceContainerLowest"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
 
-        </per.goweii.wanandroid.ui.widget.NestedScrollableHost>
+                <LinearLayout
+                    android:id="@+id/ll_host_pill"
+                    android:layout_width="0dp"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_web_menu_pill_surface"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp">
 
-    </androidx.cardview.widget.CardView>
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_lock"
+                        app:tint="?attr/colorPrimary" />
+
+                    <TextView
+                        android:id="@+id/tv_host_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.DroidLab.LabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textStyle="bold"
+                        tools:text="wanandroid.com" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btn_fullscreen_read"
+                    android:stateListAnimator="@animator/press"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_pill_primary_container_ripple"
+                    android:clickable="true"
+                    android:drawablePadding="4dp"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="11dp"
+                    android:text="@string/web_dialog_fullscreen_read"
+                    android:textAppearance="@style/TextAppearance.DroidLab.LabelMedium"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textStyle="bold"
+                    app:drawableEndCompat="@drawable/ic_north_east"
+                    app:drawableTint="?attr/colorOnPrimaryContainer" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="2dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_gravity="bottom"
+                    android:background="?attr/colorOutlineVariant" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/pb_web_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:max="100"
+                    android:visibility="gone"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:trackColor="@android:color/transparent"
+                    app:trackThickness="2dp"
+                    tools:progress="64"
+                    tools:visibility="visible" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <per.goweii.wanandroid.ui.widget.NestedScrollableHost
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <per.goweii.wanandroid.ui.widget.WebContainer
+                        android:id="@+id/dialog_web_wc"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </per.goweii.wanandroid.ui.widget.NestedScrollableHost>
+
+                <include
+                    android:id="@+id/web_error_view"
+                    layout="@layout/layout_web_error" />
+            </FrameLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
 </FrameLayout>

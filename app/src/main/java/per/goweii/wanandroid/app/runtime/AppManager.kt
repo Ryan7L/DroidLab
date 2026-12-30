@@ -36,8 +36,9 @@ object AppManager : DefaultLifecycleObserver {
         get() = initialized.get()
 
     /**
-     * 全局 Application 实例。未调用 [init] 前访问会抛出 [UninitializedPropertyAccessException]。
+     * 全局 Application 实例。未调用 [attach] / [init] 前访问会抛出 [UninitializedPropertyAccessException]。
      */
+    @JvmStatic
     lateinit var app: Application
         private set
 
@@ -83,13 +84,21 @@ object AppManager : DefaultLifecycleObserver {
     }
 
     /**
+     * 仅绑定全局 [Application] 引用（不依赖 `ProcessLifecycleOwner`），可在任意进程最早阶段安全调用。
+     */
+    @Synchronized
+    fun attach(application: Application) {
+        if (::app.isInitialized && app === application) return
+        app = application
+    }
+
+    /**
      * 初始化 AppManager，建议在 [Application.onCreate] 中调用一次（幂等，重复调用安全）。
      * 注意：[ActivityStackManager] 需单独初始化。
      */
     @Synchronized
     fun init(application: Application) {
-        if (initialized.get() && ::app.isInitialized && app === application) return
-        app = application
+        attach(application)
         // 仅首次初始化挂载进程生命周期监听，避免重复回调
         if (initialized.compareAndSet(false, true)) {
             ProcessLifecycleOwner.get().lifecycle.addObserver(this)

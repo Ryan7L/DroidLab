@@ -6,7 +6,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.parcelize")
 }
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -21,11 +20,11 @@ val localProps = Properties().apply {
 fun prop(key: String, default: String = ""): String =
     localProps.getProperty(key) ?: default
 
-val hasLocalProps = rootProject.file("local.properties").exists()
-val keystoreFile = if (hasLocalProps) localProps.getProperty("KEYSTORE_FILE") else "${rootProject.projectDir}/demo.jks"
-val keystoreFilePassword = if (hasLocalProps) localProps.getProperty("KEYSTORE_FILE_PASSWORD") else "123456"
-val keystoreAlias = if (hasLocalProps) localProps.getProperty("KEYSTORE_ALIAS") else "demo"
-val keystoreAliasPassword = if (hasLocalProps) localProps.getProperty("KEYSTORE_ALIAS_PASSWORD") else "123456"
+val hasReleaseKeystore = !localProps.getProperty("KEYSTORE_FILE").isNullOrBlank()
+val keystoreFile = if (hasReleaseKeystore) localProps.getProperty("KEYSTORE_FILE") else "${rootProject.projectDir}/demo.jks"
+val keystoreFilePassword = if (hasReleaseKeystore) localProps.getProperty("KEYSTORE_FILE_PASSWORD") else "123456"
+val keystoreAlias = if (hasReleaseKeystore) localProps.getProperty("KEYSTORE_ALIAS") else "demo"
+val keystoreAliasPassword = if (hasReleaseKeystore) localProps.getProperty("KEYSTORE_ALIAS_PASSWORD") else "123456"
 
 fun ApplicationProductFlavor.applyCommonFields(enableInAppUpdate: Boolean) {
     manifestPlaceholders["REQUEST_INSTALL_PACKAGES_PERMISSION"] =
@@ -94,8 +93,9 @@ android {
         release {
             manifestPlaceholders["GOOGLE_AD_APP_ID"] = prop("GOOGLE_AD_APP_ID")
             isDebuggable = false
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
@@ -144,11 +144,9 @@ android {
 }
 
 dependencies {
-    "implementation"(libs.findLibrary("androidx-core").get())
     "implementation"(libs.findLibrary("androidx-core-ktx").get())
     "implementation"(libs.findLibrary("androidx-activity-ktx").get())
     "implementation"(libs.findLibrary("androidx-fragment-ktx").get())
-    "implementation"(libs.findLibrary("kotlin-reflect").get())
     "implementation"(libs.findLibrary("kotlinx-coroutines-core").get())
     "implementation"(libs.findLibrary("kotlinx-coroutines-android").get())
     "implementation"(libs.findLibrary("kotlinx-serialization-json").get())

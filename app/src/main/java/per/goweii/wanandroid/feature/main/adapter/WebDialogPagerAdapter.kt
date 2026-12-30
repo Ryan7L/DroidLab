@@ -1,29 +1,37 @@
 package per.goweii.wanandroid.feature.main.adapter
 
+import per.goweii.wanandroid.ui.widget.WebContainer
+import per.goweii.wanandroid.R
 import android.app.Activity
-import android.view.LayoutInflater
 import android.view.View
+import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.crayon.web.browser.WebNavigationDecision
 import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
+import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
 import com.crayon.web.util.ContentUtils
-import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ext.openBrowser
 import per.goweii.wanandroid.core.web.policy.UrlIdentity
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
+import per.goweii.wanandroid.databinding.DialogWebVpItemBinding
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
-import per.goweii.wanandroid.ui.widget.WebContainer
+import per.goweii.wanandroid.feature.web.WebErrorViewBinder
+import per.goweii.wanandroid.feature.web.renderWebProgress
 
 /**
- * 首页长按文章快览 / 积分规则弹窗使用的分页 WebView 适配器（基于 [androidx.viewpager2.widget.ViewPager2] + `:web-core` [WebPageHost]）。
+ * 首页长按文章快览 / 积分规则弹窗使用的分页 WebView 适配器（对齐 m3_webdialog：域名胶囊 + 全屏阅读 + 2dp 进度条 + M3 404 状态）。
  */
 class WebDialogPagerAdapter(
     private val activity: Activity,
     topArticles: List<ArticleModel>?,
     articles: List<ArticleModel>?,
+    private val onOpenFullscreen: (ArticleModel) -> Unit,
 ) : RecyclerView.Adapter<WebDialogPagerAdapter.WebViewHolder>() {
 
     private val topItems: MutableList<ArticleModel>? = topArticles?.toMutableList()
@@ -68,16 +76,38 @@ class WebDialogPagerAdapter(
     override fun getItemCount(): Int = (topItems?.size ?: 0) + (items?.size ?: 0)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WebViewHolder {
-        val rootView = LayoutInflater.from(parent.context)
-            .inflate(R.layout.dialog_web_vp_item, parent, false)
-        return WebViewHolder(rootView)
+        val binding = DialogWebVpItemBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false,
+        )
+        return WebViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: WebViewHolder, position: Int) {
         holder.releaseHost()
         val article = getArticle(position)
-        val wc = holder.webContainer
-        wc.setOnDoubleClickListener { _, _ ->
+        val itemBinding = holder.binding
+        val initialUrl = article?.url.orEmpty().trim()
+        val hostText = runCatching { initialUrl.toUri().host }.getOrNull().orEmpty().ifBlank { initialUrl }
+
+        itemBinding.tvHostPill.text = hostText
+        itemBinding.llHostPill.isVisible = hostText.isNotBlank()
+        itemBinding.btnFullscreenRead.isVisible = article != null && ContentUtils.isHttpOrHttps(initialUrl)
+        itemBinding.btnFullscreenRead.setOnClickListener {
+            val adapterPos = holder.bindingAdapterPosition
+            val target = if (adapterPos != RecyclerView.NO_POSITION) getArticle(adapterPos) else article
+            if (target != null) {
+                onOpenFullscreen(target)
+            }
+        }
+
+        WebErrorViewBinder.hide(itemBinding.webErrorView)
+        itemBinding.pbWebProgress.animate().cancel()
+        itemBinding.pbWebProgress.alpha = 1f
+        itemBinding.pbWebProgress.isVisible = false
+
+        itemBinding.dialogWebWc.setOnDoubleClickListener { _, _ ->
             val adapterPos = holder.bindingAdapterPosition
             if (adapterPos != RecyclerView.NO_POSITION) {
                 getArticle(adapterPos)?.let { latest ->
@@ -86,7 +116,6 @@ class WebDialogPagerAdapter(
             }
         }
 
-        val initialUrl = article?.url.orEmpty().trim()
         var initialAllowed = false
         val previewPolicy = WebNavigationPolicy { request ->
             if (!request.isForMainFrame || !ContentUtils.isHttpOrHttps(request.url)) {
@@ -105,11 +134,39 @@ class WebDialogPagerAdapter(
 
         val host = WebPageHost(
             activity = activity,
-            container = wc,
+            container = itemBinding.dialogWebWc,
             config = WebViewConfig.browser(),
             themeSource = themeSource,
             navigationPolicy = previewPolicy,
             requestInterceptors = listOf(WanCookieBridge.SyncInterceptor()),
+            pageLifecycle = object : WebPageLifecycle {
+                override fun onPageStarted(url: String) {
+                    WebErrorViewBinder.hide(itemBinding.webErrorView)
+                    itemBinding.pbWebProgress.renderWebProgress(true, 5)
+                }
+
+                override fun onProgressChanged(progress: Int) {
+                    itemBinding.pbWebProgress.renderWebProgress(progress in 1..99, progress)
+                }
+
+                override fun onPageFinished(url: String) {
+                    itemBinding.pbWebProgress.renderWebProgress(false, 100)
+                    val resolvedHost = runCatching { url.toUri().host }.getOrNull().orEmpty()
+                    if (resolvedHost.isNotBlank()) {
+                        itemBinding.tvHostPill.text = resolvedHost
+                    }
+                }
+
+                override fun onPageError(errorCode: Int, description: String, url: String) {
+                    itemBinding.pbWebProgress.renderWebProgress(false, 100)
+                    showCardError(holder, null, description, url.ifBlank { initialUrl })
+                }
+
+                override fun onHttpError(statusCode: Int, reasonPhrase: String, url: String) {
+                    itemBinding.pbWebProgress.renderWebProgress(false, 100)
+                    showCardError(holder, statusCode, reasonPhrase, url.ifBlank { initialUrl })
+                }
+            },
         )
         holder.host = host
         activeHosts.add(host)
@@ -118,16 +175,40 @@ class WebDialogPagerAdapter(
         }
     }
 
+    private fun showCardError(
+        holder: WebViewHolder,
+        statusCode: Int?,
+        description: String,
+        url: String,
+    ) {
+        WebErrorViewBinder.show(
+            binding = holder.binding.webErrorView,
+            statusCode = statusCode,
+            description = description,
+            url = url,
+            onRetry = {
+                WebErrorViewBinder.hide(holder.binding.webErrorView)
+                holder.host?.reload()
+            },
+            onOpenBrowser = { targetUrl ->
+                if (ContentUtils.isHttpOrHttps(targetUrl)) {
+                    activity.openBrowser(targetUrl)
+                }
+            },
+        )
+    }
+
     override fun onViewRecycled(holder: WebViewHolder) {
         holder.releaseHost()
         super.onViewRecycled(holder)
     }
 
-    inner class WebViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val webContainer: WebContainer = itemView.findViewById(R.id.dialog_web_wc)
+    inner class WebViewHolder(val binding: DialogWebVpItemBinding) : RecyclerView.ViewHolder(binding.root) {
         var host: WebPageHost? = null
 
         fun releaseHost() {
+            binding.pbWebProgress.animate().cancel()
+            WebErrorViewBinder.hide(binding.webErrorView)
             host?.let {
                 activeHosts.remove(it)
                 it.release()

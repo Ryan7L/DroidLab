@@ -10,8 +10,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
-import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.util.listener.SimpleCallback
+import per.goweii.wanandroid.core.log.AppLogger
 
 class NativeAdProvider(
     private val context: Context,
@@ -34,7 +33,7 @@ class NativeAdProvider(
 
     private var ad: NativeAd? = null
 
-    private var onLoaded: SimpleCallback<NativeAd>? = null
+    private var onLoaded: ((NativeAd) -> Unit)? = null
 
     init {
         lifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -46,27 +45,27 @@ class NativeAdProvider(
         })
     }
 
-    fun load(listener: SimpleCallback<NativeAd>) {
+    fun load(listener: (NativeAd) -> Unit) {
         if (ad != null) {
-            listener.onResult(ad!!)
+            listener(ad!!)
             return
         }
         onLoaded = listener
         val adLoader = AdLoader.Builder(context, adUnitID)
             .forNativeAd { ad: NativeAd ->
-                LogUtils.d(TAG, ad)
+                AppLogger.d(ad.toString(), TAG)
                 if (lifecycleOwner.lifecycle.currentState == Lifecycle.State.DESTROYED) {
                     ad.destroy()
                     return@forNativeAd
                 }
                 this.ad = ad
                 if (onLoaded != null) {
-                    listener.onResult(ad)
+                    listener(ad)
                 }
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(adError: LoadAdError) {
-                    LogUtils.d(TAG, adError)
+                    AppLogger.d(adError.toString(), TAG)
                 }
             })
             .withNativeAdOptions(
@@ -75,6 +74,6 @@ class NativeAdProvider(
             )
             .build()
         adLoader.loadAd(AdRequest.Builder().build())
-        LogUtils.d(TAG, "start load ad")
+        AppLogger.d("start load ad", TAG)
     }
 }

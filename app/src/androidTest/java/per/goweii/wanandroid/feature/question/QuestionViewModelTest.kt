@@ -16,7 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.wan.ArticleDto
 import per.goweii.wanandroid.data.remote.dto.wan.PageDto
@@ -30,7 +30,7 @@ import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
 
 class QuestionViewModelTest {
-    private class TestApi : WanApi by ApiManager.wanApi {
+    private class TestApi : WanApi by ApiRegistry.wanApi {
         val pages = mutableListOf<Int>()
         var fail = false
         var empty = false

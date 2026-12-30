@@ -1,28 +1,30 @@
 package per.goweii.wanandroid.feature.mine.viewmodel
 
-import com.scwang.smart.refresh.layout.ktx.PageResult
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
+import per.goweii.wanandroid.domain.model.wan.MessageModel
+import per.goweii.wanandroid.data.repository.MessageRepository
+import kotlinx.coroutines.job
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import com.scwang.smart.refresh.layout.ktx.PageResult
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.job
-import per.goweii.wanandroid.ui.base.BaseViewModel
-import per.goweii.wanandroid.data.repository.MessageRepository
-import per.goweii.wanandroid.domain.model.wan.MessageModel
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.ui.paging.PageRequestController
 import per.goweii.wanandroid.ui.state.PageViewState
 
 data class MessageListUiState(
     val items: List<MessageModel> = emptyList(),
+    val totalCount: Int = 0,
     val isInitialLoading: Boolean = false,
     val hasLoadedOnce: Boolean = false,
     val initialError: String? = null,
@@ -56,29 +58,20 @@ class MessageListViewModel(
     private val _uiEvents = Channel<MessageListUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<MessageListUiEvent> = _uiEvents.receiveAsFlow()
 
-    private var nextPage: Int = FIRST_PAGE
-    private var pageJob: Job? = null
-    private var isLoadingMoreActive: Boolean = false
+    private val pager = PageRequestController(firstPage = FIRST_PAGE)
 
     init {
         launchSafely {
             eventBus.events.collect { event ->
                 if (event is AppEvent.MessageDeleted) {
-                    val beforeSize = _uiState.value.items.size
-                    val filtered = _uiState.value.items.filterNot { it.id == event.messageId }
-                    if (filtered.size != beforeSize) {
-                        _uiState.update { it.copy(items = filtered) }
-                        if (filtered.isEmpty() && _uiState.value.hasMore) {
-                            retry()
-                        }
-                    }
+                    removeMessageById(event.messageId)
                 }
             }
         }
     }
 
     fun loadInitialIfNeeded() {
-        if (!_uiState.value.hasLoadedOnce && pageJob == null) {
+        if (!_uiState.value.hasLoadedOnce && !pager.isLoading) {
             retry()
         }
     }
@@ -94,99 +87,89 @@ class MessageListViewModel(
     fun deleteMessage(item: MessageModel) {
         launchSafely {
             when (val result = messageRepository.deleteMessage(item.id)) {
-                is AppResult.Success -> {
-                    _uiState.update { state ->
-                        state.copy(items = state.items.filterNot { it.id == item.id })
-                    }
-                }
-
-                is AppResult.Error -> {
-                    _uiEvents.trySend(MessageListUiEvent.Error(result.message))
-                }
+                is AppResult.Success -> removeMessageById(item.id)
+                is AppResult.Error -> _uiEvents.trySend(MessageListUiEvent.Error(result.message))
             }
         }
     }
 
-    private suspend fun loadPage(append: Boolean): PageResult = coroutineScope {
-        val before = _uiState.value
-        if (append) {
-            if (pageJob != null || !before.hasMore || before.items.isEmpty()) {
-                return@coroutineScope PageResult.Cancelled
-            }
-        } else if (pageJob != null) {
-            if (isLoadingMoreActive) {
-                pageJob?.cancel()
-                pageJob = null
-                isLoadingMoreActive = false
+    private fun removeMessageById(messageId: Int) {
+        var shouldRefill = false
+        _uiState.update { state ->
+            val filtered = state.items.filterNot { it.id == messageId }
+            if (filtered.size == state.items.size) {
+                state
             } else {
-                return@coroutineScope PageResult.Cancelled
-            }
-        }
-
-        val currentJob = coroutineContext.job
-        val requestPage = if (append) nextPage else FIRST_PAGE
-        pageJob = currentJob
-        isLoadingMoreActive = append
-
-        if (!append) {
-            _uiState.update { state ->
+                shouldRefill = filtered.isEmpty() && state.hasMore
                 state.copy(
-                    isInitialLoading = state.items.isEmpty(),
-                    initialError = null,
+                    items = filtered,
+                    totalCount = (state.totalCount - 1).coerceAtLeast(filtered.size),
                 )
             }
         }
-
-        try {
-            val result = if (unreadOnly) {
-                messageRepository.getUnreadMessages(requestPage)
-            } else {
-                messageRepository.getReadMessages(requestPage)
-            }
-            ensureActive()
-            when (result) {
-                is AppResult.Success -> {
-                    val page = result.data
-                    nextPage = page.curPage + FIRST_PAGE
-                    _uiState.update { state ->
-                        val merged = if (append) {
-                            (state.items + page.data).distinctBy { it.id }
-                        } else {
-                            page.data
-                        }
-                        state.copy(
-                            items = merged,
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = null,
-                            hasMore = !page.over,
-                        )
-                    }
-                    PageResult.Success(hasMore = !page.over)
-                }
-
-                is AppResult.Error -> {
-                    _uiState.update { state ->
-                        state.copy(
-                            hasLoadedOnce = true,
-                            isInitialLoading = false,
-                            initialError = result.message.takeIf { state.items.isEmpty() },
-                        )
-                    }
-                    _uiEvents.trySend(MessageListUiEvent.Error(result.message))
-                    PageResult.Failure(result.throwable)
-                }
-            }
-        } finally {
-            if (pageJob === currentJob) {
-                pageJob = null
-                isLoadingMoreActive = false
-                if (!currentJob.isActive) {
-                    _uiState.update { it.copy(isInitialLoading = false) }
-                }
-            }
+        if (shouldRefill) {
+            retry()
         }
     }
+
+    private suspend fun loadPage(append: Boolean): PageResult = pager.execute(
+        append = append,
+        canAppend = {
+            val state = _uiState.value
+            state.hasMore && state.items.isNotEmpty()
+        },
+        onStart = { isAppend ->
+            if (!isAppend) {
+                _uiState.update { state ->
+                    state.copy(
+                        isInitialLoading = state.items.isEmpty(),
+                        initialError = null,
+                    )
+                }
+            }
+        },
+        fetch = { page ->
+            if (unreadOnly) {
+                messageRepository.getUnreadMessages(page)
+            } else {
+                messageRepository.getReadMessages(page)
+            }
+        },
+        nextPageOf = { page -> page.curPage + FIRST_PAGE },
+        hasMoreOf = { page -> !page.over },
+        onSuccess = { page, isAppend ->
+            _uiState.update { state ->
+                val merged = if (isAppend) {
+                    (state.items + page.data).distinctBy { it.id }
+                } else {
+                    page.data
+                }
+                state.copy(
+                    items = merged,
+                    totalCount = page.total.coerceAtLeast(merged.size),
+                    hasLoadedOnce = true,
+                    isInitialLoading = false,
+                    initialError = null,
+                    hasMore = !page.over,
+                )
+            }
+        },
+        onError = { error ->
+            _uiState.update { state ->
+                state.copy(
+                    hasLoadedOnce = true,
+                    isInitialLoading = false,
+                    initialError = error.message.takeIf { state.items.isEmpty() },
+                )
+            }
+            _uiEvents.trySend(MessageListUiEvent.Error(error.message))
+        },
+        onFinish = { wasActive ->
+            if (!wasActive) {
+                _uiState.update { it.copy(isInitialLoading = false) }
+            }
+        },
+    )
 
     private companion object {
         const val FIRST_PAGE = 1

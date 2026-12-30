@@ -2,6 +2,7 @@ package per.goweii.wanandroid.feature.home.adapter
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -10,24 +11,26 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import com.youth.banner.Banner
 import com.youth.banner.adapter.BannerImageAdapter
 import com.youth.banner.holder.BannerImageHolder
 import com.youth.banner.indicator.CircleIndicator
 import com.youth.banner.listener.OnPageChangeListener
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.image.ImageLoader
-import per.goweii.wanandroid.core.util.display.DisplayInfoUtils
+import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.domain.model.wan.BannerModel
 import per.goweii.wanandroid.ui.widget.NestedScrollableHost
 import kotlin.math.min
 
 /**
- * 首页轮播图 Header 适配器（搭配 `ConcatAdapter` 与 BRVAH 4 `ArticleListAdapter` 组合）。
+ * 首页轮播图 Header 适配器（M3 16dp 圆角卡片版，搭配 `ConcatAdapter` 与共享 [per.goweii.wanandroid.ui.adapter.ArticleAdapter] 组合）。
  *
- * Banner 2.x（`io.github.youth5201314:banner`）版：保留原版 16:9 尺寸、底部半透明标题栏 +
- * 右侧圆点指示器与 5 秒自动轮播样式（对应旧版 `CIRCLE_INDICATOR_TITLE_INSIDE`），
- * 并通过 [NestedScrollableHost] 解决与外层 `ViewPager2` 的同向滑动冲突。
+ * 保留 16:9 比例、5 秒自动轮播与双源轮播点击路由，采用 M3 描边圆角卡片 + 底部渐变遮罩标题栏 +
+ * 右侧圆点指示器，并通过 [NestedScrollableHost] 避免与外层 `ViewPager2` 的同向滑动冲突。
  */
 class HomeBannerHeaderAdapter(
     private val onBannerClick: (BannerModel) -> Unit,
@@ -80,40 +83,30 @@ class HomeBannerHeaderAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BannerViewHolder {
         val context = parent.context
-        val screenWidth = DisplayInfoUtils.getInstance().widthPixels
-        val screenHeight = DisplayInfoUtils.getInstance().heightPixels
-        val height = (min(screenWidth, screenHeight) * (9f / 16f)).toInt()
+        val dm = context.resources.displayMetrics
+        val screenWidth = dm.widthPixels
+        val screenHeight = dm.heightPixels
+        val horizontalMargin = dp(context, 14f)
+        val cardWidth = (min(screenWidth, screenHeight) - horizontalMargin * 2).coerceAtLeast(1)
+        val height = (cardWidth * (9f / 16f)).toInt()
 
-        // 对齐旧 Banner 1.4.10 的 CIRCLE_INDICATOR_TITLE_INSIDE 样式：
-        // 底部 40dp 半透明标题栏（#44000000）+ 左侧白色标题 + 右侧圆点指示器。
-        val indicator = CircleIndicator(context).also { indicator ->
-            indicator.indicatorConfig.apply {
-                normalWidth = screenWidth / 80
-                selectedWidth = screenWidth / 80
-                normalColor = 0x88FFFFFF.toInt()
-                selectedColor = 0x77000000.toInt()
-                indicatorSpace = dp(context, 10f)
-            }
-        }
+        val indicator = CircleIndicator(context)
         val titleView = TextView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(context, 10f), 0, 0, 0)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+            typeface = Typeface.DEFAULT_BOLD
             isSingleLine = true
-            ellipsize = TextUtils.TruncateAt.MARQUEE
-            isFocusable = true
-            isFocusableInTouchMode = true
-            marqueeRepeatLimit = -1
+            ellipsize = TextUtils.TruncateAt.END
         }
         val titleBar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0x44000000)
+            gravity = Gravity.BOTTOM
+            background = ContextCompat.getDrawable(context, R.drawable.bg_banner_scrim)
+            setPadding(dp(context, 14f), dp(context, 18f), dp(context, 14f), dp(context, 10f))
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(context, 40f),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM,
             )
             addView(titleView)
@@ -124,7 +117,7 @@ class HomeBannerHeaderAdapter(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 ).apply {
                     gravity = Gravity.CENTER_VERTICAL
-                    setMargins(dp(context, 10f), 0, dp(context, 10f), 0)
+                    setMargins(dp(context, 10f), 0, 0, 0)
                 },
             )
         }
@@ -137,28 +130,48 @@ class HomeBannerHeaderAdapter(
             )
             setAdapter(bannerAdapter)
             setIndicator(indicator, false)
+            setIndicatorNormalColor(0x88FFFFFF.toInt())
+            setIndicatorSelectedColor(Color.WHITE)
+            setIndicatorNormalWidth(dp(context, 6f))
+            setIndicatorSelectedWidth(dp(context, 8f))
+            setIndicatorSpace(dp(context, 6f))
             setLoopTime(5000)
             setOnBannerListener { data, _ -> data?.let(onBannerClick) }
             addOnPageChangeListener(object : OnPageChangeListener {
-                override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
-                }
+                override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) = Unit
 
                 override fun onPageSelected(position: Int) {
-                    bannerTitleView?.text = banners.getOrNull(position)?.title ?: ""
+                    bannerTitleView?.text = banners.getOrNull(position)?.title.orEmpty()
                 }
 
-                override fun onPageScrollStateChanged(state: Int) {
-                }
+                override fun onPageScrollStateChanged(state: Int) = Unit
             })
         }
         bannerView = banner
         bannerTitleView = titleView
+
         val host = NestedScrollableHost(context).apply {
-            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
             addView(banner)
             addView(titleBar)
         }
-        return BannerViewHolder(host, banner)
+
+        val card = MaterialCardView(context).apply {
+            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
+                setMargins(horizontalMargin, dp(context, 6f), horizontalMargin, dp(context, 6f))
+            }
+            radius = dp(context, 16f).toFloat()
+            cardElevation = 0f
+            strokeWidth = dp(context, 1f).coerceAtLeast(1)
+            strokeColor = context.themeColor(com.google.android.material.R.attr.colorOutlineVariant)
+            setCardBackgroundColor(context.themeColor(com.google.android.material.R.attr.colorSurfaceContainerHigh))
+            addView(host)
+        }
+
+        return BannerViewHolder(card, banner)
     }
 
     override fun onBindViewHolder(holder: BannerViewHolder, position: Int) {
@@ -177,13 +190,13 @@ class HomeBannerHeaderAdapter(
     }
 
     class BannerViewHolder(
-        itemView: NestedScrollableHost,
+        itemView: MaterialCardView,
         val banner: Banner<BannerModel, BannerModelAdapter>,
     ) : RecyclerView.ViewHolder(itemView)
 
     class BannerModelAdapter : BannerImageAdapter<BannerModel>(emptyList()) {
         override fun onBindView(holder: BannerImageHolder, data: BannerModel, position: Int, size: Int) {
-            holder.imageView.scaleType = ImageView.ScaleType.FIT_XY
+            holder.imageView.scaleType = ImageView.ScaleType.CENTER_CROP
             ImageLoader.banner(holder.imageView, data.imgUrl)
         }
     }

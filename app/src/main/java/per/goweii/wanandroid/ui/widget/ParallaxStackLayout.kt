@@ -2,7 +2,6 @@ package per.goweii.wanandroid.ui.widget
 
 import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -14,12 +13,16 @@ import android.widget.FrameLayout
 import androidx.annotation.Size
 import androidx.core.content.getSystemService
 import androidx.core.content.res.use
+import androidx.core.view.children
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ext.findActivity
 
 @Suppress("DEPRECATION")
 class ParallaxStackLayout @JvmOverloads constructor(
@@ -116,8 +119,7 @@ class ParallaxStackLayout @JvmOverloads constructor(
         val degreeY = degrees[1] % 360F
         val degreeZ = degrees[2] % 360F
 
-        for (i in 0 until childCount) {
-            val view = getChildAt(i)
+        for (view in children) {
             val lp = view.layoutParams as LayoutParams
 
             if (!lp.isEffective) continue
@@ -151,7 +153,7 @@ class ParallaxStackLayout @JvmOverloads constructor(
     }
 
     private fun registerSensorIfNeeded() {
-        if (isEnabled && isAttachedToWindow && isVisible && childCount > 0) {
+        if (isEnabled && isAttachedToWindow && isVisible && isNotEmpty()) {
             if (sensorEventListener == null) {
                 sensorEventListener = SensorEventListenerImpl()
                 sensorManager?.registerListener(
@@ -164,7 +166,7 @@ class ParallaxStackLayout @JvmOverloads constructor(
     }
 
     private fun unregisterSensorIfNeeded() {
-        if (!isEnabled || !isAttachedToWindow || !isVisible || childCount == 0) {
+        if (!isEnabled || !isAttachedToWindow || !isVisible || isEmpty()) {
             if (sensorEventListener != null) {
                 sensorManager?.unregisterListener(sensorEventListener)
                 sensorEventListener = null
@@ -172,26 +174,8 @@ class ParallaxStackLayout @JvmOverloads constructor(
         }
     }
 
-    private fun findActivity(): Activity? {
-        fun Context.activity(): Activity? {
-            var context = this
-            while (true) {
-                if (context is Activity) {
-                    return context
-                }
-                if (context is ContextWrapper) {
-                    val baseContext = context.baseContext
-                    if (baseContext !== context) {
-                        context = baseContext
-                        continue
-                    }
-                }
-                return null
-            }
-        }
-        return context?.activity()
-                ?: rootView?.context?.activity()
-    }
+    private fun findActivity(): Activity? =
+        context?.findActivity() ?: rootView?.context?.findActivity()
 
     private inner class SensorEventListenerImpl : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {

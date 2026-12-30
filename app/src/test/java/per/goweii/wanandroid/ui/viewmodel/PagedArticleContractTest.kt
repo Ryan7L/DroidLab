@@ -26,15 +26,11 @@ import per.goweii.wanandroid.data.remote.dto.wan.PageDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.KnowledgeRepository
-import per.goweii.wanandroid.data.repository.ProjectRepository
 import per.goweii.wanandroid.data.repository.SearchRepository
-import per.goweii.wanandroid.data.repository.WxArticleRepository
 import per.goweii.wanandroid.feature.home.viewmodel.SearchResultViewModel
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleViewModel
-import per.goweii.wanandroid.feature.main.viewmodel.UserArticleViewModel
-import per.goweii.wanandroid.feature.project.viewmodel.ProjectArticleViewModel
+import per.goweii.wanandroid.feature.main.viewmodel.SquareViewModel
 import per.goweii.wanandroid.feature.question.viewmodel.QuestionViewModel
-import per.goweii.wanandroid.feature.wxarticle.viewmodel.WxArticleViewModel
 import per.goweii.wanandroid.ui.state.PageViewState
 import java.lang.reflect.Proxy
 import kotlin.coroutines.Continuation
@@ -300,9 +296,6 @@ class PagedArticleContractTest {
     )
 
     private fun sources(): List<Source> = listOf(
-        Source("project", 1, "20", { api, bus ->
-            ProjectArticleViewModel(20, ProjectRepository(api.api), ArticleRepository(api.api, bus), bus)
-        }),
         Source("knowledge", 0, "20", { api, bus ->
             KnowledgeArticleViewModel(20, KnowledgeRepository(api.api), ArticleRepository(api.api, bus), bus)
         }),
@@ -318,10 +311,7 @@ class PagedArticleContractTest {
             start = { (it as SearchResultViewModel).search("kotlin") },
         ),
         Source("square", 0, null, { api, bus ->
-            UserArticleViewModel(ArticleRepository(api.api, bus), bus)
-        }),
-        Source("wxarticle", 1, "20", { api, bus ->
-            WxArticleViewModel(20, WxArticleRepository(api.api), ArticleRepository(api.api, bus), bus)
+            SquareViewModel(ArticleRepository(api.api, bus), bus)
         }),
         Source("question", 1, null, { api, bus ->
             QuestionViewModel(ArticleRepository(api.api, bus), bus)

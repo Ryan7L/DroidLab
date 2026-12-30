@@ -1,46 +1,80 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
+import per.goweii.wanandroid.domain.model.wan.CoinRecordModel
+import com.chad.library.adapter4.BaseQuickAdapter
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
-import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.wanandroid.domain.model.wan.CoinRecordModel
-import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
-import per.goweii.wanandroid.databinding.RvItemCoinRecordBinding
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.databinding.ItemCoinRecordBinding
 
-internal object CoinRecordDiffCallback : DiffUtil.ItemCallback<CoinRecordModel>() {
-    override fun areItemsTheSame(oldItem: CoinRecordModel, newItem: CoinRecordModel): Boolean =
-        oldItem.id == newItem.id
+data class CoinRecordRow(
+    val record: CoinRecordModel,
+    val isFirstInGroup: Boolean,
+    val isLastInGroup: Boolean,
+)
 
-    override fun areContentsTheSame(oldItem: CoinRecordModel, newItem: CoinRecordModel): Boolean =
+private object CoinRecordRowDiff : DiffUtil.ItemCallback<CoinRecordRow>() {
+    override fun areItemsTheSame(oldItem: CoinRecordRow, newItem: CoinRecordRow): Boolean =
+        oldItem.record.id == newItem.record.id
+
+    override fun areContentsTheSame(oldItem: CoinRecordRow, newItem: CoinRecordRow): Boolean =
         oldItem == newItem
 }
 
 /**
- * 积分明细列表适配器（BRVAH 4 + ViewBinding，完整保留 `rv_item_coin_record.xml` 样式）。
+ * 积分明细列表适配器（分组圆角卡片 + TertiaryContainer `+N` 胶囊，与 `m3_coin` / `m3_coin_rank_svg` 一致）。
  */
 class CoinRecordAdapter :
-    BaseQuickAdapter<CoinRecordModel, ViewBindingViewHolder<RvItemCoinRecordBinding>>(CoinRecordDiffCallback) {
+    ListAdapter<CoinRecordRow, CoinRecordAdapter.RecordViewHolder>(CoinRecordRowDiff) {
 
-    override fun onCreateViewHolder(
-        context: Context,
-        parent: ViewGroup,
-        viewType: Int,
-    ): ViewBindingViewHolder<RvItemCoinRecordBinding> =
-        ViewBindingViewHolder(RvItemCoinRecordBinding.inflate(LayoutInflater.from(context), parent, false))
+    fun submitRecords(records: List<CoinRecordModel>) {
+        if (records.isEmpty()) {
+            submitList(emptyList())
+            return
+        }
+        val rows = records.mapIndexed { idx, record ->
+            CoinRecordRow(
+                record = record,
+                isFirstInGroup = idx == 0,
+                isLastInGroup = idx == records.lastIndex,
+            )
+        }
+        submitList(rows)
+    }
 
-    @SuppressLint("SetTextI18n")
-    override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemCoinRecordBinding>,
-        position: Int,
-        item: CoinRecordModel?,
-    ) {
-        item ?: return
-        val b = holder.binding
-        b.tvCoinCount.text = "+${item.coinCount}"
-        b.tvTitle.text = item.title
-        b.tvTime.text = item.time
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecordViewHolder =
+        RecordViewHolder(
+            ItemCoinRecordBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+        )
+
+    override fun onBindViewHolder(holder: RecordViewHolder, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+    class RecordViewHolder(
+        private val b: ItemCoinRecordBinding,
+    ) : RecyclerView.ViewHolder(b.root) {
+
+        @SuppressLint("SetTextI18n")
+        fun bind(row: CoinRecordRow) {
+            val bgRes = when {
+                row.isFirstInGroup && row.isLastInGroup -> R.drawable.bg_group_card_single
+                row.isFirstInGroup -> R.drawable.bg_group_card_top
+                row.isLastInGroup -> R.drawable.bg_group_card_bottom
+                else -> R.drawable.bg_group_card_mid
+            }
+            b.llRowRoot.setBackgroundResource(bgRes)
+            b.vDivider.isVisible = !row.isLastInGroup
+            b.tvCoinCount.text = "+${row.record.coinCount}"
+            b.tvTitle.text = row.record.title
+            b.tvTime.text = row.record.time
+        }
     }
 }

@@ -1,29 +1,30 @@
 package per.goweii.wanandroid.feature.mine.activity
 
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.ui.dialog.ListDialog
 import android.content.Context
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Intent
 import android.os.Bundle
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ai.AiProvider
-import per.goweii.wanandroid.ui.dialog.ListDialog
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.ActivityAiSettingBinding
 import per.goweii.wanandroid.feature.mine.dialog.InfoEditDialog
-import per.goweii.wanandroid.core.config.SettingUtils
 
 /**
- * AI 服务配置页面（提供商、模型、API Key 与总开关）。
+ * AI 服务配置页面（M3 视觉重构版：提供商、模型、API Key 与总开关）。
  */
 class AiSettingActivity :
     BaseBindingActivity<ActivityAiSettingBinding>(ActivityAiSettingBinding::inflate) {
 
-    override fun applyInsets() {
-        EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
-    }
+    override val applyDefaultBottomSystemBarInset: Boolean = false
 
     override fun initView(savedInstanceState: Bundle?) {
-        val settingUtils = SettingUtils.getInstance()
+        EdgeToEdgeUtils.applyContentInsets(binding.nsv, includeIme = true)
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+
+        val settingUtils = SettingStore.getInstance()
         val provider = AiProvider.findProvider(settingUtils.aiProvider) ?: AiProvider.providers.first()
         val model = provider.findModel(settingUtils.aiModel) ?: provider.models.first()
 
@@ -32,6 +33,7 @@ class AiSettingActivity :
         binding.tvAiApiKey.text = "***"
         binding.tvAiModel.text = model.name
 
+        binding.llEnableAi.setOnClickListener { binding.scEnableAi.toggle() }
         binding.scEnableAi.setOnCheckedChangeListener { _, isChecked ->
             settingUtils.isAiEnabled = isChecked
         }
@@ -43,7 +45,7 @@ class AiSettingActivity :
 
     private fun showProviderDialog() {
         val providers = AiProvider.providers
-        val currentId = SettingUtils.getInstance().aiProvider
+        val currentId = SettingStore.getInstance().aiProvider
         val selectedPos = providers.indexOfFirst { it.id == currentId }
         ListDialog.with(this)
             .cancelable(true)
@@ -53,17 +55,17 @@ class AiSettingActivity :
             .onItemSelectedListener { _, pos ->
                 val provider = providers[pos]
                 if (provider.id == currentId) return@onItemSelectedListener
-                SettingUtils.getInstance().aiProvider = provider.id
+                SettingStore.getInstance().aiProvider = provider.id
                 binding.tvAiProvider.text = provider.name
                 val firstModel = provider.models.first()
-                SettingUtils.getInstance().aiModel = firstModel.id
+                SettingStore.getInstance().aiModel = firstModel.id
                 binding.tvAiModel.text = firstModel.name
             }
             .show()
     }
 
     private fun showModelDialog() {
-        val settingUtils = SettingUtils.getInstance()
+        val settingUtils = SettingStore.getInstance()
         val provider = AiProvider.findProvider(settingUtils.aiProvider) ?: return
         val models = provider.models
         val currentModelId = settingUtils.aiModel
@@ -83,14 +85,14 @@ class AiSettingActivity :
     }
 
     private fun showApiKeyDialog() {
-        val currentKey = SettingUtils.getInstance().aiApiKey
+        val currentKey = SettingStore.getInstance().aiApiKey
         InfoEditDialog.with(this)
             .title(getString(R.string.ai_api_key))
             .text(currentKey)
             .lines(3)
             .show { input ->
                 if (input != currentKey) {
-                    SettingUtils.getInstance().aiApiKey = input
+                    SettingStore.getInstance().aiApiKey = input
                 }
             }
     }

@@ -1,12 +1,8 @@
 package per.goweii.wanandroid.feature.main
 
-import androidx.fragment.app.FragmentActivity
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -21,14 +17,9 @@ import org.junit.Test
 import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.core.auth.AuthSession
 import per.goweii.wanandroid.core.auth.AuthSessionStore
-import per.goweii.wanandroid.core.auth.BiometricPromptConfig
-import per.goweii.wanandroid.core.auth.BiometricStatus
-import per.goweii.wanandroid.core.auth.biometric.BiometricAuthenticator
-import per.goweii.wanandroid.core.auth.biometric.BiometricCredentialStore
-import per.goweii.wanandroid.core.auth.biometric.BiometricCryptoEngine
-import per.goweii.wanandroid.core.auth.biometric.BiometricPromptOutcome
-import per.goweii.wanandroid.core.auth.biometric.EncryptedBiometricPayload
-import per.goweii.wanandroid.core.auth.biometric.StoredBiometricRecord
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.data.local.model.ReadLaterModel
 import per.goweii.wanandroid.data.remote.api.DeveloperApi
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
@@ -44,19 +35,16 @@ import per.goweii.wanandroid.data.remote.response.WanResponse
 import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.data.repository.DeveloperConfigRepository
 import per.goweii.wanandroid.data.repository.ReadLaterRepository
-import per.goweii.wanandroid.core.event.AppEvent
-import per.goweii.wanandroid.core.event.FlowEventBus
-import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.data.local.dao.ReadLaterDao
-import per.goweii.wanandroid.data.local.model.ReadLaterModel
-import per.goweii.wanandroid.feature.main.viewmodel.BookmarkViewModel
 import per.goweii.wanandroid.feature.main.viewmodel.MainStartupEvent
 import per.goweii.wanandroid.feature.main.viewmodel.MainViewModel
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleUiEvent
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleViewModel
-import per.goweii.wanandroid.feature.main.viewmodel.UserArticleViewModel
-import java.lang.reflect.Proxy
-import javax.crypto.Cipher
+import per.goweii.wanandroid.feature.main.viewmodel.SquareViewModel
+import per.goweii.wanandroid.testing.InMemoryReadLaterDao
+import per.goweii.wanandroid.testing.InMemorySessionStore
+import per.goweii.wanandroid.testing.StubWanApi
+import per.goweii.wanandroid.testing.createTestAuthManager
+import per.goweii.wanandroid.testing.unstubbedApi
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainBatchAViewModelTest {
@@ -74,7 +62,7 @@ class MainBatchAViewModelTest {
     }
 
     @Test
-    fun `UserArticleViewModel paginates 0-based and reacts to ArticleShared and ArticleDeleted`() =
+    fun `SquareViewModel paginates 0-based and reacts to ArticleShared and ArticleDeleted`() =
         runTest(testDispatcher) {
             val pages = mutableListOf<Int>()
             val bus = FlowEventBus<AppEvent>()
@@ -108,7 +96,7 @@ class MainBatchAViewModelTest {
                 },
             )
             val repo = ArticleRepository(wanApi = api, eventBus = bus)
-            val vm = UserArticleViewModel(articleRepository = repo, eventBus = bus)
+            val vm = SquareViewModel(articleRepository = repo, eventBus = bus)
 
             vm.loadInitialIfNeeded()
             assertEquals(listOf(0), pages)
@@ -153,18 +141,6 @@ class MainBatchAViewModelTest {
 
         busJob.cancel()
         uiJob.cancel()
-    }
-
-    @Test
-    fun `BookmarkViewModel observes ReadLaterRepository Flow reactively`() = runTest(testDispatcher) {
-        val dao = FakeReadLaterDao()
-        val repo = ReadLaterRepository { dao }
-        val vm = BookmarkViewModel(repo)
-
-        assertEquals(PageViewState.EMPTY, vm.uiState.value.viewState)
-        repo.add("稍后阅读条目", "https://wanandroid.com/article/1")
-        assertEquals(PageViewState.CONTENT, vm.uiState.value.viewState)
-        assertEquals(1, vm.uiState.value.items.size)
     }
 
     @Test
@@ -250,71 +226,28 @@ class MainBatchAViewModelTest {
         job.cancel()
     }
 
-    private class FakeReadLaterDao : ReadLaterDao {
-        private val state = MutableStateFlow<List<ReadLaterModel>>(emptyList())
-
-        override suspend fun insert(vararg mode: ReadLaterModel) {
-            val current = state.value.associateBy { it.link }.toMutableMap()
-            mode.forEach { current[it.link] = it }
-            state.value = current.values.sortedByDescending { it.time }
-        }
-
-        override suspend fun delete(link: String) {
-            state.value = state.value.filterNot { it.link == link }
-        }
-
-        override suspend fun deleteAll() {
-            state.value = emptyList()
-        }
-
-        override suspend fun findAll(offset: Int, count: Int): List<ReadLaterModel> =
-            state.value.drop(offset).take(count)
-
-        override suspend fun findLately(count: Int): List<ReadLaterModel> = state.value.take(count)
-
-        override suspend fun findByLink(link: String): List<ReadLaterModel> =
-            state.value.filter { it.link == link }
-
-        override fun observeAll(): Flow<List<ReadLaterModel>> = state
-
-        override fun observeLately(count: Int): Flow<List<ReadLaterModel>> = state.map { it.take(count) }
-
-        override fun observeExists(link: String): Flow<Boolean> =
-            state.map { list -> list.any { it.link == link } }
-    }
+    private fun FakeReadLaterDao() = InMemoryReadLaterDao()
 
     private fun createAuthManager(
         wanApi: WanApi,
         sessionStore: AuthSessionStore,
         eventBus: FlowEventBus<AppEvent>,
-    ): AuthManager = AuthManager(
+    ): AuthManager = createTestAuthManager(
         wanApi = wanApi,
-        cookieJar = null,
-        sessionStore = sessionStore,
-        biometricAuthenticator = StubBiometricAuthenticator,
-        biometricCryptoEngine = StubBiometricCryptoEngine,
-        biometricCredentialStore = InMemoryBiometricCredentialStore(),
         eventBus = eventBus,
+        sessionStore = sessionStore,
     )
 
     private fun fakeWanApi(
         onGetSquareArticles: suspend (Int) -> WanResponse<PageDto<ArticleDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },
         onShareArticle: suspend (String, String) -> WanResponse<Unit> = { _, _ -> WanResponse(code = 0, data = Unit) },
-    ): WanApi = Proxy.newProxyInstance(
-        WanApi::class.java.classLoader,
-        arrayOf(WanApi::class.java),
-    ) { _, method, args ->
-        @Suppress("UNCHECKED_CAST")
-        when (method.name) {
-            "getSquareArticles" -> (onGetSquareArticles as Function2<Int, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as Int, args.last() as kotlin.coroutines.Continuation<Any?>)
+    ): WanApi = object : StubWanApi() {
+        override suspend fun getSquareArticles(page: Int, pageSize: Int?): WanResponse<PageDto<ArticleDto>> =
+            onGetSquareArticles(page)
 
-            "shareArticle" -> (onShareArticle as Function3<String, String, kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args[0] as String, args[1] as String, args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            else -> throw UnsupportedOperationException("Unexpected WanApi call: ${method.name}")
-        }
-    } as WanApi
+        override suspend fun shareArticle(title: String, link: String): WanResponse<Unit> =
+            onShareArticle(title, link)
+    }
 
     private fun fakeDeveloperApi(
         onGetHomePageConfig: suspend () -> DevResponse<HomePageDto> = { DevResponse(code = 0, data = HomePageDto()) },
@@ -323,74 +256,12 @@ class MainBatchAViewModelTest {
         onGetAppVersion: suspend () -> DevResponse<AppVersionDto> = { DevResponse(code = 0, data = AppVersionDto()) },
         onGetBetaUsers: suspend () -> DevResponse<List<BetaUserDto>> = { DevResponse(code = 0, data = emptyList()) },
         onGetBetaAppVersion: suspend () -> DevResponse<AppVersionDto> = { DevResponse(code = 0, data = AppVersionDto()) },
-    ): DeveloperApi = Proxy.newProxyInstance(
-        DeveloperApi::class.java.classLoader,
-        arrayOf(DeveloperApi::class.java),
-    ) { _, method, args ->
-        @Suppress("UNCHECKED_CAST")
-        when (method.name) {
-            "getHomePageConfig" -> (onGetHomePageConfig as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            "getGrayConfig" -> (onGetGrayConfig as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            "getAdvert" -> (onGetAdvert as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            "getAppVersion" -> (onGetAppVersion as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            "getBetaUsers" -> (onGetBetaUsers as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            "getBetaAppVersion" -> (onGetBetaAppVersion as Function1<kotlin.coroutines.Continuation<Any?>, Any?>)
-                .invoke(args.last() as kotlin.coroutines.Continuation<Any?>)
-
-            else -> throw UnsupportedOperationException("Unexpected DeveloperApi call: ${method.name}")
-        }
-    } as DeveloperApi
-
-    private class InMemorySessionStore(initial: AuthSession? = null) : AuthSessionStore {
-        private var session: AuthSession? = initial
-        override fun load(): AuthSession? = session
-        override fun save(session: AuthSession) {
-            this.session = session
-        }
-
-        override fun clear() {
-            session = null
-        }
-    }
-
-    private object StubBiometricAuthenticator : BiometricAuthenticator {
-        override fun checkStatus(): BiometricStatus = BiometricStatus.NO_HARDWARE
-        override suspend fun authenticate(
-            activity: FragmentActivity,
-            config: BiometricPromptConfig,
-            cipher: Cipher,
-        ): BiometricPromptOutcome = error("Not used")
-    }
-
-    private object StubBiometricCryptoEngine : BiometricCryptoEngine {
-        override fun createEncryptCipher(): Cipher = error("Not used")
-        override fun createDecryptCipher(iv: ByteArray): Cipher = error("Not used")
-        override fun encrypt(cipher: Cipher, plainText: String): EncryptedBiometricPayload = error("Not used")
-        override fun decrypt(cipher: Cipher, ciphertext: ByteArray): String = error("Not used")
-        override fun deleteKey() = Unit
-    }
-
-    private class InMemoryBiometricCredentialStore : BiometricCredentialStore {
-        private var record: StoredBiometricRecord? = null
-        override fun hasCredentials(): Boolean = record != null
-        override fun getBoundUsername(): String? = record?.username
-        override fun load(): StoredBiometricRecord? = record
-        override fun save(username: String, payload: EncryptedBiometricPayload) {
-            record = StoredBiometricRecord(username, payload.iv, payload.ciphertext)
-        }
-
-        override fun clear() {
-            record = null
-        }
+    ): DeveloperApi = object : DeveloperApi by unstubbedApi() {
+        override suspend fun getHomePageConfig(): DevResponse<HomePageDto> = onGetHomePageConfig()
+        override suspend fun getGrayConfig(): DevResponse<GrayConfigDto> = onGetGrayConfig()
+        override suspend fun getAdvert(): DevResponse<AdvertDto> = onGetAdvert()
+        override suspend fun getAppVersion(): DevResponse<AppVersionDto> = onGetAppVersion()
+        override suspend fun getBetaUsers(): DevResponse<List<BetaUserDto>> = onGetBetaUsers()
+        override suspend fun getBetaAppVersion(): DevResponse<AppVersionDto> = onGetBetaAppVersion()
     }
 }

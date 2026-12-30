@@ -1,21 +1,21 @@
 package per.goweii.wanandroid.feature.home.fragment
 
+import per.goweii.wanandroid.ui.dialog.TipDialog
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import android.os.Bundle
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
-import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.dialog.TipDialog
 import per.goweii.wanandroid.databinding.FragmentSearchHistoryBinding
 import per.goweii.wanandroid.feature.home.adapter.HotKeyAdapter
 import per.goweii.wanandroid.feature.home.adapter.SearchHistoryAdapter
 import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
-import per.goweii.wanandroid.ui.util.RvScrollTopUtils
+import per.goweii.wanandroid.ui.util.ScrollTopHelper
 
 /**
- * 搜索热词与历史记录 Fragment（Kotlin + MVVM + BRVAH 4，完整保留流式布局与长按删除模式动效）。
+ * 搜索热词与历史记录 Fragment（M3 流式标签 + 前两条暖色高亮 + 长按删除模式动效）。
  */
 class SearchHistoryFragment :
     BaseBindingFragment<FragmentSearchHistoryBinding>(FragmentSearchHistoryBinding::inflate) {
@@ -38,7 +38,6 @@ class SearchHistoryFragment :
         }
 
         binding.rvHot.isNestedScrollingEnabled = false
-        binding.rvHot.setHasFixedSize(true)
         binding.rvHot.layoutManager = FlexboxLayoutManager(requireContext())
         binding.rvHot.adapter = HotKeyAdapter { hotKey ->
             searchViewModel.submitSearch(hotKey.name)
@@ -64,7 +63,7 @@ class SearchHistoryFragment :
             lastHistoryTop = newTop
             historyAdapter.submitList(state.history) {
                 if (shouldScrollTop && view != null) {
-                    RvScrollTopUtils.smoothScrollTop(binding.rvHistory)
+                    ScrollTopHelper.smoothScrollTop(binding.rvHistory)
                 }
             }
             historyAdapter.updateRemoveMode(state.isRemoveMode)

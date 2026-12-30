@@ -9,6 +9,8 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.OverScroller
+import androidx.core.view.children
+import androidx.core.view.isEmpty
 import androidx.core.view.isGone
 import kotlin.math.abs
 
@@ -142,6 +144,8 @@ class WebViewFooterLayout @JvmOverloads constructor(
         return false
     }
 
+    override fun performClick(): Boolean = super.performClick()
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (maxScrollY <= 0 || childCount <= 1) return false
 
@@ -195,6 +199,8 @@ class WebViewFooterLayout @JvmOverloads constructor(
                         scroller.fling(0, scrollY, 0, -velocityY, 0, 0, 0, maxScrollY)
                         postInvalidateOnAnimation()
                     }
+                } else {
+                    performClick()
                 }
                 endDrag()
             }
@@ -265,15 +271,15 @@ class WebViewFooterLayout @JvmOverloads constructor(
     }
 
     private fun findWebView(): WebView? {
-        if (childCount == 0) return null
+        if (isEmpty()) return null
         return findWebViewInTree(getChildAt(0))
     }
 
     private fun findWebViewInTree(view: View): WebView? {
         if (view is WebView) return view
         if (view is ViewGroup) {
-            for (i in 0 until view.childCount) {
-                findWebViewInTree(view.getChildAt(i))?.let { return it }
+            for (child in view.children) {
+                findWebViewInTree(child)?.let { return it }
             }
         }
         return null

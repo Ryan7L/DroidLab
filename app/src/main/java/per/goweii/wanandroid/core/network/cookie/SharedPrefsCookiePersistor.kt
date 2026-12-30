@@ -2,13 +2,13 @@ package per.goweii.wanandroid.core.network.cookie
 
 import android.content.Context
 import per.goweii.wanandroid.core.log.AppLogger
-import per.goweii.wanandroid.core.storage.SharedPrefsHelper
+import per.goweii.wanandroid.core.storage.SharedPrefsStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Cookie
 
 /**
- * 基于 [SharedPrefsHelper] + `kotlinx.serialization` JSON 的 Cookie 持久化实现。
+ * 基于 [SharedPrefsStore] + `kotlinx.serialization` JSON 的 Cookie 持久化实现。
  *
  * 相比字符串分隔符拼接：
  * - 完整支持 Cookie value 中包含 `|` 等任意特殊字符；
@@ -19,7 +19,7 @@ class SharedPrefsCookiePersistor(
     context: Context,
 ) : CookiePersistor {
 
-    private val prefs = SharedPrefsHelper(context.applicationContext, PREFS_NAME)
+    private val prefs = SharedPrefsStore(context.applicationContext, PREFS_NAME)
 
     override fun loadAll(): List<Cookie> {
         val rawJson = prefs.getStringOrNull(KEY_COOKIES) ?: return emptyList()

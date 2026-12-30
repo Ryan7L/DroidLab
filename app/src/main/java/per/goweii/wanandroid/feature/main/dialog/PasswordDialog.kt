@@ -1,6 +1,10 @@
 package per.goweii.wanandroid.feature.main.dialog
 
+import per.goweii.wanandroid.databinding.DialogPasswordBinding
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ext.showSafely
 import android.animation.Animator
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
 import android.content.Context
@@ -10,19 +14,14 @@ import android.os.Handler
 import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.app.di.appContainer
+import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.domain.passcode.Passcode
 import per.goweii.wanandroid.domain.passcode.PasscodeExecutionResult
-import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.copyText
-import per.goweii.wanandroid.databinding.DialogPasswordBinding
 
 /**
- * 玩口令识别居中弹窗（[BaseBindingDialogFragment] + [Passcode] + [per.goweii.wanandroid.domain.passcode.PasscodeExecutor]，
- * 完整保留原有 Logo 眨眼动画与弹窗样式）。
+ * 玩口令识别居中弹窗（M3 28dp 居中卡 + 保留眨眼动效 + `useM3Theme = true` 主题隔离）。
  */
 class PasswordDialog :
     BaseBindingDialogFragment<DialogPasswordBinding>(DialogPasswordBinding::inflate) {
@@ -69,15 +68,15 @@ class PasswordDialog :
             }
         }
 
-        binding.root.scaleX = 0.85f
-        binding.root.scaleY = 0.85f
+        binding.root.scaleX = 0.88f
+        binding.root.scaleY = 0.88f
         binding.root.alpha = 0f
         binding.root.animate()
             .scaleX(1f)
             .scaleY(1f)
             .alpha(1f)
-            .setDuration(260L)
-            .setInterpolator(OvershootInterpolator())
+            .setDuration(240L)
+            .setInterpolator(OvershootInterpolator(0.9f))
             .withEndAction {
                 if (view != null) {
                     binding.dialogPasswordFlEye.post { doEyeAnim() }
@@ -151,14 +150,12 @@ class PasswordDialog :
         if (view == null) return
         val flEye = binding.dialogPasswordFlEye
         val anim = eyeAnim ?: run {
-            val h = flEye.height
-            if (h <= 0) return
-            ObjectAnimator.ofFloat(flEye, "translationY", 0f, h.toFloat(), 0f).apply {
+            ObjectAnimator.ofFloat(flEye, "scaleY", 1f, 0.12f, 1f).apply {
                 interpolator = AccelerateDecelerateInterpolator()
-                duration = 350L
+                duration = 280L
                 addListener(object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
-                        handler?.postDelayed({ doEyeAnim() }, (Math.random() * 5000 + 5000).toLong())
+                        handler?.postDelayed({ doEyeAnim() }, (Math.random() * 4500 + 4000).toLong())
                     }
                 })
                 eyeAnim = this

@@ -27,16 +27,13 @@ abstract class BaseActivity(
     protected open val applyDefaultBottomSystemBarInset: Boolean = true
 
     /**
-     * 可选的动态主题色覆盖层，默认跟随 [SkinManager] 当前所选皮肤（返回 0 表示使用默认蓝主题）。
+     * 可选的自定义主题覆盖层。返回 0 表示跟随 [SkinManager]（自动处理 Material You 动态取色与 5 套 M3 皮肤）。
      */
     @StyleRes
-    protected open fun resolveThemeOverlayRes(): Int = SkinManager.current().overlay ?: 0
+    protected open fun resolveThemeOverlayRes(): Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val overlayRes = resolveThemeOverlayRes()
-        if (overlayRes != 0) {
-            theme.applyStyle(overlayRes, true)
-        }
+        SkinManager.applyTo(this, resolveThemeOverlayRes())
         // 允许背景画到系统栏后面，时间、电量和导航键仍然可见。
         // 顶部由 TopBarLayout 或页面自己的占位处理，避免根布局和标题栏各留一次空白。
         enableEdgeToEdge()

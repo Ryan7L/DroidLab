@@ -9,8 +9,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import per.goweii.wanandroid.ui.base.BaseActivity
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
-import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.router.UrlOpener
 
 /**
  * 外部链接（ACTION_VIEW）与系统分享文本（ACTION_SEND）统一入口路由页。
@@ -21,9 +21,9 @@ class RouterActivity : BaseActivity() {
 
     override fun initView(savedInstanceState: Bundle?) {
         val mainActivity = ActivityStackManager.findActivity<MainActivity>()
-        LogUtils.i(TAG, "findActivity=$mainActivity")
+        AppLogger.i("findActivity=$mainActivity", TAG)
         if (mainActivity == null) {
-            LogUtils.i(TAG, "start MainActivity")
+            AppLogger.i("start MainActivity", TAG)
             MainActivity.start(this)
             waitForMainAndRoute()
         } else {
@@ -46,7 +46,7 @@ class RouterActivity : BaseActivity() {
 
     private fun parseIntent(intent: Intent?) {
         val action = intent?.action ?: return
-        LogUtils.d(TAG, "action=$action")
+        AppLogger.d("action=$action", TAG)
         when (action) {
             Intent.ACTION_VIEW -> handleOpenUrl(intent.data)
             Intent.ACTION_SEND -> handleShareText(intent.getStringExtra(Intent.EXTRA_TEXT))
@@ -54,16 +54,16 @@ class RouterActivity : BaseActivity() {
     }
 
     private fun handleOpenUrl(data: Uri?) {
-        LogUtils.d(TAG, "data=$data")
+        AppLogger.d("data=$data", TAG)
         if (data == null) return
         val scheme = data.scheme
         if (scheme != "http" && scheme != "https") return
-        UrlOpenUtils.with(data.toString()).open(this)
+        UrlOpener.with(data.toString()).open(this)
     }
 
     private fun handleShareText(sharedText: String?) {
         val parsed = extractSharedArticle(sharedText) ?: return
-        LogUtils.d(TAG, "sharedMsg=${parsed.first}, sharedUrl=${parsed.second}")
+        AppLogger.d("sharedMsg=${parsed.first}, sharedUrl=${parsed.second}", TAG)
         ShareArticleActivity.start(this, parsed.first, parsed.second)
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TTS Notification RemoteViews 夜间模式语义色 -->
+    <color name="tts_notif_title">#E3E2EC</color>
+    <color name="tts_notif_subtitle">#C3C6D7</color>
+    <color name="tts_notif_accent">@color/blue_dark_primary</color>
+    <color name="tts_notif_icon">#E3E2EC</color>
+</resources>

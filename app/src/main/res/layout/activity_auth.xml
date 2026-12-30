@@ -1,100 +1,338 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_auth"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorLoginBackground">
+    android:background="?attr/colorSurface"
+    tools:context=".feature.login.activity.AuthActivity">
 
-    <per.goweii.wanandroid.ui.widget.ParallaxStackLayout
-        android:id="@+id/rl_input"
+    <!-- 底层主结构：固定顶栏 + 可滚动表单容器 -->
+    <LinearLayout
+        android:id="@+id/ll_main_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingTop="@dimen/action_bar_height">
+        android:orientation="vertical">
 
-        <per.goweii.wanandroid.ui.widget.PercentImageView
-            android:id="@+id/iv_circle_1"
+        <!-- 1. 顶部关闭栏（自动适配状态栏/刘海安全区，悬浮 Logo 绘制于其上方） -->
+        <per.goweii.wanandroid.ui.widget.TopBarLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface">
+
+            <FrameLayout
+                android:id="@+id/fl_top_bar_inner"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <ImageButton
+                    android:id="@+id/btn_close"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center_vertical|start"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/auth_cd_close"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_close"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </FrameLayout>
+        </per.goweii.wanandroid.ui.widget.TopBarLayout>
+
+        <!-- 2. 可滚动主体内容区 -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/nsv_auth"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginStart="-170dp"
-            android:layout_marginTop="170dp"
-            android:layout_marginEnd="-170dp"
-            android:alpha="0.8"
-            android:background="@drawable/bg_round_full"
-            android:backgroundTint="?attr/colorSurface"
-            app:layout_parallaxDeviationX="-40dp"
-            app:layout_parallaxDeviationY="-20dp"
-            app:piv_basics="width"
-            app:piv_percent="1" />
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
-        <per.goweii.wanandroid.ui.widget.PercentImageView
-            android:id="@+id/iv_circle_2"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginStart="-170dp"
-            android:layout_marginTop="170dp"
-            android:layout_marginEnd="-170dp"
-            android:alpha="0.8"
-            android:background="@drawable/bg_round_full"
-            android:backgroundTint="?attr/colorSurface"
-            app:layout_parallaxDeviationX="40dp"
-            app:layout_parallaxDeviationY="-20dp"
-            app:piv_basics="width"
-            app:piv_percent="1" />
+            <LinearLayout
+                android:id="@+id/ll_auth_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingBottom="24dp">
+
+                <!-- 品牌 Logo 占位 + 标题/副标题（已扁平化，无需多余外层容器） -->
+                <View
+                    android:id="@+id/v_logo_spacer"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="10dp" />
+
+                <TextView
+                    android:id="@+id/tv_brand_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/app_label"
+                    android:textAppearance="@style/TextAppearance.DroidLab.Headline"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:id="@+id/tv_brand_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:text="@string/auth_subtitle"
+                    android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <!-- 登录 / 注册 分段切换器（带平滑滑动白底胶囊指示器） -->
+                <FrameLayout
+                    android:id="@+id/fl_auth_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="22dp"
+                    android:layout_marginEnd="20dp"
+                    android:background="@drawable/bg_chip_neutral"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:padding="4dp">
+
+                    <!-- 底层半宽滑块：通过 weightSum=2 精准占一半宽度，无需手算 LayoutParams -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <View
+                            android:id="@+id/v_seg_indicator"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_auth_seg_indicator"
+                            android:elevation="1dp" />
+                    </LinearLayout>
+
+                    <!-- 上层可点击标签 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:elevation="2dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_mode_login"
+                            style="@style/Widget.DroidLab.Auth.SegmentedTab"
+                            android:text="@string/auth_tab_login" />
+
+                        <TextView
+                            android:id="@+id/tv_mode_register"
+                            style="@style/Widget.DroidLab.Auth.SegmentedTab"
+                            android:text="@string/auth_tab_register" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- 单页表单区 -->
+                <LinearLayout
+                    android:id="@+id/ll_auth_form"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginEnd="20dp"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/til_account"
+                        style="@style/Widget.DroidLab.Auth.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:startIconDrawable="@drawable/ic_person">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_account"
+                            style="@style/Widget.DroidLab.Auth.TextInputEditText"
+                            android:hint="@string/auth_hint_account"
+                            android:imeOptions="actionNext"
+                            android:inputType="textNoSuggestions" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/til_password"
+                        style="@style/Widget.DroidLab.Auth.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:endIconMode="password_toggle"
+                        app:startIconDrawable="@drawable/ic_lock">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_password"
+                            style="@style/Widget.DroidLab.Auth.TextInputEditText"
+                            android:hint="@string/auth_hint_password"
+                            android:imeOptions="actionDone"
+                            android:inputType="textPassword" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <per.goweii.wanandroid.feature.login.ui.AuthRevealLayout
+                        android:id="@+id/reveal_confirm"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/til_confirm_password"
+                            style="@style/Widget.DroidLab.Auth.TextInputLayout"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            app:endIconMode="password_toggle"
+                            app:startIconDrawable="@drawable/ic_shield">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/et_confirm_password"
+                                style="@style/Widget.DroidLab.Auth.TextInputEditText"
+                                android:hint="@string/auth_hint_confirm_password"
+                                android:imeOptions="actionDone"
+                                android:inputType="textPassword" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </per.goweii.wanandroid.feature.login.ui.AuthRevealLayout>
+
+                    <per.goweii.wanandroid.ui.widget.MotionActionButton
+                        android:id="@+id/btn_submit"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="20dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="@string/auth_btn_login"
+                        android:accessibilityLiveRegion="polite"
+                        app:backgroundTint="?attr/colorPrimary"
+                        android:textAppearance="@style/TextAppearance.DroidLab.TitleMedium"
+                        android:textColor="?attr/colorOnPrimary"
+                        app:cornerRadius="26dp" />
+                </LinearLayout>
+
+                <!-- 生物识别快捷登录卡片 -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_quick_login"
+                    style="@style/Widget.DroidLab.Auth.BiometricCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="12dp">
+
+                        <FrameLayout
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_primary_container_12">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_fingerprint"
+                                app:tint="?attr/colorOnPrimaryContainer" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginEnd="10dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_quick_login_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/auth_quick_login_title"
+                                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tv_quick_login_subtitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/auth_quick_login_subtitle"
+                                android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_biometric_login"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="@string/auth_btn_biometric"
+                            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                            android:textColor="?attr/colorOnSecondaryContainer"
+                            app:backgroundTint="?attr/colorSecondaryContainer"
+                            app:cornerRadius="999dp"
+                            app:rippleColor="?attr/colorOnSecondaryContainer" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 游客跳过按钮 -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_skip_guest"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/auth_btn_skip"
+                    android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                    android:textColor="?attr/colorPrimary" />
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+    <!-- 顶层悬浮品牌 Logo（64dp Squircle + 原版眨眼/闭眼动画，抬升时平滑缩放停靠至顶栏居中） -->
+    <FrameLayout
+        android:id="@+id/fl_logo_container"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="top|center_horizontal"
+        android:background="@drawable/bg_primary_18"
+        android:elevation="6dp">
 
         <per.goweii.wanandroid.ui.widget.LogoAnimView
             android:id="@+id/lav"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:layout_gravity="center_horizontal"
-            app:layout_parallaxDeviationX="30dp"
-            app:layout_parallaxDeviationY="15dp" />
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center" />
+    </FrameLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="100dp"
-            android:text="@string/welcome"
-            android:textColor="?attr/colorHeaderContent"
-            android:textSize="@dimen/text_headline"
-            android:textStyle="bold"
-            app:layout_parallaxDeviationX="20dp"
-            app:layout_parallaxDeviationY="10dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="135dp"
-            android:alpha="0.8"
-            android:text="@string/this_app_is_independently_developed_by_goweii"
-            android:textAppearance="@style/TextAppearance.DroidLab.Caption.Header"
-            app:layout_parallaxDeviationX="10dp"
-            app:layout_parallaxDeviationY="5dp" />
-
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/vp"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="170dp"
-            android:overScrollMode="never"
-            android:scrollbars="none" />
-
-    </per.goweii.wanandroid.ui.widget.ParallaxStackLayout>
-
-    <per.goweii.wanandroid.ui.widget.TopBarLayout
-        android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar"
-        android:background="@android:color/transparent"
-        app:navigateBack="true">
-
-        <com.hjq.bar.TitleBar
-            android:id="@+id/abc"
-            style="@style/Widget.DroidLab.TitleBar"
-            android:layout_marginStart="@dimen/basic_ui_action_bar_icon_margin"
-            app:leftIcon="@drawable/ic_close" />
-
-    </per.goweii.wanandroid.ui.widget.TopBarLayout>
-
-</RelativeLayout>
+</FrameLayout>

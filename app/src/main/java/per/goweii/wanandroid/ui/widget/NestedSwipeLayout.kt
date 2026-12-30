@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ScrollingView
 import androidx.customview.widget.ViewDragHelper
+import per.goweii.wanandroid.ui.motion.UiMotion
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -147,6 +148,7 @@ class NestedSwipeLayout @JvmOverloads constructor(
         }
     }
 
+    private val motion by lazy { UiMotion(context) }
     private val dragHelper: ViewDragHelper = ViewDragHelper.create(this, 1f, dragCallback)
 
     init {
@@ -398,7 +400,7 @@ class NestedSwipeLayout @JvmOverloads constructor(
             currentState = State.CLOSED
             return
         }
-        if (smooth && isAttachedToWindow && dragHelper.smoothSlideViewTo(content, targetLeft, content.top)) {
+        if (smooth && isAttachedToWindow && motion.enabled && dragHelper.smoothSlideViewTo(content, targetLeft, content.top)) {
             updateState(State.DRAGGING)
             postInvalidateOnAnimation()
         } else {
@@ -417,6 +419,10 @@ class NestedSwipeLayout @JvmOverloads constructor(
 
     private fun settleTo(targetLeft: Int) {
         val content = contentView ?: return
+        if (!motion.enabled) {
+            moveTo(targetLeft, smooth = false)
+            return
+        }
         if (dragHelper.settleCapturedViewAt(targetLeft, content.top)) {
             postInvalidateOnAnimation()
         } else {

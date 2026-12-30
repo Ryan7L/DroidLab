@@ -1,39 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Common Layout -->
-    <dimen name="action_bar_height">44dp</dimen>
-    <dimen name="action_bar_title_size">17sp</dimen>
-    <dimen name="action_bar_text_size">15sp</dimen>
-    <dimen name="action_bar_title_max_width">200dp</dimen>
-    <dimen name="action_bar_icon_size">18dp</dimen>
-    <dimen name="bottom_bar_height">49dp</dimen>
-    <dimen name="button_height">44dp</dimen>
-    <dimen name="icon_size">24dp</dimen>
-    <dimen name="button_height_half">22dp</dimen>
-    <dimen name="action_bar_bottom_tab_height">36dp</dimen>
-
-    <dimen name="basic_ui_action_bar_loading_bar_height">2dp</dimen>
-    <dimen name="basic_ui_action_bar_icon_padding">13dp</dimen>
-    <dimen name="basic_ui_action_bar_icon_margin">3dp</dimen>
-
-    <dimen name="line_very_thin">1px</dimen>
-    <dimen name="line_thin">2px</dimen>
-    <dimen name="line">1dp</dimen>
-
-    <dimen name="drag_bar_width">44dp</dimen>
-    <dimen name="drag_bar_height">4dp</dimen>
-
     <dimen name="round_radius">12dp</dimen>
-    <dimen name="round_radius_small">3dp</dimen>
 
-    <!-- Spacing -->
-    <dimen name="margin_very_thin">4dp</dimen>
-    <dimen name="margin_thin">6dp</dimen>
-    <dimen name="margin_small">8dp</dimen>
-    <dimen name="margin_common">10dp</dimen>
-    <dimen name="margin_def">16dp</dimen>
-    <dimen name="margin_middle">32dp</dimen>
-    <dimen name="margin_big">48dp</dimen>
-    <dimen name="margin_large">60dp</dimen>
-    <dimen name="margin_very_large">80dp</dimen>
+    <!-- M3 主底部导航栏高度（64x32dp 胶囊指示器 + 标签） -->
+    <dimen name="bottom_bar_height">66dp</dimen>
 </resources>

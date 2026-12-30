@@ -2,43 +2,56 @@ package per.goweii.wanandroid.feature.main.activity
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
+import androidx.core.content.getSystemService
+import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import java.io.PrintWriter
 import java.io.StringWriter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.system.exitProcess
 import per.goweii.ponyo.crash.Crash
-import per.goweii.wanandroid.core.ext.applySystemBarsPadding
+import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.ActivityCrashBinding
 
+/**
+ * 全局崩溃日志展示页（独立 `:error_activity` 进程，M3 重构版，对齐 `m3_crashlog/screen.png`）。
+ */
 class CrashActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCrashBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        SkinManager.applyToContext(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ThemeModeManager.applyMode(this)
         EdgeToEdgeUtils.setDarkStatusIcons(this, !ThemeModeManager.isDarkMode(this))
         binding = ActivityCrashBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.applySystemBarsPadding(left = true, top = true, right = true, bottom = true)
+        binding.llBottomActions.applySystemBarsPadding(left = true, right = true, bottom = true)
+
+        binding.btnBack.setOnClickListener { exitProcessSafely() }
+        binding.tvEnvBadge.text = "Android ${Build.VERSION.RELEASE}"
+        binding.tvCrashTime.text = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())
+        binding.tvDeviceMeta.text =
+            "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} · ${Build.MODEL}"
+
         binding.tvCopyLog.setOnClickListener {
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("error", binding.tvError.text))
-            binding.tvCopyLog.text = getString(R.string.copied)
+            getSystemService<ClipboardManager>()
+                ?.setPrimaryClip(ClipData.newPlainText("error", binding.tvError.text))
+            binding.tvCopyLog.setText(R.string.copied)
         }
-        binding.btnExit.setOnClickListener {
-            finish()
-            Process.killProcess(Process.myPid())
-            exitProcess(10)
-        }
+        binding.btnExit.setOnClickListener { exitProcessSafely() }
         binding.btnRestart.setOnClickListener {
             Crash.restartApp(applicationContext)
             finish()
@@ -47,8 +60,16 @@ class CrashActivity : AppCompatActivity() {
         showLog()
     }
 
+    private fun exitProcessSafely() {
+        finish()
+        Process.killProcess(Process.myPid())
+        exitProcess(10)
+    }
+
     private fun showLog() {
         val e = IntentCompat.getSerializableExtra(intent, "error", Throwable::class.java) ?: return
+        val exceptionName = e::class.java.simpleName.ifBlank { getString(R.string.crash_unknown_error) }
+        binding.tvExceptionName.text = exceptionName
         val stringWriter = StringWriter()
         val printWriter = PrintWriter(stringWriter)
         e.printStackTrace(printWriter)

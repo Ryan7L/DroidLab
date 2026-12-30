@@ -1,10 +1,10 @@
 package per.goweii.wanandroid.feature.mine.activity
 
 import android.content.Context
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Intent
 import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.core.l10n.L10nManager
 import per.goweii.wanandroid.core.theme.recreate.RecreateAnimation
 import per.goweii.wanandroid.databinding.ActivityLanguageBinding
@@ -12,12 +12,14 @@ import per.goweii.wanandroid.feature.mine.adapter.LanguageAdapter
 import per.goweii.wanandroid.feature.mine.adapter.LanguageItem
 
 /**
- * 应用内多语言切换页面（BRVAH 4 + ViewBinding + 重建动画）。
+ * 应用内多语言切换页面（M3 视觉重构版：BRVAH 4 + ViewBinding + 重建动画）。
  */
 class LanguageActivity :
     BaseBindingActivity<ActivityLanguageBinding>(ActivityLanguageBinding::inflate) {
 
     override fun initView(savedInstanceState: Bundle?) {
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+
         val appLocale = L10nManager.getApplicationLocale()
         val sysLocale = L10nManager.getSystemLocale(this)
         val adapter = LanguageAdapter(appLocale, sysLocale)

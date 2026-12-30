@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.ui.widget
 
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,9 +28,10 @@ class NestedSwipeLayoutTest {
                 val container = LinearLayout(activity).apply {
                     orientation = LinearLayout.VERTICAL
                 }
-                val inflater = LayoutInflater.from(activity)
-                val row1 = inflater.inflate(R.layout.rv_item_collection_link, container, false) as NestedSwipeLayout
-                val row2 = inflater.inflate(R.layout.rv_item_collection_link, container, false) as NestedSwipeLayout
+                val m3Context = ContextThemeWrapper(activity, R.style.AppTheme_Normal)
+                val inflater = LayoutInflater.from(m3Context)
+                val row1 = inflater.inflate(R.layout.item_collection_link, container, false) as NestedSwipeLayout
+                val row2 = inflater.inflate(R.layout.item_collection_link, container, false) as NestedSwipeLayout
                 val group = SwipeGroup()
                 row1.swipeGroup = group
                 row2.swipeGroup = group
@@ -42,9 +44,12 @@ class NestedSwipeLayoutTest {
                 val action = row1.getChildAt(0)
                 val content = row1.getChildAt(1)
                 val contentLp = content.layoutParams as ViewGroup.MarginLayoutParams
+                // 新卡片有水平外边距，展开距离以关闭位置为起点。
+                val closedLeft = row1.paddingLeft + contentLp.leftMargin
+                assertEquals(closedLeft, content.left)
                 assertTrue(contentLp.bottomMargin > 0)
-                assertEquals(content.height, action.height)
-                assertEquals(content.height + contentLp.bottomMargin, row1.height)
+                assertEquals(content.height + contentLp.topMargin + contentLp.bottomMargin, row1.height)
+                assertTrue(action.width > 0)
 
                 assertTrue(row1.canScrollHorizontally(1))
                 assertFalse(row1.canScrollHorizontally(-1))
@@ -53,7 +58,8 @@ class NestedSwipeLayoutTest {
                 assertTrue(row1.isOpen)
                 assertFalse(row1.canScrollHorizontally(1))
                 assertTrue(row1.canScrollHorizontally(-1))
-                assertEquals(-action.width, content.left)
+                assertEquals(closedLeft - action.width, content.left)
+                assertEquals(action.left, content.right)
 
                 row2.open(smooth = false)
                 assertTrue(row2.isOpen)
@@ -61,7 +67,12 @@ class NestedSwipeLayoutTest {
 
                 row2.close(smooth = false)
                 assertFalse(row2.isOpen)
-                assertEquals(0, row2.getChildAt(1).left)
+                assertEquals(closedLeft, row2.getChildAt(1).left)
+                row2.open(smooth = true)
+                withTimeout(5000) { while (!row2.isOpen) delay(16) }
+                assertEquals(row2.getChildAt(0).left, row2.getChildAt(1).right)
+                row2.close(smooth = false)
+                assertEquals(closedLeft, row2.getChildAt(1).left)
             } finally {
                 activity.finish()
             }

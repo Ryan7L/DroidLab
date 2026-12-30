@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <integer name="activity_anim_duration">350</integer>
-    <integer name="motion_duration_state_change">120</integer>
-</resources>

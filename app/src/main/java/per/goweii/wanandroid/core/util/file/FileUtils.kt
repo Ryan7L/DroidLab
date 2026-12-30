@@ -1,7 +1,6 @@
 package per.goweii.wanandroid.core.util.file
 
 import android.os.Environment
-import android.text.TextUtils
 import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -21,12 +20,12 @@ object FileUtils {
             val children = file.list() ?: return
             for (c in children) {
                 val childFile = File(file, c)
-                if (!TextUtils.equals(childFile.name, except)) {
+                if (childFile.name != except) {
                     delete(childFile)
                 }
             }
         } else {
-            if (!TextUtils.equals(file.name, except)) {
+            if (file.name != except) {
                 file.delete()
             }
         }

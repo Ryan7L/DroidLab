@@ -1,7 +1,13 @@
 package per.goweii.wanandroid.feature.main.dialog
 
+import per.goweii.wanandroid.core.config.GuideStore
+import per.goweii.wanandroid.databinding.DialogPrivacyPolicyBinding
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.ext.showSafely
 import android.content.Context
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import android.content.DialogInterface
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Spannable
 import android.text.SpannableString
@@ -9,19 +15,14 @@ import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.View
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.Constant
-import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.databinding.DialogPrivacyPolicyBinding
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
-import per.goweii.wanandroid.core.config.GuideSPUtils
-import per.goweii.wanandroid.core.router.UrlOpenUtils
+import per.goweii.wanandroid.core.router.UrlOpener
 
 /**
- * 首次启动隐私政策弹窗（[BaseBindingDialogFragment]，Android 12+ 自动启用原生窗口模糊）。
+ * 首次启动隐私政策弹窗（M3 28dp 居中卡片 + 双等宽胶囊按钮 + Android 12+ 原生窗口模糊）。
  */
 class PrivacyPolicyDialog :
     BaseBindingDialogFragment<DialogPrivacyPolicyBinding>(DialogPrivacyPolicyBinding::inflate) {
@@ -41,6 +42,7 @@ class PrivacyPolicyDialog :
         val text = getString(R.string.privacy_policy_content)
         val link = getString(R.string.privacy_policy_content_link)
         val start = text.indexOf(link)
+        binding.dialogPrivacyPolicyTvContent.highlightColor = Color.TRANSPARENT
         if (start >= 0) {
             val end = start + link.length
             val spannable = SpannableString(text)
@@ -48,12 +50,14 @@ class PrivacyPolicyDialog :
                 object : ClickableSpan() {
                     override fun onClick(widget: View) {
                         val hostActivity = activity ?: return
-                        UrlOpenUtils.with(Constant.PRIVACY_POLICY_URL).open(hostActivity)
+                        UrlOpener.with(Constant.PRIVACY_POLICY_URL).open(hostActivity)
                     }
 
                     override fun updateDrawState(ds: TextPaint) {
-                        val hostContext = context ?: return
-                        ds.color = hostContext.themeColor(androidx.appcompat.R.attr.colorPrimary)
+                        ds.color = binding.dialogPrivacyPolicyTvContent.themeColor(
+                            androidx.appcompat.R.attr.colorPrimary,
+                        )
+                        ds.isFakeBoldText = true
                         ds.isUnderlineText = false
                     }
                 },
@@ -68,7 +72,7 @@ class PrivacyPolicyDialog :
         }
 
         binding.dialogPrivacyPolicyTvYes.setOnClickListener {
-            GuideSPUtils.getInstance().setPrivacyPolicyShown()
+            GuideStore.getInstance().setPrivacyPolicyShown()
             dismissAllowingStateLoss()
         }
         binding.dialogPrivacyPolicyTvNo.setOnClickListener {
@@ -96,7 +100,7 @@ class PrivacyPolicyDialog :
 
         @JvmStatic
         fun showIfFirst(context: Context, callback: CompleteCallback?) {
-            if (GuideSPUtils.getInstance().isPrivacyPolicyShown) {
+            if (GuideStore.getInstance().isPrivacyPolicyShown) {
                 callback?.onComplete()
                 return
             }

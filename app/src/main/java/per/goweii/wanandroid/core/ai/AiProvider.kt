@@ -8,11 +8,7 @@ sealed class AiProvider(
 ) {
     companion object {
         @JvmStatic
-        val providers: List<AiProvider> by lazy {
-            AiProvider::class.sealedSubclasses
-                .map { it.objectInstance!! }
-                .toList()
-        }
+        val providers: List<AiProvider> by lazy { listOf(DeepSeek, Qwen) }
 
         @JvmStatic
         fun findProvider(id: String): AiProvider? {

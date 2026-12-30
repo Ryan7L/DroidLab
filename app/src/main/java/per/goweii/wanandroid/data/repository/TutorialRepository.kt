@@ -7,7 +7,7 @@ import per.goweii.wanandroid.core.network.NetworkConfig
 import per.goweii.wanandroid.core.network.error.runNetworkCall
 import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.data.mapper.toDomain
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.domain.model.wan.ArticleModel
 import per.goweii.wanandroid.domain.model.wan.ChapterModel
@@ -30,6 +30,9 @@ data class TutorialRecentProgress(
     val chapterIndex: Int,
     val totalChapters: Int,
     val updatedAtMs: Long = System.currentTimeMillis(),
+    val learnedChapters: Int = 0,
+    val overallPercent: Int = 0,
+    val isCompleted: Boolean = false,
 )
 
 /**
@@ -112,7 +115,7 @@ class SharedPrefsTutorialProgressStore(
  * 系统教程数据仓库：拉取官方教程清单、章节目录及读写本地各套教程学习进度。
  */
 class TutorialRepository(
-    private val wanApi: WanApi = ApiManager.wanApi,
+    private val wanApi: WanApi = ApiRegistry.wanApi,
     private val progressStore: TutorialProgressStore = SharedPrefsTutorialProgressStore(AppManager.app),
 ) {
 

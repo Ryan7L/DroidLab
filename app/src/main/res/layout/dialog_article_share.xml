@@ -1,259 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:background="?attr/colorDialogScrim">
+    tools:background="#99000000">
 
-    <com.scwang.smart.refresh.layout.SmartRefreshLayout
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/dialog_article_share_srl_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:srlEnablePureScrollMode="true">
-
-        <per.goweii.wanandroid.ui.widget.ListenableNestedScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:overScrollMode="never">
-
-            <LinearLayout
-                android:id="@+id/dialog_article_share_ll_card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingTop="@dimen/margin_middle"
-                android:paddingBottom="170dp">
-
-                <per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout
-                    android:id="@+id/dialog_article_share_fl_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@color/white"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:maxWidth="320dp">
-
-                    <RelativeLayout
-                        android:id="@+id/dialog_article_share_rl_card"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center">
-
-                        <ImageView
-                            android:id="@+id/dialog_article_share_iv_cover"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:adjustViewBounds="true"
-                            android:scaleType="fitXY"
-                            tools:ignore="ContentDescription"
-                            tools:src="@tools:sample/backgrounds/scenic"
-                            tools:visibility="visible" />
-
-                        <TextView
-                            android:id="@+id/dialog_article_share_tv_title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_below="@+id/dialog_article_share_iv_cover"
-                            android:layout_marginStart="@dimen/margin_def"
-                            android:layout_marginTop="@dimen/margin_def"
-                            android:layout_marginEnd="@dimen/margin_def"
-                            android:ellipsize="end"
-                            android:maxLines="2"
-                            android:textColor="@color/black_a93"
-                            android:textSize="@dimen/text_content"
-                            android:textStyle="bold"
-                            tools:text="@tools:sample/lorem/random" />
-
-                        <LinearLayout
-                            android:id="@+id/dialog_article_share_ll_article"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_below="@+id/dialog_article_share_tv_title"
-                            android:layout_marginStart="@dimen/margin_def"
-                            android:layout_marginTop="@dimen/margin_thin"
-                            android:layout_marginEnd="@dimen/margin_def"
-                            android:layout_marginBottom="@dimen/margin_def"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/dialog_article_share_tv_desc"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="@dimen/margin_small"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:maxLines="3"
-                                android:textColor="@color/black_a67"
-                                android:textSize="@dimen/text_auxiliary"
-                                tools:text="@tools:sample/lorem/random" />
-
-                            <ImageView
-                                android:id="@+id/dialog_article_share_iv_qrcode"
-                                android:layout_width="56dp"
-                                android:layout_height="56dp"
-                                android:scaleType="fitCenter"
-                                tools:ignore="ContentDescription"
-                                tools:src="@color/black_a93" />
-
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="@dimen/line_thin"
-                            android:layout_below="@+id/dialog_article_share_ll_article"
-                            android:layout_marginStart="@dimen/margin_def"
-                            android:layout_marginEnd="@dimen/margin_def"
-                            android:background="@color/black_a08" />
-
-                        <RelativeLayout
-                            android:id="@+id/dialog_article_share_rv_app"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_below="@+id/dialog_article_share_ll_article"
-                            android:paddingStart="@dimen/margin_def"
-                            android:paddingTop="@dimen/margin_thin"
-                            android:paddingEnd="@dimen/margin_def"
-                            android:paddingBottom="@dimen/margin_thin">
-
-                            <com.makeramen.roundedimageview.RoundedImageView
-                                android:id="@+id/dialog_article_share_iv_app"
-                                android:layout_width="14dp"
-                                android:layout_height="14dp"
-                                android:layout_centerVertical="true"
-                                android:background="@color/share_card_brand"
-                                android:padding="2dp"
-                                android:src="@drawable/logo"
-                                app:riv_corner_radius="3dp"
-                                app:riv_mutate_background="true" />
-
-                            <TextView
-                                android:id="@+id/dialog_article_share_tv_app"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="5dp"
-                                android:layout_toEndOf="@+id/dialog_article_share_iv_app"
-                                android:text="@string/generated_by_wanandroid_client"
-                                android:textColor="@color/black_a67"
-                                android:textSize="@dimen/text_time" />
-
-                        </RelativeLayout>
-
-                    </RelativeLayout>
-
-                </per.goweii.wanandroid.ui.widget.MaxSizeFrameLayout>
-
-            </LinearLayout>
-
-        </per.goweii.wanandroid.ui.widget.ListenableNestedScrollView>
-
-    </com.scwang.smart.refresh.layout.SmartRefreshLayout>
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true">
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
         <LinearLayout
-            android:id="@+id/dialog_article_share_ll_bottom"
+            android:id="@+id/dialog_article_share_ll_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/shape_dialog_card_share_btn_mask"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/margin_def"
-            tools:ignore="UselessParent">
+            android:paddingHorizontal="24dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="160dp">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/dialog_article_share_rv_covers"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/dialog_article_share_fl_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:padding="@dimen/margin_thin"
-                tools:itemCount="2"
-                tools:layoutManager="LinearLayoutManager"
-                tools:listitem="@layout/rv_item_article_share_cover"
-                tools:orientation="horizontal" />
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="6dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="0.5dp">
 
-            <LinearLayout
-                android:id="@+id/dialog_article_share_ll_btn"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:paddingTop="@dimen/margin_thin"
-                android:paddingBottom="@dimen/margin_def">
-
-                <LinearLayout
-                    android:id="@+id/dialog_article_share_ll_album"
-                    android:layout_width="wrap_content"
-                    android:layout_height="@dimen/button_height"
-                    android:layout_marginStart="@dimen/margin_def"
-                    android:layout_marginEnd="@dimen/margin_def"
-                    android:background="@drawable/bg_press_color_surface_radius_max"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="@dimen/margin_def"
-                    android:paddingEnd="@dimen/margin_def">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="16dp">
 
                     <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_album"
-                        android:tint="?attr/colorTextPrimary"
-                        tools:ignore="UseAppTint" />
+                        android:id="@+id/dialog_article_share_iv_cover"
+                        android:layout_width="0dp"
+                        android:layout_height="120dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        tools:visibility="visible" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/dialog_article_share_tv_title"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/margin_common"
-                        android:gravity="center"
-                        android:singleLine="true"
-                        android:text="@string/save_to_album"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body"
-                        tools:ignore="UseCompatTextViewDrawableXml" />
+                        android:layout_marginHorizontal="18dp"
+                        android:layout_marginTop="18dp"
+                        android:ellipsize="end"
+                        android:lineSpacingMultiplier="1.15"
+                        android:maxLines="3"
+                        android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textStyle="bold"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/dialog_article_share_iv_cover"
+                        tools:text="Android 15 Edge-to-Edge 与 Material 3 动态皮肤实战" />
 
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/dialog_article_share_ll_share"
-                    android:layout_width="wrap_content"
-                    android:layout_height="@dimen/button_height"
-                    android:layout_marginStart="@dimen/margin_def"
-                    android:layout_marginEnd="@dimen/margin_def"
-                    android:background="@drawable/bg_press_color_surface_radius_max"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="@dimen/margin_def"
-                    android:paddingEnd="@dimen/margin_def">
+                    <TextView
+                        android:id="@+id/dialog_article_share_tv_desc"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="14dp"
+                        android:ellipsize="end"
+                        android:lineSpacingMultiplier="1.25"
+                        android:maxLines="4"
+                        android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        app:layout_constraintBottom_toBottomOf="@id/dialog_article_share_iv_qrcode"
+                        app:layout_constraintEnd_toStartOf="@id/dialog_article_share_iv_qrcode"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/dialog_article_share_tv_title"
+                        app:layout_constraintVertical_bias="0.5"
+                        tools:text="深入解析系统栏沉浸式适配、动态色彩 Token 映射与 Material 3 主题切换方案。" />
 
                     <ImageView
+                        android:id="@+id/dialog_article_share_iv_qrcode"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="18dp"
+                        android:background="@drawable/bg_qr_white_box"
+                        android:contentDescription="@null"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/dialog_article_share_tv_title" />
+
+                    <androidx.constraintlayout.widget.Barrier
+                        android:id="@+id/barrier_body"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:src="@drawable/ic_share"
-                        android:tint="?attr/colorTextPrimary"
-                        tools:ignore="UseAppTint" />
+                        app:barrierDirection="bottom"
+                        app:constraint_referenced_ids="dialog_article_share_tv_desc,dialog_article_share_iv_qrcode" />
+
+                    <View
+                        android:id="@+id/divider_footer"
+                        android:layout_width="0dp"
+                        android:layout_height="2dp"
+                        android:layout_marginHorizontal="18dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_dashed_divider"
+                        android:layerType="software"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/barrier_body" />
 
                     <TextView
+                        android:id="@+id/dialog_article_share_tv_app"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/app_name"
+                        android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        app:layout_constraintEnd_toStartOf="@id/tv_scan_tip"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/divider_footer" />
+
+                    <TextView
+                        android:id="@+id/tv_scan_tip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/margin_common"
-                        android:gravity="center"
-                        android:singleLine="true"
-                        android:text="@string/share_now"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body"
-                        tools:ignore="UseCompatTextViewDrawableXml" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
+                        android:layout_marginEnd="18dp"
+                        android:text="@string/share_scan_tip"
+                        android:textAppearance="@style/TextAppearance.DroidLab.LabelSmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        app:layout_constraintBaseline_toBaselineOf="@id/dialog_article_share_tv_app"
+                        app:layout_constraintEnd_toEndOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-    </FrameLayout>
+    <!-- 底部悬浮封面选择 + 双胶囊操作栏 -->
+    <LinearLayout
+        android:id="@+id/dialog_article_share_ll_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
 
-</RelativeLayout>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/dialog_article_share_rv_covers"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingHorizontal="16dp" />
+
+        <LinearLayout
+            android:id="@+id/dialog_article_share_ll_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dialog_article_share_ll_album"
+                android:stateListAnimator="@animator/press"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/share_save_album"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                android:textStyle="bold"
+                app:cornerRadius="22dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dialog_article_share_ll_share"
+                android:stateListAnimator="@animator/press"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/share_action"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                android:textStyle="bold"
+                app:cornerRadius="22dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

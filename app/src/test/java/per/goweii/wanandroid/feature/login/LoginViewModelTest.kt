@@ -27,17 +27,14 @@ import per.goweii.wanandroid.core.auth.biometric.BiometricCryptoEngine
 import per.goweii.wanandroid.core.auth.biometric.BiometricPromptOutcome
 import per.goweii.wanandroid.core.auth.biometric.EncryptedBiometricPayload
 import per.goweii.wanandroid.core.auth.biometric.StoredBiometricRecord
+import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.data.remote.api.WanApi
 import per.goweii.wanandroid.data.remote.dto.wan.AuthDto
 import per.goweii.wanandroid.data.remote.response.WanResponse
-import per.goweii.wanandroid.core.event.AppEvent
-import per.goweii.wanandroid.core.event.FlowEventBus
-import per.goweii.wanandroid.feature.login.viewmodel.AuthHostCommand
-import per.goweii.wanandroid.feature.login.viewmodel.AuthHostViewModel
-import per.goweii.wanandroid.feature.login.viewmodel.LoginUiEvent
-import per.goweii.wanandroid.feature.login.viewmodel.LoginViewModel
-import per.goweii.wanandroid.feature.login.viewmodel.RegisterUiEvent
-import per.goweii.wanandroid.feature.login.viewmodel.RegisterViewModel
+import per.goweii.wanandroid.feature.login.viewmodel.AuthMode
+import per.goweii.wanandroid.feature.login.viewmodel.AuthUiEvent
+import per.goweii.wanandroid.feature.login.viewmodel.AuthViewModel
 import java.lang.reflect.Proxy
 import javax.crypto.Cipher
 
@@ -70,12 +67,12 @@ class LoginViewModelTest {
         )
         val bus = FlowEventBus<AppEvent>()
         val authManager = createAuthManager(api = api, eventBus = bus)
-        val viewModel = LoginViewModel(authManager)
+        val viewModel = AuthViewModel(authManager)
 
         viewModel.login("  alice  ", "secret123")
 
         val event = viewModel.uiEvents.first()
-        assertEquals(LoginUiEvent.Success("alice", "secret123"), event)
+        assertEquals(AuthUiEvent.PasswordAuthSuccess("alice", "secret123"), event)
         assertEquals("alice", receivedUser)
         assertFalse(viewModel.uiState.value.isSubmitting)
         assertTrue(authManager.isLoggedIn)
@@ -92,22 +89,22 @@ class LoginViewModelTest {
             },
         )
         val authManager = createAuthManager(api = api)
-        val viewModel = LoginViewModel(authManager)
+        val viewModel = AuthViewModel(authManager)
 
         viewModel.login("   ", "123456")
-        assertTrue(viewModel.uiEvents.first() is LoginUiEvent.Error)
+        assertTrue(viewModel.uiEvents.first() is AuthUiEvent.Error)
         assertEquals(0, networkCalls)
         assertFalse(authManager.isLoggedIn)
 
         viewModel.login("alice", "wrongpass")
-        val errorEvent = viewModel.uiEvents.first() as LoginUiEvent.Error
+        val errorEvent = viewModel.uiEvents.first() as AuthUiEvent.Error
         assertEquals(1, networkCalls)
         assertEquals("账号密码不匹配！", errorEvent.message)
         assertFalse(authManager.isLoggedIn)
     }
 
     @Test
-    fun `in-flight login ignores duplicate submissions`() = runTest {
+    fun `in-flight submission ignores duplicate login or register requests`() = runTest {
         var calls = 0
         val gate = CompletableDeferred<WanResponse<AuthDto>>()
         val api = fakeWanApi(
@@ -117,65 +114,56 @@ class LoginViewModelTest {
             },
         )
         val authManager = createAuthManager(api = api)
-        val viewModel = LoginViewModel(authManager)
+        val viewModel = AuthViewModel(authManager)
 
         viewModel.login("alice", "secret123")
         viewModel.login("alice", "secret123")
+        viewModel.register("alice", "secret123", "secret123")
 
         assertEquals(1, calls)
         assertTrue(viewModel.uiState.value.isSubmitting)
 
         gate.complete(WanResponse(code = 0, data = AuthDto(id = 7, username = "alice")))
 
-        assertEquals(LoginUiEvent.Success("alice", "secret123"), viewModel.uiEvents.first())
+        assertEquals(AuthUiEvent.PasswordAuthSuccess("alice", "secret123"), viewModel.uiEvents.first())
         assertFalse(viewModel.uiState.value.isSubmitting)
     }
 
     @Test
-    fun `register validates inputs locally and succeeds on valid credentials`() = runTest {
-        var calls = 0
+    fun `register rejects mismatched password and succeeds on valid payload`() = runTest {
         val api = fakeWanApi(
             onRegister = { username, _, _ ->
-                calls++
                 WanResponse(code = 0, data = AuthDto(id = 99, username = username))
             },
         )
         val authManager = createAuthManager(api = api)
-        val viewModel = RegisterViewModel(authManager)
+        val viewModel = AuthViewModel(authManager)
 
         viewModel.register("bob", "123456", "654321")
-        assertTrue(viewModel.uiEvents.first() is RegisterUiEvent.Error)
-        assertEquals(0, calls)
+        assertTrue(viewModel.uiEvents.first() is AuthUiEvent.Error)
+        assertFalse(authManager.isLoggedIn)
 
         viewModel.register(" bob ", "123456", "123456")
-        assertEquals(RegisterUiEvent.Success("bob", "123456"), viewModel.uiEvents.first())
-        assertEquals(1, calls)
+        assertEquals(AuthUiEvent.PasswordAuthSuccess("bob", "123456"), viewModel.uiEvents.first())
+        assertTrue(authManager.isLoggedIn)
         assertEquals(99, authManager.userId)
     }
 
     @Test
-    fun `AuthHostViewModel dispatches navigation, eye animation, and auth success commands`() = runTest(testDispatcher) {
-        val hostViewModel = AuthHostViewModel()
-        val received = mutableListOf<AuthHostCommand>()
-        val job = launch {
-            hostViewModel.commands.collect { received += it }
-        }
+    fun `switchMode updates AuthUiState cleanly between login and register`() = runTest {
+        val authManager = createAuthManager(api = fakeWanApi())
+        val viewModel = AuthViewModel(authManager)
 
-        hostViewModel.switchToRegister()
-        hostViewModel.switchToLogin()
-        hostViewModel.doEyeAnim(true)
-        hostViewModel.notifyPasswordAuthSuccess("alice", "pw")
+        assertEquals(AuthMode.LOGIN, viewModel.uiState.value.mode)
+        assertFalse(viewModel.uiState.value.isRegisterMode)
 
-        assertEquals(
-            listOf(
-                AuthHostCommand.SwitchToRegister,
-                AuthHostCommand.SwitchToLogin,
-                AuthHostCommand.EyeAnim(true),
-                AuthHostCommand.OnPasswordAuthSuccess("alice", "pw"),
-            ),
-            received,
-        )
-        job.cancel()
+        viewModel.switchMode(AuthMode.REGISTER)
+        assertEquals(AuthMode.REGISTER, viewModel.uiState.value.mode)
+        assertTrue(viewModel.uiState.value.isRegisterMode)
+
+        viewModel.switchMode(AuthMode.LOGIN)
+        assertEquals(AuthMode.LOGIN, viewModel.uiState.value.mode)
+        assertFalse(viewModel.uiState.value.isRegisterMode)
     }
 
     @Test

@@ -35,14 +35,13 @@ import per.goweii.wanandroid.core.web.reader.discussion.ReaderDiscussion
 import per.goweii.wanandroid.core.web.reader.WanArticleStore
 import per.goweii.wanandroid.core.web.reader.WanReaderRepository
 import per.goweii.wanandroid.core.web.state.ArticleCollectStore
-import per.goweii.wanandroid.data.local.dao.ReadLaterDao
-import per.goweii.wanandroid.data.local.dao.ReadRecordDao
-import per.goweii.wanandroid.data.local.model.ReadLaterModel
-import per.goweii.wanandroid.data.local.model.ReadRecordModel
 import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
+import per.goweii.wanandroid.data.local.model.ReadRecordModel
 import per.goweii.wanandroid.feature.reader.delegate.ReaderDiscussionDelegate
+import per.goweii.wanandroid.testing.InMemoryReadLaterDao
+import per.goweii.wanandroid.testing.InMemoryReadRecordDao
+import per.goweii.wanandroid.testing.unstubbedApi as createUnstubbedApi
 import java.io.File
-import java.lang.reflect.Proxy
 import java.nio.file.Files
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -246,6 +245,75 @@ class ReaderProgressGuardTest {
         assertTrue(patchField.get(delegate) != null)
     }
 
+    @Test
+    fun switchToBrowserFallbackClearsDocumentAndResolvesFallbackTitleAndError() = runTest {
+        val recordDao = InMemoryReadRecordDao()
+        val url = "https://www.wanandroid.com/article/300"
+        recordDao.insert(ReadRecordModel(url, "", 1L, 1L, 0))
+
+        val vm = createViewModelWithState(
+            delegate = createActionDelegate(recordDao),
+            url = url,
+            state = ReaderPageState.Content(
+                document = sampleDocument(url),
+                renderedHtml = "<html/>",
+                discussion = null,
+            ),
+            initialTitle = "",
+        )
+        assertTrue(vm.uiState.value.activeDocument != null)
+
+        // 正文转原网页：清空 activeDocument 并切至 BrowserFallback
+        vm.switchToBrowserFallback(reason = "render error", allowArticleRecovery = false)
+        val fallback = vm.uiState.value.pageState as ReaderPageState.BrowserFallback
+        assertEquals(url, fallback.url)
+        assertEquals("render error", fallback.reason)
+        assertEquals(null, vm.uiState.value.activeDocument)
+
+        // 原网页解析到标题后回写标题与阅读历史
+        vm.onFallbackTitleResolved("原网页标题")
+        assertEquals("原网页标题", vm.uiState.value.title)
+        assertEquals("原网页标题", recordDao.findByLink(url)?.title)
+
+        // 原网页 404 时进入 Error 态
+        vm.showPageError(message = "Not Found", httpStatusCode = 404, url = url)
+        val error = vm.uiState.value.pageState as ReaderPageState.Error
+        assertEquals(404, error.httpStatusCode)
+        assertEquals(url, error.url)
+    }
+
+    @Test
+    fun flushReadProgressOnExitPersistsThrottledProgressImmediately() = runTest {
+        val recordDao = InMemoryReadRecordDao()
+        val url = "https://www.wanandroid.com/article/301"
+        recordDao.insert(ReadRecordModel(url, "长文", 1L, 1L, 0))
+
+        var fakeNow = 2_000L
+        val vm = createViewModelWithState(
+            delegate = createActionDelegate(recordDao),
+            url = url,
+            state = ReaderPageState.Content(
+                document = sampleDocument(url),
+                renderedHtml = "<html/>",
+                discussion = null,
+            ),
+            clockMs = { fakeNow },
+        )
+
+        // 首次达到节流门槛立即落盘 30%
+        vm.onReadProgressChanged(0.30f)
+        assertEquals(3000, recordDao.findByLink(url)?.percent)
+
+        // 100ms 后滚动到 34%（未满时间间隔与最小增量，被节流暂存）
+        fakeNow += 100L
+        vm.onReadProgressChanged(0.34f)
+        assertEquals(3000, recordDao.findByLink(url)?.percent)
+
+        // 页面 onPause / onDestroy 退出前调用 flushReadProgress 必须立即落盘
+        vm.flushReadProgress()
+        assertEquals(3400, recordDao.findByLink(url)?.percent)
+    }
+
     private fun createActionDelegate(recordDao: InMemoryReadRecordDao): ArticleActionDelegate {
         val store = ArticleCollectStore(ArticleRepository(unstubbedApi()), FlowEventBus(), storeScope)
         return ArticleActionDelegate(
@@ -260,11 +328,12 @@ class ReaderProgressGuardTest {
         url: String,
         state: ReaderPageState,
         clockMs: () -> Long = { 2_000L },
+        initialTitle: String = "标题",
     ): ReaderViewModel {
         // 仅测进度守卫，使用反射设置已加载的 pageState，避免触发 Android Context / 磁盘缓存依赖
         val dummyRepo = unsafeAllocate<WanReaderRepository>()
         val vm = ReaderViewModel(dummyRepo, delegate, anchorStore = null, clockMs = clockMs)
-        vm.initialize(url = url, title = "标题", articleId = 1, collectId = -1, collected = false)
+        vm.initialize(url = url, title = initialTitle, articleId = 1, collectId = -1, collected = false)
         val field = ReaderViewModel::class.java.getDeclaredField("_uiState")
         field.isAccessible = true
         @Suppress("UNCHECKED_CAST")
@@ -298,46 +367,9 @@ class ReaderProgressGuardTest {
         return allocate.invoke(unsafe, T::class.java) as T
     }
 
-    private object EmptyReadLaterDao : ReadLaterDao {
-        override suspend fun insert(vararg mode: ReadLaterModel) = Unit
-        override suspend fun delete(link: String) = Unit
-        override suspend fun deleteAll() = Unit
-        override suspend fun findAll(offset: Int, count: Int) = emptyList<ReadLaterModel>()
-        override suspend fun findLately(count: Int) = emptyList<ReadLaterModel>()
-        override suspend fun findByLink(link: String) = emptyList<ReadLaterModel>()
-        override fun observeAll(): Flow<List<ReadLaterModel>> = MutableStateFlow(emptyList())
-        override fun observeLately(count: Int): Flow<List<ReadLaterModel>> = MutableStateFlow(emptyList())
-        override fun observeExists(link: String): Flow<Boolean> = MutableStateFlow(false)
-    }
-
-    private class InMemoryReadRecordDao : ReadRecordDao {
-        private val records = LinkedHashMap<String, ReadRecordModel>()
-        override suspend fun insert(vararg mode: ReadRecordModel) { mode.forEach { records[it.link] = it } }
-        override suspend fun updateLastTime(link: String, lastTime: Long) = Unit
-        override suspend fun updateTitle(link: String, title: String) = Unit
-        override suspend fun updatePercent(link: String, percent: Int, lastTime: Long) {
-            records[link]?.let { existing ->
-                if (existing.percent < percent) {
-                    records[link] = existing.copy(percent = percent, lastTime = lastTime)
-                }
-            }
-        }
-        override suspend fun findByLink(link: String) = records[link]
-        override suspend fun delete(link: String) { records.remove(link) }
-        override suspend fun deleteAll() { records.clear() }
-        override suspend fun findAll(offset: Int, count: Int) = records.values.toList()
-        override suspend fun findByLinks(links: List<String>) = links.mapNotNull { records[it] }
-        override suspend fun deleteIfMaxCount(maxCount: Int) = Unit
-        override fun observeAll(): Flow<List<ReadRecordModel>> = MutableStateFlow(records.values.toList())
-        override fun observeByLink(link: String): Flow<ReadRecordModel?> = MutableStateFlow(records[link])
-    }
+    private val EmptyReadLaterDao = InMemoryReadLaterDao()
 
     companion object {
-        private fun unstubbedApi(): WanApi = Proxy.newProxyInstance(
-            WanApi::class.java.classLoader,
-            arrayOf(WanApi::class.java),
-        ) { _, method, _ ->
-            error("Unstubbed WanApi method: ${method.name}")
-        } as WanApi
+        private fun unstubbedApi(): WanApi = createUnstubbedApi()
     }
 }

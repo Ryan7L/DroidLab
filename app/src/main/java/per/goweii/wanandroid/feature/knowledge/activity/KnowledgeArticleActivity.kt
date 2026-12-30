@@ -1,41 +1,48 @@
 package per.goweii.wanandroid.feature.knowledge.activity
 
+import per.goweii.wanandroid.domain.model.wan.TagModel
+import per.goweii.wanandroid.ui.adapter.MultiFragmentPagerAdapter
+import per.goweii.wanandroid.app.Config
+import per.goweii.wanandroid.domain.model.wan.ChapterModel
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.net.toUri
-import net.lucode.hackware.magicindicator.buildins.commonnavigator.CommonNavigator
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import androidx.core.view.isVisible
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
-import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.ext.configureStandard
-import per.goweii.wanandroid.app.Config
-import per.goweii.wanandroid.ui.adapter.MultiFragmentPagerAdapter
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.databinding.ActivityKnowledgeArticleBinding
 import per.goweii.wanandroid.feature.knowledge.fragment.KnowledgeArticleFragment
+import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleHostUiState
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeArticleHostViewModel
 import per.goweii.wanandroid.feature.knowledge.viewmodel.KnowledgeTabItem
-import per.goweii.wanandroid.domain.model.wan.TagModel
-import per.goweii.wanandroid.ui.indicator.MagicIndicatorUtils
-import per.goweii.wanandroid.ui.state.MultiStateUtils
+import per.goweii.wanandroid.ui.motion.PagerChipMotion
+import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
 
 /**
- * 知识体系二级分类文章详情容器页（Kotlin + MVVM + ViewPager + MagicIndicator）。
+ * 知识体系二级分类文章详情容器页（M3 重构版：对齐 `m3_knowledgearticlelist.html/screen.png`，
+ * 顶部单行返回与标题 + 横向滚动 M3 Filter Chips 分类条 + ViewPager2 分页列表）。
  */
 class KnowledgeArticleActivity :
     BaseBindingActivity<ActivityKnowledgeArticleBinding>(ActivityKnowledgeArticleBinding::inflate) {
+
+    override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private val viewModel by viewModels<KnowledgeArticleHostViewModel> {
         viewModelFactory { KnowledgeArticleHostViewModel(appContainer.knowledgeRepository) }
     }
 
     private lateinit var pagerAdapter: MultiFragmentPagerAdapter<KnowledgeTabItem, KnowledgeArticleFragment>
-    private var commonNavigator: CommonNavigator? = null
+    private lateinit var chipMotion: PagerChipMotion
     private var lastSubmittedTabs: List<KnowledgeTabItem> = emptyList()
     private var hasAppliedInitialPosition: Boolean = false
     private var lastClickTime = 0L
@@ -43,7 +50,8 @@ class KnowledgeArticleActivity :
 
     override fun initView(savedInstanceState: Bundle?) {
         hasAppliedInitialPosition = savedInstanceState != null
-        binding.abc.titleView.setOnClickListener {
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.tvTitle.setOnClickListener {
             notifyScrollTop(binding.vp.currentItem)
         }
         binding.vp.configureStandard()
@@ -59,34 +67,14 @@ class KnowledgeArticleActivity :
             },
         )
         binding.vp.adapter = pagerAdapter
-        commonNavigator = MagicIndicatorUtils.commonNavigator(
-            binding.mi,
-            binding.vp,
-            pagerAdapter,
-        ) { pos ->
-            notifyScrollTop(pos)
-        }
-        MultiStateUtils.setEmptyAndErrorClick(binding.msv) {
+        chipMotion = PagerChipMotion(binding.vp, binding.hsvChips, binding.llChips)
+        MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retry()
         }
     }
 
     override fun observeState() {
-        collectWhenStarted(viewModel.uiState) { state ->
-            if (state.title.isNotEmpty() && binding.abc.titleView.text?.toString() != state.title) {
-                binding.abc.titleView.text = state.title
-            }
-            if (state.tabs != lastSubmittedTabs) {
-                lastSubmittedTabs = state.tabs
-                pagerAdapter.setDataList(state.tabs)
-                commonNavigator?.notifyDataSetChanged()
-                if (!hasAppliedInitialPosition && state.tabs.isNotEmpty()) {
-                    hasAppliedInitialPosition = true
-                    binding.vp.setCurrentItem(state.initialPosition, false)
-                }
-            }
-            binding.msv.renderPageState(state.viewState)
-        }
+        collectWhenStarted(viewModel.uiState, ::renderHostState)
     }
 
     override fun loadData() {
@@ -102,20 +90,66 @@ class KnowledgeArticleActivity :
             val chapterId = intent.getIntExtra(EXTRA_CHAPTER_ID, -1)
             viewModel.initByIds(superChapterId, superChapterName, chapterId)
         }
+        // 在首帧绘制前同步绑定标题与分类芯片，消除入场转场中的布局跳动与闪烁。
+        renderHostState(viewModel.uiState.value)
+    }
+
+    private fun renderHostState(state: KnowledgeArticleHostUiState) {
+        if (state.title.isNotEmpty() && binding.tvTitle.text?.toString() != state.title) {
+            binding.tvTitle.text = state.title
+        }
+        if (state.tabs != lastSubmittedTabs) {
+            lastSubmittedTabs = state.tabs
+            pagerAdapter.setDataList(state.tabs)
+            if (!hasAppliedInitialPosition && state.tabs.isNotEmpty()) {
+                hasAppliedInitialPosition = true
+                binding.vp.setCurrentItem(state.initialPosition, false)
+            }
+            rebuildTabChips(state.tabs)
+        }
+        binding.msv.renderPageState(state.viewState)
+    }
+
+    override fun onStop() {
+        chipMotion.settle()
+        super.onStop()
     }
 
     override fun onDestroy() {
-        commonNavigator = null
+        chipMotion.release()
         super.onDestroy()
+    }
+
+    private fun rebuildTabChips(tabs: List<KnowledgeTabItem>) {
+        binding.hsvChips.isVisible = tabs.isNotEmpty()
+        binding.llChips.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        tabs.forEachIndexed { index, tab ->
+            val chip = inflater.inflate(R.layout.item_knowledge_tab_chip, binding.llChips, false) as TextView
+            chip.text = tab.name
+            chip.setOnClickListener {
+                if (binding.vp.currentItem == index) {
+                    notifyScrollTop(index)
+                } else {
+                    chipMotion.select(index)
+                    lastClickPos = index
+                    lastClickTime = System.currentTimeMillis()
+                }
+            }
+            binding.llChips.addView(chip)
+        }
+        chipMotion.rebuild()
     }
 
     private fun notifyScrollTop(pos: Int) {
         val now = System.currentTimeMillis()
         if (lastClickPos == pos && now - lastClickTime <= Config.SCROLL_TOP_DOUBLE_CLICK_DELAY) {
             viewModel.requestScrollTop(binding.vp.currentItem)
+            lastClickTime = 0L
+        } else {
+            lastClickPos = pos
+            lastClickTime = now
         }
-        lastClickPos = pos
-        lastClickTime = now
     }
 
     companion object {

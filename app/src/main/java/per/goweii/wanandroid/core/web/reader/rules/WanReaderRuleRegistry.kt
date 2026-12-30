@@ -1,13 +1,26 @@
 package per.goweii.wanandroid.core.web.reader.rules
 
 import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.web.reader.site.AiHotSiteExtractor
 import per.goweii.wanandroid.core.web.reader.site.CsdnSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.DevToSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.DiscourseSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.FreeBufSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.GitHubSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.HackerNewsSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.HelloGitHubSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.HuggingFaceSiteExtractor
 import per.goweii.wanandroid.core.web.reader.site.JianshuSiteExtractor
 import per.goweii.wanandroid.core.web.reader.site.JuejinSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.OsChinaSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.SspaiSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.StackOverflowSiteExtractor
+import per.goweii.wanandroid.core.web.reader.site.V2exSiteExtractor
 import per.goweii.wanandroid.core.web.reader.site.WanAndroidSiteExtractor
 import per.goweii.wanandroid.core.web.reader.site.WanQuestionSiteExtractor
 import per.goweii.wanandroid.core.web.reader.site.WechatSiteExtractor
-import per.goweii.wanandroid.data.remote.ApiManager
+import per.goweii.wanandroid.core.web.reader.site.WuaipojieSiteExtractor
+import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.dto.developer.ReaderRuleDto
 import com.crayon.web.reader.extract.SiteExtractor
 import com.crayon.web.reader.model.ExtractedArticle
@@ -41,7 +54,7 @@ data class ReaderRuleSnapshot(
 class WanReaderRuleRegistry(
     private val store: WanReaderRuleStore,
     private val remoteLoader: suspend () -> List<ReaderRuleDto>? = {
-        val response = ApiManager.developerApi.getReaderRules()
+        val response = ApiRegistry.developerApi.getReaderRules()
         if (response.isSuccess) response.data.orEmpty() else null
     },
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
@@ -54,6 +67,19 @@ class WanReaderRuleRegistry(
         JuejinSiteExtractor(),
         WanAndroidSiteExtractor(),
         WanQuestionSiteExtractor,
+        GitHubSiteExtractor(),
+        V2exSiteExtractor(),
+        HelloGitHubSiteExtractor(),
+        AiHotSiteExtractor(),
+        HackerNewsSiteExtractor(),
+        HuggingFaceSiteExtractor(),
+        StackOverflowSiteExtractor(),
+        DevToSiteExtractor(),
+        OsChinaSiteExtractor(),
+        DiscourseSiteExtractor(),
+        WuaipojieSiteExtractor(),
+        FreeBufSiteExtractor(),
+        SspaiSiteExtractor(),
     )
 
     /** 单飞并发控制，防止短时间内多次进入文章页触发重叠的规则拉取请求。 */

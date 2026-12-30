@@ -2,19 +2,26 @@ package per.goweii.wanandroid.data.remote.dto.trending
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * 每日热点新闻条目。
+ * 每日热点新闻条目（适配 `https://news.orz.ai/api/v1/dailynews/`）。
  *
  * @property publishTime 发布时间文本，格式随上游平台变化，可能为 `null`
+ * @property rank 榜单排名（1-based），部分平台可能省略
+ * @property score 热度值（不同平台可能返回字符串或数字，使用 [JsonPrimitive] 兼容反序列化）
  */
 @Serializable
 data class TrendingDto(
     val title: String = "",
     val url: String = "",
     val content: String? = null,
+    val desc: String? = null,
     val source: String? = null,
+    @SerialName("source_id") val sourceId: String? = null,
     @SerialName("publish_time") val publishTime: String? = null,
+    val rank: Int? = null,
+    val score: JsonPrimitive? = null,
 )
 
 /**

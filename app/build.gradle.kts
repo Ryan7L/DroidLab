@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
@@ -44,10 +44,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.viewpager2)
-    implementation(libs.androidx.cardview)
     implementation(libs.androidx.customview)
     implementation(libs.androidx.transition)
-    implementation(libs.androidx.palette)
+    implementation(libs.androidx.dynamicanimation)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.startup)
     implementation(libs.androidx.webkit)
@@ -75,16 +74,10 @@ dependencies {
     // UI & Widgets
     implementation(project(":refresh-layout-kernel"))
     implementation(project(":refresh-layout-ktx"))
-    implementation(libs.title.bar)
     implementation(libs.roundedimageview)
-    implementation(libs.circleimageview)
-    implementation(libs.magic.indicator)
-    implementation(libs.material.progress.bar)
     implementation(libs.banner)
     implementation(libs.reveal.layout)
     implementation(libs.heart.view)
-    implementation(libs.shadow.layout)
-    implementation(libs.bounce.scroll.view)
 
     // Parsing & Tools
     implementation(libs.jsoup)

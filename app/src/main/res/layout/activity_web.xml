@@ -4,84 +4,225 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="?attr/colorSurface"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
     android:orientation="vertical"
-    tools:context=".module.main.activity.MainActivity">
+    tools:context=".feature.web.WebActivity">
 
+    <!-- 顶部浏览器单行 Chrome：返回 + HTTPS 地址胶囊 + 更多菜单 + 贴底 2.5dp 进度条 -->
     <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar">
-
-        <include
-            android:id="@+id/ab"
-            layout="@layout/action_bar_web" />
-
-        <include
-            android:id="@+id/loading_bar"
-            layout="@layout/basic_ui_loading_bar" />
-
-    </per.goweii.wanandroid.ui.widget.TopBarLayout>
-
-    <per.goweii.wanandroid.ui.widget.WebContainer
-        android:id="@+id/wc"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <FrameLayout
-        android:id="@+id/fl_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        android:orientation="vertical">
+        android:background="?attr/colorSurface">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/bottom_bar_height"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-            <ImageView
-                android:id="@+id/iv_back"
-                android:layout_width="@dimen/bottom_bar_height"
-                android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/margin_def"
-                android:layout_marginEnd="@dimen/margin_def"
-                android:background="@drawable/bg_press_color_surface_radius_max"
-                android:padding="15.5dp"
-                android:src="@drawable/ic_close"
-                android:tint="?attr/colorIconPrimary" />
+            <!-- 单行顶栏（56dp）：返回 + 等宽字体 HTTPS 可编辑地址胶囊 + 更多菜单 ⋮ -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:paddingHorizontal="6dp">
 
-            <ImageView
-                android:id="@+id/iv_menu"
-                android:layout_width="@dimen/bottom_bar_height"
-                android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/margin_def"
-                android:layout_marginEnd="@dimen/margin_def"
-                android:background="@drawable/bg_press_color_surface_radius_max"
-                android:padding="15.5dp"
-                android:src="@drawable/ic_menu"
-                android:tint="?attr/colorIconPrimary" />
+                <ImageButton
+                    android:id="@+id/iv_top_back"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/setting_cd_back"
+                    android:padding="9dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_chevron_left"
+                    app:tint="?attr/colorOnSurfaceVariant" />
 
-            <ImageView
-                android:id="@+id/iv_forward"
-                android:layout_width="@dimen/bottom_bar_height"
-                android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/margin_def"
-                android:layout_marginEnd="@dimen/margin_def"
-                android:background="@drawable/bg_press_color_surface_radius_max"
-                android:padding="15.5dp"
-                android:rotation="180"
-                android:src="@drawable/ic_back"
-                android:tint="?attr/colorIconPrimary" />
+                <ImageButton
+                    android:id="@+id/iv_menu"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/web_more_menu"
+                    android:padding="9dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_more_vert"
+                    android:stateListAnimator="@animator/press"
+                    app:tint="?attr/colorOnSurfaceVariant" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_centerVertical="true"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_toStartOf="@id/iv_menu"
+                    android:layout_toEndOf="@id/iv_top_back"
+                    android:background="@drawable/bg_web_url_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="5dp">
+
+                    <ImageView
+                        android:id="@+id/iv_security"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_lock"
+                        app:tint="?attr/colorPrimary" />
+
+                    <EditText
+                        android:id="@+id/et_title"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@android:color/transparent"
+                        android:ellipsize="end"
+                        android:fontFamily="monospace"
+                        android:hint="@string/please_enter_the_url"
+                        android:imeOptions="actionGo"
+                        android:importantForAutofill="no"
+                        android:inputType="textUri"
+                        android:paddingHorizontal="8dp"
+                        android:singleLine="true"
+                        android:textAppearance="@style/TextAppearance.DroidLab.BodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
+                        tools:text="developer.android.com/jetpack/compose" />
+
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp">
+                        <ImageButton
+                            android:id="@+id/iv_refresh"
+                            android:stateListAnimator="@animator/press"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_surface_high_circle"
+                            android:contentDescription="@string/web_refresh"
+                            android:padding="6dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_refresh"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <ImageButton
+                            android:id="@+id/iv_into"
+                            android:stateListAnimator="@animator/press"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_surface_high_circle"
+                            android:contentDescription="@string/web_go_url"
+                            android:padding="6dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_into"
+                            android:visibility="gone"
+                            app:tint="?attr/colorPrimary" />
+                    </FrameLayout>
+                </LinearLayout>
+            </RelativeLayout>
+
+            <!-- 全宽底部分割线 + 2.5dp 加载进度条 -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="2.5dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_gravity="bottom"
+                    android:background="?attr/colorOutlineVariant" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/loading_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:max="100"
+                    android:visibility="invisible"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:trackColor="@android:color/transparent"
+                    app:trackThickness="2.5dp"
+                    tools:progress="76"
+                    tools:visibility="visible" />
+            </FrameLayout>
         </LinearLayout>
+    </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
-        <View
+    <!-- 全宽贴边网页内容容器 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="?attr/colorSurfaceContainerLowest">
+
+        <per.goweii.wanandroid.ui.widget.WebContainer
+            android:id="@+id/wc"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/line_thin"
-            android:background="?attr/colorDivider" />
+            android:layout_height="match_parent" />
 
+        <include
+            android:id="@+id/web_error_view"
+            layout="@layout/layout_web_error" />
     </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant" />
+
+    <!-- 贴底 5 键操作栏：后退、前进、收藏、复制玩口令、浏览器打开 -->
+    <LinearLayout
+        android:id="@+id/fl_bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/colorSurface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <ImageButton
+            android:id="@+id/iv_back"
+            style="@style/Widget.DroidLab.Web.BottomIconButton"
+            android:contentDescription="@string/setting_cd_back"
+            android:src="@drawable/ic_chevron_left" />
+
+        <ImageButton
+            android:id="@+id/iv_forward"
+            style="@style/Widget.DroidLab.Web.BottomIconButton"
+            android:contentDescription="@string/web_go_url"
+            android:src="@drawable/ic_chevron_right" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1">
+
+            <per.goweii.wanandroid.ui.widget.CollectView
+                android:id="@+id/cv_collect"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:padding="11dp"
+                app:rl_checkedLayout="@layout/layout_collect_view_checked"
+                app:rl_uncheckedLayout="@layout/layout_collect_view_unchecked" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/iv_copy_pwd"
+            style="@style/Widget.DroidLab.Web.BottomIconButton"
+            android:contentDescription="@string/web_menu_copy_wanpwd"
+            android:src="@drawable/ic_key" />
+
+        <ImageButton
+            android:id="@+id/iv_browser"
+            style="@style/Widget.DroidLab.Web.BottomIconButton"
+            android:contentDescription="@string/open_it_in_a_browser"
+            android:src="@drawable/ic_browser" />
+    </LinearLayout>
 
 </LinearLayout>

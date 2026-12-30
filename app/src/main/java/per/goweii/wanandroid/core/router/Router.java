@@ -6,7 +6,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import per.goweii.wanandroid.core.log.LogUtils;
+import per.goweii.wanandroid.core.log.AppLogger;
 
 /**
  * @author CuiZhen
@@ -34,7 +34,7 @@ public class Router {
     }
 
     public static void routeTo(String url) {
-        LogUtils.d("Router", "url=" + url);
+        AppLogger.d("url=" + url, "Router");
         if (url == null) return;
         final Uri uri = Uri.parse(url);
         if (checkHost(uri)) {

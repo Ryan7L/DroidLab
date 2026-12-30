@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.core.image
 
+import okio.buffer
 import okhttp3.Interceptor
 import okhttp3.MediaType
 import okhttp3.Response
@@ -8,7 +9,6 @@ import okio.Buffer
 import okio.BufferedSource
 import okio.ForwardingSource
 import okio.Source
-import okio.buffer
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap

@@ -1,6 +1,11 @@
 package per.goweii.wanandroid.feature.main.dialog
 
+import per.goweii.wanandroid.databinding.DialogAdvertBinding
+import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
+import per.goweii.wanandroid.core.router.Router
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import android.animation.Animator
+import android.view.View
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
@@ -8,23 +13,20 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.pm.ActivityInfo
 import android.os.Bundle
-import android.view.View
+import android.view.Gravity
 import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.RelativeLayout
+import androidx.core.view.isVisible
+import com.google.android.material.card.MaterialCardView
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.util.ResUtils
-import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
-import per.goweii.wanandroid.databinding.DialogAdvertBinding
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.ui.widget.ParallaxStackLayout
 
 /**
- * 首页全屏活动广告弹窗（[BaseBindingDialogFragment] + Edge-to-Edge 系统栏避让 + 倒计时关闭）。
+ * 首页全屏活动广告弹窗（M3 24dp 圆角海报卡 + 原生 M3 环形倒计时关闭按钮 + Edge-to-Edge 安全区避让）。
  */
 class AdvertDialog :
     BaseBindingDialogFragment<DialogAdvertBinding>(DialogAdvertBinding::inflate) {
@@ -68,12 +70,10 @@ class AdvertDialog :
         }
 
         val durationMs = data.duration.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        binding.dialogAdvertPbClose.isVisible = durationMs > 0
         if (durationMs > 0) {
-            binding.dialogAdvertPbClose.visibility = View.VISIBLE
             binding.dialogAdvertPbClose.max = durationMs
             binding.dialogAdvertPbClose.progress = durationMs
-        } else {
-            binding.dialogAdvertPbClose.visibility = View.INVISIBLE
         }
 
         val psl = binding.dialogAdvertPsl
@@ -119,21 +119,35 @@ class AdvertDialog :
     }
 
     private fun fillBySingleImage(psl: ParallaxStackLayout, url: String) {
-        val layoutParams = psl.layoutParams as RelativeLayout.LayoutParams
-        layoutParams.addRule(RelativeLayout.ABOVE, R.id.dialog_advert_rl_close)
-        val imageView = ImageView(requireContext()).apply {
-            adjustViewBounds = true
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            val p32 = ResUtils.getDimens(R.dimen.margin_middle).toInt()
-            val p16 = ResUtils.getDimens(R.dimen.margin_def).toInt()
-            setPadding(p32, p32, p32, p16)
+        val density = resources.displayMetrics.density
+        val marginH = (24 * density).toInt()
+        val card = MaterialCardView(psl.context).apply {
+            radius = 24 * density
+            cardElevation = 10 * density
+            strokeWidth = 0
+            setCardBackgroundColor(android.graphics.Color.TRANSPARENT)
             setOnClickListener { handleRouteTo() }
         }
+        val imageView = ImageView(psl.context).apply {
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        card.addView(
+            imageView,
+            android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER,
+            ),
+        )
         val childLp = ParallaxStackLayout.LayoutParams(
             RelativeLayout.LayoutParams.MATCH_PARENT,
             RelativeLayout.LayoutParams.WRAP_CONTENT,
-        )
-        psl.addView(imageView, childLp)
+        ).apply {
+            marginStart = marginH
+            marginEnd = marginH
+        }
+        psl.addView(card, childLp)
         ImageLoader.raw(imageView, url)
     }
 

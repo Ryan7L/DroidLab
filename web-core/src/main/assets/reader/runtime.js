@@ -200,17 +200,41 @@
   }
 
   var userTouchedScroll = false;
+  var lastEmittedPercent = -1;
 
-  function reportProgress(allowShortComplete) {
+  function computeProgress() {
     var doc = document.documentElement;
-    var max = Math.max(0, doc.scrollHeight - window.innerHeight);
-    if (max <= 0) {
-      if (!allowShortComplete) return;
-      postMessage({ type: 'progress', percent: 1 });
-      return;
+    var body = document.body;
+    var scrollHeight = Math.max(
+      doc ? (doc.scrollHeight || 0) : 0,
+      body ? (body.scrollHeight || 0) : 0
+    );
+    var viewportHeight = (doc && doc.clientHeight) || window.innerHeight || 0;
+    if (viewportHeight <= 0 || scrollHeight <= 0) return null;
+    var max = Math.max(0, scrollHeight - viewportHeight);
+    if (max <= 2) {
+      return { percent: 1, isShort: true };
     }
-    var percent = Math.min(1, Math.max(0, window.scrollY / max));
-    postMessage({ type: 'progress', percent: percent });
+    var scrollTop = Math.max(
+      window.scrollY || 0,
+      window.pageYOffset || 0,
+      doc ? (doc.scrollTop || 0) : 0,
+      body ? (body.scrollTop || 0) : 0
+    );
+    if (scrollTop >= max - 2) {
+      return { percent: 1, isShort: false };
+    }
+    return { percent: Math.min(1, Math.max(0, scrollTop / max)), isShort: false };
+  }
+
+  function reportProgress(allowShortComplete, force) {
+    var state = computeProgress();
+    if (!state) return;
+    if (state.isShort && !allowShortComplete) return;
+    var rounded = Math.round(state.percent * 1000) / 1000;
+    if (!force && rounded === lastEmittedPercent) return;
+    lastEmittedPercent = rounded;
+    postMessage({ type: 'progress', percent: state.percent });
   }
 
   function applyScrollPercent(percent) {
@@ -218,10 +242,17 @@
     var clamped = Math.min(1, Math.max(0, Number(percent) || 0));
     if (clamped <= 0) return;
     var doc = document.documentElement;
-    var max = Math.max(0, doc.scrollHeight - window.innerHeight);
-    if (max > 0) {
+    var body = document.body;
+    var scrollHeight = Math.max(
+      doc ? (doc.scrollHeight || 0) : 0,
+      body ? (body.scrollHeight || 0) : 0
+    );
+    var viewportHeight = (doc && doc.clientHeight) || window.innerHeight || 0;
+    var max = Math.max(0, scrollHeight - viewportHeight);
+    if (max > 2) {
       window.scrollTo(0, Math.round(max * clamped));
     }
+    reportProgress(document.readyState === 'complete', true);
   }
 
   window.__readerRestoreProgress = function (percent) {
@@ -237,9 +268,43 @@
     }
   };
 
+  window.__readerSyncProgress = function (allowShortComplete) {
+    var allowShort = allowShortComplete !== false && document.readyState === 'complete';
+    window.requestAnimationFrame(function () {
+      reportProgress(allowShort, true);
+    });
+  };
+
   function setupProgress() {
     var last = 0;
     var scheduled = false;
+    var trailingTimer = 0;
+    var resizeTimer = 0;
+    var THROTTLE_MS = 80;
+
+    function clearTrailing() {
+      if (trailingTimer) {
+        window.clearTimeout(trailingTimer);
+        trailingTimer = 0;
+      }
+    }
+
+    function emitNow(allowShort, force) {
+      clearTrailing();
+      last = Date.now();
+      reportProgress(allowShort, force);
+    }
+
+    function scheduleSettledReport(force) {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        resizeTimer = 0;
+        window.requestAnimationFrame(function () {
+          reportProgress(document.readyState === 'complete', !!force);
+        });
+      }, 60);
+    }
+
     window.addEventListener('touchstart', function () {
       userTouchedScroll = true;
     }, { passive: true, once: true });
@@ -251,15 +316,46 @@
       scheduled = true;
       window.requestAnimationFrame(function () {
         scheduled = false;
+        var state = computeProgress();
+        if (!state) return;
+        // 滑至顶部或底部立即同步，避免节流吞掉最终 100%/0% 位置。
+        if (state.percent >= 1 || state.percent <= 0) {
+          emitNow(false, false);
+          return;
+        }
         var now = Date.now();
-        if (now - last < 160) return;
-        last = now;
-        reportProgress(false);
+        var elapsed = now - last;
+        if (elapsed >= THROTTLE_MS) {
+          emitNow(false, false);
+        } else if (!trailingTimer) {
+          trailingTimer = window.setTimeout(function () {
+            trailingTimer = 0;
+            emitNow(false, false);
+          }, THROTTLE_MS - elapsed);
+        }
       });
     }, { passive: true });
+    window.addEventListener('scrollend', function () {
+      emitNow(document.readyState === 'complete', false);
+    }, { passive: true });
+    window.addEventListener('resize', function () {
+      scheduleSettledReport(false);
+    }, { passive: true });
+
+    if (typeof window.ResizeObserver === 'function' && document.documentElement) {
+      try {
+        var ro = new window.ResizeObserver(function () {
+          scheduleSettledReport(false);
+        });
+        ro.observe(document.documentElement);
+      } catch (e) {
+        // 忽略低版本内核异常。
+      }
+    }
+
     function reportAfterSettled() {
       window.requestAnimationFrame(function () {
-        reportProgress(true);
+        reportProgress(true, true);
       });
     }
     if (document.readyState === 'complete') {

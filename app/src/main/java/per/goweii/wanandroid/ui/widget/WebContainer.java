@@ -24,7 +24,6 @@ import java.util.Random;
 
 import per.goweii.wanandroid.core.theme.ThemeResources;
 import per.goweii.heartview.HeartView;
-import per.goweii.wanandroid.R;
 
 /**
  * @author CuiZhen
@@ -245,8 +244,8 @@ public class WebContainer extends FrameLayout {
         HeartView heartView = new HeartView(getContext());
         heartView.setCenter(-0.5f, -0.5f);
         heartView.setRadiusPercent(0.6F);
-        heartView.setColor(ThemeResources.themeColor(getContext(), R.attr.colorHeartCenter));
-        heartView.setEdgeColor(ThemeResources.themeColor(getContext(), R.attr.colorHeartOuter));
+        heartView.setColor(ThemeResources.themeColor(getContext(), com.google.android.material.R.attr.colorTertiary));
+        heartView.setEdgeColor(ThemeResources.themeColor(getContext(), androidx.appcompat.R.attr.colorError));
         heartView.setStrokeWidthDp(0);
         int size = (int) (getWidth() * 0.27F);
         heartView.setLayoutParams(new LayoutParams(size, size));

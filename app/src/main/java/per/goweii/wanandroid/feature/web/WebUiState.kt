@@ -26,6 +26,15 @@ data class WebPageIdentity(
 )
 
 /**
+ * 网页主文档加载错误或 HTTP 4xx/5xx 错误快照（用于展示 M3 错误覆盖层）。
+ */
+data class WebPageErrorState(
+    val statusCode: Int? = null,
+    val description: String = "",
+    val url: String = "",
+)
+
+/**
  * 原网页浏览页 UI 状态快照。
  *
  * @property currentUrl 当前 WebView 实际承载的页面地址（仅在真正开始导航后更新）。
@@ -38,9 +47,11 @@ data class WebUiState(
     val collected: Boolean = false,
     val readLater: Boolean = false,
     val isLoading: Boolean = false,
+    val loadProgress: Int = 0,
     val canGoBack: Boolean = false,
     val canGoForward: Boolean = false,
     val isCollectInFlight: Boolean = false,
+    val errorState: WebPageErrorState? = null,
 )
 
 /**

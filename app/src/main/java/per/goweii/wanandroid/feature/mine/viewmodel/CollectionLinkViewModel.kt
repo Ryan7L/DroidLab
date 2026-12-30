@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.feature.mine.viewmodel
 
+import kotlinx.coroutines.job
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -11,7 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.job
 import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.data.repository.CollectionRepository
 import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel

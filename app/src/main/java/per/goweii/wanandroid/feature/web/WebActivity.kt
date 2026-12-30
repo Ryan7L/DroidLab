@@ -5,54 +5,56 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.view.animation.DecelerateInterpolator
+import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.net.toUri
-import androidx.core.view.isVisible
 import com.crayon.web.browser.WebDownloadRequest
 import com.crayon.web.browser.WebNavigationDecision
 import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebPageHost
 import com.crayon.web.browser.WebPageLifecycle
 import com.crayon.web.browser.WebViewConfig
+import com.crayon.web.reader.ReaderImageItem
 import com.crayon.web.util.ContentUtils
 import org.json.JSONArray
 import org.json.JSONObject
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
-import per.goweii.wanandroid.domain.passcode.PasscodeType
+import per.goweii.wanandroid.core.auth.LoginGate
+import per.goweii.wanandroid.core.config.GuideStore
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.router.Router
+import per.goweii.wanandroid.core.tts.TtsManager
+import per.goweii.wanandroid.core.tts.TtsSource
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
+import per.goweii.wanandroid.core.ext.setOnDebouncedClickListener
+import per.goweii.wanandroid.core.ext.copyText
+import per.goweii.wanandroid.core.ext.openBrowser
 import per.goweii.wanandroid.core.web.policy.UrlIdentity
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.policy.WanNavigationPolicy
 import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.tts.TtsManager
-import per.goweii.wanandroid.core.tts.TtsSource
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.copyText
-import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.util.openBrowser
-import per.goweii.wanandroid.core.util.listener.OnClickListener2
 import per.goweii.wanandroid.databinding.ActivityWebBinding
-import per.goweii.wanandroid.feature.web.delegate.WebAddressBarDelegate
+import per.goweii.wanandroid.domain.passcode.PasscodeType
 import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
 import per.goweii.wanandroid.feature.main.dialog.ArticleShareDialog
 import per.goweii.wanandroid.feature.main.dialog.WebGuideDialog
 import per.goweii.wanandroid.feature.main.dialog.WebMenuDialog
-import per.goweii.wanandroid.feature.main.dialog.WebQuickDialog
 import per.goweii.wanandroid.feature.reader.ReaderActivity
-import per.goweii.wanandroid.core.config.GuideSPUtils
-import per.goweii.wanandroid.core.auth.UserUtils
+import per.goweii.wanandroid.feature.reader.preview.ImagePreviewActivity
+import per.goweii.wanandroid.feature.web.delegate.WebAddressBarDelegate
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.motion.UiMotion
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.widget.CollectView
 
 /**
- * 原网页浏览页：
- * - 完整保留老版 DroidLab UI 外壳（[ActivityWebBinding] + 顶部地址/收藏栏 + 底部三键与菜单弹窗）；
- * - 业务状态收敛至 [WebViewModel]（按 URL 响应式订阅共享收藏仓库与 Room 稍后读流，消除异步竞态）；
- * - 底层 WebView 引擎使用 `:web-core` [WebPageHost] + [WanNavigationPolicy] + [WanCookieBridge]。
+ * 原网页浏览页（M3 浏览器外壳 + `:web-core` 引擎）：
+ * - 顶栏提供返回、双行标题/域名、更多菜单、可编辑 HTTPS 地址胶囊及贴底加载进度条；
+ * - 中部全宽无边框展示 WebView，底栏为贴底 5 键操作栏（后退 / 前进 / 收藏 / 复制玩口令 / 外部浏览器）；
+ * - 业务状态收敛至 [WebViewModel]，底层 WebView 引擎使用 `:web-core` [WebPageHost]。
  */
 class WebActivity :
     BaseBindingActivity<ActivityWebBinding>(ActivityWebBinding::inflate) {
@@ -69,8 +71,8 @@ class WebActivity :
 
     private var initialUrl: String = ""
     private var openedFromReader: Boolean = false
+    private val motion by lazy { UiMotion(this) }
     private var scrollTopAnimator: ObjectAnimator? = null
-    private var webQuickDialog: WebQuickDialog? = null
     private var webGuideDialog: WebGuideDialog? = null
 
     override fun applyInsets() {
@@ -83,10 +85,8 @@ class WebActivity :
             activeUrl = ::activeUrl,
             activeTitle = ::activeTitle,
             onSubmit = ::loadFromAddressBar,
-            onQuickDialogShow = ::showQuickDialog,
-            onQuickDialogDismiss = ::dismissQuickDialog,
         )
-        cvCollect = binding.ab.cvCollect
+        cvCollect = binding.cvCollect
 
         parseIntentAndInitViewModel()
         setupPageHost()
@@ -96,12 +96,13 @@ class WebActivity :
 
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
-            setTopLoadingVisible(state.isLoading)
+            renderLoadingProgress(state.isLoading, state.loadProgress)
             if (cvCollect.isChecked != state.collected) {
                 cvCollect.setChecked(state.collected, false)
             }
             addressBar.renderHistory(state.canGoBack, state.canGoForward)
             addressBar.renderFromState(state.currentTitle, state.currentUrl)
+            renderErrorState(state.errorState)
         }
 
         collectWhenStarted(viewModel.uiEvents) { event ->
@@ -126,10 +127,15 @@ class WebActivity :
         pageHost.loadUrl(initialUrl)
     }
 
+    override fun onStop() {
+        addressBar.settle()
+        scrollTopAnimator?.cancel()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         scrollTopAnimator?.cancel()
         scrollTopAnimator = null
-        dismissQuickDialog()
         webGuideDialog?.dismissAllowingStateLoss()
         webGuideDialog = null
         super.onDestroy()
@@ -205,16 +211,17 @@ class WebActivity :
         }
 
         override fun onPageError(errorCode: Int, description: String, url: String) {
-            viewModel.onLoadInterrupted()
-            if (description.isNotBlank()) {
-                ToastMaker.showShort(description)
-            }
+            viewModel.onPageLoadError(description, url)
+        }
+
+        override fun onHttpError(statusCode: Int, reasonPhrase: String, url: String) {
+            viewModel.onHttpError(statusCode, reasonPhrase, url)
         }
 
         override fun onNavigationBlocked(url: String) {
             viewModel.onNavigationBlocked(url)
             if (!addressBar.editor.hasFocus()) {
-                addressBar.updateAddressBarText(hasFocus = false)
+                addressBar.updateAddressBarText()
             }
             ToastMaker.showShort(getString(R.string.web_navigation_blocked))
         }
@@ -234,48 +241,76 @@ class WebActivity :
         override fun onTitleChanged(title: String) {
             viewModel.onTitleChanged(title)
         }
+
+        override fun onWebViewReady(webView: WebView) {
+            webView.setOnLongClickListener { view ->
+                val hitResult = (view as? WebView)?.hitTestResult ?: return@setOnLongClickListener false
+                val isImage = hitResult.type == WebView.HitTestResult.IMAGE_TYPE ||
+                    hitResult.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                val imageUrl = hitResult.extra?.trim().orEmpty()
+                if (isImage && ContentUtils.isHttpOrHttps(imageUrl)) {
+                    val intent = ImagePreviewActivity.createIntent(
+                        context = this@WebActivity,
+                        images = listOf(ReaderImageItem(url = imageUrl)),
+                        initialIndex = 0,
+                        articleTitle = activeTitle(),
+                    )
+                    val options = ActivityOptionsCompat.makeCustomAnimation(this@WebActivity, 0, 0)
+                    startActivity(intent, options.toBundle())
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+
+        override fun onWebViewReleasing(webView: WebView) {
+            scrollTopAnimator?.cancel()
+            webView.setOnLongClickListener(null)
+        }
     }
 
     private fun setupControls() {
-        addressBar.setForwardEnabled(false)
+        addressBar.renderHistory(canGoBack = false, canGoForward = false)
 
-        binding.ivMenu.setOnClickListener(object : OnClickListener2() {
-            override fun onClick2(v: View) {
-                showMenuDialog()
-            }
-        })
-        binding.ivBack.setOnClickListener(object : OnClickListener2() {
-            override fun onClick2(v: View) {
-                viewModel.onUserNavigationRequested(NavigationSource.HISTORY)
-                if (!pageHost.handleBackPressed()) {
-                    finish()
-                }
-            }
-        })
-        binding.ivForward.setOnClickListener(object : OnClickListener2() {
-            override fun onClick2(v: View) {
-                viewModel.onUserNavigationRequested(NavigationSource.HISTORY)
-                pageHost.goForward()
-            }
-        })
+        binding.ivTopBack.setOnDebouncedClickListener {
+            finish()
+        }
+        binding.ivMenu.setOnDebouncedClickListener {
+            showMenuDialog()
+        }
+        binding.ivBack.setOnDebouncedClickListener {
+            viewModel.onUserNavigationRequested(NavigationSource.HISTORY)
+            pageHost.handleBackPressed()
+        }
+        binding.ivForward.setOnDebouncedClickListener {
+            viewModel.onUserNavigationRequested(NavigationSource.HISTORY)
+            pageHost.goForward()
+        }
+        binding.ivCopyPwd.setOnDebouncedClickListener {
+            copyWanPasscode()
+        }
+        binding.ivBrowser.setOnDebouncedClickListener {
+            openExternally(activeUrl())
+        }
+        binding.ivRefresh.setOnDebouncedClickListener {
+            addressBar.animateRefreshSpin()
+            viewModel.onUserNavigationRequested(NavigationSource.RELOAD)
+            pageHost.reload()
+        }
         binding.wc.setOnTouchDownListener {
             scrollTopAnimator?.cancel()
             addressBar.editor.clearFocus()
         }
         binding.wc.setOnDoubleClickListener { _, _ ->
-            if (UserUtils.getInstance().doIfLogin(this)) {
+            if (LoginGate.requireLogin(this)) {
                 viewModel.collectCurrentPage()
             }
         }
-        binding.ab.ivReader.setOnClickListener(object : OnClickListener2() {
-            override fun onClick2(v: View) {
-                openReaderMode()
-            }
-        })
-        binding.ab.ivInto.setOnClickListener { loadFromAddressBar() }
+        binding.ivInto.setOnClickListener { loadFromAddressBar() }
         addressBar.bindInputs()
         cvCollect.setOnClickListener(CollectView.OnClickListener { view ->
-            if (!UserUtils.getInstance().doIfLogin(this)) {
+            if (!LoginGate.requireLogin(this)) {
                 cvCollect.setChecked(viewModel.uiState.value.collected, false)
                 return@OnClickListener
             }
@@ -322,48 +357,37 @@ class WebActivity :
         pageHost.webView?.title?.takeIf { it.isNotBlank() }
             ?: viewModel.uiState.value.currentTitle.ifBlank { activeUrl() }
 
-    private fun setTopLoadingVisible(visible: Boolean) {
-        binding.loadingBar.root.isVisible = visible
+    private fun renderLoadingProgress(visible: Boolean, progress: Int) {
+        binding.loadingBar.renderWebProgress(visible, progress)
     }
 
-    private fun showQuickDialog() {
-        if (webQuickDialog == null) {
-            webQuickDialog = WebQuickDialog(
-                binding.topBar,
-                object : WebQuickDialog.OnQuickClickListener {
-                    override fun onCopyLink() {
-                        copyText(activeUrl())
-                        ToastMaker.showShort(getString(R.string.copied))
-                    }
-
-                    override fun onBrowser() {
-                        openExternally(activeUrl())
-                    }
-
-                    override fun onWanPwd() {
-                        val content = getString(R.string.your_friend_shared_a_link_with_you)
-                        val key = appContainer.passcodeParser.format(PasscodeType.WEB_LINK, activeUrl())
-                        copyText(String.format(content, key))
-                        ToastMaker.showShort(getString(R.string.copied))
-                    }
-                },
-            ).apply {
-                setOnDismissListener {
-                    addressBar.editor.clearFocus()
-                }
-            }
+    private fun renderErrorState(error: WebPageErrorState?) {
+        if (error == null) {
+            WebErrorViewBinder.hide(binding.webErrorView)
+            return
         }
-        webQuickDialog?.show()
-    }
-
-    private fun dismissQuickDialog() {
-        webQuickDialog?.dismiss()
+        val targetUrl = error.url.ifBlank { activeUrl() }
+        WebErrorViewBinder.show(
+            binding = binding.webErrorView,
+            statusCode = error.statusCode,
+            description = error.description,
+            url = targetUrl,
+            onRetry = {
+                viewModel.onUserNavigationRequested(NavigationSource.RELOAD)
+                if (pageHost.webView?.url.isNullOrBlank() && targetUrl.isNotBlank()) {
+                    pageHost.loadUrl(targetUrl)
+                } else {
+                    pageHost.reload()
+                }
+            },
+            onOpenBrowser = ::openExternally,
+        )
     }
 
     private fun showWebGuideDialogIfNeeded() {
-        if (GuideSPUtils.getInstance().isWebGuideShown || webGuideDialog != null) return
+        if (GuideStore.getInstance().isWebGuideShown || webGuideDialog != null) return
         webGuideDialog = WebGuideDialog.show(this) {
-            GuideSPUtils.getInstance().setWebGuideShown()
+            GuideStore.getInstance().setWebGuideShown()
             webGuideDialog = null
         }
     }
@@ -381,7 +405,7 @@ class WebActivity :
                 }
 
                 override fun onCollect() {
-                    if (UserUtils.getInstance().doIfLogin(this@WebActivity)) {
+                    if (LoginGate.requireLogin(this@WebActivity)) {
                         viewModel.toggleCollectCurrentPage()
                     }
                 }
@@ -390,8 +414,8 @@ class WebActivity :
                     viewModel.toggleReadLaterCurrentPage()
                 }
 
-                override fun onHome() {
-                    goHomePage()
+                override fun onCopyWanPwd() {
+                    copyWanPasscode()
                 }
 
                 override fun onRefresh() {
@@ -430,6 +454,13 @@ class WebActivity :
         )
     }
 
+    private fun copyWanPasscode() {
+        val content = getString(R.string.your_friend_shared_a_link_with_you)
+        val key = appContainer.passcodeParser.format(PasscodeType.WEB_LINK, activeUrl())
+        copyText(String.format(content, key))
+        ToastMaker.showShort(getString(R.string.copied))
+    }
+
     private fun openReaderMode() {
         val url = activeUrl()
         if (!ContentUtils.isHttpOrHttps(url)) {
@@ -452,36 +483,20 @@ class WebActivity :
         )
     }
 
-    private fun goHomePage() {
-        val webView = pageHost.webView ?: return
-        var step = 0
-        while (webView.canGoBackOrForward(step - 1)) step--
-        if (step < 0) {
-            viewModel.onUserNavigationRequested(NavigationSource.HISTORY)
-            webView.goBackOrForward(step)
-            return
-        }
-        if (initialUrl.isNotBlank() && !UrlIdentity.isSameLogicalUrl(activeUrl(), initialUrl)) {
-            viewModel.onUserNavigationRequested(NavigationSource.HISTORY)
-            pageHost.loadUrl(initialUrl)
-            return
-        }
-        smoothScrollToTop()
-        ToastMaker.showShort(getString(R.string.web_already_home))
-    }
-
     private fun smoothScrollToTop() {
         val webView = pageHost.webView ?: return
         scrollTopAnimator?.cancel()
-        webView.evaluateJavascript(JS_SMOOTH_SCROLL_TOP) { raw ->
-            if (isFinishing || isDestroyed) return@evaluateJavascript
-            if (raw != "\"js\"" && webView.scrollY > 0) {
-                val startY = webView.scrollY
-                scrollTopAnimator = ObjectAnimator.ofInt(webView, "scrollY", startY, 0).apply {
-                    duration = (startY / 3).coerceIn(260, 480).toLong()
-                    interpolator = DecelerateInterpolator(2f)
-                    start()
-                }
+        if (webView.scrollY == 0) {
+            // 内嵌滚动容器由网页持有，保留浏览器自身的手势中断。
+            val behavior = if (motion.enabled) "smooth" else "instant"
+            webView.evaluateJavascript(JS_SCROLL_CONTAINER.replace("__BEHAVIOR__", behavior), null)
+        } else if (!motion.enabled) {
+            webView.scrollTo(webView.scrollX, 0)
+        } else {
+            scrollTopAnimator = ObjectAnimator.ofInt(webView, "scrollY", webView.scrollY, 0).apply {
+                duration = motion.medium
+                interpolator = motion.standard
+                start()
             }
         }
     }
@@ -555,8 +570,18 @@ class WebActivity :
             "(function(){return document.documentElement?document.documentElement.outerHTML:'';})()"
         private const val JS_EXTRACT_SHARE_INFO =
             "(function(){var t=document.title||'';var d='';var m=document.querySelector('meta[name=description],meta[property=\"og:description\"]');if(m&&m.content)d=m.content;var cs=[];var imgs=document.images||[];for(var i=0;i<imgs.length&&cs.length<6;i++){var s=imgs[i].currentSrc||imgs[i].src;if(s&&s.indexOf('http')===0&&cs.indexOf(s)<0)cs.push(s);}return JSON.stringify({title:t,desc:d,covers:cs});})()"
-        private const val JS_SMOOTH_SCROLL_TOP =
-            "(function(){function ease(t){return 1-Math.pow(1-t,3);}function animEl(el){var s=el.scrollTop||0;if(s<=0)return false;if('scrollBehavior' in document.documentElement.style&&typeof el.scrollTo==='function'){try{el.scrollTo({top:0,behavior:'smooth'});return true;}catch(e){}}var t0=performance.now(),dur=Math.min(480,Math.max(240,s*0.25)),stop=false;function cancel(){stop=true;}window.addEventListener('touchstart',cancel,{once:true,passive:true});window.addEventListener('wheel',cancel,{once:true,passive:true});requestAnimationFrame(function step(now){if(stop)return;var p=Math.min(1,(now-t0)/dur);el.scrollTop=Math.round(s*(1-ease(p)));if(p<1)requestAnimationFrame(step);});return true;}var winY=window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;if(winY>0){if('scrollBehavior' in document.documentElement.style){try{window.scrollTo({top:0,behavior:'smooth'});return 'js';}catch(e){}}animEl(document.scrollingElement||document.documentElement);return 'js';}var nodes=document.querySelectorAll('*');for(var i=0;i<nodes.length;i++){var el=nodes[i];if(el.scrollTop>0&&el.scrollHeight>el.clientHeight+8){var st=getComputedStyle(el);if(st.overflowY==='auto'||st.overflowY==='scroll'){animEl(el);return 'js';}}}return 'none';})()"
+        private const val JS_SCROLL_CONTAINER = """
+            (function() {
+                const nodes = document.querySelectorAll('*');
+                for (const el of nodes) {
+                    if (el.scrollTop <= 0 || el.scrollHeight <= el.clientHeight + 8) continue;
+                    if (el !== document.scrollingElement && !/^(auto|scroll)$/.test(getComputedStyle(el).overflowY)) continue;
+                    try { el.scrollTo({top: 0, behavior: '__BEHAVIOR__'}); }
+                    catch (e) { el.scrollTop = 0; }
+                    break;
+                }
+            })()
+        """
 
         @JvmStatic
         fun start(

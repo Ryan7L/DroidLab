@@ -26,11 +26,8 @@ class WanDiscussionBridge(
 
     private var attachedWebView: WebView? = null
 
-    private val isSupported: Boolean
-        get() = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
-
     fun attach(webView: WebView): Boolean {
-        if (!isSupported) return false
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return false
         detach()
         attachedWebView = webView
         WebViewCompat.addWebMessageListener(
@@ -45,7 +42,7 @@ class WanDiscussionBridge(
     fun detach() {
         val webView = attachedWebView ?: return
         attachedWebView = null
-        if (isSupported) {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             try {
                 WebViewCompat.removeWebMessageListener(webView, JS_OBJECT_NAME)
             } catch (_: Exception) {

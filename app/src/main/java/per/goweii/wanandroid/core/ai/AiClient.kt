@@ -13,8 +13,8 @@ import okhttp3.Response
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
 import okhttp3.sse.EventSources
-import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.config.SettingStore
 import java.util.concurrent.TimeUnit
 
 /**
@@ -38,7 +38,7 @@ object AiClient {
 
     @JvmStatic
     fun stream(messages: List<AiMessage>): Flow<String> = callbackFlow {
-        val settings = SettingUtils.getInstance()
+        val settings = SettingStore.getInstance()
         val aiProvider = AiProvider.findProvider(settings.aiProvider)
             ?: AiProvider.providers.first()
         val aiModel = aiProvider.findModel(settings.aiModel)
@@ -63,7 +63,7 @@ object AiClient {
             .post(json.encodeToString(payload).toRequestBody(mediaType))
             .build()
 
-        LogUtils.d(TAG, "Url: ${request.url}")
+        AppLogger.d("Url: ${request.url}", TAG)
 
         val factory = EventSources.createFactory(client)
         val eventSource = factory.newEventSource(request, object : EventSourceListener() {
@@ -73,7 +73,7 @@ object AiClient {
                 type: String?,
                 data: String,
             ) {
-                LogUtils.d(TAG, "onEvent: id=$id, type=$type, data=$data")
+                AppLogger.d("onEvent: id=$id, type=$type, data=$data", TAG)
                 if (data == "[DONE]") {
                     close()
                     return
@@ -91,12 +91,12 @@ object AiClient {
             }
 
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
-                LogUtils.d(TAG, "onFailure: $t")
+                AppLogger.d("onFailure: $t", TAG)
                 close(t ?: Exception("SSE failure"))
             }
 
             override fun onClosed(eventSource: EventSource) {
-                LogUtils.d(TAG, "onClosed")
+                AppLogger.d("onClosed", TAG)
                 close()
             }
         })

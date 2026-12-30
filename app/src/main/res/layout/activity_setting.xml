@@ -2,535 +2,623 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_setting"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    tools:context=".feature.mine.activity.SettingActivity">
 
+    <!-- 1. 顶部导航栏（TopBarLayout 自动适配状态栏安全区 + 56dp M3 TopAppBar） -->
     <per.goweii.wanandroid.ui.widget.TopBarLayout
-        android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar"
-        app:navigateBack="true">
+        android:id="@+id/top_bar_setting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
 
-        <com.hjq.bar.TitleBar
-            android:id="@+id/abc"
-            style="@style/Widget.DroidLab.TitleBar.Back"
-            app:title="@string/settings" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="16dp">
 
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/setting_cd_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/tv_setting_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/setting_title"
+                android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                android:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
     </per.goweii.wanandroid.ui.widget.TopBarLayout>
 
-    <com.scwang.smart.refresh.layout.SmartRefreshLayout
+    <!-- 2. 可滚动分组设置项 -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nsv_setting"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?attr/colorPanel"
-        app:srlEnablePureScrollMode="true">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
-        <ScrollView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:overScrollMode="never"
-            android:scrollbars="none">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="28dp">
 
-            <LinearLayout
+            <!-- 分组一：外观与语言 -->
+            <TextView
+                style="@style/Widget.DroidLab.Setting.GroupLabel"
+                android:text="@string/setting_group_appearance" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.DroidLab.Setting.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- 界面语言 -->
+                    <LinearLayout
+                        android:id="@+id/ll_language"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_language_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_language_sub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_language"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            tools:text="跟随系统" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 主题模式 -->
+                    <LinearLayout
+                        android:id="@+id/ll_theme_mode"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_theme_mode_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_theme_mode_sub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_theme_mode"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            tools:text="跟随系统" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/divider_dynamic_color"
+                        style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 动态取色 Material You（Android 12+ 可用） -->
+                    <LinearLayout
+                        android:id="@+id/ll_dynamic_color"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_dynamic_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_dynamic_sub" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/sc_dynamic_color"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+
+                    <!-- 动态取色实时色板预览条（仅开启 Material You 时显示当前系统壁纸真实取色） -->
+                    <LinearLayout
+                        android:id="@+id/ll_dynamic_palette"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/setting_dynamic_palette_label"
+                            android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <View
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_setting_tonal_dot"
+                            android:backgroundTint="?attr/colorPrimary" />
+
+                        <View
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_setting_tonal_dot"
+                            android:backgroundTint="?attr/colorPrimaryContainer" />
+
+                        <View
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_setting_tonal_dot"
+                            android:backgroundTint="?attr/colorSecondaryContainer" />
+
+                        <View
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:background="@drawable/bg_setting_tonal_dot"
+                            android:backgroundTint="?attr/colorTertiaryContainer" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 主题皮肤 -->
+                    <LinearLayout
+                        android:id="@+id/ll_skin"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_skin_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_skin_sub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_skin"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            tools:text="玩蓝" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 分组二：首页与阅读偏好 -->
+            <TextView
+                style="@style/Widget.DroidLab.Setting.GroupLabel"
+                android:layout_marginTop="14dp"
+                android:text="@string/setting_group_reading_pref" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.DroidLab.Setting.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- 书签与稍后阅读提醒 -->
+                    <LinearLayout
+                        android:id="@+id/ll_read_later_notification"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_read_later_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_read_later_sub" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/sc_show_read_later_notification"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 显示问答 Tab -->
+                    <LinearLayout
+                        android:id="@+id/ll_show_qa"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_show_qa_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_show_qa_sub" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/sc_show_qa"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 显示首页轮播图 -->
+                    <LinearLayout
+                        android:id="@+id/ll_show_banner"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_show_banner_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_show_banner_sub" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/sc_show_banner"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 列表显示置顶文章 -->
+                    <LinearLayout
+                        android:id="@+id/ll_show_top"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_show_top_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_show_top_sub" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/sc_show_top"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 分组三：高级与存储 -->
+            <TextView
+                style="@style/Widget.DroidLab.Setting.GroupLabel"
+                android:layout_marginTop="14dp"
+                android:text="@string/setting_group_advanced_storage" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.DroidLab.Setting.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- 网页域名拦截 -->
+                    <LinearLayout
+                        android:id="@+id/rl_intercept_host"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_intercept_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_intercept_sub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_intercept_host"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            tools:text="不拦截" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- AI 设置 -->
+                    <LinearLayout
+                        android:id="@+id/ll_ai"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_ai_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_ai_sub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_ai"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            tools:text="未开启" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 清除本地缓存 -->
+                    <LinearLayout
+                        android:id="@+id/ll_cache"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_cache_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_cache_sub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_cache"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            tools:text="12.4 MB" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 分组四：关于与协议 -->
+            <TextView
+                style="@style/Widget.DroidLab.Setting.GroupLabel"
+                android:layout_marginTop="14dp"
+                android:text="@string/setting_group_about" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.DroidLab.Setting.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- 关于我们 -->
+                    <LinearLayout
+                        android:id="@+id/ll_about"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_about_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_about_sub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_curr_version"
+                            style="@style/Widget.DroidLab.Setting.RowValue"
+                            tools:text="v2.0.0" />
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+
+                    <View style="@style/Widget.DroidLab.Setting.Divider" />
+
+                    <!-- 隐私政策 -->
+                    <LinearLayout
+                        android:id="@+id/ll_privacy_policy"
+                        style="@style/Widget.DroidLab.Setting.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowTitle"
+                                android:text="@string/setting_privacy_title" />
+
+                            <TextView
+                                style="@style/Widget.DroidLab.Setting.RowSubtitle"
+                                android:text="@string/setting_privacy_sub" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/Widget.DroidLab.Setting.RowChevron"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 退出当前账号 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ll_logout"
+                android:stateListAnimator="@animator/press"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:id="@+id/ll_language"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/language"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_language"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
-                        tools:text="@string/follow_the_system" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_theme_mode"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/theme_mode"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_theme_mode"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
-                        tools:text="@string/follow_the_system" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_skin"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/skin"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_skin"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
-                        tools:text="@string/skin_default" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </LinearLayout>
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:paddingStart="16dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_show_read_later_notification_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/bookmark_reminders"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_show_read_later_notification_desc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/tv_show_read_later_notification_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginEnd="32dp"
-                        android:layout_toStartOf="@+id/sc_show_read_later_notification"
-                        android:text="@string/bookmark_reminders_desc"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/sc_show_read_later_notification"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true" />
-
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:paddingStart="16dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_show_qa_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/show_qa_tab"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_show_qa_desc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/tv_show_qa_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginEnd="32dp"
-                        android:layout_toStartOf="@+id/sc_show_qa"
-                        android:text="@string/show_qa_tab_desc"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/sc_show_qa"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true" />
-
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:paddingStart="16dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_show_banner_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/show_carousel"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_show_banner_desc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/tv_show_banner_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginEnd="32dp"
-                        android:layout_toStartOf="@+id/sc_show_banner"
-                        android:text="@string/show_carousel_desc"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/sc_show_banner"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true" />
-
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:paddingStart="16dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_show_top_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/show_pinned"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_show_top_desc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/tv_show_top_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginEnd="32dp"
-                        android:layout_toStartOf="@+id/sc_show_top"
-                        android:text="@string/show_pinned_desc"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/sc_show_top"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true" />
-
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:id="@+id/rl_intercept_host"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_intercept_host_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/web_blocking"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_intercept_host_desc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_below="@+id/tv_intercept_host_title"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginEnd="32dp"
-                        android:layout_toStartOf="@+id/tv_intercept_host"
-                        android:text="@string/long_press_to_customize_the_block_list"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption" />
-
-                    <TextView
-                        android:id="@+id/tv_intercept_host"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:layout_marginEnd="5dp"
-                        android:layout_toStartOf="@+id/iv_intercept_host_next"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
-                        tools:text="@string/do_not_intercept" />
-
-                    <ImageView
-                        android:id="@+id/iv_intercept_host_next"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </RelativeLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_ai"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/ai_settings"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_ai"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
-                        tools:text="@string/disabled" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_cache"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/clear_the_cache"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_cache"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
-                        tools:text="100MB" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_about"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/about_us"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <TextView
-                        android:id="@+id/tv_curr_version"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textAppearance="@style/TextAppearance.DroidLab.Caption"
-                        tools:text="1.0.0" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_privacy_policy"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/privacy_policy"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_enter"
-                        android:tint="?attr/colorIconTertiary"
-                        tools:ignore="UseAppTint" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_logout"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_press_color_surface"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_weight="1"
-                        android:singleLine="true"
-                        android:text="@string/sign_out"
-                        android:textAppearance="@style/TextAppearance.DroidLab.Body" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </ScrollView>
-
-    </com.scwang.smart.refresh.layout.SmartRefreshLayout>
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:text="@string/setting_btn_logout"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+                android:textColor="?attr/colorError"
+                android:textStyle="bold"
+                app:backgroundTint="?attr/colorSurfaceContainerLowest"
+                app:cornerRadius="24dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

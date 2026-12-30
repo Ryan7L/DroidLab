@@ -1,20 +1,23 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
+import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
 import android.content.Context
+import per.goweii.wanandroid.databinding.ItemReadLaterBinding
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.net.toUri
 import androidx.core.text.HtmlCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
-import per.goweii.wanandroid.databinding.RvItemReadListBinding
+import per.goweii.wanandroid.databinding.ItemReadRecordBinding
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.ui.widget.NestedSwipeLayout
 import per.goweii.wanandroid.ui.widget.SwipeGroup
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 internal object ReadRecordDiffCallback : DiffUtil.ItemCallback<ReadRecordModel>() {
     override fun areItemsTheSame(oldItem: ReadRecordModel, newItem: ReadRecordModel): Boolean =
@@ -25,25 +28,17 @@ internal object ReadRecordDiffCallback : DiffUtil.ItemCallback<ReadRecordModel>(
 }
 
 /**
- * 阅读历史侧滑列表适配器（BRVAH 4 + ViewBinding + [SwipeGroup] 单开协调）。
+ * 阅读历史侧滑列表适配器（M3 设计对齐版：来源域名标签 + 再次打开胶囊 + 3 键侧滑协调）。
  */
 class ReadRecordAdapter(
     private val onOpenDetail: (ReadRecordModel) -> Unit,
     private val onCopyLink: (ReadRecordModel) -> Unit,
     private val onOpenBrowser: (ReadRecordModel) -> Unit,
     private val onDelete: (ReadRecordModel) -> Unit,
-) : BaseQuickAdapter<ReadRecordModel, ViewBindingViewHolder<RvItemReadListBinding>>(ReadRecordDiffCallback) {
+) : BaseQuickAdapter<ReadRecordModel, ViewBindingViewHolder<ItemReadRecordBinding>>(ReadRecordDiffCallback) {
 
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
     private val swipeGroup = SwipeGroup()
-
-    private val scrollListener = object : RecyclerView.OnScrollListener() {
-        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-            if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-                closeAll()
-            }
-        }
-    }
 
     fun closeAll(exclude: NestedSwipeLayout? = null) {
         swipeGroup.closeAll(except = exclude, smooth = true)
@@ -51,12 +46,11 @@ class ReadRecordAdapter(
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
-        recyclerView.addOnScrollListener(scrollListener)
+        swipeGroup.attachToRecyclerView(recyclerView)
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        recyclerView.removeOnScrollListener(scrollListener)
-        swipeGroup.closeAll(smooth = false)
+        swipeGroup.detachFromRecyclerView(recyclerView)
         super.onDetachedFromRecyclerView(recyclerView)
     }
 
@@ -64,14 +58,14 @@ class ReadRecordAdapter(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemReadListBinding> {
-        val binding = RvItemReadListBinding.inflate(LayoutInflater.from(context), parent, false)
+    ): ViewBindingViewHolder<ItemReadRecordBinding> {
+        val binding = ItemReadRecordBinding.inflate(LayoutInflater.from(context), parent, false)
         binding.sl.swipeGroup = swipeGroup
         return ViewBindingViewHolder(binding)
     }
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemReadListBinding>,
+        holder: ViewBindingViewHolder<ItemReadRecordBinding>,
         position: Int,
         item: ReadRecordModel?,
     ) {
@@ -84,10 +78,20 @@ class ReadRecordAdapter(
             HtmlCompat.fromHtml(item.title, HtmlCompat.FROM_HTML_MODE_LEGACY)
         }
         b.tvTime.text = dateFormat.format(Date(item.lastTime))
-        b.rlTop.setOnClickListener {
+
+        val host = runCatching { item.link.toUri().host }
+            .getOrNull()
+            ?.removePrefix("www.")
+            .orEmpty()
+        b.tvHost.isVisible = host.isNotBlank()
+        b.tvHost.text = host
+
+        val openAction: (android.view.View) -> Unit = {
             closeAll()
             onOpenDetail(item)
         }
+        b.rlTop.setOnClickListener(openAction)
+        b.btnReopen.setOnClickListener(openAction)
         b.tvCopy.setOnClickListener {
             closeAll()
             onCopyLink(item)

@@ -1,19 +1,21 @@
 package per.goweii.wanandroid.ui.dialog
 
+import androidx.core.os.bundleOf
+import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import androidx.annotation.StringRes
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
-import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.util.listener.SimpleCallback
-import per.goweii.wanandroid.databinding.BasicUiDialogTipBinding
+import per.goweii.wanandroid.core.ext.showSafely
+import per.goweii.wanandroid.databinding.DialogTipBinding
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 
 /**
- * 通用居中提示确认弹窗（底层基于 [TipDialogFragment] + Edge-to-Edge 透明居中容器）。
+ * 通用居中提示确认弹窗（M3 28dp 圆角对话框 + TextButton / Filled Pill 按钮）。
  */
 class TipDialog private constructor(
     private val context: Context,
@@ -25,9 +27,9 @@ class TipDialog private constructor(
     private var msgCenter: Boolean = true
     private var singleBtnYes: Boolean = false
     private var cancelable: Boolean = true
-    private var callbackYes: SimpleCallback<Void?>? = null
-    private var callbackNo: SimpleCallback<Void?>? = null
-    private var onDismissListener: SimpleCallback<Void?>? = null
+    private var callbackYes: (() -> Unit)? = null
+    private var callbackNo: (() -> Unit)? = null
+    private var onDismissListener: (() -> Unit)? = null
     private var fragment: TipDialogFragment? = null
 
     fun yesText(yesText: CharSequence?): TipDialog = apply { this.yesText = yesText }
@@ -52,11 +54,11 @@ class TipDialog private constructor(
 
     fun msgCenter(msgCenter: Boolean): TipDialog = apply { this.msgCenter = msgCenter }
 
-    fun onYes(callback: SimpleCallback<Void?>?): TipDialog = apply { callbackYes = callback }
+    fun onYes(callback: (() -> Unit)?): TipDialog = apply { callbackYes = callback }
 
-    fun onNo(callback: SimpleCallback<Void?>?): TipDialog = apply { callbackNo = callback }
+    fun onNo(callback: (() -> Unit)?): TipDialog = apply { callbackNo = callback }
 
-    fun onDismissListener(onDismissListener: SimpleCallback<Void?>?): TipDialog = apply {
+    fun onDismissListener(onDismissListener: (() -> Unit)?): TipDialog = apply {
         this.onDismissListener = onDismissListener
     }
 
@@ -67,15 +69,15 @@ class TipDialog private constructor(
 
     fun show() {
         val dialog = TipDialogFragment().apply {
-            arguments = Bundle().apply {
-                putCharSequence(ARG_TITLE, title)
-                putCharSequence(ARG_MSG, msg)
-                putCharSequence(ARG_YES_TEXT, yesText)
-                putCharSequence(ARG_NO_TEXT, noText)
-                putBoolean(ARG_MSG_CENTER, msgCenter)
-                putBoolean(ARG_SINGLE_YES, singleBtnYes)
-                putBoolean(ARG_CANCELABLE, cancelable)
-            }
+            arguments = bundleOf(
+                ARG_TITLE to title,
+                ARG_MSG to msg,
+                ARG_YES_TEXT to yesText,
+                ARG_NO_TEXT to noText,
+                ARG_MSG_CENTER to msgCenter,
+                ARG_SINGLE_YES to singleBtnYes,
+                ARG_CANCELABLE to cancelable,
+            )
             this.callbackYes = this@TipDialog.callbackYes
             this.callbackNo = this@TipDialog.callbackNo
             this.onDismissListener = this@TipDialog.onDismissListener
@@ -85,13 +87,13 @@ class TipDialog private constructor(
     }
 
     class TipDialogFragment :
-        BaseBindingDialogFragment<BasicUiDialogTipBinding>(BasicUiDialogTipBinding::inflate) {
+        BaseBindingDialogFragment<DialogTipBinding>(DialogTipBinding::inflate) {
 
-        override val centerInWindow: Boolean = true
+            override val centerInWindow: Boolean = true
 
-        internal var callbackYes: SimpleCallback<Void?>? = null
-        internal var callbackNo: SimpleCallback<Void?>? = null
-        internal var onDismissListener: SimpleCallback<Void?>? = null
+        internal var callbackYes: (() -> Unit)? = null
+        internal var callbackNo: (() -> Unit)? = null
+        internal var onDismissListener: (() -> Unit)? = null
         private var dismissNotified: Boolean = false
 
         override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,32 +116,31 @@ class TipDialog private constructor(
             val singleBtnYes = args.getBoolean(ARG_SINGLE_YES, false)
 
             if (singleBtnYes) {
-                binding.basicUiTvDialogTipNo.visibility = View.GONE
-                binding.basicUiVDialogTipLine.visibility = View.GONE
+                binding.tvDialogTipNo.isGone = true
             } else {
-                binding.basicUiTvDialogTipNo.visibility = View.VISIBLE
-                binding.basicUiVDialogTipLine.visibility = View.VISIBLE
-                binding.basicUiTvDialogTipNo.text = noText ?: getString(R.string.dialog_btn_no)
+                binding.tvDialogTipNo.isVisible = true
+                binding.tvDialogTipNo.text = noText ?: getString(R.string.dialog_btn_no)
             }
-            binding.basicUiTvDialogTipYes.text = yesText ?: getString(R.string.dialog_btn_yes)
+            binding.tvDialogTipYes.text = yesText ?: getString(R.string.dialog_btn_yes)
 
             if (title == null) {
-                binding.basicUiTvDialogTipTitle.visibility = View.GONE
+                binding.tvDialogTipTitle.isGone = true
             } else {
-                binding.basicUiTvDialogTipTitle.visibility = View.VISIBLE
-                binding.basicUiTvDialogTipTitle.text = title
+                binding.tvDialogTipTitle.isVisible = true
+                binding.tvDialogTipTitle.text = title
             }
 
-            binding.basicUiTvDialogTipContent.gravity = if (msgCenter) Gravity.CENTER else Gravity.START
-            binding.basicUiTvDialogTipContent.text = msg
+            binding.tvDialogTipContent.gravity =
+                if (msgCenter && title == null) Gravity.CENTER else Gravity.START
+            binding.tvDialogTipContent.text = msg
 
-            binding.basicUiTvDialogTipYes.setOnClickListener {
+            binding.tvDialogTipYes.setOnClickListener {
                 dismissAllowingStateLoss()
-                callbackYes?.onResult(null)
+                callbackYes?.invoke()
             }
-            binding.basicUiTvDialogTipNo.setOnClickListener {
+            binding.tvDialogTipNo.setOnClickListener {
                 dismissAllowingStateLoss()
-                callbackNo?.onResult(null)
+                callbackNo?.invoke()
             }
         }
 
@@ -147,7 +148,7 @@ class TipDialog private constructor(
             super.onDismiss(dialog)
             if (!dismissNotified) {
                 dismissNotified = true
-                onDismissListener?.onResult(null)
+                onDismissListener?.invoke()
             }
         }
     }

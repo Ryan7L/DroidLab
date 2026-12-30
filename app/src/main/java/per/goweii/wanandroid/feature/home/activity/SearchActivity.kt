@@ -1,34 +1,36 @@
 package per.goweii.wanandroid.feature.home.activity
 
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
+import android.view.View
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.isInvisible
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.util.EditTextUtils
-import per.goweii.wanandroid.core.util.InputMethodUtils
+import per.goweii.wanandroid.core.ext.setTextWithSelection
+import per.goweii.wanandroid.core.ext.hideSoftInput
 import per.goweii.wanandroid.databinding.ActivitySearchBinding
 import per.goweii.wanandroid.feature.home.fragment.SearchHistoryFragment
 import per.goweii.wanandroid.feature.home.fragment.SearchResultFragment
 import per.goweii.wanandroid.feature.home.viewmodel.SearchCommand
 import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
-import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.ui.motion.MotionFraction
+import per.goweii.wanandroid.ui.motion.UiMotion
 
 /**
- * 文章搜索容器页（Kotlin + MVVM + OnBackPressedDispatcher，完整保留原版搜索顶栏与历史/结果切换交互）。
+ * 文章搜索容器页（M3 视觉重构版：全胶囊 SearchBar + 热门/历史流式标签 + 共享 M3 文章结果页）。
  */
 class SearchActivity :
     BaseBindingActivity<ActivitySearchBinding>(ActivitySearchBinding::inflate) {
@@ -37,7 +39,7 @@ class SearchActivity :
         viewModelFactory {
             SearchViewModel(
                 searchRepository = appContainer.searchRepository,
-                maxHistoryCountProvider = { SettingUtils.getInstance().searchHistoryMaxCount },
+                maxHistoryCountProvider = { SettingStore.getInstance().searchHistoryMaxCount },
             )
         }
     }
@@ -47,6 +49,14 @@ class SearchActivity :
     private lateinit var etSearch: EditText
     private lateinit var aivClear: ImageView
 
+    private val motion by lazy { UiMotion(this) }
+    private val clearProgress by lazy {
+        MotionFraction(motion, 0f) { p ->
+            aivClear.isInvisible = p == 0f
+            aivClear.alpha = 0.8f * p
+        }
+    }
+
     private var updatingInputInternally: Boolean = false
     private var showingResultInUi: Boolean = false
 
@@ -55,10 +65,10 @@ class SearchActivity :
     }
 
     override fun initView(savedInstanceState: Bundle?) {
-        val aivBack = binding.ab.aivBack
-        val aivSearch = binding.ab.aivSearch
-        aivClear = binding.ab.aivClear
-        etSearch = binding.ab.etSearch
+        val aivBack = binding.aivBack
+        val aivSearch = binding.aivSearch
+        aivClear = binding.aivClear
+        etSearch = binding.etSearch
 
         aivBack.setOnClickListener {
             if (searchViewModel.uiState.value.isShowingResult) {
@@ -72,7 +82,7 @@ class SearchActivity :
         }
         aivClear.setOnClickListener {
             etSearch.setText("")
-            InputMethodUtils.hide(etSearch)
+            etSearch.hideSoftInput()
             etSearch.clearFocus()
         }
 
@@ -81,7 +91,8 @@ class SearchActivity :
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val key = s?.toString().orEmpty()
-                aivClear.isInvisible = key.isEmpty()
+                aivClear.isEnabled = key.isNotEmpty()
+                clearProgress.moveTo(if (key.isEmpty()) 0f else 1f, animate = etSearch.isLaidOut)
                 if (!updatingInputInternally && key.isEmpty()) {
                     searchViewModel.clearQuery()
                 }
@@ -130,17 +141,16 @@ class SearchActivity :
         collectWhenStarted(searchViewModel.commands) { command ->
             when (command) {
                 is SearchCommand.ExecuteSearch -> {
-                    InputMethodUtils.hide(etSearch)
+                    etSearch.hideSoftInput()
                     etSearch.clearFocus()
                     if (etSearch.text.toString() != command.keyword) {
                         updatingInputInternally = true
                         try {
-                            EditTextUtils.setTextWithSelection(etSearch, command.keyword)
+                            etSearch.setTextWithSelection(command.keyword)
                         } finally {
                             updatingInputInternally = false
                         }
                     }
-                    aivClear.visibility = View.VISIBLE
                 }
 
                 SearchCommand.ClearResult -> Unit
@@ -148,8 +158,13 @@ class SearchActivity :
         }
     }
 
+    override fun onStop() {
+        clearProgress.finish()
+        super.onStop()
+    }
+
     private fun triggerSearch(rawKey: String) {
-        InputMethodUtils.hide(etSearch)
+        etSearch.hideSoftInput()
         etSearch.clearFocus()
         searchViewModel.submitSearch(rawKey)
     }
@@ -158,6 +173,9 @@ class SearchActivity :
         if (showingResultInUi == showResult) return
         showingResultInUi = showResult
         val tx = supportFragmentManager.beginTransaction()
+        if (motion.enabled && binding.fl.isLaidOut) {
+            tx.setCustomAnimations(R.animator.content_in, R.animator.content_out)
+        }
         if (showResult) {
             tx.hide(searchHistoryFragment).show(searchResultFragment)
         } else {

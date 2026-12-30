@@ -20,4 +20,5 @@ data class DeveloperInfoDto(
     val qqQrUrl: String = "",
     val wechatQrUrl: String = "",
     val alipayQrUrl: String = "",
+    val email: String = "",
 )

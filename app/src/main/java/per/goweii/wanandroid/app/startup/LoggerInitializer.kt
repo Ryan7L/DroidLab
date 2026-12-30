@@ -5,9 +5,9 @@ import android.content.Context
 import androidx.startup.Initializer
 import per.goweii.ponyo.crash.Crash
 import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
 import per.goweii.wanandroid.BuildConfig
-import per.goweii.wanandroid.core.util.Utils
 import per.goweii.wanandroid.feature.main.activity.CrashActivity
 
 /**
@@ -19,8 +19,8 @@ class LoggerInitializer : Initializer<Unit> {
 
     override fun create(context: Context) {
         val appContext = context.applicationContext
-        Utils.init(appContext)
         (appContext as? Application)?.let { application ->
+            AppManager.attach(application)
             Crash.initialize(application)
             Crash.setCrashActivity(CrashActivity::class.java)
         }

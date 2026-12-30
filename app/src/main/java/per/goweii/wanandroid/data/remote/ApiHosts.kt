@@ -15,9 +15,9 @@ object ApiHosts {
     const val POETRY_TOKEN_HEADER = "X-User-Token"
     const val POETRY_TOKEN_NAME = "poetry"
 
-    /** 每日热点新闻聚合第三方 API。 */
+    /** 每日热点新闻聚合第三方 API（Orz News）。 */
     const val TRENDING = "trending"
-    const val TRENDING_BASE_URL = "https://orz.ai/api/v1/"
+    const val TRENDING_BASE_URL = "https://news.orz.ai/api/v1/"
 
     /** 开发者远程静态 JSON 配置仓库（Gitee Raw）。 */
     const val DEVELOPER = "developer"

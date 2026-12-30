@@ -269,6 +269,9 @@
     }
     bindDiscussionRoot();
     restoreAnswerAnchor(savedAnswerId, savedOffsetPx, fallbackPercent);
+    if (typeof window.__readerSyncProgress === 'function') {
+      window.__readerSyncProgress(true);
+    }
     return true;
   };
 

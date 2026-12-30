@@ -1,6 +1,8 @@
 package per.goweii.wanandroid.feature.home.adapter
 
+import androidx.core.view.isVisible
 import android.content.Context
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,8 +11,7 @@ import android.view.animation.ScaleAnimation
 import androidx.core.view.isInvisible
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
-import per.goweii.wanandroid.databinding.RvItemSearchHistoryBinding
+import per.goweii.wanandroid.databinding.ItemSearchHistoryBinding
 
 internal object SearchHistoryDiffCallback : DiffUtil.ItemCallback<String>() {
     override fun areItemsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
@@ -20,13 +21,13 @@ internal object SearchHistoryDiffCallback : DiffUtil.ItemCallback<String>() {
 private object RemoveModePayload
 
 /**
- * 搜索历史流式标签适配器（BRVAH 4 + ViewBinding，完整保留原版长按切换删除模式及 300ms 缩放角标动效）。
+ * 搜索历史流式标签适配器（M3 描边芯片 + 长按切换删除模式与 300ms 缩放角标动效）。
  */
 class SearchHistoryAdapter(
     private val onItemClick: (String) -> Unit,
     private val onItemLongClick: () -> Unit,
     private val onRemoveClick: (String) -> Unit,
-) : BaseQuickAdapter<String, ViewBindingViewHolder<RvItemSearchHistoryBinding>>(SearchHistoryDiffCallback) {
+) : BaseQuickAdapter<String, ViewBindingViewHolder<ItemSearchHistoryBinding>>(SearchHistoryDiffCallback) {
 
     private var removeMode: Boolean = false
     private var animateRemoveModeTransition: Boolean = false
@@ -46,11 +47,13 @@ class SearchHistoryAdapter(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemSearchHistoryBinding> =
-        ViewBindingViewHolder(RvItemSearchHistoryBinding.inflate(LayoutInflater.from(context), parent, false))
+    ): ViewBindingViewHolder<ItemSearchHistoryBinding> =
+        ViewBindingViewHolder(
+            ItemSearchHistoryBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+        )
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemSearchHistoryBinding>,
+        holder: ViewBindingViewHolder<ItemSearchHistoryBinding>,
         position: Int,
         item: String?,
         payloads: List<Any>,
@@ -63,7 +66,7 @@ class SearchHistoryAdapter(
     }
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemSearchHistoryBinding>,
+        holder: ViewBindingViewHolder<ItemSearchHistoryBinding>,
         position: Int,
         item: String?,
     ) {
@@ -72,12 +75,12 @@ class SearchHistoryAdapter(
         b.tvKey.text = item
         bindRemoveBadge(holder, animate = animateRemoveModeTransition)
 
-        holder.itemView.setOnClickListener {
+        b.tvKey.setOnClickListener {
             if (!removeMode) {
                 onItemClick(item)
             }
         }
-        holder.itemView.setOnLongClickListener {
+        b.tvKey.setOnLongClickListener {
             onItemLongClick()
             true
         }
@@ -89,7 +92,7 @@ class SearchHistoryAdapter(
     }
 
     private fun bindRemoveBadge(
-        holder: ViewBindingViewHolder<RvItemSearchHistoryBinding>,
+        holder: ViewBindingViewHolder<ItemSearchHistoryBinding>,
         animate: Boolean,
     ) {
         val ivRemove = holder.binding.ivRemove
@@ -108,7 +111,7 @@ class SearchHistoryAdapter(
             duration = 300L
             setAnimationListener(object : Animation.AnimationListener {
                 override fun onAnimationStart(animation: Animation?) {
-                    if (removeMode) ivRemove.visibility = View.VISIBLE
+                    if (removeMode) ivRemove.isVisible = true
                 }
 
                 override fun onAnimationEnd(animation: Animation?) {

@@ -1,10 +1,11 @@
 package per.goweii.wanandroid.core.tts
 
+import androidx.core.os.bundleOf
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import per.goweii.wanandroid.core.log.LogUtils
-import per.goweii.wanandroid.core.util.Utils
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.app.runtime.AppManager
 import java.util.Locale
 import java.util.UUID
 
@@ -25,7 +26,7 @@ object TtsClient {
     private var currentSpeakId = -1
 
     init {
-        textToSpeech = TextToSpeech(Utils.getAppContext()) { status ->
+        textToSpeech = TextToSpeech(AppManager.app) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 textToSpeech.language = Locale.CHINESE
                 textToSpeech.setSpeechRate(1.0f)
@@ -38,7 +39,7 @@ object TtsClient {
                 val index = id?.toIntOrNull() ?: -1
                 currentSpeakId = index
                 val text = id?.let { textCache[it] }
-                LogUtils.d(TAG, "onStart: id=${id}, text=${text}")
+                AppLogger.d("onStart: id=${id}, text=${text}", TAG)
                 if (text != null) {
                     stateChangeListeners.forEach { it.onStart(id, text) }
                 }
@@ -47,7 +48,7 @@ object TtsClient {
             // 朗读正常结束
             override fun onDone(id: String?) {
                 val text = id?.let { textCache[it] }
-                LogUtils.d(TAG, "onDone: id=${id}, text=${text}")
+                AppLogger.d("onDone: id=${id}, text=${text}", TAG)
                 if (text != null) {
                     stateChangeListeners.forEach { it.onDone(id, text) }
                 }
@@ -63,7 +64,7 @@ object TtsClient {
             override fun onError(id: String?) {
                 val index = id?.toIntOrNull() ?: -1
                 val text = id?.let { textCache[it] }
-                LogUtils.d(TAG, "onError: id=${id}, text=${text}")
+                AppLogger.d("onError: id=${id}, text=${text}", TAG)
                 if (text != null) {
                     stateChangeListeners.forEach { it.onError(id, text) }
                 }
@@ -73,7 +74,7 @@ object TtsClient {
             override fun onError(id: String?, errorCode: Int) {
                 val index = id?.toIntOrNull() ?: -1
                 val text = id?.let { textCache[it] }
-                LogUtils.d(TAG, "onError: id=${id}, text=${text}")
+                AppLogger.d("onError: id=${id}, text=${text}", TAG)
                 if (text != null) {
                     stateChangeListeners.forEach { it.onError(id, text) }
                 }
@@ -131,9 +132,9 @@ object TtsClient {
     private fun speakNow(text: String, id: String?) {
         val id = id ?: UUID.randomUUID().toString()
         textCache[id] = text
-        val params = Bundle().apply {
-            putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
-        }
+        val params = bundleOf(
+                TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID to id,
+            )
         textToSpeech.speak(text, TextToSpeech.QUEUE_ADD, params, id)
     }
 

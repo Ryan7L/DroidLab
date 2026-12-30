@@ -4,17 +4,18 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.os.Build
+import androidx.core.graphics.createBitmap
 import coil3.size.Size
 import coil3.transform.Transformation
-import per.goweii.wanandroid.core.util.display.DisplayInfoUtils
+import per.goweii.wanandroid.app.runtime.AppManager
 import kotlin.math.min
 
 /**
  * Coil 3 超大图等比缩放到屏幕分辨率以内（避免大图绘制超纹理上限，并保证输出软件位图以供长按保存/识码）。
  */
 class CoilScaleDownTransformation(
-    private val maxWidth: Int = DisplayInfoUtils.getInstance().widthPixels,
-    private val maxHeight: Int = DisplayInfoUtils.getInstance().heightPixels,
+    private val maxWidth: Int = AppManager.app.resources.displayMetrics.widthPixels,
+    private val maxHeight: Int = AppManager.app.resources.displayMetrics.heightPixels,
 ) : Transformation() {
 
     override val cacheKey: String = "${CoilScaleDownTransformation::class.java.name}-${maxWidth}x$maxHeight"
@@ -40,7 +41,7 @@ class CoilScaleDownTransformation(
         } else {
             config
         }
-        val output = Bitmap.createBitmap(sw, sh, safeConfig)
+        val output = createBitmap(sw, sh, safeConfig)
         Canvas(output).drawBitmap(
             softwareInput,
             Rect(0, 0, softwareInput.width, softwareInput.height),

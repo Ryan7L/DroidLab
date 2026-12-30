@@ -5,7 +5,7 @@ import android.widget.FrameLayout
 import androidx.core.view.updateLayoutParams
 import androidx.viewpager2.widget.ViewPager2
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.config.SettingUtils
+import per.goweii.wanandroid.core.config.SettingStore
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
@@ -21,7 +21,7 @@ import per.goweii.wanandroid.ui.adapter.TabFragmentPagerAdapter
 import per.goweii.wanandroid.ui.base.BaseBindingFragment
 
 /**
- * 主界面底部导航容器 Fragment（首页 / 广场 / 问答 / 导航 / 我的，基于 [ViewPager2] + [TabFragmentPagerAdapter]）。
+ * 主界面 M3 胶囊底部导航容器 Fragment（首页 / 广场 / 问答 / 导航 / 我的，基于 [ViewPager2] + [TabFragmentPagerAdapter]）。
  */
 class MainFragment :
     BaseBindingFragment<FragmentMainBinding>(FragmentMainBinding::inflate) {
@@ -58,10 +58,16 @@ class MainFragment :
         updateStatusIcons()
     }
 
+    override fun onStop() {
+        tabFragmentPagerAdapter?.finishTabMotion()
+        super.onStop()
+    }
+
     override fun onDestroyView() {
         binding.vpTab.unregisterOnPageChangeCallback(tabPageChangeCallback)
         tabFragmentPagerAdapter?.release()
         tabFragmentPagerAdapter = null
+        binding.vpTab.adapter = null
         super.onDestroyView()
     }
 
@@ -83,8 +89,28 @@ class MainFragment :
 
     fun updateStatusIcons() {
         if (view == null) return
-        val home = childFragmentManager.fragments.filterIsInstance<HomeFragment>().firstOrNull()
-        val dark = if (binding.vpTab.currentItem == 0) home?.darkStatusIcons else null
+        val currentPosition = binding.vpTab.currentItem
+        val lastIndex = (tabFragmentPagerAdapter?.itemCount ?: 0) - 1
+        val naviIndex = lastIndex - 1
+        val qaIndex = if (qaPage != null) naviIndex - 1 else -1
+        val dark = when {
+            currentPosition == 0 ->
+                childFragmentManager.fragments.filterIsInstance<HomeFragment>().firstOrNull()?.darkStatusIcons
+
+            currentPosition == 1 ->
+                childFragmentManager.fragments.filterIsInstance<SquareFragment>().firstOrNull()?.darkStatusIcons
+
+            qaIndex >= 0 && currentPosition == qaIndex ->
+                childFragmentManager.fragments.filterIsInstance<QuestionFragment>().firstOrNull()?.darkStatusIcons
+
+            naviIndex >= 0 && currentPosition == naviIndex ->
+                childFragmentManager.fragments.filterIsInstance<KnowledgeNavigationFragment>().firstOrNull()?.darkStatusIcons
+
+            lastIndex >= 0 && currentPosition == lastIndex ->
+                childFragmentManager.fragments.filterIsInstance<MineFragment>().firstOrNull()?.darkStatusIcons
+
+            else -> null
+        }
         (activity as? MainActivity)?.updateMainStatusIcons(dark)
     }
 
@@ -114,25 +140,28 @@ class MainFragment :
         val home = homePage ?: TabFragmentPagerAdapter.Page(
             R.string.homepage,
             { HomeFragment.create() },
-            MainTabItem(getString(R.string.homepage), R.drawable.ic_bottom_bar_home, -1),
+            MainTabItem(getString(R.string.homepage), R.drawable.ic_nav_home, -1),
             MainTabAdapter(),
+            fadeThrough = true,
         ).also { homePage = it }
         pages += home
 
         val square = squarePage ?: TabFragmentPagerAdapter.Page(
             2,
-            { UserArticleFragment.create() },
-            MainTabItem(getString(R.string.square), R.drawable.ic_bottom_bar_square, -1),
+            { SquareFragment.create() },
+            MainTabItem(getString(R.string.square), R.drawable.ic_nav_square, -1),
             MainTabAdapter(),
+            fadeThrough = true,
         ).also { squarePage = it }
         pages += square
 
-        if (SettingUtils.getInstance().isShowQA) {
+        if (SettingStore.getInstance().isShowQA) {
             val qa = qaPage ?: TabFragmentPagerAdapter.Page(
                 3,
                 { QuestionFragment.create() },
-                MainTabItem(getString(R.string.qa), R.drawable.ic_bottom_bar_ques, -1),
+                MainTabItem(getString(R.string.qa), R.drawable.ic_nav_qa, -1),
                 MainTabAdapter(),
+                fadeThrough = true,
             ).also { qaPage = it }
             pages += qa
         } else {
@@ -142,16 +171,18 @@ class MainFragment :
         val navi = naviPage ?: TabFragmentPagerAdapter.Page(
             4,
             { KnowledgeNavigationFragment.create() },
-            MainTabItem(getString(R.string.navigation), R.drawable.ic_bottom_bar_navi, -1),
+            MainTabItem(getString(R.string.navigation), R.drawable.ic_nav_navi, -1),
             MainTabAdapter(),
+            fadeThrough = true,
         ).also { naviPage = it }
         pages += navi
 
         val mine = minePage ?: TabFragmentPagerAdapter.Page(
             5,
             { MineFragment.create() },
-            MainTabItem(getString(R.string.mine), R.drawable.ic_bottom_bar_mine, -1),
+            MainTabItem(getString(R.string.mine), R.drawable.ic_nav_mine, -1),
             MainTabAdapter(),
+            fadeThrough = true,
         ).also { minePage = it }
         pages += mine
 

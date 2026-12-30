@@ -1,6 +1,10 @@
 package per.goweii.wanandroid.feature.main.dialog
 
+import androidx.core.os.bundleOf
+import per.goweii.wanandroid.ui.toast.ToastMaker
+import per.goweii.wanandroid.R
 import android.content.Context
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Bundle
@@ -8,18 +12,20 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.annotation.LayoutRes
 import androidx.core.graphics.createBitmap
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.permission.PermissionUtils
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.util.shareBitmap
+import per.goweii.wanandroid.core.permission.PermissionHelper
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
+import per.goweii.wanandroid.core.util.shareBitmapAsync
 import per.goweii.wanandroid.databinding.DialogCardShareBinding
+import per.goweii.wanandroid.ui.motion.applyOverlayMotion
 
 /**
- * 卡片二维码分享全屏弹窗（[BaseBindingDialogFragment] + Edge-to-Edge 系统栏安全区避让）。
+ * 卡片二维码分享全屏弹窗（M3 视觉重构版：双胶囊底部操作栏 + 完整 Edge-to-Edge 避让）。
  */
 class CardShareDialog :
     BaseBindingDialogFragment<DialogCardShareBinding>(DialogCardShareBinding::inflate) {
@@ -34,6 +40,7 @@ class CardShareDialog :
     }
 
     override fun initView(savedInstanceState: Bundle?) {
+        applyOverlayMotion(savedInstanceState)
         val layoutId = arguments?.getInt(ARG_LAYOUT_ID, 0) ?: 0
         val binder = bindData
         if (layoutId == 0 || binder == null) {
@@ -48,8 +55,6 @@ class CardShareDialog :
         binding.dialogCardShareNsvCard.setOnClickListener(dismissListener)
         binding.dialogCardShareLlCard.setOnClickListener(dismissListener)
         binding.dialogCardShareLlBtn.setOnClickListener(dismissListener)
-        binding.dialogCardShareLlAlbum.setOnClickListener(dismissListener)
-        binding.dialogCardShareLlShare.setOnClickListener(dismissListener)
 
         binding.dialogCardShareIvAlbum.setOnClickListener {
             val bitmap = createCardBitmap()
@@ -66,7 +71,7 @@ class CardShareDialog :
             }
         }
 
-        val cardChild = LayoutInflater.from(requireContext())
+        val cardChild = LayoutInflater.from(binding.dialogCardShareLlCard.context)
             .inflate(layoutId, binding.dialogCardShareLlCard, false)
         cardChild.isClickable = true
         binding.dialogCardShareLlCard.removeAllViews()
@@ -82,32 +87,50 @@ class CardShareDialog :
     private fun createCardBitmap(): Bitmap? {
         val cardView = binding.dialogCardShareLlCard
         if (cardView.width <= 0 || cardView.height <= 0) return null
-        val bitmap = createBitmap(cardView.width, cardView.height, Bitmap.Config.RGB_565)
+        val bitmap = createBitmap(cardView.width, cardView.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         cardView.draw(canvas)
         return bitmap
     }
 
     private fun shareBitmap(bitmap: Bitmap) {
-        val hostActivity = activity ?: return
-        hostActivity.shareBitmap(bitmap)
+        val hostActivity = activity ?: run {
+            bitmap.recycle()
+            return
+        }
+        hostActivity.shareBitmapAsync(bitmap)
     }
 
     private fun saveBitmap(bitmap: Bitmap) {
-        val hostActivity = activity ?: return
-        PermissionUtils.requestStorage(hostActivity, object : PermissionUtils.PermissionCallback {
+        val hostActivity = activity ?: run {
+            bitmap.recycle()
+            return
+        }
+        PermissionHelper.requestStorage(hostActivity, object : PermissionHelper.PermissionCallback {
             override fun onGranted() {
-                if (BitmapUtils.saveGallery(bitmap, "wanandroid_app_${System.currentTimeMillis()}")) {
-                    ToastMaker.showShort(hostActivity.getString(R.string.save_successful))
-                } else {
-                    ToastMaker.showShort(hostActivity.getString(R.string.save_failed))
+                hostActivity.lifecycleScope.launch {
+                    val saved = withContext(Dispatchers.IO) {
+                        try {
+                            BitmapUtils.saveGallery(bitmap, "wanandroid_app_${System.currentTimeMillis()}")
+                        } finally {
+                            if (!bitmap.isRecycled) {
+                                bitmap.recycle()
+                            }
+                        }
+                    }
+                    ToastMaker.showShort(
+                        hostActivity.getString(
+                            if (saved) R.string.save_successful else R.string.save_failed,
+                        ),
+                    )
                 }
-                bitmap.recycle()
             }
 
             override fun onDenied() {
                 ToastMaker.showShort(hostActivity.getString(R.string.authorization_failed))
-                bitmap.recycle()
+                if (!bitmap.isRecycled) {
+                    bitmap.recycle()
+                }
             }
         })
     }
@@ -122,9 +145,9 @@ class CardShareDialog :
             bindData: (View) -> Unit,
         ) {
             CardShareDialog().apply {
-                arguments = Bundle().apply {
-                    putInt(ARG_LAYOUT_ID, layoutId)
-                }
+                arguments = bundleOf(
+                ARG_LAYOUT_ID to layoutId,
+            )
                 this.bindData = bindData
             }.showSafely(context, TAG)
         }

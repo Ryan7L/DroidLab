@@ -1,5 +1,6 @@
 package per.goweii.wanandroid.ui.state
 
+import androidx.core.os.bundleOf
 import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
@@ -12,10 +13,12 @@ import androidx.annotation.LayoutRes
 import androidx.annotation.MainThread
 import androidx.core.content.withStyledAttributes
 import androidx.core.os.BundleCompat
+import androidx.core.view.isEmpty
 import androidx.transition.Fade
 import androidx.transition.Transition
 import androidx.transition.TransitionManager
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.ui.motion.UiMotion
 import com.google.android.material.transition.MaterialFade
 import com.google.android.material.transition.MaterialFadeThrough
 
@@ -36,6 +39,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
     /** 状态切换效果：无动画、淡入淡出、先淡出再淡入、缩放淡入。 */
     enum class StateAnimation { NONE, FADE, FADE_THROUGH, SCALE_FADE }
 
+    private val motion by lazy { UiMotion(context) }
     private val stateViews = mutableMapOf<ViewState, View>()
     private var currentState = ViewState.CONTENT
 
@@ -150,7 +154,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         if (removedState != currentState) return
 
         // removeAllViews 会先清零 childCount，再逐个通知移除，不能回调即将消失的状态。
-        if (childCount == 0) {
+        if (isEmpty()) {
             currentState = ViewState.CONTENT
             return
         }
@@ -172,10 +176,10 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         }
     }
 
-    override fun onSaveInstanceState(): Parcelable = Bundle().apply {
-        putParcelable(KEY_SUPER_STATE, super.onSaveInstanceState())
-        putString(KEY_VIEW_STATE, currentState.name)
-    }
+    override fun onSaveInstanceState(): Parcelable = bundleOf(
+                KEY_SUPER_STATE to super.onSaveInstanceState(),
+                KEY_VIEW_STATE to currentState.name,
+            )
 
     override fun onRestoreInstanceState(state: Parcelable?) {
         if (state !is Bundle) {
@@ -199,11 +203,12 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         if (isAttachedToWindow && isLaidOut) {
             // 即使本次不播放动画，也要先结束前一次过渡，防止旧视图短暂重现。
             TransitionManager.endTransitions(this)
-            if (animationDuration > 0) {
+            if (animation != StateAnimation.NONE && animationDuration > 0 && isShown && motion.enabled) {
                 createTransition(animation)?.let { transition ->
                     // 只捕获切换的两个根视图，避免遍历 RecyclerView 的列表项。
                     getView(currentState)?.let { transition.addTarget(it) }
                     transition.addTarget(targetView)
+                    if (animation == StateAnimation.FADE) transition.interpolator = motion.standard
                     transition.duration = animationDuration
                     TransitionManager.beginDelayedTransition(this, transition)
                 }

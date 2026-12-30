@@ -1,16 +1,24 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
+import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.databinding.ItemArticleBinding
 import android.content.Context
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.DiffUtil
+import coil3.dispose
 import com.chad.library.adapter4.BaseQuickAdapter
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.ext.removeAllBlank
+import per.goweii.wanandroid.databinding.ItemCollectedArticleBinding
 import per.goweii.wanandroid.domain.model.wan.CollectedArticleModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
-import per.goweii.wanandroid.ui.adapter.bindArticleCard
-import per.goweii.wanandroid.ui.adapter.bindArticleCardCollection
-import per.goweii.wanandroid.databinding.RvItemArticleBinding
-import per.goweii.wanandroid.core.router.UrlOpenUtils
 
 private object UncollectPayload
 
@@ -23,11 +31,13 @@ internal object CollectedArticleDiffCallback : DiffUtil.ItemCallback<CollectedAr
 }
 
 /**
- * 我的收藏-文章列表适配器（BRVAH 4 + ViewBinding，复用公共 `bindArticleCard` 渲染逻辑）。
+ * 我的收藏-文章列表适配器（M3 独立卡片样式，不影响未迁移页面的公共文章卡片）。
  */
 class CollectedArticleAdapter(
     private val onUncollect: (CollectedArticleModel) -> Unit,
-) : BaseQuickAdapter<CollectedArticleModel, ViewBindingViewHolder<RvItemArticleBinding>>(CollectedArticleDiffCallback) {
+) : BaseQuickAdapter<CollectedArticleModel, ViewBindingViewHolder<ItemCollectedArticleBinding>>(
+    CollectedArticleDiffCallback,
+) {
 
     private var pendingUncollectIds: Set<Int> = emptySet()
 
@@ -51,45 +61,86 @@ class CollectedArticleAdapter(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
-    ): ViewBindingViewHolder<RvItemArticleBinding> =
-        ViewBindingViewHolder(RvItemArticleBinding.inflate(LayoutInflater.from(context), parent, false))
+    ): ViewBindingViewHolder<ItemCollectedArticleBinding> =
+        ViewBindingViewHolder(
+            ItemCollectedArticleBinding.inflate(LayoutInflater.from(context), parent, false),
+        )
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemArticleBinding>,
+        holder: ViewBindingViewHolder<ItemCollectedArticleBinding>,
         position: Int,
         item: CollectedArticleModel?,
         payloads: List<Any>,
     ) {
         if (item != null && payloads.isNotEmpty() && payloads.all { it === UncollectPayload }) {
-            bindArticleCardCollection(
-                binding = holder.binding,
-                item = item.article,
-                pendingTarget = if (item.collectId in pendingUncollectIds) false else null,
-                onRootClick = { ctx -> openCollectedArticle(ctx, item) },
-                onCollect = { onUncollect(item) },
-            )
+            bindCollectState(holder.binding, item)
             return
         }
         super.onBindViewHolder(holder, position, item, payloads)
     }
 
     override fun onBindViewHolder(
-        holder: ViewBindingViewHolder<RvItemArticleBinding>,
+        holder: ViewBindingViewHolder<ItemCollectedArticleBinding>,
         position: Int,
         item: CollectedArticleModel?,
     ) {
         item ?: return
-        bindArticleCard(
-            binding = holder.binding,
-            item = item.article,
-            pendingTarget = if (item.collectId in pendingUncollectIds) false else null,
-            onRootClick = { ctx -> openCollectedArticle(ctx, item) },
-            onCollect = { onUncollect(item) },
+        val b = holder.binding
+        val article = item.article
+        val cover = article.coverImg
+        b.ivImg.isVisible = !cover.isNullOrBlank()
+        if (cover.isNullOrBlank()) {
+            b.ivImg.dispose()
+            b.ivImg.setImageDrawable(null)
+        } else {
+            ImageLoader.image(b.ivImg, cover)
+        }
+        b.tvTitle.text = article.title
+        val desc = article.desc?.removeAllBlank(2).orEmpty()
+        b.tvDesc.isVisible = desc.isNotBlank()
+        b.tvDesc.text = desc
+
+        val meta = listOfNotNull(
+            article.author?.takeIf(String::isNotBlank),
+            article.publishDate?.takeIf(String::isNotBlank),
+        ).joinToString(" · ")
+        b.tvMeta.isVisible = meta.isNotBlank()
+        b.tvMeta.text = meta
+
+        val chapter = listOfNotNull(article.superChapterName, article.chapterName)
+            .filter(String::isNotBlank)
+            .joinToString(" · ")
+        b.tvChapter.isVisible = chapter.isNotBlank()
+        b.tvChapter.text = chapter
+
+        bindCollectState(b, item)
+    }
+
+    private fun bindCollectState(b: ItemCollectedArticleBinding, item: CollectedArticleModel) {
+        val uncollecting = item.collectId in pendingUncollectIds
+        b.btnCollect.isEnabled = !uncollecting
+        b.btnCollect.alpha = if (uncollecting) 0.45f else 1f
+        val iconRes = if (uncollecting) R.drawable.ic_favorite_border else R.drawable.ic_favorite_filled
+        val sizePx = (14f * b.btnCollect.resources.displayMetrics.density).toInt()
+        val drawable = ContextCompat.getDrawable(b.btnCollect.context, iconRes)?.mutate()?.apply {
+            setBounds(0, 0, sizePx, sizePx)
+        }
+        b.btnCollect.setCompoundDrawablesRelative(drawable, null, null, null)
+        val tintColor = b.btnCollect.themeColor(
+            if (uncollecting) {
+                com.google.android.material.R.attr.colorOnSurfaceVariant
+            } else {
+                androidx.appcompat.R.attr.colorError
+            },
         )
+        TextViewCompat.setCompoundDrawableTintList(b.btnCollect, ColorStateList.valueOf(tintColor))
+        b.btnCollect.setTextColor(tintColor)
+        b.btnCollect.setOnClickListener { onUncollect(item) }
+        b.cardArticle.setOnClickListener { v -> openCollectedArticle(v.context, item) }
     }
 
     private fun openCollectedArticle(context: Context, item: CollectedArticleModel) {
-        UrlOpenUtils.with(item.article)
+        UrlOpener.with(item.article)
             .articleId(item.originId)
             .collectId(item.collectId)
             .collected(true)

@@ -1,15 +1,17 @@
 package per.goweii.wanandroid.feature.mine.dialog
 
+import androidx.core.os.bundleOf
 import android.content.Context
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 import android.os.Bundle
 import android.view.View
-import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 import per.goweii.wanandroid.core.ext.showSafely
-import per.goweii.wanandroid.core.util.InputMethodUtils
+import per.goweii.wanandroid.core.ext.hideSoftInput
 import per.goweii.wanandroid.databinding.DialogInfoEditBinding
+import per.goweii.wanandroid.ui.motion.bindInputMotion
 
 /**
- * 通用单/多行文本输入底部弹层构建器（底层基于 [InfoEditDialogFragment]，用于 AI API Key 等配置编辑）。
+ * 通用单/多行文本输入底部弹层构建器（M3 视觉重构版，用于 AI API Key 等配置编辑）。
  */
 class InfoEditDialog private constructor(
     private val context: Context,
@@ -29,12 +31,12 @@ class InfoEditDialog private constructor(
 
     fun show(onConfirm: (String) -> Unit) {
         InfoEditDialogFragment().apply {
-            arguments = Bundle().apply {
-                putString(ARG_TITLE, title)
-                putString(ARG_HINT, hint)
-                putString(ARG_TEXT, text)
-                putInt(ARG_LINES, lines)
-            }
+            arguments = bundleOf(
+                ARG_TITLE to title,
+                ARG_HINT to hint,
+                ARG_TEXT to text,
+                ARG_LINES to lines,
+            )
             this.onConfirm = onConfirm
         }.showSafely(context, TAG)
     }
@@ -42,7 +44,7 @@ class InfoEditDialog private constructor(
     class InfoEditDialogFragment :
         BaseBindingBottomSheetDialogFragment<DialogInfoEditBinding>(DialogInfoEditBinding::inflate) {
 
-        override val adjustForIme: Boolean = true
+            override val adjustForIme: Boolean = true
 
         internal var onConfirm: ((String) -> Unit)? = null
 
@@ -66,21 +68,22 @@ class InfoEditDialog private constructor(
 
             binding.dialogInfoEditEtInput.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
                 if (!hasFocus) {
-                    InputMethodUtils.hide(binding.dialogInfoEditEtInput)
+                    binding.dialogInfoEditEtInput.hideSoftInput()
                 }
             }
+            binding.tilInput.bindInputMotion(viewLifecycleOwner)
             binding.dialogInfoEditTvNo.setOnClickListener {
                 dismissAllowingStateLoss()
             }
             binding.dialogInfoEditTvYes.setOnClickListener {
-                val input = binding.dialogInfoEditEtInput.text.toString()
+                val input = binding.dialogInfoEditEtInput.text?.toString().orEmpty()
                 dismissAllowingStateLoss()
                 onConfirm?.invoke(input)
             }
         }
 
         override fun onDestroyView() {
-            InputMethodUtils.hide(binding.dialogInfoEditEtInput)
+            binding.dialogInfoEditEtInput.hideSoftInput()
             super.onDestroyView()
         }
     }

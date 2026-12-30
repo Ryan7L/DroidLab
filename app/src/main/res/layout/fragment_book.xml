@@ -1,49 +1,209 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    tools:context=".feature.book.fragment.BookFragment">
 
+    <!-- 顶栏：左侧返回首页、教程书架标题、右侧「二楼精选 · N 本」胶囊 -->
     <per.goweii.wanandroid.ui.widget.TopBarLayout
         android:id="@+id/top_bar"
-        style="@style/Widget.DroidLab.TopBar"
-        android:background="@android:color/transparent">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
 
-        <com.hjq.bar.TitleBar
+        <LinearLayout
             android:id="@+id/abc"
-            style="@style/Widget.DroidLab.TitleBar"
-            app:title="@string/book_tutorials" />
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="14dp">
 
+            <ImageButton
+                android:id="@+id/btn_close"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/book_close_second_floor_desc"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back"
+                android:stateListAnimator="@animator/press"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/book_shelf_title"
+                android:textAppearance="@style/TextAppearance.DroidLab.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_floor_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:background="@drawable/bg_chip_tonal"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:textAppearance="@style/TextAppearance.DroidLab.LabelMedium"
+                android:textColor="?attr/colorOnSecondaryContainer"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="二楼精选 · 6 本"
+                tools:visibility="visible" />
+        </LinearLayout>
     </per.goweii.wanandroid.ui.widget.TopBarLayout>
+
+    <!-- 阅读状态筛选标签（全部 / 在读 / 已读完） -->
+    <LinearLayout
+        android:id="@+id/ll_book_filter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/chip_all"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_pill_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:stateListAnimator="@animator/press"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+            android:textColor="?attr/colorOnPrimary"
+            android:textStyle="bold"
+            tools:text="全部 6" />
+
+        <TextView
+            android:id="@+id/chip_reading"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_filter_chip_normal"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:stateListAnimator="@animator/press"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="在读 3" />
+
+        <TextView
+            android:id="@+id/chip_done"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_filter_chip_normal"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:stateListAnimator="@animator/press"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelLarge"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="已读完 1" />
+    </LinearLayout>
 
     <com.scwang.smart.refresh.layout.SmartRefreshLayout
         android:id="@+id/srl"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@id/top_bar">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <per.goweii.wanandroid.ui.state.MultiStateView
             android:id="@+id/msv"
-            style="@style/StateView_Center">
+            style="@style/StateView.Center"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:padding="@dimen/margin_small"
-                android:scrollbars="vertical"
-                tools:itemCount="10"
-                tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-                tools:listitem="@layout/rv_item_book"
-                tools:orientation="vertical"
-                tools:spanCount="3" />
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="12dp"
+                    android:scrollbars="none"
+                    tools:itemCount="6"
+                    tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                    tools:listitem="@layout/item_book"
+                    tools:spanCount="2" />
+
+                <TextView
+                    android:id="@+id/tv_filter_empty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:paddingHorizontal="24dp"
+                    android:textAppearance="@style/TextAppearance.DroidLab.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="暂无在读教程" />
+            </FrameLayout>
 
         </per.goweii.wanandroid.ui.state.MultiStateView>
 
     </com.scwang.smart.refresh.layout.SmartRefreshLayout>
 
-</RelativeLayout>
+    <!-- 固定在底部的二楼返回提示条 -->
+    <LinearLayout
+        android:id="@+id/ll_floor_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_book_floor_hint"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="11dp"
+        android:stateListAnimator="@animator/press">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_up"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="@string/book_shelf_floor_hint"
+            android:textAppearance="@style/TextAppearance.DroidLab.LabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+</LinearLayout>

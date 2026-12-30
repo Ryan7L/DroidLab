@@ -4,11 +4,10 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
-import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import per.goweii.wanandroid.R
 
 /**
  * 为 Edge-to-Edge 页面按需叠加系统栏（状态栏/导航栏/刘海区）Padding，同时保留 XML 初始 Padding。
@@ -77,30 +76,20 @@ fun View.dpToPx(dp: Float): Int = context.dpToPx(dp)
 /** 将整数 dp 转换为像素值（基于当前 View 的 [Context]）。 */
 fun View.dpToPx(dp: Int): Int = context.dpToPx(dp)
 
-fun View?.setPadding(px: Int) = this?.run {
-    setPadding(px, px, px, px)
-}
-
-fun View?.visible() {
-    this?.visibility = View.VISIBLE
-}
-
-fun View?.gone() {
-    this?.visibility = View.GONE
-}
-
-fun View?.invisible() {
-    this?.visibility = View.INVISIBLE
-}
-
-fun View?.onPreDraw(block: View.() -> Unit) = this?.run {
-    viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-        override fun onPreDraw(): Boolean {
-            if (viewTreeObserver.isAlive) {
-                viewTreeObserver.removeOnPreDrawListener(this)
-            }
-            block.invoke(this@run)
-            return true
+/**
+ * 按当前 [View] 实例独立防连点（使用单调时钟，避免不同按钮互相干扰）。
+ */
+fun View.setOnDebouncedClickListener(
+    delayMs: Long = 500L,
+    onClick: (View) -> Unit,
+) {
+    setOnClickListener { view ->
+        val now = SystemClock.elapsedRealtime()
+        val lastTime = view.getTag(R.id.tag_click_debounce_time) as? Long
+        if (lastTime != null && now - lastTime <= delayMs) {
+            return@setOnClickListener
         }
-    })
+        view.setTag(R.id.tag_click_debounce_time, now)
+        onClick(view)
+    }
 }

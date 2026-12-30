@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -11,6 +12,9 @@ import android.widget.TextView;
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
+
+import java.util.Objects;
 
 import com.scwang.smart.refresh.layout.api.RefreshHeader;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
@@ -18,7 +22,6 @@ import com.scwang.smart.refresh.layout.constant.RefreshState;
 import com.scwang.smart.refresh.layout.simple.SimpleComponent;
 
 import per.goweii.wanandroid.core.theme.ThemeResources;
-import per.goweii.wanandroid.core.util.display.DisplayInfoUtils;
 import per.goweii.wanandroid.R;
 
 public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader {
@@ -72,22 +75,23 @@ public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader
 
     public ShiciRefreshHeader(Context context, AttributeSet attrs) {
         super(context, attrs, 0);
-        int padding = (int) DisplayInfoUtils.getInstance().dp2px(20);
+        int padding = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 18f, context.getResources().getDisplayMetrics());
         setPadding(0, padding, 0, padding);
         View.inflate(context, R.layout.layout_shici_refresh_header, this);
-        color = ThemeResources.themeColor(context, R.attr.colorTextSecondary);
+        color = ThemeResources.themeColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant);
         imageView = findViewById(R.id.iv_shici_refresh_header_state);
         textView = findViewById(R.id.tv_shici_refresh_header_content);
         imageView.animate().setInterpolator(null);
         textView.setTextColor(color);
-        arrowDrawable = context.getDrawable(R.drawable.ic_shici_arrow).mutate();
+        arrowDrawable = Objects.requireNonNull(AppCompatResources.getDrawable(context, R.drawable.ic_shici_arrow)).mutate();
         progressDrawable = new ShiciProgressDrawable();
-        successDrawable = context.getDrawable(R.drawable.ic_success).mutate();
+        successDrawable = Objects.requireNonNull(AppCompatResources.getDrawable(context, R.drawable.ic_success)).mutate();
         successDrawable.setTint(color);
-        failureDrawable = context.getDrawable(R.drawable.ic_failure).mutate();
+        failureDrawable = Objects.requireNonNull(AppCompatResources.getDrawable(context, R.drawable.ic_failure)).mutate();
         failureDrawable.setTint(color);
         setColor(color);
-        setAlpha(0.4F);
+        setAlpha(0.75F);
     }
 
     @Override

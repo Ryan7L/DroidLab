@@ -16,6 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlinx.serialization.json.JsonPrimitive
 import per.goweii.wanandroid.data.remote.api.TrendingApi
 import per.goweii.wanandroid.data.remote.dto.trending.TrendingDto
 import per.goweii.wanandroid.data.remote.response.TrendingResponse
@@ -54,6 +55,15 @@ class ExploreViewModelTest {
                         url = " https://juejin.cn/post/1 ",
                         source = "juejin",
                         publishTime = "2026-12-23",
+                        rank = 1,
+                        score = JsonPrimitive("98.4k"),
+                    ),
+                    TrendingDto(
+                        title = "Compose Multiplatform",
+                        url = "https://github.com/jetbrains/compose",
+                        source = "github",
+                        rank = 2,
+                        score = JsonPrimitive(1492),
                     ),
                 ),
                 msg = "success",
@@ -71,9 +81,13 @@ class ExploreViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(listOf("juejin"), requestedPlatforms)
         assertEquals(PageViewState.CONTENT, state.viewState)
-        assertEquals(1, state.items.size)
-        assertEquals("Kotlin 2.2 发布", state.items.first().title)
-        assertEquals("https://juejin.cn/post/1", state.items.first().url)
+        assertEquals(2, state.items.size)
+        assertEquals("Kotlin 2.2 发布", state.items[0].title)
+        assertEquals("https://juejin.cn/post/1", state.items[0].url)
+        assertEquals(1, state.items[0].rank)
+        assertEquals("98.4k", state.items[0].score)
+        assertEquals(2, state.items[1].rank)
+        assertEquals("1492", state.items[1].score)
         assertNull(state.initialError)
     }
 
@@ -202,6 +216,50 @@ class ExploreViewModelTest {
         assertEquals(PageViewState.CONTENT, viewModel.uiState.value.viewState)
         assertEquals("第 2 轮热榜", viewModel.uiState.value.items.first().title)
         assertTrue(viewModel.uiEvents.first() is ExploreUiEvent.Error)
+    }
+
+    @Test
+    fun `updateEnabledPlatforms updates tabs and switches active only when unchecked`() = runTest {
+        val requestedPlatforms = mutableListOf<String>()
+        val persistedEnabled = mutableListOf<List<DailyNewsPlatform>>()
+        val persistedActive = mutableListOf<DailyNewsPlatform>()
+        val api = fakeTrendingApi { platform ->
+            requestedPlatforms += platform
+            TrendingResponse(
+                status = "200",
+                data = listOf(
+                    TrendingDto(title = "$platform 热榜", url = "https://example.com/$platform"),
+                ),
+            )
+        }
+        val viewModel = ExploreViewModel(
+            repository = ExploreRepository(api),
+            initialPlatform = DailyNewsPlatform.JUEJIN,
+            initialEnabledPlatforms = listOf(DailyNewsPlatform.JUEJIN, DailyNewsPlatform.GITHUB, DailyNewsPlatform.V2EX),
+            onPlatformChanged = { persistedActive += it },
+            onEnabledPlatformsChanged = { persistedEnabled += it },
+        )
+        viewModel.loadInitialIfNeeded()
+        assertEquals(listOf("juejin"), requestedPlatforms)
+
+        // 当前活跃平台仍在勾选列表中：仅更新顶部 Tab，不重新请求当前列表
+        viewModel.updateEnabledPlatforms(listOf(DailyNewsPlatform.V2EX, DailyNewsPlatform.JUEJIN))
+        assertEquals(listOf(DailyNewsPlatform.JUEJIN, DailyNewsPlatform.V2EX), viewModel.uiState.value.enabledPlatforms)
+        assertEquals(DailyNewsPlatform.JUEJIN, viewModel.uiState.value.platform)
+        assertEquals(listOf("juejin"), requestedPlatforms)
+        assertTrue(persistedActive.isEmpty())
+
+        // 取消勾选当前活跃平台：自动切换至新集合首个平台并加载
+        viewModel.updateEnabledPlatforms(listOf(DailyNewsPlatform.GITHUB, DailyNewsPlatform.V2EX))
+        assertEquals(listOf(DailyNewsPlatform.GITHUB, DailyNewsPlatform.V2EX), viewModel.uiState.value.enabledPlatforms)
+        assertEquals(DailyNewsPlatform.GITHUB, viewModel.uiState.value.platform)
+        assertEquals(listOf("juejin", "github"), requestedPlatforms)
+        assertEquals(listOf(DailyNewsPlatform.GITHUB), persistedActive)
+        assertEquals(2, persistedEnabled.size)
+
+        // 空选择被忽略
+        viewModel.updateEnabledPlatforms(emptyList())
+        assertEquals(listOf(DailyNewsPlatform.GITHUB, DailyNewsPlatform.V2EX), viewModel.uiState.value.enabledPlatforms)
     }
 
     private fun fakeTrendingApi(
