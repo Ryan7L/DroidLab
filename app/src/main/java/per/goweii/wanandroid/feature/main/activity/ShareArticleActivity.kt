@@ -51,6 +51,7 @@ class ShareArticleActivity :
         binding.tvOpen.setOnClickListener {
             UrlOpener.with(binding.etLink.text?.toString().orEmpty())
                 .title(binding.etTitle.text?.toString().orEmpty())
+                .forceWeb()
                 .open(this)
         }
         binding.tvRefresh.setOnClickListener {

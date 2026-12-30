@@ -108,6 +108,7 @@ class HomeFragment :
             } else {
                 UrlOpener.with(route)
                     .title(title)
+                    .forceWeb()
                     .open(requireContext())
             }
         }

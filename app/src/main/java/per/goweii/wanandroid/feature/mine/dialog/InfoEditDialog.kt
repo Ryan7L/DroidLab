@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.mine.dialog
 
-import androidx.core.os.bundleOf
 import android.content.Context
 import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 import android.os.Bundle
@@ -31,12 +30,12 @@ class InfoEditDialog private constructor(
 
     fun show(onConfirm: (String) -> Unit) {
         InfoEditDialogFragment().apply {
-            arguments = bundleOf(
-                ARG_TITLE to title,
-                ARG_HINT to hint,
-                ARG_TEXT to text,
-                ARG_LINES to lines,
-            )
+            arguments = Bundle().apply {
+                putString(ARG_TITLE, title)
+                putString(ARG_HINT, hint)
+                putString(ARG_TEXT, text)
+                putInt(ARG_LINES, lines)
+            }
             this.onConfirm = onConfirm
         }.showSafely(context, TAG)
     }

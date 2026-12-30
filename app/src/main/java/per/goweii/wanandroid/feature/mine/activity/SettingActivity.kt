@@ -113,7 +113,7 @@ class SettingActivity :
         }
         binding.llAbout.setOnClickListener { AboutAppActivity.start(this) }
         binding.llPrivacyPolicy.setOnClickListener {
-            UrlOpener.with(Constant.PRIVACY_POLICY_URL).open(this)
+            UrlOpener.with(Constant.PRIVACY_POLICY_URL).forceWeb().open(this)
         }
         binding.llLogout.setOnClickListener {
             TipDialog.with(this)

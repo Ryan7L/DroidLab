@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import androidx.core.os.bundleOf
 import per.goweii.wanandroid.core.config.SettingStore
 import per.goweii.wanandroid.core.web.policy.HostInterceptPolicy
 import per.goweii.wanandroid.core.ext.showSafely
@@ -142,11 +141,11 @@ class WebMenuDialog :
             listener: OnMenuClickListener,
         ) {
             WebMenuDialog().apply {
-                arguments = bundleOf(
-                ARG_URL to url,
-                ARG_COLLECTED to collected,
-                ARG_READ_LATER to readLater,
-            )
+                arguments = Bundle().apply {
+                    putString(ARG_URL, url)
+                    putBoolean(ARG_COLLECTED, collected)
+                    putBoolean(ARG_READ_LATER, readLater)
+                }
                 this.listener = listener
             }.showSafely(context, TAG)
         }

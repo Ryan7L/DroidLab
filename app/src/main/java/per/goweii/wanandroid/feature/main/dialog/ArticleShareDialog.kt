@@ -246,7 +246,10 @@ class ArticleShareDialog :
                 hostActivity.lifecycleScope.launch {
                     val saved = withContext(Dispatchers.IO) {
                         try {
-                            BitmapUtils.saveGallery(bitmap, "wanandroid_app_${System.currentTimeMillis()}")
+                            BitmapUtils.saveGallery(
+                                bitmap,
+                                "${BitmapUtils.FILE_NAME_PREFIX}${System.currentTimeMillis()}",
+                            )
                         } finally {
                             if (!bitmap.isRecycled) {
                                 bitmap.recycle()

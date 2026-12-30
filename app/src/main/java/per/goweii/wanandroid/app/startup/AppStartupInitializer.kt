@@ -13,6 +13,8 @@ import per.goweii.wanandroid.domain.passcode.PasscodeTarget
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.network.RetrofitClient
+import per.goweii.wanandroid.core.util.file.CacheUtils
 import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
@@ -67,13 +69,18 @@ class AppStartupInitializer : Initializer<Unit> {
                     }
                 }
             }
-            // 统一接入 AuthManager 登出清理器：同步切换阅读缓存命名空间，再异步清理旧目录与主站 Cookie。
+            // 统一接入 AuthManager 登出清理器：同步切换阅读缓存命名空间，再异步清理旧目录、HTTP 缓存与主站 Cookie。
             AuthManager.getInstance().registerLogoutCleaner {
                 WanCookieBridge.clearWanCookies()
                 WanArticleStore.rotateSessionNamespace(appContext)
                 cleanupScope.launch {
                     WanArticleStore.cleanupInactiveCacheDirectories(appContext)
+                    RetrofitClient.getInstance(appContext).evictHttpCache()
                 }
+            }
+            // 启动后异步裁剪过期临时分享图与历史更新 APK，避免临时目录长期堆积。
+            cleanupScope.launch {
+                CacheUtils.pruneExpiredTempCaches(appContext)
             }
         }
         AppLogger.i("All App Startup initializers completed.", tag = TAG)

@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.ui.state
 
-import androidx.core.os.bundleOf
 import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
@@ -176,10 +175,13 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         }
     }
 
-    override fun onSaveInstanceState(): Parcelable = bundleOf(
-                KEY_SUPER_STATE to super.onSaveInstanceState(),
-                KEY_VIEW_STATE to currentState.name,
-            )
+    override fun onSaveInstanceState(): Parcelable {
+        val superState = super.onSaveInstanceState()
+        return Bundle().apply {
+            putParcelable(KEY_SUPER_STATE, superState)
+            putString(KEY_VIEW_STATE, currentState.name)
+        }
+    }
 
     override fun onRestoreInstanceState(state: Parcelable?) {
         if (state !is Bundle) {

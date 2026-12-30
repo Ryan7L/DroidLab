@@ -7,11 +7,10 @@ import per.goweii.wanandroid.feature.reader.ReaderActivity
 import per.goweii.wanandroid.feature.web.WebActivity
 
 /**
- * @author CuiZhen
- * @date 2020/2/23
+ * 统一页面路由入口：结合业务入口意图与 [ReaderRoutePolicy] 决定打开阅读模式或网页模式。
  */
 class UrlOpener(
-        private val url: String
+    private val url: String,
 ) {
     private var title: String = ""
 
@@ -22,7 +21,7 @@ class UrlOpener(
 
     private var userId: Int = 0
 
-    private var forceWeb: Boolean = false
+    private var intent: OpenModeIntent = OpenModeIntent.PREFER_WEB
 
     companion object {
         fun with(url: String?) = UrlOpener(url ?: "")
@@ -33,6 +32,7 @@ class UrlOpener(
             .collected(article.isCollect)
             .author(article.author.orEmpty())
             .userId(article.userId)
+            .preferReader()
     }
 
     fun title(title: String) = apply {
@@ -59,20 +59,49 @@ class UrlOpener(
         this.userId = userId
     }
 
+    /** 声明内容阅读入口意图（除网页专属黑名单外默认进入阅读模式）。 */
+    fun preferReader() = apply {
+        if (this.intent != OpenModeIntent.FORCE_WEB) {
+            this.intent = OpenModeIntent.PREFER_READER
+        }
+    }
+
+    /** 声明功能型页面或显式网页意图（始终进入网页模式）。 */
     fun forceWeb() = apply {
-        this.forceWeb = true
+        this.intent = OpenModeIntent.FORCE_WEB
     }
 
     fun open(context: Context?) {
         context ?: return
-        var url = this.url
-        if (url.toUri().host == "www.wanandroid.com") {
-            url = url.replace("www.wanandroid.com", "wanandroid.com");
+        var normalizedUrl = this.url.trim()
+        if (normalizedUrl.toUri().host == "www.wanandroid.com") {
+            normalizedUrl = normalizedUrl.replace("www.wanandroid.com", "wanandroid.com")
         }
-        if (!forceWeb && articleId > 0) {
-            ReaderActivity.start(context, url, title, articleId, collected, author, userId, collectId)
-        } else {
-            WebActivity.start(context, url, title, articleId, collectId, collected)
+        val effectiveIntent = when {
+            intent == OpenModeIntent.FORCE_WEB -> OpenModeIntent.FORCE_WEB
+            intent == OpenModeIntent.PREFER_READER || articleId > 0 -> OpenModeIntent.PREFER_READER
+            else -> OpenModeIntent.PREFER_WEB
+        }
+        when (ReaderRoutePolicy.decide(normalizedUrl, effectiveIntent)) {
+            OpenDestination.READER -> ReaderActivity.start(
+                context = context,
+                url = normalizedUrl,
+                title = title,
+                articleId = if (articleId > 0) articleId else -1,
+                collected = collected,
+                userName = author,
+                userId = if (userId > 0) userId else -1,
+                collectId = if (collectId > 0) collectId else -1,
+            )
+
+            OpenDestination.WEB -> WebActivity.start(
+                context = context,
+                url = normalizedUrl,
+                title = title,
+                articleId = articleId,
+                collectId = collectId,
+                collected = collected,
+            )
         }
     }
 }

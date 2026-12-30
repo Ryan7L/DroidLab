@@ -65,7 +65,10 @@ class ReadLaterBannerDelegate(private val activity: Activity) {
                 if (bannerView === banner) {
                     bannerView = null
                 }
-                UrlOpener.with(readLaterModel.link).open(activity)
+                UrlOpener.with(readLaterModel.link)
+                    .title(readLaterModel.title)
+                    .preferReader()
+                    .open(activity)
                 onDismiss()
             }
         }

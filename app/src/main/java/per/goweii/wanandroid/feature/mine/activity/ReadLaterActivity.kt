@@ -56,7 +56,9 @@ class ReadLaterActivity :
         binding.srl.configurePureScroll()
         binding.rv.setupLinearList(
             ReadLaterAdapter(
-                onOpenDetail = { item -> UrlOpener.with(item.link).title(item.title).open(this) },
+                onOpenDetail = { item ->
+                    UrlOpener.with(item.link).title(item.title).preferReader().open(this)
+                },
                 onCopyLink = { item ->
                     copyText(item.link)
                     ToastMaker.showShort(getString(R.string.copied))

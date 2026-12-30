@@ -7,12 +7,6 @@ plugins {
 android {
     namespace = "per.goweii.wanandroid"
 
-    defaultConfig {
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
-    }
-
     packaging {
         resources {
             excludes += listOf(
@@ -21,9 +15,6 @@ android {
                 "META-INF/LICENSE-W3C-TEST",
                 "META-INF/DEPENDENCIES",
             )
-        }
-        jniLibs {
-            useLegacyPackaging = true
         }
     }
 
@@ -74,7 +65,6 @@ dependencies {
     // UI & Widgets
     implementation(project(":refresh-layout-kernel"))
     implementation(project(":refresh-layout-ktx"))
-    implementation(libs.roundedimageview)
     implementation(libs.banner)
     implementation(libs.reveal.layout)
     implementation(libs.heart.view)
@@ -82,8 +72,6 @@ dependencies {
     // Parsing & Tools
     implementation(libs.jsoup)
     implementation(libs.xlog)
-    implementation(libs.ponyo.log)
-    implementation(libs.ponyo.crash)
     implementation(libs.bundles.codex)
 
     implementation(project(":web-core"))

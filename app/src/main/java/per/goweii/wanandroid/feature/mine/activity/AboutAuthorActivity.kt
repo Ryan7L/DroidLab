@@ -79,6 +79,7 @@ class AboutAuthorActivity :
             if (url.isNotBlank()) {
                 UrlOpener.with(url)
                     .title(binding.tvName.text.toString())
+                    .forceWeb()
                     .open(this)
             }
         }
@@ -87,6 +88,7 @@ class AboutAuthorActivity :
             if (url.isNotBlank()) {
                 UrlOpener.with(url)
                     .title(binding.tvName.text.toString())
+                    .forceWeb()
                     .open(this)
             }
         }

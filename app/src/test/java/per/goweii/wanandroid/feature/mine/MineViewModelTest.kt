@@ -39,7 +39,7 @@ import per.goweii.wanandroid.data.repository.MineRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.feature.mine.viewmodel.CoinRankViewModel
+import per.goweii.wanandroid.feature.mine.viewmodel.CoinTab
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.MineViewModel
 import java.lang.reflect.Proxy
@@ -179,10 +179,11 @@ class MineViewModelTest {
         }
 
     @Test
-    fun `CoinRankViewModel paginates 1-based leaderboard and exposes maxCoinCount`() =
+    fun `CoinViewModel paginates 1-based leaderboard and exposes maxCoinCount`() =
         runTest(testDispatcher) {
             val pages = mutableListOf<Int>()
             val api = fakeWanApi(
+                onGetMyCoinInfo = { WanResponse(code = 0, data = CoinInfoDto(userId = 7, coinCount = 520)) },
                 onGetCoinRank = { page ->
                     pages += page
                     when (page) {
@@ -212,17 +213,17 @@ class MineViewModelTest {
                 },
             )
             val authManager = createAuthManager(api)
-            val vm = CoinRankViewModel(MineRepository(authManager = authManager, wanApi = api))
+            val vm = CoinViewModel(MineRepository(authManager = authManager, wanApi = api))
 
-            vm.loadInitialIfNeeded()
-            assertEquals(PageViewState.CONTENT, vm.uiState.value.viewState)
-            assertEquals(10000, vm.uiState.value.maxCoinCount)
-            assertEquals(listOf(1, 2), vm.uiState.value.items.map { it.userId })
+            vm.loadInitialIfNeeded(CoinTab.RANK)
+            assertEquals(PageViewState.CONTENT, vm.uiState.value.activeViewState)
+            assertEquals(10000, vm.uiState.value.rankItems.first().coinCount)
+            assertEquals(listOf(1, 2), vm.uiState.value.rankItems.map { it.userId })
 
             val more = vm.loadMoreForPageRequest()
             assertEquals(PageResult.Success(hasMore = false), more)
             assertEquals(listOf(1, 2), pages)
-            assertEquals(listOf(1, 2, 3), vm.uiState.value.items.map { it.userId })
+            assertEquals(listOf(1, 2, 3), vm.uiState.value.rankItems.map { it.userId })
         }
 
     private fun createAuthManager(

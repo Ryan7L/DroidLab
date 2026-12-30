@@ -16,9 +16,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.system.exitProcess
-import per.goweii.ponyo.crash.Crash
 import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.crash.AppCrashHandler
 import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.ThemeModeManager
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
@@ -53,7 +53,7 @@ class CrashActivity : AppCompatActivity() {
         }
         binding.btnExit.setOnClickListener { exitProcessSafely() }
         binding.btnRestart.setOnClickListener {
-            Crash.restartApp(applicationContext)
+            AppCrashHandler.restartApp(applicationContext)
             finish()
             Process.killProcess(Process.myPid())
         }
@@ -67,7 +67,16 @@ class CrashActivity : AppCompatActivity() {
     }
 
     private fun showLog() {
-        val e = IntentCompat.getSerializableExtra(intent, "error", Throwable::class.java) ?: return
+        val stackTrace = intent.getStringExtra(AppCrashHandler.EXTRA_STACK_TRACE)
+        if (!stackTrace.isNullOrBlank()) {
+            val name = intent.getStringExtra(AppCrashHandler.EXTRA_EXCEPTION_NAME)
+                ?.takeIf { it.isNotBlank() }
+                ?: getString(R.string.crash_unknown_error)
+            binding.tvExceptionName.text = name
+            binding.tvError.text = stackTrace.toDBC()
+            return
+        }
+        val e = IntentCompat.getSerializableExtra(intent, AppCrashHandler.EXTRA_ERROR, Throwable::class.java) ?: return
         val exceptionName = e::class.java.simpleName.ifBlank { getString(R.string.crash_unknown_error) }
         binding.tvExceptionName.text = exceptionName
         val stringWriter = StringWriter()

@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.mine.dialog
 
-import androidx.core.os.bundleOf
 import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
 import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 import android.content.Context
@@ -68,11 +67,11 @@ class EditCollectLinkDialog :
             onConfirm: (name: String, link: String) -> Unit,
         ) {
             EditCollectLinkDialog().apply {
-                arguments = bundleOf(
-                ARG_ADD_MODE to false,
-                ARG_NAME to data.name,
-                ARG_LINK to data.link,
-            )
+                arguments = Bundle().apply {
+                    putBoolean(ARG_ADD_MODE, false)
+                    putString(ARG_NAME, data.name)
+                    putString(ARG_LINK, data.link)
+                }
                 this.onConfirm = onConfirm
             }.showSafely(context, TAG)
         }
@@ -82,9 +81,9 @@ class EditCollectLinkDialog :
             onConfirm: (name: String, link: String) -> Unit,
         ) {
             EditCollectLinkDialog().apply {
-                arguments = bundleOf(
-                ARG_ADD_MODE to true,
-            )
+                arguments = Bundle().apply {
+                    putBoolean(ARG_ADD_MODE, true)
+                }
                 this.onConfirm = onConfirm
             }.showSafely(context, TAG)
         }

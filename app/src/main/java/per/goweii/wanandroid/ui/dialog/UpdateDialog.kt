@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.ui.dialog
 
-import androidx.core.os.bundleOf
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import android.content.Context
@@ -58,16 +57,16 @@ class UpdateDialog private constructor(
 
     fun show() {
         UpdateDialogFragment().apply {
-            arguments = bundleOf(
-                ARG_TEST to test,
-                ARG_URL to url,
-                ARG_URL_BACKUP to urlBackup,
-                ARG_VERSION_CODE to versionCode,
-                ARG_VERSION_NAME to versionName,
-                ARG_TIME to time,
-                ARG_DESCRIPTION to description,
-                ARG_FORCE to force,
-            )
+            arguments = Bundle().apply {
+                putBoolean(ARG_TEST, test)
+                putString(ARG_URL, url)
+                putString(ARG_URL_BACKUP, urlBackup)
+                putInt(ARG_VERSION_CODE, versionCode)
+                putString(ARG_VERSION_NAME, versionName)
+                putString(ARG_TIME, time)
+                putString(ARG_DESCRIPTION, description)
+                putBoolean(ARG_FORCE, force)
+            }
             this.onUpdateListener = this@UpdateDialog.onUpdateListener
             this.onDismissListener = this@UpdateDialog.onDismissListener
         }.showSafely(context, TAG)

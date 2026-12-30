@@ -488,4 +488,4 @@ iv_banner_end
 - 新增及改动的 XML 布局按本规范执行；存量 ID 不要求单独做一次批量重命名，避免把改名与行为改动混在同一个提交里。
 - 本工程使用 ViewBinding：XML 中的 `tv_user_name` 会自动生成 `binding.tvUserName`，Kotlin/Java 侧直接使用该属性即可。
 - 修改 ID 时须同步更新所有引用：ViewBinding 属性、`R.id.*`、`findViewById`、DataBinding 表达式及测试等，并保证编译与单测通过。
-- 相关文档：[CONTRIBUTING.md](./CONTRIBUTING.md) ｜ [REFACTORING_PLAN.md](./REFACTORING_PLAN.md) ｜ [CODE_QUALITY_PLAN.md](./CODE_QUALITY_PLAN.md)
+- 参见[布局与功能归属](droidlab-3/RESOURCE_AUDIT.md#布局逐项归属)、[场景设计](droidlab-3/SCENE_DESIGN.md)和[动效规范](UI_MOTION_GUIDE.md)。

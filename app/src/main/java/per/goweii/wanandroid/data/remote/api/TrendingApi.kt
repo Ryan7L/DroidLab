@@ -3,7 +3,6 @@ package per.goweii.wanandroid.data.remote.api
 import per.goweii.wanandroid.core.network.ApiService
 import per.goweii.wanandroid.data.remote.HEADER_USER_AGENT
 import per.goweii.wanandroid.data.remote.dto.trending.TrendingDto
-import per.goweii.wanandroid.data.remote.dto.trending.TrendingPlatform
 import per.goweii.wanandroid.data.remote.dto.trending.WebsiteMetaDto
 import per.goweii.wanandroid.data.remote.response.TrendingResponse
 import per.goweii.wanandroid.data.remote.response.WebsiteMetaResponse
@@ -22,14 +21,6 @@ interface TrendingApi : ApiService {
     @GET("dailynews/")
     @Headers(HEADER_USER_AGENT)
     suspend fun getDailyNews(@Query("platform") platform: String): TrendingResponse<TrendingDto>
-
-    /** 按强类型 [TrendingPlatform] 拉取每日热点新闻列表。 */
-    suspend fun getDailyNews(platform: TrendingPlatform): TrendingResponse<TrendingDto> =
-        getDailyNews(platform.code)
-
-    /** 随机选取一个技术类平台拉取每日热点新闻。 */
-    suspend fun getRandomTechNews(): TrendingResponse<TrendingDto> =
-        getDailyNews(TrendingPlatform.randomTech())
 
     /** 解析指定目标网页的基础元信息（标题、描述、Open Graph 与 Favicon）。 */
     @GET("tools/website-meta/")

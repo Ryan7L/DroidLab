@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.ui.dialog
 
-import androidx.core.os.bundleOf
 import androidx.core.view.isGone
 import android.content.Context
 import android.content.DialogInterface
@@ -74,16 +73,16 @@ class ListDialog private constructor(
 
     fun show() {
         val fragment = ListDialogFragment().apply {
-            arguments = bundleOf(
-                ARG_TITLE to title?.toString(),
-                ARG_YES_TEXT to yesText?.toString(),
-                ARG_NO_TEXT to noText?.toString(),
-                ARG_NO_BTN to noBtn,
-                ARG_SINGLE_BTN_YES to singleBtnYes,
-                ARG_CANCELABLE to cancelable,
-                ARG_DATAS to ArrayList(datas),
-                ARG_SELECT_POS to currSelectPos,
-            )
+            arguments = Bundle().apply {
+                putString(ARG_TITLE, title?.toString())
+                putString(ARG_YES_TEXT, yesText?.toString())
+                putString(ARG_NO_TEXT, noText?.toString())
+                putBoolean(ARG_NO_BTN, noBtn)
+                putBoolean(ARG_SINGLE_BTN_YES, singleBtnYes)
+                putBoolean(ARG_CANCELABLE, cancelable)
+                putStringArrayList(ARG_DATAS, ArrayList(datas))
+                putInt(ARG_SELECT_POS, currSelectPos)
+            }
             this.onItemSelectedListener = this@ListDialog.onItemSelectedListener
             this.onDismissListener = this@ListDialog.onDismissListener
         }

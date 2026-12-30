@@ -50,7 +50,7 @@ class PrivacyPolicyDialog :
                 object : ClickableSpan() {
                     override fun onClick(widget: View) {
                         val hostActivity = activity ?: return
-                        UrlOpener.with(Constant.PRIVACY_POLICY_URL).open(hostActivity)
+                        UrlOpener.with(Constant.PRIVACY_POLICY_URL).forceWeb().open(hostActivity)
                     }
 
                     override fun updateDrawState(ds: TextPaint) {

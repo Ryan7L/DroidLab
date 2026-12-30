@@ -2,40 +2,47 @@ package per.goweii.wanandroid.feature.reader.preview
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
-import android.content.ContentValues
 import android.content.Intent
-import android.media.MediaScannerConnection
-import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.crayon.web.reader.ReaderImageItem
 import com.crayon.web.util.ContentUtils
-import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Request
+import okhttp3.Response
 import per.goweii.codex.decoder.CodeDecoder
 import per.goweii.codex.processor.zxing.ZXingMultiDecodeQRCodeProcessor
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.core.network.RetrofitClient
+import per.goweii.wanandroid.core.permission.PermissionHelper
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.router.UrlOpener
-import per.goweii.wanandroid.core.ext.copyText
+import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
+import per.goweii.wanandroid.core.util.file.CacheUtils
 import per.goweii.wanandroid.ui.dialog.TipDialog
 import per.goweii.wanandroid.ui.toast.ToastMaker
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * 图片预览的保存到相册、识别二维码与系统分享委托。
+ *
+ * - 分享与预览临时图统一落在 `cacheDir/shared_images/`，复用全局共享 OkHttpClient，并触发 24h / 20MB 裁剪；
+ * - 保存至相册统一经 [BitmapUtils.saveImageFileToGallery] 写入 `Pictures/DroidLab`，API < 29 按规范先申请存储权限。
  */
 class ImagePreviewSaveShareDelegate(
     private val activity: ComponentActivity,
@@ -47,20 +54,30 @@ class ImagePreviewSaveShareDelegate(
     fun saveCurrentImage() {
         if (isBusy) return
         val item = currentItem() ?: return
-        isBusy = true
-        showHint(activity.getString(R.string.image_preview_saving))
+        PermissionHelper.requestStorage(activity, object : PermissionHelper.PermissionCallback {
+            override fun onGranted() {
+                if (isBusy || activity.isFinishing || activity.isDestroyed) return
+                isBusy = true
+                showHint(activity.getString(R.string.image_preview_saving))
 
-        activity.lifecycleScope.launch {
-            val saved = withContext(Dispatchers.IO) {
-                downloadAndSaveToGallery(item.url)
+                activity.lifecycleScope.launch {
+                    val saved = withContext(Dispatchers.IO) {
+                        downloadAndSaveToGallery(item.url)
+                    }
+                    isBusy = false
+                    if (activity.isFinishing || activity.isDestroyed) return@launch
+                    showHint(
+                        activity.getString(
+                            if (saved) R.string.image_preview_save_success else R.string.image_preview_save_failed,
+                        ),
+                    )
+                }
             }
-            isBusy = false
-            showHint(
-                activity.getString(
-                    if (saved) R.string.image_preview_save_success else R.string.image_preview_save_failed,
-                ),
-            )
-        }
+
+            override fun onDenied() {
+                showHint(activity.getString(R.string.authorization_failed))
+            }
+        })
     }
 
     fun scanCurrentImageQrCode() {
@@ -145,6 +162,7 @@ class ImagePreviewSaveShareDelegate(
                 downloadToShareCache(item.url)
             }
             isBusy = false
+            if (activity.isFinishing || activity.isDestroyed) return@launch
             if (cachedImage != null) {
                 try {
                     val uri = FileProvider.getUriForFile(
@@ -189,126 +207,94 @@ class ImagePreviewSaveShareDelegate(
     private suspend fun downloadAndSaveToGallery(urlString: String): Boolean {
         val cached = downloadToShareCache(urlString) ?: return false
         val fileExtension = mimeToExtension(cached.mimeType)
-        val fileName = "WanAndroid_${System.currentTimeMillis()}.$fileExtension"
-
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val resolver = activity.contentResolver
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                    put(MediaStore.Images.Media.MIME_TYPE, cached.mimeType)
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/WanAndroid")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
-                }
-                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: return false
-                try {
-                    val outputStream = resolver.openOutputStream(uri)
-                        ?: throw IOException("Unable to open MediaStore output stream")
-                    outputStream.use { out ->
-                        cached.file.inputStream().use { input ->
-                            copyWithCancelCheck(input, out, MAX_IMAGE_BYTES)
-                        }
-                    }
-                    val publishValues = ContentValues().apply {
-                        put(MediaStore.Images.Media.IS_PENDING, 0)
-                    }
-                    if (resolver.update(uri, publishValues, null, null) <= 0) {
-                        throw IOException("Failed to publish MediaStore entry")
-                    }
-                    true
-                } catch (e: Throwable) {
-                    deleteQuietly(resolver, uri)
-                    if (e is CancellationException) throw e
-                    false
-                }
-            } else {
-                val targetDir = File(
-                    activity.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: activity.filesDir,
-                    "WanAndroid",
-                ).apply { mkdirs() }
-                val targetFile = File(targetDir, fileName)
-                try {
-                    FileOutputStream(targetFile).use { out ->
-                        cached.file.inputStream().use { input ->
-                            copyWithCancelCheck(input, out, MAX_IMAGE_BYTES)
-                        }
-                    }
-                    MediaScannerConnection.scanFile(
-                        activity,
-                        arrayOf(targetFile.absolutePath),
-                        arrayOf(cached.mimeType),
-                        null,
-                    )
-                    true
-                } catch (e: Throwable) {
-                    targetFile.delete()
-                    if (e is CancellationException) throw e
-                    false
-                }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Throwable) {
-            false
-        }
+        val fileName = "${BitmapUtils.FILE_NAME_PREFIX}${System.currentTimeMillis()}.$fileExtension"
+        val coroutineContext = currentCoroutineContext()
+        return BitmapUtils.saveImageFileToGallery(
+            context = activity,
+            sourceFile = cached.file,
+            mimeType = cached.mimeType,
+            fileName = fileName,
+            maxBytes = MAX_IMAGE_BYTES,
+            onChunkCopied = { coroutineContext.ensureActive() },
+        )
     }
 
     private suspend fun downloadToShareCache(urlString: String): CachedShareImage? {
-        val shareCacheDir = File(activity.cacheDir, SHARED_IMAGES_DIR).apply { mkdirs() }
-        val hashPrefix = "share_${urlString.hashCode().toUInt()}."
+        val shareCacheDir = CacheUtils.getSharedImagesDir(activity)
+        val hashPrefix = "share_${ContentUtils.sha256Hex(urlString).take(16)}."
         shareCacheDir.listFiles()?.firstOrNull { candidate ->
             candidate.isFile && candidate.name.startsWith(hashPrefix) &&
                 !candidate.name.endsWith(".part") && candidate.length() > 0L
         }?.let { existing ->
+            existing.setLastModified(System.currentTimeMillis())
             return CachedShareImage(file = existing, mimeType = inferMimeType(existing.name))
         }
 
-        var connection: HttpURLConnection? = null
         var tempFile: File? = null
         return try {
-            val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 10_000
-                readTimeout = 15_000
-                instanceFollowRedirects = true
-            }
-            connection = conn
-            if (conn.responseCode !in 200..299) return null
-            val contentLength = conn.contentLengthLong
-            if (contentLength > MAX_IMAGE_BYTES) return null
+            val client = RetrofitClient.getInstance(activity).getSharedOkHttpClient()
+            val request = Request.Builder().url(urlString).get().build()
+            val response = client.newCall(request).awaitResponse()
+            response.use { res ->
+                if (!res.isSuccessful) return null
+                val body = res.body
+                val contentLength = body.contentLength()
+                if (contentLength > MAX_IMAGE_BYTES) return null
 
-            val contentType = conn.contentType?.substringBefore(';')?.trim()?.lowercase()
-                ?.takeIf { it.startsWith("image/") }
-                ?: inferMimeType(urlString)
-            val fileExtension = mimeToExtension(contentType)
-            val targetFile = File(shareCacheDir, "$hashPrefix$fileExtension")
-            val partFile = File(shareCacheDir, "$hashPrefix$fileExtension.part")
-            tempFile = partFile
+                val contentType = res.header("Content-Type")
+                    ?.substringBefore(';')
+                    ?.trim()
+                    ?.lowercase()
+                    ?.takeIf { it.startsWith("image/") }
+                    ?: inferMimeType(urlString)
+                val fileExtension = mimeToExtension(contentType)
+                val targetFile = File(shareCacheDir, "$hashPrefix$fileExtension")
+                val partFile = File(shareCacheDir, "$hashPrefix$fileExtension.part")
+                tempFile = partFile
 
-            conn.inputStream.use { input ->
-                FileOutputStream(partFile).use { output ->
-                    val written = copyWithCancelCheck(input, output, MAX_IMAGE_BYTES)
-                    if (written <= 0L) {
-                        partFile.delete()
-                        return null
+                body.byteStream().use { input ->
+                    FileOutputStream(partFile).use { output ->
+                        val written = copyWithCancelCheck(input, output, MAX_IMAGE_BYTES)
+                        if (written <= 0L) {
+                            partFile.delete()
+                            return null
+                        }
                     }
                 }
+                if (targetFile.exists()) targetFile.delete()
+                if (!partFile.renameTo(targetFile)) {
+                    partFile.copyTo(targetFile, overwrite = true)
+                    partFile.delete()
+                }
+                CacheUtils.pruneSharedImagesCache(activity)
+                CachedShareImage(file = targetFile, mimeType = contentType)
             }
-            if (targetFile.exists()) targetFile.delete()
-            if (!partFile.renameTo(targetFile)) {
-                partFile.copyTo(targetFile, overwrite = true)
-                partFile.delete()
-            }
-            CachedShareImage(file = targetFile, mimeType = contentType)
         } catch (e: CancellationException) {
             tempFile?.delete()
             throw e
         } catch (_: Throwable) {
             tempFile?.delete()
             null
-        } finally {
-            connection?.disconnect()
         }
+    }
+
+    private suspend fun Call.awaitResponse(): Response = suspendCancellableCoroutine { cont ->
+        cont.invokeOnCancellation { cancel() }
+        enqueue(
+            object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (cont.isActive) cont.resumeWithException(e)
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    if (cont.isActive) {
+                        cont.resume(response)
+                    } else {
+                        response.close()
+                    }
+                }
+            },
+        )
     }
 
     private suspend fun copyWithCancelCheck(
@@ -349,20 +335,12 @@ class ImagePreviewSaveShareDelegate(
         else -> "jpg"
     }
 
-    private fun deleteQuietly(resolver: android.content.ContentResolver, uri: android.net.Uri) {
-        try {
-            resolver.delete(uri, null, null)
-        } catch (_: Exception) {
-        }
-    }
-
     private class CachedShareImage(
         val file: File,
         val mimeType: String,
     )
 
     private companion object {
-        const val SHARED_IMAGES_DIR = "shared_images"
         const val MAX_IMAGE_BYTES = 30L * 1024L * 1024L
         const val STREAM_BUFFER_BYTES = 8 * 1024
     }

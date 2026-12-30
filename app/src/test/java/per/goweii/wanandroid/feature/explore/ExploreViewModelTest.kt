@@ -262,6 +262,99 @@ class ExploreViewModelTest {
         assertEquals(listOf(DailyNewsPlatform.GITHUB, DailyNewsPlatform.V2EX), viewModel.uiState.value.enabledPlatforms)
     }
 
+    @Test
+    fun `switching back to cached platform within 3 minutes reuses memory cache and expires after ttl`() = runTest {
+        var nowMs = 1_000_000L
+        val requestedPlatforms = mutableListOf<String>()
+        val api = fakeTrendingApi { platform ->
+            requestedPlatforms += platform
+            TrendingResponse(
+                status = "200",
+                data = listOf(
+                    TrendingDto(title = "$platform #${requestedPlatforms.size}", url = "https://example.com/$platform"),
+                ),
+            )
+        }
+        val viewModel = ExploreViewModel(
+            repository = ExploreRepository(api),
+            initialPlatform = DailyNewsPlatform.JUEJIN,
+            clockMs = { nowMs },
+        )
+
+        viewModel.loadInitialIfNeeded()
+        assertEquals(listOf("juejin"), requestedPlatforms)
+
+        viewModel.selectPlatform(DailyNewsPlatform.GITHUB)
+        assertEquals(listOf("juejin", "github"), requestedPlatforms)
+
+        // 2 分钟后切回掘金：命中 3 分钟缓存，不发新请求且直接展示缓存内容
+        nowMs += 2L * 60L * 1000L
+        viewModel.selectPlatform(DailyNewsPlatform.JUEJIN)
+        assertEquals(listOf("juejin", "github"), requestedPlatforms)
+        assertEquals(PageViewState.CONTENT, viewModel.uiState.value.viewState)
+        assertEquals(DailyNewsPlatform.JUEJIN, viewModel.uiState.value.itemsPlatform)
+        assertEquals("juejin #1", viewModel.uiState.value.items.first().title)
+
+        // 下拉刷新强制绕过缓存
+        val refreshResult = viewModel.refreshForPageRequest()
+        assertEquals(PageResult.Success(hasMore = false), refreshResult)
+        assertEquals(listOf("juejin", "github", "juejin"), requestedPlatforms)
+        assertEquals("juejin #3", viewModel.uiState.value.items.first().title)
+
+        // 超过 3 分钟后切回 GitHub：缓存过期，重新请求
+        nowMs += ExploreViewModel.DEFAULT_CACHE_TTL_MS + 1_000L
+        viewModel.selectPlatform(DailyNewsPlatform.GITHUB)
+        assertEquals(listOf("juejin", "github", "juejin", "github"), requestedPlatforms)
+        assertEquals("github #4", viewModel.uiState.value.items.first().title)
+    }
+
+    @Test
+    fun `switching from loaded platform delays loading state to prevent fast-response flicker`() = runTest(testDispatcher) {
+        val githubGate = CompletableDeferred<TrendingResponse<TrendingDto>>()
+        val api = fakeTrendingApi { platform ->
+            when (platform) {
+                "juejin" -> TrendingResponse(
+                    status = "200",
+                    data = listOf(TrendingDto(title = "掘金热榜", url = "https://juejin.cn/post/1")),
+                )
+
+                "github" -> githubGate.await()
+                else -> error("Unexpected platform: $platform")
+            }
+        }
+        val viewModel = ExploreViewModel(
+            repository = ExploreRepository(api),
+            initialPlatform = DailyNewsPlatform.JUEJIN,
+            loadingDelayMs = 180L,
+        )
+
+        viewModel.loadInitialIfNeeded()
+        assertEquals(PageViewState.CONTENT, viewModel.uiState.value.viewState)
+
+        // 切换到慢速平台：180ms 内保持 CONTENT 暂留旧列表，不立刻闪白切 LOADING
+        viewModel.selectPlatform(DailyNewsPlatform.GITHUB)
+        assertEquals(DailyNewsPlatform.GITHUB, viewModel.uiState.value.platform)
+        assertEquals(DailyNewsPlatform.JUEJIN, viewModel.uiState.value.itemsPlatform)
+        assertEquals(PageViewState.CONTENT, viewModel.uiState.value.viewState)
+
+        // 推进虚拟时钟超过 180ms：仍未返回才切换为 LOADING
+        testScheduler.advanceTimeBy(200L)
+        testScheduler.runCurrent()
+        assertEquals(PageViewState.LOADING, viewModel.uiState.value.viewState)
+        assertTrue(viewModel.uiState.value.items.isEmpty())
+
+        // 数据返回后切入新平台 CONTENT
+        githubGate.complete(
+            TrendingResponse(
+                status = "200",
+                data = listOf(TrendingDto(title = "GitHub 热榜", url = "https://github.com/a/b")),
+            ),
+        )
+        assertEquals(PageViewState.CONTENT, viewModel.uiState.value.viewState)
+        assertEquals(DailyNewsPlatform.GITHUB, viewModel.uiState.value.itemsPlatform)
+        assertEquals("GitHub 热榜", viewModel.uiState.value.items.first().title)
+    }
+
     private fun fakeTrendingApi(
         onGetDailyNews: suspend (String) -> TrendingResponse<TrendingDto>,
     ): TrendingApi = Proxy.newProxyInstance(

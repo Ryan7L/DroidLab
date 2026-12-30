@@ -22,16 +22,6 @@ class BannerAdProvider(
 ) {
     companion object {
         private const val TAG = "BannerAdProvider"
-
-        private const val TEST_ID = "ca-app-pub-3940256099942544/9214589741"
-
-        fun test(context: Context, lifecycleOwner: LifecycleOwner): NativeAdProvider {
-            return NativeAdProvider(
-                context = context,
-                lifecycleOwner = lifecycleOwner,
-                adUnitID = TEST_ID,
-            )
-        }
     }
 
     private var adView: AdView? = null

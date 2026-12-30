@@ -151,7 +151,7 @@ class NetworkConfig private constructor(
         private var isDebug: Boolean = BuildConfig.DEBUG
         private var maxIdleConnections: Int = 8
         private var keepAliveDuration: Long = 5L * 60L // 5 分钟（与 OkHttp 默认一致）
-        private var cacheMaxSize: Long = 50L * 1024L * 1024L
+        private var cacheMaxSize: Long = 20L * 1024L * 1024L
 
         fun cookieJar(cookieJar: PersistentCookieJar) = apply { this.cookieJar = cookieJar }
 

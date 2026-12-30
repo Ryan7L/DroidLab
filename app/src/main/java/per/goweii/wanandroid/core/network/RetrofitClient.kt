@@ -216,6 +216,18 @@ class RetrofitClient private constructor(private val appContext: Context) {
     }
 
     /**
+     * 安全清空 OkHttp HTTP 磁盘缓存（通过 `Cache.evictAll()`，避免破坏运行中的 DiskLruCache journal）。
+     * 建议在后台 IO 线程调用（如设置页清缓存、用户退出登录防串号）。
+     */
+    fun evictHttpCache() {
+        try {
+            sharedHttpCache?.evictAll()
+        } catch (_: Exception) {
+            // 忽略磁盘缓存清理异常，避免影响设置页清缓存或登出流程
+        }
+    }
+
+    /**
      * 清除已缓存的 [Retrofit] 与派生 [OkHttpClient] 实例。
      */
     fun clearCache() {

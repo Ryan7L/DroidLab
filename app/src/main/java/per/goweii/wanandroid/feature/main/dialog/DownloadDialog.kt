@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import androidx.core.os.bundleOf
 import java.io.File
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.R
@@ -107,7 +106,7 @@ class DownloadDialog private constructor(
             val hostContext = context ?: return
             val urls = listOfNotNull(url.takeIf { it.isNotBlank() }, urlBackup?.takeIf { it.isNotBlank() })
             val fileName = "${url.md5()}.apk"
-            val targetFile = File(CacheUtils.getCacheDir(), fileName)
+            val targetFile = File(CacheUtils.getApkCacheDir(hostContext), fileName)
 
             downloadJob?.cancel()
             downloadJob = viewLifecycleOwner.lifecycleScope.launch {
@@ -188,11 +187,11 @@ class DownloadDialog private constructor(
             onDismissListener: OnDismissListener?,
         ): DownloadDialog {
             val fragment = DownloadDialogFragment().apply {
-                arguments = bundleOf(
-                ARG_FORCE to isForce,
-                ARG_URL to url,
-                ARG_URL_BACKUP to urlBackup,
-            )
+                arguments = Bundle().apply {
+                    putBoolean(ARG_FORCE, isForce)
+                    putString(ARG_URL, url)
+                    putString(ARG_URL_BACKUP, urlBackup)
+                }
                 this.onDismissListener = onDismissListener
             }
             if (!fragment.showSafely(activity, TAG)) {

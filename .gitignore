@@ -2,9 +2,6 @@
 ### Android template
 # Built application files
 app/release/
-app/com/
-app/per/
-app/googlePlay/
 *.apk
 *.ap_
 

@@ -10,6 +10,7 @@ import per.goweii.wanandroid.domain.passcode.PasscodeConfig
 import per.goweii.wanandroid.domain.passcode.CopiedTextProcessor
 import per.goweii.wanandroid.domain.passcode.PasscodeExecutor
 import per.goweii.wanandroid.domain.passcode.PasscodeParser
+import per.goweii.wanandroid.domain.passcode.SharedPrefsProcessedClipboardStore
 import per.goweii.wanandroid.core.ext.readClipboardPrimaryText
 import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.DeveloperApi
@@ -100,6 +101,7 @@ class AppContainer(
         CopiedTextProcessor(
             readClipboardText = { readClipboardPrimaryText() },
             parsePasscode = passcodeParser::parse,
+            processedStore = SharedPrefsProcessedClipboardStore(application),
         )
     }
 

@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.core.tts
 
-import androidx.core.os.bundleOf
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -132,9 +131,9 @@ object TtsClient {
     private fun speakNow(text: String, id: String?) {
         val id = id ?: UUID.randomUUID().toString()
         textCache[id] = text
-        val params = bundleOf(
-                TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID to id,
-            )
+        val params = Bundle().apply {
+            putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
+        }
         textToSpeech.speak(text, TextToSpeech.QUEUE_ADD, params, id)
     }
 

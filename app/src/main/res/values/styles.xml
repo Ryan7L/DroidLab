@@ -50,9 +50,14 @@
         <item name="strokeWidth">1dp</item>
     </style>
 
-<style name="ShapeAppearance.DroidLab.MineAvatar" parent="">
+    <style name="ShapeAppearance.DroidLab.MineAvatar" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.DroidLab.ShareCover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
     </style>
 
     <style name="Widget.DroidLab.Mine.MenuCard" parent="Widget.Material3.CardView.Outlined">

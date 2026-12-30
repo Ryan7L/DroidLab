@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.ui.dialog
 
-import androidx.core.os.bundleOf
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import android.content.Context
@@ -69,15 +68,15 @@ class TipDialog private constructor(
 
     fun show() {
         val dialog = TipDialogFragment().apply {
-            arguments = bundleOf(
-                ARG_TITLE to title,
-                ARG_MSG to msg,
-                ARG_YES_TEXT to yesText,
-                ARG_NO_TEXT to noText,
-                ARG_MSG_CENTER to msgCenter,
-                ARG_SINGLE_YES to singleBtnYes,
-                ARG_CANCELABLE to cancelable,
-            )
+            arguments = Bundle().apply {
+                putCharSequence(ARG_TITLE, title)
+                putCharSequence(ARG_MSG, msg)
+                putCharSequence(ARG_YES_TEXT, yesText)
+                putCharSequence(ARG_NO_TEXT, noText)
+                putBoolean(ARG_MSG_CENTER, msgCenter)
+                putBoolean(ARG_SINGLE_YES, singleBtnYes)
+                putBoolean(ARG_CANCELABLE, cancelable)
+            }
             this.callbackYes = this@TipDialog.callbackYes
             this.callbackNo = this@TipDialog.callbackNo
             this.onDismissListener = this@TipDialog.onDismissListener

@@ -89,7 +89,7 @@ class BookDetailActivity :
         binding.tvBookCopyright.text = bookLicense
         binding.tvBookCopyright.setOnClickListener {
             if (bookLicenseLink.isNotBlank()) {
-                UrlOpener.with(bookLicenseLink).open(this)
+                UrlOpener.with(bookLicenseLink).forceWeb().open(this)
             }
         }
 

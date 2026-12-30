@@ -33,7 +33,7 @@ class SettingViewModel(
     private val authManager: AuthManager,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val cacheSizeProvider: () -> String = { CacheUtils.getTotalCacheSize() },
-    private val cacheClearAction: () -> Unit = {
+    private val cacheClearAction: suspend () -> Unit = {
         CacheUtils.clearAllCache()
     },
 ) : BaseViewModel() {

@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.mine.activity
 
-import per.goweii.wanandroid.core.util.AnimatorUtils
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import android.animation.ValueAnimator
 import per.goweii.wanandroid.ui.base.BaseBindingActivity

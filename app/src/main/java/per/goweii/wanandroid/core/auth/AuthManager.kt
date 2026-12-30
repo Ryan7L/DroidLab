@@ -226,7 +226,7 @@ class AuthManager(
     }
 
     /**
-     * 原子消费一次「会话失效待跳转」标记。多个 [AuthWatcher] 竞争时仅有一个拿到 `true`，确保只跳一次登录页。
+     * 原子消费一次「会话失效待跳转」标记。多个订阅方竞争时仅有一个拿到 `true`，确保只跳一次登录页。
      */
     fun consumeSessionExpiredRedirect(): Boolean = sessionExpiredRedirectPending.getAndSet(false)
 

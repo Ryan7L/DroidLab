@@ -177,10 +177,10 @@ class SettingStore private constructor() {
         }
 
     init {
-        if (prefs.contains(KEY_THEME_MODE)) {
-            mThemeMode = ThemeMode.fromValue(prefs.getInt(KEY_THEME_MODE, mThemeMode.value))
+        mThemeMode = if (prefs.contains(KEY_THEME_MODE)) {
+            ThemeMode.fromValue(prefs.getInt(KEY_THEME_MODE, mThemeMode.value))
         } else {
-            mThemeMode = when {
+            when {
                 prefs.getBoolean(KEY_SYSTEM_THEME, false) -> ThemeMode.FOLLOW_SYSTEM
                 prefs.getBoolean(KEY_DARK_THEME, false) -> ThemeMode.DARK
                 else -> ThemeMode.LIGHT

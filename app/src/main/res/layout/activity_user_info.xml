@@ -95,13 +95,13 @@
                             android:src="@drawable/ic_brand_logo"
                             app:tint="?attr/colorOnPrimary" />
 
-                        <com.makeramen.roundedimageview.RoundedImageView
+                        <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/civ_user_icon"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="@string/mine_cd_avatar"
                             android:scaleType="centerCrop"
-                            app:riv_corner_radius="22dp" />
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.DroidLab.MineAvatar" />
                     </FrameLayout>
 
                     <FrameLayout

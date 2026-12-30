@@ -1,6 +1,6 @@
 # DroidLab 改版前代码与资源复核
 
-[重构总纲](PLAN.md) · [功能迁移表](FEATURE_MAP.md) · [现有动效指南](../../UI_MOTION_GUIDE.md)
+[重构总纲](PLAN.md) · [功能迁移表](FEATURE_MAP.md) · [现有动效指南](../UI_MOTION_GUIDE.md) · [场景设计](SCENE_DESIGN.md)
 
 ## 复核边界
 
@@ -8,10 +8,22 @@
 
 | 模块 | Kotlin 和 Java 文件 | XML 文件（含清单） | 额外核对项 |
 | --- | ---: | ---: | --- |
-| app | 468 | 324 | 104 个布局、窗口主题、颜色、语言、图片、隐私 HTML、讨论脚本及样式 |
+| app | 435 | 320 | 104 个布局、窗口主题、颜色、语言、图片、隐私 HTML、讨论脚本及样式 |
 | refresh-layout-kernel | 45 | 5 | 手势阈值、嵌套滚动、刷新状态机、回弹与结束时序 |
 | refresh-layout-ktx | 4 | 0 | 刷新请求完成、取消和生命周期 |
 | web-core | 23 | 1 | 正文渲染、导航、桥接、代码高亮资源、字体和阅读进度 |
+
+## 本轮重命名与清理核对
+
+本轮基于 26bf211d 并包含当前工作区改动。与上一版清单相比，布局数仍为 104，已有 42 个资源名更换。先核对名称与任务，再按用户目标重新设计页面。下表按当前源码列出定位入口。
+
+| 范围 | 当前实现 | 迁移注意事项 |
+| --- | --- | --- |
+| 首页、广场、教程 | SquareFragment、ArticleAdapter、BookDetailActivity、BookFragment | 文章行与分类入口复用，二楼的交互单独设计。书架有可见入口后仍保留深拉和上拉 |
+| 我的与关于 | MyShareActivity、HostInterceptActivity、OpenSourceActivity、AboutAppActivity、AboutAuthorActivity | 旧外部路径 /mine/about_me 仍指向作者页，不能随类名直接改协议 |
+| 路由与偏好 | UrlOpener、ReaderRoutePolicy、AppConfigStore、SettingStore、UpdateStore | 阅读优先、默认网页、强制网页按调用入口区分。见[跨页面规则](FEATURE_MAP.md#跨页面规则) |
+| 图片与安装包 | [文件共享配置](../../app/src/main/res/xml/file_path.xml)、CacheUtils、BitmapUtils、FileUtils | shared_images 与 apk 目录分别管理。当前清理阈值为分享图 24 小时或 20 MiB、安装包 7 天或 200 MiB。验证临时文件、相册成品和下载中状态互不影响 |
+| 旧组件清理 | 已移除两个独立启动与回前台组件、旧启动缩放资源和未使用的动画工具等 | 全局置灰由 GrayFilterHelper 负责，二楼由 BottomDrawerLayout 负责。清理遗留类不应让对应用户体验消失 |
 
 ## 先处理的风险
 
@@ -20,19 +32,21 @@
 | 高 | [AdvertDialog](../../app/src/main/java/per/goweii/wanandroid/feature/main/dialog/AdvertDialog.kt) 的 startCloseAnimator 在 onAnimationEnd 关闭，MainActivity 在弹窗消失后继续任务 | 广告倒计时与装饰动画分开。测 0×、慢速、手动关闭、退后台后恢复。避免提前关闭、重复跳转或后续任务被阻塞 |
 | 高 | [UiMotion](../../app/src/main/java/per/goweii/wanandroid/ui/motion/UiMotion.kt) 读取系统开关和固定资源。窗口、XML 按压、Java 爱心、轮播和刷新组件各有驱动 | 五套风格属于新增计划。仅替换 UiMotion 无法覆盖所有场景。分别测应用关闭、系统 Animator 关闭、窗口及转场倍率变化 |
 | 高 | [TtsPlayable](../../app/src/main/java/per/goweii/wanandroid/core/tts/TtsPlayable.kt) 根据 AI 开关及密钥选择处理路径，[TtsManager](../../app/src/main/java/per/goweii/wanandroid/core/tts/TtsManager.kt) 按来源排队 | AI 设置影响实际朗读。分别验证本地朗读和 AI 摘要的准备、失败与结束。通知上下一项切换文章，手动可首尾循环，自动播完末项应停止 |
-| 高 | [构建渠道](../../build-logic/convention/src/main/kotlin/droidlab.android.application.gradle.kts) 设置 ENABLE_IN_APP_UPDATE，UpdateUtils 读取开关 | per、com 与 googlePlay 分别核对更新入口、权限和返回逻辑。关于页「申请内测」当前展示说明 |
+| 高 | [单渠道配置](../../build-logic/convention/src/main/kotlin/droidlab.android.application.gradle.kts) 启用 ENABLE_IN_APP_UPDATE，UpdateStore 读取开关 | 核对启动与关于页的更新入口、安装权限和返回逻辑。关于页「申请内测」展示说明 |
 | 高 | [讨论脚本](../../app/src/main/assets/reader/wan-discussion.js) 管理目录、回答位置与折叠回复图片。web-core 的 runtime.js 负责图片、代码与滚动进度 | 目录先于页面响应返回。折叠后再展开可预览图片。后台恢复、网页回退、用户手动滚动和回答消失分别测试 |
 | 中 | [WebContainer](../../app/src/main/java/per/goweii/wanandroid/ui/widget/WebContainer.java) 处理多次点击和触点爱心。WebActivity、ReaderFloatIconsDelegate 另做登录与收藏判断 | 触点效果只能表示收到操作，成功以业务状态为准。连续点击、未登录、失败回退、关闭动效都要验收 |
 | 中 | [HomeSecondFloorDelegate](../../app/src/main/java/per/goweii/wanandroid/feature/home/delegate/HomeSecondFloorDelegate.kt) 协调抽屉、遮罩、触感和状态栏，HomeBannerHeaderAdapter 动态创建轮播 | 区分普通刷新与深拉。检查松手取消、返回、按下暂停轮播、标题同步和切到探索时的状态。关闭动效后仍能手动翻页 |
-| 中 | [主清单](../../app/src/main/AndroidManifest.xml) 中默认桌面入口为 MainActivity，四个皮肤变体默认禁用。LogoAnimView 位于登录与关于布局 | 不把 SplashActivity 当作必经页面。核对系统启动背景、冷启动路由和任务恢复。保留兼容声明，先查外部调用再决定去留 |
+| 中 | [主清单](../../app/src/main/AndroidManifest.xml) 默认入口为 MainActivity，四个皮肤变体默认禁用。LogoAnimView 位于登录与关于布局 | 验证系统启动背景、冷启动路由和任务恢复。不要额外绘制启动内容页 |
+| 高 | [首页二楼](../../app/src/main/java/per/goweii/wanandroid/feature/home/delegate/HomeSecondFloorDelegate.kt) 分别使用刷新头和抽屉进度，回撤时会恢复提示 | 不用统一转场替换跟手操作。验证深拉回撤、越线后松手、底部退出和返回过程中重新进入 |
+| 高 | [玩口令](../../app/src/main/java/per/goweii/wanandroid/feature/main/dialog/PasswordDialog.kt) 先关闭再执行，现有结构无法直接承载券内成功态 | 区分导航、原位结果和错误。开发者权限、重复文本处理、启动任务完成通知独立于界面。QQ 未安装时需补提示，未知口令当前按钮与实际设置去向需对齐 |
 
 ## 动效资源与代码入口
 
 | 范围 | 静态核对结果 | 对应动效 |
 | --- | --- | --- |
-| [窗口动画](../../app/src/main/res/anim) | 14 个 XML。普通页面和底层进退 4 个、底部及透明度 4 个、登录 2 个、浮层 2 个、启动缩放 2 个。分别查 themes_activity、AuthActivity、ScanActivity、SplashActivity | A01、A02、A06 |
+| [窗口动画](../../app/src/main/res/anim) | 12 个 XML。普通页面和底层进退 4 个、底部及透明度 4 个、登录 2 个、浮层 2 个。分别查 themes_activity、AuthActivity、ScanActivity | A01、A02、A06 |
 | [属性动画](../../app/src/main/res/animator) | content_in、content_out 用于搜索。press 在 54 个布局直接出现 110 次，styles.xml 另有 4 处。核对样式继承和代码按压是否重复缩放 | A05、A09 |
-| [时间与位移](../../app/src/main/res/values/motion.xml) | 5 档常用时长，另有 550 ms 预留、350 ms 窗口及 120 ms 状态切换。MultiStateView 的样式可覆盖默认时长。values-ldrtl 中页面偏移方向相反 | A02、A08 |
+| [时间与位移](../../app/src/main/res/values/motion.xml) | 5 档常用时长，另有 350 ms 窗口及 120 ms 状态切换。普通页面顶层横移 100%，下层反向移动 12%。当前无单独 RTL 偏移资源，需验证实际方向 | A02、A08 |
 | [插值器](../../app/src/main/res/interpolator) | motion_standard、motion_enter、motion_leave。另查 UiMotion.progressSpring、MotionFraction 和 ViewPager2 滑动进度 | A02、A03、A05 |
 | 列表与层级 | NestedSwipeLayout、SwipeGroup、刷新内核、BottomDrawerLayout、CropImageView、ParallaxStackLayout。检查横向翻页与行侧滑、下拉刷新与二楼拖动的竞争 | A03、A04、A06、A07 |
 | 非页面反馈 | ToastMaker、LoadingDialog、ShiciProgressDrawable、MotionActionButton、CoinActivity、WebAddressBarDelegate、ReadLaterBannerDelegate。区分进度、旋转、短暂提示和自动消失 | A05、A06、A07、A08 |
@@ -58,31 +72,31 @@
 | G01、H01 | `activity_main`、`fragment_main`、`tab_item_main` |
 | G04 | `dialog_privacy_policy`、`dialog_advert` |
 | G05、G06 | `dialog_copied_link`、`dialog_password`、`dialog_read_later_notification` |
-| G07、G08 | `basic_ui_dialog_update`、`dialog_download`、`activity_crash` |
-| G09 | `basic_ui_dialog_list`、`basic_ui_rv_item_dialog_list`、`basic_ui_dialog_loading`、`basic_ui_dialog_permission`、`basic_ui_dialog_tip` |
-| G11 | `basic_ui_toast`、`layout_refresh_footer`、`layout_shici_refresh_header`、`layout_state_empty_center`、`layout_state_error_center`、`layout_state_loading_center`、`page_refresh_list` |
-| H02、H09、H14 | `fragment_home`、`fragment_user_article`、`fragment_question`、`rv_item_article`、`rv_item_question` |
-| H03 | `fragment_explore`、`dialog_choice_daily_news_platform`、`rv_item_choice_daily_news_platform`、`rv_item_daily_news` |
-| H04、H05 | `fragment_book`、`rv_item_book`、`activity_book_details`、`item_book_directory_header`、`rv_item_book_chapter` |
-| H06、H07 | `activity_search`、`fragment_search_history`、`fragment_search_result`、`rv_item_search_history`、`rv_item_search_hot` |
+| G07、G08 | `dialog_update`、`dialog_download`、`activity_crash` |
+| G09 | `dialog_list`、`item_dialog_list`、`dialog_loading`、`dialog_permission`、`dialog_tip` |
+| G11 | `layout_toast`、`layout_refresh_footer`、`layout_shici_refresh_header`、`layout_state_empty_center`、`layout_state_error_center`、`layout_state_loading_center`、`page_refresh_list` |
+| H02、H09、H14 | `fragment_home`、`fragment_square`、`fragment_question`、`item_article`、`item_question` |
+| H03 | `fragment_explore`、`dialog_explore_platforms`、`item_explore_platform`、`item_daily_news` |
+| H04、H05 | `fragment_book`、`item_book`、`activity_book_detail`、`item_book_directory_header`、`item_book_chapter` |
+| H06、H07 | `activity_search`、`fragment_search_history`、`fragment_search_result`、`item_search_history`、`item_search_hot` |
 | H08、H10、H11 | `activity_scan`、`activity_share_article`、`activity_user_page` |
-| H03、H12、H13 | `fragment_knowledge_navigation`、`rv_item_knowledge`、`rv_item_knowledge_child`、`activity_knowledge_article`、`item_knowledge_tab_chip` |
+| H03、H12、H13 | `fragment_knowledge_navigation`、`item_knowledge`、`item_knowledge_child`、`activity_knowledge_article`、`item_knowledge_tab_chip` |
 | R01、R02 | `activity_web`、`layout_web_error`、`dialog_web_guide`、`dialog_web_menu` |
-| R03、R04、R12 | `activity_article`、`activity_article_float_btn` |
-| R01、R04 | `layout_article_collect_view_checked`、`layout_article_collect_view_unchecked`、`layout_collect_view_checked`、`layout_collect_view_unchecked` |
+| R03、R04、R12 | `activity_reader`、`layout_reader_float_btn` |
+| R01、R04 | `layout_reader_collect_checked`、`layout_reader_collect_unchecked`、`layout_collect_view_checked`、`layout_collect_view_unchecked` |
 | R06、R07、R10 | `activity_code_preview`、`activity_image_preview`、`item_image_preview_page`、`item_image_preview_thumb` |
 | R08、R11 | `layout_tts_notification_big`、`layout_tts_notification_small` |
-| R09 | `dialog_article_share`、`rv_item_article_share_cover`、`dialog_card_share`、`layout_app_qrcode_share` |
+| R09 | `dialog_article_share`、`item_article_share_cover`、`dialog_card_share`、`layout_app_qrcode_share` |
 | M01、M02、M03 | `fragment_mine`、`activity_auth`、`activity_quick_login`、`activity_user_info` |
-| M04、M17 | `activity_message`、`rv_item_message_readed`、`rv_item_message_unread` |
-| M05 | `activity_coin`、`item_coin_podium`、`rv_item_coin_rank`、`rv_item_coin_record`、`dialog_web`、`dialog_web_vp_item` |
-| M06、M17 | `activity_collection`、`dialog_edit_collect_link`、`rv_item_collected_article`、`rv_item_collection_link` |
-| M07、M08、M15 | `activity_list_page`、`rv_item_read_list`、`rv_item_read_record`、`rv_item_open` |
-| M09、M17 | `activity_mine_share`、`rv_item_mine_share_article` |
-| M10、M11、M12 | `activity_setting`、`activity_language`、`rv_item_language` |
-| M13 | `activity_host_interrupt`、`dialog_add_host`、`rv_item_host_interrupt`、`rv_item_host_interrupt_footer` |
+| M04、M17 | `activity_message`、`item_message_read`、`item_message_unread` |
+| M05 | `activity_coin`、`item_coin_podium`、`item_coin_rank`、`item_coin_record`、`dialog_web`、`dialog_web_vp_item` |
+| M06、M17 | `activity_collection`、`dialog_edit_collect_link`、`item_collected_article`、`item_collection_link` |
+| M07、M08、M15 | `activity_list_page`、`item_read_later`、`item_read_record`、`item_open_source` |
+| M09、M17 | `activity_my_share`、`item_my_share_article` |
+| M10、M11、M12 | `activity_setting`、`activity_language`、`item_language` |
+| M13 | `activity_host_intercept`、`dialog_add_host`、`item_host_intercept`、`item_host_intercept_footer` |
 | M14 | `activity_ai_setting`、`dialog_info_edit` |
-| M15、M16 | `activity_about`、`activity_about_me` |
+| M15、M16 | `activity_about_app`、`activity_about_author` |
 
 ## 五套皮肤与动效叠加
 
@@ -104,22 +118,24 @@
 
 ## 资源变体及待核验项
 
-- **语言和方向**　默认中文及 ar、en、es、fr、ru 的 strings.xml 各有 589 个可翻译字符串键，键集和常用格式占位符静态比对一致。还需验证译文语义、长文字换行、阿拉伯语下图标与手势方向。对照 [locale_config.xml](../../app/src/main/res/xml/locale_config.xml) 和 [方向偏移](../../app/src/main/res/values-ldrtl/motion.xml)。
+- **语言和方向**　默认中文及 ar、en、es、fr、ru 的 strings.xml 各有 509 个可翻译字符串键，键集和常用格式占位符静态比对一致。还需验证译文语义、长文字换行、阿拉伯语下图标与手势方向。对照 [locale_config.xml](../../app/src/main/res/xml/locale_config.xml) 和 [页面进场](../../app/src/main/res/anim/page_enter.xml)。
 - **夜间与系统版本**　检查 values-night 下的颜色、主题和窗口，drawable-night 的 splash_bg、shape_image_place_holder，以及 values-v29 和 mipmap-anydpi-v26。启动背景、系统栏、图片占位和双尺寸通知分别检查，不能只看首页配色。
 - **外部与内嵌资源**　核对 [阅读器脚本](../../web-core/src/main/assets/reader/runtime.js)、runtime.css、highlight.min.js、JetBrainsMono 字体与许可，另查 app 中讨论样式、隐私政策 HTML 和文件分享路径。脚本触发的目录、折叠、代码复制与返回定位没有独立 Android 布局。
-- **待确认入口**　单链接 WebDialog 已在积分规则找到调用，多文章模式的收藏与稍后读分支尚未找到业务调用。SplashActivity、BringToFrontActivity、VerticalTwoPageLayout、GrayLayout、AnimatorUtils、selector_article_tag_text 未发现明确的外部调用点或直接资源引用。全局置灰实际走 GrayFilterHelper。先检查动态调用和旧版本兼容需求，暂不删除或新增产品入口。
+- **待确认入口**　单链接 WebDialog 已在积分规则找到调用，多文章模式的收藏与稍后读分支尚未找到业务调用。保留兼容性记录，待确认实际入口再纳入出图清单。
 - **实现边界**　个人资料中头像、改密等入口目前显示限制提示。动效中心、显式教程与探索入口、规则管理快捷按钮仍是提案。以现有逻辑为基准记录新增项，避免把设计稿上的按钮当作已上线能力。
 
-## 本次验证记录
+## 验证记录与适用范围
 
-- 静态校验通过。四个模块共 540 个 Kotlin 或 Java 源文件、330 个 XML 文件。104 个 app 布局均在上表登记一次。迁移表含 54 项现有任务与 3 项新增提案，覆盖主清单中的 37 个 Activity，以及 feature 和 ui/dialog 下按文件名识别的 11 个 Fragment 和 18 个 Dialog。编号和本地文档链接已交叉检查。
-- 本轮 JVM 测试报告合计 284 项通过，失败、错误和跳过均为 0。app 的 perDebug 为 194 项，web-core 为 19 项，refresh-layout-kernel 为 63 项，refresh-layout-ktx 为 8 项。SDK 37 的 Robolectric 测试需使用本地 JBR 21，JDK 17 无法启动对应环境。
-- 合并清单中 perDebug 和 comDebug 各有一个安装权限声明，googlePlayDebug 无安装权限。Google Play 渠道将安装权限占位符替换为 INTERNET，与主清单原有声明重复。建议后续只在需要安装权限的渠道声明，改动后重新检查三个合并清单。
-- 构建逻辑在 JBR 21 下提示 Java 目标为 17、Kotlin 目标为 21。后续统一构建逻辑的编译目标，与运行 Robolectric 所需的 JDK 分开配置。
-- 本轮未在设备上执行界面测试，无法据此确认手势手感、动画帧率、外部应用跳转、账号权限和远端配置效果。以下为下一轮验收路径。
+页面设计已按当前单渠道工作区复核。下面的构建与测试数字保留作切换前的历史记录，本次产品设计没有重新执行 Gradle 或设备测试。
+
+- 静态校验通过。四个模块共 507 个 Kotlin 或 Java 源文件、326 个 XML 文件。104 个 app 布局均在上表登记一次。迁移表含 54 项现有任务与 3 项新增提案，覆盖主清单中的 35 个 Activity，以及 feature 和 ui/dialog 下按文件名识别的 11 个 Fragment 和 18 个 Dialog。编号和本地文档链接已交叉检查。
+- 单渠道切换前的 JVM 测试曾通过 294 项，其中应用 204 项、web-core 19 项、refresh-layout-kernel 63 项、refresh-layout-ktx 8 项。旧构建任务名已失效，当前测试结果需另行验证。
+- 当前主清单直接声明安装权限。旧渠道占位符造成的重复权限警告只属于历史构建，后续按单渠道合并清单验收。
+- 上轮构建逻辑在 JBR 21 下提示 Java 目标为 17、Kotlin 目标为 21。后续统一构建逻辑的编译目标，与运行 Robolectric 所需的 JDK 分开配置。 另有 bundleOf 弃用提示，后续随对应组件维护处理。
+- 尚未用新版原型在设备上验证手势、帧率、外部应用跳转、账号权限或远端配置。以下为后续验收路径。
 
 ## 回归顺序
 
 1. 先跑已有 AuthMotionTest、MineMotionTest、QuestionNavigationMotionTest、WebMotionTest、NestedSwipeLayoutTest、RefreshLayoutTest、MainTabLayoutTest、EdgeToEdgeLayoutTest、SkinTest，记录设备、语言和系统动画倍率。编译测试包不能代替设备执行。
-2. 优先补测 G04 广告倒计时与后续提醒、H04 松手取消、R05 目录与回答恢复、R08 朗读队列、R10 图片识码、M17 行侧滑互斥。对需要网络、账号或权限的场景分别记录具备和缺失条件的结果。
+2. 优先补测 G04 广告倒计时与后续提醒、G05 玩口令七个分支与普通链接分流、H04 松手取消、R05 目录与回答恢复、R08 朗读队列、R10 图片识码、M17 行侧滑互斥。对需要网络、账号或权限的场景分别记录具备和缺失条件的结果。
 3. 动效中心实现后按 A01 至 A12 重跑。对系统关闭、应用关闭、切换过程中返回、深浅色重建和 RTL 单独记录，确认操作结果和原有入口均保留。

@@ -6,7 +6,7 @@ object ProjectConfig {
     const val TARGET_SDK = 37
     const val VERSION_CODE = 92
     const val VERSION_NAME = "2.3.6"
-    const val APPLICATION_ID = "per.goweii.wanandroid"
+    const val APPLICATION_ID = "com.goweii.wanandroid"
 
     val JAVA_VERSION = JavaVersion.VERSION_17
     const val JVM_TARGET = "17"

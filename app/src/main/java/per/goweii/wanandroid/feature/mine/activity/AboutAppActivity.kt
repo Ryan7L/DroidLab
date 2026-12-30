@@ -69,11 +69,13 @@ class AboutAppActivity :
         binding.llGithub.setOnClickListener {
             UrlOpener.with("https://github.com/goweii/WanAndroid")
                 .title(binding.tvGithub.text.toString())
+                .forceWeb()
                 .open(this)
         }
         binding.llWeb.setOnClickListener {
             UrlOpener.with("https://wanandroid.com")
                 .title(binding.tvWeb.text.toString())
+                .forceWeb()
                 .open(this)
         }
         binding.llLicense.setOnClickListener { OpenSourceActivity.start(this) }
@@ -91,6 +93,7 @@ class AboutAppActivity :
         binding.llPrivacy.setOnClickListener {
             UrlOpener.with(Constant.PRIVACY_POLICY_URL)
                 .title(binding.tvPrivacy.text.toString())
+                .forceWeb()
                 .open(this)
         }
 

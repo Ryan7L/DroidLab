@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.ui.dialog
 
-import androidx.core.os.bundleOf
 import android.content.Context
 import android.os.Bundle
 import androidx.core.view.isVisible
@@ -34,10 +33,10 @@ class PermissionDialog private constructor(
 
     fun show() {
         PermissionDialogFragment().apply {
-            arguments = bundleOf(
-                ARG_GO_SETTING to isGoSetting,
-                ARG_GROUP_TYPE to groupType?.name,
-            )
+            arguments = Bundle().apply {
+                putBoolean(ARG_GO_SETTING, isGoSetting)
+                putString(ARG_GROUP_TYPE, groupType?.name)
+            }
             this.onNextListener = this@PermissionDialog.onNextListener
             this.onCloseListener = this@PermissionDialog.onCloseListener
         }.showSafely(context, TAG)

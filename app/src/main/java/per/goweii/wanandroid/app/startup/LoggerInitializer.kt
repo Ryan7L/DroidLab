@@ -3,7 +3,7 @@ package per.goweii.wanandroid.app.startup
 import android.app.Application
 import android.content.Context
 import androidx.startup.Initializer
-import per.goweii.ponyo.crash.Crash
+import per.goweii.wanandroid.core.crash.AppCrashHandler
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
@@ -21,8 +21,7 @@ class LoggerInitializer : Initializer<Unit> {
         val appContext = context.applicationContext
         (appContext as? Application)?.let { application ->
             AppManager.attach(application)
-            Crash.initialize(application)
-            Crash.setCrashActivity(CrashActivity::class.java)
+            AppCrashHandler.initialize(application, CrashActivity::class.java)
         }
         val processName = ProcessManager.getCurrentProcessName(appContext)
         AppLogger.init(

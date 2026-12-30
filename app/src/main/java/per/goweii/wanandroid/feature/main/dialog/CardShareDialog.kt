@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import androidx.core.os.bundleOf
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.R
 import android.content.Context
@@ -111,7 +110,10 @@ class CardShareDialog :
                 hostActivity.lifecycleScope.launch {
                     val saved = withContext(Dispatchers.IO) {
                         try {
-                            BitmapUtils.saveGallery(bitmap, "wanandroid_app_${System.currentTimeMillis()}")
+                            BitmapUtils.saveGallery(
+                                bitmap,
+                                "${BitmapUtils.FILE_NAME_PREFIX}${System.currentTimeMillis()}",
+                            )
                         } finally {
                             if (!bitmap.isRecycled) {
                                 bitmap.recycle()
@@ -145,9 +147,9 @@ class CardShareDialog :
             bindData: (View) -> Unit,
         ) {
             CardShareDialog().apply {
-                arguments = bundleOf(
-                ARG_LAYOUT_ID to layoutId,
-            )
+                arguments = Bundle().apply {
+                    putInt(ARG_LAYOUT_ID, layoutId)
+                }
                 this.bindData = bindData
             }.showSafely(context, TAG)
         }

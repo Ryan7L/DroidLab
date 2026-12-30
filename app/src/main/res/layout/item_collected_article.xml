@@ -24,14 +24,14 @@
             android:baselineAligned="false"
             android:orientation="horizontal">
 
-            <com.makeramen.roundedimageview.RoundedImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/iv_img"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:layout_marginEnd="12dp"
                 android:scaleType="centerCrop"
                 android:visibility="gone"
-                app:riv_corner_radius="12dp"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.DroidLab.Medium"
                 tools:visibility="visible" />
 
             <LinearLayout

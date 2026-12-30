@@ -33,11 +33,11 @@ import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.DialogExplorePlatformsBinding
 import per.goweii.wanandroid.databinding.FragmentExploreBinding
+import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.feature.explore.adapter.DailyNewsAdapter
 import per.goweii.wanandroid.feature.explore.adapter.DailyNewsPlatformAdapter
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreUiEvent
 import per.goweii.wanandroid.feature.explore.viewmodel.ExploreViewModel
-import per.goweii.wanandroid.feature.reader.ReaderActivity
 import per.goweii.wanandroid.ui.motion.FilterChipMotion
 import per.goweii.wanandroid.ui.motion.UiMotion
 import per.goweii.wanandroid.ui.state.MultiStateHelper
@@ -62,6 +62,7 @@ class ExploreFragment :
     private val chipViews = LinkedHashMap<DailyNewsPlatform, TextView>()
     private val chipMotions = LinkedHashMap<DailyNewsPlatform, FilterChipMotion>()
     private var lastSelectedPlatform: DailyNewsPlatform? = null
+    private var lastRenderedListPlatform: DailyNewsPlatform? = null
 
     private val viewModel by viewModels<ExploreViewModel> {
         viewModelFactory {
@@ -101,17 +102,14 @@ class ExploreFragment :
         )
 
         newsAdapter = DailyNewsAdapter { item ->
-            ReaderActivity.start(
-                requireContext(),
-                item.url,
-                item.title,
-                -1,
-                false,
-                "",
-                -1,
-            )
+            UrlOpener.with(item.url)
+                .title(item.title)
+                .preferReader()
+                .open(requireContext())
         }
         binding.rv.setupLinearList(newsAdapter, applyBottomInsets = false)
+        // 热榜列表切换平台时整表替换，禁用默认 ItemAnimator 避免增删淡入淡出闪烁
+        binding.rv.itemAnimator = null
 
         MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retry()
@@ -124,11 +122,25 @@ class ExploreFragment :
             if (tabsChanged) {
                 rebuildPlatformChips(state.enabledPlatforms, state.platform)
             }
-            val platformChanged = lastSelectedPlatform != null && lastSelectedPlatform != state.platform
-            lastSelectedPlatform = state.platform
-            syncSelectedChip(state.platform, animate = platformChanged && !tabsChanged)
-            newsAdapter.currentPlatform = state.platform
-            newsAdapter.submitList(state.items)
+            val isFirstBind = lastSelectedPlatform == null
+            val platformChanged = !isFirstBind && lastSelectedPlatform != state.platform
+            if (tabsChanged || isFirstBind || platformChanged) {
+                lastSelectedPlatform = state.platform
+                syncSelectedChip(state.platform, animate = platformChanged && !tabsChanged)
+            }
+
+            val listPlatformChanged = state.itemsPlatform != null &&
+                lastRenderedListPlatform != null &&
+                lastRenderedListPlatform != state.itemsPlatform
+            if (state.itemsPlatform != null) {
+                lastRenderedListPlatform = state.itemsPlatform
+            }
+            newsAdapter.currentPlatform = state.itemsPlatform ?: state.platform
+            newsAdapter.submitList(state.items) {
+                if (view != null && listPlatformChanged) {
+                    binding.rv.scrollToPosition(0)
+                }
+            }
             binding.msv.renderPageState(state.viewState)
         }
         collectWhenStarted(viewModel.uiEvents) { event ->
@@ -279,6 +291,8 @@ class ExploreFragment :
         platformDialog?.dismiss()
         platformDialog = null
         renderedPlatforms = emptyList()
+        lastSelectedPlatform = null
+        lastRenderedListPlatform = null
         chipMotions.clear()
         chipViews.clear()
         binding.rv.adapter = null

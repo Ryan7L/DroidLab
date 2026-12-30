@@ -30,6 +30,7 @@ class OpenSourceActivity :
         val adapter = OpenSourceAdapter { item ->
             UrlOpener.with(item.link)
                 .title(item.project)
+                .forceWeb()
                 .open(this)
         }
         binding.rv.setupLinearList(adapter)
@@ -157,14 +158,6 @@ class OpenSourceActivity :
                 license = "Apache-2.0",
             ),
             OpenProjectItem(
-                project = "RoundedImageView",
-                description = "支持圆角、椭圆与圆形裁剪的高性能 ImageView。",
-                link = "https://github.com/vinc3m1/RoundedImageView",
-                artifact = "com.makeramen:roundedimageview",
-                version = "v2.3.0",
-                license = "Apache-2.0",
-            ),
-            OpenProjectItem(
                 project = "RevealLayout & HeartView",
                 description = "圆形揭示动画切换布局与收藏心形微交互控件。",
                 link = "https://github.com/goweii/RevealLayout",
@@ -173,10 +166,10 @@ class OpenSourceActivity :
                 license = "Apache-2.0",
             ),
             OpenProjectItem(
-                project = "Codex & Ponyo",
-                description = "二维码扫描编解码组件与本地崩溃捕获工具集。",
+                project = "Codex",
+                description = "二维码扫描与编解码组件。",
                 link = "https://github.com/goweii",
-                artifact = "per.goweii.codex / ponyo",
+                artifact = "per.goweii.codex",
                 version = "v1.0.0",
                 license = "Apache-2.0",
             ),

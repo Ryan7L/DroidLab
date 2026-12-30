@@ -1,6 +1,8 @@
 package per.goweii.wanandroid.domain.passcode
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class CopiedTextProcessorTest {
@@ -59,6 +61,50 @@ class CopiedTextProcessorTest {
         processor.process()
         assertEquals(2, parseCalls)
         assertEquals("passcode:${Passcode.UserProfile(7)}", callback.events.last())
+    }
+
+    @Test
+    fun `same passcode is not shown again across app restarts when store persists hash`() {
+        val sharedStore = InMemoryProcessedClipboardStore()
+        var clipboardText = "【玩口令】测试口令"
+        var parseCalls = 0
+
+        val firstLaunchProcessor = CopiedTextProcessor(
+            readClipboardText = { clipboardText },
+            parsePasscode = { parseCalls++; Passcode.UserProfile(42) },
+            processedStore = sharedStore,
+            logIgnored = {},
+        )
+        val firstCallback = RecordingCallback()
+        firstLaunchProcessor.setProcessCallback(firstCallback)
+
+        firstLaunchProcessor.process()
+        firstLaunchProcessor.processed()
+
+        val storedHash = sharedStore.readLastProcessedHash()
+        assertNotNull(storedHash)
+        assertNotEquals(clipboardText, storedHash)
+        assertEquals(listOf("passcode:${Passcode.UserProfile(42)}"), firstCallback.events)
+
+        // 模拟应用冷启动后新建 CopiedTextProcessor 实例，剪贴板内容未变
+        val relaunchProcessor = CopiedTextProcessor(
+            readClipboardText = { clipboardText },
+            parsePasscode = { parseCalls++; Passcode.UserProfile(42) },
+            processedStore = sharedStore,
+            logIgnored = {},
+        )
+        val relaunchCallback = RecordingCallback()
+        relaunchProcessor.setProcessCallback(relaunchCallback)
+
+        relaunchProcessor.process()
+        assertEquals(1, parseCalls)
+        assertEquals(listOf("ignored"), relaunchCallback.events)
+
+        // 复制新口令后恢复正常识别
+        clipboardText = "【玩口令】新的口令"
+        relaunchProcessor.process()
+        assertEquals(2, parseCalls)
+        assertEquals(listOf("ignored", "passcode:${Passcode.UserProfile(42)}"), relaunchCallback.events)
     }
 
     @Test

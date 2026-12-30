@@ -78,37 +78,4 @@ class NestedSwipeLayoutTest {
             }
         }
     }
-
-    @Test
-    fun verticalTwoPageLayoutTogglesBetweenPrimaryAndSecondaryPages() = runBlocking {
-        val activity = launchTestMain()
-        withContext(Dispatchers.Main) {
-            try {
-                val twoPage = VerticalTwoPageLayout(activity)
-                val secondary = View(activity)
-                val primary = View(activity)
-                twoPage.addView(secondary)
-                twoPage.addView(primary)
-                activity.addContentView(twoPage, FrameLayout.LayoutParams(-1, -1))
-
-                withTimeout(5000) { while (!twoPage.isLaidOut || twoPage.height == 0) delay(16) }
-
-                assertFalse(twoPage.isSecondPageOpen)
-                assertEquals(0, primary.top)
-                assertEquals(twoPage.height, secondary.top)
-
-                twoPage.openSecondPage(smooth = false)
-                assertTrue(twoPage.isSecondPageOpen)
-                assertEquals(-twoPage.height, primary.top)
-                assertEquals(0, secondary.top)
-
-                twoPage.closeSecondPage(smooth = false)
-                assertFalse(twoPage.isSecondPageOpen)
-                assertEquals(0, primary.top)
-                assertEquals(twoPage.height, secondary.top)
-            } finally {
-                activity.finish()
-            }
-        }
-    }
 }
