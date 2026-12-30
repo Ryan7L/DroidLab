@@ -8,14 +8,14 @@
 
 | 模块 | Kotlin 和 Java 文件 | XML 文件（含清单） | 额外核对项 |
 | --- | ---: | ---: | --- |
-| app | 435 | 320 | 104 个布局、窗口主题、颜色、语言、图片、隐私 HTML、讨论脚本及样式 |
+| app | 436 | 320 | 104 个布局、窗口主题、颜色、语言、图片、隐私 HTML、讨论脚本及样式 |
 | refresh-layout-kernel | 45 | 5 | 手势阈值、嵌套滚动、刷新状态机、回弹与结束时序 |
 | refresh-layout-ktx | 4 | 0 | 刷新请求完成、取消和生命周期 |
 | web-core | 23 | 1 | 正文渲染、导航、桥接、代码高亮资源、字体和阅读进度 |
 
 ## 本轮重命名与清理核对
 
-本轮基于 26bf211d 并包含当前工作区改动。与上一版清单相比，布局数仍为 104，已有 42 个资源名更换。先核对名称与任务，再按用户目标重新设计页面。下表按当前源码列出定位入口。
+本轮按单渠道提交 af80c259 核对。与上一版清单相比，布局数仍为 104，已有 42 个资源名更换。先核对名称与任务，再按用户目标重新设计页面。下表按当前源码列出定位入口。
 
 | 范围 | 当前实现 | 迁移注意事项 |
 | --- | --- | --- |
@@ -82,7 +82,7 @@
 | H08、H10、H11 | `activity_scan`、`activity_share_article`、`activity_user_page` |
 | H03、H12、H13 | `fragment_knowledge_navigation`、`item_knowledge`、`item_knowledge_child`、`activity_knowledge_article`、`item_knowledge_tab_chip` |
 | R01、R02 | `activity_web`、`layout_web_error`、`dialog_web_guide`、`dialog_web_menu` |
-| R03、R04、R12 | `activity_reader`、`layout_reader_float_btn` |
+| R03、R04、R12、R13 | `activity_reader`、`layout_reader_float_btn` |
 | R01、R04 | `layout_reader_collect_checked`、`layout_reader_collect_unchecked`、`layout_collect_view_checked`、`layout_collect_view_unchecked` |
 | R06、R07、R10 | `activity_code_preview`、`activity_image_preview`、`item_image_preview_page`、`item_image_preview_thumb` |
 | R08、R11 | `layout_tts_notification_big`、`layout_tts_notification_small` |
@@ -124,12 +124,25 @@
 - **待确认入口**　单链接 WebDialog 已在积分规则找到调用，多文章模式的收藏与稍后读分支尚未找到业务调用。保留兼容性记录，待确认实际入口再纳入出图清单。
 - **实现边界**　个人资料中头像、改密等入口目前显示限制提示。动效中心、显式教程与探索入口、规则管理快捷按钮仍是提案。以现有逻辑为基准记录新增项，避免把设计稿上的按钮当作已上线能力。
 
+## 交叉复核后的补充
+
+[报告中的定位证据](../reviews/CROSS_CHECK.md)按当时工作区记录。[实施计划](IMPLEMENTATION_PLAN.md)按可复现条件安排验证。保留原报告日期与计数口径，新版独立增加 R13。
+
+| 范围 | 代码或资源事实 | 迁移时要检查 |
+| --- | --- | --- |
+| 本地协议与路由 | [协议文件](../../app/src/main/assets/doc/privacy_policy.html)存在，首载仍经过网页策略。RouterMap 参数拼接、外部 wana 分发有断点 | 三个内置入口、用户 ID、旧路径与重复 Intent。不能为本地协议放开任意文件 |
+| 阅读底部 | activity_reader 的开发者推荐与广告是两个独立容器 | R13 按内容展示，R12 按激活状态与广告结果展示。缩放和回退时不丢锚点 |
+| 窗口适配 | 35 个 Activity 都声明 fontScale、density、screenSize、orientation。无独立宽屏布局目录。网页前往与刷新容器为 28dp | 在页面打开时改变字号与窗口，测实际触控区、读屏、RTL、视频方向及返回 |
+| 复用 | drawable 下 87 个 bg_*.xml，29 个布局匹配 topBar 或 top_bar。已有分页基类及收藏事件同步 | 数量用于定位候选，先比对语义和行为。参见[组件规范](COMPONENT_SPEC.md) |
+| 主题与规则 | 新装没有旧偏好时现有逻辑回退 LIGHT。InterceptHost 第二个参数是 custom，第三个 enable 默认为真 | 保留首次行为和旧键迁移。内置白名单 148 条、黑名单 3 条，启用状态与全局拦截模式分开测 |
+| 构建与系统 | 本机单渠道 Release 合并清单的广告 ID 为空。依赖已合并 queries，未见明确 QQ 包名 | 复核实际发版配置与冷启动。QQ 查询失败需要可恢复提示，不推断所有机型均失败 |
+
 ## 验证记录与适用范围
 
-页面设计已按当前单渠道工作区复核。下面的构建与测试数字保留作切换前的历史记录，本次产品设计没有重新执行 Gradle 或设备测试。
+页面设计已按当前单渠道工作区复核。前次交叉复核在单渠道下执行了 Release 清单任务与六类 Debug 单元测试，32 项通过。该结果不覆盖实机 UI 与本次设计目标。本轮仅更新文档及静态核验。
 
-- 静态校验通过。四个模块共 507 个 Kotlin 或 Java 源文件、326 个 XML 文件。104 个 app 布局均在上表登记一次。迁移表含 54 项现有任务与 3 项新增提案，覆盖主清单中的 35 个 Activity，以及 feature 和 ui/dialog 下按文件名识别的 11 个 Fragment 和 18 个 Dialog。编号和本地文档链接已交叉检查。
-- 单渠道切换前的 JVM 测试曾通过 294 项，其中应用 204 项、web-core 19 项、refresh-layout-kernel 63 项、refresh-layout-ktx 8 项。旧构建任务名已失效，当前测试结果需另行验证。
+- 静态校验通过。四个模块共 508 个 Kotlin 或 Java 源文件、326 个 XML 文件。104 个 app 布局均在上表登记一次。迁移表含 55 项现有任务与 3 项新增提案，覆盖主清单中的 35 个 Activity，以及 feature 和 ui/dialog 下按文件名识别的 11 个 Fragment 和 18 个 Dialog。编号和本地文档链接已交叉检查。
+- 单渠道切换前的 JVM 测试曾通过 294 项，其中应用 204 项、web-core 19 项、refresh-layout-kernel 63 项、refresh-layout-ktx 8 项。旧构建任务名已失效，当前全量结果需另行验证。
 - 当前主清单直接声明安装权限。旧渠道占位符造成的重复权限警告只属于历史构建，后续按单渠道合并清单验收。
 - 上轮构建逻辑在 JBR 21 下提示 Java 目标为 17、Kotlin 目标为 21。后续统一构建逻辑的编译目标，与运行 Robolectric 所需的 JDK 分开配置。 另有 bundleOf 弃用提示，后续随对应组件维护处理。
 - 尚未用新版原型在设备上验证手势、帧率、外部应用跳转、账号权限或远端配置。以下为后续验收路径。
