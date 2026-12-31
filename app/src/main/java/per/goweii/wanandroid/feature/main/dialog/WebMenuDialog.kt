@@ -24,27 +24,31 @@ import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
  */
 class WebMenuDialog :
     BaseBindingBottomSheetDialogFragment<DialogWebMenuBinding>(DialogWebMenuBinding::inflate) {
-
-
+    
+    
     private var listener: OnMenuClickListener? = null
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         val args = arguments
         val url = args?.getString(ARG_URL).orEmpty()
         val collected = args?.getBoolean(ARG_COLLECTED, false) ?: false
         val readLater = args?.getBoolean(ARG_READ_LATER, false) ?: false
-
+        
         val host = url.takeIf { it.isNotBlank() }?.toUri()?.host.orEmpty()
         binding.dialogWebMenuTvHost.isVisible = host.isNotEmpty()
         if (host.isNotEmpty()) {
             binding.dialogWebMenuTvHost.text = getString(R.string.this_webpage_is_provided_by, host)
         }
-
+        
         binding.dialogWebMenuSwReader.isChecked = false
-        switchCollectState(binding.dialogWebMenuIvCollect, binding.dialogWebMenuTvCollect, collected)
+        switchCollectState(
+            binding.dialogWebMenuIvCollect,
+            binding.dialogWebMenuTvCollect,
+            collected
+        )
         setIconChecked(binding.dialogWebMenuIvReadLater, readLater)
         switchInterruptState(binding.dialogWebMenuIvInterrupt, binding.dialogWebMenuTvInterrupt)
-
+        
         bindAction(binding.dialogWebMenuLlReader) { listener?.onReaderMode() }
         bindAction(binding.dialogWebMenuItemShare) { listener?.onShare() }
         bindAction(binding.dialogWebMenuItemShareArticle) { view ->
@@ -62,13 +66,14 @@ class WebMenuDialog :
         bindAction(binding.dialogWebMenuItemListen) { listener?.onListen() }
         bindAction(binding.dialogWebMenuItemSetting) { context?.let(SettingActivity::start) }
         binding.dialogWebMenuIvDismiss.setOnClickListener { dismissAllowingStateLoss() }
-
+        
         binding.dialogWebMenuItemInterrupt.setOnClickListener {
-            SettingStore.getInstance().urlInterceptType = when (SettingStore.getInstance().urlInterceptType) {
-                HostInterceptPolicy.TYPE_ONLY_WHITE -> HostInterceptPolicy.TYPE_INTERCEPT_BLACK
-                HostInterceptPolicy.TYPE_INTERCEPT_BLACK -> HostInterceptPolicy.TYPE_NOTHING
-                else -> HostInterceptPolicy.TYPE_ONLY_WHITE
-            }
+            SettingStore.getInstance().urlInterceptType =
+                when (SettingStore.getInstance().urlInterceptType) {
+                    HostInterceptPolicy.TYPE_ONLY_WHITE -> HostInterceptPolicy.TYPE_INTERCEPT_BLACK
+                    HostInterceptPolicy.TYPE_INTERCEPT_BLACK -> HostInterceptPolicy.TYPE_NOTHING
+                    else -> HostInterceptPolicy.TYPE_ONLY_WHITE
+                }
             switchInterruptState(binding.dialogWebMenuIvInterrupt, binding.dialogWebMenuTvInterrupt)
         }
         binding.dialogWebMenuItemInterrupt.setOnLongClickListener {
@@ -78,14 +83,14 @@ class WebMenuDialog :
             true
         }
     }
-
+    
     private inline fun bindAction(view: View, crossinline action: (View) -> Unit) {
         view.setOnClickListener { target ->
             dismissAllowingStateLoss()
             action(target)
         }
     }
-
+    
     private fun switchCollectState(ivCollect: ImageView, tvCollect: TextView, collected: Boolean) {
         ivCollect.setImageResource(
             if (collected) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_border,
@@ -93,13 +98,13 @@ class WebMenuDialog :
         setIconChecked(ivCollect, collected)
         tvCollect.setText(if (collected) R.string.collected else R.string.collect)
     }
-
+    
     private fun switchInterruptState(ivInterrupt: ImageView, tvInterrupt: TextView) {
         val type = SettingStore.getInstance().urlInterceptType
         setIconChecked(ivInterrupt, type != HostInterceptPolicy.TYPE_NOTHING)
         tvInterrupt.text = HostInterceptPolicy.getName(type)
     }
-
+    
     private fun setIconChecked(iv: ImageView, checked: Boolean) {
         val tintAttr = if (checked) {
             com.google.android.material.R.attr.colorOnPrimary
@@ -111,7 +116,7 @@ class WebMenuDialog :
             if (checked) R.drawable.bg_web_menu_circle_checked else R.drawable.bg_web_menu_circle,
         )
     }
-
+    
     interface OnMenuClickListener {
         fun onShareArticle()
         fun onCollect()
@@ -125,13 +130,13 @@ class WebMenuDialog :
         fun onListen()
         fun onReaderMode()
     }
-
+    
     companion object {
         private const val TAG = "WebMenuDialog"
         private const val ARG_URL = "arg_url"
         private const val ARG_COLLECTED = "arg_collected"
         private const val ARG_READ_LATER = "arg_read_later"
-
+        
         @JvmStatic
         fun show(
             context: Context,

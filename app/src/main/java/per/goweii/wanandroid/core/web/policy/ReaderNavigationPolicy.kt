@@ -14,7 +14,7 @@ import com.crayon.web.util.ContentUtils
 class ReaderNavigationPolicy(
     private val onLinkRequested: (String) -> Unit,
 ) : WebNavigationPolicy {
-
+    
     override fun onNavigation(request: WebNavigationRequest): WebNavigationDecision {
         val uri = request.url.toUri()
         if (isLocalReaderPage(uri)) return WebNavigationDecision.ALLOW
@@ -26,13 +26,13 @@ class ReaderNavigationPolicy(
         }
         return WebNavigationDecision.BLOCK
     }
-
+    
     /** 仅放行通过 [WebAssetHost] 映射的本地阅读器资产路径（含页内目录锚点跳转）。 */
     private fun isLocalReaderPage(uri: Uri): Boolean =
         uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host.equals(WebAssetHost.HOST, ignoreCase = true) &&
-            uri.path.orEmpty().startsWith("/assets/reader/")
-
+                uri.host.equals(WebAssetHost.HOST, ignoreCase = true) &&
+                uri.path.orEmpty().startsWith("/assets/reader/")
+    
     private companion object {
         val EXTERNAL_SCHEMES = setOf("mailto", "tel", "sms", "geo", "market")
     }

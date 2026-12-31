@@ -17,10 +17,10 @@ class ApiException(
     message: String? = displayMessage,
     cause: Throwable? = null,
 ) : Exception(message, cause) {
-
+    
     val displayMessage: String = displayMessage?.takeIf { it.isNotBlank() }
         ?: "请求失败（错误码：$code）"
-
+    
     override fun toString(): String =
         "ApiException(code=$code, displayMessage='$displayMessage', message='$message')"
 }
@@ -47,7 +47,7 @@ open class BusinessException(
     message: String = displayMessage,
     cause: Throwable? = null,
 ) : Exception(message, cause) {
-
+    
     companion object {
         const val DEFAULT_CODE = -1
     }

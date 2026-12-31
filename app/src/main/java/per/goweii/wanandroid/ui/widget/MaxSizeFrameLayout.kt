@@ -16,7 +16,7 @@ class MaxSizeFrameLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : FrameLayout(context, attrs, defStyleAttr) {
-
+    
     var maxWidth: Int = Int.MAX_VALUE
         set(value) {
             if (field != value) {
@@ -24,7 +24,7 @@ class MaxSizeFrameLayout @JvmOverloads constructor(
                 requestLayout()
             }
         }
-
+    
     var maxHeight: Int = Int.MAX_VALUE
         set(value) {
             if (field != value) {
@@ -32,7 +32,7 @@ class MaxSizeFrameLayout @JvmOverloads constructor(
                 requestLayout()
             }
         }
-
+    
     init {
         if (attrs != null) {
             context.withStyledAttributes(attrs, R.styleable.MaxSizeFrameLayout) {
@@ -47,20 +47,28 @@ class MaxSizeFrameLayout @JvmOverloads constructor(
             }
         }
     }
-
+    
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val constrainedWidthSpec = constrainSpec(widthMeasureSpec, maxWidth)
         val constrainedHeightSpec = constrainSpec(heightMeasureSpec, maxHeight)
         super.onMeasure(constrainedWidthSpec, constrainedHeightSpec)
     }
-
+    
     private fun constrainSpec(spec: Int, maxSize: Int): Int {
         if (maxSize <= 0 || maxSize == Int.MAX_VALUE) return spec
         val mode = MeasureSpec.getMode(spec)
         val size = MeasureSpec.getSize(spec)
         return when (mode) {
-            MeasureSpec.EXACTLY -> MeasureSpec.makeMeasureSpec(min(size, maxSize), MeasureSpec.EXACTLY)
-            MeasureSpec.AT_MOST -> MeasureSpec.makeMeasureSpec(min(size, maxSize), MeasureSpec.AT_MOST)
+            MeasureSpec.EXACTLY -> MeasureSpec.makeMeasureSpec(
+                min(size, maxSize),
+                MeasureSpec.EXACTLY
+            )
+            
+            MeasureSpec.AT_MOST -> MeasureSpec.makeMeasureSpec(
+                min(size, maxSize),
+                MeasureSpec.AT_MOST
+            )
+            
             else -> MeasureSpec.makeMeasureSpec(maxSize, MeasureSpec.AT_MOST)
         }
     }

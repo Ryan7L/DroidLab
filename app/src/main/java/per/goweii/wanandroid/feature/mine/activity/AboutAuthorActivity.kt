@@ -41,19 +41,19 @@ import per.goweii.wanandroid.ui.toast.ToastMaker
  */
 class AboutAuthorActivity :
     BaseBindingActivity<ActivityAboutAuthorBinding>(ActivityAboutAuthorBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel by viewModels<AboutAuthorViewModel> {
         viewModelFactory { AboutAuthorViewModel(appContainer.developerConfigRepository) }
     }
-
+    
     private var renderedInfo: DeveloperInfoDto? = null
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         EdgeToEdgeUtils.applyContentInsets(binding.nsv)
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-
+        
         binding.btnWatchword.setOnClickListener {
             val content = getString(R.string.your_friend_orders_you_a_coffee_for_two)
             val key = appContainer.passcodeParser.format(
@@ -63,7 +63,7 @@ class AboutAuthorActivity :
             copyText(String.format(content, key))
             ToastMaker.showShort(getString(R.string.copied))
         }
-
+        
         binding.llGithub.setOnClickListener {
             val url = renderedInfo?.githubUrl.orEmpty()
             if (url.isNotBlank()) {
@@ -85,7 +85,7 @@ class AboutAuthorActivity :
         binding.llQq.setOnClickListener { openQQChat() }
         binding.llQqGroup.setOnClickListener { openQQGroup() }
         binding.llEmail.setOnClickListener { openOrCopyEmail() }
-
+        
         binding.pivZfbQrcode.setOnClickListener {
             requestStorageAndSave { info ->
                 saveQrcode(info.alipayQrUrl, "${info.name}_zfb_qrcode_") {
@@ -100,18 +100,25 @@ class AboutAuthorActivity :
                 }
             }
         }
-
+        
         viewModel.loadDeveloperInfo()
-
+        
         val uri = Router.getUriFrom(intent)
-        if (savedInstanceState == null && uri?.getBooleanQueryParameter("second_floor", false) == true) {
+        if (savedInstanceState == null && uri?.getBooleanQueryParameter(
+                "second_floor",
+                false
+            ) == true
+        ) {
             binding.nsv.doOnLayout {
                 val top = binding.cardSponsor.top
-                if (UiMotion(this).enabled) binding.nsv.smoothScrollTo(0, top) else binding.nsv.scrollTo(0, top)
+                if (UiMotion(this).enabled) binding.nsv.smoothScrollTo(
+                    0,
+                    top
+                ) else binding.nsv.scrollTo(0, top)
             }
         }
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             val info = state.developerInfo
@@ -126,7 +133,7 @@ class AboutAuthorActivity :
             }
         }
     }
-
+    
     private fun renderDeveloperInfo(data: DeveloperInfoDto) {
         if (data.avatar.isNotBlank()) {
             binding.ivAvatarPlaceholder.isVisible = false
@@ -138,41 +145,41 @@ class AboutAuthorActivity :
         if (data.wechatQrUrl.isNotBlank()) {
             ImageLoader.image(binding.pivWxQrcode, data.wechatQrUrl)
         }
-
+        
         binding.tvName.text = data.name
         binding.tvSign.text = data.desc
-
+        
         val showGithub = data.githubUrl.isNotEmpty()
         val showJianshu = data.jianshuUrl.isNotEmpty()
         val showQq = data.qq.isNotEmpty()
         val showQqGroup = data.qqGroup.isNotEmpty()
-
+        
         binding.llGithub.isVisible = showGithub
         binding.tvGithub.text = formatDisplayUrl(data.githubUrl)
         binding.divGithub.isVisible = showGithub
-
+        
         binding.llJianshu.isVisible = showJianshu
         binding.tvJianshu.text = formatDisplayUrl(data.jianshuUrl)
         binding.divJianshu.isVisible = showJianshu
-
+        
         binding.llQq.isVisible = showQq
         binding.tvQq.text = data.qq
         binding.divQq.isVisible = showQq
-
+        
         binding.llQqGroup.isVisible = showQqGroup
         binding.tvQqGroup.text = data.qqGroup
         binding.divQqGroup.isVisible = showQqGroup
-
+        
         binding.tvEmail.text = data.email.takeIf { it.isNotBlank() }
             ?: getString(R.string.dev_email_pending)
     }
-
+    
     private fun formatDisplayUrl(url: String): String =
         url.removePrefix("https://")
             .removePrefix("http://")
             .removePrefix("www.")
             .trimEnd('/')
-
+    
     private fun openOrCopyEmail() {
         val email = renderedInfo?.email?.trim().orEmpty()
         if (email.isEmpty()) {
@@ -189,30 +196,30 @@ class AboutAuthorActivity :
             ToastMaker.showShort(getString(R.string.external_contact_copied))
         }
     }
-
+    
     private fun openQQChat() {
         val info = viewModel.uiState.value.developerInfo ?: return
         openOrCopyQQ(info.qq)
     }
-
+    
     private fun openQQGroup() {
         val info = viewModel.uiState.value.developerInfo ?: return
         if (info.qqGroupKey.isNotEmpty() && joinQQGroup(info.qqGroupKey)) return
         copyText(info.qqGroup)
         ToastMaker.showShort(getString(R.string.external_contact_copied))
     }
-
+    
     private fun requestStorageAndSave(action: (DeveloperInfoDto) -> Unit) {
         val info = viewModel.uiState.value.developerInfo ?: return
         PermissionHelper.requestStorage(this, object : PermissionHelper.PermissionCallback {
             override fun onGranted() {
                 action(info)
             }
-
+            
             override fun onDenied() = Unit
         })
     }
-
+    
     private fun saveQrcode(url: String, prefix: String, onSaved: () -> Unit) {
         if (url.isBlank()) return
         ImageLoader.loadBitmap(
@@ -235,7 +242,7 @@ class AboutAuthorActivity :
             },
         )
     }
-
+    
     companion object {
         @JvmStatic
         fun start(context: Context) {

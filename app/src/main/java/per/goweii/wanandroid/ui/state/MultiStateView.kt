@@ -31,27 +31,28 @@ import per.goweii.wanandroid.ui.motion.UiMotion
 @MainThread
 class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
     constructor(context: Context) : this(context, null)
-
+    
     /** 容器支持切换的四个互斥视图状态。 */
     enum class ViewState { CONTENT, ERROR, EMPTY, LOADING }
-
+    
     /** 状态切换效果：无动画、淡入淡出、先淡出再淡入、缩放淡入。 */
     enum class StateAnimation { NONE, FADE, FADE_THROUGH, SCALE_FADE }
-
+    
     private val motion by lazy { UiMotion(context) }
     private val stateViews = mutableMapOf<ViewState, View>()
     private var currentState = ViewState.CONTENT
-
+    
     /** 默认切换效果。首次布局、状态恢复和移除后的回退不播放动画。 */
     var stateAnimation: StateAnimation = StateAnimation.NONE
-
+    
     /** 动画时长，单位为毫秒。设为 0 时直接切换。 */
-    var animationDuration: Long = resources.getInteger(R.integer.motion_duration_state_change).toLong()
+    var animationDuration: Long =
+        resources.getInteger(R.integer.motion_duration_state_change).toLong()
         set(value) {
             require(value >= 0) { "动画时长不能为负数" }
             field = value
         }
-
+    
     /** 保留原有开关，未指定效果时开启使用淡入淡出。 */
     var animateViewChanges: Boolean
         get() = stateAnimation != StateAnimation.NONE
@@ -59,15 +60,15 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
             if (value == animateViewChanges) return
             stateAnimation = if (value) StateAnimation.FADE else StateAnimation.NONE
         }
-
+    
     /** 仅在状态实际改变时回调，新状态视图已更新。 */
     var onStateChanged: ((ViewState) -> Unit)? = null
-
+    
     /** 当前显示状态。切换前需注册目标状态对应的 View。 */
     var viewState: ViewState
         get() = currentState
         set(value) = showState(value)
-
+    
     init {
         context.withStyledAttributes(attrs, R.styleable.MultiStateView) {
             currentState = when (getInt(R.styleable.MultiStateView_msv_viewState, 0)) {
@@ -91,15 +92,24 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
                 R.styleable.MultiStateView_msv_animationDuration,
                 animationDuration.toInt(),
             ).toLong()
-            inflateStateView(ViewState.LOADING, getResourceId(R.styleable.MultiStateView_msv_loadingView, 0))
-            inflateStateView(ViewState.EMPTY, getResourceId(R.styleable.MultiStateView_msv_emptyView, 0))
-            inflateStateView(ViewState.ERROR, getResourceId(R.styleable.MultiStateView_msv_errorView, 0))
+            inflateStateView(
+                ViewState.LOADING,
+                getResourceId(R.styleable.MultiStateView_msv_loadingView, 0)
+            )
+            inflateStateView(
+                ViewState.EMPTY,
+                getResourceId(R.styleable.MultiStateView_msv_emptyView, 0)
+            )
+            inflateStateView(
+                ViewState.ERROR,
+                getResourceId(R.styleable.MultiStateView_msv_errorView, 0)
+            )
         }
     }
-
+    
     /** 获取已注册的状态视图。 */
     fun getView(state: ViewState): View? = stateViews[state]
-
+    
     /** 替换状态视图，可在注册后立即切换到该状态。 */
     fun setViewForState(state: ViewState, view: View, switchToState: Boolean = false) {
         val previousView = stateViews[state]
@@ -118,7 +128,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         }
         if (switchToState) viewState = state
     }
-
+    
     /** 使用 XML 布局替换状态视图，保留布局声明的 LayoutParams。 */
     fun setViewForState(
         state: ViewState,
@@ -128,7 +138,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         val view = LayoutInflater.from(context).inflate(layout, this, false)
         setViewForState(state, view, switchToState)
     }
-
+    
     override fun addView(child: View, index: Int, params: ViewGroup.LayoutParams?) {
         // 在父容器接管子 View 前校验，避免多余的 XML 子节点被静默隐藏。
         require(ViewState.CONTENT !in stateViews || stateViews.values.any { it === child }) {
@@ -136,7 +146,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         }
         super.addView(child, index, params)
     }
-
+    
     override fun onViewAdded(child: View) {
         super.onViewAdded(child)
         if (stateViews.values.none { it === child } && ViewState.CONTENT !in stateViews) {
@@ -144,14 +154,14 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         }
         child.visibility = if (getView(currentState) === child) VISIBLE else GONE
     }
-
+    
     override fun onViewRemoved(child: View) {
         super.onViewRemoved(child)
         // 替换视图时映射已指向新实例，移除旧实例无需切换状态。
         val removedState = stateViews.entries.firstOrNull { it.value === child }?.key ?: return
         stateViews.remove(removedState)
         if (removedState != currentState) return
-
+        
         // removeAllViews 会先清零 childCount，再逐个通知移除，不能回调即将消失的状态。
         if (isEmpty()) {
             currentState = ViewState.CONTENT
@@ -166,7 +176,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         }
         showState(fallbackState, StateAnimation.NONE)
     }
-
+    
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (!isInEditMode) {
@@ -174,7 +184,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
             checkNotNull(getView(currentState)) { "MultiStateView 未注册当前状态的视图：$currentState" }
         }
     }
-
+    
     override fun onSaveInstanceState(): Parcelable {
         val superState = super.onSaveInstanceState()
         return Bundle().apply {
@@ -182,7 +192,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
             putString(KEY_VIEW_STATE, currentState.name)
         }
     }
-
+    
     override fun onRestoreInstanceState(state: Parcelable?) {
         if (state !is Bundle) {
             super.onRestoreInstanceState(state)
@@ -197,7 +207,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
             showState(restoredState, StateAnimation.NONE)
         }
     }
-
+    
     /** [animation] 只覆盖本次过渡，不修改控件的默认效果。回调发生在渲染后，无需等待动画结束。 */
     fun showState(state: ViewState, animation: StateAnimation = stateAnimation) {
         val targetView = checkNotNull(getView(state)) { "MultiStateView 未注册状态视图：$state" }
@@ -220,18 +230,18 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         updateChildrenVisibility()
         onStateChanged?.invoke(state)
     }
-
+    
     private fun createTransition(animation: StateAnimation): Transition? = when (animation) {
         StateAnimation.NONE -> null
         StateAnimation.FADE -> Fade()
         StateAnimation.FADE_THROUGH -> MaterialFadeThrough()
         StateAnimation.SCALE_FADE -> MaterialFade()
     }
-
+    
     private fun inflateStateView(state: ViewState, @LayoutRes layout: Int) {
         if (layout != 0) setViewForState(state, layout)
     }
-
+    
     private fun updateChildrenVisibility() {
         val activeView = getView(currentState)
         for (index in 0 until childCount) {
@@ -239,7 +249,7 @@ class MultiStateView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
             child.visibility = if (child === activeView) VISIBLE else GONE
         }
     }
-
+    
     private companion object {
         const val KEY_SUPER_STATE = "superState"
         const val KEY_VIEW_STATE = "viewState"

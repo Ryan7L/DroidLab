@@ -24,7 +24,7 @@ data class OpenProjectItem(
 class OpenSourceAdapter(
     private val onItemClick: (OpenProjectItem) -> Unit,
 ) : BaseQuickAdapter<OpenProjectItem, ViewBindingViewHolder<ItemOpenSourceBinding>>(OpenDiffCallback) {
-
+    
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
@@ -33,7 +33,7 @@ class OpenSourceAdapter(
         val binding = ItemOpenSourceBinding.inflate(LayoutInflater.from(context), parent, false)
         return ViewBindingViewHolder(binding)
     }
-
+    
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<ItemOpenSourceBinding>,
         position: Int,
@@ -51,12 +51,15 @@ class OpenSourceAdapter(
         b.tvVersion.text = item.version
         b.root.setOnClickListener { onItemClick(item) }
     }
-
+    
     private object OpenDiffCallback : DiffUtil.ItemCallback<OpenProjectItem>() {
         override fun areItemsTheSame(oldItem: OpenProjectItem, newItem: OpenProjectItem): Boolean =
             oldItem.project == newItem.project && oldItem.link == newItem.link
-
-        override fun areContentsTheSame(oldItem: OpenProjectItem, newItem: OpenProjectItem): Boolean =
+        
+        override fun areContentsTheSame(
+            oldItem: OpenProjectItem,
+            newItem: OpenProjectItem
+        ): Boolean =
             oldItem == newItem
     }
 }

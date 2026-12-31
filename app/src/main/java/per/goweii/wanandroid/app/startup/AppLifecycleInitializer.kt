@@ -17,7 +17,7 @@ import per.goweii.wanandroid.core.theme.ThemeModeManager
  * 显式声明依赖 [ProcessLifecycleInitializer]，确保 `ProcessLifecycleOwner` 在挂载监听前已完成初始化。
  */
 class AppLifecycleInitializer : Initializer<Unit> {
-
+    
     override fun create(context: Context) {
         val application = context.applicationContext as? Application
         if (application == null) {
@@ -26,19 +26,19 @@ class AppLifecycleInitializer : Initializer<Unit> {
         }
         AppManager.init(application)
         ActivityStackManager.init(application)
-
+        
         if (ProcessManager.isMainProcess(application)) {
             ThemeModeManager.applyMode(application)
             GrayFilterHelper.attach(application)
         }
         AppLogger.d("AppLifecycleInitializer completed", tag = TAG)
     }
-
+    
     override fun dependencies(): List<Class<out Initializer<*>>> = listOf(
         LoggerInitializer::class.java,
         ProcessLifecycleInitializer::class.java,
     )
-
+    
     private companion object {
         const val TAG = "AppLifecycleInitializer"
     }

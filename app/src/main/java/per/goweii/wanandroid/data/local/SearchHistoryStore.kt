@@ -21,11 +21,12 @@ class SharedPrefsSearchHistoryStore(
     context: Context,
     private val json: Json = NetworkConfig.DEFAULT_JSON,
 ) : SearchHistoryStore {
-
+    
     private val prefs = SharedPrefsStore(context.applicationContext, SP_NAME)
-
+    
     override fun getHistory(): List<String> {
-        val raw = prefs.getStringOrNull(KEY_HISTORY)?.takeIf { it.isNotBlank() } ?: return emptyList()
+        val raw =
+            prefs.getStringOrNull(KEY_HISTORY)?.takeIf { it.isNotBlank() } ?: return emptyList()
         return runCatching {
             json.decodeFromString<List<String>>(raw)
         }.getOrElse {
@@ -33,7 +34,7 @@ class SharedPrefsSearchHistoryStore(
             emptyList()
         }
     }
-
+    
     override fun saveHistory(history: List<String>) {
         if (history.isEmpty()) {
             prefs.clear()
@@ -41,7 +42,7 @@ class SharedPrefsSearchHistoryStore(
         }
         prefs.putString(KEY_HISTORY, json.encodeToString(history))
     }
-
+    
     private companion object {
         const val SP_NAME = "search_history"
         const val KEY_HISTORY = "KEY_HISTORY"

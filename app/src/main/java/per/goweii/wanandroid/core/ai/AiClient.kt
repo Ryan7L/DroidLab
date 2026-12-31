@@ -22,20 +22,20 @@ import java.util.concurrent.TimeUnit
  */
 object AiClient {
     private const val TAG = "AiClient"
-
+    
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
-
+    
     private val client = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .build()
-
+    
     private val mediaType = "application/json; charset=utf-8".toMediaType()
-
+    
     @JvmStatic
     fun stream(messages: List<AiMessage>): Flow<String> = callbackFlow {
         val settings = SettingStore.getInstance()
@@ -43,7 +43,7 @@ object AiClient {
             ?: AiProvider.providers.first()
         val aiModel = aiProvider.findModel(settings.aiModel)
             ?: aiProvider.models.first()
-
+        
         val payload = ChatRequest(
             model = aiModel.id,
             stream = true,
@@ -55,16 +55,16 @@ object AiClient {
                 )
             },
         )
-
+        
         val request = Request.Builder()
             .url("${aiProvider.baseUrl}/chat/completions")
             .addHeader("Authorization", "Bearer ${settings.aiApiKey}")
             .addHeader("Accept", "text/event-stream")
             .post(json.encodeToString(payload).toRequestBody(mediaType))
             .build()
-
+        
         AppLogger.d("Url: ${request.url}", TAG)
-
+        
         val factory = EventSources.createFactory(client)
         val eventSource = factory.newEventSource(request, object : EventSourceListener() {
             override fun onEvent(
@@ -89,46 +89,46 @@ object AiClient {
                     trySend(content)
                 }
             }
-
+            
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
                 AppLogger.d("onFailure: $t", TAG)
                 close(t ?: Exception("SSE failure"))
             }
-
+            
             override fun onClosed(eventSource: EventSource) {
                 AppLogger.d("onClosed", TAG)
                 close()
             }
         })
-
+        
         awaitClose {
             eventSource.cancel()
         }
     }
-
+    
     @Serializable
     private data class ChatRequest(
         val model: String,
         val stream: Boolean,
         val messages: List<ChatMessagePayload>,
     )
-
+    
     @Serializable
     private data class ChatMessagePayload(
         val role: String,
         val content: String,
     )
-
+    
     @Serializable
     private data class ChatResponse(
         val choices: List<Choice>? = null,
     )
-
+    
     @Serializable
     private data class Choice(
         val delta: Delta? = null,
     )
-
+    
     @Serializable
     private data class Delta(
         val content: String? = null,

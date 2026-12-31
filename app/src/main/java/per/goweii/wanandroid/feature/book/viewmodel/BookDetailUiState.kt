@@ -23,10 +23,10 @@ data class BookChapterItem(
 ) {
     val isLearned: Boolean
         get() = lastReadTime > 0L && readPercent >= LEARNED_THRESHOLD
-
+    
     val isInProgress: Boolean
         get() = lastReadTime > 0L && !isLearned
-
+    
     companion object {
         const val LEARNED_THRESHOLD = 0.98f
     }
@@ -59,21 +59,21 @@ data class BookDetailUiState(
             initialError != null -> PageViewState.ERROR
             else -> PageViewState.EMPTY
         }
-
+    
     /** 服务端已知的全书章节总数（若接口未返回则回退为已加载章节数）。 */
     val knownTotalCount: Int
         get() = maxOf(totalCount, items.size)
-
+    
     /** 是否已获取服务端全书总节数（用于在分页未加载完时稳定展示总数与进度）。 */
     val hasKnownTotal: Boolean
         get() = totalCount >= items.size && totalCount > 0
-
+    
     val learnedCount: Int
         get() = items.count { it.isLearned }
-
+    
     val unreadCount: Int
         get() = (items.size - learnedCount).coerceAtLeast(0)
-
+    
     /**
      * 基于全书已知总节数计算的整体完成度（0..100）：
      * - 当服务端返回 `total` 时以全书总节数为分母，避免加载下一页时进度骤降；
@@ -94,14 +94,14 @@ data class BookDetailUiState(
             val percent = ((sum / denominator) * 100.0).roundToInt().coerceIn(0, 100)
             return if (hasMore && !hasKnownTotal) percent.coerceAtMost(99) else percent
         }
-
+    
     /** 最近一次阅读过的章节（用于 Hero 卡片「上次读到第 N 节」与「继续阅读」按钮）。 */
     val lastReadEntry: BookChapterEntry?
         get() = items
             .mapIndexed { idx, item -> BookChapterEntry(chapterNumber = idx + 1, item = item) }
             .filter { it.item.lastReadTime > 0L }
             .maxByOrNull { it.item.lastReadTime }
-
+    
     /** 当前筛选条件下的展示列表（保留真实章节号）。 */
     val filteredEntries: List<BookChapterEntry>
         get() = items

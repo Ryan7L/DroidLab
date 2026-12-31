@@ -19,22 +19,22 @@ import per.goweii.wanandroid.ui.base.BaseViewModel
 class NavigationViewModel(
     private val repository: NavigationRepository,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(NavigationUiState())
     val uiState: StateFlow<NavigationUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<NavigationUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<NavigationUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     private var loadJob: Job? = null
-
+    
     /** 仅在尚未完成过首次加载且无在途请求时发起加载（视图重建时直接复用已有状态）。 */
     fun loadInitialIfNeeded() {
         if (!_uiState.value.hasLoadedOnce && loadJob?.isActive != true) {
             retry()
         }
     }
-
+    
     /** 手动重试或刷新导航数据（已有在途请求时防重复触发）。 */
     fun retry() {
         if (loadJob?.isActive == true) return
@@ -59,7 +59,7 @@ class NavigationViewModel(
                             )
                         }
                     }
-
+                    
                     is AppResult.Error -> {
                         _uiState.update { state ->
                             state.copy(

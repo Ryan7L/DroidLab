@@ -24,10 +24,15 @@ import kotlin.random.Random
 class LogoAnimView : FrameLayout, Runnable {
     constructor(context: Context) : super(context)
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
-
-    private val mascotTint: Int = context.themeColor(com.google.android.material.R.attr.colorOnPrimary)
-
+    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(
+        context,
+        attrs,
+        defStyleAttr
+    )
+    
+    private val mascotTint: Int =
+        context.themeColor(com.google.android.material.R.attr.colorOnPrimary)
+    
     private val logo: ImageView = ImageView(context).apply {
         setImageResource(R.drawable.logo)
         setColorFilter(mascotTint)
@@ -43,11 +48,14 @@ class LogoAnimView : FrameLayout, Runnable {
         setColorFilter(mascotTint)
         scaleType = ImageView.ScaleType.FIT_CENTER
     }
-
+    
     init {
-        addViewInLayout(logo, childCount, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
-            gravity = Gravity.CENTER
-        })
+        addViewInLayout(
+            logo,
+            childCount,
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
+                gravity = Gravity.CENTER
+            })
         addViewInLayout(eyeLeft, childCount, LayoutParams(0, 0).apply {
             gravity = Gravity.START
         })
@@ -55,7 +63,7 @@ class LogoAnimView : FrameLayout, Runnable {
             gravity = Gravity.END
         })
     }
-
+    
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
@@ -79,22 +87,32 @@ class LogoAnimView : FrameLayout, Runnable {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         setMeasuredDimension(size, size)
     }
-
+    
     override fun onDetachedFromWindow() {
         removeCallbacks(this)
         eyeAnim?.cancel()
         eyeAnim = null
         super.onDetachedFromWindow()
     }
-
+    
     private var eyeAnim: Animator? = null
-
+    
     fun close(onEnd: (() -> Unit)? = null) {
         removeCallbacks(this)
         AnimatorSet().apply {
             playTogether(
-                    ObjectAnimator.ofFloat(eyeLeft, "translationY", eyeLeft.translationY, eyeLeft.height.toFloat()),
-                    ObjectAnimator.ofFloat(eyeRight, "translationY", eyeRight.translationY, eyeRight.height.toFloat())
+                ObjectAnimator.ofFloat(
+                    eyeLeft,
+                    "translationY",
+                    eyeLeft.translationY,
+                    eyeLeft.height.toFloat()
+                ),
+                ObjectAnimator.ofFloat(
+                    eyeRight,
+                    "translationY",
+                    eyeRight.translationY,
+                    eyeRight.height.toFloat()
+                )
             )
             interpolator = DecelerateInterpolator()
             duration = 110
@@ -104,13 +122,13 @@ class LogoAnimView : FrameLayout, Runnable {
             eyeAnim = it
         }.start()
     }
-
+    
     fun open(onEnd: (() -> Unit)? = null) {
         removeCallbacks(this)
         AnimatorSet().apply {
             playTogether(
-                    ObjectAnimator.ofFloat(eyeLeft, "translationY", eyeLeft.translationY, 0F),
-                    ObjectAnimator.ofFloat(eyeRight, "translationY", eyeRight.translationY, 0F)
+                ObjectAnimator.ofFloat(eyeLeft, "translationY", eyeLeft.translationY, 0F),
+                ObjectAnimator.ofFloat(eyeRight, "translationY", eyeRight.translationY, 0F)
             )
             interpolator = DecelerateInterpolator()
             duration = 190
@@ -120,15 +138,17 @@ class LogoAnimView : FrameLayout, Runnable {
             eyeAnim = it
         }.start()
     }
-
+    
     fun blink(times: Int, onEnd: (() -> Unit)? = null) {
         removeCallbacks(this)
         AnimatorSet().apply {
             playTogether(
-                    ObjectAnimator.ofFloat(eyeLeft, "translationY", 0F, eyeLeft.height.toFloat(), 0F).apply {
+                ObjectAnimator.ofFloat(eyeLeft, "translationY", 0F, eyeLeft.height.toFloat(), 0F)
+                    .apply {
                         repeatCount = times
                     },
-                    ObjectAnimator.ofFloat(eyeRight, "translationY", 0F, eyeRight.height.toFloat(), 0F).apply {
+                ObjectAnimator.ofFloat(eyeRight, "translationY", 0F, eyeRight.height.toFloat(), 0F)
+                    .apply {
                         repeatCount = times
                     }
             )
@@ -140,25 +160,25 @@ class LogoAnimView : FrameLayout, Runnable {
             eyeAnim = it
         }.start()
     }
-
+    
     fun randomBlink() {
         removeCallbacks(this)
         postDelayed(this, Random.nextLong(1000L) + 2000L)
     }
-
+    
     fun setEyesImmediately(closed: Boolean) {
         removeCallbacks(this)
         eyeAnim?.cancel()
         eyeLeft.translationY = if (closed) eyeLeft.height.toFloat() else 0f
         eyeRight.translationY = if (closed) eyeRight.height.toFloat() else 0f
     }
-
+    
     override fun run() {
         blink(Random.nextInt(2)) {
             randomBlink()
         }
     }
-
+    
     private fun Animator.onEnd(onEnd: (() -> Unit)? = null) {
         var cancelled = false
         doOnCancel { cancelled = true }

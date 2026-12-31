@@ -3,7 +3,6 @@ package per.goweii.wanandroid.feature.mine.dialog
 import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
 import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 import android.content.Context
-import android.view.View
 import android.os.Bundle
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ext.showSafely

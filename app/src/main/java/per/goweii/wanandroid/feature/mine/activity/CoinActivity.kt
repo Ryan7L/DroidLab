@@ -45,9 +45,9 @@ import kotlin.math.roundToInt
  */
 class CoinActivity :
     BaseBindingActivity<ActivityCoinBinding>(ActivityCoinBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel by viewModels<CoinViewModel> {
         viewModelFactory {
             CoinViewModel(
@@ -55,7 +55,7 @@ class CoinActivity :
             )
         }
     }
-
+    
     private lateinit var rankAdapter: CoinRankAdapter
     private lateinit var recordAdapter: CoinRecordAdapter
     private lateinit var motion: UiMotion
@@ -72,7 +72,7 @@ class CoinActivity :
     private var navBottomInset: Int = 0
     private var isShowingMyRank: Boolean = false
     private var baseFloatingRankBottomPadding: Int = 0
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         baseFloatingRankBottomPadding = binding.flMyRankContainer.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
@@ -85,14 +85,14 @@ class CoinActivity :
         } else {
             CoinTab.RANK
         }
-
+        
         motion = UiMotion(this)
-
+        
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.ivRule.setOnClickListener {
             WebDialog.create(this, COIN_RULE_URL).show()
         }
-
+        
         segmentMotion = SegmentMotion(
             indicator = binding.vSegIndicator,
             first = binding.tvTabRank,
@@ -104,20 +104,20 @@ class CoinActivity :
         }
         binding.tvTabRank.setOnClickListener { viewModel.selectTab(CoinTab.RANK) }
         binding.tvTabRecord.setOnClickListener { viewModel.selectTab(CoinTab.RECORD) }
-
+        
         binding.tvCoin.text = "0"
         binding.tvLvRank.text = getString(R.string.mine_stat_empty)
         binding.tvTodayCoin.text = "+0"
         binding.tvStreakDays.text = getString(R.string.coin_streak_days_fmt, 0)
-
+        
         rankAdapter = CoinRankAdapter { user ->
             UserPageActivity.start(this, user.userId)
         }
         recordAdapter = CoinRecordAdapter()
-
+        
         binding.rv.layoutManager = LinearLayoutManager(this)
         (binding.rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
-
+        
         with(binding.srl) {
             setEnablePureScrollMode(false)
             setEnableRefresh(true)
@@ -135,12 +135,12 @@ class CoinActivity :
                 }
             }
         }
-
+        
         MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retryActive()
         }
     }
-
+    
     @SuppressLint("SetTextI18n")
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
@@ -155,7 +155,7 @@ class CoinActivity :
                 displayedCoin = null
                 heroTarget = null
             }
-
+            
             // 2. 底部悬浮「我的排名」卡片（无底色遮挡，列表底部动态预留空间）
             val showMyRank = state.activeTab == CoinTab.RANK && myInfo != null
             binding.flMyRankContainer.isVisible = showMyRank
@@ -174,7 +174,7 @@ class CoinActivity :
                     UserPageActivity.start(this, info.userId)
                 }
             }
-
+            
             // 3. 切换适配器与滑动胶囊动画
             if (renderedTab != state.activeTab) {
                 val previous = renderedTab
@@ -191,11 +191,11 @@ class CoinActivity :
                     ?: binding.rv.scrollToPosition(0)
                 moveToTab(animate = previous != null)
             }
-
+            
             // 4. 提交对应列表数据
             rankAdapter.submitRankUsers(state.rankItems)
             recordAdapter.submitRecords(state.recordItems)
-
+            
             val hasItems = state.activeHasItems
             binding.srl.setEnableLoadMore(hasItems)
             if (binding.srl.currentSnapshot().isFullyIdle) {
@@ -209,7 +209,7 @@ class CoinActivity :
             }
         }
     }
-
+    
     @SuppressLint("SetTextI18n")
     private fun renderHero(rank: String, stats: CoinHeroStats) {
         if (heroTarget?.coinCount != stats.coinCount || heroTarget?.progressPercent != stats.progressPercent) {
@@ -227,7 +227,7 @@ class CoinActivity :
         binding.tvTodayCoin.text = "+${stats.todayEarned}"
         binding.tvStreakDays.text = getString(R.string.coin_streak_days_fmt, stats.streakDays)
     }
-
+    
     private fun moveToTab(animate: Boolean) {
         val target = if (renderedTab == CoinTab.RECORD) 1f else 0f
         val spring = segSpring ?: return
@@ -239,7 +239,7 @@ class CoinActivity :
         if (!spring.isRunning) spring.setStartValue(tabProgress).setStartVelocity(0f)
         spring.animateToFinalPosition(target)
     }
-
+    
     private fun renderTabProgress(value: Float) {
         tabProgress = value.coerceIn(0f, 1f)
         segmentMotion.render(value)
@@ -252,7 +252,7 @@ class CoinActivity :
         binding.msv.alpha = 1f - remaining * 0.35f
         binding.flMyRankContainer.alpha = if (record) 1f else 1f - remaining
     }
-
+    
     private fun updateCoinCount(to: Int, percent: Int) {
         coinAnimator?.cancel()
         val from = displayedCoin
@@ -262,7 +262,10 @@ class CoinActivity :
                 displayedCoin = count
                 binding.tvCoin.text = coinFormat.format(count)
             }
-            if (binding.pbLevel.progress != progress) binding.pbLevel.setProgressCompat(progress, false)
+            if (binding.pbLevel.progress != progress) binding.pbLevel.setProgressCompat(
+                progress,
+                false
+            )
         }
         if (from == null || !binding.tvCoin.isLaidOut || !motion.enabled) {
             show(to, percent)
@@ -281,24 +284,24 @@ class CoinActivity :
             start()
         }
     }
-
+    
     private fun updateFloatingBottomPadding() {
         val density = resources.displayMetrics.density
         val listExtraBottom = ((if (isShowingMyRank) 96f else 16f) * density).toInt()
         binding.rv.updatePadding(bottom = navBottomInset + listExtraBottom)
         binding.flMyRankContainer.updatePadding(bottom = navBottomInset + baseFloatingRankBottomPadding)
     }
-
+    
     override fun loadData() {
         viewModel.loadInitialIfNeeded(initialTab)
     }
-
+    
     override fun onStop() {
         coinAnimator?.end()
         moveToTab(animate = false)
         super.onStop()
     }
-
+    
     override fun onDestroy() {
         coinAnimator?.cancel()
         coinAnimator = null
@@ -306,13 +309,13 @@ class CoinActivity :
         segSpring = null
         super.onDestroy()
     }
-
+    
     companion object {
         private const val COIN_RULE_URL = "https://wanandroid.com/blog/show/2653"
         private const val EXTRA_INITIAL_TAB = "extra_initial_tab"
         const val TAB_RANK = 0
         const val TAB_RECORD = 1
-
+        
         @JvmStatic
         fun start(context: Context, initialTab: Int = TAB_RANK) {
             context.startActivity(
@@ -321,7 +324,7 @@ class CoinActivity :
                 },
             )
         }
-
+        
         @JvmStatic
         fun startRank(context: Context) {
             start(context, TAB_RANK)

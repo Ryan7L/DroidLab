@@ -13,7 +13,7 @@ class AuthRevealLayout(context: Context, attrs: AttributeSet) : FrameLayout(cont
             field = value
             requestLayout()
         }
-
+    
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         setMeasuredDimension(measuredWidth, (measuredHeight * progress).roundToInt())

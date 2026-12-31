@@ -41,7 +41,7 @@ import per.goweii.wanandroid.ui.util.syncLoadMoreState
 class HomeFragment :
     BaseBindingFragment<FragmentHomeBinding>(FragmentHomeBinding::inflate),
     ScrollTopHelper.ScrollTop {
-
+    
     private val viewModel by viewModels<HomeViewModel> {
         viewModelFactory {
             HomeViewModel(
@@ -52,14 +52,14 @@ class HomeFragment :
             )
         }
     }
-
+    
     private var bannerHeaderAdapter: HomeBannerHeaderAdapter? = null
     private var articleAdapter: ArticleAdapter? = null
     private var lastTopArticleCount: Int = 0
     private val main get() = parentFragment as? MainFragment
     private var actionBar: HomeActionBarDelegate? = null
     private var secondFloor: HomeSecondFloorDelegate? = null
-
+    
     val darkStatusIcons: Boolean?
         get() {
             if (view == null) return null
@@ -72,7 +72,7 @@ class HomeFragment :
                 requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
             )
         }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         actionBar = HomeActionBarDelegate(this, binding) { main?.updateStatusIcons() }
         binding.btnSearch.setOnClickListener {
@@ -82,13 +82,13 @@ class HomeFragment :
             activity?.let { ScanActivity.start(it) }
         }
         binding.llTitle.setOnDoubleClickListener { scrollTop() }
-
+        
         binding.srl.configurePagedRefresh(
             owner = viewLifecycleOwner,
             onRefresh = viewModel::refreshForPageRequest,
             onLoadMore = viewModel::loadMoreForPageRequest,
         )
-
+        
         secondFloor = HomeSecondFloorDelegate(
             fragment = this,
             binding = binding,
@@ -97,37 +97,38 @@ class HomeFragment :
             onTranslateBottomBar = { main?.translateBottomBar(it) },
             onBannerAutoPlay = { bannerHeaderAdapter?.setAutoPlay(it) },
         ).also { it.setup() }
-
-        val bannerAdapter = HomeBannerHeaderAdapter { (val title, val route, val isDeveloperBanner) ->
-            if (isDeveloperBanner) {
-                Router.routeTo(route)
-            } else {
-                UrlOpener.with(route)
-                    .title(title)
-                    .forceWeb()
-                    .open(requireContext())
+        
+        val bannerAdapter =
+            HomeBannerHeaderAdapter { (val title, val route, val isDeveloperBanner) ->
+                if (isDeveloperBanner) {
+                    Router.routeTo(route)
+                } else {
+                    UrlOpener.with(route)
+                        .title(title)
+                        .forceWeb()
+                        .open(requireContext())
+                }
             }
-        }
         val articles = ArticleAdapter(
             onCollect = { article, collect -> viewModel.toggleCollect(article, collect) },
         )
         bannerHeaderAdapter = bannerAdapter
         articleAdapter = articles
-
+        
         binding.rv.setupLinearList(
             ConcatAdapter(bannerAdapter, articles),
             applyBottomInsets = false,
         )
-
+        
         MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retry()
         }
     }
-
+    
     override fun observeState() {
         val articles = articleAdapter ?: return
         val bannerAdapter = bannerHeaderAdapter ?: return
-
+        
         collectWhenStarted(viewModel.uiState) { state ->
             val lm = binding.rv.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
             val firstPos = lm?.findFirstVisibleItemPosition() ?: -1
@@ -136,12 +137,12 @@ class HomeFragment :
             val prevTopCount = lastTopArticleCount
             val nextTopCount = if (state.showTop) state.topArticles.size else 0
             lastTopArticleCount = nextTopCount
-
+            
             bannerAdapter.submitBanners(state.banners, state.showBanner)
             articles.submitArticles(state.displayArticles, state.collecting)
-
+            
             val headerInserted = (!hadBanner && bannerAdapter.itemCount > 0) ||
-                (prevTopCount == 0 && nextTopCount > 0)
+                    (prevTopCount == 0 && nextTopCount > 0)
             if (atTop && headerInserted) {
                 binding.rv.post {
                     if (view != null) {
@@ -156,7 +157,7 @@ class HomeFragment :
             )
             binding.msv.renderPageState(state.viewState)
         }
-
+        
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
                 is HomeUiEvent.Error -> {
@@ -165,24 +166,24 @@ class HomeFragment :
                 }
             }
         }
-
+        
         collectWhenStarted(AppEventBus.events) { event ->
             when (event) {
                 AppEvent.CloseSecondFloor -> {
                     secondFloor?.resetEntering()
                     binding.dl.open(300)
                 }
-
+                
                 is AppEvent.BannerAutoSwitch -> {
                     bannerAdapter.setAutoPlay(event.enabled && binding.dl.isOpened())
                 }
-
+                
                 is AppEvent.HomeActionBarConfig -> actionBar?.updateByConfig(event)
                 else -> Unit
             }
         }
     }
-
+    
     override fun loadData() {
         val config = AppConfigStore.getInstance().config
         if (config.isEnableAtNow) {
@@ -200,7 +201,7 @@ class HomeFragment :
         }
         viewModel.loadInitialIfNeeded()
     }
-
+    
     override fun onResume() {
         super.onResume()
         main?.updateStatusIcons()
@@ -208,18 +209,18 @@ class HomeFragment :
             bannerHeaderAdapter?.setAutoPlay(true)
         }
     }
-
+    
     override fun onPause() {
         super.onPause()
         bannerHeaderAdapter?.setAutoPlay(false)
     }
-
+    
     override fun scrollTop() {
         if (view != null) {
             ScrollTopHelper.smoothScrollTop(binding.rv)
         }
     }
-
+    
     override fun onDestroyView() {
         actionBar?.invalidateBackground()
         actionBar = null
@@ -231,7 +232,7 @@ class HomeFragment :
         binding.rv.adapter = null
         super.onDestroyView()
     }
-
+    
     companion object {
         @JvmStatic
         fun create(): HomeFragment = HomeFragment()

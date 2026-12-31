@@ -16,12 +16,12 @@ class StackOverflowSiteExtractor : SiteExtractor {
     override val version: Int = 1
     override val siteId: String = "stackoverflow"
     override val priority: Int = 90
-
+    
     override fun matches(url: String): Boolean {
         val host = ContentUtils.hostOf(url)
         return SUPPORTED_HOSTS.any { ContentUtils.hostMatches(host, it) }
     }
-
+    
     override fun extract(page: FetchedPage): ExtractedArticle? {
         val document = ExtractorSupport.parse(page.html, page.finalUrl)
         val questionBody = ExtractorSupport.content(
@@ -31,16 +31,16 @@ class StackOverflowSiteExtractor : SiteExtractor {
             ".question .js-post-body",
         ) ?: return null
         ExtractorSupport.clean(questionBody, ".js-post-menu", ".post-taglist", ".comments")
-
+        
         val title = ExtractorSupport.title(document, "h1 a.question-hyperlink", "h1")
         if (title.isBlank() || questionBody.text().isBlank()) return null
-
+        
         val answerEl = document.selectFirst("#answers .accepted-answer")
             ?: document.selectFirst("#answers .answer")
         val answerBody = answerEl?.selectFirst(".js-post-body, .s-prose")?.clone()
         val answerAuthor = answerEl?.selectFirst(".user-details a")?.text()?.trim().orEmpty()
         val isAccepted = answerEl?.hasClass("accepted-answer") == true
-
+        
         val finalHtml = buildString {
             append(questionBody.html())
             if (answerBody != null && answerBody.text().isNotBlank()) {
@@ -55,12 +55,12 @@ class StackOverflowSiteExtractor : SiteExtractor {
                 append(answerBody.html())
             }
         }
-
+        
         val publishedAt = document.selectFirst("time[itemprop='dateCreated']")
             ?.attr("datetime")
             ?.let { ContentUtils.extractDateText(it) ?: it }
             ?: ExtractorSupport.publishedAt(document, "time")
-
+        
         return ExtractedArticle(
             title = title,
             contentHtml = finalHtml,
@@ -68,7 +68,7 @@ class StackOverflowSiteExtractor : SiteExtractor {
             publishedAt = publishedAt,
         )
     }
-
+    
     private companion object {
         val SUPPORTED_HOSTS = listOf(
             "stackoverflow.com",

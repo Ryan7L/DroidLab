@@ -12,19 +12,20 @@ import per.goweii.wanandroid.core.web.policy.HostRule
  * 以 Kotlin 属性暴露读写接口（自定义 setter 持久化到 SP），兼容 Kotlin 属性访问与 Java getXxx/setXxx 调用。
  */
 class SettingStore private constructor() {
-
+    
     enum class ThemeMode(@JvmField val value: Int) {
         FOLLOW_SYSTEM(0), LIGHT(1), DARK(2),
         ;
-
+        
         companion object {
             @JvmStatic
-            fun fromValue(value: Int): ThemeMode = entries.firstOrNull { it.value == value } ?: FOLLOW_SYSTEM
+            fun fromValue(value: Int): ThemeMode =
+                entries.firstOrNull { it.value == value } ?: FOLLOW_SYSTEM
         }
     }
-
+    
     private val prefs = SharedPrefsStore(AppManager.app, SP_NAME)
-
+    
     private var mThemeMode = ThemeMode.FOLLOW_SYSTEM
     private var mSkinKey = ""
     private var mUseDynamicColor = false
@@ -43,56 +44,56 @@ class SettingStore private constructor() {
     private var mAiProvider = DeepSeek.id
     private var mAiModel = DeepSeek.models[0].id
     private var mAiApiKey = ""
-
+    
     var themeMode: ThemeMode
         get() = mThemeMode
         set(value) {
             mThemeMode = value
             prefs.putInt(KEY_THEME_MODE, value.value)
         }
-
+    
     var skinKey: String
         get() = mSkinKey
         set(value) {
             mSkinKey = value
             prefs.putString(KEY_SKIN, value)
         }
-
+    
     var isUseDynamicColor: Boolean
         get() = mUseDynamicColor
         set(value) {
             mUseDynamicColor = value
             prefs.putBoolean(KEY_USE_DYNAMIC_COLOR, value)
         }
-
+    
     var isShowReadLaterNotification: Boolean
         get() = mShowReadLaterNotification
         set(value) {
             mShowReadLaterNotification = value
             prefs.putBoolean(KEY_SHOW_READ_LATER_NOTIFICATION, value)
         }
-
+    
     var isShowTop: Boolean
         get() = mShowTop
         set(value) {
             mShowTop = value
             prefs.putBoolean(KEY_SHOW_TOP, value)
         }
-
+    
     var isShowQA: Boolean
         get() = mShowQA
         set(value) {
             mShowQA = value
             prefs.putBoolean(KEY_SHOW_QA, value)
         }
-
+    
     var isShowBanner: Boolean
         get() = mShowBanner
         set(value) {
             mShowBanner = value
             prefs.putBoolean(KEY_SHOW_BANNER, value)
         }
-
+    
     var urlInterceptType: Int
         get() = mUrlInterceptType
         set(value) {
@@ -100,7 +101,7 @@ class SettingStore private constructor() {
             prefs.putInt(KEY_URL_INTERCEPT_TYPE, value)
             HostInterceptPolicy.setInterceptType(value)
         }
-
+    
     var hostWhiteIntercept: List<InterceptHost>
         get() = mHostWhite
         set(value) {
@@ -109,7 +110,7 @@ class SettingStore private constructor() {
             prefs.putString(KEY_HOST_WHITE, InterceptHostCodec.encode(mHostWhite))
             syncHostInterceptRules()
         }
-
+    
     var hostBlackIntercept: List<InterceptHost>
         get() = mHostBlack
         set(value) {
@@ -118,64 +119,67 @@ class SettingStore private constructor() {
             prefs.putString(KEY_HOST_BLACK, InterceptHostCodec.encode(mHostBlack))
             syncHostInterceptRules()
         }
-
+    
     var searchHistoryMaxCount: Int
         get() = mSearchHistoryMaxCount
         set(value) {
             mSearchHistoryMaxCount = value
             prefs.putInt(KEY_SEARCH_HISTORY_MAX_COUNT, value)
         }
-
+    
     var updateIgnoreDuration: Long
         get() = mUpdateIgnoreDuration
         set(value) {
             mUpdateIgnoreDuration = value
             prefs.putLong(KEY_UPDATE_IGNORE_DURATION, value)
         }
-
+    
     var dailyNewsPlatform: DailyNewsPlatform
         get() = mDailyNewsPlatform
         set(value) {
             mDailyNewsPlatform = value
             prefs.putString(KEY_DAILY_NEWS_PLATFORM, value.platformCode)
         }
-
+    
     var enabledDailyNewsPlatforms: List<DailyNewsPlatform>
         get() = mEnabledDailyNewsPlatforms
         set(value) {
             val normalized = DailyNewsPlatform.normalizeSelection(value)
             mEnabledDailyNewsPlatforms = normalized
-            prefs.putString(KEY_ENABLED_DAILY_NEWS_PLATFORMS, DailyNewsPlatform.encodeCodeList(normalized))
+            prefs.putString(
+                KEY_ENABLED_DAILY_NEWS_PLATFORMS,
+                DailyNewsPlatform.encodeCodeList(normalized)
+            )
         }
-
+    
     var isAiEnabled: Boolean
         get() = mAiEnabled
         set(value) {
             mAiEnabled = value
             prefs.putBoolean(KEY_AI_ENABLED, value)
         }
-
+    
     var aiProvider: String
         get() = mAiProvider
         set(value) {
             mAiProvider = value
             prefs.putString(KEY_AI_PROVIDER, value)
         }
-
+    
     var aiModel: String
         get() = mAiModel
         set(value) {
             mAiModel = value
             prefs.putString(KEY_AI_MODEL, value)
         }
-
+    
     var aiApiKey: String
         get() = mAiApiKey
         set(value) {
             mAiApiKey = value
             prefs.putString(KEY_AI_API_KEY, value)
         }
-
+    
     init {
         mThemeMode = if (prefs.contains(KEY_THEME_MODE)) {
             ThemeMode.fromValue(prefs.getInt(KEY_THEME_MODE, mThemeMode.value))
@@ -188,7 +192,8 @@ class SettingStore private constructor() {
         }
         mSkinKey = prefs.getString(KEY_SKIN, mSkinKey)
         mUseDynamicColor = prefs.getBoolean(KEY_USE_DYNAMIC_COLOR, mUseDynamicColor)
-        mShowReadLaterNotification = prefs.getBoolean(KEY_SHOW_READ_LATER_NOTIFICATION, mShowReadLaterNotification)
+        mShowReadLaterNotification =
+            prefs.getBoolean(KEY_SHOW_READ_LATER_NOTIFICATION, mShowReadLaterNotification)
         mShowQA = prefs.getBoolean(KEY_SHOW_QA, mShowQA)
         mShowTop = prefs.getBoolean(KEY_SHOW_TOP, mShowTop)
         mShowBanner = prefs.getBoolean(KEY_SHOW_BANNER, mShowBanner)
@@ -232,7 +237,7 @@ class SettingStore private constructor() {
         }
         syncHostInterceptRules()
     }
-
+    
     private fun syncHostInterceptRules() {
         HostInterceptPolicy.setInterceptType(mUrlInterceptType)
         val whiteRules = ArrayList<HostRule>(mHostWhite.size)
@@ -245,7 +250,7 @@ class SettingStore private constructor() {
         }
         HostInterceptPolicy.updateRules(whiteRules, blackRules)
     }
-
+    
     companion object {
         private const val SP_NAME = "setting"
         private const val KEY_THEME_MODE = "KEY_THEME_MODE"
@@ -268,9 +273,9 @@ class SettingStore private constructor() {
         private const val KEY_AI_PROVIDER = "KEY_AI_PROVIDER"
         private const val KEY_AI_MODEL = "KEY_AI_MODEL"
         private const val KEY_AI_API_KEY = "KEY_AI_API_KEY"
-
+        
         private val INSTANCE = SettingStore()
-
+        
         @JvmStatic
         fun getInstance(): SettingStore = INSTANCE
     }

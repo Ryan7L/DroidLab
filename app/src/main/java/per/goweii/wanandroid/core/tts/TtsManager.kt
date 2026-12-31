@@ -8,7 +8,7 @@ class TtsManager(private val context: Context) {
     companion object {
         @SuppressLint("StaticFieldLeak")
         private var instance: TtsManager? = null
-
+        
         @JvmStatic
         fun getInstance(context: Context): TtsManager {
             if (instance == null) {
@@ -21,16 +21,16 @@ class TtsManager(private val context: Context) {
             return instance!!
         }
     }
-
+    
     private val notification = TtsNotification(context)
     private val playback: MutableList<TtsSource> = arrayListOf()
     private var playable: TtsPlayable? = null
-
+    
     val isSpeaking: Boolean
         get() = playable?.state?.let {
             it == TtsPlayable.TtsState.THINKING || it == TtsPlayable.TtsState.SPEAKING
         } ?: false
-
+    
     fun addSource(source: TtsSource) {
         if (!playback.contains(source)) {
             playback.add(source)
@@ -42,7 +42,7 @@ class TtsManager(private val context: Context) {
             }
         }
     }
-
+    
     fun removeSource(source: TtsSource) {
         val index = playback.indexOf(source)
         if (index == -1) {
@@ -61,19 +61,19 @@ class TtsManager(private val context: Context) {
             }
         }
     }
-
+    
     fun clearPlayback() {
         playback.clear()
         playable?.release()
         playable = null
         notification.cancel()
     }
-
+    
     internal fun refreshNotification() {
         val current = playable?.source ?: return
         notification.show(playback.firstOrNull { it == current } ?: current)
     }
-
+    
     fun playSource(source: TtsSource) {
         val index = playback.indexOf(source)
         if (index < 0) playback.add(source) else playback[index] = source
@@ -96,20 +96,20 @@ class TtsManager(private val context: Context) {
                             currentSpeakText = source.url,
                         )
                     }
-
+                    
                     override fun onThinking() {
                         notification.update(
                             isPlaying = true,
                             currentSpeakText = context.getString(R.string.thinking),
                         )
                     }
-
+                    
                     override fun onSpeaking() {
                         notification.update(
                             isPlaying = true,
                         )
                     }
-
+                    
                     override fun onStopped(completed: Boolean) {
                         notification.update(
                             isPlaying = false,
@@ -122,7 +122,7 @@ class TtsManager(private val context: Context) {
                             }
                         }
                     }
-
+                    
                     override fun onReleased() {
                         playable = null
                         notification.update(
@@ -130,7 +130,7 @@ class TtsManager(private val context: Context) {
                             currentSpeakText = source.url,
                         )
                     }
-
+                    
                     override fun onErrored() {
                         notification.update(
                             isPlaying = false,
@@ -148,7 +148,7 @@ class TtsManager(private val context: Context) {
                             currentSpeakText = text,
                         )
                     }
-
+                    
                     override fun onSpeakDone(
                         text: String,
                         index: Int,
@@ -158,7 +158,7 @@ class TtsManager(private val context: Context) {
                             currentSpeakText = text,
                         )
                     }
-
+                    
                     override fun onSpeakError(
                         text: String,
                         index: Int,
@@ -174,7 +174,7 @@ class TtsManager(private val context: Context) {
         // start() 对正在播放的条目幂等，暂停、播完和失败时分别续播、重播和重试。
         playable?.start()
     }
-
+    
     fun pause() {
         playable?.stop()
         notification.update(
@@ -182,11 +182,11 @@ class TtsManager(private val context: Context) {
             currentSpeakText = playable?.source?.url ?: "",
         )
     }
-
+    
     fun resume() {
         playable?.start()
     }
-
+    
     fun prev() {
         if (playback.isEmpty()) {
             return
@@ -202,7 +202,7 @@ class TtsManager(private val context: Context) {
             playSource(playback.last())
         }
     }
-
+    
     fun next() {
         if (playback.isEmpty()) {
             return
@@ -218,11 +218,11 @@ class TtsManager(private val context: Context) {
             playSource(playback.first())
         }
     }
-
+    
     fun stop() {
         playable?.stop()
     }
-
+    
     fun release() {
         notification.cancel()
         playable?.release()

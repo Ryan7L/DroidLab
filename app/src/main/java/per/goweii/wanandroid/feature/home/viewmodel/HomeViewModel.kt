@@ -45,10 +45,10 @@ data class HomeUiState(
 ) {
     val hasVisibleBanner: Boolean
         get() = showBanner && banners.isNotEmpty()
-
+    
     private val hasVisibleArticles: Boolean
         get() = articles.isNotEmpty() || (showTop && topArticles.isNotEmpty())
-
+    
     val viewState: PageViewState
         get() = when {
             hasVisibleArticles || hasVisibleBanner -> PageViewState.CONTENT
@@ -56,7 +56,7 @@ data class HomeUiState(
             initialError != null -> PageViewState.ERROR
             else -> PageViewState.EMPTY
         }
-
+    
     /** 更新状态并按引用判断是否需要重建 [displayArticles]。 */
     fun copyWithDisplay(
         banners: List<BannerModel> = this.banners,
@@ -71,8 +71,8 @@ data class HomeUiState(
         collecting: Map<Int, Boolean> = this.collecting,
     ): HomeUiState {
         val listChanged = showTop != this.showTop ||
-            topArticles !== this.topArticles ||
-            articles !== this.articles
+                topArticles !== this.topArticles ||
+                articles !== this.articles
         return copy(
             banners = banners,
             showBanner = showBanner,
@@ -91,7 +91,7 @@ data class HomeUiState(
             },
         )
     }
-
+    
     companion object {
         fun buildDisplayArticles(
             showTop: Boolean,
@@ -126,7 +126,7 @@ class HomeViewModel(
     private val showTopProvider: () -> Boolean = { true },
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(
         HomeUiState(
             showBanner = showBannerProvider(),
@@ -134,10 +134,10 @@ class HomeViewModel(
         ),
     )
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<HomeUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<HomeUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     private var nextPage: Int = FIRST_PAGE
     private var pageJob: Job? = null
     private var isLoadingMoreActive: Boolean = false
@@ -148,7 +148,7 @@ class HomeViewModel(
         _uiState.update { it.copyWithDisplay(collecting = pending) }
     }
     private val changesDuringLoad = mutableMapOf<Int, Boolean>()
-
+    
     init {
         launchSafely {
             eventBus.events.collect { event ->
@@ -156,30 +156,30 @@ class HomeViewModel(
                     is AppEvent.ArticleCollectChanged -> {
                         updateCollection(event.targetArticleId(), event.collected)
                     }
-
+                    
                     is AppEvent.AuthStateChanged -> onAuthChanged(event.isLoggedIn)
-
+                    
                     is AppEvent.HomeSettingChanged -> onSettingChanged(
                         showTopChanged = event.showTopChanged,
                         showBannerChanged = event.showBannerChanged,
                     )
-
+                    
                     else -> Unit
                 }
             }
         }
     }
-
+    
     fun loadInitialIfNeeded() {
         if (!_uiState.value.hasLoadedOnce && pageJob == null) {
             retry()
         }
     }
-
+    
     fun retry() {
         launchSafely { refreshForPageRequest() }
     }
-
+    
     suspend fun refreshForPageRequest(): PageResult = coroutineScope {
         if (pageJob != null) {
             if (isLoadingMoreActive) {
@@ -190,14 +190,14 @@ class HomeViewModel(
                 return@coroutineScope PageResult.Cancelled
             }
         }
-
+        
         val currentJob = coroutineContext.job
         val generation = ++refreshGeneration
         cancelAuxiliaryRefreshJobs()
         pageJob = currentJob
         isLoadingMoreActive = false
         changesDuringLoad.clear()
-
+        
         val showBanner = showBannerProvider()
         val showTop = showTopProvider()
         _uiState.update { state ->
@@ -208,7 +208,7 @@ class HomeViewModel(
                 initialError = null,
             )
         }
-
+        
         // 轮播与置顶独立异步回填，按 generation 校验刷新轮次，不阻塞普通文章首屏展示。
         if (showBanner) {
             bannerJob = launchSafely {
@@ -229,8 +229,9 @@ class HomeViewModel(
                 try {
                     val topResult = homeRepository.getTopArticles()
                     if (generation != refreshGeneration) return@launchSafely
-                    val newTops = (topResult as? AppResult.Success)?.data?.let(::applyPendingCollectChanges)
-                        ?: return@launchSafely
+                    val newTops =
+                        (topResult as? AppResult.Success)?.data?.let(::applyPendingCollectChanges)
+                            ?: return@launchSafely
                     _uiState.update { state ->
                         state.copyWithDisplay(
                             topArticles = newTops,
@@ -245,19 +246,19 @@ class HomeViewModel(
                 }
             }
         }
-
+        
         try {
             val articlesResult = homeRepository.getArticles(FIRST_PAGE)
             ensureActive()
             if (generation != refreshGeneration) {
                 return@coroutineScope PageResult.Cancelled
             }
-
+            
             val articlesPage = (articlesResult as? AppResult.Success)?.data
             val newArticles = articlesPage?.data?.let(::applyPendingCollectChanges)
             val error = articlesResult as? AppResult.Error
             if (articlesPage != null) nextPage = articlesPage.curPage
-
+            
             _uiState.update { state ->
                 val merged = state.copyWithDisplay(
                     articles = newArticles ?: state.articles,
@@ -292,20 +293,20 @@ class HomeViewModel(
             }
         }
     }
-
+    
     suspend fun loadMoreForPageRequest(): PageResult = coroutineScope {
         val before = _uiState.value
         if (pageJob != null || !before.hasMore || before.articles.isEmpty()) {
             return@coroutineScope PageResult.Cancelled
         }
-
+        
         val currentJob = coroutineContext.job
         pageJob = currentJob
         isLoadingMoreActive = true
         if (topJob?.isActive != true) {
             changesDuringLoad.clear()
         }
-
+        
         try {
             val result = homeRepository.getArticles(nextPage)
             ensureActive()
@@ -322,7 +323,7 @@ class HomeViewModel(
                     }
                     PageResult.Success(hasMore = !page.over)
                 }
-
+                
                 is AppResult.Error -> {
                     _uiEvents.trySend(HomeUiEvent.Error(result.message))
                     PageResult.Failure(result.throwable)
@@ -338,7 +339,7 @@ class HomeViewModel(
             }
         }
     }
-
+    
     fun toggleCollect(article: ArticleModel, targetCollect: Boolean) {
         val id = article.id
         launchSafely {
@@ -349,7 +350,7 @@ class HomeViewModel(
             }
         }
     }
-
+    
     private fun onSettingChanged(showTopChanged: Boolean, showBannerChanged: Boolean) {
         val showTop = showTopProvider()
         val showBanner = showBannerProvider()
@@ -376,17 +377,17 @@ class HomeViewModel(
             }
         }
     }
-
+    
     private fun cancelAuxiliaryRefreshJobs() {
         bannerJob?.cancel()
         bannerJob = null
         topJob?.cancel()
         topJob = null
     }
-
+    
     private fun applyPendingCollectChanges(list: List<ArticleModel>): List<ArticleModel> =
         applyCollectChanges(list, changesDuringLoad)
-
+    
     private fun updateCollection(id: Int, collected: Boolean) {
         if (pageJob != null || topJob?.isActive == true) {
             changesDuringLoad[id] = collected
@@ -404,7 +405,7 @@ class HomeViewModel(
             }
         }
     }
-
+    
     private fun onAuthChanged(loggedIn: Boolean) {
         refreshGeneration++
         cancelAuxiliaryRefreshJobs()
@@ -425,7 +426,7 @@ class HomeViewModel(
         }
         if (shouldReload) retry()
     }
-
+    
     private companion object {
         const val FIRST_PAGE = 0
     }

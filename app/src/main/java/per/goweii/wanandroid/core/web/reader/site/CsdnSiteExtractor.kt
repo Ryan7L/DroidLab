@@ -15,10 +15,10 @@ class CsdnSiteExtractor : SiteExtractor {
     override val version: Int = 1
     override val siteId: String = "csdn"
     override val priority: Int = 100
-
+    
     override fun matches(url: String): Boolean =
         ContentUtils.hostMatches(ContentUtils.hostOf(url), "csdn.net")
-
+    
     override fun extract(page: FetchedPage): ExtractedArticle? {
         val document = ExtractorSupport.parse(page.html, page.finalUrl)
         val content = ExtractorSupport.content(

@@ -20,21 +20,21 @@ import kotlin.system.exitProcess
  * - 提供 [restartApp] 从崩溃页干净重启应用主入口。
  */
 object AppCrashHandler {
-
+    
     private const val TAG = "AppCrashHandler"
     private const val ERROR_PROCESS_SUFFIX = ":error_activity"
     private const val MAX_STACK_TRACE_CHARS = 64 * 1024
-
+    
     const val EXTRA_ERROR = "error"
     const val EXTRA_EXCEPTION_NAME = "exception_name"
     const val EXTRA_STACK_TRACE = "stack_trace"
-
+    
     private val installed = AtomicBoolean(false)
     private val handlingCrash = AtomicBoolean(false)
-
+    
     @Volatile
     private var crashActivityClass: Class<out Activity>? = null
-
+    
     /** 注册全局未捕获异常处理器（幂等）。 */
     fun initialize(
         application: Application,
@@ -44,7 +44,7 @@ object AppCrashHandler {
         val processName = ProcessManager.getCurrentProcessName(application)
         if (processName.endsWith(ERROR_PROCESS_SUFFIX)) return
         if (!installed.compareAndSet(false, true)) return
-
+        
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             handleUncaughtException(
@@ -55,7 +55,7 @@ object AppCrashHandler {
             )
         }
     }
-
+    
     /** 构造拉起崩溃页的 Intent，供单元测试直接校验序列化安全与截断行为。 */
     internal fun buildCrashIntent(
         context: Context,
@@ -72,7 +72,7 @@ object AppCrashHandler {
             putExtra(EXTRA_STACK_TRACE, stackTrace)
         }
     }
-
+    
     internal fun formatStackTrace(
         throwable: Throwable,
         maxChars: Int = MAX_STACK_TRACE_CHARS,
@@ -86,7 +86,7 @@ object AppCrashHandler {
             full.take(maxChars) + "\n... (truncated ${full.length - maxChars} chars)"
         }
     }
-
+    
     /** 从崩溃页重启应用主任务栈。 */
     fun restartApp(context: Context) {
         val appContext = context.applicationContext
@@ -99,7 +99,7 @@ object AppCrashHandler {
         }
         appContext.startActivity(restartIntent)
     }
-
+    
     private fun handleUncaughtException(
         application: Application,
         thread: Thread,
@@ -111,7 +111,7 @@ object AppCrashHandler {
             return
         }
         AppLogger.e("Uncaught exception on thread ${thread.name}", throwable, tag = TAG)
-
+        
         val targetActivity = crashActivityClass
         val launched = if (targetActivity != null) {
             runCatching {
@@ -122,7 +122,7 @@ object AppCrashHandler {
         } else {
             false
         }
-
+        
         if (launched) {
             Process.killProcess(Process.myPid())
             exitProcess(10)

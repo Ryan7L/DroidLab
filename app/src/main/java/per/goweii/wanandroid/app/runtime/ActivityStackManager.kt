@@ -19,21 +19,21 @@ import java.util.concurrent.CopyOnWriteArrayList
  * 注意：`onActivitySaveInstanceState` 不纳入本接口。
  */
 interface ActivityLifecycleListener {
-
+    
     /** 在 `Activity.onCreate` 的 `super.onCreate` 之前触发。 */
     fun onPreCreate(activity: Activity, savedInstanceState: Bundle?) {}
-
+    
     /** 在 `Activity.onCreate` 之后触发，此时目标 Activity 已入栈。 */
     fun onCreated(activity: Activity, savedInstanceState: Bundle?) {}
-
+    
     fun onStarted(activity: Activity) {}
-
+    
     fun onResumed(activity: Activity) {}
-
+    
     fun onPaused(activity: Activity) {}
-
+    
     fun onStopped(activity: Activity) {}
-
+    
     /**
      * 在 `Activity.onDestroy` 触发。
      *
@@ -54,40 +54,41 @@ interface ActivityLifecycleListener {
  *    方法做类型转发，实际同步逻辑统一委托给 `@PublishedApi internal` 的 `*Internal` 方法。
  */
 object ActivityStackManager {
-
+    
     const val TAG = "ActivityStackManager"
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 核心数据结构
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     /** 按创建顺序维护的 Activity 弱引用栈（队尾 = 栈顶 = 最后创建的 Activity）。 */
     @PublishedApi
     internal val activityStack: ArrayDeque<WeakReference<Activity>> = ArrayDeque()
-
+    
     /**
      * 当前处于 RESUMED 状态的 Activity 弱引用列表（分屏/小窗场景下可能有多个）。
      * 读多写少，使用 [CopyOnWriteArrayList] 实现遍历无锁。
      */
-    private val resumedActivities: CopyOnWriteArrayList<WeakReference<Activity>> = CopyOnWriteArrayList()
-
+    private val resumedActivities: CopyOnWriteArrayList<WeakReference<Activity>> =
+        CopyOnWriteArrayList()
+    
     private data class ListenerEntry(
         val listener: ActivityLifecycleListener,
         val targetClass: Class<out Activity>?,
     )
-
+    
     /**
      * 外部监听器列表（强引用持有，防止匿名对象/Lambda 被 GC 误回收）。
      * 约定谁注册谁反注册；推荐使用 [addListenerWithLifecycle] 或 [addListenerForWithLifecycle] 自动解绑。
      */
     private val listenerEntries: CopyOnWriteArrayList<ListenerEntry> = CopyOnWriteArrayList()
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 初始化
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     private var registeredAppRef: WeakReference<Application>? = null
-
+    
     /**
      * 初始化 Activity 栈管理器（对同一 [Application] 实例幂等，重复调用安全）。
      */
@@ -102,59 +103,59 @@ object ActivityStackManager {
         application.registerActivityLifecycleCallbacks(lifecycleCallbacks)
         AppLogger.d("ActivityStackManager initialized.", tag = TAG)
     }
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 生命周期回调（先维护内部状态再对外广播；onDestroyed 反向以保留完整栈状态）
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     private val lifecycleCallbacks = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
             dispatchPreCreate(activity, savedInstanceState)
         }
-
+        
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
             pushActivity(activity)
             dispatchCreated(activity, savedInstanceState)
         }
-
+        
         override fun onActivityStarted(activity: Activity) {
             dispatchStarted(activity)
         }
-
+        
         override fun onActivityResumed(activity: Activity) {
             addResumed(activity)
             dispatchResumed(activity)
         }
-
+        
         override fun onActivityPaused(activity: Activity) {
             removeResumed(activity)
             dispatchPaused(activity)
         }
-
+        
         override fun onActivityStopped(activity: Activity) {
             dispatchStopped(activity)
         }
-
+        
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-
+        
         override fun onActivityDestroyed(activity: Activity) {
             // 先分发再出栈，确保监听器回调内仍可判断该 Activity 在栈中的位置
             dispatchDestroyed(activity)
             popActivity(activity)
         }
     }
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 入栈 / 出栈 / Resumed 状态维护
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     @Synchronized
     private fun pushActivity(activity: Activity) {
         cleanDeadReferences()
         activityStack.addLast(WeakReference(activity))
         AppLogger.d(TAG) { "push → ${activity.javaClass.simpleName}  stackSize=${activityStack.size}" }
     }
-
+    
     @Synchronized
     private fun popActivity(activity: Activity) {
         val iterator = activityStack.iterator()
@@ -167,7 +168,7 @@ object ActivityStackManager {
         }
         AppLogger.d(TAG) { "pop ← ${activity.javaClass.simpleName}  stackSize=${activityStack.size}" }
     }
-
+    
     /** 清理 [activityStack] 中已被 GC 回收的弱引用（需由调用方持有同步锁）。 */
     private fun cleanDeadReferences() {
         val iterator = activityStack.iterator()
@@ -175,26 +176,26 @@ object ActivityStackManager {
             if (iterator.next().get() == null) iterator.remove()
         }
     }
-
+    
     private fun addResumed(activity: Activity) {
         resumedActivities.add(WeakReference(activity))
     }
-
+    
     private fun removeResumed(activity: Activity) {
         resumedActivities.removeAll { ref -> ref.get() === activity || ref.get() == null }
     }
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 监听器注册 / 反注册
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     /**
      * 注册全局生命周期监听器（需在适当时机调用 [removeListener] 避免泄漏）。
      */
     fun addListener(listener: ActivityLifecycleListener) {
         listenerEntries.add(ListenerEntry(listener, targetClass = null))
     }
-
+    
     /**
      * Lambda 便捷重载版 [addListener]，返回创建的监听器实例供后续 [removeListener] 使用。
      */
@@ -211,27 +212,27 @@ object ActivityStackManager {
             override fun onPreCreate(activity: Activity, savedInstanceState: Bundle?) {
                 onPreCreate?.invoke(activity, savedInstanceState)
             }
-
+            
             override fun onCreated(activity: Activity, savedInstanceState: Bundle?) {
                 onCreated?.invoke(activity, savedInstanceState)
             }
-
+            
             override fun onStarted(activity: Activity) {
                 onStarted?.invoke(activity)
             }
-
+            
             override fun onResumed(activity: Activity) {
                 onResumed?.invoke(activity)
             }
-
+            
             override fun onPaused(activity: Activity) {
                 onPaused?.invoke(activity)
             }
-
+            
             override fun onStopped(activity: Activity) {
                 onStopped?.invoke(activity)
             }
-
+            
             override fun onDestroyed(activity: Activity) {
                 onDestroyed?.invoke(activity)
             }
@@ -239,14 +240,14 @@ object ActivityStackManager {
         addListener(listener)
         return listener
     }
-
+    
     /**
      * 注册按类型过滤的监听器，仅当事件目标为 [T]（含子类）时触发回调。
      */
     inline fun <reified T : Activity> addListenerFor(listener: ActivityLifecycleListener) {
         addListenerForInternal(T::class.java, listener)
     }
-
+    
     @PublishedApi
     internal fun <T : Activity> addListenerForInternal(
         targetClass: Class<T>,
@@ -254,7 +255,7 @@ object ActivityStackManager {
     ) {
         listenerEntries.add(ListenerEntry(listener, targetClass = targetClass))
     }
-
+    
     /**
      * 注册监听器并绑定到 [owner] 的生命周期，[owner] 销毁时自动移除业务监听器及清理器。
      */
@@ -268,7 +269,15 @@ object ActivityStackManager {
         onStopped: ((Activity) -> Unit)? = null,
         onDestroyed: ((Activity) -> Unit)? = null,
     ): ActivityLifecycleListener {
-        val listener = addListener(onPreCreate, onCreated, onStarted, onResumed, onPaused, onStopped, onDestroyed)
+        val listener = addListener(
+            onPreCreate,
+            onCreated,
+            onStarted,
+            onResumed,
+            onPaused,
+            onStopped,
+            onDestroyed
+        )
         // 挂载一次性清理器，在 owner 销毁时自动解绑业务监听器与自身
         val cleaner = object : ActivityLifecycleListener {
             override fun onDestroyed(activity: Activity) {
@@ -281,7 +290,7 @@ object ActivityStackManager {
         addListener(cleaner)
         return listener
     }
-
+    
     /**
      * 注册按类型过滤且绑定 [owner] 生命周期的监听器，[owner] 销毁时自动解绑。
      */
@@ -301,18 +310,18 @@ object ActivityStackManager {
         addListener(cleaner)
         return listener
     }
-
+    
     /**
      * 按实例引用精确反注册监听器（兼容全局及按类型过滤注册的监听器）。
      */
     fun removeListener(listener: ActivityLifecycleListener) {
         listenerEntries.removeAll { it.listener === listener }
     }
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 监听器分发
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     private inline fun dispatch(activity: Activity, block: (ActivityLifecycleListener) -> Unit) {
         for (entry in listenerEntries) {
             if (entry.targetClass == null || entry.targetClass.isInstance(activity)) {
@@ -320,39 +329,39 @@ object ActivityStackManager {
             }
         }
     }
-
+    
     private fun dispatchPreCreate(activity: Activity, savedInstanceState: Bundle?) {
         dispatch(activity) { it.onPreCreate(activity, savedInstanceState) }
     }
-
+    
     private fun dispatchCreated(activity: Activity, savedInstanceState: Bundle?) {
         dispatch(activity) { it.onCreated(activity, savedInstanceState) }
     }
-
+    
     private fun dispatchStarted(activity: Activity) {
         dispatch(activity) { it.onStarted(activity) }
     }
-
+    
     private fun dispatchResumed(activity: Activity) {
         dispatch(activity) { it.onResumed(activity) }
     }
-
+    
     private fun dispatchPaused(activity: Activity) {
         dispatch(activity) { it.onPaused(activity) }
     }
-
+    
     private fun dispatchStopped(activity: Activity) {
         dispatch(activity) { it.onStopped(activity) }
     }
-
+    
     private fun dispatchDestroyed(activity: Activity) {
         dispatch(activity) { it.onDestroyed(activity) }
     }
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 状态查询
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     /**
      * 栈顶 Activity（最后调用 `onCreate` 的实例）。
      *
@@ -361,7 +370,7 @@ object ActivityStackManager {
     @get:Synchronized
     val topActivity: Activity?
         get() = activityStack.peekLast()?.get()
-
+    
     /**
      * 当前前台 Activity（最后一次进入 `onResume` 的实例；分屏模式下如需全部前台页面请使用 [resumedActivitiesList]）。
      */
@@ -371,7 +380,7 @@ object ActivityStackManager {
             cleanResumedDeadReferences()
             return resumedActivities.lastOrNull()?.get()
         }
-
+    
     /**
      * 所有当前处于 RESUMED 状态的 Activity 快照（按 `onResume` 顺序排列，兼容分屏/小窗多前台场景）。
      */
@@ -381,7 +390,7 @@ object ActivityStackManager {
             cleanResumedDeadReferences()
             return resumedActivities.mapNotNull { it.get() }
         }
-
+    
     /** 是否存在至少一个处于前台 RESUMED 状态的 Activity。 */
     @get:Synchronized
     val hasResumedActivity: Boolean
@@ -389,29 +398,29 @@ object ActivityStackManager {
             cleanResumedDeadReferences()
             return resumedActivities.isNotEmpty()
         }
-
+    
     /** 当前存活的 Activity 数量（已过滤被 GC 回收的弱引用）。 */
     @get:Synchronized
     val activityCount: Int
         get() = activityStack.count { it.get() != null }
-
+    
     /** 当前 Activity 栈是否为空。 */
     @get:Synchronized
     val isStackEmpty: Boolean
         get() = activityCount == 0
-
+    
     private fun cleanResumedDeadReferences() {
         resumedActivities.removeAll { it.get() == null }
     }
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 查找 & 判断
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     /** 从栈顶向栈底查找首个匹配类型 [T] 的 Activity，未找到返回 null。 */
     inline fun <reified T : Activity> findActivity(): T? =
         findActivityInternal(T::class.java)
-
+    
     @Suppress("UNCHECKED_CAST")
     @PublishedApi
     @Synchronized
@@ -423,11 +432,11 @@ object ActivityStackManager {
         }
         return null
     }
-
+    
     /** 查找栈中所有匹配类型 [T] 的 Activity（按栈底到栈顶创建顺序返回）。 */
     inline fun <reified T : Activity> findAllActivities(): List<T> =
         findAllActivitiesInternal(T::class.java)
-
+    
     @Suppress("UNCHECKED_CAST")
     @PublishedApi
     @Synchronized
@@ -437,18 +446,18 @@ object ActivityStackManager {
             if (activity != null && targetClass.isInstance(activity)) activity as T else null
         }
     }
-
+    
     /** 判断栈中是否存在指定类型 [T] 的 Activity。 */
     inline fun <reified T : Activity> containsActivity(): Boolean =
         findActivityInternal(T::class.java) != null
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 关闭与重建操作
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     /** 关闭栈中所有匹配类型 [T] 的 Activity。 */
     inline fun <reified T : Activity> finishActivity() = finishActivityInternal(T::class.java)
-
+    
     @PublishedApi
     @Synchronized
     internal fun <T : Activity> finishActivityInternal(targetClass: Class<T>) {
@@ -462,10 +471,10 @@ object ActivityStackManager {
             AppLogger.d(TAG) { "finished → ${targetClass.simpleName} x${activitiesToFinish.size}" }
         }
     }
-
+    
     /** 关闭除指定类型 [T] 之外的所有 Activity（如登录成功后清理中间页）。 */
     inline fun <reified T : Activity> finishAllExcept() = finishAllExceptInternal(T::class.java)
-
+    
     @PublishedApi
     @Synchronized
     internal fun <T : Activity> finishAllExceptInternal(targetClass: Class<T>) {
@@ -476,7 +485,7 @@ object ActivityStackManager {
         activitiesToFinish.forEach { it.finish() }
         AppLogger.d(TAG) { "finishAllExcept → kept ${targetClass.simpleName}, finishing ${activitiesToFinish.size} others" }
     }
-
+    
     /**
      * 关闭栈中所有未处于 finishing 状态的 Activity。
      *
@@ -491,16 +500,16 @@ object ActivityStackManager {
         activitiesToFinish.forEach { it.finish() }
         AppLogger.d(TAG) { "finishAll → finishing ${activitiesToFinish.size} activities." }
     }
-
+    
     // ─────────────────────────────────────────────────────────────────────────
     // 调试工具
     // ─────────────────────────────────────────────────────────────────────────
-
+    
     /** 返回当前所有存活 Activity 的简单类名快照（栈底到栈顶）。 */
     @Synchronized
     fun getStackSnapshot(): List<String> =
         activityStack.mapNotNull { it.get()?.javaClass?.simpleName }
-
+    
     /** 将当前 Activity 栈（栈顶到栈底）及 RESUMED 状态输出至日志。 */
     @Synchronized
     fun printStack() {
@@ -524,7 +533,7 @@ object ActivityStackManager {
             resumed.forEach { AppLogger.d("  [RESUMED] ${it.javaClass.simpleName}", tag = TAG) }
         }
     }
-
+    
     /**
      * 重建栈中所有未关闭的 Activity（保持栈顺序不变）。
      *
@@ -537,7 +546,7 @@ object ActivityStackManager {
         }
         AppLogger.d("recreateAll → all activities recreated.", tag = TAG)
     }
-
+    
     /**
      * 重建栈中所有未关闭的 Activity，跳过 [excluded] 指定的类型（含子类）。
      * 用于全局换肤等需要保留过渡页（如 RecreateAnimActivity）不被重建的场景。
@@ -555,7 +564,7 @@ object ActivityStackManager {
             tag = TAG,
         )
     }
-
+    
     /** 仅重建当前栈顶 Activity。 */
     fun recreateTop() {
         topActivity?.takeIf { !it.isFinishing }?.recreate()

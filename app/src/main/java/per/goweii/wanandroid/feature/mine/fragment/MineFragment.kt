@@ -45,7 +45,7 @@ import java.text.NumberFormat
  */
 class MineFragment :
     BaseBindingFragment<FragmentMineBinding>(FragmentMineBinding::inflate) {
-
+    
     private val viewModel by viewModels<MineViewModel> {
         viewModelFactory {
             MineViewModel(
@@ -55,16 +55,16 @@ class MineFragment :
             )
         }
     }
-
+    
     private var loadedAvatarUrl: String? = null
     private val integerFormat: NumberFormat by lazy { NumberFormat.getIntegerInstance() }
-
+    
     /** 供宿主 [per.goweii.wanandroid.feature.main.fragment.MainFragment] 在切至「我的」Tab 时同步状态栏深浅色图标。 */
     val darkStatusIcons: Boolean
         get() = EdgeToEdgeUtils.isLight(
             requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
         )
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         // 顶部操作栏
         binding.btnMineShare.setOnClickListener { shareApp() }
@@ -74,7 +74,7 @@ class MineFragment :
                 viewModel.refreshUnreadCount()
             }
         }
-
+        
         // Hero 个人资料卡片与三栏统计
         val openProfileOrLogin = View.OnClickListener {
             if (requireLogin()) {
@@ -84,7 +84,7 @@ class MineFragment :
         binding.flAvatarBox.setOnClickListener(openProfileOrLogin)
         binding.tvUserName.setOnClickListener(openProfileOrLogin)
         binding.btnProfileAction.setOnClickListener(openProfileOrLogin)
-
+        
         binding.llStatCoin.setOnClickListener {
             if (requireLogin()) CoinActivity.start(requireContext())
         }
@@ -94,7 +94,7 @@ class MineFragment :
         binding.llStatFav.setOnClickListener {
             if (requireLogin()) CollectionActivity.start(requireContext())
         }
-
+        
         // 四宫格快捷瓷砖
         binding.llCoin.setOnClickListener {
             if (requireLogin()) CoinActivity.start(requireContext())
@@ -108,7 +108,7 @@ class MineFragment :
         binding.llReadLater.setOnClickListener {
             ReadLaterActivity.start(requireContext())
         }
-
+        
         // 分组菜单行
         binding.llReadRecord.setOnClickListener {
             ReadRecordActivity.start(requireContext())
@@ -125,9 +125,9 @@ class MineFragment :
         binding.llAboutMe.setOnClickListener {
             AboutAuthorActivity.start(requireContext())
         }
-
+        
         refreshSkinBadge()
-
+        
         with(binding.srl) {
             setEnableAutoLoadMore(false)
             setEnableOverScrollBounce(true)
@@ -143,30 +143,30 @@ class MineFragment :
             }
         }
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             renderState(state)
         }
     }
-
+    
     override fun onResume() {
         super.onResume()
         refreshSkinBadge()
         viewModel.loadInitialIfNeeded()
         (parentFragment as? per.goweii.wanandroid.feature.main.fragment.MainFragment)?.updateStatusIcons()
     }
-
+    
     override fun onDestroyView() {
         loadedAvatarUrl = null
         super.onDestroyView()
     }
-
+    
     @SuppressLint("SetTextI18n")
     private fun renderState(state: MineUiState) {
         binding.srl.setEnablePureScrollMode(!state.isLoggedIn)
         binding.srl.setEnableRefresh(state.isLoggedIn)
-
+        
         val emptyPlaceholder = getString(R.string.mine_stat_empty)
         if (state.isLoggedIn) {
             renderAvatar(state.avatarUrl)
@@ -175,7 +175,8 @@ class MineFragment :
                 getString(R.string.mine_user_subtitle_fmt, state.userId, level)
             } ?: getString(R.string.mine_user_id_fmt, state.userId)
             binding.btnProfileAction.setText(R.string.mine_action_profile)
-            binding.tvCoin.text = state.coinCount?.let { integerFormat.format(it) } ?: emptyPlaceholder
+            binding.tvCoin.text =
+                state.coinCount?.let { integerFormat.format(it) } ?: emptyPlaceholder
             binding.tvUserRanking.text = state.rank?.takeIf { it.isNotBlank() }?.let { "#$it" }
                 ?: emptyPlaceholder
             binding.tvCollectCount.text = state.collectCount?.let { integerFormat.format(it) }
@@ -191,18 +192,19 @@ class MineFragment :
             binding.tvUserRanking.text = emptyPlaceholder
             binding.tvCollectCount.text = emptyPlaceholder
         }
-
+        
         if (state.unreadCount > 0) {
             binding.tvNotification.isVisible = true
-            binding.tvNotification.text = if (state.unreadCount > Config.NOTIFICATION_MAX_SHOW_COUNT) {
-                "${Config.NOTIFICATION_MAX_SHOW_COUNT}+"
-            } else {
-                state.unreadCount.toString()
-            }
+            binding.tvNotification.text =
+                if (state.unreadCount > Config.NOTIFICATION_MAX_SHOW_COUNT) {
+                    "${Config.NOTIFICATION_MAX_SHOW_COUNT}+"
+                } else {
+                    state.unreadCount.toString()
+                }
         } else {
             binding.tvNotification.isVisible = false
         }
-
+        
         if (state.readRecordCount > 0) {
             binding.tvReadRecordCount.isVisible = true
             binding.tvReadRecordCount.text =
@@ -211,7 +213,7 @@ class MineFragment :
             binding.tvReadRecordCount.isVisible = false
         }
     }
-
+    
     private fun renderAvatar(avatarUrl: String) {
         if (avatarUrl.isBlank()) {
             loadedAvatarUrl = null
@@ -226,7 +228,7 @@ class MineFragment :
             ImageLoader.userIcon(binding.civUserIcon, avatarUrl)
         }
     }
-
+    
     private fun refreshSkinBadge() {
         if (SkinManager.isDynamicColorEnabled()) {
             binding.tvThemeBadge.setText(R.string.setting_skin_follow_wallpaper)
@@ -234,7 +236,7 @@ class MineFragment :
             binding.tvThemeBadge.setText(SkinManager.current().labelRes)
         }
     }
-
+    
     private fun showSkinDialog() {
         val hostActivity = activity ?: return
         val skins = Skin.entries
@@ -242,7 +244,7 @@ class MineFragment :
         val wasDynamicEnabled = SkinManager.isDynamicColorEnabled()
         val selectedSkin = SkinManager.current()
         val selectedPos = if (wasDynamicEnabled) -1 else skins.indexOf(selectedSkin)
-
+        
         ListDialog.with(hostActivity)
             .cancelable(true)
             .title(getString(R.string.skin))
@@ -258,10 +260,10 @@ class MineFragment :
             }
             .onDismissListener(object : ListDialog.OnDismissListener {
                 override fun onPreDismiss(data: String?, pos: Int) = Unit
-
+                
                 override fun onPostDismiss(data: String?, pos: Int) {
                     val changed = selectedSkin != SkinManager.current() ||
-                        wasDynamicEnabled != SkinManager.isDynamicColorEnabled()
+                            wasDynamicEnabled != SkinManager.isDynamicColorEnabled()
                     if (!changed) return
                     RecreateAnimation(hostActivity) {
                         SkinManager.recreateActivities()
@@ -270,7 +272,7 @@ class MineFragment :
             })
             .show()
     }
-
+    
     private fun shareApp() {
         val shareText = "${AppManager.appName} · https://www.wanandroid.com"
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -279,13 +281,13 @@ class MineFragment :
         }
         startActivity(Intent.createChooser(intent, getString(R.string.mine_cd_share)))
     }
-
+    
     private fun requireLogin(): Boolean {
         if (appContainer.authManager.isLoggedIn) return true
         AuthActivity.startQuickLogin(requireContext())
         return false
     }
-
+    
     companion object {
         @JvmStatic
         fun create(): MineFragment = MineFragment()

@@ -27,8 +27,6 @@ import java.util.Random;
 /**
  * 可自由指定自适应裁剪的对齐点
  *
- * @author Cuizhen
- * @date 2018/8/13-上午11:07
  */
 public class CropImageView extends AppCompatImageView {
 
@@ -388,8 +386,6 @@ public class CropImageView extends AppCompatImageView {
     private float[] getPercentFromCropType() {
         float[] percent = new float[]{0.5f, 0.5f};
         switch (mCropType) {
-            default:
-                break;
             case CropType.CENTER:
                 percent[0] = 0.5f;
                 percent[1] = 0.5f;
@@ -425,6 +421,8 @@ public class CropImageView extends AppCompatImageView {
             case CropType.BOTTOM_RIGHT:
                 percent[0] = 1.0f;
                 percent[1] = 1.0f;
+                break;
+            default:
                 break;
         }
         return percent;

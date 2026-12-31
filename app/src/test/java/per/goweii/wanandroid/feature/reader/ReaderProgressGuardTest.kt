@@ -15,12 +15,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -216,7 +216,9 @@ class ReaderProgressGuardTest {
 
     @Test
     fun articleStoreSessionNamespaceRotationIsolatesOldWritesAndPreservesNewSessionCache() = runTest {
-        val tempDir: File = Files.createTempDirectory("wan-article-store-test").toFile()
+        val tempDir: File = withContext(Dispatchers.IO) {
+            Files.createTempDirectory("wan-article-store-test")
+        }.toFile()
         try {
             val store = WanArticleStore(tempDir)
             val url = "https://www.wanandroid.com/article/10"
@@ -438,7 +440,9 @@ class ReaderProgressGuardTest {
         while (System.currentTimeMillis() < deadline) {
             val content = vm.uiState.value.pageState as? ReaderPageState.Content
             if (content != null && content.renderedHtml != initialLightHtml) break
-            Thread.sleep(10L)
+            withContext(Dispatchers.IO) {
+                Thread.sleep(10L)
+            }
         }
 
         val updated = vm.uiState.value.pageState as ReaderPageState.Content

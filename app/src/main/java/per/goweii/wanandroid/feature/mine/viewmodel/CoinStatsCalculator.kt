@@ -27,10 +27,10 @@ data class CoinHeroStats(
  * 计算等级进度、今日获得积分与连续签到天数。
  */
 object CoinStatsCalculator {
-
+    
     private const val COINS_PER_LEVEL = 100
     private const val MILLIS_PER_DAY = 86_400_000L
-
+    
     fun calculate(
         coinInfo: UserCoinModel,
         records: List<CoinRecordModel>,
@@ -46,10 +46,10 @@ object CoinStatsCalculator {
         } else {
             (((coin - levelStart).coerceAtLeast(0) * 100) / COINS_PER_LEVEL).coerceIn(0, 100)
         }
-
+        
         val todayEarned = computeTodayEarned(records, todayDateYmd)
         val streakDays = computeStreakDays(records, todayDateYmd)
-
+        
         return CoinHeroStats(
             level = level,
             nextLevel = level + 1,
@@ -61,7 +61,7 @@ object CoinStatsCalculator {
             streakDays = streakDays,
         )
     }
-
+    
     /** 累加积分明细中日期匹配 [todayDateYmd]（`yyyy-MM-dd`）的获得积分。 */
     fun computeTodayEarned(records: List<CoinRecordModel>, todayDateYmd: String): Int {
         if (todayDateYmd.length < 10) return 0
@@ -70,7 +70,7 @@ object CoinStatsCalculator {
             .sumOf { it.coinCount }
             .coerceAtLeast(0)
     }
-
+    
     /**
      * 统计连续签到天数：
      * - 优先筛出签到类记录（标题或描述含「签到」）；若无则退化为全部记录日期；
@@ -82,7 +82,7 @@ object CoinStatsCalculator {
         val source = if (signInRecords.isNotEmpty()) signInRecords else records
         val days = source.mapNotNull { extractYmd(it.time)?.let(::parseEpochDay) }.toHashSet()
         if (days.isEmpty()) return 0
-
+        
         var cursor = when {
             todayEpoch in days -> todayEpoch
             (todayEpoch - 1L) in days -> todayEpoch - 1L
@@ -95,10 +95,10 @@ object CoinStatsCalculator {
         }
         return streak
     }
-
+    
     fun formatNumber(value: Int): String =
         NumberFormat.getIntegerInstance(Locale.US).format(value)
-
+    
     fun currentLocalDateYmd(): String {
         val cal = Calendar.getInstance()
         return String.format(
@@ -109,17 +109,17 @@ object CoinStatsCalculator {
             cal.get(Calendar.DAY_OF_MONTH),
         )
     }
-
+    
     private fun isSignInRecord(record: CoinRecordModel): Boolean =
         record.title.contains("签到") || record.desc.contains("签到")
-
+    
     private fun extractYmd(rawTime: String): String? {
         val trimmed = rawTime.trim()
         if (trimmed.length < 10) return null
         val ymd = trimmed.substring(0, 10)
         return ymd.takeIf { it[4] == '-' && it[7] == '-' }
     }
-
+    
     private fun parseEpochDay(ymd: String): Long? {
         if (ymd.length != 10 || ymd[4] != '-' || ymd[7] != '-') return null
         val year = ymd.substring(0, 4).toIntOrNull() ?: return null

@@ -59,30 +59,30 @@ import per.goweii.wanandroid.ui.widget.CollectView
  */
 class WebActivity :
     BaseBindingActivity<ActivityWebBinding>(ActivityWebBinding::inflate) {
-
+    
     private val ttsPlayback = TtsPlaybackController(this)
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel: WebViewModel by viewModels {
         WebViewModel.factory(appContainer.articleActionDelegate)
     }
-
+    
     private lateinit var pageHost: WebPageHost
     private lateinit var addressBar: WebAddressBarDelegate
     private lateinit var cvCollect: CollectView
-
+    
     private var initialUrl: String = ""
     private var historyRestored = false
     private var openedFromReader: Boolean = false
     private val motion by lazy { UiMotion(this) }
     private var scrollTopAnimator: ObjectAnimator? = null
     private var webGuideDialog: WebGuideDialog? = null
-
+    
     override fun applyInsets() {
         EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         addressBar = WebAddressBarDelegate(
             binding = binding,
@@ -91,7 +91,7 @@ class WebActivity :
             onSubmit = ::loadFromAddressBar,
         )
         cvCollect = binding.cvCollect
-
+        
         val restoredPage = savedInstanceState?.getString(STATE_URL)?.let { url ->
             WebNavigationSnapshot(
                 url,
@@ -111,7 +111,7 @@ class WebActivity :
             }
         }
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             renderLoadingProgress(state.isLoading, state.loadProgress)
@@ -122,21 +122,21 @@ class WebActivity :
             addressBar.renderFromState(state.currentTitle, state.currentUrl)
             renderErrorState(state.errorState)
         }
-
+        
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
                 is WebUiEvent.ShowMessage -> {
                     ToastMaker.showShort(event.text)
                     cvCollect.setChecked(viewModel.uiState.value.collected, false)
                 }
-
+                
                 is WebUiEvent.ShowMessageRes -> {
                     ToastMaker.showShort(getString(event.resId))
                 }
             }
         }
     }
-
+    
     override fun loadData() {
         if (historyRestored) return
         val url = viewModel.uiState.value.currentUrl.ifBlank { initialUrl }
@@ -146,7 +146,7 @@ class WebActivity :
         }
         pageHost.loadUrl(url, hasGesture = false)
     }
-
+    
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         val snapshot = viewModel.navigationSnapshot()
@@ -156,13 +156,13 @@ class WebActivity :
         outState.putBoolean(STATE_INITIAL_COMPLETED, snapshot.initialNavigationCompleted)
         pageHost.saveHistory(snapshot.url)?.let { outState.putBundle(STATE_HISTORY, it) }
     }
-
+    
     override fun onStop() {
         addressBar.settle()
         scrollTopAnimator?.cancel()
         super.onStop()
     }
-
+    
     override fun onDestroy() {
         scrollTopAnimator?.cancel()
         scrollTopAnimator = null
@@ -170,7 +170,7 @@ class WebActivity :
         webGuideDialog = null
         super.onDestroy()
     }
-
+    
     private fun parseIntentAndInitViewModel(restoredPage: WebNavigationSnapshot?) {
         openedFromReader = intent.getBooleanExtra(EXTRA_FROM_READER, false)
         val routedUri = Router.getUriFrom(intent)
@@ -205,7 +205,7 @@ class WebActivity :
         )
         cvCollect.setChecked(viewModel.uiState.value.collected, false)
     }
-
+    
     private fun setupPageHost() {
         val basePolicy = WanNavigationPolicy()
         val trackedPolicy = WebNavigationPolicy { request ->
@@ -236,32 +236,32 @@ class WebActivity :
         )
         pageHost.attachTo(this)
     }
-
+    
     private val pageLifecycle = object : WebPageLifecycle {
         override fun onPageStarted(url: String) {
             addressBar.editor.clearFocus()
             viewModel.onPageStarted(url)
         }
-
+        
         override fun onPageFinished(url: String) {
             val webView = pageHost.webView ?: return
             if (!viewModel.onPageFinished(url, webView.title, webView.url)) return
             showWebGuideDialogIfNeeded()
             scrollToKeywordsIfPresent(viewModel.uiState.value.currentUrl)
         }
-
+        
         override fun onProgressChanged(progress: Int) {
             viewModel.onProgressChanged(progress)
         }
-
+        
         override fun onPageError(errorCode: Int, description: String, url: String) {
             viewModel.onPageLoadError(description, url)
         }
-
+        
         override fun onHttpError(statusCode: Int, reasonPhrase: String, url: String) {
             viewModel.onHttpError(statusCode, reasonPhrase, url)
         }
-
+        
         override fun onNavigationBlocked(url: String) {
             viewModel.onNavigationBlocked(url)
             if (!addressBar.editor.hasFocus()) {
@@ -269,28 +269,29 @@ class WebActivity :
             }
             ToastMaker.showShort(getString(R.string.web_navigation_blocked))
         }
-
+        
         override fun onRendererRecovered() {
             ToastMaker.showShort(getString(R.string.web_renderer_restarted))
         }
-
+        
         override fun onDownloadRequested(request: WebDownloadRequest) {
             openExternally(request.url)
         }
-
+        
         override fun onHistoryChanged(canGoBack: Boolean, canGoForward: Boolean) {
             viewModel.onHistoryChanged(canGoBack, canGoForward)
         }
-
+        
         override fun onTitleChanged(title: String) {
             viewModel.onTitleChanged(title)
         }
-
+        
         override fun onWebViewReady(webView: WebView) {
             webView.setOnLongClickListener { view ->
-                val hitResult = (view as? WebView)?.hitTestResult ?: return@setOnLongClickListener false
+                val hitResult =
+                    (view as? WebView)?.hitTestResult ?: return@setOnLongClickListener false
                 val isImage = hitResult.type == WebView.HitTestResult.IMAGE_TYPE ||
-                    hitResult.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                        hitResult.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
                 val imageUrl = hitResult.extra?.trim().orEmpty()
                 if (isImage && ContentUtils.isHttpOrHttps(imageUrl)) {
                     val intent = ImagePreviewActivity.createIntent(
@@ -307,16 +308,16 @@ class WebActivity :
                 }
             }
         }
-
+        
         override fun onWebViewReleasing(webView: WebView) {
             scrollTopAnimator?.cancel()
             webView.setOnLongClickListener(null)
         }
     }
-
+    
     private fun setupControls() {
         addressBar.renderHistory(canGoBack = false, canGoForward = false)
-
+        
         binding.ivTopBack.setOnDebouncedClickListener {
             finish()
         }
@@ -365,7 +366,7 @@ class WebActivity :
             }
         })
     }
-
+    
     private fun setupBackHandling() {
         onBackPressedDispatcher.addCallback(
             this,
@@ -378,7 +379,7 @@ class WebActivity :
             },
         )
     }
-
+    
     private fun loadFromAddressBar() {
         val raw = addressBar.editor.text?.toString()?.trim().orEmpty()
         if (raw.isBlank()) return
@@ -392,19 +393,19 @@ class WebActivity :
         }
         addressBar.editor.clearFocus()
     }
-
+    
     private fun activeUrl(): String =
         pageHost.webView?.url?.takeIf { it.isNotBlank() }
             ?: viewModel.uiState.value.currentUrl.ifBlank { initialUrl }
-
+    
     private fun activeTitle(): String =
         pageHost.webView?.title?.takeIf { it.isNotBlank() }
             ?: viewModel.uiState.value.currentTitle.ifBlank { activeUrl() }
-
+    
     private fun renderLoadingProgress(visible: Boolean, progress: Int) {
         binding.loadingBar.renderWebProgress(visible, progress)
     }
-
+    
     private fun renderErrorState(error: WebPageErrorState?) {
         if (error == null) {
             WebErrorViewBinder.hide(binding.webErrorView)
@@ -427,7 +428,7 @@ class WebActivity :
             onOpenBrowser = ::openExternally,
         )
     }
-
+    
     private fun showWebGuideDialogIfNeeded() {
         if (GuideStore.getInstance().isWebGuideShown || webGuideDialog != null) return
         webGuideDialog = WebGuideDialog.show(this) {
@@ -435,7 +436,7 @@ class WebActivity :
             webGuideDialog = null
         }
     }
-
+    
     private fun showMenuDialog() {
         val state = viewModel.uiState.value
         WebMenuDialog.show(
@@ -447,34 +448,34 @@ class WebActivity :
                 override fun onShareArticle() {
                     ShareArticleActivity.start(this@WebActivity, activeTitle(), activeUrl())
                 }
-
+                
                 override fun onCollect() {
                     if (LoginGate.requireLogin(this@WebActivity)) {
                         viewModel.toggleCollectCurrentPage()
                     }
                 }
-
+                
                 override fun onReadLater() {
                     viewModel.toggleReadLaterCurrentPage()
                 }
-
+                
                 override fun onCopyWanPwd() {
                     copyWanPasscode()
                 }
-
+                
                 override fun onRefresh() {
                     viewModel.onUserNavigationRequested(NavigationSource.RELOAD)
                     pageHost.reload()
                 }
-
+                
                 override fun onGoTop() {
                     smoothScrollToTop()
                 }
-
+                
                 override fun onCloseActivity() {
                     finish()
                 }
-
+                
                 override fun onShare() {
                     extractPageShareInfo { url, covers, title, desc ->
                         if (!isFinishing && !isDestroyed) {
@@ -482,29 +483,29 @@ class WebActivity :
                         }
                     }
                 }
-
+                
                 override fun onOpenInBrowser() {
                     openExternally(activeUrl())
                 }
-
+                
                 override fun onListen() {
                     startListen()
                 }
-
+                
                 override fun onReaderMode() {
                     openReaderMode()
                 }
             },
         )
     }
-
+    
     private fun copyWanPasscode() {
         val content = getString(R.string.your_friend_shared_a_link_with_you)
         val key = appContainer.passcodeParser.format(PasscodeType.WEB_LINK, activeUrl())
         copyText(String.format(content, key))
         ToastMaker.showShort(getString(R.string.copied))
     }
-
+    
     private fun openReaderMode() {
         val url = activeUrl()
         if (!ContentUtils.isHttpOrHttps(url)) {
@@ -512,7 +513,11 @@ class WebActivity :
             return
         }
         // 从阅读页切到原网页且仍停留在同一篇文章时，直接返回原阅读页，避免 Activity 反复叠栈。
-        if (openedFromReader && initialUrl.isNotBlank() && UrlIdentity.isSameLogicalUrl(url, initialUrl)) {
+        if (openedFromReader && initialUrl.isNotBlank() && UrlIdentity.isSameLogicalUrl(
+                url,
+                initialUrl
+            )
+        ) {
             finish()
             return
         }
@@ -526,7 +531,7 @@ class WebActivity :
             collected = viewModel.uiState.value.collected,
         )
     }
-
+    
     private fun smoothScrollToTop() {
         val webView = pageHost.webView ?: return
         scrollTopAnimator?.cancel()
@@ -544,7 +549,7 @@ class WebActivity :
             }
         }
     }
-
+    
     private fun extractPageShareInfo(
         callback: (url: String, covers: List<String>, title: String, desc: String) -> Unit,
     ) {
@@ -560,7 +565,7 @@ class WebActivity :
             callback(info.url, info.covers, info.title, info.desc)
         }
     }
-
+    
     private fun startListen() {
         val webView = pageHost.webView ?: return
         webView.evaluateJavascript(JS_EXTRACT_HTML) { raw ->
@@ -583,9 +588,10 @@ class WebActivity :
             }
         }
     }
-
+    
     private fun scrollToKeywordsIfPresent(url: String) {
-        val rawKeywords = runCatching { url.toUri().getQueryParameter("scrollToKeywords") }.getOrNull()
+        val rawKeywords =
+            runCatching { url.toUri().getQueryParameter("scrollToKeywords") }.getOrNull()
         if (rawKeywords.isNullOrBlank()) return
         val firstKeyword = rawKeywords.split(",").firstOrNull { it.isNotBlank() } ?: return
         val escaped = JSONObject.quote(firstKeyword)
@@ -594,19 +600,19 @@ class WebActivity :
             null,
         )
     }
-
+    
     private fun openExternally(url: String) {
         if (!ContentUtils.isHttpOrHttps(url)) return
         openBrowser(url)
     }
-
+    
     companion object {
         private const val STATE_URL = "web.currentUrl"
         private const val STATE_TITLE = "web.currentTitle"
         private const val STATE_ALIAS = "web.initialAlias"
         private const val STATE_INITIAL_COMPLETED = "web.initialCompleted"
         private const val STATE_HISTORY = "web.history"
-
+        
         private const val EXTRA_URL = "url"
         private const val EXTRA_COMPAT_URL = "extra_web_url"
         private const val EXTRA_TITLE = "title"
@@ -614,7 +620,7 @@ class WebActivity :
         private const val EXTRA_COLLECT_ID = "collectId"
         private const val EXTRA_COLLECTED = "collected"
         private const val EXTRA_FROM_READER = "from_reader"
-
+        
         private const val JS_EXTRACT_HTML =
             "(function(){return document.documentElement?document.documentElement.outerHTML:'';})()"
         private const val JS_EXTRACT_SHARE_INFO =
@@ -631,7 +637,7 @@ class WebActivity :
                 }
             })()
         """
-
+        
         @JvmStatic
         fun start(
             context: Context,
@@ -652,7 +658,7 @@ class WebActivity :
             }
             context.startActivity(intent)
         }
-
+        
         fun createIntent(
             context: Context,
             url: String,

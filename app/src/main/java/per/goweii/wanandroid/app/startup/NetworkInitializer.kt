@@ -18,15 +18,15 @@ import per.goweii.wanandroid.data.remote.ApiHosts
  * 装配新架构 [NetworkConfig]（多 Host 路由、自研 [PersistentCookieJar]、[TokenManager] 与 [NetworkMonitor]）。
  */
 class NetworkInitializer : Initializer<RetrofitClient> {
-
+    
     override fun create(context: Context): RetrofitClient {
         val appContext = context.applicationContext
         val networkMonitor = AppInitializer.getInstance(appContext)
             .initializeComponent(NetworkMonitorInitializer::class.java)
-
+        
         val cookieJar = PersistentCookieJar(SharedPrefsCookiePersistor(appContext))
         val tokenManager = TokenManager(appContext)
-
+        
         NetworkConfig.init {
             baseUrl(ApiHosts.WAN_ANDROID, ApiHosts.WAN_ANDROID_BASE_URL)
             baseUrl(ApiHosts.POETRY, ApiHosts.POETRY_BASE_URL)
@@ -39,17 +39,17 @@ class NetworkInitializer : Initializer<RetrofitClient> {
             networkMonitor(networkMonitor)
             debug(BuildConfig.DEBUG)
         }
-
+        
         return RetrofitClient.getInstance(appContext).also {
             AppLogger.d("NetworkInitializer completed", tag = TAG)
         }
     }
-
+    
     override fun dependencies(): List<Class<out Initializer<*>>> = listOf(
         LoggerInitializer::class.java,
         NetworkMonitorInitializer::class.java,
     )
-
+    
     private companion object {
         const val TAG = "NetworkInitializer"
     }

@@ -11,7 +11,7 @@ import per.goweii.wanandroid.core.web.reader.discussion.ReaderDiscussion
  */
 sealed interface ReaderPageState {
     data object Loading : ReaderPageState
-
+    
     data class Content(
         val document: ArticleDocument,
         val renderedHtml: String,
@@ -21,13 +21,13 @@ sealed interface ReaderPageState {
         val discussionRevision: Int = 0,
         val restoreAnchor: DiscussionAnchor? = null,
     ) : ReaderPageState
-
+    
     data class BrowserFallback(
         val url: String,
         val reason: String,
         val allowArticleRecovery: Boolean = false,
     ) : ReaderPageState
-
+    
     data class Error(
         val message: String,
         val httpStatusCode: Int? = null,

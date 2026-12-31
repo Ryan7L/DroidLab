@@ -37,34 +37,34 @@ sealed interface ReadLaterUiEvent {
 class ReadLaterViewModel(
     private val readLaterRepository: ReadLaterRepository,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(ReadLaterUiState())
     val uiState: StateFlow<ReadLaterUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<ReadLaterUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<ReadLaterUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     init {
         observeRecords()
     }
-
+    
     fun retry() {
         _uiState.update { it.copy(error = null) }
         observeRecords()
     }
-
+    
     fun remove(link: String) {
         launchSafely(onError = { _uiEvents.trySend(ReadLaterUiEvent.DeleteFailed) }) {
             readLaterRepository.remove(link)
         }
     }
-
+    
     fun removeAll() {
         launchSafely(onError = { _uiEvents.trySend(ReadLaterUiEvent.DeleteFailed) }) {
             readLaterRepository.removeAll()
         }
     }
-
+    
     private fun observeRecords() {
         launchSafely {
             readLaterRepository.observeAll()

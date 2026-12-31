@@ -9,7 +9,7 @@ import java.net.URI
  * - 严格保留路径大小写与查询参数，避免不同文章被误判为同一页面。
  */
 object UrlIdentity {
-
+    
     fun isSameLogicalUrl(first: String, second: String): Boolean {
         val a = first.trim()
         val b = second.trim()
@@ -19,12 +19,13 @@ object UrlIdentity {
         val keyB = canonicalKey(b) ?: return false
         return keyA == keyB
     }
-
+    
     private fun canonicalKey(url: String): String? {
         val uri = runCatching { URI(url) }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase() ?: return null
         if (scheme != "http" && scheme != "https") return null
-        val host = uri.host?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotEmpty() } ?: return null
+        val host =
+            uri.host?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotEmpty() } ?: return null
         val port = uri.port.takeIf { it > 0 && it != 80 && it != 443 }?.let { ":$it" }.orEmpty()
         val path = uri.rawPath.orEmpty().trimEnd('/')
         val query = uri.rawQuery?.let { "?$it" }.orEmpty()

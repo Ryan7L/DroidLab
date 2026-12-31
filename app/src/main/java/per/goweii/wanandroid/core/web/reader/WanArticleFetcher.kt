@@ -20,7 +20,7 @@ import kotlin.coroutines.resume
 sealed interface FetchResult {
     /** 抓取成功，返回最终重定向地址、解码后的 HTML 原文及编码元信息。 */
     data class Success(val page: FetchedPage) : FetchResult
-
+    
     /** 抓取失败，[message] 可直接用于界面提示，[httpStatusCode] 保留服务端 HTTP 状态码（如 404）。 */
     data class Failure(
         val message: String,
@@ -36,7 +36,7 @@ sealed interface FetchResult {
  * 固定使用移动端 UA，避免简书等站点对桌面 UA 返回无正文的 SPA 空壳。
  */
 class WanArticleFetcher {
-
+    
     private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -45,7 +45,7 @@ class WanArticleFetcher {
         .followSslRedirects(true)
         .cookieJar(WanCookieBridge.WebViewCookieJar())
         .build()
-
+    
     /**
      * 通过 OkHttp 异步请求 + [suspendCancellableCoroutine] 抓取目标 HTML 页面：
      * 协程取消时通过 `invokeOnCancellation` 立即中断底层 `call.cancel()`，避免页面退出后继续占用连接，
@@ -71,10 +71,15 @@ class WanArticleFetcher {
                         if (!continuation.isActive || call.isCanceled()) return
                         continuation.resume(FetchResult.Failure(e.message ?: "网络请求失败"))
                     }
-
+                    
                     override fun onResponse(call: Call, response: Response) {
                         val result = try {
-                            response.use { parseResponse(httpUrl.toString(), it) { continuation.isActive } }
+                            response.use {
+                                parseResponse(
+                                    httpUrl.toString(),
+                                    it
+                                ) { continuation.isActive }
+                            }
                         } catch (exception: Exception) {
                             if (!continuation.isActive || call.isCanceled()) return
                             FetchResult.Failure(exception.message ?: "网络请求失败")
@@ -87,7 +92,7 @@ class WanArticleFetcher {
             )
         }
     }
-
+    
     private fun parseResponse(
         requestedUrl: String,
         response: Response,
@@ -130,7 +135,7 @@ class WanArticleFetcher {
             ),
         )
     }
-
+    
     /** 按上限 [maxBytes] 读取输入流（防 chunked 响应无 Content-Length 导致 OOM），超限或取消时返回 `null`。 */
     private fun readLimited(
         input: InputStream,
@@ -149,7 +154,7 @@ class WanArticleFetcher {
         }
         return if (isActive()) output.toByteArray() else null
     }
-
+    
     /**
      * 按「HTTP Content-Type 头 -> HTML 前 [CHARSET_SNIFF_BYTES] 字节 `<meta charset>` -> UTF-8」顺序探测字符集。
      */
@@ -161,28 +166,30 @@ class WanArticleFetcher {
             runCatching { Charset.forName(headerCharset) }.getOrNull()?.let { return it }
         }
         // 用 ISO-8859-1 单字节无损解码头部片段，保证 ASCII meta 标签匹配不因多字节编码错位。
-        val headSnippet = String(bytes, 0, minOf(bytes.size, CHARSET_SNIFF_BYTES), Charsets.ISO_8859_1)
+        val headSnippet =
+            String(bytes, 0, minOf(bytes.size, CHARSET_SNIFF_BYTES), Charsets.ISO_8859_1)
         val metaCharset = META_CHARSET_PATTERN.find(headSnippet)?.groupValues?.getOrNull(1)
         if (metaCharset != null) {
             runCatching { Charset.forName(metaCharset) }.getOrNull()?.let { return it }
         }
         return Charsets.UTF_8
     }
-
+    
     private companion object {
         const val CONNECT_TIMEOUT_SECONDS = 12L
         const val READ_TIMEOUT_SECONDS = 18L
         const val WRITE_TIMEOUT_SECONDS = 10L
         const val BUFFER_SIZE = 8 * 1024
         const val CHARSET_SNIFF_BYTES = 4096
-
+        
         /** 允许抓取的单个 HTML 最大体积（5 MiB），避免误抓大文件撑爆内存。 */
         const val MAX_HTML_BYTES = 5 * 1024 * 1024
         const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
-
-        val CHARSET_PATTERN = Regex("charset\\s*=\\s*[\"']?([A-Za-z0-9_\\-]+)", RegexOption.IGNORE_CASE)
+                    "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+        
+        val CHARSET_PATTERN =
+            Regex("charset\\s*=\\s*[\"']?([A-Za-z0-9_\\-]+)", RegexOption.IGNORE_CASE)
         val META_CHARSET_PATTERN = Regex(
             "<meta[^>]+charset\\s*=\\s*[\"']?([A-Za-z0-9_\\-]+)",
             RegexOption.IGNORE_CASE,

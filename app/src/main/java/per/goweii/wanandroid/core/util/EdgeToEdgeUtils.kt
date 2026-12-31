@@ -12,24 +12,26 @@ import per.goweii.wanandroid.core.ext.requestApplyInsetsWhenAttached
 import per.goweii.wanandroid.core.theme.themeColor
 
 object EdgeToEdgeUtils {
-    private val safeArea = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-
+    private val safeArea =
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    
     // 保留原有皮肤的明暗切换阈值。深色模式下标题文字另有自己的阈值。
     fun isLight(@ColorInt color: Int): Boolean = ColorUtils.calculateLuminance(color) >= 0.382
-
+    
     fun applyBarColors(activity: Activity) {
-        val lightSurface = isLight(activity.themeColor(com.google.android.material.R.attr.colorSurface))
+        val lightSurface =
+            isLight(activity.themeColor(com.google.android.material.R.attr.colorSurface))
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
             isAppearanceLightStatusBars = lightSurface
             isAppearanceLightNavigationBars = lightSurface
         }
     }
-
+    
     fun setDarkStatusIcons(activity: Activity, dark: Boolean) {
         WindowCompat.getInsetsController(activity.window, activity.window.decorView)
             .isAppearanceLightStatusBars = dark
     }
-
+    
     /** 顶部由标题栏负责。底部与侧边只在窗口的内容容器上处理一次。 */
     fun applyContentInsets(view: View, includeIme: Boolean = false) {
         val left = view.paddingLeft
@@ -39,7 +41,11 @@ object EdgeToEdgeUtils {
         val types = if (includeIme) safeArea or WindowInsetsCompat.Type.ime() else safeArea
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
             val safe = insets.getInsets(types)
-            v.updatePadding(left = left + safe.left, right = right + safe.right, bottom = bottom + safe.bottom)
+            v.updatePadding(
+                left = left + safe.left,
+                right = right + safe.right,
+                bottom = bottom + safe.bottom
+            )
             insets
         }
         view.requestApplyInsetsWhenAttached()

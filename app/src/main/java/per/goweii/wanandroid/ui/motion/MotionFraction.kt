@@ -13,7 +13,7 @@ internal class MotionFraction(
         private set
     private var target = initial
     private var animator: ValueAnimator? = null
-
+    
     fun snap(end: Float) {
         animator?.cancel()
         animator = null
@@ -21,7 +21,7 @@ internal class MotionFraction(
         value = end
         render(value)
     }
-
+    
     fun moveTo(
         end: Float,
         duration: Long = motion.short,
@@ -43,6 +43,6 @@ internal class MotionFraction(
             start()
         }
     }
-
+    
     fun finish() = snap(target)
 }

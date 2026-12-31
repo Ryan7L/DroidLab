@@ -40,13 +40,13 @@ import kotlin.math.abs
  */
 class BookDetailActivity :
     BaseBindingActivity<ActivityBookDetailBinding>(ActivityBookDetailBinding::inflate) {
-
+    
     private val bookId: Int
         get() = intent.getIntExtra(EXTRA_BOOK_ID, -1)
-
+    
     private val bookName: String
         get() = intent.getStringExtra(EXTRA_BOOK_NAME).orEmpty()
-
+    
     private val viewModel by viewModels<BookDetailViewModel> {
         viewModelFactory {
             BookDetailViewModel(
@@ -56,22 +56,22 @@ class BookDetailActivity :
             )
         }
     }
-
+    
     private lateinit var directoryHeaderAdapter: BookDirectoryHeaderAdapter
     private lateinit var chapterAdapter: BookChapterAdapter
     private var latestState: BookDetailUiState = BookDetailUiState()
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         val bookAuthor = intent.getStringExtra(EXTRA_BOOK_AUTHOR).orEmpty()
         val bookDesc = intent.getStringExtra(EXTRA_BOOK_DESC).orEmpty()
         val bookCover = intent.getStringExtra(EXTRA_BOOK_COVER).orEmpty()
         val bookLicense = intent.getStringExtra(EXTRA_BOOK_LICENSE).orEmpty()
         val bookLicenseLink = intent.getStringExtra(EXTRA_BOOK_LICENSE_LINK).orEmpty()
-
+        
         binding.btnBack.setOnClickListener { finish() }
         binding.tvToolbarTitle.setText(R.string.book_tutorials)
         viewModel.bindBookTitle(bookName)
-
+        
         ImageLoader.image(binding.ivBookCover, bookCover)
         binding.tvBookName.text = bookName
         binding.tvBookAuthor.isVisible = bookAuthor.isNotBlank()
@@ -85,54 +85,54 @@ class BookDetailActivity :
                 UrlOpener.with(bookLicenseLink).forceWeb().open(this)
             }
         }
-
+        
         binding.btnContinueRead.setOnClickListener {
             val target = latestState.lastReadEntry
-                ?: latestState.items.firstOrNull()?.let { BookChapterEntry(chapterNumber = 1, item = it) }
+                ?: latestState.items.firstOrNull()
+                    ?.let { BookChapterEntry(chapterNumber = 1, item = it) }
                 ?: return@setOnClickListener
             openChapter(target)
         }
-
-        directoryHeaderAdapter = BookDirectoryHeaderAdapter(onSelectFilter = viewModel::selectFilter)
+        
+        directoryHeaderAdapter =
+            BookDirectoryHeaderAdapter(onSelectFilter = viewModel::selectFilter)
         chapterAdapter = BookChapterAdapter(onChapterClick = ::openChapter)
-
+        
         binding.rv.setupLinearList(
             ConcatAdapter(directoryHeaderAdapter, chapterAdapter),
             applyBottomInsets = true,
         )
-
+        
         binding.srl.configurePagedRefresh(
             owner = this,
             onRefresh = { PageResult.Cancelled },
             onLoadMore = viewModel::loadMoreForPageRequest,
         )
         binding.srl.setEnableRefresh(false)
-
+        
         MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retry()
         }
-
-        binding.abl.addOnOffsetChangedListener(
-            AppBarLayout.OnOffsetChangedListener { abl, verticalOffset ->
-                val range = abl.totalScrollRange
-                val collapsed = range > 0 && abs(verticalOffset) >= (range * 0.72f)
-                val targetTitle = if (collapsed && bookName.isNotBlank()) {
-                    bookName
-                } else {
-                    getString(R.string.book_tutorials)
-                }
-                if (binding.tvToolbarTitle.text != targetTitle) {
-                    binding.tvToolbarTitle.text = targetTitle
-                }
-            },
-        )
+        
+        binding.abl.addOnOffsetChangedListener { abl, verticalOffset ->
+            val range = abl.totalScrollRange
+            val collapsed = range > 0 && abs(verticalOffset) >= (range * 0.72f)
+            val targetTitle = if (collapsed && bookName.isNotBlank()) {
+                bookName
+            } else {
+                getString(R.string.book_tutorials)
+            }
+            if (binding.tvToolbarTitle.text != targetTitle) {
+                binding.tvToolbarTitle.text = targetTitle
+            }
+        }
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             latestState = state
             renderHeroProgress(state)
-
+            
             val entries = state.filteredEntries
             val hasItems = state.items.isNotEmpty()
             directoryHeaderAdapter.submitHeader(
@@ -147,7 +147,7 @@ class BookDetailActivity :
                 ),
             )
             chapterAdapter.submitList(entries)
-
+            
             val canLoadMore = hasItems && state.filter == BookChapterFilter.ALL
             binding.srl.syncLoadMoreState(
                 hasItems = canLoadMore,
@@ -161,16 +161,16 @@ class BookDetailActivity :
             }
         }
     }
-
+    
     override fun loadData() {
         viewModel.loadInitialIfNeeded()
     }
-
+    
     private fun renderHeroProgress(state: BookDetailUiState) {
         val total = state.knownTotalCount
         val percent = state.overallProgressPercent
         binding.pbBookProgress.progress = percent
-
+        
         if (total <= 0) {
             binding.tvBookProgressSummary.isVisible = false
             binding.btnContinueRead.isEnabled = false
@@ -178,30 +178,30 @@ class BookDetailActivity :
             binding.btnContinueRead.setText(R.string.book_start_read)
             return
         }
-
+        
         binding.tvBookProgressSummary.isVisible = true
         binding.btnContinueRead.isEnabled = true
         binding.btnContinueRead.alpha = 1f
-
+        
         val lastRead = state.lastReadEntry
         binding.tvBookProgressSummary.text = if (lastRead != null) {
             getString(R.string.book_summary_last_read_fmt, total, lastRead.chapterNumber)
         } else {
             getString(R.string.book_summary_learned_fmt, total, state.learnedCount)
         }
-
+        
         binding.btnContinueRead.text = when {
             percent > 0 -> getString(R.string.book_continue_read_fmt, percent)
             lastRead != null -> getString(R.string.book_continue_read)
             else -> getString(R.string.book_start_read)
         }
     }
-
+    
     private fun openChapter(entry: BookChapterEntry) {
         viewModel.recordChapterOpen(bookName, entry)
         UrlOpener.with(entry.item.article).open(this)
     }
-
+    
     companion object {
         private const val EXTRA_BOOK_ID = "book_id"
         private const val EXTRA_BOOK_NAME = "book_name"
@@ -210,7 +210,7 @@ class BookDetailActivity :
         private const val EXTRA_BOOK_COVER = "book_cover"
         private const val EXTRA_BOOK_LICENSE = "book_license"
         private const val EXTRA_BOOK_LICENSE_LINK = "book_license_link"
-
+        
         @JvmStatic
         fun start(context: Context, book: ChapterModel) {
             context.startActivity(

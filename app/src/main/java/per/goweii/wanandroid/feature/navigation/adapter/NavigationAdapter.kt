@@ -17,7 +17,7 @@ import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 internal object NaviDiffCallback : DiffUtil.ItemCallback<NavigationModel>() {
     override fun areItemsTheSame(oldItem: NavigationModel, newItem: NavigationModel): Boolean =
         oldItem.cid == newItem.cid && oldItem.name == newItem.name
-
+    
     override fun areContentsTheSame(oldItem: NavigationModel, newItem: NavigationModel): Boolean =
         oldItem == newItem
 }
@@ -28,16 +28,22 @@ internal object NaviDiffCallback : DiffUtil.ItemCallback<NavigationModel>() {
 class NavigationAdapter(
     private val onArticleClick: (ArticleModel) -> Unit,
 ) : BaseQuickAdapter<NavigationModel, ViewBindingViewHolder<ItemKnowledgeBinding>>(NaviDiffCallback) {
-
+    
     private val chipBinder = ChipGroupBinder()
-
+    
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
         viewType: Int,
     ): ViewBindingViewHolder<ItemKnowledgeBinding> =
-        ViewBindingViewHolder(ItemKnowledgeBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+        ViewBindingViewHolder(
+            ItemKnowledgeBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
+        )
+    
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<ItemKnowledgeBinding>,
         position: Int,
@@ -49,9 +55,10 @@ class NavigationAdapter(
         val count = item.articles.size
         binding.tvCount.isVisible = count > 0
         if (count > 0) {
-            binding.tvCount.text = binding.root.context.getString(R.string.navi_site_count_fmt, count)
+            binding.tvCount.text =
+                binding.root.context.getString(R.string.navi_site_count_fmt, count)
         }
-
+        
         chipBinder.bind(
             flexbox = binding.fbl,
             items = item.articles,
@@ -60,10 +67,11 @@ class NavigationAdapter(
             onClick = { _, article -> onArticleClick(article) },
         )
     }
-
+    
     override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
         super.onViewRecycled(holder)
-        val binding = (holder as? ViewBindingViewHolder<*>)?.binding as? ItemKnowledgeBinding ?: return
+        val binding =
+            (holder as? ViewBindingViewHolder<*>)?.binding as? ItemKnowledgeBinding ?: return
         chipBinder.recycle(binding.fbl)
     }
 }

@@ -25,14 +25,14 @@ import per.goweii.wanandroid.ui.base.BaseBindingFragment
  */
 class MainFragment :
     BaseBindingFragment<FragmentMainBinding>(FragmentMainBinding::inflate) {
-
+    
     private var homePage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
     private var squarePage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
     private var qaPage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
     private var naviPage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
     private var minePage: TabFragmentPagerAdapter.Page<MainTabItem>? = null
     private var tabFragmentPagerAdapter: TabFragmentPagerAdapter<MainTabItem>? = null
-
+    
     private val tabPageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
         override fun onPageSelected(position: Int) {
             if (position != 0) {
@@ -43,7 +43,7 @@ class MainFragment :
             AppEventBus.tryPost(AppEvent.CloseSecondFloor)
         }
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         binding.vpTab.configureStandard()
         val adapter = TabFragmentPagerAdapter<MainTabItem>(
@@ -57,12 +57,12 @@ class MainFragment :
         binding.vpTab.registerOnPageChangeCallback(tabPageChangeCallback)
         updateStatusIcons()
     }
-
+    
     override fun onStop() {
         tabFragmentPagerAdapter?.finishTabMotion()
         super.onStop()
     }
-
+    
     override fun onDestroyView() {
         binding.vpTab.unregisterOnPageChangeCallback(tabPageChangeCallback)
         tabFragmentPagerAdapter?.release()
@@ -70,7 +70,7 @@ class MainFragment :
         binding.vpTab.adapter = null
         super.onDestroyView()
     }
-
+    
     // 普通页面在底栏上方结束。二楼复用这块空间放置抽屉把手，系统导航栏始终由 Activity 避让。
     fun setSecondFloorExpanded(expanded: Boolean) {
         if (view == null) return
@@ -80,13 +80,13 @@ class MainFragment :
             binding.vpTab.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin }
         }
     }
-
+    
     fun translateBottomBar(fraction: Float) {
         if (view == null) return
         val progress = if (binding.vpTab.currentItem == 0) fraction else 0f
         binding.flBottomBar.translationY = binding.flBottomBar.height * progress
     }
-
+    
     fun updateStatusIcons() {
         if (view == null) return
         val currentPosition = binding.vpTab.currentItem
@@ -95,25 +95,30 @@ class MainFragment :
         val qaIndex = if (qaPage != null) naviIndex - 1 else -1
         val dark = when {
             currentPosition == 0 ->
-                childFragmentManager.fragments.filterIsInstance<HomeFragment>().firstOrNull()?.darkStatusIcons
-
+                childFragmentManager.fragments.filterIsInstance<HomeFragment>()
+                    .firstOrNull()?.darkStatusIcons
+            
             currentPosition == 1 ->
-                childFragmentManager.fragments.filterIsInstance<SquareFragment>().firstOrNull()?.darkStatusIcons
-
+                childFragmentManager.fragments.filterIsInstance<SquareFragment>()
+                    .firstOrNull()?.darkStatusIcons
+            
             qaIndex >= 0 && currentPosition == qaIndex ->
-                childFragmentManager.fragments.filterIsInstance<QuestionFragment>().firstOrNull()?.darkStatusIcons
-
+                childFragmentManager.fragments.filterIsInstance<QuestionFragment>()
+                    .firstOrNull()?.darkStatusIcons
+            
             naviIndex >= 0 && currentPosition == naviIndex ->
-                childFragmentManager.fragments.filterIsInstance<KnowledgeNavigationFragment>().firstOrNull()?.darkStatusIcons
-
+                childFragmentManager.fragments.filterIsInstance<KnowledgeNavigationFragment>()
+                    .firstOrNull()?.darkStatusIcons
+            
             lastIndex >= 0 && currentPosition == lastIndex ->
-                childFragmentManager.fragments.filterIsInstance<MineFragment>().firstOrNull()?.darkStatusIcons
-
+                childFragmentManager.fragments.filterIsInstance<MineFragment>()
+                    .firstOrNull()?.darkStatusIcons
+            
             else -> null
         }
         (activity as? MainActivity)?.updateMainStatusIcons(dark)
     }
-
+    
     override fun observeState() {
         collectWhenStarted(AppEventBus.events) { event ->
             if (isDetached) return@collectWhenStarted
@@ -122,21 +127,21 @@ class MainFragment :
                     minePage?.data?.msgCount = event.count
                     tabFragmentPagerAdapter?.notifyPageDataChanged()
                 }
-
+                
                 is AppEvent.HomeSettingChanged -> {
                     if (event.showQaChanged) {
                         tabFragmentPagerAdapter?.setPages(createPages())
                     }
                 }
-
+                
                 else -> Unit
             }
         }
     }
-
+    
     private fun createPages(): List<TabFragmentPagerAdapter.Page<MainTabItem>> {
         val pages = mutableListOf<TabFragmentPagerAdapter.Page<MainTabItem>>()
-
+        
         val home = homePage ?: TabFragmentPagerAdapter.Page(
             R.string.homepage,
             { HomeFragment.create() },
@@ -145,7 +150,7 @@ class MainFragment :
             fadeThrough = true,
         ).also { homePage = it }
         pages += home
-
+        
         val square = squarePage ?: TabFragmentPagerAdapter.Page(
             2,
             { SquareFragment.create() },
@@ -154,7 +159,7 @@ class MainFragment :
             fadeThrough = true,
         ).also { squarePage = it }
         pages += square
-
+        
         if (SettingStore.getInstance().isShowQA) {
             val qa = qaPage ?: TabFragmentPagerAdapter.Page(
                 3,
@@ -167,7 +172,7 @@ class MainFragment :
         } else {
             qaPage = null
         }
-
+        
         val navi = naviPage ?: TabFragmentPagerAdapter.Page(
             4,
             { KnowledgeNavigationFragment.create() },
@@ -176,7 +181,7 @@ class MainFragment :
             fadeThrough = true,
         ).also { naviPage = it }
         pages += navi
-
+        
         val mine = minePage ?: TabFragmentPagerAdapter.Page(
             5,
             { MineFragment.create() },
@@ -185,10 +190,10 @@ class MainFragment :
             fadeThrough = true,
         ).also { minePage = it }
         pages += mine
-
+        
         return pages
     }
-
+    
     companion object {
         @JvmStatic
         fun create(): MainFragment = MainFragment()

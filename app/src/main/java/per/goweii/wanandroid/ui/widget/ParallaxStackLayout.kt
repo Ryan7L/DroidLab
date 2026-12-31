@@ -26,12 +26,12 @@ import per.goweii.wanandroid.core.ext.findActivity
 
 @Suppress("DEPRECATION")
 class ParallaxStackLayout @JvmOverloads constructor(
-        context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
     private val sensorManager: SensorManager? = context.getSystemService()
     private val gyroscopeSensor: Sensor? = sensorManager?.getDefaultSensor(Sensor.TYPE_ORIENTATION)
     private var sensorEventListener: SensorEventListener? = null
-
+    
     private var lifecycleObserver: DefaultLifecycleObserver? = null
     private var lifecycle: Lifecycle? = null
         set(value) {
@@ -46,32 +46,32 @@ class ParallaxStackLayout @JvmOverloads constructor(
             }
             value.addObserver(lifecycleObserver!!)
         }
-
+    
     val degrees = FloatArray(3)
-
+    
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         val owner = findViewTreeLifecycleOwner() ?: (findActivity() as? LifecycleOwner)
         lifecycle = owner?.lifecycle
         registerSensorIfNeeded()
     }
-
+    
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         lifecycle = null
         unregisterSensorIfNeeded()
     }
-
+    
     override fun onViewAdded(child: View?) {
         super.onViewAdded(child)
         registerSensorIfNeeded()
     }
-
+    
     override fun onViewRemoved(child: View?) {
         super.onViewRemoved(child)
         unregisterSensorIfNeeded()
     }
-
+    
     override fun setVisibility(visibility: Int) {
         super.setVisibility(visibility)
         if (isVisible) {
@@ -80,7 +80,7 @@ class ParallaxStackLayout @JvmOverloads constructor(
             unregisterSensorIfNeeded()
         }
     }
-
+    
     override fun setEnabled(enabled: Boolean) {
         super.setEnabled(enabled)
         if (enabled) {
@@ -89,11 +89,11 @@ class ParallaxStackLayout @JvmOverloads constructor(
             unregisterSensorIfNeeded()
         }
     }
-
+    
     override fun generateLayoutParams(attrs: AttributeSet?): FrameLayout.LayoutParams {
         return LayoutParams(context, attrs)
     }
-
+    
     override fun generateLayoutParams(lp: ViewGroup.LayoutParams): ViewGroup.LayoutParams {
         return when (lp) {
             is LayoutParams -> LayoutParams(lp)
@@ -102,15 +102,15 @@ class ParallaxStackLayout @JvmOverloads constructor(
             else -> LayoutParams(lp)
         }
     }
-
+    
     override fun generateDefaultLayoutParams(): FrameLayout.LayoutParams {
         return LayoutParams()
     }
-
+    
     override fun checkLayoutParams(p: ViewGroup.LayoutParams?): Boolean {
         return p is LayoutParams
     }
-
+    
     /**
      * 左手坐标系
      */
@@ -118,12 +118,12 @@ class ParallaxStackLayout @JvmOverloads constructor(
         val degreeX = degrees[0] % 360F
         val degreeY = degrees[1] % 360F
         val degreeZ = degrees[2] % 360F
-
+        
         for (view in children) {
             val lp = view.layoutParams as LayoutParams
-
+            
             if (!lp.isEffective) continue
-
+            
             view.translationX = if (degreeY in (-90F)..90F) {
                 degreeY / 90F * lp.deviationX
             } else {
@@ -151,20 +151,20 @@ class ParallaxStackLayout @JvmOverloads constructor(
             }
         }
     }
-
+    
     private fun registerSensorIfNeeded() {
         if (isEnabled && isAttachedToWindow && isVisible && isNotEmpty()) {
             if (sensorEventListener == null) {
                 sensorEventListener = SensorEventListenerImpl()
                 sensorManager?.registerListener(
-                        sensorEventListener,
-                        gyroscopeSensor,
-                        SensorManager.SENSOR_DELAY_UI
+                    sensorEventListener,
+                    gyroscopeSensor,
+                    SensorManager.SENSOR_DELAY_UI
                 )
             }
         }
     }
-
+    
     private fun unregisterSensorIfNeeded() {
         if (!isEnabled || !isAttachedToWindow || !isVisible || isEmpty()) {
             if (sensorEventListener != null) {
@@ -173,10 +173,10 @@ class ParallaxStackLayout @JvmOverloads constructor(
             }
         }
     }
-
+    
     private fun findActivity(): Activity? =
         context?.findActivity() ?: rootView?.context?.findActivity()
-
+    
     private inner class SensorEventListenerImpl : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
             degrees[0] = event.values[1]
@@ -184,32 +184,32 @@ class ParallaxStackLayout @JvmOverloads constructor(
             degrees[2] = event.values[0]
             onDegreesChanged(degrees)
         }
-
+        
         override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
         }
     }
-
+    
     inner class LifecycleObserverImpl : DefaultLifecycleObserver {
         override fun onResume(owner: LifecycleOwner) {
             isEnabled = true
         }
-
+        
         override fun onPause(owner: LifecycleOwner) {
             isEnabled = false
         }
     }
-
+    
     class LayoutParams : FrameLayout.LayoutParams {
         var deviationX = 0F
         var deviationY = 0F
         var rotationX = 0F
         var rotationY = 0F
         var rotationZ = 0F
-
+        
         val isEffective: Boolean
             get() = deviationX != 0F || deviationY != 0F ||
                     rotationX != 0F || rotationY != 0F || rotationZ != 0F
-
+        
         constructor() : this(MATCH_PARENT, MATCH_PARENT)
         constructor(width: Int, height: Int) : super(width, height)
         constructor(source: ViewGroup.LayoutParams) : super(source)
@@ -218,24 +218,24 @@ class ParallaxStackLayout @JvmOverloads constructor(
         constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
             context.obtainStyledAttributes(attrs, R.styleable.ParallaxStackLayout_Layout).use {
                 deviationX = it.getDimension(
-                        R.styleable.ParallaxStackLayout_Layout_layout_parallaxDeviationX,
-                        deviationX
+                    R.styleable.ParallaxStackLayout_Layout_layout_parallaxDeviationX,
+                    deviationX
                 )
                 deviationY = it.getDimension(
-                        R.styleable.ParallaxStackLayout_Layout_layout_parallaxDeviationY,
-                        deviationY
+                    R.styleable.ParallaxStackLayout_Layout_layout_parallaxDeviationY,
+                    deviationY
                 )
                 rotationX = it.getFloat(
-                        R.styleable.ParallaxStackLayout_Layout_layout_parallaxRotationX,
-                        rotationX
+                    R.styleable.ParallaxStackLayout_Layout_layout_parallaxRotationX,
+                    rotationX
                 )
                 rotationY = it.getFloat(
-                        R.styleable.ParallaxStackLayout_Layout_layout_parallaxRotationY,
-                        rotationY
+                    R.styleable.ParallaxStackLayout_Layout_layout_parallaxRotationY,
+                    rotationY
                 )
                 rotationZ = it.getFloat(
-                        R.styleable.ParallaxStackLayout_Layout_layout_parallaxRotationZ,
-                        rotationZ
+                    R.styleable.ParallaxStackLayout_Layout_layout_parallaxRotationZ,
+                    rotationZ
                 )
             }
         }

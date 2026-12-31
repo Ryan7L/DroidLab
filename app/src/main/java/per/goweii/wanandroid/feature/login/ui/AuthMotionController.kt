@@ -24,7 +24,8 @@ internal class AuthMotionController(
     private val keyboard = AuthKeyboardController(binding)
     val motion = UiMotion(binding.root.context)
     private val mascot = AuthMascotMotion(binding, motion)
-    private val segment = SegmentMotion(binding.vSegIndicator, binding.tvModeLogin, binding.tvModeRegister)
+    private val segment =
+        SegmentMotion(binding.vSegIndicator, binding.tvModeLogin, binding.tvModeRegister)
     private val fields = listOf(binding.tilAccount, binding.tilPassword, binding.tilConfirmPassword)
         .associateWith { InputMotion(it, motion) }
     private var passwordShown = false
@@ -32,9 +33,12 @@ internal class AuthMotionController(
     private val expression = ViewTreeObserver.OnPreDrawListener {
         // 保留 Material 原生密码切换和光标处理，只观察可见性变化。
         val password = binding.etPassword.transformationMethod !is PasswordTransformationMethod
-        val confirm = binding.etConfirmPassword.transformationMethod !is PasswordTransformationMethod
-        if (password != passwordShown) fields.getValue(binding.tilPassword).passwordVisibilityChanged(password)
-        if (confirm != confirmShown) fields.getValue(binding.tilConfirmPassword).passwordVisibilityChanged(confirm)
+        val confirm =
+            binding.etConfirmPassword.transformationMethod !is PasswordTransformationMethod
+        if (password != passwordShown) fields.getValue(binding.tilPassword)
+            .passwordVisibilityChanged(password)
+        if (confirm != confirmShown) fields.getValue(binding.tilConfirmPassword)
+            .passwordVisibilityChanged(confirm)
         passwordShown = password
         confirmShown = confirm
         syncMascot(binding.root.hasWindowFocus())
@@ -47,7 +51,7 @@ internal class AuthMotionController(
     private var displayedRegister: Boolean? = null
     private var entranceScale = 1f
     private var entrance = 1f
-
+    
     fun attach() {
         binding.root.viewTreeObserver.addOnPreDrawListener(expression)
         fields.forEach { (field, feedback) ->
@@ -65,7 +69,7 @@ internal class AuthMotionController(
         )
         keyboard.attach()
     }
-
+    
     fun dispose() {
         modeSpring.cancel()
         entranceAnimator?.cancel()
@@ -75,10 +79,15 @@ internal class AuthMotionController(
         binding.btnSubmit.animate().cancel()
         keyboard.dispose()
     }
-
+    
     fun playEntranceIfNeeded() {
         if (!motion.enabled) return
-        val groups = listOf(binding.flAuthMode, binding.llAuthForm, binding.cardQuickLogin, binding.btnSkipGuest)
+        val groups = listOf(
+            binding.flAuthMode,
+            binding.llAuthForm,
+            binding.cardQuickLogin,
+            binding.btnSkipGuest
+        )
         entrance = 0f
         binding.flLogoContainer.alpha = 0f
         groups.forEach { it.alpha = 0f }
@@ -97,7 +106,8 @@ internal class AuthMotionController(
                 syncFloatingLogo()
                 groups.forEachIndexed { index, view ->
                     val delay = 0.08f + index * 0.06f
-                    val progress = motion.standard.getInterpolation(((time - delay) / 0.74f).coerceIn(0f, 1f))
+                    val progress =
+                        motion.standard.getInterpolation(((time - delay) / 0.74f).coerceIn(0f, 1f))
                     view.alpha = progress
                     view.translationY = dp(8f) * (1f - progress)
                 }
@@ -105,7 +115,7 @@ internal class AuthMotionController(
             start()
         }
     }
-
+    
     fun applyMode(isRegister: Boolean, animate: Boolean) {
         registerMode = isRegister
         // 展开首帧之前就允许 IME 的“下一步”将焦点交给确认框。
@@ -127,7 +137,7 @@ internal class AuthMotionController(
         if (!modeSpring.isRunning) modeSpring.setStartValue(initialProgress).setStartVelocity(0f)
         modeSpring.animateToFinalPosition(targetProgress)
     }
-
+    
     private fun renderMode(value: Float) {
         val progress = value.coerceIn(0f, 1f)
         binding.revealConfirm.isVisible = registerMode || progress > 0f
@@ -142,7 +152,7 @@ internal class AuthMotionController(
         }
         binding.btnSubmit.labelOpacity = (abs(progress - 0.5f) * 5f).coerceAtMost(1f)
     }
-
+    
     fun updateSubmitAlpha(ready: Boolean, animate: Boolean) {
         if (submitReady == ready) return
         submitReady = ready
@@ -154,24 +164,24 @@ internal class AuthMotionController(
             binding.btnSubmit.alpha = alpha
         }
     }
-
+    
     fun showError(target: TextInputLayout? = null) {
         target?.let { fields.getValue(it).invalid() }
         mascot.shakeHead()
     }
-
+    
     fun syncMascot(active: Boolean) {
         val state = binding.btnSubmit.actionState
         mascot.update(
             active = active,
             account = binding.etAccount.hasFocus(),
             concealed = binding.etPassword.hasFocus() || passwordShown ||
-                (binding.revealConfirm.isVisible && (binding.etConfirmPassword.hasFocus() || confirmShown)),
+                    (binding.revealConfirm.isVisible && (binding.etConfirmPassword.hasFocus() || confirmShown)),
             busy = state == State.LOADING,
             success = state == State.SUCCESS,
         )
     }
-
+    
     private fun syncFloatingLogo() {
         val logo = binding.flLogoContainer
         val bar = binding.flTopBarInner
@@ -187,7 +197,7 @@ internal class AuthMotionController(
         logo.scaleX = scale
         logo.scaleY = scale
         logo.elevation = dp(6f - 4f * eased)
-
+        
         val fade = progress * progress * (3f - 2f * progress)
         val sub = (progress / 0.75f).coerceAtMost(1f)
         binding.tvBrandName.alpha = entrance * (1f - fade)
@@ -195,6 +205,6 @@ internal class AuthMotionController(
         binding.tvBrandName.translationY = dp(6f * (1f - entrance) - 8f * fade)
         binding.tvBrandSub.translationY = dp(6f * (1f - entrance) - 12f * fade)
     }
-
+    
     private fun dp(value: Float): Float = value * density
 }

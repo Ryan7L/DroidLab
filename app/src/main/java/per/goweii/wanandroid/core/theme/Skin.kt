@@ -35,10 +35,10 @@ enum class Skin(
         R.string.skin_rose,
         listOf("pink"),
     );
-
+    
     companion object {
         const val KEY_DEFAULT = "default"
-
+        
         fun from(key: String?): Skin {
             if (key.isNullOrBlank() || key == KEY_DEFAULT) return DEFAULT
             return entries.firstOrNull { it.key == key || key in it.legacyKeys } ?: DEFAULT

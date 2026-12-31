@@ -21,7 +21,6 @@ androidxBiometric = "1.4.0"
 androidxStartup = "1.2.0"
 androidxWebkit = "1.18.0"
 coreSplashscreen = "1.2.0"
-sqliteJdbc = "3.55.0.0"
 
 # Google / Material
 material = "1.14.0"

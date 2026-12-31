@@ -25,22 +25,23 @@ import per.goweii.wanandroid.databinding.DialogAdvertBinding
 import per.goweii.wanandroid.feature.main.dialog.AdvertDialog.Companion.COUNTDOWN_TICK_MS
 import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.ui.widget.ParallaxStackLayout
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 首页全屏活动广告弹窗（M3 24dp 圆角海报卡 + 原生 M3 环形倒计时关闭按钮 + Edge-to-Edge 安全区避让）。
  */
 class AdvertDialog :
     BaseBindingDialogFragment<DialogAdvertBinding>(DialogAdvertBinding::inflate) {
-
+    
     override val fullScreenEdgeToEdge: Boolean = true
-
+    
     private var advert: AdvertDto? = null
     private var onShowCallback: (() -> Unit)? = null
     private var onDismissCallback: (() -> Unit)? = null
     private var countdownJob: Job? = null
     private var previousOrientation: Int? = null
     private var dismissNotified: Boolean = false
-
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         isCancelable = false
@@ -48,54 +49,54 @@ class AdvertDialog :
             dismissAllowingStateLoss()
         }
     }
-
+    
     override fun applyInsets() {
         binding.dialogAdvertPsl.applySystemBarsPadding(left = true, top = true, right = true)
         binding.dialogAdvertRlClose.applySystemBarsPadding(left = true, right = true, bottom = true)
     }
-
+    
     @SuppressLint("SourceLockedOrientationActivity")
     override fun initView(savedInstanceState: Bundle?) {
         val data = advert ?: run {
             dismissAllowingStateLoss()
             return
         }
-
+        
         activity?.let { hostActivity ->
             previousOrientation = hostActivity.requestedOrientation
             hostActivity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
-
+        
         binding.dialogAdvertIvClose.setOnClickListener {
             dismissAllowingStateLoss()
         }
-
+        
         val durationMs = data.duration.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
         binding.dialogAdvertPbClose.isVisible = durationMs > 0
         if (durationMs > 0) {
             binding.dialogAdvertPbClose.max = durationMs
             binding.dialogAdvertPbClose.progress = durationMs
         }
-
+        
         val psl = binding.dialogAdvertPsl
         psl.removeAllViews()
         fillBySingleImage(psl, data.imageUrl)
-
+        
         onShowCallback?.invoke()
         onShowCallback = null
-
+        
         if (durationMs > 0) {
             startCloseCountdown(durationMs)
         }
     }
-
+    
     override fun onDestroyView() {
         countdownJob?.cancel()
         countdownJob = null
         restoreOrientation()
         super.onDestroyView()
     }
-
+    
     override fun onDismiss(dialog: DialogInterface) {
         restoreOrientation()
         super.onDismiss(dialog)
@@ -105,20 +106,20 @@ class AdvertDialog :
             onDismissCallback = null
         }
     }
-
+    
     private fun restoreOrientation() {
         val orientation = previousOrientation ?: return
         previousOrientation = null
         activity?.requestedOrientation = orientation
     }
-
+    
     private fun handleRouteTo() {
         val route = advert?.route
         if (route.isNullOrEmpty()) return
         Router.routeTo(route)
         dismissAllowingStateLoss()
     }
-
+    
     private fun fillBySingleImage(psl: ParallaxStackLayout, url: String) {
         val density = resources.displayMetrics.density
         val marginH = (24 * density).toInt()
@@ -151,7 +152,7 @@ class AdvertDialog :
         psl.addView(card, childLp)
         ImageLoader.raw(imageView, url)
     }
-
+    
     /**
      * 使用单调时钟的协程倒计时，而非 ValueAnimator：业务计时不能受系统 ANIMATOR_DURATION_SCALE=0 影响。
      * 剩余时间每 [COUNTDOWN_TICK_MS] 刷新一次进度环，到 0 时自动关闭。
@@ -169,15 +170,15 @@ class AdvertDialog :
                     if (isAdded) dismissAllowingStateLoss()
                     return@launch
                 }
-                delay(COUNTDOWN_TICK_MS)
+                delay(COUNTDOWN_TICK_MS.milliseconds)
             }
         }
     }
-
+    
     companion object {
         private const val TAG = "AdvertDialog"
         private const val COUNTDOWN_TICK_MS = 50L
-
+        
         fun show(
             context: Context,
             advert: AdvertDto,

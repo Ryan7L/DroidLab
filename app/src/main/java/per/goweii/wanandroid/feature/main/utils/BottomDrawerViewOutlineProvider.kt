@@ -5,22 +5,22 @@ import android.view.View
 import android.view.ViewOutlineProvider
 
 class BottomDrawerViewOutlineProvider(
-        private val radius: Float
+    private val radius: Float
 ) : ViewOutlineProvider() {
     private var view: View? = null
     private var faction: Float = 0F
-
+    
     fun setToView(v: View) {
         v.clipToOutline = true
         v.outlineProvider = this
         view = v
     }
-
+    
     fun updateFaction(f: Float) {
         faction = f
         view?.invalidateOutline()
     }
-
+    
     override fun getOutline(v: View, outline: Outline) {
         view = v
         val r = radius * faction

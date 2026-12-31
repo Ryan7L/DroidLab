@@ -43,20 +43,20 @@ sealed interface AuthUiEvent {
 class AuthViewModel(
     private val authManager: AuthManager,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(resolveInitialState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<AuthUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<AuthUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     private var submitJob: Job? = null
-
+    
     fun switchMode(mode: AuthMode) {
         if (_uiState.value.mode == mode) return
         _uiState.update { it.copy(mode = mode) }
     }
-
+    
     fun refreshBiometricState() {
         val canUse = runCatching { authManager.canUseBiometricLogin() }.getOrDefault(false)
         val boundUser = if (canUse) {
@@ -71,19 +71,19 @@ class AuthViewModel(
             )
         }
     }
-
+    
     fun login(username: String, password: String) {
         submitCredentials(username, password) { trimmed ->
             authManager.login(trimmed, password)
         }
     }
-
+    
     fun register(username: String, password: String, repassword: String) {
         submitCredentials(username, password) { trimmed ->
             authManager.register(trimmed, password, repassword)
         }
     }
-
+    
     private fun submitCredentials(
         username: String,
         password: String,
@@ -96,9 +96,14 @@ class AuthViewModel(
             try {
                 when (val result = action(trimmedUsername)) {
                     is AppResult.Success -> {
-                        _uiEvents.trySend(AuthUiEvent.PasswordAuthSuccess(trimmedUsername, password))
+                        _uiEvents.trySend(
+                            AuthUiEvent.PasswordAuthSuccess(
+                                trimmedUsername,
+                                password
+                            )
+                        )
                     }
-
+                    
                     is AppResult.Error -> {
                         _uiEvents.trySend(AuthUiEvent.Error(result.message))
                     }
@@ -108,7 +113,7 @@ class AuthViewModel(
             }
         }
     }
-
+    
     private fun resolveInitialState(): AuthUiState {
         val canUse = runCatching { authManager.canUseBiometricLogin() }.getOrDefault(false)
         val boundUser = if (canUse) {

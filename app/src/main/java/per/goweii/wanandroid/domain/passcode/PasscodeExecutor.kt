@@ -13,16 +13,16 @@ import per.goweii.wanandroid.domain.activation.ActivationResult
 sealed interface PasscodeTarget {
     /** 打开网页或应用内路由链接 */
     data class Web(val url: String) : PasscodeTarget
-
+    
     /** 打开指定用户主页 */
     data class UserProfile(val userId: Int) : PasscodeTarget
-
+    
     /** 唤起 QQ 联系指定号码 */
     data class QqContact(val qqNumber: String) : PasscodeTarget
-
+    
     /** 打开关于作者页 */
     data object AboutAuthor : PasscodeTarget
-
+    
     /** 打开设置/更新页（亦作为 [Passcode.Unknown] 的版本升级兜底目标） */
     data object Settings : PasscodeTarget
 }
@@ -33,7 +33,7 @@ sealed interface PasscodeTarget {
 object PasscodeNavigator {
     @Volatile
     var navigate: ((PasscodeTarget) -> Unit)? = null
-
+    
     /** 派发一次口令跳转；若尚未注入 [navigate] 处理器则返回 `false`。 */
     fun go(target: PasscodeTarget): Boolean {
         val navigationHandler = navigate ?: return false
@@ -48,37 +48,37 @@ object PasscodeNavigator {
 sealed interface PasscodeExecutionResult {
     /** 已成功派发页面/外部应用跳转 */
     data class Navigated(val target: PasscodeTarget) : PasscodeExecutionResult
-
+    
     /** 激活码兑换成功 */
     data object Activated : PasscodeExecutionResult
-
+    
     /** 开发者成功生成激活码口令（由 UI 层执行剪贴板复制与提示） */
     data class ActivationCodeGenerated(
         val targetUserId: String,
         val activationCode: String,
         val passcodeText: String,
     ) : PasscodeExecutionResult
-
+    
     /** 执行失败（携带结构化原因与默认兜底文案） */
     data class Failed(
         val reason: FailureReason,
         val message: String,
     ) : PasscodeExecutionResult
-
+    
     /** 口令执行失败的结构化原因分类。 */
     enum class FailureReason {
         /** 需要登录但当前未登录 */
         NOT_LOGGED_IN,
-
+        
         /** 当前账号无权执行该口令（如非开发者账号触发激活码生成） */
         PERMISSION_DENIED,
-
+        
         /** 口令负载为空或格式非法 */
         INVALID_CONTENT,
-
+        
         /** 激活码校验不通过或与当前账号不匹配 */
         INVALID_ACTIVATION_CODE,
-
+        
         /** [PasscodeNavigator.navigate] 尚未初始化 */
         NAVIGATOR_NOT_CONFIGURED,
     }
@@ -93,7 +93,7 @@ class PasscodeExecutor(
     private val parser: PasscodeParser = PasscodeParser.Default,
     private val navigator: (PasscodeTarget) -> Boolean = PasscodeNavigator::go,
 ) {
-
+    
     /**
      * 校验负载有效性并执行对应口令动作，返回无 UI 副作用的 [PasscodeExecutionResult]。
      */
@@ -108,7 +108,7 @@ class PasscodeExecutor(
                 dispatchNavigation(PasscodeTarget.Web(passcode.url))
             }
         }
-
+        
         is Passcode.UserProfile -> {
             if (!passcode.isValidUserId) {
                 PasscodeExecutionResult.Failed(
@@ -119,7 +119,7 @@ class PasscodeExecutor(
                 dispatchNavigation(PasscodeTarget.UserProfile(passcode.userId))
             }
         }
-
+        
         is Passcode.QqContact -> {
             if (passcode.qqNumber.isBlank()) {
                 PasscodeExecutionResult.Failed(
@@ -130,16 +130,16 @@ class PasscodeExecutor(
                 dispatchNavigation(PasscodeTarget.QqContact(passcode.qqNumber))
             }
         }
-
+        
         Passcode.AboutAuthor -> dispatchNavigation(PasscodeTarget.AboutAuthor)
-
+        
         is Passcode.RedeemActivationCode -> executeRedeem(passcode.code)
-
+        
         is Passcode.GenerateActivationCode -> executeGenerate(passcode.targetUserId)
-
+        
         is Passcode.Unknown -> dispatchNavigation(PasscodeTarget.Settings)
     }
-
+    
     private fun executeRedeem(activationCode: String): PasscodeExecutionResult =
         when (activationManager.activate(activationCode)) {
             ActivationResult.Success -> PasscodeExecutionResult.Activated
@@ -147,13 +147,13 @@ class PasscodeExecutor(
                 PasscodeExecutionResult.FailureReason.NOT_LOGGED_IN,
                 "请先登录后再使用激活码",
             )
-
+            
             ActivationResult.InvalidCode -> PasscodeExecutionResult.Failed(
                 PasscodeExecutionResult.FailureReason.INVALID_ACTIVATION_CODE,
                 "激活码无效或与当前账号不匹配",
             )
         }
-
+    
     private fun executeGenerate(targetUserId: String): PasscodeExecutionResult {
         if (!authManager.isLoggedIn) {
             return PasscodeExecutionResult.Failed(
@@ -176,14 +176,15 @@ class PasscodeExecutor(
             )
         }
         val activationCode = activationManager.generateCode(normalizedTargetUserId)
-        val passcodeText = parser.format(PasscodeType.ACTIVATION_CODE, activationCode, urlEncode = false)
+        val passcodeText =
+            parser.format(PasscodeType.ACTIVATION_CODE, activationCode, urlEncode = false)
         return PasscodeExecutionResult.ActivationCodeGenerated(
             targetUserId = normalizedTargetUserId,
             activationCode = activationCode,
             passcodeText = passcodeText,
         )
     }
-
+    
     private fun dispatchNavigation(target: PasscodeTarget): PasscodeExecutionResult =
         if (navigator(target)) {
             PasscodeExecutionResult.Navigated(target)

@@ -13,19 +13,19 @@ import per.goweii.wanandroid.ui.motion.applyOverlayMotion
  */
 class WebGuideDialog :
     BaseBindingDialogFragment<DialogWebGuideBinding>(DialogWebGuideBinding::inflate) {
-
+    
     override val centerInWindow: Boolean = true
-
+    
     private var onDismissCallback: (() -> Unit)? = null
     private var dismissNotified: Boolean = false
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         applyOverlayMotion(savedInstanceState)
         binding.dialogWebGuideTvKnow.setOnClickListener {
             dismissAllowingStateLoss()
         }
     }
-
+    
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         if (!dismissNotified) {
@@ -34,10 +34,10 @@ class WebGuideDialog :
             onDismissCallback = null
         }
     }
-
+    
     companion object {
         private const val TAG = "WebGuideDialog"
-
+        
         fun show(
             context: Context,
             onDismiss: () -> Unit = {},

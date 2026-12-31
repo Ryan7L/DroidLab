@@ -20,7 +20,7 @@ import java.util.Locale
 internal object ReadLaterDiffCallback : DiffUtil.ItemCallback<ReadLaterModel>() {
     override fun areItemsTheSame(oldItem: ReadLaterModel, newItem: ReadLaterModel): Boolean =
         oldItem.link == newItem.link
-
+    
     override fun areContentsTheSame(oldItem: ReadLaterModel, newItem: ReadLaterModel): Boolean =
         oldItem == newItem
 }
@@ -33,25 +33,27 @@ class ReadLaterAdapter(
     private val onCopyLink: (ReadLaterModel) -> Unit,
     private val onOpenBrowser: (ReadLaterModel) -> Unit,
     private val onDelete: (ReadLaterModel) -> Unit,
-) : BaseQuickAdapter<ReadLaterModel, ViewBindingViewHolder<ItemReadLaterBinding>>(ReadLaterDiffCallback) {
-
+) : BaseQuickAdapter<ReadLaterModel, ViewBindingViewHolder<ItemReadLaterBinding>>(
+    ReadLaterDiffCallback
+) {
+    
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     private val swipeGroup = SwipeGroup()
-
+    
     fun closeAll(exclude: NestedSwipeLayout? = null) {
         swipeGroup.closeAll(except = exclude, smooth = true)
     }
-
+    
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         swipeGroup.attachToRecyclerView(recyclerView)
     }
-
+    
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         swipeGroup.detachFromRecyclerView(recyclerView)
         super.onDetachedFromRecyclerView(recyclerView)
     }
-
+    
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
@@ -62,7 +64,7 @@ class ReadLaterAdapter(
         binding.ivIcon.setImageResource(R.drawable.ic_bookmark)
         return ViewBindingViewHolder(binding)
     }
-
+    
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<ItemReadLaterBinding>,
         position: Int,

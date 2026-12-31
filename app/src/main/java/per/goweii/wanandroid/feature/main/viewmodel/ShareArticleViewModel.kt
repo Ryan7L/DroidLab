@@ -25,13 +25,13 @@ sealed interface ShareArticleUiEvent {
 class ShareArticleViewModel(
     private val articleRepository: ArticleRepository,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(ShareArticleUiState())
     val uiState: StateFlow<ShareArticleUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<ShareArticleUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<ShareArticleUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     fun shareArticle(title: String, link: String) {
         if (_uiState.value.isSubmitting) return
         launchSafely {

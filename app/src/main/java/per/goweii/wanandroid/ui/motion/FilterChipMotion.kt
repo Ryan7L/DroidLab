@@ -8,7 +8,10 @@ import com.google.android.material.R
 import per.goweii.wanandroid.core.theme.themeColor
 
 /** 保留 XML 圆角和内边距。分页直接传入滑动权重，独立筛选项由同一个弹簧接续改向。 */
-internal class FilterChipMotion(private val chip: TextView, private val emphasize: Boolean = false) {
+internal class FilterChipMotion(
+    private val chip: TextView,
+    private val emphasize: Boolean = false
+) {
     private val shape = chip.background.mutate() as GradientDrawable
     private val fill = chip.themeColor(R.attr.colorSurfaceContainerLowest)
     private val activeFill = chip.themeColor(R.attr.colorPrimaryContainer)
@@ -20,7 +23,7 @@ internal class FilterChipMotion(private val chip: TextView, private val emphasiz
     private var weight = 0f
     private var target: Boolean? = null
     private val spring by lazy { UiMotion.progressSpring(weight, ::render) }
-
+    
     fun render(progress: Float) {
         weight = progress.coerceIn(0f, 1f)
         shape.setColor(ColorUtils.blendARGB(fill, activeFill, weight))
@@ -33,7 +36,7 @@ internal class FilterChipMotion(private val chip: TextView, private val emphasiz
             chip.invalidate()
         }
     }
-
+    
     fun select(selected: Boolean, animate: Boolean) {
         val first = target == null
         if (!first && selected == target && animate) return
@@ -48,7 +51,7 @@ internal class FilterChipMotion(private val chip: TextView, private val emphasiz
             spring.animateToFinalPosition(end)
         }
     }
-
+    
     fun settle() {
         target?.let { select(it, animate = false) }
     }

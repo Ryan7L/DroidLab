@@ -13,11 +13,6 @@ import per.goweii.wanandroid.feature.mine.activity.AboutAuthorActivity;
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity;
 import per.goweii.wanandroid.feature.web.WebActivity;
 
-/**
- * @author CuiZhen
- * @date 2019/12/28
- * GitHub: https://github.com/goweii
- */
 public enum RouterMap {
     NULL(null, null),
     WEB("/main/web", WebActivity.class),

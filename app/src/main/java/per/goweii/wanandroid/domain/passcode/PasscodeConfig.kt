@@ -10,22 +10,22 @@ import per.goweii.wanandroid.BuildConfig
 enum class PasscodeType {
     /** 无法识别或未配置标识的口令（兜底引导至设置/更新页） */
     UNKNOWN,
-
+    
     /** QQ 联系口令 */
     QQ_CONTACT,
-
+    
     /** 玩安卓用户主页口令 */
     USER_PROFILE,
-
+    
     /** 兑换激活码口令 */
     ACTIVATION_CODE,
-
+    
     /** 网页链接或应用内路由口令 */
     WEB_LINK,
-
+    
     /** 关于作者页面口令 */
     ABOUT_AUTHOR,
-
+    
     /** 为目标用户生成激活码口令（仅开发者账号可用） */
     GENERATE_ACTIVATION_CODE,
 }
@@ -52,12 +52,12 @@ data class PasscodeConfig(
         require(suffix.isNotEmpty()) { "Passcode suffix must not be empty" }
         require(delimiter.isNotEmpty()) { "Passcode delimiter must not be empty" }
     }
-
+    
     /** 基于 [prefix] 与 [suffix] 自动构造的安全匹配正则（`[\s\S]*?` 惰性跨行匹配，不跨越结束符）。 */
     val pattern: Regex = Regex(
         Regex.escape(prefix) + "([\\s\\S]*?)" + Regex.escape(suffix),
     )
-
+    
     // 预构建「标识 → 类型」反查表，过滤 UNKNOWN 与空白标识，避免空配置误劫持解析
     private val flagToType: Map<String, PasscodeType> = buildMap {
         typeFlags.forEach { (type, flag) ->
@@ -66,21 +66,21 @@ data class PasscodeConfig(
             }
         }
     }
-
+    
     /** 根据协议标识反查 [PasscodeType]，未命中或为空时返回 [PasscodeType.UNKNOWN]。 */
     fun resolveType(flag: String?): PasscodeType {
         if (flag.isNullOrBlank()) return PasscodeType.UNKNOWN
         return flagToType[flag] ?: PasscodeType.UNKNOWN
     }
-
+    
     /** 查询指定 [PasscodeType] 对应的协议标识串。 */
     fun flagOf(type: PasscodeType): String? = typeFlags[type]?.takeIf { it.isNotBlank() }
-
+    
     companion object {
         const val DEFAULT_PREFIX = "【wan#"
         const val DEFAULT_SUFFIX = "】"
         const val DEFAULT_DELIMITER = ":"
-
+        
         val DEFAULT_TYPE_FLAGS: Map<PasscodeType, String> = mapOf(
             PasscodeType.QQ_CONTACT to "qq",
             PasscodeType.USER_PROFILE to "user",
@@ -89,9 +89,9 @@ data class PasscodeConfig(
             PasscodeType.ABOUT_AUTHOR to "about",
             PasscodeType.GENERATE_ACTIVATION_CODE to "gen_code",
         )
-
+        
         val DEFAULT: PasscodeConfig = PasscodeConfig()
-
+        
         /**
          * 兼容读取 `BuildConfig.WANPWD_*`（来自 `local.properties`），任一字段未配置时安全回退 [DEFAULT]。
          */
@@ -113,7 +113,10 @@ data class PasscodeConfig(
                 putAll(DEFAULT_TYPE_FLAGS)
                 if (qqFlag.isNotBlank()) put(PasscodeType.QQ_CONTACT, qqFlag)
                 if (userProfileFlag.isNotBlank()) put(PasscodeType.USER_PROFILE, userProfileFlag)
-                if (activationCodeFlag.isNotBlank()) put(PasscodeType.ACTIVATION_CODE, activationCodeFlag)
+                if (activationCodeFlag.isNotBlank()) put(
+                    PasscodeType.ACTIVATION_CODE,
+                    activationCodeFlag
+                )
                 if (webLinkFlag.isNotBlank()) put(PasscodeType.WEB_LINK, webLinkFlag)
                 if (aboutAuthorFlag.isNotBlank()) put(PasscodeType.ABOUT_AUTHOR, aboutAuthorFlag)
                 if (generateActivationCodeFlag.isNotBlank()) {
@@ -128,10 +131,11 @@ data class PasscodeConfig(
                 developerUserId = developerUserId.trim(),
             )
         }
-
+        
         internal fun parseFormatTemplate(template: String): Triple<String, String, String> {
             val firstIdx = template.indexOf("%s")
-            val secondIdx = if (firstIdx >= 0) template.indexOf("%s", startIndex = firstIdx + 2) else -1
+            val secondIdx =
+                if (firstIdx >= 0) template.indexOf("%s", startIndex = firstIdx + 2) else -1
             if (firstIdx <= 0 || secondIdx <= firstIdx + 2) {
                 return Triple(DEFAULT_PREFIX, DEFAULT_DELIMITER, DEFAULT_SUFFIX)
             }

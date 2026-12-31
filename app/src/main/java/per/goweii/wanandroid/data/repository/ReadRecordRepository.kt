@@ -18,13 +18,13 @@ class ReadRecordRepository(
         clockMs = { System.currentTimeMillis() },
         daoProvider = daoProvider,
     )
-
+    
     private val dao: ReadRecordDao get() = daoProvider()
-
+    
     fun observeAll(): Flow<List<ReadRecordModel>> = dao.observeAll()
-
+    
     fun observeByLink(link: String): Flow<ReadRecordModel?> = dao.observeByLink(link)
-
+    
     suspend fun addOrUpdate(title: String, link: String, maxCount: Int = DEFAULT_MAX_COUNT) {
         dao.upsertRecord(
             link = link,
@@ -33,29 +33,29 @@ class ReadRecordRepository(
             maxCount = maxCount,
         )
     }
-
+    
     suspend fun updateTitle(link: String, title: String) {
         dao.updateTitle(link, title)
     }
-
+    
     suspend fun updatePercent(link: String, percent: Int) {
         dao.updatePercent(link, percent, clockMs())
     }
-
+    
     suspend fun remove(link: String) {
         dao.delete(link)
     }
-
+    
     suspend fun removeAll() {
         dao.deleteAll()
     }
-
+    
     suspend fun getPage(offset: Int, count: Int): List<ReadRecordModel> =
         dao.findAll(offset, count)
-
+    
     suspend fun findByLink(link: String): ReadRecordModel? =
         dao.findByLink(link)
-
+    
     companion object {
         const val DEFAULT_MAX_COUNT = 1000
     }

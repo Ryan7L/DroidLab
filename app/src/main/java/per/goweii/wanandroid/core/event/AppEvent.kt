@@ -11,7 +11,7 @@ package per.goweii.wanandroid.core.event
  *   通过 `observeEvent`（基于 `repeatOnLifecycle(STARTED)`）订阅。
  */
 sealed interface AppEvent {
-
+    
     /**
      * 文章收藏状态变更事件。
      *
@@ -27,7 +27,7 @@ sealed interface AppEvent {
         val collectId: Long? = null,
         internal val fromLegacy: Boolean = false,
     ) : AppEvent
-
+    
     /**
      * 用户登录态变更事件。
      */
@@ -36,43 +36,43 @@ sealed interface AppEvent {
         val username: String? = null,
         internal val fromLegacy: Boolean = false,
     ) : AppEvent
-
+    
     /**
      * 登录态失效通知（例如服务端返回 WanAndroid 错误码 -1001）。
      */
     data class AuthExpired(
         val reason: String? = null,
     ) : AppEvent
-
+    
     /**
      * 列表回到顶部指令（例如双击底部导航栏当前 Tab）。
      */
     data class ScrollToTop(
         val tabIndex: Int,
     ) : AppEvent
-
+    
     /**
      * 全局轻量提示消息（仅当前前台页面展示）。
      */
     data class GlobalMessage(
         val message: String,
     ) : AppEvent
-
+    
     /** 关闭首页二楼（教程页）抽屉。 */
     data object CloseSecondFloor : AppEvent
-
+    
     /** 控制首页 Banner 自动轮播开关（滑动外层 ViewPager 时暂停）。 */
     data class BannerAutoSwitch(
         val enabled: Boolean,
     ) : AppEvent
-
+    
     /** 首页及底栏显示设置变更（问答 Tab / 置顶文章 / Banner 开关）。 */
     data class HomeSettingChanged(
         val showTopChanged: Boolean = false,
         val showBannerChanged: Boolean = false,
         val showQaChanged: Boolean = false,
     ) : AppEvent
-
+    
     /** 首页顶栏与二楼背景远程配置更新。 */
     data class HomeActionBarConfig(
         val homeTitle: String? = null,
@@ -81,30 +81,30 @@ sealed interface AppEvent {
         val secondFloorBgImageUrl: String? = null,
         val secondFloorBgImageBlurPercent: Float = 0f,
     ) : AppEvent
-
+    
     /** 未读站内消息被阅读/状态变化通知（触发我的页重新拉取未读数）。 */
     data object MessageUnreadUpdated : AppEvent
-
+    
     /** 未读站内消息数量最新值（供主框架底栏红点及我的页铃铛角标同步）。 */
     data class MessageUnreadCountChanged(
         val count: Int,
     ) : AppEvent
-
+    
     /** 收藏网址变更事件（新增/取消收藏网址）。 */
     data class WebsiteCollectChanged(
         val collectId: Int,
         val collected: Boolean,
         internal val fromLegacy: Boolean = false,
     ) : AppEvent
-
+    
     /** 成功发布一篇新分享文章（触发我的分享与广场刷新）。 */
     data object ArticleShared : AppEvent
-
+    
     /** 删除了自己分享的文章（同步我的分享与广场列表）。 */
     data class ArticleDeleted(
         val articleId: Int,
     ) : AppEvent
-
+    
     /** 删除了指定站内消息（同步未读与已读列表）。 */
     data class MessageDeleted(
         val messageId: Int,

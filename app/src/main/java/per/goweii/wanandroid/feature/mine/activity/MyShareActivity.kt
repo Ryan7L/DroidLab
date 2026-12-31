@@ -36,9 +36,9 @@ import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
  */
 class MyShareActivity :
     BaseBindingActivity<ActivityMyShareBinding>(ActivityMyShareBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel by viewModels<MyShareViewModel> {
         viewModelFactory {
             MyShareViewModel(
@@ -47,7 +47,7 @@ class MyShareActivity :
             )
         }
     }
-
+    
     private val motion by lazy { UiMotion(this) }
     private var latestState: MyShareUiState = MyShareUiState()
     private val filters by lazy {
@@ -57,9 +57,10 @@ class MyShareActivity :
             ShareAuditFilter.PENDING to FilterChipMotion(binding.chipPending, emphasize = true),
         )
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
-        val baseFabMargin = (binding.fabShare.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
+        val baseFabMargin =
+            (binding.fabShare.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
         ViewCompat.setOnApplyWindowInsetsListener(binding.fabShare) { view, insets ->
             val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
             view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
@@ -67,17 +68,17 @@ class MyShareActivity :
             }
             insets
         }
-
+        
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         val openShare: (android.view.View) -> Unit = { ShareArticleActivity.start(this) }
         binding.btnShareTop.setOnClickListener(openShare)
         binding.fabShare.setOnClickListener(openShare)
         binding.tvTitle.setOnDoubleClickListener { ScrollTopHelper.smoothScrollTop(binding.rv) }
-
+        
         binding.chipAll.setOnClickListener { viewModel.setFilter(ShareAuditFilter.ALL) }
         binding.chipPassed.setOnClickListener { viewModel.setFilter(ShareAuditFilter.PASSED) }
         binding.chipPending.setOnClickListener { viewModel.setFilter(ShareAuditFilter.PENDING) }
-
+        
         binding.srl.configurePagedRefresh(
             owner = this,
             onRefresh = viewModel::refreshForPageRequest,
@@ -98,7 +99,7 @@ class MyShareActivity :
         }
         MultiStateHelper.setErrorClick(binding.msv) { viewModel.retry() }
     }
-
+    
     override fun observeState() {
         val adapter = binding.rv.adapter as MyShareAdapter
         collectWhenStarted(viewModel.uiState) { state ->
@@ -136,11 +137,11 @@ class MyShareActivity :
             }
         }
     }
-
+    
     override fun loadData() {
         viewModel.loadInitialIfNeeded()
     }
-
+    
     private fun renderStatsAndChips(state: MyShareUiState) {
         val total = state.displayTotalCount
         val passed = state.passedCount
@@ -148,20 +149,20 @@ class MyShareActivity :
         binding.tvStatTotal.text = total.toString()
         binding.tvStatPassed.text = if (state.isPartialStats) "$passed+" else passed.toString()
         binding.tvStatPending.text = if (state.isPartialStats) "$pending+" else pending.toString()
-
+        
         binding.chipAll.text = getString(R.string.share_filter_all_fmt, total)
         binding.chipPassed.text = getString(R.string.share_filter_passed_fmt, passed)
         binding.chipPending.text = getString(R.string.share_filter_pending_fmt, pending)
-
+        
         val animate = motion.enabled
         filters.forEach { (filter, chip) -> chip.select(filter == state.filter, animate) }
     }
-
+    
     override fun onStop() {
         filters.values.forEach { it.settle() }
         super.onStop()
     }
-
+    
     companion object {
         @JvmStatic
         fun start(context: Context) {

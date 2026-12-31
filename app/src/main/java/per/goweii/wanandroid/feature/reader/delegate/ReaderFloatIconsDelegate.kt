@@ -12,13 +12,13 @@ import per.goweii.wanandroid.ui.widget.CollectView
  * 阅读页左下角 M3 Speed-Dial 浮球：展开/收起动效与图标气泡提示动画。
  */
 class ReaderFloatIconsDelegate(private val binding: ActivityReaderBinding) {
-
+    
     private val motion = UiMotion(binding.root.context)
     private val menu = MotionFraction(motion, 0f, ::renderMenu)
     private var touchListener: FloatIconTouchListener? = null
     var isVisible: Boolean = false
         private set
-
+    
     inner class FloatIcon(val container: View, val icon: View, val tip: View) {
         private val tipMotion = MotionFraction(motion, 0f) { p ->
             val sign = if (tip.layoutDirection == View.LAYOUT_DIRECTION_RTL) 1 else -1
@@ -26,11 +26,11 @@ class ReaderFloatIconsDelegate(private val binding: ActivityReaderBinding) {
             tip.alpha = p
             tip.translationX = sign * (1f - p) * 8f * tip.resources.displayMetrics.density
         }
-
+        
         fun showTip(show: Boolean) = tipMotion.moveTo(if (show) 1f else 0f)
         fun clearTip() = tipMotion.snap(0f)
     }
-
+    
     val icons: List<FloatIcon> by lazy {
         val btn = binding.layoutReaderFloatBtn
         listOf(
@@ -41,13 +41,13 @@ class ReaderFloatIconsDelegate(private val binding: ActivityReaderBinding) {
             FloatIcon(btn.rlIconShare, btn.aivShare, btn.tvShareTip),
         )
     }
-
+    
     fun iconFor(view: View?): FloatIcon? = icons.firstOrNull { it.icon == view }
-
+    
     fun showTip(floatIconOnTouched: FloatIcon?) {
         icons.forEach { it.showTip(isVisible && it === floatIconOnTouched) }
     }
-
+    
     private fun renderMenu(progress: Float) {
         val btn = binding.layoutReaderFloatBtn
         btn.ivClose.visibility = if (progress > 0f) View.VISIBLE else View.INVISIBLE
@@ -65,7 +65,7 @@ class ReaderFloatIconsDelegate(private val binding: ActivityReaderBinding) {
             item.icon.isEnabled = isVisible && p >= 0.5f
         }
     }
-
+    
     fun toggle() {
         isVisible = !isVisible
         if (!isVisible) showTip(null)
@@ -76,13 +76,13 @@ class ReaderFloatIconsDelegate(private val binding: ActivityReaderBinding) {
             animate = binding.root.isLaidOut,
         )
     }
-
+    
     fun cancelAnimations() {
         touchListener?.cancel()
         menu.finish()
         icons.forEach { it.clearTip() }
     }
-
+    
     interface Callbacks {
         fun onShare()
         fun onReadLater()
@@ -93,7 +93,7 @@ class ReaderFloatIconsDelegate(private val binding: ActivityReaderBinding) {
         fun onCollectBlocked()
         fun onDoubleTapCollect()
     }
-
+    
     @SuppressLint("ClickableViewAccessibility")
     fun bindControls(callbacks: Callbacks) {
         val btn = binding.layoutReaderFloatBtn

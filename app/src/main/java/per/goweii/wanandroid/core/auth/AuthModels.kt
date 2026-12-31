@@ -30,7 +30,7 @@ data class AuthSession(
 sealed interface AuthState {
     /** 未登录 */
     data object LoggedOut : AuthState
-
+    
     /** 已登录，携带当前会话快照 */
     // 仅用于进程内区分登录批次。刷新个人资料时保持不变，同账号重新登录也会更新。
     data class LoggedIn(val session: AuthSession, val generation: Long = 0) : AuthState
@@ -49,19 +49,19 @@ internal fun StateFlow<AuthState>.sessionChanges() =
 enum class BiometricStatus {
     /** 设备支持强生物识别（如指纹/3D 人脸）且已录入，可直接使用 */
     AVAILABLE,
-
+    
     /** 设备无生物识别硬件 */
     NO_HARDWARE,
-
+    
     /** 生物识别硬件当前不可用 */
     HARDWARE_UNAVAILABLE,
-
+    
     /** 设备支持硬件，但用户尚未在系统设置中录入指纹/生物信息 */
     NONE_ENROLLED,
-
+    
     /** 系统需要安全更新后才支持强生物识别 */
     SECURITY_UPDATE_REQUIRED,
-
+    
     /** 当前系统版本或硬件不支持强生物识别 */
     UNSUPPORTED,
 }
@@ -72,19 +72,19 @@ enum class BiometricStatus {
 enum class BiometricFailureReason {
     /** 硬件不可用或未录入生物信息 */
     NOT_AVAILABLE,
-
+    
     /** 本地尚未开启或未保存加密凭证 */
     NOT_ENROLLED_LOCALLY,
-
+    
     /** 用户主动取消或点击了负向按钮（如“使用密码登录”） */
     USER_CANCELED,
-
+    
     /** 多次验证失败触发系统锁定 */
     LOCKOUT,
-
+    
     /** 系统生物信息发生变化（如新增/删除指纹），Android Keystore 密钥已永久失效 */
     KEY_INVALIDATED,
-
+    
     /** 加解密失败或系统返回其他错误 */
     CRYPTO_ERROR,
 }
@@ -126,7 +126,7 @@ data class BiometricPromptConfig(
             subtitle = "验证您的指纹或生物信息以加密保存登录凭证",
             negativeButtonText = "取消",
         )
-
+        
         /** 生物识别快捷登录时的默认系统弹窗配置；传入非空 [username] 时会在副标题展示绑定账号。 */
         fun forLogin(username: String? = null): BiometricPromptConfig = BiometricPromptConfig(
             title = "生物识别登录",

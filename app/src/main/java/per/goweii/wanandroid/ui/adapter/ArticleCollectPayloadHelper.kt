@@ -12,12 +12,12 @@ class ArticleCollectPayloadHelper(
     val payload: Any = Any(),
 ) {
     private var pending: Map<Int, Boolean> = emptyMap()
-
+    
     fun pendingTarget(articleId: Int): Boolean? = pending[articleId]
-
+    
     fun isCollectPayloadOnly(payloads: List<Any>): Boolean =
         payloads.isNotEmpty() && payloads.all { it === payload }
-
+    
     /**
      * 在列表真正提交完成后更新 [pending]，返回需要局部刷新的条目索引列表。
      */
@@ -35,14 +35,14 @@ class ArticleCollectPayloadHelper(
             }
         }
     }
-
+    
     /** 查找当前列表中所有匹配 [articleId] 的条目索引（用于收藏失败恢复）。 */
     fun positionsOf(currentItems: List<ArticleModel>, articleId: Int): List<Int> = buildList {
         currentItems.forEachIndexed { index, item ->
             if (item.id == articleId) add(index)
         }
     }
-
+    
     companion object {
         fun changedArticleIds(
             previous: Map<Int, Boolean>,
@@ -58,7 +58,7 @@ class ArticleCollectPayloadHelper(
             }
             return result
         }
-
+        
         fun collectChangePayload(
             oldItem: ArticleModel,
             newItem: ArticleModel,

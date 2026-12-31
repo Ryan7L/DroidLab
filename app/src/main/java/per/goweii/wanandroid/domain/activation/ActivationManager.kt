@@ -11,10 +11,10 @@ import per.goweii.wanandroid.core.auth.AuthManager
 sealed interface ActivationResult {
     /** 激活成功 */
     data object Success : ActivationResult
-
+    
     /** 当前未登录，无法绑定激活码 */
     data object NotLoggedIn : ActivationResult
-
+    
     /** 激活码与当前账号不匹配或格式非法 */
     data object InvalidCode : ActivationResult
 }
@@ -32,25 +32,25 @@ class ActivationManager(
     private val store: ActivationStore,
     private val codec: ActivationCodeCodec = HmacActivationCodeCodec(),
 ) {
-
+    
     private val _isActivated = MutableStateFlow(computeActivatedState())
-
+    
     /** 当前登录账号是否已激活的响应式状态流。 */
     val isActivated: StateFlow<Boolean> = _isActivated.asStateFlow()
-
+    
     init {
         authManager.registerLogoutCleaner {
             _isActivated.value = false
         }
     }
-
+    
     /** 同步检查当前登录账号是否处于已激活状态，同时刷新 [isActivated]。 */
     fun isCurrentUserActivated(): Boolean {
         val activated = computeActivatedState()
         _isActivated.value = activated
         return activated
     }
-
+    
     /**
      * 为当前登录账号校验并保存激活码。
      *
@@ -70,7 +70,7 @@ class ActivationManager(
         _isActivated.value = true
         return ActivationResult.Success
     }
-
+    
     /** 读取当前登录账号已保存的激活码（未登录或账号不匹配时返回 null）。 */
     fun getSavedCode(): String? {
         if (!authManager.isLoggedIn) return null
@@ -78,29 +78,29 @@ class ActivationManager(
         val record = store.load() ?: return null
         return record.code.takeIf { record.userId == currentUserId }
     }
-
+    
     /** 为指定用户 ID 生成激活码。 */
     fun generateCode(targetUserId: String): String = codec.generate(targetUserId)
-
+    
     /** 校验指定用户 ID 与激活码是否匹配。 */
     fun verifyCode(userId: String, code: String): Boolean = codec.verify(userId, code)
-
+    
     /** 主动同步一次激活态（例如登录成功后或换号后调用）。 */
     fun refreshState() {
         _isActivated.value = computeActivatedState()
     }
-
+    
     /** 清除本地保存的激活记录。 */
     fun clear() {
         store.clear()
         _isActivated.value = false
     }
-
+    
     private fun computeActivatedState(): Boolean {
         if (!authManager.isLoggedIn) return false
         val currentUserId = authManager.userId.toString()
         val savedCode = getSavedCode() ?: return false
         return codec.verify(currentUserId, savedCode)
     }
-
+    
 }

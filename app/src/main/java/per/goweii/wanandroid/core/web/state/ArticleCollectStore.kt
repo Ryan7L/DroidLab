@@ -48,36 +48,41 @@ class ArticleCollectStore(
 ) {
     private val _state = MutableStateFlow(CollectStoreSnapshot())
     private val stripeLocks = Array(LOCK_STRIPES) { Mutex() }
-
+    
     init {
         scope.launch {
             eventBus.events.collect { event ->
                 when (event) {
                     is AppEvent.ArticleCollectChanged -> {
-                        val targetId = (event.originId?.takeIf { it > 0 } ?: event.articleId).toInt()
+                        val targetId =
+                            (event.originId?.takeIf { it > 0 } ?: event.articleId).toInt()
                         if (targetId > 0) {
                             _state.update { current ->
                                 if (current.isLoggedOut) {
                                     current
                                 } else {
                                     current.copy(
-                                        articles = putBounded(current.articles, targetId, event.collected),
+                                        articles = putBounded(
+                                            current.articles,
+                                            targetId,
+                                            event.collected
+                                        ),
                                     )
                                 }
                             }
                         }
                     }
-
+                    
                     is AppEvent.AuthStateChanged -> {
                         onAuthStateChanged(isLoggedIn = event.isLoggedIn)
                     }
-
+                    
                     else -> Unit
                 }
             }
         }
     }
-
+    
     /** 写入文章初始收藏状态（仅当前会话内尚无记录且未处于已登出状态时写入）。 */
     fun seedArticle(articleId: Int, collected: Boolean) {
         if (articleId <= 0) return
@@ -89,7 +94,7 @@ class ArticleCollectStore(
             }
         }
     }
-
+    
     /** 写入站外网址初始收藏状态（已有记录时仅补全缺失的 `collectId`）。 */
     fun seedWebsite(url: String, collectId: Int, collected: Boolean) {
         val key = normalizeUrl(url)
@@ -99,18 +104,26 @@ class ArticleCollectStore(
             val existing = current.websites[key]
             when {
                 existing == null -> current.copy(
-                    websites = putBounded(current.websites, key, WebsiteCollectEntry(collectId, collected)),
+                    websites = putBounded(
+                        current.websites,
+                        key,
+                        WebsiteCollectEntry(collectId, collected)
+                    ),
                 )
-
+                
                 existing.collectId <= 0 && collectId > 0 -> current.copy(
-                    websites = putBounded(current.websites, key, existing.copy(collectId = collectId)),
+                    websites = putBounded(
+                        current.websites,
+                        key,
+                        existing.copy(collectId = collectId)
+                    ),
                 )
-
+                
                 else -> current
             }
         }
     }
-
+    
     /** 持续观察指定文章或站外网址的收藏状态。 */
     fun observe(
         articleId: Int,
@@ -121,7 +134,7 @@ class ArticleCollectStore(
     } else {
         observeWebsite(url, initialCollected)
     }
-
+    
     fun observeArticle(articleId: Int, initialCollected: Boolean = false): Flow<Boolean> {
         val observedEpoch = _state.value.sessionEpoch
         return _state
@@ -135,7 +148,7 @@ class ArticleCollectStore(
             }
             .distinctUntilChanged()
     }
-
+    
     fun observeWebsite(url: String, initialCollected: Boolean = false): Flow<Boolean> {
         val key = normalizeUrl(url)
         val observedEpoch = _state.value.sessionEpoch
@@ -150,7 +163,7 @@ class ArticleCollectStore(
             }
             .distinctUntilChanged()
     }
-
+    
     fun isCollected(articleId: Int, url: String, fallback: Boolean = false): Boolean {
         val snapshot = _state.value
         if (snapshot.isLoggedOut) return false
@@ -160,7 +173,7 @@ class ArticleCollectStore(
             snapshot.websites[normalizeUrl(url)]?.collected ?: fallback
         }
     }
-
+    
     /** 收藏文章或站外网址，按条目串行化并校验会话版本，避免切号/登出前在途结果回写。 */
     suspend fun collect(
         articleId: Int,
@@ -171,14 +184,20 @@ class ArticleCollectStore(
         return lockFor(lockKey).withLock {
             val requestEpoch = _state.value.sessionEpoch
             if (articleId > 0) {
-                return@withLock articleRepository.collectArticle(articleId, emitEvent = false).onSuccess {
-                    val committed = commitIfSameSession(requestEpoch) { snapshot ->
-                        snapshot.copy(articles = putBounded(snapshot.articles, articleId, true))
+                return@withLock articleRepository.collectArticle(articleId, emitEvent = false)
+                    .onSuccess {
+                        val committed = commitIfSameSession(requestEpoch) { snapshot ->
+                            snapshot.copy(articles = putBounded(snapshot.articles, articleId, true))
+                        }
+                        if (committed) {
+                            eventBus.tryPost(
+                                AppEvent.ArticleCollectChanged(
+                                    articleId.toLong(),
+                                    true
+                                )
+                            )
+                        }
                     }
-                    if (committed) {
-                        eventBus.tryPost(AppEvent.ArticleCollectChanged(articleId.toLong(), true))
-                    }
-                }
             }
             val key = normalizeUrl(url)
             if (key.isEmpty()) {
@@ -197,12 +216,12 @@ class ArticleCollectStore(
                     }
                     AppResult.Success(Unit)
                 }
-
+                
                 is AppResult.Error -> result
             }
         }
     }
-
+    
     /** 取消收藏文章或站外网址；缺少有效 ID 时返回失败，不再伪装成功。 */
     suspend fun uncollect(
         articleId: Int,
@@ -213,14 +232,26 @@ class ArticleCollectStore(
         return lockFor(lockKey).withLock {
             val requestEpoch = _state.value.sessionEpoch
             if (articleId > 0) {
-                return@withLock articleRepository.uncollectArticle(articleId, emitEvent = false).onSuccess {
-                    val committed = commitIfSameSession(requestEpoch) { snapshot ->
-                        snapshot.copy(articles = putBounded(snapshot.articles, articleId, false))
+                return@withLock articleRepository.uncollectArticle(articleId, emitEvent = false)
+                    .onSuccess {
+                        val committed = commitIfSameSession(requestEpoch) { snapshot ->
+                            snapshot.copy(
+                                articles = putBounded(
+                                    snapshot.articles,
+                                    articleId,
+                                    false
+                                )
+                            )
+                        }
+                        if (committed) {
+                            eventBus.tryPost(
+                                AppEvent.ArticleCollectChanged(
+                                    articleId.toLong(),
+                                    false
+                                )
+                            )
+                        }
                     }
-                    if (committed) {
-                        eventBus.tryPost(AppEvent.ArticleCollectChanged(articleId.toLong(), false))
-                    }
-                }
             }
             val key = normalizeUrl(url)
             val resolvedCollectId = _state.value.websites[key]?.collectId?.takeIf { it > 0 }
@@ -243,7 +274,7 @@ class ArticleCollectStore(
             }
         }
     }
-
+    
     /** 账号登出或切换新账号时递增会话版本并清空旧状态表。 */
     fun onAuthStateChanged(isLoggedIn: Boolean) {
         _state.update { current ->
@@ -255,9 +286,9 @@ class ArticleCollectStore(
             )
         }
     }
-
+    
     fun clearOnLogout() = onAuthStateChanged(isLoggedIn = false)
-
+    
     private inline fun commitIfSameSession(
         expectedEpoch: Long,
         crossinline transform: (CollectStoreSnapshot) -> CollectStoreSnapshot,
@@ -274,7 +305,7 @@ class ArticleCollectStore(
         }
         return committed
     }
-
+    
     private fun <K, V> putBounded(source: Map<K, V>, key: K, value: V): Map<K, V> {
         val result = LinkedHashMap<K, V>(source.size + 1)
         for ((k, v) in source) {
@@ -287,12 +318,12 @@ class ArticleCollectStore(
         }
         return result
     }
-
+    
     private fun lockFor(key: String): Mutex =
         stripeLocks[(key.hashCode() and Int.MAX_VALUE) % stripeLocks.size]
-
+    
     private fun normalizeUrl(url: String): String = url.trim()
-
+    
     companion object {
         private const val LOCK_STRIPES = 32
         internal const val MAX_TRACKED_ENTRIES = 500

@@ -15,8 +15,18 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        maven { url = uri("https://jitpack.io") }
-        maven { url = uri("https://gitee.com/goweii/maven-repository/raw/master/releases/") }
+        maven {
+            url = uri("https://jitpack.io")
+            content {
+                includeGroupByRegex("com\\.github\\..*")
+            }
+        }
+        maven {
+            url = uri("https://gitee.com/goweii/maven-repository/raw/master/releases/")
+            content {
+                includeGroup("per.goweii.codex")
+            }
+        }
         google()
         mavenCentral()
         maven { url = uri("https://maven.aliyun.com/repository/google") }

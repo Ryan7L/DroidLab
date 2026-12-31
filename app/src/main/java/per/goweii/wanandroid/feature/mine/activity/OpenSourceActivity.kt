@@ -18,14 +18,14 @@ import per.goweii.wanandroid.ui.util.setupLinearList
  */
 class OpenSourceActivity :
     BaseBindingActivity<ActivityListPageBinding>(ActivityListPageBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         binding.tvTitle.setText(R.string.open_title)
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.srl.configurePureScroll()
-
+        
         val adapter = OpenSourceAdapter { item ->
             UrlOpener.with(item.link)
                 .title(item.project)
@@ -36,13 +36,13 @@ class OpenSourceActivity :
         adapter.submitList(OPEN_PROJECTS)
         MultiStateHelper.toContent(binding.msv)
     }
-
+    
     companion object {
         @JvmStatic
         fun start(context: Context) {
             context.startActivity(Intent(context, OpenSourceActivity::class.java))
         }
-
+        
         private val OPEN_PROJECTS = listOf(
             OpenProjectItem(
                 project = "Material Components for Android",

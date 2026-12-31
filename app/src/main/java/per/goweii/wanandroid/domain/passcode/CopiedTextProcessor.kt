@@ -30,14 +30,14 @@ class SharedPrefsProcessedClipboardStore(
     prefsName: String = PREFS_NAME,
 ) : ProcessedClipboardStore {
     private val prefs = SharedPrefsStore(context.applicationContext, prefsName)
-
+    
     override fun readLastProcessedHash(): String? =
         prefs.getStringOrNull(KEY_LAST_PROCESSED_SHA256)?.takeIf { it.isNotBlank() }
-
+    
     override fun writeLastProcessedHash(hash: String) {
         prefs.putString(KEY_LAST_PROCESSED_SHA256, hash)
     }
-
+    
     private companion object {
         const val PREFS_NAME = "copied_text_processor"
         const val KEY_LAST_PROCESSED_SHA256 = "last_processed_sha256"
@@ -56,12 +56,12 @@ class CopiedTextProcessor(
     private val processedStore: ProcessedClipboardStore = InMemoryProcessedClipboardStore(),
     private val logIgnored: () -> Unit = { AppLogger.d("nothing", "CopiedTextProcessor") },
 ) {
-
+    
     private var processCallback: ProcessCallback? = null
     private var lastProcessedHash: String? = null
     private var hashLoadedFromStore: Boolean = false
     private var currProcessText: String? = null
-
+    
     fun processed() {
         val current = currProcessText
         if (current.isNullOrEmpty()) return
@@ -70,11 +70,11 @@ class CopiedTextProcessor(
         hashLoadedFromStore = true
         processedStore.writeLastProcessedHash(hash)
     }
-
+    
     fun setProcessCallback(callback: ProcessCallback?) {
         processCallback = callback
     }
-
+    
     fun process() {
         val text = readClipboardText()
         currProcessText = text
@@ -92,7 +92,7 @@ class CopiedTextProcessor(
         processCallback?.ignored()
         logIgnored()
     }
-
+    
     private fun isDiff(text: String): Boolean {
         if (!hashLoadedFromStore) {
             lastProcessedHash = processedStore.readLastProcessedHash()
@@ -100,12 +100,12 @@ class CopiedTextProcessor(
         }
         return lastProcessedHash != ContentUtils.sha256Hex(text)
     }
-
+    
     private fun isLink(text: String): Boolean = runCatching {
         val scheme = text.toUri().scheme
         scheme == "http" || scheme == "https"
     }.getOrDefault(false)
-
+    
     interface ProcessCallback {
         fun isLink(link: String)
         fun isPasscode(passcode: Passcode)

@@ -35,7 +35,7 @@ class HomeSecondFloorDelegate(
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private var abcAnim: Animator? = null
     private var enteringSecondFloor = false
-
+    
     fun setup() {
         val hostActivity = fragment.activity ?: return
         val shiciRefreshHeader = binding.srl.getRefreshHeader() as? ShiciRefreshHeader
@@ -43,8 +43,9 @@ class HomeSecondFloorDelegate(
         shiciRefreshHeader?.setColor(
             binding.srl.themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant),
         )
-
-        val existingBook = fragment.childFragmentManager.findFragmentByTag(BookFragment::class.java.name) as? BookFragment
+        
+        val existingBook =
+            fragment.childFragmentManager.findFragmentByTag(BookFragment::class.java.name) as? BookFragment
         bookFragment = existingBook
             ?: BookFragment().also { created ->
                 fragment.childFragmentManager.beginTransaction()
@@ -52,7 +53,7 @@ class HomeSecondFloorDelegate(
                     .hide(created)
                     .commitAllowingStateLoss()
             }
-
+        
         val backCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 binding.dl.open(300)
@@ -60,7 +61,7 @@ class HomeSecondFloorDelegate(
         }
         onBackPressedCallback = backCallback
         hostActivity.onBackPressedDispatcher.addCallback(fragment.viewLifecycleOwner, backCallback)
-
+        
         binding.flDlSecondFloor.setPadding(0, 0, 0, binding.dl.getCloseHeight())
         binding.ivSecondFloorBackground.autoMoveDuration = 20_000
         binding.ivSecondFloorBackground.smoothMoveAnimDuration = 0
@@ -100,8 +101,9 @@ class HomeSecondFloorDelegate(
             onBannerAutoPlay(false)
         }
         binding.dl.onDragEnd { }
-
-        val outlineProvider = BottomDrawerViewOutlineProvider(fragment.resources.getDimension(R.dimen.round_radius))
+        
+        val outlineProvider =
+            BottomDrawerViewOutlineProvider(fragment.resources.getDimension(R.dimen.round_radius))
         outlineProvider.setToView(binding.flDlContent)
         binding.dl.onDragging { f ->
             onTranslateBottomBar(f)
@@ -130,10 +132,10 @@ class HomeSecondFloorDelegate(
             }
             binding.srl.visibility = if (f == 1f) View.INVISIBLE else View.VISIBLE
         }
-
+        
         binding.srl.setOnMultiListener(object : SimpleMultiListener() {
             private var isSecondFloor = false
-
+            
             override fun onHeaderMoving(
                 header: RefreshHeader,
                 isDragging: Boolean,
@@ -142,7 +144,14 @@ class HomeSecondFloorDelegate(
                 headerHeight: Int,
                 maxDragHeight: Int,
             ) {
-                super.onHeaderMoving(header, isDragging, percent, offset, headerHeight, maxDragHeight)
+                super.onHeaderMoving(
+                    header,
+                    isDragging,
+                    percent,
+                    offset,
+                    headerHeight,
+                    maxDragHeight
+                )
                 if (!isDragging) return
                 val secondPercent = 1.5f
                 if (percent > secondPercent) {
@@ -175,8 +184,12 @@ class HomeSecondFloorDelegate(
                     shiciRefreshHeader?.restoreToCurrState()
                 }
             }
-
-            override fun onHeaderReleased(header: RefreshHeader, headerHeight: Int, maxDragHeight: Int) {
+            
+            override fun onHeaderReleased(
+                header: RefreshHeader,
+                headerHeight: Int,
+                maxDragHeight: Int
+            ) {
                 super.onHeaderReleased(header, headerHeight, maxDragHeight)
                 if (!isSecondFloor) return
                 isSecondFloor = false
@@ -210,12 +223,12 @@ class HomeSecondFloorDelegate(
             }
         })
     }
-
+    
     /** `CloseSecondFloor` 时取消“进入二楼”的挂起状态。 */
     fun resetEntering() {
         enteringSecondFloor = false
     }
-
+    
     /** 视图销毁时取消动画并释放状态。 */
     fun release() {
         enteringSecondFloor = false

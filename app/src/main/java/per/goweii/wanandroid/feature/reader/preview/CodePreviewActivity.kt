@@ -29,9 +29,9 @@ import kotlin.math.roundToInt
  */
 class CodePreviewActivity :
     BaseBindingActivity<ActivityCodePreviewBinding>(ActivityCodePreviewBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private var payloadKey: Long = INVALID_KEY
     private var rawCode: String = ""
     private var lineCount: Int = 1
@@ -45,11 +45,11 @@ class CodePreviewActivity :
             binding.btnCopyAll.setBackgroundResource(R.drawable.bg_btn_filled_pill)
         }
     }
-
+    
     override fun applyInsets() {
         binding.scrollCodeVertical.applySystemBarsPadding(left = true, right = true, bottom = true)
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         payloadKey = intent.getLongExtra(EXTRA_PAYLOAD_KEY, INVALID_KEY)
         val payload = ReaderPreviewPayloadStore.getCode(payloadKey)
@@ -61,22 +61,22 @@ class CodePreviewActivity :
                     articleTitle = intent.getStringExtra(EXTRA_ARTICLE_TITLE_FALLBACK),
                 )
             }
-
+        
         if (payload == null || payload.code.isBlank()) {
             finish()
             return
         }
-
+        
         rawCode = normalizeLineEndings(payload.code)
         lineCount = rawCode.count { it == '\n' } + 1
-
+        
         setupHeader(payload)
         setupControls()
         applyFontSize()
         renderCode()
         applyWrapMode()
     }
-
+    
     override fun onDestroy() {
         binding.btnCopyAll.removeCallbacks(resetCopyButtonRunnable)
         if (isFinishing && payloadKey != INVALID_KEY) {
@@ -84,13 +84,13 @@ class CodePreviewActivity :
         }
         super.onDestroy()
     }
-
+    
     private fun setupHeader(payload: ReaderPreviewPayloadStore.CodePayload) {
         val displayLanguage = formatLanguageName(payload.language)
         val fileTitle = inferFileTitle(payload.language, payload.sectionTitle)
         binding.tvCodeFilename.text = fileTitle
         binding.tvLanguageBadge.text = displayLanguage
-
+        
         val articleTitle = payload.articleTitle?.trim().orEmpty()
         binding.tvCodeMeta.text = if (articleTitle.isNotEmpty()) {
             getString(R.string.code_meta_with_source_fmt, lineCount, articleTitle)
@@ -98,7 +98,7 @@ class CodePreviewActivity :
             getString(R.string.code_meta_fmt, lineCount)
         }
     }
-
+    
     private fun setupControls() {
         binding.btnClose.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.btnCopyAll.setOnClickListener { copyCodeToClipboard() }
@@ -118,7 +118,7 @@ class CodePreviewActivity :
             }
         }
     }
-
+    
     private fun renderCode() {
         binding.tvLineNumbers.text = buildSimpleLineNumbers(lineCount)
         if (rawCode.length <= SYNC_HIGHLIGHT_THRESHOLD) {
@@ -135,12 +135,12 @@ class CodePreviewActivity :
             syncLineNumbersAfterLayout()
         }
     }
-
+    
     private fun toggleWrapMode() {
         isWordWrap = !isWordWrap
         applyWrapMode()
     }
-
+    
     private fun applyWrapMode() {
         wrapMotion.select(isWordWrap, motion.enabled)
         binding.scrollCodeHorizontal.doOnPreDraw {
@@ -166,27 +166,27 @@ class CodePreviewActivity :
             syncLineNumbersAfterLayout()
         }
     }
-
+    
     private fun applyFontSize() {
         val lineHeightPx = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
             fontSizeSp * CODE_LINE_HEIGHT_MULTIPLIER,
             resources.displayMetrics,
         ).roundToInt()
-
+        
         binding.tvLineNumbers.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp.toFloat())
         binding.tvCodeContent.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp.toFloat())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             binding.tvLineNumbers.lineHeight = lineHeightPx
             binding.tvCodeContent.lineHeight = lineHeightPx
         }
-
+        
         binding.btnFontDecrease.isEnabled = fontSizeSp > MIN_FONT_SIZE_SP
         binding.btnFontDecrease.alpha = if (fontSizeSp > MIN_FONT_SIZE_SP) 1f else 0.38f
         binding.btnFontIncrease.isEnabled = fontSizeSp < MAX_FONT_SIZE_SP
         binding.btnFontIncrease.alpha = if (fontSizeSp < MAX_FONT_SIZE_SP) 1f else 0.38f
     }
-
+    
     private fun syncLineNumbersAfterLayout() {
         if (!isWordWrap) {
             binding.tvLineNumbers.text = buildSimpleLineNumbers(lineCount)
@@ -207,7 +207,7 @@ class CodePreviewActivity :
                 if (visualLineIndex > 0) lineNumbersBuilder.append('\n')
                 val lineStart = layout.getLineStart(visualLineIndex)
                 val isNewLogicalLine = visualLineIndex == 0 ||
-                    (lineStart > 0 && lineStart <= text.length && text[lineStart - 1] == '\n')
+                        (lineStart > 0 && lineStart <= text.length && text[lineStart - 1] == '\n')
                 if (isNewLogicalLine) {
                     lineNumbersBuilder.append(logicalLineNumber++)
                 }
@@ -215,7 +215,7 @@ class CodePreviewActivity :
             binding.tvLineNumbers.text = lineNumbersBuilder.toString()
         }
     }
-
+    
     private fun copyCodeToClipboard() {
         copyText(rawCode)
         binding.btnCopyAll.removeCallbacks(resetCopyButtonRunnable)
@@ -224,12 +224,12 @@ class CodePreviewActivity :
         binding.btnCopyAll.postDelayed(resetCopyButtonRunnable, COPIED_FEEDBACK_MS)
         ToastMaker.showShort(getString(R.string.reader_code_copied))
     }
-
+    
     override fun onStop() {
         wrapMotion.settle()
         super.onStop()
     }
-
+    
     private fun buildSimpleLineNumbers(count: Int): String =
         buildString(count * 4) {
             for (lineNumber in 1..count) {
@@ -237,10 +237,10 @@ class CodePreviewActivity :
                 append(lineNumber)
             }
         }
-
+    
     private fun normalizeLineEndings(source: String): String =
         source.replace("\r\n", "\n").replace('\r', '\n').trimEnd('\n')
-
+    
     private fun formatLanguageName(language: String?): String {
         return when (val normalizedLang = language?.trim()?.lowercase().orEmpty()) {
             "kt", "kotlin" -> "Kotlin"
@@ -265,7 +265,7 @@ class CodePreviewActivity :
             else -> normalizedLang.replaceFirstChar { it.uppercaseChar() }
         }
     }
-
+    
     private fun inferFileTitle(language: String?, sectionTitle: String?): String {
         val extension = when (language?.trim()?.lowercase().orEmpty()) {
             "kt", "kotlin" -> "kt"
@@ -293,14 +293,14 @@ class CodePreviewActivity :
             else -> getString(R.string.code_preview_default_title)
         }
     }
-
+    
     companion object {
         private const val EXTRA_PAYLOAD_KEY = "extra_code_payload_key"
         private const val EXTRA_CODE_FALLBACK = "extra_code_fallback"
         private const val EXTRA_LANGUAGE_FALLBACK = "extra_language_fallback"
         private const val EXTRA_SECTION_FALLBACK = "extra_section_fallback"
         private const val EXTRA_ARTICLE_TITLE_FALLBACK = "extra_article_title_fallback"
-
+        
         private const val INVALID_KEY = -1L
         private const val DEFAULT_FONT_SIZE_SP = 13
         private const val MIN_FONT_SIZE_SP = 11
@@ -309,7 +309,7 @@ class CodePreviewActivity :
         private const val COPIED_FEEDBACK_MS = 1_400L
         private const val SYNC_HIGHLIGHT_THRESHOLD = 4_000
         private const val INTENT_FALLBACK_MAX_LENGTH = 32_000
-
+        
         fun createIntent(
             context: Context,
             code: String,
@@ -330,8 +330,14 @@ class CodePreviewActivity :
                 if (code.length <= INTENT_FALLBACK_MAX_LENGTH) {
                     putExtra(EXTRA_CODE_FALLBACK, code)
                     if (!language.isNullOrBlank()) putExtra(EXTRA_LANGUAGE_FALLBACK, language)
-                    if (!sectionTitle.isNullOrBlank()) putExtra(EXTRA_SECTION_FALLBACK, sectionTitle)
-                    if (!articleTitle.isNullOrBlank()) putExtra(EXTRA_ARTICLE_TITLE_FALLBACK, articleTitle)
+                    if (!sectionTitle.isNullOrBlank()) putExtra(
+                        EXTRA_SECTION_FALLBACK,
+                        sectionTitle
+                    )
+                    if (!articleTitle.isNullOrBlank()) putExtra(
+                        EXTRA_ARTICLE_TITLE_FALLBACK,
+                        articleTitle
+                    )
                 }
             }
         }

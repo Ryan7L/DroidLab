@@ -29,13 +29,13 @@ import per.goweii.wanandroid.ui.util.setupLinearList
  */
 class ReadLaterActivity :
     BaseBindingActivity<ActivityListPageBinding>(ActivityListPageBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel by viewModels<ReadLaterViewModel> {
         viewModelFactory { ReadLaterViewModel(appContainer.readLaterRepository) }
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         binding.tvTitle.setText(R.string.my_bookmarks)
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
@@ -50,7 +50,7 @@ class ReadLaterActivity :
                     .show()
             }
         }
-
+        
         binding.srl.configurePureScroll()
         binding.rv.setupLinearList(
             ReadLaterAdapter(
@@ -73,7 +73,7 @@ class ReadLaterActivity :
         )
         MultiStateHelper.setEmptyAndErrorClick(binding.msv) { viewModel.retry() }
     }
-
+    
     override fun observeState() {
         val adapter = binding.rv.adapter as ReadLaterAdapter
         collectWhenStarted(viewModel.uiState) { state ->
@@ -86,7 +86,7 @@ class ReadLaterActivity :
             }
         }
     }
-
+    
     companion object {
         @JvmStatic
         fun start(context: Context) {

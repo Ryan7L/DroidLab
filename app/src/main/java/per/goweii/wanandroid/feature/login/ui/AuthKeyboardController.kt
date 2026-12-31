@@ -29,9 +29,11 @@ internal class AuthKeyboardController(private val binding: ActivityAuthBinding) 
     private var keyboardHeight = 0
     private var sessionHeight = 0
     private var pending = false
-    private val viewportChanged = View.OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-        if (bottom - top != oldBottom - oldTop) onFormChanged()
-    }
+    private val viewportChanged =
+        View.OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) onFormChanged()
+        }
+    
     // 无动画切换到安全键盘时，系统可能先分发一次高度为 0 的 Insets。
     // 只延迟确认这种无动画的消失，正常收起由系统动画直接驱动。
     private val confirmHidden = Runnable {
@@ -51,7 +53,7 @@ internal class AuthKeyboardController(private val binding: ActivityAuthBinding) 
         }
         true
     }
-
+    
     fun attach() {
         scroll.addOnLayoutChangeListener(viewportChanged)
         scroll.viewTreeObserver.addOnPreDrawListener(beforeDraw)
@@ -76,7 +78,7 @@ internal class AuthKeyboardController(private val binding: ActivityAuthBinding) 
         ViewCompat.setWindowInsetsAnimationCallback(binding.rootAuth, callback)
         binding.rootAuth.requestApplyInsetsWhenAttached()
     }
-
+    
     fun dispose() {
         scroll.removeOnLayoutChangeListener(viewportChanged)
         scroll.removeCallbacks(confirmHidden)
@@ -84,11 +86,11 @@ internal class AuthKeyboardController(private val binding: ActivityAuthBinding) 
         ViewCompat.setWindowInsetsAnimationCallback(binding.rootAuth, null)
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootAuth, null)
     }
-
+    
     fun onFormChanged() {
         if (keyboardHeight > 0 || animation != null) pending = true
     }
-
+    
     private fun updateHeight(height: Int) {
         if (keyboardHeight > 0 || height > 0) pending = true
         keyboardHeight = height
@@ -96,7 +98,7 @@ internal class AuthKeyboardController(private val binding: ActivityAuthBinding) 
         sessionHeight = if (height == 0 && animation == null) 0 else maxOf(sessionHeight, height)
         applyScrollRange()
     }
-
+    
     private fun applyScrollRange() {
         // clipToPadding=false，提前预留滚动空间但不裁掉正在露出的内容。
         // 收起时保留起始范围，直到键盘落下再释放，防止系统提前把 scrollY 钳到 0。
@@ -104,20 +106,22 @@ internal class AuthKeyboardController(private val binding: ActivityAuthBinding) 
         val padding = if (animation == null) endPadding else maxOf(startPadding, endPadding)
         if (scroll.paddingBottom != padding) scroll.updatePadding(bottom = padding)
     }
-
+    
     private fun positionForm() {
         if (scroll.height == 0) return
         val target = if (keyboardHeight == 0) 0 else targetScroll()
-        val y = if (animation == null) target else (startScroll + (target - startScroll) * fraction).roundToInt()
+        val y =
+            if (animation == null) target else (startScroll + (target - startScroll) * fraction).roundToInt()
         if (scroll.scrollY != y) scroll.scrollTo(0, y)
     }
-
+    
     private fun targetScroll(): Int {
         val viewport = scroll.height - baseScrollPadding - sessionHeight
         bounds(binding.btnSubmit)
         val required = (rect.bottom + margin - viewport).coerceAtLeast(0)
         // 注册时把 Logo 停靠到顶栏，给输入法切换留出余量。展开进度与确认框一致。
-        val dock = binding.vLogoSpacer.top + binding.vLogoSpacer.height / 2f + binding.flTopBarInner.height / 2f
+        val dock =
+            binding.vLogoSpacer.top + binding.vLogoSpacer.height / 2f + binding.flTopBarInner.height / 2f
         val wanted = maxOf(required, (dock * binding.revealConfirm.progress).roundToInt())
         val focused = when {
             binding.etAccount.hasFocus() -> binding.tilAccount
@@ -128,41 +132,42 @@ internal class AuthKeyboardController(private val binding: ActivityAuthBinding) 
         bounds(focused)
         return wanted.coerceAtMost((rect.top - margin).coerceAtLeast(0))
     }
-
+    
     private fun bounds(view: View) {
         view.getDrawingRect(rect)
         binding.llAuthContent.offsetDescendantRectToMyCoords(view, rect)
     }
-
-    private val callback = object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
-        override fun onPrepare(animation: WindowInsetsAnimationCompat) {
-            if (animation.typeMask and imeType == 0) return
-            scroll.removeCallbacks(confirmHidden)
-            this@AuthKeyboardController.animation = animation
-            startScroll = scroll.scrollY
-            startPadding = scroll.paddingBottom
-            fraction = 0f
-        }
-
-        override fun onProgress(
-            insets: WindowInsetsCompat,
-            runningAnimations: MutableList<WindowInsetsAnimationCompat>,
-        ): WindowInsetsCompat {
-            val active = animation ?: return insets
-            if (active in runningAnimations) {
-                fraction = active.interpolatedFraction.coerceIn(0f, 1f)
-                positionForm()
+    
+    private val callback =
+        object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            override fun onPrepare(animation: WindowInsetsAnimationCompat) {
+                if (animation.typeMask and imeType == 0) return
+                scroll.removeCallbacks(confirmHidden)
+                this@AuthKeyboardController.animation = animation
+                startScroll = scroll.scrollY
+                startPadding = scroll.paddingBottom
+                fraction = 0f
             }
-            return insets
+            
+            override fun onProgress(
+                insets: WindowInsetsCompat,
+                runningAnimations: MutableList<WindowInsetsAnimationCompat>,
+            ): WindowInsetsCompat {
+                val active = animation ?: return insets
+                if (active in runningAnimations) {
+                    fraction = active.interpolatedFraction.coerceIn(0f, 1f)
+                    positionForm()
+                }
+                return insets
+            }
+            
+            override fun onEnd(animation: WindowInsetsAnimationCompat) {
+                if (animation !== this@AuthKeyboardController.animation) return
+                this@AuthKeyboardController.animation = null
+                if (keyboardHeight == 0) sessionHeight = 0
+                applyScrollRange()
+                pending = true
+                scroll.invalidate()
+            }
         }
-
-        override fun onEnd(animation: WindowInsetsAnimationCompat) {
-            if (animation !== this@AuthKeyboardController.animation) return
-            this@AuthKeyboardController.animation = null
-            if (keyboardHeight == 0) sessionHeight = 0
-            applyScrollRange()
-            pending = true
-            scroll.invalidate()
-        }
-    }
 }

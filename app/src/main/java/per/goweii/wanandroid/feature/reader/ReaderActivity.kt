@@ -72,9 +72,9 @@ import kotlin.coroutines.resume
  */
 class ReaderActivity :
     BaseBindingActivity<ActivityReaderBinding>(ActivityReaderBinding::inflate) {
-
+    
     private val ttsPlayback = TtsPlaybackController(this)
-
+    
     private val viewModel: ReaderViewModel by viewModels {
         ReaderViewModel.factory(
             readerRepository = appContainer.readerRepository,
@@ -82,7 +82,7 @@ class ReaderActivity :
             anchorStore = appContainer.discussionAnchorStore,
         )
     }
-
+    
     private var pageHost: WebPageHost? = null
     private var fallbackPolicy: FallbackReaderNavigationPolicy? = null
     private lateinit var assetHost: WebAssetHost
@@ -90,13 +90,13 @@ class ReaderActivity :
     private lateinit var bridge: ReaderWebBridge
     private lateinit var discussionDelegate: ReaderDiscussionDelegate
     private val themeSource = Material3WebThemeSource()
-
+    
     private var articleId: Int = -1
     private var collectId: Int = -1
     private var isFallbackBrowserMode: Boolean = false
     private var lastFallbackUrl: String? = null
     private var recoveryJob: Job? = null
-
+    
     private val motion by lazy { UiMotion(this) }
     private val scrollProgressDelegate: ReaderScrollProgressDelegate by lazy {
         ReaderScrollProgressDelegate(
@@ -105,7 +105,10 @@ class ReaderActivity :
             currentWebView = { pageHost?.webView },
             fallbackContainer = { binding.wc },
             onProgressBarUpdate = { progress, animated ->
-                binding.layoutReaderFloatBtn.pb.setProgressCompat(progress, animated && motion.enabled)
+                binding.layoutReaderFloatBtn.pb.setProgressCompat(
+                    progress,
+                    animated && motion.enabled
+                )
             },
             onReaderProgressReported = { percent ->
                 viewModel.onReadProgressChanged(percent)
@@ -116,15 +119,16 @@ class ReaderActivity :
         ReaderWebLifecycleDelegate(
             progressDelegate = scrollProgressDelegate,
             callbacks = object : ReaderWebLifecycleDelegate.Callbacks {
-                override fun hasActiveDocument(): Boolean = viewModel.uiState.value.activeDocument != null
-
+                override fun hasActiveDocument(): Boolean =
+                    viewModel.uiState.value.activeDocument != null
+                
                 override fun currentWebViewUrl(): String = pageHost?.webView?.url.orEmpty()
-
+                
                 override fun currentWebViewTitle(): String = pageHost?.webView?.title.orEmpty()
-
+                
                 override fun isBoundFallbackDocument(url: String): Boolean =
                     fallbackPolicy?.isBoundDocument(url) != false
-
+                
                 override fun onReaderPageFinished() {
                     discussionDelegate.onPageFinished(pageHost?.webView)
                     scrollProgressDelegate.syncReaderProgress(
@@ -133,83 +137,91 @@ class ReaderActivity :
                     )
                     showArticleFooter()
                 }
-
+                
                 override fun onReaderPageError(description: String) {
                     viewModel.switchToBrowserFallback(description)
                 }
-
+                
                 override fun onReaderRendererRecovered() {
                     discussionDelegate.onRendererRecovered(
                         webView = pageHost?.webView,
-                    content = viewModel.uiState.value.pageState as? ReaderPageState.Content,
-                    sessionAnchor = viewModel.currentDiscussionAnchor(),
-                    sessionProgress = viewModel.currentSessionProgressOrNull(),
-                )
+                        content = viewModel.uiState.value.pageState as? ReaderPageState.Content,
+                        sessionAnchor = viewModel.currentDiscussionAnchor(),
+                        sessionProgress = viewModel.currentSessionProgressOrNull(),
+                    )
                 }
-
+                
                 override fun onReaderWebViewReady(webView: WebView) {
                     bridge.attach(webView)
                     discussionDelegate.attachWebView(webView)
                 }
-
+                
                 override fun onReaderWebViewReleasing(webView: WebView) {
                     bridge.detach()
                     discussionDelegate.detachWebView()
                 }
-
+                
                 override fun onFallbackPageStarted() {
                     recoveryJob?.cancel()
                 }
-
+                
                 override fun onFallbackInitialPageFinished(resolvedUrl: String) {
                     fallbackPolicy?.onInitialPageFinished(resolvedUrl)
                 }
-
+                
                 override fun onFallbackTitleResolved(title: String) {
                     viewModel.onFallbackTitleResolved(title)
                 }
-
+                
                 override fun onFallbackTryRecoverJuejin(resolvedUrl: String) {
                     tryRecoverJuejin(resolvedUrl)
                 }
-
+                
                 override fun onFallbackPageFinishedFooter() {
                     showArticleFooter()
                 }
-
-                override fun onFallbackPageError(message: String, httpStatusCode: Int?, url: String) {
+                
+                override fun onFallbackPageError(
+                    message: String,
+                    httpStatusCode: Int?,
+                    url: String
+                ) {
                     viewModel.showPageError(
                         message = message,
                         httpStatusCode = httpStatusCode,
                         url = url.ifBlank { viewModel.resolvedUrl() },
                     )
                 }
-
+                
                 override fun onNavigationBlocked() {
                     ToastMaker.showShort(getString(R.string.web_navigation_blocked))
                 }
-
+                
                 override fun onRendererRecoveredToast() {
                     ToastMaker.showShort(getString(R.string.web_renderer_restarted))
                 }
-
+                
                 override fun onOpenExternalDownload(url: String) {
                     this@ReaderActivity.openBrowser(url)
                 }
             },
         )
     }
-    private val floatIconsDelegate: ReaderFloatIconsDelegate by lazy { ReaderFloatIconsDelegate(binding) }
+    private val floatIconsDelegate: ReaderFloatIconsDelegate by lazy {
+        ReaderFloatIconsDelegate(
+            binding
+        )
+    }
     private val previewDelegate: ReaderPreviewDelegate by lazy {
         ReaderPreviewDelegate(this, binding) { viewModel.resolvedTitle() }
     }
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     override fun applyInsets() {
         binding.root.applySystemBarsPadding(left = true, top = true, right = true, bottom = true)
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         val initialUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
             .ifBlank { intent.getStringExtra(EXTRA_COMPAT_URL).orEmpty() }
@@ -220,8 +232,8 @@ class ReaderActivity :
         articleId = intent.getIntExtra(EXTRA_ARTICLE_ID, -1)
         collectId = intent.getIntExtra(EXTRA_COLLECT_ID, -1)
         val initialCollected = intent.getBooleanExtra(EXTRA_COLLECTED, false) ||
-            intent.getBooleanExtra(EXTRA_COMPAT_IS_COLLECTED, false)
-
+                intent.getBooleanExtra(EXTRA_COMPAT_IS_COLLECTED, false)
+        
         viewModel.initialize(
             url = initialUrl,
             title = initialTitle,
@@ -229,26 +241,26 @@ class ReaderActivity :
             collectId = collectId,
             collected = initialCollected,
         )
-
+        
         switchCollectView(initialCollected, anim = false)
         setupFloatControls()
         setupReaderEngine()
         setupBackHandling()
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             if (binding.layoutReaderFloatBtn.cvCollect.isChecked != state.collected) {
                 switchCollectView(state.collected, anim = false)
             }
             switchReadLaterIcon(state.readLater)
-
+            
             when (val pageState = state.pageState) {
                 is ReaderPageState.Loading -> {
                     WebErrorViewBinder.hide(binding.webErrorView)
                     scrollProgressDelegate.resetForNewPage(initialLoadingProgress = 20)
                 }
-
+                
                 is ReaderPageState.Content -> {
                     WebErrorViewBinder.hide(binding.webErrorView)
                     discussionDelegate.onContentState(
@@ -266,7 +278,7 @@ class ReaderActivity :
                         },
                     )
                 }
-
+                
                 is ReaderPageState.BrowserFallback -> {
                     WebErrorViewBinder.hide(binding.webErrorView)
                     if (lastFallbackUrl != pageState.url) {
@@ -276,49 +288,53 @@ class ReaderActivity :
                         mountBrowserFallbackHost(pageState.url)
                     }
                 }
-
+                
                 is ReaderPageState.Error -> {
                     scrollProgressDelegate.resetForError()
                     renderErrorState(pageState)
                 }
             }
         }
-
+        
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
                 is ReaderUiEvent.ShowMessage -> {
                     ToastMaker.showShort(event.text)
                     switchCollectView(viewModel.uiState.value.collected, anim = false)
                 }
-
+                
                 is ReaderUiEvent.ShowMessageRes -> {
                     ToastMaker.showShort(getString(event.resId))
                 }
-
+                
                 is ReaderUiEvent.CollectFeedback -> {
                     switchCollectView(event.collected, anim = true)
                 }
             }
         }
     }
-
+    
     override fun loadData() {
-        viewModel.loadArticle(renderer = renderer, theme = themeSource.resolve(this), typography = readerTypography())
+        viewModel.loadArticle(
+            renderer = renderer,
+            theme = themeSource.resolve(this),
+            typography = readerTypography()
+        )
         attachBottomAdIfNeeded()
     }
-
+    
     private fun readerTypography() = ReaderTypography.from(
         readerFontSizeSp = DEFAULT_READER_FONT_SIZE_SP,
         systemFontScale = resources.configuration.fontScale,
     )
-
+    
     override fun onPause() {
         floatIconsDelegate.cancelAnimations()
         discussionDelegate.flushAnchor(pageHost?.webView)
         viewModel.flushReadProgress()
         super.onPause()
     }
-
+    
     override fun onDestroy() {
         scrollProgressDelegate.release()
         recoveryJob?.cancel()
@@ -329,7 +345,7 @@ class ReaderActivity :
         fallbackPolicy = null
         super.onDestroy()
     }
-
+    
     private fun setupReaderEngine() {
         assetHost = WebAssetHost(this)
         renderer = WanReaderHtmlRenderer(assetHost.assetUrl("reader/"))
@@ -338,11 +354,11 @@ class ReaderActivity :
                 override fun onCopyCode(text: String) {
                     copyCode(text)
                 }
-
+                
                 override fun onOpenCode(code: String, language: String?, title: String?) {
                     previewDelegate.openCodePreview(code, language, title)
                 }
-
+                
                 override fun onOpenImages(
                     images: List<ReaderImageItem>,
                     index: Int,
@@ -350,7 +366,7 @@ class ReaderActivity :
                 ) {
                     previewDelegate.openImagePreview(images, index, originRect)
                 }
-
+                
                 override fun onProgress(percent: Float) {
                     scrollProgressDelegate.onReaderScrollProgress(percent)
                 }
@@ -358,12 +374,17 @@ class ReaderActivity :
         )
         discussionDelegate = ReaderDiscussionDelegate(
             onRetryAnswers = { viewModel.retryDiscussion(renderer) },
-            onAnswerAnchor = { answerId, offsetPx -> viewModel.onDiscussionAnchorChanged(answerId, offsetPx) },
+            onAnswerAnchor = { answerId, offsetPx ->
+                viewModel.onDiscussionAnchorChanged(
+                    answerId,
+                    offsetPx
+                )
+            },
             onDiscussionDomApplied = { revision -> viewModel.onDiscussionDomApplied(revision) },
         )
         mountReaderPageHost()
     }
-
+    
     private fun mountReaderPageHost() {
         recoveryJob?.cancel()
         pageHost?.release()
@@ -381,7 +402,7 @@ class ReaderActivity :
             pageLifecycle = webLifecycleDelegate.readerLifecycle,
         ).also { it.attachTo(this) }
     }
-
+    
     /** 正文提取失败时无缝切至原网页浏览器内核；用户点击其他文章链接时交给 [WebActivity] 防止身份错位。 */
     private fun mountBrowserFallbackHost(url: String) {
         if (isFinishing || isDestroyed) return
@@ -408,15 +429,23 @@ class ReaderActivity :
             it.loadUrl(url)
         }
     }
-
+    
     private fun tryRecoverJuejin(url: String) {
-        val fallback = viewModel.uiState.value.pageState as? ReaderPageState.BrowserFallback ?: return
-        if (!fallback.allowArticleRecovery || !JuejinPageRecovery.samePost(fallback.url, url)) return
+        val fallback =
+            viewModel.uiState.value.pageState as? ReaderPageState.BrowserFallback ?: return
+        if (!fallback.allowArticleRecovery || !JuejinPageRecovery.samePost(
+                fallback.url,
+                url
+            )
+        ) return
         val web = pageHost?.webView ?: return
         if (recoveryJob?.isActive == true) return
         fun isCurrentPage() = !isFinishing && !isDestroyed && isFallbackBrowserMode &&
-            pageHost?.webView === web && JuejinPageRecovery.samePost(fallback.url, web.url.orEmpty())
-
+                pageHost?.webView === web && JuejinPageRecovery.samePost(
+            fallback.url,
+            web.url.orEmpty()
+        )
+        
         recoveryJob = lifecycleScope.launch {
             try {
                 val article = JuejinPageRecovery.recover(fallback.url, url) { script ->
@@ -429,7 +458,11 @@ class ReaderActivity :
                 } ?: return@launch
                 if (!isCurrentPage()) return@launch
                 viewModel.restoreJuejinArticle(
-                    fallback, article, renderer, themeSource.resolve(this@ReaderActivity), readerTypography(),
+                    fallback,
+                    article,
+                    renderer,
+                    themeSource.resolve(this@ReaderActivity),
+                    readerTypography(),
                 )
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -438,7 +471,7 @@ class ReaderActivity :
             }
         }
     }
-
+    
     private fun setupFloatControls() {
         floatIconsDelegate.bindControls(
             object : ReaderFloatIconsDelegate.Callbacks {
@@ -450,7 +483,10 @@ class ReaderActivity :
                 override fun onCollectChecked(checked: Boolean) {
                     if (checked) viewModel.collectArticle() else viewModel.uncollectArticle()
                 }
-                override fun onCollectBlocked() = switchCollectView(viewModel.uiState.value.collected, anim = false)
+                
+                override fun onCollectBlocked() =
+                    switchCollectView(viewModel.uiState.value.collected, anim = false)
+                
                 override fun onDoubleTapCollect() {
                     changeRevealLayoutCenterXY(
                         binding.layoutReaderFloatBtn.rl.width * 0.5f,
@@ -461,6 +497,7 @@ class ReaderActivity :
             },
         )
     }
+    
     private fun setupBackHandling() {
         onBackPressedDispatcher.addCallback(
             this,
@@ -485,7 +522,7 @@ class ReaderActivity :
             },
         )
     }
-
+    
     private fun openOriginalPage() {
         val url = viewModel.resolvedUrl()
         if (url.isBlank()) return
@@ -499,7 +536,7 @@ class ReaderActivity :
             fromReader = true,
         )
     }
-
+    
     private fun shareQrcode() {
         val currentDoc = viewModel.uiState.value.activeDocument
         if (currentDoc != null) {
@@ -535,7 +572,7 @@ class ReaderActivity :
             ArticleShareDialog.show(this, covers, title, desc, url)
         }
     }
-
+    
     private fun startListen() {
         val content = viewModel.uiState.value.pageState as? ReaderPageState.Content
         if (content != null) {
@@ -559,13 +596,14 @@ class ReaderActivity :
             val source = TtsSource(
                 url = webView.url?.takeIf { it.isNotBlank() } ?: fallbackUrl,
                 cover = null,
-                title = webView.title?.takeIf { it.isNotBlank() } ?: fallbackTitle.takeIf { it.isNotBlank() },
+                title = webView.title?.takeIf { it.isNotBlank() }
+                    ?: fallbackTitle.takeIf { it.isNotBlank() },
                 html = html,
             )
             playOrQueueTts(source)
         }
     }
-
+    
     private fun playOrQueueTts(source: TtsSource) {
         ttsPlayback.playOrQueue(
             source.copy(
@@ -576,12 +614,12 @@ class ReaderActivity :
             ),
         )
     }
-
+    
     private fun handleReaderLink(url: String) {
         if (ContentUtils.isHttpOrHttps(url)) {
             val activeDoc = viewModel.uiState.value.activeDocument
             val isCurrentArticle = UrlIdentity.isSameLogicalUrl(url, viewModel.resolvedUrl()) ||
-                (activeDoc != null && UrlIdentity.isSameLogicalUrl(url, activeDoc.finalUrl))
+                    (activeDoc != null && UrlIdentity.isSameLogicalUrl(url, activeDoc.finalUrl))
             if (isCurrentArticle) {
                 openOriginalPage()
             } else {
@@ -604,7 +642,7 @@ class ReaderActivity :
             }
         }
     }
-
+    
     private fun renderErrorState(error: ReaderPageState.Error) {
         val targetUrl = error.url.ifBlank { viewModel.resolvedUrl() }
         WebErrorViewBinder.show(
@@ -626,12 +664,12 @@ class ReaderActivity :
             },
         )
     }
-
+    
     private fun copyCode(text: String) {
         copyText(text)
         ToastMaker.showShort(getString(R.string.reader_code_copied))
     }
-
+    
     private fun showArticleFooter() {
         RecommendLoader.getInstance().getRecommend { recommend ->
             recommend?.articleFooter?.let { articleFooter ->
@@ -648,7 +686,7 @@ class ReaderActivity :
             }
         }
     }
-
+    
     private fun attachBottomAdIfNeeded() {
         if (!appContainer.activationManager.isCurrentUserActivated()) {
             binding.flAdContainer.isVisible = false
@@ -667,12 +705,12 @@ class ReaderActivity :
             }
         }
     }
-
+    
     private fun changeRevealLayoutCenterXY(x: Float, y: Float) {
         binding.layoutReaderFloatBtn.rl.setCenter(x, y)
         binding.layoutReaderFloatBtn.cvCollect.setCenter(x, y)
     }
-
+    
     private fun switchCollectView(collected: Boolean, anim: Boolean = true) {
         binding.layoutReaderFloatBtn.rl.setChecked(collected, anim && motion.enabled)
         binding.layoutReaderFloatBtn.cvCollect.setChecked(collected, anim && motion.enabled)
@@ -680,7 +718,7 @@ class ReaderActivity :
             if (collected) R.string.reader_float_collected else R.string.reader_float_collect,
         )
     }
-
+    
     private fun switchReadLaterIcon(readLater: Boolean) {
         val iconView = binding.layoutReaderFloatBtn.aivReadLater
         val tintAttr = if (readLater) {
@@ -690,7 +728,7 @@ class ReaderActivity :
         }
         iconView.imageTintList = ColorStateList.valueOf(iconView.themeColor(tintAttr))
     }
-
+    
     companion object {
         private const val EXTRA_URL = "url"
         private const val EXTRA_TITLE = "title"
@@ -699,20 +737,20 @@ class ReaderActivity :
         private const val EXTRA_COLLECTED = "collected"
         private const val EXTRA_USER_NAME = "user_name"
         private const val EXTRA_USER_ID = "user_id"
-
+        
         private const val EXTRA_COMPAT_URL = "extra_reader_url"
         private const val EXTRA_COMPAT_TITLE = "extra_reader_title"
         private const val EXTRA_COMPAT_IS_COLLECTED = "extra_reader_is_collected"
-
+        
         private const val DEFAULT_READER_FONT_SIZE_SP = 16
-
+        
         private const val JS_EXTRACT_HTML =
             "(function(){return document.documentElement?document.documentElement.outerHTML:'';})()"
         private const val JS_EXTRACT_SHARE_INFO =
             "(function(){var t=document.title||'';var d='';var m=document.querySelector('meta[name=description],meta[property=\"og:description\"]');if(m&&m.content)d=m.content;var cs=[];var imgs=document.images||[];for(var i=0;i<imgs.length&&cs.length<6;i++){var s=imgs[i].currentSrc||imgs[i].src;if(s&&s.indexOf('http')===0&&cs.indexOf(s)<0)cs.push(s);}return JSON.stringify({title:t,desc:d,covers:cs});})()"
-
+        
         private val ALLOWED_EXTERNAL_SCHEMES = setOf("mailto", "tel", "sms", "geo", "market")
-
+        
         @JvmStatic
         fun start(
             context: Context,
@@ -736,7 +774,7 @@ class ReaderActivity :
                 },
             )
         }
-
+        
         fun createIntent(
             context: Context,
             url: String,

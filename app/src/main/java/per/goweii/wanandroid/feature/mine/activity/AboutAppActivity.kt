@@ -39,9 +39,9 @@ import per.goweii.wanandroid.ui.toast.ToastMaker
  */
 class AboutAppActivity :
     BaseBindingActivity<ActivityAboutAppBinding>(ActivityAboutAppBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel by viewModels<AboutAppViewModel> {
         viewModelFactory {
             AboutAppViewModel(
@@ -50,21 +50,21 @@ class AboutAppActivity :
             )
         }
     }
-
+    
     private var loadingDialog: LoadingDialog? = null
-
+    
     @SuppressLint("SetTextI18n")
     override fun initView(savedInstanceState: Bundle?) {
         EdgeToEdgeUtils.applyContentInsets(binding.nsv)
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.btnShare.setOnClickListener { viewModel.checkUpdate(UpdateCheckTrigger.SHARE) }
-
+        
         binding.tvAppName.text = AppManager.appName
         binding.tvVersionName.text = getString(
             R.string.about_version_badge_fmt,
             AppManager.versionName,
         )
-
+        
         binding.llDeveloper.setOnClickListener { AboutAuthorActivity.start(this) }
         binding.llGithub.setOnClickListener {
             UrlOpener.with("https://github.com/goweii/WanAndroid")
@@ -79,7 +79,7 @@ class AboutAppActivity :
                 .open(this)
         }
         binding.llLicense.setOnClickListener { OpenSourceActivity.start(this) }
-
+        
         binding.llUpdate.setOnClickListener { viewModel.checkUpdate(UpdateCheckTrigger.NOTICE) }
         binding.llBeta.setOnClickListener {
             TipDialog.with(this)
@@ -96,10 +96,10 @@ class AboutAppActivity :
                 .forceWeb()
                 .open(this)
         }
-
+        
         viewModel.checkUpdate(UpdateCheckTrigger.REFRESH)
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             if (state.isChecking) {
@@ -113,27 +113,34 @@ class AboutAppActivity :
                     binding.tvUpdate.setTextColor(themeColor(androidx.appcompat.R.attr.colorError))
                     binding.tvUpdate.setText(R.string.update_check_failed)
                 }
+                
                 UpdateStatus.Latest -> {
                     binding.tvUpdate.setTextColor(
                         themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant),
                     )
                     binding.tvUpdate.setText(R.string.this_is_the_latest_version)
                 }
-
+                
                 is UpdateStatus.StableAvailable -> {
                     binding.tvUpdate.setTextColor(
                         themeColor(androidx.appcompat.R.attr.colorPrimary),
                     )
                     binding.tvUpdate.text =
-                        getString(R.string.discover_the_new_version_tips, status.version.versionName)
+                        getString(
+                            R.string.discover_the_new_version_tips,
+                            status.version.versionName
+                        )
                 }
-
+                
                 is UpdateStatus.BetaAvailable -> {
                     binding.tvUpdate.setTextColor(
                         themeColor(com.google.android.material.R.attr.colorTertiary),
                     )
                     binding.tvUpdate.text =
-                        getString(R.string.discover_the_closed_beta_version_tips, status.version.versionName)
+                        getString(
+                            R.string.discover_the_closed_beta_version_tips,
+                            status.version.versionName
+                        )
                 }
             }
         }
@@ -146,19 +153,19 @@ class AboutAppActivity :
             }
         }
     }
-
+    
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             binding.lav.randomBlink()
         }
     }
-
+    
     override fun onDestroy() {
         dismissLoadingDialog()
         super.onDestroy()
     }
-
+    
     private fun showUpdateDialog(data: AppVersionDto, isBeta: Boolean) {
         val force = UpdateStore.getInstance().shouldForceUpdate(
             data.forceUpdate,
@@ -180,7 +187,7 @@ class AboutAppActivity :
                 override fun onDownload(url: String, urlBackup: String, isForce: Boolean) {
                     download(url, urlBackup, isForce)
                 }
-
+                
                 override fun onIgnore(versionName: String, versionCode: Int) {
                     if (isBeta) {
                         UpdateStore.getInstance().ignoreBeta(versionName, versionCode)
@@ -191,17 +198,17 @@ class AboutAppActivity :
             })
             .show()
     }
-
+    
     private fun download(url: String, urlBackup: String, isForce: Boolean) {
         PermissionHelper.requestStorage(this, object : PermissionHelper.PermissionCallback {
             override fun onGranted() {
                 DownloadDialog.with(this@AboutAppActivity, isForce, url, urlBackup, null)
             }
-
+            
             override fun onDenied() = Unit
         })
     }
-
+    
     @SuppressLint("DefaultLocale")
     private fun showShareDialog(data: AppVersionDto) {
         CardShareDialog.show(this, R.layout.layout_app_qrcode_share) { view ->
@@ -209,7 +216,8 @@ class AboutAppActivity :
             val tvVersion = view.findViewById<TextView>(R.id.layout_app_qrcode_share_tv_version)
             val ivQrcode = view.findViewById<ImageView>(R.id.layout_app_qrcode_share_iv_qrcode)
             tvName.text = AppManager.appName
-            tvVersion.text = getString(R.string.app_version_name_code, data.versionName, data.versionCode)
+            tvVersion.text =
+                getString(R.string.app_version_name_code, data.versionName, data.versionCode)
             CodeEncoder(ZXingEncodeQRCodeProcessor()).encode(
                 data.downloadUrl,
                 { bitmap -> ivQrcode.setImageBitmap(bitmap) },
@@ -217,19 +225,19 @@ class AboutAppActivity :
             )
         }
     }
-
+    
     private fun showLoadingDialog() {
         if (loadingDialog == null) {
             loadingDialog = LoadingDialog.with(this)
         }
         loadingDialog?.show()
     }
-
+    
     private fun dismissLoadingDialog() {
         loadingDialog?.clear()
         loadingDialog = null
     }
-
+    
     companion object {
         @JvmStatic
         fun start(context: Context) {

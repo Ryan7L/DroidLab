@@ -24,10 +24,10 @@ private object QuestionCollectPayload
 private object QuestionDiffCallback : DiffUtil.ItemCallback<ArticleModel>() {
     override fun areItemsTheSame(oldItem: ArticleModel, newItem: ArticleModel): Boolean =
         oldItem.id == newItem.id
-
+    
     override fun areContentsTheSame(oldItem: ArticleModel, newItem: ArticleModel): Boolean =
         oldItem == newItem
-
+    
     override fun getChangePayload(oldItem: ArticleModel, newItem: ArticleModel): Any? =
         ArticleCollectPayloadHelper.collectChangePayload(oldItem, newItem, QuestionCollectPayload)
 }
@@ -38,15 +38,15 @@ private object QuestionDiffCallback : DiffUtil.ItemCallback<ArticleModel>() {
 class QuestionAdapter(
     private val onCollect: (ArticleModel, Boolean) -> Unit,
 ) : BaseQuickAdapter<ArticleModel, ViewBindingViewHolder<ItemQuestionBinding>>(QuestionDiffCallback) {
-
+    
     private val collectHelper = ArticleCollectPayloadHelper(QuestionCollectPayload)
-
+    
     fun restoreCollection(articleId: Int) {
         collectHelper.positionsOf(items, articleId).forEach { index ->
             notifyItemChanged(index, collectHelper.payload)
         }
     }
-
+    
     fun submitArticles(articles: List<ArticleModel>, collecting: Map<Int, Boolean>) {
         submitList(articles) {
             collectHelper.diffPendingPositions(items, collecting).forEach { index ->
@@ -54,7 +54,7 @@ class QuestionAdapter(
             }
         }
     }
-
+    
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
@@ -63,7 +63,7 @@ class QuestionAdapter(
         ViewBindingViewHolder(
             ItemQuestionBinding.inflate(LayoutInflater.from(parent.context), parent, false),
         )
-
+    
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<ItemQuestionBinding>,
         position: Int,
@@ -77,7 +77,7 @@ class QuestionAdapter(
         }
         super.onBindViewHolder(holder, position, item, payloads)
     }
-
+    
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<ItemQuestionBinding>,
         position: Int,
@@ -86,7 +86,7 @@ class QuestionAdapter(
         item ?: return
         val b = holder.binding
         val ctx = b.root.context
-
+        
         val author = item.author?.takeIf(String::isNotBlank) ?: ctx.getString(R.string.qa_title)
         b.tvAuthor.text = author
         b.llAuthor.setOnClickListener(
@@ -97,43 +97,43 @@ class QuestionAdapter(
             },
         )
         b.llAuthor.isClickable = item.userId > 0
-
+        
         b.tvTime.text = item.publishDate.orEmpty()
         b.tvTitle.text = formatQuestionTitle(item.title)
-
+        
         val summary = item.desc.orEmpty().replace(WHITESPACE_REGEX, " ").trim()
         b.tvDesc.isVisible = summary.isNotEmpty()
         if (summary.isNotEmpty()) {
             b.tvDesc.text = summary
         }
-
+        
         bindBadges(b, item)
         bindCollectState(b, item)
         bindOpenDetail(b, item)
     }
-
+    
     private fun bindOpenDetail(b: ItemQuestionBinding, item: ArticleModel) {
         val openDetail = { UrlOpener.with(item).open(b.root.context) }
         b.cardQuestion.setOnClickListener { openDetail() }
         b.tvViewAnswers.setOnClickListener { openDetail() }
     }
-
+    
     private fun bindBadges(b: ItemQuestionBinding, item: ArticleModel) {
         val ctx = b.root.context
         val tags = item.tags.filter { it.name.isNotBlank() }
-
+        
         val accentTag: TagModel?
         val accentText: String?
         val secondaryTag: TagModel?
         val secondaryText: String?
-
+        
         if (item.isFresh) {
             accentTag = null
             accentText = ctx.getString(R.string.qa_badge_fresh)
             secondaryTag = tags.firstOrNull()
             secondaryText = secondaryTag?.name
                 ?: item.chapterName?.takeIf(String::isNotBlank)
-                ?: item.superChapterName?.takeIf(String::isNotBlank)
+                        ?: item.superChapterName?.takeIf(String::isNotBlank)
         } else {
             val firstTag = tags.firstOrNull()
             accentTag = firstTag
@@ -141,13 +141,13 @@ class QuestionAdapter(
             secondaryTag = tags.getOrNull(1)
             secondaryText = secondaryTag?.name
                 ?: item.chapterName?.takeIf { it.isNotBlank() && it != accentText }
-                ?: item.superChapterName?.takeIf { it.isNotBlank() && it != accentText }
+                        ?: item.superChapterName?.takeIf { it.isNotBlank() && it != accentText }
         }
-
+        
         bindTagChip(b.tvBadgeAccent, accentText, accentTag)
         bindTagChip(b.tvBadgeTag, secondaryText, secondaryTag)
     }
-
+    
     private fun bindTagChip(chip: TextView, text: String?, tag: TagModel?) {
         val visible = !text.isNullOrBlank()
         chip.isVisible = visible
@@ -158,7 +158,7 @@ class QuestionAdapter(
         }
         chip.text = text
         val canOpenTag = tag != null &&
-            KnowledgeArticleActivity.parseChapterIdFromTagUrl(tag.url) > 0
+                KnowledgeArticleActivity.parseChapterIdFromTagUrl(tag.url) > 0
         chip.setOnClickListener(
             if (canOpenTag) {
                 { KnowledgeArticleActivity.start(chip.context, tag) }
@@ -168,8 +168,12 @@ class QuestionAdapter(
         )
         chip.isClickable = canOpenTag
     }
-
-    private fun bindCollectState(b: ItemQuestionBinding, item: ArticleModel, animate: Boolean = false) {
+    
+    private fun bindCollectState(
+        b: ItemQuestionBinding,
+        item: ArticleModel,
+        animate: Boolean = false
+    ) {
         val pendingTarget = collectHelper.pendingTarget(item.id)
         b.btnCollect.renderArticleCollect(item.isCollect, pendingTarget, animate)
         b.btnCollect.setOnClickListener { v ->
@@ -177,7 +181,7 @@ class QuestionAdapter(
             onCollect(item, !item.isCollect)
         }
     }
-
+    
     private fun formatQuestionTitle(rawTitle: String): String {
         val trimmed = rawTitle.trim()
         if (!trimmed.startsWith(DAILY_QA_PREFIX)) return trimmed
@@ -185,7 +189,7 @@ class QuestionAdapter(
             .trimStart(' ', '\u00A0', '|', '｜', '：', ':', '-', '—', '·')
             .ifBlank { trimmed }
     }
-
+    
     private companion object {
         const val DAILY_QA_PREFIX = "每日一问"
         val WHITESPACE_REGEX = Regex("\\s+")

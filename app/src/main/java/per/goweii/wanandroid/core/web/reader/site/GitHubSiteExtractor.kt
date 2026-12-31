@@ -18,10 +18,10 @@ class GitHubSiteExtractor : SiteExtractor {
     override val version: Int = 1
     override val siteId: String = "github"
     override val priority: Int = 90
-
+    
     override fun matches(url: String): Boolean =
         ContentUtils.hostMatches(ContentUtils.hostOf(url), "github.com")
-
+    
     override fun extract(page: FetchedPage): ExtractedArticle? {
         val document = ExtractorSupport.parse(page.html, page.finalUrl)
         val content = ExtractorSupport.content(
@@ -31,7 +31,7 @@ class GitHubSiteExtractor : SiteExtractor {
             ".comment-body.markdown-body",
             ".markdown-body",
         ) ?: return null
-
+        
         ExtractorSupport.clean(
             content,
             "a.anchor",
@@ -41,19 +41,19 @@ class GitHubSiteExtractor : SiteExtractor {
             ".snippet-clipboard-content button",
             ".markdown-heading a[aria-label^='Permalink']",
         )
-
+        
         val title = ExtractorSupport.title(
             document,
             "bdi.js-issue-title",
             "strong[itemprop='name'] a",
             "h1",
         ).removePrefix("GitHub - ").trim()
-
+        
         val description = document.selectFirst("p.f4.my-3")
             ?.text()
             ?.trim()
             ?.takeIf { it.isNotEmpty() && !content.text().contains(it) }
-
+        
         val finalHtml = buildString {
             if (!description.isNullOrEmpty()) {
                 append("<blockquote><p>")
@@ -62,7 +62,7 @@ class GitHubSiteExtractor : SiteExtractor {
             }
             append(content.html())
         }
-
+        
         if (title.isBlank() || content.text().isBlank()) return null
         return ExtractedArticle(
             title = title,

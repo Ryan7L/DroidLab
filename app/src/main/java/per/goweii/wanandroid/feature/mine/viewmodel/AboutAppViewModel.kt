@@ -45,13 +45,13 @@ class AboutAppViewModel(
     private val developerConfigRepository: DeveloperConfigRepository,
     private val isNewerVersion: (versionCode: Int, versionName: String) -> Boolean,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(AboutAppUiState())
     val uiState: StateFlow<AboutAppUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<AboutAppUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<AboutAppUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     fun checkUpdate(trigger: UpdateCheckTrigger) {
         if (_uiState.value.isChecking) return
         launchSafely {
@@ -62,13 +62,19 @@ class AboutAppViewModel(
                         val stable = stableResult.data
                         val hasStableUpdate = isNewerVersion(stable.versionCode, stable.versionName)
                         if (hasStableUpdate) {
-                            _uiState.update { it.copy(updateStatus = UpdateStatus.StableAvailable(stable)) }
+                            _uiState.update {
+                                it.copy(
+                                    updateStatus = UpdateStatus.StableAvailable(
+                                        stable
+                                    )
+                                )
+                            }
                             when (trigger) {
                                 UpdateCheckTrigger.REFRESH -> Unit
                                 UpdateCheckTrigger.NOTICE -> _uiEvents.trySend(
                                     AboutAppUiEvent.ShowUpdateDialog(stable, isBeta = false)
                                 )
-
+                                
                                 UpdateCheckTrigger.SHARE -> _uiEvents.trySend(
                                     AboutAppUiEvent.ShowShareDialog(stable)
                                 )
@@ -79,7 +85,7 @@ class AboutAppViewModel(
                             checkBetaUpdate(trigger)
                         }
                     }
-
+                    
                     is AppResult.Error -> onCheckFailed(trigger, stableResult)
                 }
             } finally {
@@ -87,7 +93,7 @@ class AboutAppViewModel(
             }
         }
     }
-
+    
     private suspend fun checkBetaUpdate(trigger: UpdateCheckTrigger) {
         when (val betaResult = developerConfigRepository.getBetaAppVersion()) {
             is AppResult.Success -> {
@@ -104,11 +110,11 @@ class AboutAppViewModel(
                     }
                 }
             }
-
+            
             is AppResult.Error -> onCheckFailed(trigger, betaResult)
         }
     }
-
+    
     private fun onCheckFailed(trigger: UpdateCheckTrigger, error: AppResult.Error) {
         if (trigger != UpdateCheckTrigger.SHARE) {
             _uiState.update { it.copy(updateStatus = UpdateStatus.Failed) }

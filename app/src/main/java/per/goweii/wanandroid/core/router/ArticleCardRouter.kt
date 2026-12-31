@@ -16,11 +16,11 @@ object ArticleCardRouter {
     fun openArticle(context: Context, article: ArticleModel) {
         UrlOpener.with(article).open(context)
     }
-
+    
     fun openAuthor(context: Context, article: ArticleModel) {
         UserPageActivity.start(context, article.userId)
     }
-
+    
     fun openCategory(context: Context, article: ArticleModel) {
         KnowledgeArticleActivity.start(
             context,
@@ -29,7 +29,7 @@ object ArticleCardRouter {
             article.chapterId,
         )
     }
-
+    
     fun openTag(context: Context, tag: TagModel) {
         KnowledgeArticleActivity.startTag(context, tag.url)
     }

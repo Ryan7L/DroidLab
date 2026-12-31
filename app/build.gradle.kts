@@ -23,8 +23,6 @@ android {
     lint {
         disable += "NullSafeMutableLiveData"
     }
-
-    resourcePrefix = ""
 }
 
 dependencies {

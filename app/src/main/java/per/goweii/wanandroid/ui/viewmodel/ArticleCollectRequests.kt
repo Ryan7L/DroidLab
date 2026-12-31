@@ -15,7 +15,7 @@ internal class ArticleCollectRequests(
 ) {
     private val jobs = mutableMapOf<Int, Job>()
     private var pending = emptyMap<Int, Boolean>()
-
+    
     @MainThread
     suspend fun submit(id: Int, target: Boolean): AppResult<Unit>? {
         if (id in jobs) return null
@@ -25,7 +25,8 @@ internal class ArticleCollectRequests(
         try {
             pending = pending + (id to target)
             onPendingChanged(pending)
-            val result = if (target) repository.collectArticle(id) else repository.uncollectArticle(id)
+            val result =
+                if (target) repository.collectArticle(id) else repository.uncollectArticle(id)
             job.ensureActive()
             return result
         } finally {
@@ -36,7 +37,7 @@ internal class ArticleCollectRequests(
             }
         }
     }
-
+    
     /** 调用方同时重置页面状态中的 collecting，避免切号时发送中间状态。 */
     @MainThread
     fun cancelAll() {

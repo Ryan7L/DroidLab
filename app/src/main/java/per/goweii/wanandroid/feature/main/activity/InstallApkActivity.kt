@@ -16,12 +16,12 @@ import java.io.File
  * APK 安装中转页（负责请求未知来源安装权限并处理非默认桌面图标的还原保护）。
  */
 class InstallApkActivity : BaseActivity() {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private var apkFile: File? = null
     private var hasRequestedInstall: Boolean = false
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         val apkPath = intent.getStringExtra(EXTRA_APK_PATH)
         if (apkPath.isNullOrEmpty()) {
@@ -35,7 +35,7 @@ class InstallApkActivity : BaseActivity() {
         }
         apkFile = file
     }
-
+    
     override fun onResume() {
         super.onResume()
         val file = apkFile
@@ -58,17 +58,17 @@ class InstallApkActivity : BaseActivity() {
                     finish()
                 }
             }
-
+            
             override fun onDenied() {
                 LauncherIconManager.installationPending = false
                 finish()
             }
         })
     }
-
+    
     companion object {
         private const val EXTRA_APK_PATH = "apk_path"
-
+        
         @JvmStatic
         fun start(context: Context, apk: File) {
             val intent = Intent(context, InstallApkActivity::class.java).apply {

@@ -33,17 +33,17 @@ import per.goweii.wanandroid.ui.widget.MotionActionButton
  */
 class ShareArticleActivity :
     BaseBindingActivity<ActivityShareArticleBinding>(ActivityShareArticleBinding::inflate) {
-
+    
     private val viewModel by viewModels<ShareArticleViewModel> {
         viewModelFactory { ShareArticleViewModel(appContainer.articleRepository) }
     }
-
+    
     private var webPageHost: WebPageHost? = null
-
+    
     override fun applyInsets() {
         EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.tvOpen.setOnClickListener {
@@ -75,7 +75,7 @@ class ShareArticleActivity :
             binding.etLink.hideSoftInput()
             viewModel.shareArticle(title, link)
         }
-
+        
         val link = intent.getStringExtra("link").orEmpty()
         if (link.isNotEmpty()) {
             binding.etLink.setText(link)
@@ -92,7 +92,7 @@ class ShareArticleActivity :
             ?: "DroidLab"
         binding.tvPreviewMeta.text = getString(R.string.share_preview_meta_fmt, sharerName)
         updatePreviewTitle(binding.etTitle.text?.toString().orEmpty())
-
+        
         binding.etTitle.doAfterTextChanged { s ->
             val text = s?.toString().orEmpty()
             if (text.isNotEmpty()) binding.tilTitle.error = null
@@ -104,7 +104,7 @@ class ShareArticleActivity :
             refreshTitle(text)
         }
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             if (state.isSubmitting) {
@@ -116,20 +116,24 @@ class ShareArticleActivity :
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
                 ShareArticleUiEvent.ShareSuccess -> {
-                    binding.tvShare.show(MotionActionButton.State.SUCCESS, getString(R.string.complete))
+                    binding.tvShare.show(
+                        MotionActionButton.State.SUCCESS,
+                        getString(R.string.complete)
+                    )
                     finish()
                 }
+                
                 is ShareArticleUiEvent.ShareFailed -> ToastMaker.showShort(event.message)
             }
         }
     }
-
+    
     override fun onDestroy() {
         webPageHost?.release()
         webPageHost = null
         super.onDestroy()
     }
-
+    
     private fun isCorrectUrl(url: String?): Boolean {
         if (url.isNullOrBlank()) return false
         val uri = runCatching { url.trim().toUri() }.getOrNull() ?: return false
@@ -137,7 +141,7 @@ class ShareArticleActivity :
         if (scheme != "https" && scheme != "http") return false
         return !uri.host.isNullOrBlank()
     }
-
+    
     private fun refreshTitle(url: String?) {
         AppLogger.i("refreshTitle=$url", TAG)
         webPageHost?.stopLoading()
@@ -165,7 +169,7 @@ class ShareArticleActivity :
         }
         host.loadUrl(targetUrl)
     }
-
+    
     private fun resetTitle(title: String) {
         if (isFinishing || isDestroyed) return
         if (binding.etTitle.text?.toString() == title) return
@@ -173,7 +177,7 @@ class ShareArticleActivity :
         binding.etTitle.setSelection(title.length)
         updatePreviewTitle(title)
     }
-
+    
     private fun updatePreviewTitle(rawTitle: String) {
         val trimmed = rawTitle.trim()
         if (trimmed.isEmpty()) {
@@ -184,20 +188,20 @@ class ShareArticleActivity :
             binding.tvPreviewTitle.alpha = 1f
         }
     }
-
+    
     companion object {
         private val TAG = ShareArticleActivity::class.java.simpleName
-
+        
         @JvmStatic
         fun start(context: Context) {
             start(context, "", "")
         }
-
+        
         @JvmStatic
         fun start(context: Context, link: String) {
             start(context, "", link)
         }
-
+        
         @JvmStatic
         fun start(context: Context, title: String, link: String) {
             if (!LoginGate.requireLogin(context)) return

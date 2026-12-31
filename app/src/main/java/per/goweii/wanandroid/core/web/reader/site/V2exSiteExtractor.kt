@@ -16,15 +16,15 @@ class V2exSiteExtractor : SiteExtractor {
     override val version: Int = 1
     override val siteId: String = "v2ex"
     override val priority: Int = 90
-
+    
     override fun matches(url: String): Boolean =
         ContentUtils.hostMatches(ContentUtils.hostOf(url), "v2ex.com")
-
+    
     override fun extract(page: FetchedPage): ExtractedArticle? {
         val document = ExtractorSupport.parse(page.html, page.finalUrl)
         val title = ExtractorSupport.title(document, ".header h1", "h1")
         if (title.isBlank()) return null
-
+        
         val topicContent = ExtractorSupport.content(
             document,
             ".topic_content",
@@ -35,14 +35,14 @@ class V2exSiteExtractor : SiteExtractor {
             val body = subtle.selectFirst(".topic_content")?.clone() ?: return@mapNotNull null
             label to body
         }
-
+        
         val topReplies = document.select(".cell[id^=r_]").take(MAX_REPLIES).mapNotNull { cell ->
             val replyAuthor = cell.selectFirst("strong a.dark")?.text()?.trim().orEmpty()
             val replyBody = cell.selectFirst(".reply_content")?.clone() ?: return@mapNotNull null
             if (replyBody.text().isBlank()) return@mapNotNull null
             replyAuthor to replyBody
         }
-
+        
         val combinedHtml = buildString {
             if (topicContent != null && topicContent.text().isNotBlank()) {
                 append(topicContent.html())
@@ -71,13 +71,13 @@ class V2exSiteExtractor : SiteExtractor {
                 }
             }
         }
-
+        
         if (combinedHtml.isBlank()) return null
         val publishedAt = document.selectFirst(".header small.gray span[title]")
             ?.attr("title")
             ?.let { ContentUtils.extractDateText(it) ?: it }
             ?: ExtractorSupport.publishedAt(document, ".header small.gray")
-
+        
         return ExtractedArticle(
             title = title,
             contentHtml = combinedHtml,
@@ -85,7 +85,7 @@ class V2exSiteExtractor : SiteExtractor {
             publishedAt = publishedAt,
         )
     }
-
+    
     private companion object {
         const val MAX_REPLIES = 8
     }

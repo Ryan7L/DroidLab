@@ -16,7 +16,7 @@ import per.goweii.wanandroid.feature.main.activity.CrashActivity
  * 在主进程与辅助进程均安全执行，确保所有进程都能输出日志与捕获异常。
  */
 class LoggerInitializer : Initializer<Unit> {
-
+    
     override fun create(context: Context) {
         val appContext = context.applicationContext
         (appContext as? Application)?.let { application ->
@@ -33,9 +33,9 @@ class LoggerInitializer : Initializer<Unit> {
             "LoggerInitializer completed (process=$processName, pid=${ProcessManager.PID})"
         }
     }
-
+    
     override fun dependencies(): List<Class<out Initializer<*>>> = emptyList()
-
+    
     private companion object {
         const val TAG = "LoggerInitializer"
     }

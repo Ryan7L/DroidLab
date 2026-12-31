@@ -18,17 +18,17 @@ class WanAndroidSiteExtractor : SiteExtractor {
     override val version: Int = 1
     override val siteId: String = "wanandroid"
     override val priority: Int = 100
-
+    
     override val qualityConfig: ReaderQualityConfig = ReaderQualityConfig(
         // 空周刊页面可能只有“本周技术文章”和投递入口等模板内容（约 20 字）。
         minTextLength = 20,
         maxLinkDensity = 0.9f,
     )
-
+    
     override fun matches(url: String): Boolean =
         ContentUtils.hostMatches(ContentUtils.hostOf(url), "wanandroid.com") &&
-            url.contains("/blog/show/")
-
+                url.contains("/blog/show/")
+    
     override fun extract(page: FetchedPage): ExtractedArticle? {
         val document = ExtractorSupport.parse(page.html, page.finalUrl)
         val content = ExtractorSupport.content(document, "#show")
@@ -44,7 +44,7 @@ class WanAndroidSiteExtractor : SiteExtractor {
             }
             ?: return null
         if (content.text().isBlank()) return null
-
+        
         return ExtractedArticle(
             title = ExtractorSupport.title(document, ".blog_title", "h1.blog_title", "h1"),
             contentHtml = content.html(),

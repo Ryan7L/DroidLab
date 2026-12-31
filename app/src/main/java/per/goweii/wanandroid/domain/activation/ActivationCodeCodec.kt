@@ -11,10 +11,10 @@ import javax.crypto.spec.SecretKeySpec
  * [verify] 重新计算后进行常量时间比对，无需服务端维护映射表。
  */
 interface ActivationCodeCodec {
-
+    
     /** 根据用户 ID 生成激活码；[userId] 为空时返回空串。 */
     fun generate(userId: String): String
-
+    
     /**
      * 校验 [code] 是否为 [userId] 对应的合法激活码。
      *
@@ -32,11 +32,11 @@ interface ActivationCodeCodec {
 class HmacActivationCodeCodec(
     private val secret: String = DEFAULT_SECRET,
 ) : ActivationCodeCodec {
-
+    
     override fun generate(userId: String): String {
         val normalizedUserId = userId.trim()
         if (normalizedUserId.isEmpty() || secret.isEmpty()) return ""
-
+        
         return runCatching {
             val mac = Mac.getInstance(HMAC_ALGORITHM)
             mac.init(SecretKeySpec(secret.toByteArray(Charsets.UTF_8), HMAC_ALGORITHM))
@@ -44,19 +44,19 @@ class HmacActivationCodeCodec(
             hmacDigest.copyOf(OUTPUT_BYTE_LENGTH).toUpperHex()
         }.getOrDefault("")
     }
-
+    
     override fun verify(userId: String, code: String): Boolean {
         val normalizedUserId = userId.trim()
         val normalizedCode = code.trim().uppercase()
         if (normalizedUserId.isEmpty() || normalizedCode.isEmpty()) return false
-
+        
         val expectedCode = generate(normalizedUserId)
         return expectedCode.isNotEmpty() && MessageDigest.isEqual(
             expectedCode.toByteArray(Charsets.UTF_8),
             normalizedCode.toByteArray(Charsets.UTF_8),
         )
     }
-
+    
     private fun ByteArray.toUpperHex(): String {
         val hexChars = CharArray(size * 2)
         for (index in indices) {
@@ -66,7 +66,7 @@ class HmacActivationCodeCodec(
         }
         return String(hexChars)
     }
-
+    
     companion object {
         private const val HMAC_ALGORITHM = "HmacSHA256"
         private const val OUTPUT_BYTE_LENGTH = 16

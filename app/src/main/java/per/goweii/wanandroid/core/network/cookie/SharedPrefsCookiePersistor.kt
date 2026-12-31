@@ -18,9 +18,9 @@ import per.goweii.wanandroid.core.storage.SharedPrefsStore
 class SharedPrefsCookiePersistor(
     context: Context,
 ) : CookiePersistor {
-
+    
     private val prefs = SharedPrefsStore(context.applicationContext, PREFS_NAME)
-
+    
     override fun loadAll(): List<Cookie> {
         val rawJson = prefs.getStringOrNull(KEY_COOKIES) ?: return emptyList()
         val storedList = runCatching {
@@ -28,7 +28,7 @@ class SharedPrefsCookiePersistor(
         }.onFailure { throwable ->
             AppLogger.w("反序列化持久化 Cookie 失败，已忽略损坏数据", throwable, tag = TAG)
         }.getOrNull() ?: return emptyList()
-
+        
         return storedList.mapNotNull { stored ->
             runCatching { stored.toOkHttpCookie() }
                 .onFailure { throwable ->
@@ -37,7 +37,7 @@ class SharedPrefsCookiePersistor(
                 .getOrNull()
         }
     }
-
+    
     override fun saveAll(cookies: List<Cookie>) {
         if (cookies.isEmpty()) {
             prefs.remove(KEY_COOKIES)
@@ -47,11 +47,11 @@ class SharedPrefsCookiePersistor(
         val jsonString = cookieJson.encodeToString(serializedCookies)
         prefs.putString(KEY_COOKIES, jsonString)
     }
-
+    
     override fun clear() {
         prefs.clear()
     }
-
+    
     @Serializable
     internal data class StoredCookie(
         val name: String,
@@ -80,7 +80,7 @@ class SharedPrefsCookiePersistor(
             if (secure) secure()
             if (httpOnly) httpOnly()
         }.build()
-
+        
         companion object {
             fun fromOkHttpCookie(cookie: Cookie): StoredCookie = StoredCookie(
                 name = cookie.name,
@@ -95,12 +95,12 @@ class SharedPrefsCookiePersistor(
             )
         }
     }
-
+    
     companion object {
         private const val TAG = "SharedPrefsCookiePersistor"
         private const val PREFS_NAME = "okhttp_cookies"
         private const val KEY_COOKIES = "persisted_cookies_json"
-
+        
         private val cookieJson = Json {
             ignoreUnknownKeys = true
             isLenient = true

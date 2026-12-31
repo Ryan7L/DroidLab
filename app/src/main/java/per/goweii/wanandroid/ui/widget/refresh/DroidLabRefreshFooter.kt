@@ -19,12 +19,12 @@ class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0
     private val binding: LayoutRefreshFooterBinding
     private var noMore = false
     private var pendingRetryAfterClose = false
-
+    
     init {
         binding = LayoutRefreshFooterBinding.inflate(LayoutInflater.from(context), this, true)
         render(RefreshState.None)
     }
-
+    
     override fun setNoMoreData(noMoreData: Boolean): Boolean {
         if (noMore != noMoreData) {
             noMore = noMoreData
@@ -33,8 +33,12 @@ class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0
         }
         return true
     }
-
-    override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) {
+    
+    override fun onStateChanged(
+        refreshLayout: RefreshLayout,
+        oldState: RefreshState,
+        newState: RefreshState
+    ) {
         super.onStateChanged(refreshLayout, oldState, newState)
         if (noMore) return
         when (newState) {
@@ -46,18 +50,18 @@ class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0
                     post { if (isAttachedToWindow && !noMore) refreshLayout.autoLoadMore() }
                 }
             }
-
+            
             RefreshState.PullUpToLoad,
             RefreshState.ReleaseToLoad,
             RefreshState.PullUpCanceled,
             RefreshState.LoadReleased,
             RefreshState.Loading,
-            -> render(newState)
-
+                -> render(newState)
+            
             else -> Unit
         }
     }
-
+    
     override fun onFinish(refreshLayout: RefreshLayout, success: Boolean): Int {
         if (success || noMore) return 0
         render(RefreshState.LoadFinish)
@@ -68,7 +72,7 @@ class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0
         }
         return 1200
     }
-
+    
     private fun render(state: RefreshState) = with(binding) {
         val failed = state == RefreshState.LoadFinish
         val loading = state == RefreshState.LoadReleased || state == RefreshState.Loading
@@ -84,7 +88,7 @@ class DroidLabRefreshFooter(context: Context) : SimpleComponent(context, null, 0
             },
         )
     }
-
+    
     override fun onDetachedFromWindow() {
         pendingRetryAfterClose = false
         super.onDetachedFromWindow()

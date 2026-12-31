@@ -37,34 +37,34 @@ sealed interface ReadRecordUiEvent {
 class ReadRecordViewModel(
     private val readRecordRepository: ReadRecordRepository,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(ReadRecordUiState())
     val uiState: StateFlow<ReadRecordUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<ReadRecordUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<ReadRecordUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     init {
         observeRecords()
     }
-
+    
     fun retry() {
         _uiState.update { it.copy(error = null) }
         observeRecords()
     }
-
+    
     fun remove(link: String) {
         launchSafely(onError = { _uiEvents.trySend(ReadRecordUiEvent.DeleteFailed) }) {
             readRecordRepository.remove(link)
         }
     }
-
+    
     fun removeAll() {
         launchSafely(onError = { _uiEvents.trySend(ReadRecordUiEvent.DeleteFailed) }) {
             readRecordRepository.removeAll()
         }
     }
-
+    
     private fun observeRecords() {
         launchSafely {
             readRecordRepository.observeAll()

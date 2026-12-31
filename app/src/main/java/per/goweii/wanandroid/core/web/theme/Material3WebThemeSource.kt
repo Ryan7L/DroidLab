@@ -22,21 +22,26 @@ import com.google.android.material.R as MaterialR
  * 因此所有可能含透明度的颜色必须先与对应背景合成不透明色后再返回给 `:web-core`。
  */
 class Material3WebThemeSource : WebThemeSource {
-
+    
     /**
      * 解析当前 [context] 对应的深浅色标记与语义色板；
      * 传入 Application Context 时会回落至静态默认色，建议传入当前 Activity Context。
      */
     override fun resolve(context: Context): WebTheme {
-        val isDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-
+        val isDark =
+            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+        
         val surface = opaqueOver(
             resolveColor(context, MaterialR.attr.colorSurface, R.color.blue_light_surface),
             if (isDark) Color.BLACK else Color.WHITE,
         )
         val surfaceContainer = opaqueOver(
-            resolveColor(context, MaterialR.attr.colorSurfaceVariant, R.color.blue_light_surfaceVariant),
+            resolveColor(
+                context,
+                MaterialR.attr.colorSurfaceVariant,
+                R.color.blue_light_surfaceVariant
+            ),
             surface,
         )
         val surfaceContainerLow = ColorUtils.blendARGB(
@@ -49,7 +54,11 @@ class Material3WebThemeSource : WebThemeSource {
             surface,
         )
         val onSurfaceVariant = opaqueOver(
-            resolveColor(context, MaterialR.attr.colorOnSurfaceVariant, R.color.blue_light_onSurfaceVariant),
+            resolveColor(
+                context,
+                MaterialR.attr.colorOnSurfaceVariant,
+                R.color.blue_light_onSurfaceVariant
+            ),
             surface,
         )
         val rawPrimary = opaqueOver(
@@ -66,7 +75,7 @@ class Material3WebThemeSource : WebThemeSource {
             resolveColor(context, MaterialR.attr.colorOnPrimary, R.color.blue_light_onPrimary),
             rawPrimary,
         )
-
+        
         // Material 3 语义的 primaryContainer 为低饱和柔和容器色（用于行内 <code>、::selection 等），
         // 不能直接传带透明度的 colorPrimaryAlpha（去 alpha 后会变成不透明主色导致字底同色不可见）。
         val primaryContainer = ColorUtils.blendARGB(
@@ -85,16 +94,20 @@ class Material3WebThemeSource : WebThemeSource {
             target = if (isDark) Color.WHITE else onSurface,
             minContrast = 4.5,
         )
-
+        
         val outlineVariant = if (isDark) {
             ColorUtils.blendARGB(surfaceContainer, onSurface, 0.18f)
         } else {
             opaqueOver(
-                resolveColor(context, MaterialR.attr.colorOutlineVariant, R.color.blue_light_outlineVariant),
+                resolveColor(
+                    context,
+                    MaterialR.attr.colorOutlineVariant,
+                    R.color.blue_light_outlineVariant
+                ),
                 surface,
             )
         }
-
+        
         val colors = WebThemeColors(
             surface = surface,
             onSurface = onSurface,
@@ -109,7 +122,7 @@ class Material3WebThemeSource : WebThemeSource {
         )
         return WebTheme(isDark = isDark, colors = colors)
     }
-
+    
     /** 将可能含透明度的颜色合成到不透明底色上，避免 `WebThemeCss.toCssHex` 丢弃 alpha 后色值失真。 */
     @ColorInt
     private fun opaqueOver(@ColorInt color: Int, @ColorInt background: Int): Int {
@@ -120,7 +133,7 @@ class Material3WebThemeSource : WebThemeSource {
             ColorUtils.compositeColors(color, opaqueBg)
         }
     }
-
+    
     /** 若前景色在底色上对比度不足 [minContrast]，向 [target] 逐步混色直至满足 WCAG AA。 */
     @ColorInt
     private fun ensureContrast(
@@ -142,7 +155,7 @@ class Material3WebThemeSource : WebThemeSource {
         }
         return target
     }
-
+    
     /** 优先从当前 Theme 属性读取颜色，未定义时回退到默认静态色资源。 */
     @ColorInt
     private fun resolveColor(context: Context, attrRes: Int, fallbackColorRes: Int): Int =

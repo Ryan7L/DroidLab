@@ -38,15 +38,15 @@ class SettingViewModel(
         CacheUtils.clearAllCache()
     },
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(
         SettingUiState(isLoggedIn = authManager.isLoggedIn)
     )
     val uiState: StateFlow<SettingUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<SettingUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<SettingUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     init {
         launchSafely {
             authManager.authState.collect { auth ->
@@ -54,14 +54,14 @@ class SettingViewModel(
             }
         }
     }
-
+    
     fun loadCacheSize() {
         launchSafely {
             val size = withContext(ioDispatcher) { cacheSizeProvider() }
             _uiState.update { it.copy(cacheSize = size) }
         }
     }
-
+    
     fun clearCache() {
         if (_uiState.value.isBusy) return
         launchSafely {
@@ -77,7 +77,7 @@ class SettingViewModel(
             }
         }
     }
-
+    
     fun logout() {
         if (_uiState.value.isBusy || !authManager.isLoggedIn) return
         launchSafely {

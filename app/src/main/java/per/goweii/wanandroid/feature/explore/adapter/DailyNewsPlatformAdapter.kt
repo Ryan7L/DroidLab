@@ -21,28 +21,28 @@ class DailyNewsPlatformAdapter(
 ) : BaseQuickAdapter<DailyNewsPlatform, ViewBindingViewHolder<ItemExplorePlatformBinding>>(
     platforms,
 ) {
-
+    
     private val selectedSet = LinkedHashSet<DailyNewsPlatform>(initialSelected)
-
+    
     fun currentSelection(): List<DailyNewsPlatform> =
         items.filter { it in selectedSet }
-
+    
     fun isAllSelected(): Boolean =
         items.isNotEmpty() && selectedSet.size == items.size
-
+    
     fun selectAll() {
         selectedSet.clear()
         selectedSet.addAll(items)
         notifyItemRangeChanged(0, items.size)
         onSelectionChanged(selectedSet)
     }
-
+    
     fun clearSelection() {
         selectedSet.clear()
         notifyItemRangeChanged(0, items.size)
         onSelectionChanged(selectedSet)
     }
-
+    
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
@@ -55,7 +55,7 @@ class DailyNewsPlatformAdapter(
                 false,
             ),
         )
-
+    
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<ItemExplorePlatformBinding>,
         position: Int,
@@ -64,7 +64,7 @@ class DailyNewsPlatformAdapter(
         item ?: return
         val b = holder.binding
         val isSelected = item in selectedSet
-
+        
         b.llTile.setBackgroundResource(
             if (isSelected) R.drawable.bg_platform_tile_selected else R.drawable.bg_platform_tile_normal,
         )
@@ -80,7 +80,7 @@ class DailyNewsPlatformAdapter(
         )
         b.tvCategory.text = item.contentCategory
         b.ivCheck.isVisible = isSelected
-
+        
         b.llTile.setOnClickListener {
             if (!selectedSet.add(item)) {
                 selectedSet.remove(item)

@@ -36,7 +36,7 @@ class ArticleActionDelegate(
             collectStore.seedWebsite(url, collectId, collected)
         }
     }
-
+    
     fun observeCollected(
         articleId: Int,
         url: String,
@@ -46,7 +46,7 @@ class ArticleActionDelegate(
         url = url,
         initialCollected = initialCollected,
     )
-
+    
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeReadLater(urlFlow: Flow<String>): Flow<Boolean> = urlFlow
         .map { it.trim() }
@@ -55,7 +55,7 @@ class ArticleActionDelegate(
             if (url.isEmpty()) flowOf(false) else readLaterRepository.observeExists(url)
         }
         .distinctUntilChanged()
-
+    
     suspend fun collect(
         articleId: Int,
         title: String,
@@ -65,7 +65,7 @@ class ArticleActionDelegate(
         title = title,
         url = url,
     )
-
+    
     suspend fun uncollect(
         articleId: Int,
         collectId: Int,
@@ -75,7 +75,7 @@ class ArticleActionDelegate(
         fallbackCollectId = collectId,
         url = url,
     )
-
+    
     /** 切换稍后读状态，真实传播数据库异常（仅成功后返回最新状态，绝不假成功）。 */
     suspend fun toggleReadLater(
         currentlyReadLater: Boolean,
@@ -96,7 +96,7 @@ class ArticleActionDelegate(
             }
         }
     }
-
+    
     suspend fun recordReadHistory(url: String, title: String) {
         val normalizedUrl = url.trim()
         if (!ContentUtils.isHttpOrHttps(normalizedUrl)) return
@@ -104,7 +104,7 @@ class ArticleActionDelegate(
             readRecordRepository.addOrUpdate(title.ifBlank { normalizedUrl }, normalizedUrl)
         }
     }
-
+    
     suspend fun updateReadHistoryTitle(url: String, title: String) {
         val normalizedUrl = url.trim()
         val normalizedTitle = title.trim()
@@ -113,17 +113,18 @@ class ArticleActionDelegate(
             readRecordRepository.updateTitle(normalizedUrl, normalizedTitle)
         }
     }
-
+    
     /** 查询本地保存的阅读进度百分比（范围 `0f..1f`）。 */
     suspend fun findReadProgress(url: String): Float {
         val normalizedUrl = url.trim()
         if (!ContentUtils.isHttpOrHttps(normalizedUrl)) return 0f
-        return when (val result = runCatchingResult { readRecordRepository.findByLink(normalizedUrl) }) {
+        return when (val result =
+            runCatchingResult { readRecordRepository.findByLink(normalizedUrl) }) {
             is AppResult.Success -> result.data?.percentFloat ?: 0f
             is AppResult.Error -> 0f
         }
     }
-
+    
     /** 将 `0f..1f` 进度换算为 `ReadRecordModel` 的 `0..10000` 精度并更新数据库。 */
     suspend fun updateReadProgress(url: String, percentFloat: Float) {
         val normalizedUrl = url.trim()

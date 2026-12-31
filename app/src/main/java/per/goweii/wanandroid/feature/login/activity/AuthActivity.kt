@@ -33,6 +33,7 @@ import per.goweii.wanandroid.feature.login.viewmodel.AuthViewModel
 import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.widget.MotionActionButton.State
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 账号登录 / 注册单页容器（M3 视觉重构版）：
@@ -41,48 +42,48 @@ import per.goweii.wanandroid.ui.widget.MotionActionButton.State
  */
 class AuthActivity :
     BaseBindingActivity<ActivityAuthBinding>(ActivityAuthBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel by viewModels<AuthViewModel> {
         viewModelFactory { AuthViewModel(appContainer.authManager) }
     }
-
+    
     private lateinit var motionController: AuthMotionController
     private var authenticated = false
     private var handlingBiometricPrompt: Boolean = false
     private var renderedMode: AuthMode? = null
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         motionController = AuthMotionController(binding).apply {
             attach()
         }
-
+        
         val closeAction = View.OnClickListener {
             binding.root.hideSoftInput()
             finish()
         }
         binding.btnClose.setOnClickListener(closeAction)
         binding.btnSkipGuest.setOnClickListener(closeAction)
-
+        
         binding.tvModeLogin.setOnClickListener { viewModel.switchMode(AuthMode.LOGIN) }
         binding.tvModeRegister.setOnClickListener { viewModel.switchMode(AuthMode.REGISTER) }
-
+        
         setupFormInteractions()
-
+        
         val biometricAction = View.OnClickListener {
             binding.root.hideSoftInput()
             performBiometricQuickLogin()
         }
         binding.btnBiometricLogin.setOnClickListener(biometricAction)
         binding.cardQuickLogin.setOnClickListener(biometricAction)
-
+        
         renderState(viewModel.uiState.value, animateMode = false)
         if (savedInstanceState == null) {
             motionController.playEntranceIfNeeded()
         }
     }
-
+    
     override fun observeState() {
         collectWhenStarted(viewModel.uiState) { state ->
             renderState(state, animateMode = renderedMode != null)
@@ -93,7 +94,7 @@ class AuthActivity :
                     showSuccess()
                     handlePasswordAuthSuccess(event.username, event.password)
                 }
-
+                
                 is AuthUiEvent.Error -> {
                     motionController.showError()
                     ToastMaker.showShort(event.message)
@@ -101,17 +102,17 @@ class AuthActivity :
             }
         }
     }
-
+    
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         motionController.syncMascot(hasFocus)
     }
-
+    
     override fun onDestroy() {
         motionController.dispose()
         super.onDestroy()
     }
-
+    
     override fun finish() {
         super.finish()
         @Suppress("DEPRECATION")
@@ -120,12 +121,12 @@ class AuthActivity :
             R.anim.auth_exit,
         )
     }
-
+    
     private fun setupFormInteractions() {
         binding.etAccount.doAfterTextChanged { updateSubmitReadyState(animate = true) }
         binding.etPassword.doAfterTextChanged { updateSubmitReadyState(animate = true) }
         binding.etConfirmPassword.doAfterTextChanged { updateSubmitReadyState(animate = true) }
-
+        
         binding.etAccount.setOnEditorActionListener { _, actionId, _ ->
             actionId == EditorInfo.IME_ACTION_NEXT && binding.etPassword.requestFocus()
         }
@@ -136,13 +137,13 @@ class AuthActivity :
                     submitAuth()
                     true
                 }
-
+                
                 // 部分输入法在切换模式后的第一帧仍会发送之前的“完成”。
                 isRegister && (actionId == EditorInfo.IME_ACTION_NEXT || actionId == EditorInfo.IME_ACTION_DONE) -> {
                     binding.etConfirmPassword.requestFocus()
                     true
                 }
-
+                
                 else -> false
             }
         }
@@ -154,10 +155,10 @@ class AuthActivity :
                 false
             }
         }
-
+        
         binding.btnSubmit.setOnClickListener { submitAuth() }
     }
-
+    
     private fun renderState(state: AuthUiState, animateMode: Boolean) {
         if (renderedMode != state.mode) {
             val isRegister = state.isRegisterMode
@@ -175,7 +176,7 @@ class AuthActivity :
             renderedMode = state.mode
             updateSubmitReadyState(animate = animateMode)
         }
-
+        
         if (!authenticated) {
             renderSubmitting(if (state.isSubmitting) State.LOADING else State.IDLE)
         }
@@ -186,15 +187,15 @@ class AuthActivity :
             } ?: getString(R.string.auth_quick_login_subtitle)
         }
     }
-
+    
     private fun updateSubmitReadyState(animate: Boolean) {
         val isRegister = viewModel.uiState.value.isRegisterMode
         val ready = !binding.etAccount.text.isNullOrBlank() &&
-            !binding.etPassword.text.isNullOrEmpty() &&
-            (!isRegister || !binding.etConfirmPassword.text.isNullOrEmpty())
+                !binding.etPassword.text.isNullOrEmpty() &&
+                (!isRegister || !binding.etConfirmPassword.text.isNullOrEmpty())
         motionController.updateSubmitAlpha(ready = ready, animate = animate)
     }
-
+    
     private fun submitAuth() {
         if (authenticated || handlingBiometricPrompt || viewModel.uiState.value.isSubmitting) return
         val username = binding.etAccount.text?.toString()?.trim().orEmpty()
@@ -228,7 +229,7 @@ class AuthActivity :
             viewModel.login(username, password)
         }
     }
-
+    
     private fun performBiometricQuickLogin() {
         if (handlingBiometricPrompt || authenticated || viewModel.uiState.value.isSubmitting) return
         val authManager = appContainer.authManager
@@ -253,7 +254,7 @@ class AuthActivity :
                         showSuccess()
                         finishWithFeedback()
                     }
-
+                    
                     is AppResult.Error -> {
                         val reason = (result.throwable as? BiometricAuthException)?.reason
                         if (reason != BiometricFailureReason.USER_CANCELED && result.message.isNotBlank()) {
@@ -266,7 +267,7 @@ class AuthActivity :
             }
         }
     }
-
+    
     private fun renderSubmitting(state: State) {
         val unlocked = state == State.IDLE
         binding.tvModeLogin.isEnabled = unlocked
@@ -283,20 +284,20 @@ class AuthActivity :
         }
         binding.btnSubmit.show(state, description)
     }
-
+    
     private fun showSuccess() {
         authenticated = true
         renderSubmitting(State.SUCCESS)
     }
-
+    
     private fun finishWithFeedback() {
         lifecycleScope.launch {
             // 鉴权已完成。仅为成功反馈保留短暂展示时间，不依赖动画结束回调执行业务。
-            if (motionController.motion.enabled) delay(motionController.motion.medium)
+            if (motionController.motion.enabled) delay(motionController.motion.medium.milliseconds)
             if (!isFinishing && !isDestroyed) finish()
         }
     }
-
+    
     private fun handlePasswordAuthSuccess(username: String, password: String) {
         if (handlingBiometricPrompt) return
         val authManager = appContainer.authManager
@@ -327,7 +328,7 @@ class AuthActivity :
             }
         }
     }
-
+    
     companion object {
         @JvmStatic
         fun startPasswordLogin(context: Context) {
@@ -344,7 +345,7 @@ class AuthActivity :
                 R.anim.activity_open_alpha_out,
             )
         }
-
+        
         @JvmStatic
         fun startQuickLogin(context: Context) {
             val canBiometric = runCatching {

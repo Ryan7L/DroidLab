@@ -42,33 +42,33 @@ data class MyShareUiState(
 ) {
     val displayTotalCount: Int
         get() = maxOf(totalCount, items.size)
-
+    
     val pendingCount: Int
         get() = items.count { it.audit == 0 }
-
+    
     val passedCount: Int
         get() = items.count { it.audit != 0 }
-
+    
     /** 服务端仅返回全量总数，未加载完前已审核/审核中为已加载范围统计。 */
     val isPartialStats: Boolean
         get() = hasMore && displayTotalCount > items.size
-
+    
     /** 当前筛选下已加载列表为空，但服务端仍有未加载分页可继续查找。 */
     val isFilteredEmptyWithMore: Boolean
         get() = hasLoadedOnce && filter != ShareAuditFilter.ALL && filteredItems.isEmpty() && hasMore
-
+    
     val filteredItems: List<ArticleModel>
         get() = when (filter) {
             ShareAuditFilter.ALL -> items
             ShareAuditFilter.PASSED -> items.filter { it.audit != 0 }
             ShareAuditFilter.PENDING -> items.filter { it.audit == 0 }
         }
-
+    
     val viewState: PageViewState
         get() = when {
             !hasLoadedOnce || isInitialLoading && items.isEmpty() -> PageViewState.LOADING
             initialError != null && items.isEmpty() -> PageViewState.ERROR
-            hasLoadedOnce && filteredItems.isEmpty() -> PageViewState.EMPTY
+            filteredItems.isEmpty() -> PageViewState.EMPTY
             else -> PageViewState.CONTENT
         }
 }
@@ -81,19 +81,19 @@ class MyShareViewModel(
     private val articleRepository: ArticleRepository,
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(MyShareUiState())
     val uiState: StateFlow<MyShareUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<ArticlePageUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<ArticlePageUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     private val pager = PageRequestController(firstPage = FIRST_PAGE)
     private val collectRequests = ArticleCollectRequests(articleRepository) { pending ->
         _uiState.update { it.copy(collecting = pending) }
     }
     private val changesDuringLoad = mutableMapOf<Int, Boolean>()
-
+    
     init {
         launchSafely {
             eventBus.events.collect { event ->
@@ -101,9 +101,9 @@ class MyShareViewModel(
                     is AppEvent.ArticleCollectChanged -> {
                         updateCollection(event.targetArticleId(), event.collected)
                     }
-
+                    
                     AppEvent.ArticleShared -> retry()
-
+                    
                     is AppEvent.ArticleDeleted -> {
                         if (event.articleId <= 0) {
                             retry()
@@ -111,47 +111,52 @@ class MyShareViewModel(
                             removeArticleById(event.articleId)
                         }
                     }
-
+                    
                     is AppEvent.AuthStateChanged -> onAuthChanged(event.isLoggedIn)
                     else -> Unit
                 }
             }
         }
     }
-
+    
     fun loadInitialIfNeeded() {
         if (!_uiState.value.hasLoadedOnce && !pager.isLoading) {
             retry()
         }
     }
-
+    
     fun setFilter(filter: ShareAuditFilter) {
         _uiState.update { if (it.filter == filter) it else it.copy(filter = filter) }
     }
-
+    
     fun retry() {
         launchSafely { refreshForPageRequest() }
     }
-
+    
     fun loadMore() {
         launchSafely { loadMoreForPageRequest() }
     }
-
+    
     suspend fun refreshForPageRequest(): PageResult = loadPage(append = false)
-
+    
     suspend fun loadMoreForPageRequest(): PageResult = loadPage(append = true)
-
+    
     fun toggleCollect(article: ArticleModel, targetCollect: Boolean) {
         val id = article.id
         launchSafely {
             val result = collectRequests.submit(id, targetCollect) ?: return@launchSafely
             when (result) {
                 is AppResult.Success -> updateCollection(id, targetCollect)
-                is AppResult.Error -> _uiEvents.trySend(ArticlePageUiEvent.Error(result.message, id))
+                is AppResult.Error -> _uiEvents.trySend(
+                    ArticlePageUiEvent.Error(
+                        result.message,
+                        id
+                    )
+                )
             }
         }
     }
-
+    
     fun deleteShare(article: ArticleModel) {
         launchSafely {
             when (val result = collectionRepository.deleteMySharedArticle(article.id)) {
@@ -160,7 +165,7 @@ class MyShareViewModel(
             }
         }
     }
-
+    
     private fun removeArticleById(articleId: Int) {
         var shouldRefill = false
         _uiState.update { state ->
@@ -179,7 +184,7 @@ class MyShareViewModel(
             retry()
         }
     }
-
+    
     private suspend fun loadPage(append: Boolean): PageResult = pager.execute(
         append = append,
         canAppend = {
@@ -236,7 +241,7 @@ class MyShareViewModel(
             }
         },
     )
-
+    
     private fun updateCollection(id: Int, collected: Boolean) {
         if (pager.isLoading) changesDuringLoad[id] = collected
         _uiState.update { state ->
@@ -244,7 +249,7 @@ class MyShareViewModel(
             if (updated === state.items) state else state.copy(items = updated)
         }
     }
-
+    
     private fun onAuthChanged(loggedIn: Boolean) {
         pager.cancel(resetCursor = true)
         changesDuringLoad.clear()
@@ -252,7 +257,7 @@ class MyShareViewModel(
         _uiState.value = MyShareUiState(hasLoadedOnce = !loggedIn)
         if (loggedIn) retry()
     }
-
+    
     private companion object {
         const val FIRST_PAGE = 1
     }

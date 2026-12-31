@@ -38,6 +38,7 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.crayon.web.theme.WebThemeSource
 import com.crayon.web.util.ContentUtils
+import androidx.core.net.toUri
 
 /**
  * 单个页面会话拥有的唯一可见 WebView 宿主。
@@ -128,7 +129,7 @@ class WebPageHost(
             }
 
             WebNavigationDecision.OPEN_EXTERNAL -> {
-                openExternally(Uri.parse(url))
+                openExternally(url.toUri())
             }
 
             WebNavigationDecision.BLOCK -> {
@@ -590,7 +591,7 @@ class WebPageHost(
 
                         WebNavigationDecision.OPEN_EXTERNAL -> {
                             pendingRecoveryNotification = false
-                            openExternally(Uri.parse(targetLoad.url))
+                            openExternally(targetLoad.url.toUri())
                         }
 
                         WebNavigationDecision.HANDLED -> {

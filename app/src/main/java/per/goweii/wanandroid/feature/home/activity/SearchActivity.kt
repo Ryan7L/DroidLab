@@ -33,7 +33,7 @@ import per.goweii.wanandroid.ui.motion.UiMotion
  */
 class SearchActivity :
     BaseBindingActivity<ActivitySearchBinding>(ActivitySearchBinding::inflate) {
-
+    
     private val searchViewModel by viewModels<SearchViewModel> {
         viewModelFactory {
             SearchViewModel(
@@ -42,12 +42,12 @@ class SearchActivity :
             )
         }
     }
-
+    
     private lateinit var searchHistoryFragment: SearchHistoryFragment
     private lateinit var searchResultFragment: SearchResultFragment
     private lateinit var etSearch: EditText
     private lateinit var aivClear: ImageView
-
+    
     private val motion by lazy { UiMotion(this) }
     private val clearProgress by lazy {
         MotionFraction(motion, 0f) { p ->
@@ -55,20 +55,20 @@ class SearchActivity :
             aivClear.alpha = 0.8f * p
         }
     }
-
+    
     private var updatingInputInternally: Boolean = false
     private var showingResultInUi: Boolean = false
-
+    
     override fun applyInsets() {
         EdgeToEdgeUtils.applyContentInsets(binding.root, includeIme = true)
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         val aivBack = binding.aivBack
         val aivSearch = binding.aivSearch
         aivClear = binding.aivClear
         etSearch = binding.etSearch
-
+        
         aivBack.setOnClickListener {
             if (searchViewModel.uiState.value.isShowingResult) {
                 searchViewModel.showHistory()
@@ -84,9 +84,11 @@ class SearchActivity :
             etSearch.hideSoftInput()
             etSearch.clearFocus()
         }
-
+        
         etSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) =
+                Unit
+            
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val key = s?.toString().orEmpty()
@@ -105,7 +107,7 @@ class SearchActivity :
                 false
             }
         }
-
+        
         val fm = supportFragmentManager
         val tx = fm.beginTransaction()
         searchHistoryFragment = (fm.findFragmentByTag(TAG_HISTORY) as? SearchHistoryFragment)
@@ -120,7 +122,7 @@ class SearchActivity :
             tx.show(searchHistoryFragment).hide(searchResultFragment)
         }
         tx.commit()
-
+        
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (searchViewModel.uiState.value.isShowingResult) {
@@ -132,7 +134,7 @@ class SearchActivity :
             }
         })
     }
-
+    
     override fun observeState() {
         collectWhenStarted(searchViewModel.uiState) { state ->
             renderPageVisibility(state.isShowingResult)
@@ -151,23 +153,23 @@ class SearchActivity :
                         }
                     }
                 }
-
+                
                 SearchCommand.ClearResult -> Unit
             }
         }
     }
-
+    
     override fun onStop() {
         clearProgress.finish()
         super.onStop()
     }
-
+    
     private fun triggerSearch(rawKey: String) {
         etSearch.hideSoftInput()
         etSearch.clearFocus()
         searchViewModel.submitSearch(rawKey)
     }
-
+    
     private fun renderPageVisibility(showResult: Boolean) {
         if (showingResultInUi == showResult) return
         showingResultInUi = showResult
@@ -182,11 +184,11 @@ class SearchActivity :
         }
         tx.commitAllowingStateLoss()
     }
-
+    
     companion object {
         private const val TAG_HISTORY = "SearchHistoryFragment"
         private const val TAG_RESULT = "SearchResultFragment"
-
+        
         @JvmStatic
         fun start(context: Context) {
             context.startActivity(Intent(context, SearchActivity::class.java))

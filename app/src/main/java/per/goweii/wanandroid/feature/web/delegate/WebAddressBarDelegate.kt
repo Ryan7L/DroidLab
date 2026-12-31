@@ -30,7 +30,7 @@ class WebAddressBarDelegate(
     private val onSubmit: () -> Unit,
 ) {
     val editor get() = binding.etTitle
-
+    
     private val motion = UiMotion(binding.root.context)
     private val focus = MotionFraction(motion, 0f) { p ->
         binding.ivRefresh.isVisible = p < 1f
@@ -41,7 +41,7 @@ class WebAddressBarDelegate(
         binding.ivInto.scaleY = binding.ivInto.scaleX
     }
     private var lastFormattedUrl: String? = null
-
+    
     fun bindInputs() {
         editor.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE) {
@@ -55,15 +55,17 @@ class WebAddressBarDelegate(
             applyFocus(hasFocus)
         }
     }
-
+    
     private fun applyFocus(hasFocus: Boolean) {
         binding.ivRefresh.isEnabled = !hasFocus
         binding.ivInto.isEnabled = hasFocus
         binding.ivRefresh.isClickable = !hasFocus
         binding.ivInto.isClickable = hasFocus
         val hidden = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        binding.ivRefresh.importantForAccessibility = if (hasFocus) hidden else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        binding.ivInto.importantForAccessibility = if (hasFocus) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO else hidden
+        binding.ivRefresh.importantForAccessibility =
+            if (hasFocus) hidden else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        binding.ivInto.importantForAccessibility =
+            if (hasFocus) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO else hidden
         if (hasFocus) binding.ivInto.bringToFront() else binding.ivRefresh.bringToFront()
         focus.moveTo(if (hasFocus) 1f else 0f, animate = editor.isLaidOut)
         lastFormattedUrl = null
@@ -75,7 +77,7 @@ class WebAddressBarDelegate(
             editor.hideSoftInput()
         }
     }
-
+    
     fun updateAddressBarText() {
         val url = activeUrl()
         val title = activeTitle()
@@ -90,7 +92,7 @@ class WebAddressBarDelegate(
         }
         updateSecurityIcon(url)
     }
-
+    
     /** 按 uiState 回显当前地址胶囊；只在编辑框没有焦点时覆盖地址栏文本。 */
     fun renderFromState(currentTitle: String, currentUrl: String) {
         updateSecurityIcon(currentUrl)
@@ -99,16 +101,16 @@ class WebAddressBarDelegate(
             applyFormattedDisplayUrl(currentUrl.ifBlank { currentTitle })
         }
     }
-
+    
     fun renderHistory(canGoBack: Boolean, canGoForward: Boolean) {
         switchIconEnable(binding.ivBack, canGoBack)
         switchIconEnable(binding.ivForward, canGoForward)
     }
-
+    
     fun setForwardEnabled(enabled: Boolean) {
         switchIconEnable(binding.ivForward, enabled)
     }
-
+    
     fun animateRefreshSpin() {
         val refresh = binding.ivRefresh
         refresh.animate().cancel()
@@ -117,9 +119,10 @@ class WebAddressBarDelegate(
             return
         }
         refresh.rotation %= 360f
-        refresh.animate().rotation(360f).setDuration(motion.medium).setInterpolator(motion.standard).start()
+        refresh.animate().rotation(360f).setDuration(motion.medium).setInterpolator(motion.standard)
+            .start()
     }
-
+    
     fun settle() {
         focus.finish()
         binding.ivRefresh.animate().cancel()
@@ -129,7 +132,7 @@ class WebAddressBarDelegate(
             it.alpha = if (it.isEnabled) 1f else 0.36f
         }
     }
-
+    
     private fun applyFormattedDisplayUrl(url: String) {
         if (lastFormattedUrl == url) return
         lastFormattedUrl = url
@@ -137,7 +140,7 @@ class WebAddressBarDelegate(
         editor.setText(formatted)
         editor.setSelection(0)
     }
-
+    
     /** 未聚焦时隐藏 scheme，并将域名部分以 `colorOnSurface` 加粗突出显示。 */
     private fun formatDisplayUrl(url: String): CharSequence {
         if (url.isBlank()) return ""
@@ -150,10 +153,15 @@ class WebAddressBarDelegate(
         val onSurface = editor.themeColor(com.google.android.material.R.attr.colorOnSurface)
         return SpannableStringBuilder(stripped).apply {
             setSpan(StyleSpan(Typeface.BOLD), hostIndex, hostEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(ForegroundColorSpan(onSurface), hostIndex, hostEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(
+                ForegroundColorSpan(onSurface),
+                hostIndex,
+                hostEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
         }
     }
-
+    
     private fun updateSecurityIcon(url: String) {
         val isHttps = url.startsWith("https://", ignoreCase = true)
         val tintAttr = if (isHttps) {
@@ -161,16 +169,18 @@ class WebAddressBarDelegate(
         } else {
             com.google.android.material.R.attr.colorOnSurfaceVariant
         }
-        binding.ivSecurity.imageTintList = ColorStateList.valueOf(binding.ivSecurity.themeColor(tintAttr))
+        binding.ivSecurity.imageTintList =
+            ColorStateList.valueOf(binding.ivSecurity.themeColor(tintAttr))
     }
-
+    
     private fun switchIconEnable(view: View, enable: Boolean) {
         val target = if (enable) 1f else 0.36f
         if (view.isEnabled == enable && view.isLaidOut) return
         view.isEnabled = enable
         view.animate().cancel()
         if (view.isLaidOut && motion.enabled) {
-            view.animate().alpha(target).setDuration(motion.short).setInterpolator(motion.standard).start()
+            view.animate().alpha(target).setDuration(motion.short).setInterpolator(motion.standard)
+                .start()
         } else {
             view.alpha = target
         }

@@ -26,22 +26,23 @@ sealed interface AboutAuthorUiEvent {
 class AboutAuthorViewModel(
     private val developerConfigRepository: DeveloperConfigRepository,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(AboutAuthorUiState())
     val uiState: StateFlow<AboutAuthorUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<AboutAuthorUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<AboutAuthorUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     fun loadDeveloperInfo() {
         if (_uiState.value.isLoading || _uiState.value.developerInfo != null) return
         launchSafely {
             _uiState.value = _uiState.value.copy(isLoading = true)
             when (val result = developerConfigRepository.getDeveloperInfo()) {
                 is AppResult.Success -> {
-                    _uiState.value = AboutAuthorUiState(developerInfo = result.data, isLoading = false)
+                    _uiState.value =
+                        AboutAuthorUiState(developerInfo = result.data, isLoading = false)
                 }
-
+                
                 is AppResult.Error -> {
                     _uiState.value = _uiState.value.copy(isLoading = false)
                     _uiEvents.trySend(AboutAuthorUiEvent.Error(result.message))

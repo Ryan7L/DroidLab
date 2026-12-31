@@ -14,7 +14,7 @@ import per.goweii.wanandroid.core.config.SettingStore
  * 白名单外部 scheme 交由系统拉起，其余一律拦截。
  */
 class WanNavigationPolicy : WebNavigationPolicy {
-
+    
     override fun onNavigation(request: WebNavigationRequest): WebNavigationDecision {
         val uri = request.url.toUri()
         val scheme = uri.scheme?.lowercase()
@@ -40,12 +40,12 @@ class WanNavigationPolicy : WebNavigationPolicy {
             WebNavigationDecision.BLOCK
         }
     }
-
+    
     private fun shouldInterceptHost(host: String?): Boolean {
         SettingStore.getInstance()
         return HostInterceptPolicy.shouldIntercept(host)
     }
-
+    
     private companion object {
         /** 允许交由系统外部应用处理的非 HTTP 协议白名单。 */
         val EXTERNAL_SCHEMES = setOf(

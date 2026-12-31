@@ -35,9 +35,9 @@ import per.goweii.wanandroid.ui.toast.ToastMaker
  */
 class WebDialog :
     BaseBindingDialogFragment<DialogWebBinding>(DialogWebBinding::inflate) {
-
+    
     override val fullScreenEdgeToEdge: Boolean = true
-
+    
     private var topArticles: List<ArticleModel>? = null
     private var articles: List<ArticleModel>? = null
     private var currPos: Int = 0
@@ -51,27 +51,31 @@ class WebDialog :
     private var collectPulse: ValueAnimator? = null
     private var laterPulse: ValueAnimator? = null
     private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
-
+    
     @android.annotation.SuppressLint("NotifyDataSetChanged")
     fun notifyDataSetChanged() {
         adapter?.notifyDataSetChanged()
     }
-
+    
     fun setOnPageChangedListener(listener: OnPageChangedListener?) {
         onPageChangedListener = listener
     }
-
+    
     fun show() {
         val hostContext = pendingHostContext ?: return
         pendingHostContext = null
         showSafely(hostContext, TAG)
     }
-
+    
     override fun applyInsets() {
         binding.dialogWebVp.applySystemBarsPadding(left = true, top = true, right = true)
-        binding.dialogWebRlBottomBar.applySystemBarsPadding(left = true, right = true, bottom = true)
+        binding.dialogWebRlBottomBar.applySystemBarsPadding(
+            left = true,
+            right = true,
+            bottom = true
+        )
     }
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         applyOverlayMotion(savedInstanceState)
         if (topArticles == null && articles == null) {
@@ -91,11 +95,11 @@ class WebDialog :
             },
         )
         adapter = pagerAdapter
-
+        
         binding.dialogWebIvClose.setOnClickListener {
             dismissAllowingStateLoss()
         }
-
+        
         binding.dialogWebActionPill.isVisible = !singleTipMode
         if (!singleTipMode) {
             binding.dialogWebIvReadLater.setOnClickListener {
@@ -109,7 +113,7 @@ class WebDialog :
                 toggleCollect(pos, data, targetCollect = !data.isCollect)
             }
         }
-
+        
         binding.dialogWebVp.configureStandard()
         val animatePages = UiMotion(requireContext()).enabled
         binding.dialogWebVp.setPageTransformer { page, position ->
@@ -122,7 +126,7 @@ class WebDialog :
             clipToPadding = false
             clipChildren = false
         }
-
+        
         val callback = object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 val data = pagerAdapter.getArticle(position) ?: return
@@ -133,13 +137,13 @@ class WebDialog :
         }
         pageChangeCallback = callback
         binding.dialogWebVp.registerOnPageChangeCallback(callback)
-
+        
         pagerAdapter.setOnDoubleClickListener { pos, data ->
             if (!singleTipMode && !data.isCollect) {
                 toggleCollect(pos, data, targetCollect = true)
             }
         }
-
+        
         binding.dialogWebVp.adapter = pagerAdapter
         binding.dialogWebVp.setCurrentItem(currPos, false)
         pagerAdapter.getArticle(currPos)?.let { data ->
@@ -147,17 +151,17 @@ class WebDialog :
             refreshReadLaterState(data.url)
         }
     }
-
+    
     override fun onResume() {
         super.onResume()
         adapter?.resumeAllWeb()
     }
-
+    
     override fun onPause() {
         super.onPause()
         adapter?.pauseAllWeb()
     }
-
+    
     override fun onDestroyView() {
         readLaterQuery?.cancel()
         readLaterQuery = null
@@ -175,9 +179,9 @@ class WebDialog :
         adapter = null
         super.onDestroyView()
     }
-
+    
     private fun currentLink() = adapter?.getArticle(binding.dialogWebVp.currentItem)?.url
-
+    
     private fun refreshReadLaterState(link: String?) {
         readLaterQuery?.cancel()
         if (singleTipMode) return
@@ -195,7 +199,7 @@ class WebDialog :
             if (link == currentLink()) renderReadLaterState(exists)
         }
     }
-
+    
     private fun toggleReadLater(data: ArticleModel) {
         val link = data.url
         if (link.isBlank() || !changingReadLater.add(link)) return
@@ -218,7 +222,7 @@ class WebDialog :
             }
         }
     }
-
+    
     private fun toggleCollect(pos: Int, data: ArticleModel, targetCollect: Boolean) {
         val hostActivity = activity ?: return
         if (!LoginGate.requireLogin(hostActivity)) {
@@ -247,7 +251,7 @@ class WebDialog :
                     adapter?.updateCollect(pos, targetCollect)
                     if (isCurrent) renderCollectState(targetCollect, animate = true)
                 }
-
+                
                 is AppResult.Error -> {
                     if (isCurrent) renderCollectState(data.isCollect, animate = false)
                     ToastMaker.showShort(result.message)
@@ -255,7 +259,7 @@ class WebDialog :
             }
         }.invokeOnCompletion { changingCollect.remove(pos) }
     }
-
+    
     private fun renderReadLaterState(checked: Boolean) {
         laterPulse?.cancel()
         binding.dialogWebIvReadLaterIcon.scaleX = 1f
@@ -273,7 +277,7 @@ class WebDialog :
         binding.dialogWebIvReadLaterIcon.imageTintList = ColorStateList.valueOf(tintColor)
         binding.dialogWebTvReadLater.setTextColor(tintColor)
     }
-
+    
     private fun renderCollectState(collected: Boolean, animate: Boolean) {
         binding.dialogWebBtnCollect.setBackgroundResource(
             if (collected) R.drawable.bg_web_dialog_fav_active else R.drawable.bg_web_dialog_pill_idle,
@@ -289,14 +293,14 @@ class WebDialog :
         }
         binding.dialogWebIvCollectIcon.imageTintList = ColorStateList.valueOf(tintColor)
         binding.dialogWebTvCollect.setTextColor(tintColor)
-
+        
         collectPulse?.cancel()
         val icon = binding.dialogWebIvCollectIcon
         icon.scaleX = 1f
         icon.scaleY = 1f
         if (animate && collected) collectPulse = pulse(icon)
     }
-
+    
     private fun pulse(icon: View): ValueAnimator? {
         val motion = UiMotion(icon.context)
         if (!motion.enabled || !icon.isShown) return null
@@ -310,15 +314,15 @@ class WebDialog :
             start()
         }
     }
-
+    
     fun interface OnPageChangedListener {
         fun onPageChanged(pos: Int, data: ArticleModel)
     }
-
+    
     companion object {
         private const val TAG = "WebDialog"
         private val FAVORITE_ROSE_COLOR = "#BE123C".toColorInt()
-
+        
         @JvmStatic
         fun create(context: Context, url: String): WebDialog {
             val article = ArticleModel(url = url)
@@ -330,7 +334,7 @@ class WebDialog :
                 singleTipMode = true
             }
         }
-
+        
         @JvmStatic
         fun create(
             context: Context,

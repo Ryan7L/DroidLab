@@ -14,10 +14,10 @@ class JuejinSiteExtractor : SiteExtractor {
     override val version: Int = 1
     override val siteId: String = "juejin"
     override val priority: Int = 90
-
+    
     override fun matches(url: String): Boolean =
         ContentUtils.hostMatches(ContentUtils.hostOf(url), "juejin.cn")
-
+    
     override fun extract(page: FetchedPage): ExtractedArticle? {
         val document = ExtractorSupport.parse(page.html, page.finalUrl)
         val content = ExtractorSupport.content(

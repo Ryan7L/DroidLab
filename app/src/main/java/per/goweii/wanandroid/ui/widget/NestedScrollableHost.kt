@@ -30,11 +30,11 @@ class NestedScrollableHost @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : FrameLayout(context, attrs, defStyleAttr) {
-
+    
     private var touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var initialX = 0f
     private var initialY = 0f
-
+    
     private val parentViewPager: ViewPager2?
         get() {
             var v: View? = parent as? View
@@ -43,10 +43,10 @@ class NestedScrollableHost @JvmOverloads constructor(
             }
             return v
         }
-
+    
     private val child: View?
         get() = if (isNotEmpty()) getChildAt(0) else null
-
+    
     private fun canChildScroll(orientation: Int, delta: Float): Boolean {
         val direction = -delta.sign.toInt()
         if (direction == 0) return false
@@ -57,14 +57,14 @@ class NestedScrollableHost @JvmOverloads constructor(
             else -> throw IllegalArgumentException("Unsupported orientation: $orientation")
         }
     }
-
+    
     private fun resolveScrollableTarget(view: View): View = when (view) {
         is ViewPager2 -> view.getChildAt(0) ?: view
         is Banner<*, *> -> view.viewPager2.getChildAt(0) ?: view.viewPager2
         is WebContainer -> findFirstWebView(view) ?: view
         else -> view
     }
-
+    
     private fun findFirstWebView(group: ViewGroup): WebView? {
         for (c in group.children) {
             if (c is WebView) return c
@@ -74,36 +74,36 @@ class NestedScrollableHost @JvmOverloads constructor(
         }
         return null
     }
-
+    
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
         handleInterceptTouchEvent(e)
         return super.onInterceptTouchEvent(e)
     }
-
+    
     private fun handleInterceptTouchEvent(e: MotionEvent) {
         val orientation = parentViewPager?.orientation ?: return
-
+        
         // 子控件双向都不可滚动时，直接交给外层 ViewPager2 处理
         if (!canChildScroll(orientation, -1f) && !canChildScroll(orientation, 1f)) {
             return
         }
-
+        
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 initialX = e.x
                 initialY = e.y
                 parent.requestDisallowInterceptTouchEvent(true)
             }
-
+            
             MotionEvent.ACTION_MOVE -> {
                 val dx = e.x - initialX
                 val dy = e.y - initialY
                 val isVpHorizontal = orientation == ViewPager2.ORIENTATION_HORIZONTAL
-
+                
                 // 与官方示例一致：对与外层方向平行的分量加权 0.5，提高方向判定抗误触能力
                 val scaledDx = abs(dx) * if (isVpHorizontal) 0.5f else 1f
                 val scaledDy = abs(dy) * if (isVpHorizontal) 1f else 0.5f
-
+                
                 if (scaledDx > touchSlop || scaledDy > touchSlop) {
                     if (isVpHorizontal == (scaledDy > scaledDx)) {
                         // 手势与外层 ViewPager2 方向垂直（例如水平翻页中上下滑列表），允许父级拦截

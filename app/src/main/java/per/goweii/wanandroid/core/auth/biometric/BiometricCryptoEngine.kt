@@ -24,7 +24,7 @@ data class EncryptedBiometricPayload(
         if (other !is EncryptedBiometricPayload) return false
         return iv.contentEquals(other.iv) && ciphertext.contentEquals(other.ciphertext)
     }
-
+    
     override fun hashCode(): Int = 31 * iv.contentHashCode() + ciphertext.contentHashCode()
 }
 
@@ -38,20 +38,20 @@ interface BiometricCryptoEngine {
      * 为“开启生物识别”准备加密模式的 [Cipher]（会重建或复用受生物识别保护的 Keystore 密钥）。
      */
     fun createEncryptCipher(): Cipher
-
+    
     /**
      * 为“生物识别登录”准备解密模式的 [Cipher]。
      *
      * 若系统指纹变更导致密钥失效，抛出 [BiometricAuthException]（原因为 [BiometricFailureReason.KEY_INVALIDATED]）。
      */
     fun createDecryptCipher(iv: ByteArray): Cipher
-
+    
     /** 使用经 `BiometricPrompt` 认证通过的 [cipher] 执行加密。 */
     fun encrypt(cipher: Cipher, plainText: String): EncryptedBiometricPayload
-
+    
     /** 使用经 `BiometricPrompt` 认证通过的 [cipher] 执行解密。 */
     fun decrypt(cipher: Cipher, ciphertext: ByteArray): String
-
+    
     /** 删除 Keystore 中的密钥（关闭生物识别或密钥失效时调用）。 */
     fun deleteKey()
 }
@@ -62,7 +62,7 @@ interface BiometricCryptoEngine {
 class AndroidKeystoreBiometricCryptoEngine(
     private val keyAlias: String = DEFAULT_KEY_ALIAS,
 ) : BiometricCryptoEngine {
-
+    
     override fun createEncryptCipher(): Cipher {
         val secretKey = getOrCreateSecretKey()
         return try {
@@ -78,7 +78,7 @@ class AndroidKeystoreBiometricCryptoEngine(
             }
         }
     }
-
+    
     override fun createDecryptCipher(iv: ByteArray): Cipher {
         val secretKey = getExistingSecretKey()
             ?: throw BiometricAuthException(
@@ -99,7 +99,7 @@ class AndroidKeystoreBiometricCryptoEngine(
             )
         }
     }
-
+    
     override fun encrypt(cipher: Cipher, plainText: String): EncryptedBiometricPayload {
         val encryptedBytes = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
         return EncryptedBiometricPayload(
@@ -107,12 +107,12 @@ class AndroidKeystoreBiometricCryptoEngine(
             ciphertext = encryptedBytes,
         )
     }
-
+    
     override fun decrypt(cipher: Cipher, ciphertext: ByteArray): String {
         val decryptedBytes = cipher.doFinal(ciphertext)
         return String(decryptedBytes, Charsets.UTF_8)
     }
-
+    
     override fun deleteKey() {
         try {
             val keyStore = loadKeyStore()
@@ -123,17 +123,18 @@ class AndroidKeystoreBiometricCryptoEngine(
             // 删除密钥失败时静默忽略，避免阻断登出流程。
         }
     }
-
+    
     private fun getOrCreateSecretKey(): SecretKey =
         getExistingSecretKey() ?: generateSecretKey()
-
+    
     private fun getExistingSecretKey(): SecretKey? {
         val keyStore = loadKeyStore()
         return keyStore.getKey(keyAlias, null) as? SecretKey
     }
-
+    
     private fun generateSecretKey(): SecretKey {
-        val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+        val keyGenerator =
+            KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         val keySpecBuilder = KeyGenParameterSpec.Builder(
             keyAlias,
             KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
@@ -144,7 +145,7 @@ class AndroidKeystoreBiometricCryptoEngine(
             // 绑定强生物特征认证，且系统新增/变更生物特征时令该密钥永久失效
             .setUserAuthenticationRequired(true)
             .setInvalidatedByBiometricEnrollment(true)
-
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             // timeout = 0 表示每次使用 CryptoObject 加解密都必须通过单次强生物特征认证
             keySpecBuilder.setUserAuthenticationParameters(
@@ -156,14 +157,14 @@ class AndroidKeystoreBiometricCryptoEngine(
             @Suppress("DEPRECATION")
             keySpecBuilder.setUserAuthenticationValidityDurationSeconds(-1)
         }
-
+        
         keyGenerator.init(keySpecBuilder.build())
         return keyGenerator.generateKey()
     }
-
+    
     private fun loadKeyStore(): KeyStore =
         KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-
+    
     companion object {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val DEFAULT_KEY_ALIAS = "wanandroid_biometric_auth_aes_key_v1"

@@ -14,15 +14,15 @@ import per.goweii.wanandroid.app.startup.LoggerInitializer
  * 此处仅负责提供手动 DI 容器 [AppContainer]，并在辅助进程补齐日志/崩溃初始化。
  */
 class WanApp : Application() {
-
+    
     @Volatile
     private var _appContainer: AppContainer? = null
-
+    
     val appContainer: AppContainer
         get() = _appContainer ?: synchronized(this) {
             _appContainer ?: AppContainer(this).also { _appContainer = it }
         }
-
+    
     override fun onCreate() {
         super.onCreate()
         if (!ProcessManager.isMainProcess(this)) {

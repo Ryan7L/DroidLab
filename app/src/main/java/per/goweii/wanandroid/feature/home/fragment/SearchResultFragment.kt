@@ -20,7 +20,7 @@ import per.goweii.wanandroid.ui.util.setupPagedArticleList
  */
 class SearchResultFragment :
     BaseBindingFragment<FragmentSearchResultBinding>(FragmentSearchResultBinding::inflate) {
-
+    
     private val searchViewModel by activityViewModels<SearchViewModel>()
     private val viewModel by viewModels<SearchResultViewModel> {
         viewModelFactory {
@@ -30,9 +30,9 @@ class SearchResultFragment :
             )
         }
     }
-
+    
     private lateinit var articleAdapter: ArticleAdapter
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         articleAdapter = ArticleAdapter(onCollect = viewModel::toggleCollect)
         setupPagedArticleList(
@@ -44,7 +44,7 @@ class SearchResultFragment :
             applyBottomInsets = false,
         )
     }
-
+    
     override fun observeState() {
         observePagedArticleState(
             viewModel = viewModel,
@@ -60,12 +60,12 @@ class SearchResultFragment :
             }
         }
     }
-
+    
     override fun onDestroyView() {
         binding.rv.adapter = null
         super.onDestroyView()
     }
-
+    
     companion object {
         @JvmStatic
         fun create(): SearchResultFragment = SearchResultFragment()

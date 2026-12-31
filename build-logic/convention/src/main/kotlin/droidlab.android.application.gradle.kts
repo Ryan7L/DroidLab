@@ -1,6 +1,8 @@
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.getByType
-import java.io.FileInputStream
+import java.io.StringReader
 import java.util.Properties
 
 plugins {
@@ -9,10 +11,16 @@ plugins {
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
+val localPropertiesFile = rootProject.layout.projectDirectory.file("local.properties")
 val localProps = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) {
-        FileInputStream(file).use { load(it) }
+    rootProject.providers.fileContents(localPropertiesFile).asText.getOrNull()?.let {
+        load(StringReader(it))
+    }
+}
+
+extensions.getByType<JavaPluginExtension>().apply {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(ProjectConfig.JVM_TOOLCHAIN))
     }
 }
 
@@ -37,27 +45,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "ENABLE_IN_APP_UPDATE", "true")
-        buildConfigField("String", "WANPWD_FORMAT", "\"${prop("WANPWD_FORMAT")}\"")
-        buildConfigField("String", "WANPWD_PATTERN", "\"${prop("WANPWD_PATTERN")}\"")
-        buildConfigField("String", "WANPWD_TYPE_QQ", "\"${prop("WANPWD_TYPE_QQ")}\"")
-        buildConfigField("String", "WANPWD_TYPE_FESTIVAL", "\"${prop("WANPWD_TYPE_FESTIVAL")}\"")
-        buildConfigField("String", "WANPWD_TYPE_USERPAGE", "\"${prop("WANPWD_TYPE_USERPAGE")}\"")
-        buildConfigField("String", "WANPWD_TYPE_CDKEY", "\"${prop("WANPWD_TYPE_CDKEY")}\"")
-        buildConfigField("String", "WANPWD_TYPE_WEB", "\"${prop("WANPWD_TYPE_WEB")}\"")
-        buildConfigField("String", "WANPWD_TYPE_ABOUTME", "\"${prop("WANPWD_TYPE_ABOUTME")}\"")
-        buildConfigField("String", "WANPWD_TYPE_CREATE_CDKEY", "\"${prop("WANPWD_TYPE_CREATE_CDKEY")}\"")
-        buildConfigField("String", "CDKEY_CLASS", "\"${prop("CDKEY_CLASS")}\"")
-        buildConfigField("String", "DEVELOPER_ID", "\"${prop("DEVELOPER_ID")}\"")
-        buildConfigField(
-            "String",
+
+        listOf(
+            "WANPWD_FORMAT",
+            "WANPWD_PATTERN",
+            "WANPWD_TYPE_QQ",
+            "WANPWD_TYPE_FESTIVAL",
+            "WANPWD_TYPE_USERPAGE",
+            "WANPWD_TYPE_CDKEY",
+            "WANPWD_TYPE_WEB",
+            "WANPWD_TYPE_ABOUTME",
+            "WANPWD_TYPE_CREATE_CDKEY",
+            "CDKEY_CLASS",
+            "DEVELOPER_ID",
             "GOOGLE_AD_UNIT_ID_ARTICLE_LIST_NATIVE_AD",
-            "\"${prop("GOOGLE_AD_UNIT_ID_ARTICLE_LIST_NATIVE_AD")}\"",
-        )
-        buildConfigField(
-            "String",
             "GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD",
-            "\"${prop("GOOGLE_AD_UNIT_ID_ARTICLE_DETAILS_BOTTOM_BANNER_AD")}\"",
-        )
+        ).forEach { name ->
+            buildConfigField("String", name, "\"${prop(name)}\"")
+        }
     }
 
     buildFeatures {
@@ -67,20 +72,16 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            if (keystoreFile != null) {
-                storeFile = file(keystoreFile)
-                storePassword = keystoreFilePassword
-                keyAlias = keystoreAlias
-                keyPassword = keystoreAliasPassword
-            }
+            storeFile = file(keystoreFile)
+            storePassword = keystoreFilePassword
+            keyAlias = keystoreAlias
+            keyPassword = keystoreAliasPassword
         }
         create("release") {
-            if (keystoreFile != null) {
-                storeFile = file(keystoreFile)
-                storePassword = keystoreFilePassword
-                keyAlias = keystoreAlias
-                keyPassword = keystoreAliasPassword
-            }
+            storeFile = file(keystoreFile)
+            storePassword = keystoreFilePassword
+            keyAlias = keystoreAlias
+            keyPassword = keystoreAliasPassword
         }
     }
 
@@ -110,11 +111,6 @@ android {
         language {
             enableSplit = false
         }
-    }
-
-    compileOptions {
-        sourceCompatibility = ProjectConfig.JAVA_VERSION
-        targetCompatibility = ProjectConfig.JAVA_VERSION
     }
 
     lint {

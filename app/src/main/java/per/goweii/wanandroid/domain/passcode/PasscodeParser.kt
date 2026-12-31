@@ -13,7 +13,7 @@ import java.net.URLEncoder
 class PasscodeParser(
     val config: PasscodeConfig = PasscodeConfig.DEFAULT,
 ) {
-
+    
     /**
      * 从文本中提取**唯一**匹配的口令。
      *
@@ -25,7 +25,7 @@ class PasscodeParser(
         if (matches.size != 1) return null
         return decodeBody(matches.first().groupValues[1])
     }
-
+    
     /**
      * 提取文本中所有匹配的口令列表（按出现顺序返回）。
      */
@@ -33,7 +33,7 @@ class PasscodeParser(
         if (text.isBlank()) return emptyList()
         return config.pattern.findAll(text).map { decodeBody(it.groupValues[1]) }.toList()
     }
-
+    
     /**
      * 将 [type] 与 [content] 格式化为标准口令字符串。
      *
@@ -54,13 +54,13 @@ class PasscodeParser(
         }
         return "${config.prefix}$flag${config.delimiter}$encodedContent${config.suffix}"
     }
-
+    
     private fun decodeBody(body: String): Passcode {
         val segments = body.split(config.delimiter, limit = 2)
         if (segments.size != 2) {
             return Passcode.Unknown(rawType = body.trim())
         }
-
+        
         val rawType = segments[0].trim()
         val rawContent = segments[1].trim()
         return when (config.resolveType(rawType)) {
@@ -69,24 +69,24 @@ class PasscodeParser(
                 userId = rawContent.filter { it.isDigit() }.toIntOrNull()
                     ?: Passcode.UserProfile.INVALID_USER_ID,
             )
-
+            
             PasscodeType.QQ_CONTACT -> Passcode.QqContact(
                 qqNumber = rawContent.filter { it.isDigit() },
             )
-
+            
             PasscodeType.ABOUT_AUTHOR -> Passcode.AboutAuthor
             PasscodeType.ACTIVATION_CODE -> Passcode.RedeemActivationCode(code = rawContent)
             PasscodeType.GENERATE_ACTIVATION_CODE -> Passcode.GenerateActivationCode(
                 targetUserId = rawContent,
             )
-
+            
             PasscodeType.UNKNOWN -> Passcode.Unknown(rawType = rawType, rawContent = rawContent)
         }
     }
-
+    
     private fun safeUrlDecode(rawValue: String): String =
         runCatching { URLDecoder.decode(rawValue, Charsets.UTF_8.name()) }.getOrDefault(rawValue)
-
+    
     companion object {
         /** 默认配置的共享解析器实例。 */
         val Default: PasscodeParser = PasscodeParser()

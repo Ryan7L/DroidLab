@@ -1,32 +1,9 @@
 plugins {
-    alias(libs.plugins.android.library)
+    id("droidlab.android.library")
 }
 
 android {
     namespace = "com.scwang.smart.refresh.layout.ktx"
-    compileSdk {
-        version = release(37)
-    }
-
-    defaultConfig {
-        minSdk = 24
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-
-    lint {
-        abortOnError = false
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            isReturnDefaultValues = true
-        }
-    }
 }
 
 dependencies {
@@ -34,9 +11,6 @@ dependencies {
     api(libs.kotlinx.coroutines.android)
     api(libs.androidx.lifecycle.runtime.ktx)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
 }

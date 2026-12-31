@@ -35,15 +35,15 @@ import per.goweii.wanandroid.ui.toast.ToastMaker
  */
 class BookFragment :
     BaseBindingFragment<FragmentBookBinding>(FragmentBookBinding::inflate) {
-
+    
     private val viewModel by viewModels<BookViewModel> {
         viewModelFactory { BookViewModel(appContainer.tutorialRepository) }
     }
-
+    
     private var bookAdapter: BookAdapter? = null
     private var hasRenderedBooks = false
     private var lastFilter: BookShelfFilter = BookShelfFilter.ALL
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         val closeSecondFloor = { AppEventBus.tryPost(AppEvent.CloseSecondFloor); Unit }
         binding.btnClose.setOnClickListener { closeSecondFloor() }
@@ -51,7 +51,7 @@ class BookFragment :
         binding.chipAll.setOnClickListener { viewModel.selectFilter(BookShelfFilter.ALL) }
         binding.chipReading.setOnClickListener { viewModel.selectFilter(BookShelfFilter.READING) }
         binding.chipDone.setOnClickListener { viewModel.selectFilter(BookShelfFilter.DONE) }
-
+        
         with(binding.srl) {
             setEnableAutoLoadMore(false)
             setEnableOverScrollBounce(true)
@@ -76,43 +76,48 @@ class BookFragment :
                 }
             })
         }
-
+        
         val books = BookAdapter { book ->
             BookDetailActivity.start(requireContext(), book)
         }
         bookAdapter = books
         binding.rv.layoutManager = GridLayoutManager(requireContext(), SPAN_COUNT)
         binding.rv.adapter = books
-
+        
         MultiStateHelper.setEmptyAndErrorClick(binding.msv) {
             viewModel.retry()
         }
     }
-
+    
     override fun observeState() {
         val books = bookAdapter ?: return
-
+        
         collectWhenStarted(viewModel.uiState) { state ->
             val hasBooks = state.items.isNotEmpty()
             binding.tvFloorBadge.isVisible = hasBooks
             binding.llBookFilter.isVisible = hasBooks
             if (hasBooks) {
-                binding.tvFloorBadge.text = getString(R.string.book_floor_badge_fmt, state.items.size)
-                binding.chipAll.text = getString(R.string.book_shelf_filter_all_fmt, state.items.size)
-                binding.chipReading.text = getString(R.string.book_shelf_filter_reading_fmt, state.readingCount)
-                binding.chipDone.text = getString(R.string.book_shelf_filter_done_fmt, state.doneCount)
+                binding.tvFloorBadge.text =
+                    getString(R.string.book_floor_badge_fmt, state.items.size)
+                binding.chipAll.text =
+                    getString(R.string.book_shelf_filter_all_fmt, state.items.size)
+                binding.chipReading.text =
+                    getString(R.string.book_shelf_filter_reading_fmt, state.readingCount)
+                binding.chipDone.text =
+                    getString(R.string.book_shelf_filter_done_fmt, state.doneCount)
                 styleFilterChip(binding.chipAll, state.filter == BookShelfFilter.ALL)
                 styleFilterChip(binding.chipReading, state.filter == BookShelfFilter.READING)
                 styleFilterChip(binding.chipDone, state.filter == BookShelfFilter.DONE)
             }
-
+            
             val displayed = state.filteredItems
-            val shouldResetToTop = (!hasRenderedBooks && displayed.isNotEmpty()) || lastFilter != state.filter
+            val shouldResetToTop =
+                (!hasRenderedBooks && displayed.isNotEmpty()) || lastFilter != state.filter
             lastFilter = state.filter
             if (displayed.isNotEmpty()) {
                 hasRenderedBooks = true
             }
-
+            
             books.submitBooks(displayed, state.progressByBookId)
             if (shouldResetToTop) {
                 binding.rv.post {
@@ -121,7 +126,7 @@ class BookFragment :
                     }
                 }
             }
-
+            
             val showFilterEmpty = hasBooks && displayed.isEmpty()
             binding.tvFilterEmpty.isVisible = showFilterEmpty
             if (showFilterEmpty) {
@@ -135,41 +140,41 @@ class BookFragment :
             }
             binding.msv.renderPageState(state.viewState)
         }
-
+        
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
                 is BookUiEvent.Error -> ToastMaker.showShort(event.message)
             }
         }
     }
-
+    
     override fun loadData() {
         if (!isHidden) {
             viewModel.loadInitialIfNeeded()
         }
     }
-
+    
     override fun onResume() {
         super.onResume()
         if (!isHidden) {
             viewModel.refreshProgress()
         }
     }
-
+    
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden && view != null) {
             viewModel.loadInitialIfNeeded()
         }
     }
-
+    
     override fun onDestroyView() {
         binding.rv.adapter = null
         bookAdapter = null
         hasRenderedBooks = false
         super.onDestroyView()
     }
-
+    
     private fun styleFilterChip(chip: TextView, active: Boolean) {
         chip.setBackgroundResource(
             if (active) R.drawable.bg_pill_primary else R.drawable.bg_filter_chip_normal,
@@ -185,7 +190,7 @@ class BookFragment :
         )
         chip.setTypeface(chip.typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
     }
-
+    
     private companion object {
         const val SPAN_COUNT = 2
     }

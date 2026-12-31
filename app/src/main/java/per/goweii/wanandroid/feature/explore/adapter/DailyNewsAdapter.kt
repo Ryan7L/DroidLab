@@ -18,7 +18,7 @@ import java.util.Locale
 internal object DailyNewsDiffCallback : DiffUtil.ItemCallback<DailyNewsModel>() {
     override fun areItemsTheSame(oldItem: DailyNewsModel, newItem: DailyNewsModel): Boolean =
         oldItem.url == newItem.url && oldItem.title == newItem.title
-
+    
     override fun areContentsTheSame(oldItem: DailyNewsModel, newItem: DailyNewsModel): Boolean =
         oldItem == newItem
 }
@@ -28,10 +28,12 @@ internal object DailyNewsDiffCallback : DiffUtil.ItemCallback<DailyNewsModel>() 
  */
 class DailyNewsAdapter(
     private val onItemClick: (DailyNewsModel) -> Unit,
-) : BaseQuickAdapter<DailyNewsModel, ViewBindingViewHolder<ItemDailyNewsBinding>>(DailyNewsDiffCallback) {
-
+) : BaseQuickAdapter<DailyNewsModel, ViewBindingViewHolder<ItemDailyNewsBinding>>(
+    DailyNewsDiffCallback
+) {
+    
     var currentPlatform: DailyNewsPlatform = DailyNewsPlatform.JUEJIN
-
+    
     override fun onCreateViewHolder(
         context: Context,
         parent: ViewGroup,
@@ -40,7 +42,7 @@ class DailyNewsAdapter(
         ViewBindingViewHolder(
             ItemDailyNewsBinding.inflate(LayoutInflater.from(parent.context), parent, false),
         )
-
+    
     override fun onBindViewHolder(
         holder: ViewBindingViewHolder<ItemDailyNewsBinding>,
         position: Int,
@@ -50,7 +52,7 @@ class DailyNewsAdapter(
         val b = holder.binding
         val ctx = b.root.context
         val total = items.size
-
+        
         // 聚合卡片圆角背景（单条 / 首条 / 中间 / 末条）
         val bgRes = when {
             total <= 1 -> R.drawable.bg_group_card_single
@@ -60,7 +62,7 @@ class DailyNewsAdapter(
         }
         b.llCardRoot.setBackgroundResource(bgRes)
         b.vDivider.isVisible = position < total - 1
-
+        
         // 排名徽章（优先使用接口 rank，缺省按列表序号 1-based）
         val rankNum = item.rank ?: (position + 1)
         b.tvRank.text = rankNum.toString()
@@ -77,16 +79,16 @@ class DailyNewsAdapter(
                 },
             ),
         )
-
+        
         b.tvTitle.text = item.title
-
+        
         val summary = item.content.trim()
         val showSummary = summary.isNotEmpty() && summary != item.title.trim()
         b.tvSummary.isVisible = showSummary
         if (showSummary) {
             b.tvSummary.text = summary
         }
-
+        
         val platform = DailyNewsPlatform.fromCodeOrNull(item.source)
         val sourceLabel = when {
             platform != null -> platform.platformName
@@ -95,16 +97,16 @@ class DailyNewsAdapter(
         }
         val shortTime = formatShortTime(item.publishTime)
         b.tvMeta.text = if (shortTime.isNotEmpty()) "$sourceLabel · $shortTime" else sourceLabel
-
+        
         val formattedHeat = formatHeat(item.score)
         b.tvHeat.isVisible = formattedHeat.isNotEmpty()
         if (formattedHeat.isNotEmpty()) {
             b.tvHeat.text = ctx.getString(R.string.explore_heat_fmt, formattedHeat)
         }
-
+        
         b.llRow.setOnClickListener { onItemClick(item) }
     }
-
+    
     private fun formatShortTime(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return ""
@@ -115,7 +117,7 @@ class DailyNewsAdapter(
         }
         return trimmed
     }
-
+    
     private fun formatHeat(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return ""
@@ -126,7 +128,7 @@ class DailyNewsAdapter(
             else -> NumberFormat.getIntegerInstance(Locale.US).format(num)
         }
     }
-
+    
     private companion object {
         val ISO_DATETIME_REGEX = Regex("^\\d{4}-(\\d{2}-\\d{2})\\s+(\\d{2}:\\d{2})(?::\\d{2})?$")
     }

@@ -22,35 +22,35 @@ import java.util.concurrent.atomic.AtomicLong
  * ```
  */
 object LoginGate {
-
+    
     private const val DEFAULT_DEBOUNCE_MS = 500L
-
+    
     /**
      * 拉起登录入口的回调，由 App 启动阶段注入。
      */
     @Volatile
     var loginStarter: ((Context) -> Unit)? = null
-
+    
     /**
      * 登录态判定源（默认读取 [AuthManager.getInstance]，单元测试中可覆盖替换）。
      */
     @Volatile
     internal var isLoggedInProvider: () -> Boolean = { AuthManager.getInstance().isLoggedIn }
-
+    
     /**
      * 单调时钟源（单元测试中可覆盖以验证防抖逻辑）。
      */
     @Volatile
     internal var clockMillisProvider: () -> Long = { SystemClock.elapsedRealtime() }
-
+    
     /**
      * 防抖窗口时长（毫秒），默认 500ms。
      */
     @Volatile
     var debounceIntervalMs: Long = DEFAULT_DEBOUNCE_MS
-
+    
     private val lastOpenAtMs = AtomicLong(0L)
-
+    
     /**
      * 校验是否已登录；未登录时拉起登录入口。
      *
@@ -62,7 +62,7 @@ object LoginGate {
         openLogin(context)
         return false
     }
-
+    
     /**
      * 校验是否已登录；已登录时立即执行 [onGranted]，未登录时拉起登录入口。
      */
@@ -75,7 +75,7 @@ object LoginGate {
         openLogin(context)
         return false
     }
-
+    
     /**
      * 重置门禁状态（仅用于单元测试）。
      */
@@ -86,7 +86,7 @@ object LoginGate {
         debounceIntervalMs = DEFAULT_DEBOUNCE_MS
         lastOpenAtMs.set(0L)
     }
-
+    
     private fun openLogin(context: Context) {
         val starter = checkNotNull(loginStarter) {
             "LoginGate.loginStarter 未初始化。请在 Application 或 AppStartup 初始化器中注入登录入口。"

@@ -30,13 +30,13 @@ import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
 class WebViewModel(
     private val articleActions: ArticleActionDelegate,
 ) : ViewModel() {
-
+    
     private val _uiState = MutableStateFlow(WebUiState())
     val uiState: StateFlow<WebUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<WebUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<WebUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     private val currentUrlFlow = MutableStateFlow("")
     private var initialIdentity: WebPageIdentity = WebPageIdentity()
     private var initialTitle: String = ""
@@ -47,7 +47,7 @@ class WebViewModel(
     private var pendingNavigationSource: NavigationSource? = null
     private var pendingRedirectUrl: String? = null
     private var initialized: Boolean = false
-
+    
     fun navigationSnapshot(): WebNavigationSnapshot {
         val state = _uiState.value
         return WebNavigationSnapshot(
@@ -57,7 +57,7 @@ class WebViewModel(
             hasCompletedInitialNavigation,
         )
     }
-
+    
     fun initialize(
         url: String,
         title: String,
@@ -74,7 +74,7 @@ class WebViewModel(
             return
         }
         initialized = true
-
+        
         val normalizedUrl = url.trim()
         initialTitle = title.trim()
         initialCollected = collected
@@ -95,7 +95,7 @@ class WebViewModel(
             hasCompletedInitialNavigation = restored.initialNavigationCompleted
             initialResolvedAliasUrl = restored.initialAlias
         }
-
+        
         _uiState.update {
             it.copy(
                 currentUrl = activeUrl,
@@ -110,7 +110,7 @@ class WebViewModel(
             collected = collected,
         )
         currentUrlFlow.value = activeUrl
-
+        
         viewModelScope.launch {
             currentUrlFlow
                 .flatMapLatest { activeUrl ->
@@ -118,7 +118,8 @@ class WebViewModel(
                         flowOf(false)
                     } else {
                         val identity = resolveIdentity(activeUrl)
-                        val seedCollected = if (isInitialArticleUrl(activeUrl)) initialCollected else false
+                        val seedCollected =
+                            if (isInitialArticleUrl(activeUrl)) initialCollected else false
                         articleActions.observeCollected(
                             articleId = identity.articleId,
                             url = identity.currentUrl,
@@ -130,14 +131,14 @@ class WebViewModel(
                     _uiState.update { it.copy(collected = isCollected) }
                 }
         }
-
+        
         viewModelScope.launch {
             articleActions.observeReadLater(currentUrlFlow).collect { isReadLater ->
                 _uiState.update { it.copy(readLater = isReadLater) }
             }
         }
     }
-
+    
     /** 仅记录地址栏待导航地址与来源，不提前修改 `currentUrl`，等待放行开始导航后再切换身份。 */
     fun onAddressSubmitted(url: String) {
         val normalized = url.trim()
@@ -145,14 +146,14 @@ class WebViewModel(
         pendingNavigationSource = NavigationSource.ADDRESS_BAR
         _uiState.update { it.copy(pendingUrl = normalized) }
     }
-
+    
     /** 标记用户通过页面链接/历史前进后退/刷新主动触发导航，避免后续完成回调误认作初始重定向。 */
     fun onUserNavigationRequested(source: NavigationSource) {
         if (source != NavigationSource.INITIAL) {
             pendingNavigationSource = source
         }
     }
-
+    
     /** 导航被策略拦截时清空待导航地址与加载态，保留当前页面身份与标题不变。 */
     fun onNavigationBlocked(blockedUrl: String) {
         pendingNavigationSource = null
@@ -165,38 +166,44 @@ class WebViewModel(
             )
         }
     }
-
+    
     /** 部分内核在服务端重定向时只回调最终地址的 onPageFinished。 */
     fun onServerRedirect(url: String) {
         pendingRedirectUrl = url.trim()
     }
-
+    
     fun onPageStarted(url: String) {
         val normalized = url.trim()
         if (normalized.isEmpty()) return
         val redirectTarget = pendingRedirectUrl
         pendingRedirectUrl = null
-
+        
         val previousUrl = _uiState.value.currentUrl
         val pendingUrl = _uiState.value.pendingUrl
         val pendingSource = pendingNavigationSource
-
-        val isInitialDocument = UrlIdentity.isSameLogicalUrl(normalized, initialIdentity.requestedUrl) ||
-            initialResolvedAliasUrl?.let { UrlIdentity.isSameLogicalUrl(normalized, it) } == true ||
-            redirectTarget?.let { UrlIdentity.isSameLogicalUrl(normalized, it) } == true
+        
+        val isInitialDocument =
+            UrlIdentity.isSameLogicalUrl(normalized, initialIdentity.requestedUrl) ||
+                    initialResolvedAliasUrl?.let {
+                        UrlIdentity.isSameLogicalUrl(
+                            normalized,
+                            it
+                        )
+                    } == true ||
+                    redirectTarget?.let { UrlIdentity.isSameLogicalUrl(normalized, it) } == true
         val startedSource = when {
             pendingSource != null -> pendingSource
             pendingUrl != null -> NavigationSource.ADDRESS_BAR
             !hasCompletedInitialNavigation && activeNavigationSource == NavigationSource.INITIAL &&
-                isInitialDocument ->
+                    isInitialDocument ->
                 NavigationSource.INITIAL
-
+            
             UrlIdentity.isSameLogicalUrl(previousUrl, normalized) -> activeNavigationSource
             else -> NavigationSource.USER_LINK
         }
         activeNavigationSource = startedSource
         pendingNavigationSource = null
-
+        
         if (startedSource == NavigationSource.INITIAL) {
             if (initialIdentity.requestedUrl.isNotEmpty()) {
                 initialResolvedAliasUrl = normalized
@@ -205,7 +212,7 @@ class WebViewModel(
             // 一旦用户主动切到其他来源的导航，立即终止初始文章的重定向身份追踪。
             hasCompletedInitialNavigation = true
         }
-
+        
         val isSamePage = UrlIdentity.isSameLogicalUrl(previousUrl, normalized)
         val nextTitle = if (isSamePage) {
             _uiState.value.currentTitle
@@ -213,7 +220,7 @@ class WebViewModel(
             // 跳转到新页面时清理上一页标题，避免把 A 页标题写入 B 页阅读历史。
             ""
         }
-
+        
         currentUrlFlow.value = normalized
         _uiState.update {
             it.copy(
@@ -229,7 +236,7 @@ class WebViewModel(
             articleActions.recordReadHistory(normalized, nextTitle)
         }
     }
-
+    
     /** 返回 false 时，调用方也必须跳过引导和滚动等完成动作。 */
     fun onPageFinished(url: String, resolvedTitle: String?, webViewUrl: String? = null): Boolean {
         val callbackUrl = url.trim()
@@ -242,7 +249,7 @@ class WebViewModel(
         val expectedUrl = pendingRedirectUrl ?: currentUrl
         if (!UrlIdentity.isSameLogicalUrl(expectedUrl, normalized)) return false
         pendingRedirectUrl = null
-
+        
         if (!hasCompletedInitialNavigation &&
             activeNavigationSource == NavigationSource.INITIAL &&
             initialIdentity.requestedUrl.isNotEmpty()
@@ -250,7 +257,7 @@ class WebViewModel(
             initialResolvedAliasUrl = normalized
             hasCompletedInitialNavigation = true
         }
-
+        
         val cleanTitle = resolvedTitle?.trim().orEmpty()
         if (normalized.isNotEmpty()) {
             currentUrlFlow.value = normalized
@@ -271,7 +278,7 @@ class WebViewModel(
         }
         return true
     }
-
+    
     fun onProgressChanged(progress: Int) {
         _uiState.update { state ->
             // 4xx/5xx 错误响应渲染期间 Chrome 仍会上报进度，不能在错误态上重新显示加载进度条。
@@ -285,7 +292,7 @@ class WebViewModel(
             }
         }
     }
-
+    
     fun onHistoryChanged(canGoBack: Boolean, canGoForward: Boolean) {
         _uiState.update {
             it.copy(
@@ -294,7 +301,7 @@ class WebViewModel(
             )
         }
     }
-
+    
     fun onTitleChanged(title: String) {
         val cleanTitle = title.trim()
         if (cleanTitle.isEmpty()) return
@@ -304,7 +311,7 @@ class WebViewModel(
             articleActions.updateReadHistoryTitle(url, cleanTitle)
         }
     }
-
+    
     fun onLoadInterrupted() {
         pendingNavigationSource = null
         pendingRedirectUrl = null
@@ -316,7 +323,7 @@ class WebViewModel(
             )
         }
     }
-
+    
     fun onPageLoadError(description: String, url: String) {
         pendingNavigationSource = null
         pendingRedirectUrl = null
@@ -334,7 +341,7 @@ class WebViewModel(
             )
         }
     }
-
+    
     fun onHttpError(statusCode: Int, reasonPhrase: String, url: String) {
         pendingNavigationSource = null
         pendingRedirectUrl = null
@@ -352,7 +359,7 @@ class WebViewModel(
             )
         }
     }
-
+    
     fun toggleCollectCurrentPage() {
         if (_uiState.value.collected) {
             uncollectCurrentPage()
@@ -360,7 +367,7 @@ class WebViewModel(
             collectCurrentPage()
         }
     }
-
+    
     fun collectCurrentPage() {
         val snapshot = _uiState.value
         if (snapshot.isCollectInFlight || snapshot.collected) return
@@ -382,7 +389,7 @@ class WebViewModel(
             }
         }
     }
-
+    
     fun uncollectCurrentPage() {
         val snapshot = _uiState.value
         if (snapshot.isCollectInFlight || !snapshot.collected) return
@@ -401,7 +408,7 @@ class WebViewModel(
             }
         }
     }
-
+    
     fun toggleReadLaterCurrentPage() {
         val snapshot = _uiState.value
         val url = snapshot.currentUrl.ifBlank { initialIdentity.requestedUrl }
@@ -424,14 +431,14 @@ class WebViewModel(
                     }
                     _uiEvents.trySend(WebUiEvent.ShowMessageRes(resId))
                 }
-
+                
                 is AppResult.Error -> {
                     _uiEvents.trySend(WebUiEvent.ShowMessage(result.message))
                 }
             }
         }
     }
-
+    
     fun resolveIdentity(url: String): WebPageIdentity {
         val cleanUrl = url.trim()
         return if (isInitialArticleUrl(cleanUrl)) {
@@ -445,7 +452,7 @@ class WebViewModel(
             )
         }
     }
-
+    
     private fun isInitialArticleUrl(url: String): Boolean {
         val initial = initialIdentity.requestedUrl
         if (initial.isEmpty()) return false
@@ -453,11 +460,11 @@ class WebViewModel(
         val alias = initialResolvedAliasUrl ?: return false
         return UrlIdentity.isSameLogicalUrl(url, alias)
     }
-
+    
     companion object {
         internal fun isSameLogicalUrl(first: String, second: String): Boolean =
             UrlIdentity.isSameLogicalUrl(first, second)
-
+        
         fun factory(articleActions: ArticleActionDelegate): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")

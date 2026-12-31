@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.feature.mine.activity
 
-import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
 import android.content.Context
-import android.view.View
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater

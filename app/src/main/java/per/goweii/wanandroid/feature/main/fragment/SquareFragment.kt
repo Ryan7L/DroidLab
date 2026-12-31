@@ -24,19 +24,19 @@ import per.goweii.wanandroid.ui.util.setupPagedArticleList
 class SquareFragment :
     BaseBindingFragment<FragmentSquareBinding>(FragmentSquareBinding::inflate),
     ScrollTopHelper.ScrollTop {
-
+    
     private val viewModel by viewModels<SquareViewModel> {
         viewModelFactory { SquareViewModel(appContainer.articleRepository) }
     }
-
+    
     private lateinit var articleAdapter: ArticleAdapter
-
+    
     /** 供宿主 [MainFragment] 切至「广场」Tab 时同步状态栏深浅色图标。 */
     val darkStatusIcons: Boolean
         get() = EdgeToEdgeUtils.isLight(
             requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
         )
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         binding.tvTitle.setOnDoubleClickListener { scrollTop() }
         binding.btnShare.setOnClickListener {
@@ -44,7 +44,7 @@ class SquareFragment :
                 ShareArticleActivity.start(requireContext())
             }
         }
-
+        
         articleAdapter = ArticleAdapter(onCollect = viewModel::toggleCollect)
         setupPagedArticleList(
             recyclerView = binding.rv,
@@ -55,7 +55,7 @@ class SquareFragment :
             applyBottomInsets = false,
         )
     }
-
+    
     override fun observeState() {
         observePagedArticleState(
             viewModel = viewModel,
@@ -65,23 +65,23 @@ class SquareFragment :
             restoreCollection = articleAdapter::restoreCollection,
         )
     }
-
+    
     override fun onResume() {
         super.onResume()
         viewModel.loadInitialIfNeeded()
     }
-
+    
     override fun scrollTop() {
         if (view != null) {
             ScrollTopHelper.smoothScrollTop(binding.rv)
         }
     }
-
+    
     override fun onDestroyView() {
         binding.rv.adapter = null
         super.onDestroyView()
     }
-
+    
     companion object {
         @JvmStatic
         fun create(): SquareFragment = SquareFragment()

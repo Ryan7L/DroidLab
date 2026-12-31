@@ -35,33 +35,33 @@ import kotlin.math.min
 class HomeBannerHeaderAdapter(
     private val onBannerClick: (BannerModel) -> Unit,
 ) : RecyclerView.Adapter<HomeBannerHeaderAdapter.BannerViewHolder>() {
-
+    
     private var banners: List<BannerModel> = emptyList()
     private var visible: Boolean = false
     private var autoPlayEnabled: Boolean = true
     private var bannerView: Banner<BannerModel, BannerModelAdapter>? = null
     private var bannerTitleView: TextView? = null
-
+    
     fun submitBanners(items: List<BannerModel>, show: Boolean) {
         val wasVisible = itemCount > 0
         val willBeVisible = show && items.isNotEmpty()
         val dataChanged = banners != items
         banners = items
         visible = show
-
+        
         when {
             !wasVisible && willBeVisible -> notifyItemInserted(0)
             wasVisible && !willBeVisible -> {
                 bannerView?.stop()
                 notifyItemRemoved(0)
             }
-
+            
             wasVisible && dataChanged -> {
                 bannerView?.let(::bindBannerData) ?: notifyItemChanged(0)
             }
         }
     }
-
+    
     fun setAutoPlay(enabled: Boolean) {
         autoPlayEnabled = enabled
         val banner = bannerView ?: return
@@ -72,15 +72,15 @@ class HomeBannerHeaderAdapter(
             banner.stop()
         }
     }
-
+    
     fun release() {
         bannerView?.stop()
         bannerView = null
         bannerTitleView = null
     }
-
+    
     override fun getItemCount(): Int = if (visible && banners.isNotEmpty()) 1 else 0
-
+    
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BannerViewHolder {
         val context = parent.context
         val dm = context.resources.displayMetrics
@@ -89,7 +89,7 @@ class HomeBannerHeaderAdapter(
         val horizontalMargin = dp(context, 14f)
         val cardWidth = (min(screenWidth, screenHeight) - horizontalMargin * 2).coerceAtLeast(1)
         val height = (cardWidth * (9f / 16f)).toInt()
-
+        
         val indicator = CircleIndicator(context)
         val titleView = TextView(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -121,7 +121,7 @@ class HomeBannerHeaderAdapter(
                 },
             )
         }
-
+        
         val bannerAdapter = BannerModelAdapter()
         val banner = Banner<BannerModel, BannerModelAdapter>(context).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -138,18 +138,22 @@ class HomeBannerHeaderAdapter(
             setLoopTime(5000)
             setOnBannerListener { data, _ -> data?.let(onBannerClick) }
             addOnPageChangeListener(object : OnPageChangeListener {
-                override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) = Unit
-
+                override fun onPageScrolled(
+                    position: Int,
+                    positionOffset: Float,
+                    positionOffsetPixels: Int
+                ) = Unit
+                
                 override fun onPageSelected(position: Int) {
                     bannerTitleView?.text = banners.getOrNull(position)?.title.orEmpty()
                 }
-
+                
                 override fun onPageScrollStateChanged(state: Int) = Unit
             })
         }
         bannerView = banner
         bannerTitleView = titleView
-
+        
         val host = NestedScrollableHost(context).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -158,11 +162,12 @@ class HomeBannerHeaderAdapter(
             addView(banner)
             addView(titleBar)
         }
-
+        
         val card = MaterialCardView(context).apply {
-            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
-                setMargins(horizontalMargin, dp(context, 6f), horizontalMargin, dp(context, 6f))
-            }
+            layoutParams =
+                RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
+                    setMargins(horizontalMargin, dp(context, 6f), horizontalMargin, dp(context, 6f))
+                }
             radius = dp(context, 16f).toFloat()
             cardElevation = 0f
             strokeWidth = dp(context, 1f).coerceAtLeast(1)
@@ -170,15 +175,15 @@ class HomeBannerHeaderAdapter(
             setCardBackgroundColor(context.themeColor(com.google.android.material.R.attr.colorSurfaceContainerHigh))
             addView(host)
         }
-
+        
         return BannerViewHolder(card, banner)
     }
-
+    
     override fun onBindViewHolder(holder: BannerViewHolder, position: Int) {
         bannerView = holder.banner
         bindBannerData(holder.banner)
     }
-
+    
     private fun bindBannerData(banner: Banner<BannerModel, BannerModelAdapter>) {
         if (banners.isEmpty()) return
         bannerTitleView?.text = banners.first().title
@@ -188,19 +193,24 @@ class HomeBannerHeaderAdapter(
             banner.stop()
         }
     }
-
+    
     class BannerViewHolder(
         itemView: MaterialCardView,
         val banner: Banner<BannerModel, BannerModelAdapter>,
     ) : RecyclerView.ViewHolder(itemView)
-
+    
     class BannerModelAdapter : BannerImageAdapter<BannerModel>(emptyList()) {
-        override fun onBindView(holder: BannerImageHolder, data: BannerModel, position: Int, size: Int) {
+        override fun onBindView(
+            holder: BannerImageHolder,
+            data: BannerModel,
+            position: Int,
+            size: Int
+        ) {
             holder.imageView.scaleType = ImageView.ScaleType.CENTER_CROP
             ImageLoader.banner(holder.imageView, data.imgUrl)
         }
     }
-
+    
     private companion object {
         fun dp(context: Context, value: Float): Int =
             (context.resources.displayMetrics.density * value + 0.5f).toInt()

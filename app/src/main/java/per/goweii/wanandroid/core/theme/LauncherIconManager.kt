@@ -15,29 +15,32 @@ import per.goweii.wanandroid.feature.main.activity.theme.MainActivityRed
 
 object LauncherIconManager {
     private val preferences by lazy { SharedPrefsStore(AppManager.app, "launcher_theme") }
-
+    
     @JvmStatic
     var installationPending: Boolean
         get() = preferences.getBoolean("willInstall", false)
         set(value) {
             preferences.putBoolean("willInstall", value)
         }
-
-    private fun component(context: Context, skin: Skin) = ComponentName(context, when (skin) {
-        Skin.DEFAULT -> MainActivity::class.java
-        Skin.VIOLET -> MainActivityRed::class.java
-        Skin.TEAL -> MainActivityGreen::class.java
-        Skin.ROSE -> MainActivityPink::class.java
-        Skin.AMBER -> MainActivityGold::class.java
-    })
-
+    
+    private fun component(context: Context, skin: Skin) = ComponentName(
+        context, when (skin) {
+            Skin.DEFAULT -> MainActivity::class.java
+            Skin.VIOLET -> MainActivityRed::class.java
+            Skin.TEAL -> MainActivityGreen::class.java
+            Skin.ROSE -> MainActivityPink::class.java
+            Skin.AMBER -> MainActivityGold::class.java
+        }
+    )
+    
     @JvmStatic
     fun isDefault(context: Context): Boolean {
-        val state = context.packageManager.getComponentEnabledSetting(component(context, Skin.DEFAULT))
+        val state =
+            context.packageManager.getComponentEnabledSetting(component(context, Skin.DEFAULT))
         return state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT ||
-            state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
     }
-
+    
     /**
      * 解析当前处于启用状态的主入口组件（兼容非默认皮肤禁用默认 `MainActivity` 的场景，避免冷启动外链崩溃）。
      */
@@ -56,12 +59,12 @@ object LauncherIconManager {
         update(context, preferred)
         return component(context, preferred)
     }
-
+    
     /** 构造指向当前已启用主入口组件的 Intent。 */
     @JvmStatic
     fun createMainIntent(context: Context): Intent =
         Intent().setComponent(resolveActiveMainComponent(context))
-
+    
     internal fun pickEnabledSkin(preferred: Skin, states: Map<Skin, Int>): Skin? {
         fun isEnabled(skin: Skin): Boolean {
             val state = states[skin] ?: PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
@@ -74,10 +77,11 @@ object LauncherIconManager {
         if (isEnabled(preferred)) return preferred
         return Skin.entries.firstOrNull(::isEnabled)
     }
-
+    
     @JvmStatic
     fun update(context: Context, skin: Skin) {
         val pm = context.packageManager
+        
         // Enable the destination first so a failed change leaves a working launcher.
         fun setEnabled(target: Skin, enabled: Boolean) {
             val name = component(context, target)
@@ -88,7 +92,7 @@ object LauncherIconManager {
             }
             if (active == enabled) return
             val next = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
             pm.setComponentEnabledSetting(name, next, PackageManager.DONT_KILL_APP)
         }
         try {

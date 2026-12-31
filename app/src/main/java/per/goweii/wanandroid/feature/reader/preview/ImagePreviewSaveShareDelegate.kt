@@ -50,7 +50,7 @@ class ImagePreviewSaveShareDelegate(
     private val showHint: (String) -> Unit,
 ) {
     private var isBusy: Boolean = false
-
+    
     fun saveCurrentImage() {
         if (isBusy) return
         val item = currentItem() ?: return
@@ -59,7 +59,7 @@ class ImagePreviewSaveShareDelegate(
                 if (isBusy || activity.isFinishing || activity.isDestroyed) return
                 isBusy = true
                 showHint(activity.getString(R.string.image_preview_saving))
-
+                
                 activity.lifecycleScope.launch {
                     val saved = withContext(Dispatchers.IO) {
                         downloadAndSaveToGallery(item.url)
@@ -73,19 +73,19 @@ class ImagePreviewSaveShareDelegate(
                     )
                 }
             }
-
+            
             override fun onDenied() {
                 showHint(activity.getString(R.string.authorization_failed))
             }
         })
     }
-
+    
     fun scanCurrentImageQrCode() {
         if (isBusy) return
         val item = currentItem() ?: return
         isBusy = true
         showHint(activity.getString(R.string.image_qr_decoding))
-
+        
         ImageLoader.loadBitmap(
             context = activity,
             data = item.url,
@@ -119,7 +119,7 @@ class ImagePreviewSaveShareDelegate(
             },
         )
     }
-
+    
     private fun showQrCodeResultDialog(content: String) {
         if (activity.isFinishing || activity.isDestroyed) return
         val isWanaRoute = content.startsWith("${Router.SCHEME}://", ignoreCase = true)
@@ -151,12 +151,12 @@ class ImagePreviewSaveShareDelegate(
         }
         dialog.show()
     }
-
+    
     fun shareCurrentImage() {
         if (isBusy) return
         val item = currentItem() ?: return
         isBusy = true
-
+        
         activity.lifecycleScope.launch {
             val cachedImage = withContext(Dispatchers.IO) {
                 downloadToShareCache(item.url)
@@ -191,19 +191,24 @@ class ImagePreviewSaveShareDelegate(
             shareImageUrlFallback(item.url)
         }
     }
-
+    
     private fun shareImageUrlFallback(url: String) {
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, url)
         }
         try {
-            activity.startActivity(Intent.createChooser(shareIntent, activity.getString(R.string.image_preview_share)))
+            activity.startActivity(
+                Intent.createChooser(
+                    shareIntent,
+                    activity.getString(R.string.image_preview_share)
+                )
+            )
         } catch (_: ActivityNotFoundException) {
             ToastMaker.showShort(activity.getString(R.string.web_external_unavailable))
         }
     }
-
+    
     private suspend fun downloadAndSaveToGallery(urlString: String): Boolean {
         val cached = downloadToShareCache(urlString) ?: return false
         val fileExtension = mimeToExtension(cached.mimeType)
@@ -218,18 +223,18 @@ class ImagePreviewSaveShareDelegate(
             onChunkCopied = { coroutineContext.ensureActive() },
         )
     }
-
+    
     private suspend fun downloadToShareCache(urlString: String): CachedShareImage? {
         val shareCacheDir = CacheUtils.getSharedImagesDir(activity)
         val hashPrefix = "share_${ContentUtils.sha256Hex(urlString).take(16)}."
         shareCacheDir.listFiles()?.firstOrNull { candidate ->
             candidate.isFile && candidate.name.startsWith(hashPrefix) &&
-                !candidate.name.endsWith(".part") && candidate.length() > 0L
+                    !candidate.name.endsWith(".part") && candidate.length() > 0L
         }?.let { existing ->
             existing.setLastModified(System.currentTimeMillis())
             return CachedShareImage(file = existing, mimeType = inferMimeType(existing.name))
         }
-
+        
         var tempFile: File? = null
         return try {
             val client = RetrofitClient.getInstance(activity).getSharedOkHttpClient()
@@ -240,7 +245,7 @@ class ImagePreviewSaveShareDelegate(
                 val body = res.body
                 val contentLength = body.contentLength()
                 if (contentLength > MAX_IMAGE_BYTES) return null
-
+                
                 val contentType = res.header("Content-Type")
                     ?.substringBefore(';')
                     ?.trim()
@@ -251,7 +256,7 @@ class ImagePreviewSaveShareDelegate(
                 val targetFile = File(shareCacheDir, "$hashPrefix$fileExtension")
                 val partFile = File(shareCacheDir, "$hashPrefix$fileExtension.part")
                 tempFile = partFile
-
+                
                 body.byteStream().use { input ->
                     FileOutputStream(partFile).use { output ->
                         val written = copyWithCancelCheck(input, output, MAX_IMAGE_BYTES)
@@ -277,7 +282,7 @@ class ImagePreviewSaveShareDelegate(
             null
         }
     }
-
+    
     private suspend fun Call.awaitResponse(): Response = suspendCancellableCoroutine { cont ->
         cont.invokeOnCancellation { cancel() }
         enqueue(
@@ -285,7 +290,7 @@ class ImagePreviewSaveShareDelegate(
                 override fun onFailure(call: Call, e: IOException) {
                     if (cont.isActive) cont.resumeWithException(e)
                 }
-
+                
                 override fun onResponse(call: Call, response: Response) {
                     if (cont.isActive) {
                         cont.resume(response)
@@ -296,7 +301,7 @@ class ImagePreviewSaveShareDelegate(
             },
         )
     }
-
+    
     private suspend fun copyWithCancelCheck(
         input: java.io.InputStream,
         output: java.io.OutputStream,
@@ -317,7 +322,7 @@ class ImagePreviewSaveShareDelegate(
         output.flush()
         return total
     }
-
+    
     private fun inferMimeType(url: String): String {
         val path = url.substringBefore('?').lowercase()
         return when {
@@ -327,19 +332,19 @@ class ImagePreviewSaveShareDelegate(
             else -> "image/jpeg"
         }
     }
-
+    
     private fun mimeToExtension(mimeType: String): String = when (mimeType) {
         "image/png" -> "png"
         "image/webp" -> "webp"
         "image/gif" -> "gif"
         else -> "jpg"
     }
-
+    
     private class CachedShareImage(
         val file: File,
         val mimeType: String,
     )
-
+    
     private companion object {
         const val MAX_IMAGE_BYTES = 30L * 1024L * 1024L
         const val STREAM_BUFFER_BYTES = 8 * 1024

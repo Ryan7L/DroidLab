@@ -20,12 +20,12 @@ class ReaderScrollProgressDelegate(
 ) {
     var hasReportedReadProgress: Boolean = false
         private set
-
+    
     var fallbackPageFinished: Boolean = false
         private set
-
+    
     private var pendingFallbackProgressSync: Runnable? = null
-
+    
     fun resetForNewPage(initialLoadingProgress: Int? = null) {
         cancelFallbackSync()
         fallbackPageFinished = false
@@ -34,26 +34,26 @@ class ReaderScrollProgressDelegate(
             updateLoadingProgress(initialLoadingProgress)
         }
     }
-
+    
     fun resetForError() {
         cancelFallbackSync()
         fallbackPageFinished = false
         hasReportedReadProgress = false
         updateLoadingProgress(0)
     }
-
+    
     fun updateLoadingProgress(progress: Int) {
         if (hasReportedReadProgress) return
         onProgressBarUpdate(progress.coerceIn(0, 100), true)
     }
-
+    
     fun onReaderScrollProgress(percent: Float) {
         val clamped = percent.coerceIn(0f, 1f)
         hasReportedReadProgress = true
         onReaderProgressReported(clamped)
         onProgressBarUpdate((clamped * 100f).roundToInt(), false)
     }
-
+    
     fun syncReaderProgress(
         webView: WebView? = currentWebView(),
         allowShortComplete: Boolean = true,
@@ -63,16 +63,16 @@ class ReaderScrollProgressDelegate(
             null,
         )
     }
-
+    
     fun onFallbackPageStarted() {
         resetForNewPage(initialLoadingProgress = 15)
     }
-
+    
     fun onFallbackPageFinished() {
         fallbackPageFinished = true
         scheduleFallbackSync()
     }
-
+    
     fun attachWebView(webView: WebView, isFallback: Boolean) {
         webView.setOnScrollChangeListener { v, _, scrollY, _, _ ->
             if (!isFallback) {
@@ -85,12 +85,12 @@ class ReaderScrollProgressDelegate(
             updateFallbackReadProgress(webView, allowShortComplete = fallbackPageFinished)
         }
     }
-
+    
     fun detachWebView(webView: WebView) {
         cancelFallbackSync()
         webView.setOnScrollChangeListener(null)
     }
-
+    
     fun cancelFallbackSync() {
         pendingFallbackProgressSync?.let { task ->
             currentWebView()?.removeCallbacks(task)
@@ -98,11 +98,11 @@ class ReaderScrollProgressDelegate(
         }
         pendingFallbackProgressSync = null
     }
-
+    
     fun release() {
         cancelFallbackSync()
     }
-
+    
     private fun scheduleFallbackSync() {
         val webView = currentWebView() ?: return
         cancelFallbackSync()
@@ -115,7 +115,7 @@ class ReaderScrollProgressDelegate(
         webView.post(syncTask)
         webView.postDelayed(syncTask, FALLBACK_SYNC_DELAY_MS)
     }
-
+    
     @Suppress("DEPRECATION")
     private fun updateFallbackReadProgress(webView: WebView, allowShortComplete: Boolean) {
         val percent = computeFallbackReadProgress(
@@ -130,9 +130,10 @@ class ReaderScrollProgressDelegate(
         hasReportedReadProgress = true
         onProgressBarUpdate((percent * 100f).roundToInt(), false)
     }
-
+    
     companion object {
         private const val FALLBACK_SYNC_DELAY_MS = 320L
+        
         /**
          * 计算原网页降级模式下的阅读进度（纯函数）：
          * - 视图高度尚未测量或短页未完成首载时返回 `null`，避免误报 100%；

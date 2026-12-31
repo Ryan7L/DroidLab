@@ -33,9 +33,9 @@ import java.util.Random
  */
 class UserPageActivity :
     BaseBindingActivity<ActivityUserPageBinding>(ActivityUserPageBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private val viewModel by viewModels<UserPageViewModel> {
         viewModelFactory {
             UserPageViewModel(
@@ -44,16 +44,16 @@ class UserPageActivity :
             )
         }
     }
-
+    
     private var currentUserId: Int = -1
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-
+        
         currentUserId = resolveUserIdFromIntent(intent, fallback = -1)
         binding.btnWatchword.isVisible = currentUserId >= 0
         binding.btnWatchword.setOnClickListener { copyWanWatchword(currentUserId) }
-
+        
         binding.srl.configurePagedRefresh(
             owner = this,
             onRefresh = viewModel::refreshForPageRequest,
@@ -64,7 +64,7 @@ class UserPageActivity :
         )
         MultiStateHelper.setEmptyAndErrorClick(binding.msv) { viewModel.retry() }
     }
-
+    
     override fun observeState() {
         val adapter = binding.rv.adapter as ArticleAdapter
         val numberFormat = NumberFormat.getIntegerInstance()
@@ -82,8 +82,9 @@ class UserPageActivity :
                             getString(R.string.mine_user_id_fmt, coin.userId)
                         }
                         binding.tvUserCoin.text = numberFormat.format(coin.coinCount)
-                        binding.tvUserRanking.text = coin.rank.takeIf { it.isNotBlank() }?.let { "#$it" }
-                            ?: getString(R.string.mine_stat_empty)
+                        binding.tvUserRanking.text =
+                            coin.rank.takeIf { it.isNotBlank() }?.let { "#$it" }
+                                ?: getString(R.string.mine_stat_empty)
                     }
                     binding.tvUserShares.text = state.totalArticleCount.toString()
                     binding.tvSectionCount.text = getString(
@@ -101,15 +102,15 @@ class UserPageActivity :
                         else -> MultiStateHelper.toEmpty(binding.msvList)
                     }
                 }
-
+                
                 PageViewState.LOADING -> {
                     binding.msvList.isVisible = false
                     MultiStateHelper.toLoading(binding.msv)
                 }
-
+                
                 PageViewState.ERROR,
                 PageViewState.EMPTY,
-                -> {
+                    -> {
                     binding.msvList.isVisible = false
                     MultiStateHelper.toError(binding.msv, force = true)
                 }
@@ -124,11 +125,11 @@ class UserPageActivity :
             }
         }
     }
-
+    
     override fun loadData() {
         viewModel.loadUser(currentUserId)
     }
-
+    
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -139,7 +140,7 @@ class UserPageActivity :
             viewModel.loadUser(newUserId)
         }
     }
-
+    
     private fun resolveUserIdFromIntent(intent: Intent, fallback: Int): Int {
         val uri = Router.getUriFrom(intent)
         if (uri != null) {
@@ -148,7 +149,7 @@ class UserPageActivity :
         }
         return intent.getIntExtra("id", fallback)
     }
-
+    
     private fun copyWanWatchword(userId: Int) {
         val userIdStr = userId.toString()
         var salt = (10 - userIdStr.length).coerceAtLeast(0).randomLetter()
@@ -170,7 +171,7 @@ class UserPageActivity :
         copyText(text)
         ToastMaker.showShort(getString(R.string.copied))
     }
-
+    
     companion object {
         @JvmStatic
         fun start(context: Context, userId: Int) {

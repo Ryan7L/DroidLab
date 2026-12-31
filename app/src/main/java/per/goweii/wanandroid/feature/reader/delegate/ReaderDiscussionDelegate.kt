@@ -26,7 +26,7 @@ class ReaderDiscussionDelegate(
         val restoreAnchor: DiscussionAnchor?,
         val fallbackProgress: Float,
     )
-
+    
     private val bridge = WanDiscussionBridge(
         object : WanDiscussionBridge.Callbacks {
             override fun onRetryAnswers() = this@ReaderDiscussionDelegate.onRetryAnswers()
@@ -34,7 +34,7 @@ class ReaderDiscussionDelegate(
                 this@ReaderDiscussionDelegate.onAnswerAnchor(answerId, offsetPx)
         },
     )
-
+    
     private var lastRenderedHtml: String? = null
     private var lastDiscussionRevision: Int = -1
     private var isDomReady: Boolean = false
@@ -42,15 +42,15 @@ class ReaderDiscussionDelegate(
     private var pendingRestoreProgress: Float = 0f
     private var pendingRestoreAnchor: DiscussionAnchor? = null
     private var initialReadyRevision: Int? = null
-
+    
     fun attachWebView(webView: WebView) {
         bridge.attach(webView)
     }
-
+    
     fun detachWebView() {
         bridge.detach()
     }
-
+    
     /** 切换至降级原网页或重置宿主时清空本地 DOM 同步状态。 */
     fun resetForFallback() {
         lastRenderedHtml = null
@@ -61,7 +61,7 @@ class ReaderDiscussionDelegate(
         pendingRestoreAnchor = null
         initialReadyRevision = null
     }
-
+    
     /**
      * 消费 [ReaderPageState.Content]：
      * - 首次或整页 HTML 变更时回调 [loadFullHtml]；若此时状态中已携带渐进式回答片段（例如 Activity 重建），
@@ -100,7 +100,7 @@ class ReaderDiscussionDelegate(
             loadFullHtml(state.renderedHtml)
             return
         }
-
+        
         val sectionHtml = state.discussionSectionHtml
         if (state.discussionRevision != lastDiscussionRevision && sectionHtml != null) {
             lastDiscussionRevision = state.discussionRevision
@@ -117,7 +117,7 @@ class ReaderDiscussionDelegate(
             }
         }
     }
-
+    
     /** 阅读页 `onPageFinished` 回调：若存在待应用回答片段则立即打补丁，否则恢复保存的位置并确认 DOM 就绪。 */
     fun onPageFinished(webView: WebView?) {
         isDomReady = true
@@ -136,7 +136,7 @@ class ReaderDiscussionDelegate(
             restoreSavedPosition(webView)
         }
     }
-
+    
     /** 渲染进程崩溃重建完成后恢复最新回答片段（如有）及当前阅读位置。 */
     fun onRendererRecovered(
         webView: WebView?,
@@ -165,13 +165,13 @@ class ReaderDiscussionDelegate(
         pendingRestoreProgress = fallback
         restoreSavedPosition(webView)
     }
-
+    
     /** 页面暂停前主动触发 JS 刷出当前回答锚点，避免快速滑动后漏报最后位置。 */
     fun flushAnchor(webView: WebView?) {
         if (!isDomReady || webView == null) return
         webView.evaluateJavascript("window.__wanFlushAnchor && window.__wanFlushAnchor();", null)
     }
-
+    
     /** 返回键优先关闭已展开的问答目录弹层；未展开时执行 [onNotHandled]。 */
     fun tryCloseIndexDialog(webView: WebView?, onNotHandled: () -> Unit) {
         if (!isDomReady || webView == null) {
@@ -184,7 +184,7 @@ class ReaderDiscussionDelegate(
             }
         }
     }
-
+    
     private fun dispatchPatch(webView: WebView, patch: PendingDiscussionPatch) {
         val quotedHtml = JSONObject.quote(patch.sectionHtml)
         val anchorId = patch.restoreAnchor?.answerId ?: 0
@@ -200,7 +200,7 @@ class ReaderDiscussionDelegate(
             }
         }
     }
-
+    
     private fun restoreSavedPosition(webView: WebView) {
         val anchor = pendingRestoreAnchor
         val progress = pendingRestoreProgress

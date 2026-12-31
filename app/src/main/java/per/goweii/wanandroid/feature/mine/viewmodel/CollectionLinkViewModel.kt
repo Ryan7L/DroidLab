@@ -54,19 +54,20 @@ class CollectionLinkViewModel(
     private val collectionRepository: CollectionRepository,
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
-
+    
     private val auth = collectionRepository.authState
-    private val _uiState = MutableStateFlow(CollectionLinkUiState(hasLoadedOnce = auth.value is AuthState.LoggedOut))
+    private val _uiState =
+        MutableStateFlow(CollectionLinkUiState(hasLoadedOnce = auth.value is AuthState.LoggedOut))
     val uiState: StateFlow<CollectionLinkUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<CollectionLinkUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<CollectionLinkUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     private var loadJob: Job? = null
-
+    
     private var requested = false
     private val mutationJobs = SupervisorJob(viewModelScope.coroutineContext.job)
-
+    
     init {
         launchSafely {
             auth.sessionChanges().collect { loggedIn ->
@@ -94,20 +95,20 @@ class CollectionLinkViewModel(
             }
         }
     }
-
+    
     fun loadInitialIfNeeded() {
         requested = true
         if (!_uiState.value.hasLoadedOnce && loadJob == null) {
             retry()
         }
     }
-
+    
     fun retry() {
         requested = true
         if (auth.value !is AuthState.LoggedIn) return
         launchSafely { refreshForPageRequest() }
     }
-
+    
     suspend fun refreshForPageRequest(): PageResult = coroutineScope {
         requested = true
         if (auth.value !is AuthState.LoggedIn) return@coroutineScope PageResult.Success(hasMore = false)
@@ -137,7 +138,7 @@ class CollectionLinkViewModel(
                     }
                     PageResult.Success(hasMore = false)
                 }
-
+                
                 is AppResult.Error -> {
                     _uiState.update { state ->
                         state.copy(
@@ -159,11 +160,12 @@ class CollectionLinkViewModel(
             }
         }
     }
-
+    
     fun updateWebsite(id: Int, name: String, link: String) {
         if (auth.value !is AuthState.LoggedIn) return
         launchSafely(mutationJobs) {
-            when (val result = collectionRepository.updateCollectWebsite(id = id, name = name, link = link)) {
+            when (val result =
+                collectionRepository.updateCollectWebsite(id = id, name = name, link = link)) {
                 is AppResult.Success -> {
                     val updatedItem = result.data
                     _uiState.update { state ->
@@ -172,14 +174,14 @@ class CollectionLinkViewModel(
                         )
                     }
                 }
-
+                
                 is AppResult.Error -> {
                     _uiEvents.trySend(CollectionLinkUiEvent.Error(result.message))
                 }
             }
         }
     }
-
+    
     fun deleteWebsite(id: Int) {
         if (auth.value !is AuthState.LoggedIn) return
         launchSafely(mutationJobs) {
@@ -189,7 +191,7 @@ class CollectionLinkViewModel(
                         state.copy(items = state.items.filterNot { it.id == id })
                     }
                 }
-
+                
                 is AppResult.Error -> {
                     _uiEvents.trySend(CollectionLinkUiEvent.Error(result.message))
                 }

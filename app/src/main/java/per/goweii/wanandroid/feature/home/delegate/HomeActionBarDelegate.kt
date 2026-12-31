@@ -36,14 +36,14 @@ class HomeActionBarDelegate(
     /** 宿主读取：顶栏色/图采样得到的深色图标标记；`null` 表示使用默认 M3 `colorSurface` 亮度判断。 */
     var darkStatusIcons: Boolean? = null
         private set
-
+    
     private var backgroundVersion = 0
-
+    
     /** 使进行中的背景加载失效（视图销毁时调用）。 */
     fun invalidateBackground() {
         backgroundVersion++
     }
-
+    
     fun updateByConfig(config: AppEvent.HomeActionBarConfig) {
         if (config.homeTitle == null) {
             binding.flBrandBadge.isVisible = true
@@ -66,8 +66,9 @@ class HomeActionBarDelegate(
                         binding.topBar.background = bitmap.toDrawable(fragment.resources)
                         binding.topBar.doOnLayout { bar ->
                             if (version != backgroundVersion || fragment.view == null) return@doOnLayout
-                            val y = (bitmap.height * bar.paddingTop / (2 * bar.height.coerceAtLeast(1)))
-                                .coerceIn(0, bitmap.height - 1)
+                            val y =
+                                (bitmap.height * bar.paddingTop / (2 * bar.height.coerceAtLeast(1)))
+                                    .coerceIn(0, bitmap.height - 1)
                             val lightSamples = (0 until 16).count { index ->
                                 EdgeToEdgeUtils.isLight(bitmap[bitmap.width * (2 * index + 1) / 32, y])
                             }
@@ -91,7 +92,7 @@ class HomeActionBarDelegate(
             setSecondFloorDefBgColor()
         }
     }
-
+    
     private fun changeActionBarBgColor(colorStr: String?) {
         if (!colorStr.isNullOrEmpty()) {
             try {
@@ -109,7 +110,7 @@ class HomeActionBarDelegate(
         darkStatusIcons = EdgeToEdgeUtils.isLight(surface)
         onStatusIconsChanged()
     }
-
+    
     private fun setSecondFloorDefBgColor() {
         val surfaceLow = binding.ivSecondFloorBackground.themeColor(
             com.google.android.material.R.attr.colorSurfaceContainerLow,
@@ -121,7 +122,7 @@ class HomeActionBarDelegate(
         (binding.srl.getRefreshHeader() as? per.goweii.wanandroid.ui.widget.refresh.ShiciRefreshHeader)
             ?.setColor(inkColor)
     }
-
+    
     private fun isColorLight(color: Int): Boolean {
         val ctx = fragment.context
         if (ctx != null && ThemeModeManager.isDarkMode(ctx)) {
@@ -129,14 +130,14 @@ class HomeActionBarDelegate(
         }
         return EdgeToEdgeUtils.isLight(color)
     }
-
+    
     private fun setHeaderContentColor(color: Int) {
         val tint = ColorStateList.valueOf(color)
         binding.tvTitle.setTextColor(color)
         binding.btnScan.imageTintList = tint
         binding.btnSearch.imageTintList = tint
     }
-
+    
     private fun changeActionBarMode(darkIcon: Boolean) {
         val color = if (darkIcon) "#FF1A1C1E".toColorInt() else Color.WHITE
         setHeaderContentColor(color)

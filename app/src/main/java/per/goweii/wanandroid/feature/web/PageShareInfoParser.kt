@@ -22,16 +22,18 @@ data class PageShareInfo(
  */
 internal object PageShareInfoParser {
     private val json = Json { isLenient = true }
-
+    
     fun parse(raw: String, url: String, fallbackTitle: String): PageShareInfo {
         val parsed: JsonObject? = runCatching {
             val jsonText = json.parseToJsonElement(raw).jsonPrimitive.content
             json.parseToJsonElement(jsonText).jsonObject
         }.getOrNull()
-
-        val title = parsed?.get("title")?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
-            ?.takeIf { it.isNotBlank() } ?: fallbackTitle
-        val desc = parsed?.get("desc")?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }.orEmpty()
+        
+        val title =
+            parsed?.get("title")?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
+                ?.takeIf { it.isNotBlank() } ?: fallbackTitle
+        val desc = parsed?.get("desc")?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
+            .orEmpty()
         val covers = buildList {
             val arr = parsed?.get("covers") as? JsonArray ?: return@buildList
             for (el in arr) {

@@ -13,14 +13,15 @@ import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.ui.base.BaseActivity
 import java.net.URI
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 外部链接（ACTION_VIEW）与系统分享文本（ACTION_SEND）统一入口路由页。
  */
 class RouterActivity : BaseActivity() {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         val mainActivity = ActivityStackManager.findActivity<MainActivity>()
         AppLogger.i("findActivity=$mainActivity", TAG)
@@ -33,11 +34,11 @@ class RouterActivity : BaseActivity() {
             finish()
         }
     }
-
+    
     private fun waitForMainAndRoute() {
         lifecycleScope.launch {
             while (isActive && ActivityStackManager.findActivity<MainActivity>() == null) {
-                delay(100L)
+                delay(100L.milliseconds)
             }
             if (!isFinishing && !isDestroyed) {
                 parseIntent(intent)
@@ -45,7 +46,7 @@ class RouterActivity : BaseActivity() {
             }
         }
     }
-
+    
     private fun parseIntent(intent: Intent?) {
         val action = intent?.action ?: return
         AppLogger.d("action=$action", TAG)
@@ -54,7 +55,7 @@ class RouterActivity : BaseActivity() {
             Intent.ACTION_SEND -> handleShareText(intent.getStringExtra(Intent.EXTRA_TEXT))
         }
     }
-
+    
     private fun handleOpenUrl(data: Uri?) {
         AppLogger.d("data=$data", TAG)
         val rawUrl = data?.toString() ?: return
@@ -64,21 +65,21 @@ class RouterActivity : BaseActivity() {
             null -> Unit
         }
     }
-
+    
     private fun handleShareText(sharedText: String?) {
         val parsed = extractSharedArticle(sharedText) ?: return
         AppLogger.d("sharedMsg=${parsed.first}, sharedUrl=${parsed.second}", TAG)
         ShareArticleActivity.start(this, parsed.first, parsed.second)
     }
-
+    
     internal enum class ExternalRouteKind {
         INTERNAL_ROUTER,
         HTTP_URL,
     }
-
+    
     companion object {
         private const val TAG = "RouterActivity"
-
+        
         /**
          * 对外部 `ACTION_VIEW` URI 按 scheme 分类：`wana://` 交由应用内 [Router]，`http`/`https` 交由 [UrlOpener]，其余忽略。
          */
@@ -92,7 +93,7 @@ class RouterActivity : BaseActivity() {
                 else -> null
             }
         }
-
+        
         /**
          * 从系统分享文本中提取 `(标题/附言, 首个 http/https 链接)`；不含链接时返回 `null`。
          */

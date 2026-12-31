@@ -22,26 +22,27 @@ import per.goweii.wanandroid.ui.toast.ToastMaker
  */
 class QuickLoginActivity :
     BaseBindingActivity<ActivityQuickLoginBinding>(ActivityQuickLoginBinding::inflate) {
-
+    
     override val applyDefaultBottomSystemBarInset: Boolean = false
-
+    
     private var startPasswordLoginOnFail: Boolean = false
     private var hasStartedAuth: Boolean = false
-
+    
     override fun initView(savedInstanceState: Bundle?) {
-        startPasswordLoginOnFail = intent.getBooleanExtra(PARAMS_START_PASSWORD_LOGIN_ON_FAIL, false)
+        startPasswordLoginOnFail =
+            intent.getBooleanExtra(PARAMS_START_PASSWORD_LOGIN_ON_FAIL, false)
     }
-
+    
     override fun loadData() {
         if (hasStartedAuth) return
         hasStartedAuth = true
-
+        
         val authManager = appContainer.authManager
         if (!authManager.canUseBiometricLogin()) {
             finishWithFailed()
             return
         }
-
+        
         lifecycleScope.launch {
             val result = authManager.loginWithBiometric(
                 activity = this@QuickLoginActivity,
@@ -56,7 +57,7 @@ class QuickLoginActivity :
                     ToastMaker.showShort(getString(R.string.quick_sign_in_successful))
                     finishWithSuccess()
                 }
-
+                
                 is AppResult.Error -> {
                     val reason = (result.throwable as? BiometricAuthException)?.reason
                     if (reason != BiometricFailureReason.USER_CANCELED && result.message.isNotBlank()) {
@@ -67,7 +68,7 @@ class QuickLoginActivity :
             }
         }
     }
-
+    
     private fun finishWithFailed() {
         if (startPasswordLoginOnFail) {
             AuthActivity.startPasswordLogin(this)
@@ -75,16 +76,16 @@ class QuickLoginActivity :
         setResult(RESULT_CODE_FAILED)
         finish()
     }
-
+    
     private fun finishWithSuccess() {
         setResult(RESULT_OK)
         finish()
     }
-
+    
     companion object {
         private const val PARAMS_START_PASSWORD_LOGIN_ON_FAIL = "startPasswordLoginOnFail"
         const val RESULT_CODE_FAILED = RESULT_FIRST_USER + 1
-
+        
         @JvmStatic
         fun startForUse(context: Context, startPasswordLoginOnFail: Boolean) {
             val activity = context.findActivity()

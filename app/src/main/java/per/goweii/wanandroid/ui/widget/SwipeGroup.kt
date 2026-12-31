@@ -11,7 +11,7 @@ import java.util.WeakHashMap
  * 搭配 [attachToRecyclerView] / [detachFromRecyclerView] 可在列表拖动时自动收起全部侧滑行。
  */
 class SwipeGroup {
-
+    
     private val layouts = WeakHashMap<NestedSwipeLayout, Unit>()
     private val scrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -20,29 +20,29 @@ class SwipeGroup {
             }
         }
     }
-
+    
     internal fun register(layout: NestedSwipeLayout) {
         layouts[layout] = Unit
     }
-
+    
     internal fun unregister(layout: NestedSwipeLayout) {
         layouts.remove(layout)
     }
-
+    
     internal fun onOpening(opening: NestedSwipeLayout) {
         closeAll(except = opening, smooth = true)
     }
-
+    
     fun attachToRecyclerView(recyclerView: RecyclerView) {
         recyclerView.removeOnScrollListener(scrollListener)
         recyclerView.addOnScrollListener(scrollListener)
     }
-
+    
     fun detachFromRecyclerView(recyclerView: RecyclerView) {
         recyclerView.removeOnScrollListener(scrollListener)
         closeAll(smooth = false)
     }
-
+    
     fun closeAll(except: NestedSwipeLayout? = null, smooth: Boolean = true) {
         layouts.keys.toList().forEach { layout ->
             if ((layout !== except) && (layout.isOpen || layout.state == NestedSwipeLayout.State.DRAGGING)) {

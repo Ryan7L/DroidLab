@@ -35,19 +35,20 @@ class ExploreViewModel(
     private val cacheTtlMs: Long = DEFAULT_CACHE_TTL_MS,
     private val loadingDelayMs: Long = DEFAULT_LOADING_DELAY_MS,
 ) : BaseViewModel() {
-
+    
     private data class CachedPlatformNews(
         val items: List<DailyNewsModel>,
         val cachedAtMs: Long,
     )
-
-    private val normalizedInitialEnabled = DailyNewsPlatform.normalizeSelection(initialEnabledPlatforms)
+    
+    private val normalizedInitialEnabled =
+        DailyNewsPlatform.normalizeSelection(initialEnabledPlatforms)
     private val normalizedInitialPlatform = if (initialPlatform in normalizedInitialEnabled) {
         initialPlatform
     } else {
         normalizedInitialEnabled.first()
     }
-
+    
     private val _uiState = MutableStateFlow(
         ExploreUiState(
             platform = normalizedInitialPlatform,
@@ -55,41 +56,45 @@ class ExploreViewModel(
         ),
     )
     val uiState: StateFlow<ExploreUiState> = _uiState.asStateFlow()
-
+    
     private val _uiEvents = Channel<ExploreUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<ExploreUiEvent> = _uiEvents.receiveAsFlow()
-
+    
     private val platformCache = LinkedHashMap<DailyNewsPlatform, CachedPlatformNews>()
     private var requestToken: Long = 0L
     private var activeJob: Job? = null
     private var delayedLoadingJob: Job? = null
-
+    
     /** 仅在尚未完成过首次加载且无在途请求时发起加载（视图重建或 Tab 切回时复用已有状态）。 */
     fun loadInitialIfNeeded() {
         if (!_uiState.value.hasLoadedOnce && activeJob?.isActive != true) {
             retry()
         }
     }
-
+    
     /** 空态/错误态手动重试（已有在途请求时防重复触发）。 */
     fun retry() {
         if (activeJob?.isActive == true) return
         val token = ++requestToken
         val targetPlatform = _uiState.value.platform
         val job = launchSafely {
-            executeLoad(token = token, targetPlatform = targetPlatform, preserveContentOnError = false)
+            executeLoad(
+                token = token,
+                targetPlatform = targetPlatform,
+                preserveContentOnError = false
+            )
         }
         if (job.isActive) {
             activeJob = job
         }
     }
-
+    
     /** 切换当前活跃热点平台：持久化选中项、优先命中 3 分钟内存缓存，未命中时取消旧请求并防闪加载。 */
     fun selectPlatform(platform: DailyNewsPlatform) {
         if (platform == _uiState.value.platform) return
         switchToPlatform(platform = platform, enabledPlatforms = _uiState.value.enabledPlatforms)
     }
-
+    
     /**
      * 更新多选订阅平台集合：
      * - 空列表直接忽略（至少保留一个平台）；
@@ -102,16 +107,16 @@ class ExploreViewModel(
         val current = _uiState.value
         val activeStillEnabled = current.platform in normalized
         if (normalized == current.enabledPlatforms && activeStillEnabled) return
-
+        
         onEnabledPlatformsChanged(normalized)
         if (activeStillEnabled) {
             _uiState.update { it.copy(enabledPlatforms = normalized) }
             return
         }
-
+        
         switchToPlatform(platform = normalized.first(), enabledPlatforms = normalized)
     }
-
+    
     /** 供 `SmartRefreshLayout.bindPageRequests` 调用的下拉刷新挂起入口（始终绕过内存缓存）。 */
     suspend fun refreshForPageRequest(): PageResult {
         if (activeJob?.isActive == true) {
@@ -125,7 +130,7 @@ class ExploreViewModel(
             preserveContentOnError = _uiState.value.itemsPlatform == targetPlatform && _uiState.value.items.isNotEmpty(),
         )
     }
-
+    
     private fun switchToPlatform(
         platform: DailyNewsPlatform,
         enabledPlatforms: List<DailyNewsPlatform>,
@@ -136,7 +141,7 @@ class ExploreViewModel(
         delayedLoadingJob?.cancel()
         delayedLoadingJob = null
         val token = ++requestToken
-
+        
         val cached = getFreshCache(platform)
         if (cached != null) {
             _uiState.update {
@@ -152,7 +157,7 @@ class ExploreViewModel(
             }
             return
         }
-
+        
         val hadVisibleItems = _uiState.value.items.isNotEmpty()
         if (hadVisibleItems && loadingDelayMs > 0L) {
             // 暂留旧列表直至超过 loadingDelayMs，避免快响应下「旧列表闪白 → Loading 闪一帧 → 新列表闪出」
@@ -191,7 +196,7 @@ class ExploreViewModel(
                 )
             }
         }
-
+        
         val job = launchSafely {
             executeLoad(token = token, targetPlatform = platform, preserveContentOnError = false)
         }
@@ -199,7 +204,7 @@ class ExploreViewModel(
             activeJob = job
         }
     }
-
+    
     private fun getFreshCache(platform: DailyNewsPlatform): CachedPlatformNews? {
         if (cacheTtlMs <= 0L) return null
         val entry = platformCache[platform] ?: return null
@@ -210,7 +215,7 @@ class ExploreViewModel(
         }
         return entry
     }
-
+    
     private suspend fun executeLoad(
         token: Long,
         targetPlatform: DailyNewsPlatform,
@@ -221,7 +226,7 @@ class ExploreViewModel(
         if (previousJob == null || !previousJob.isActive) {
             activeJob = currentJob
         }
-
+        
         _uiState.update { state ->
             if (token != requestToken || state.platform != targetPlatform) {
                 state
@@ -232,7 +237,7 @@ class ExploreViewModel(
                 )
             }
         }
-
+        
         try {
             val result = repository.getDailyNews(targetPlatform.platformCode)
             ensureActive()
@@ -258,7 +263,7 @@ class ExploreViewModel(
                     }
                     PageResult.Success(hasMore = false)
                 }
-
+                
                 is AppResult.Error -> {
                     _uiState.update { state ->
                         if (preserveContentOnError && state.items.isNotEmpty() && state.itemsPlatform == targetPlatform) {
@@ -296,7 +301,7 @@ class ExploreViewModel(
             }
         }
     }
-
+    
     companion object {
         const val DEFAULT_CACHE_TTL_MS: Long = 3L * 60L * 1000L
         const val DEFAULT_LOADING_DELAY_MS: Long = 180L

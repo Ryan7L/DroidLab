@@ -19,33 +19,33 @@ object SkinManager {
         }
         return Skin.from(AppConfigStore.getInstance().skinName)
     }
-
+    
     @JvmStatic
     fun select(skin: Skin) {
         SettingStore.getInstance().skinKey = skin.key ?: Skin.KEY_DEFAULT
     }
-
+    
     @JvmStatic
     fun isDynamicColorAvailable(): Boolean = DynamicColors.isDynamicColorAvailable()
-
+    
     @JvmStatic
     fun isDynamicColorEnabled(): Boolean =
         isDynamicColorAvailable() && SettingStore.getInstance().isUseDynamicColor
-
+    
     @JvmStatic
     fun setDynamicColorEnabled(enabled: Boolean) {
         SettingStore.getInstance().isUseDynamicColor = enabled
     }
-
+    
     @JvmStatic
     @StyleRes
     fun currentOverlayRes(): Int = if (isDynamicColorEnabled()) 0 else (current().overlay ?: 0)
-
+    
     @JvmStatic
     fun recreateActivities() {
         ActivityStackManager.recreateAllExcept(RecreateAnimActivity::class.java)
     }
-
+    
     fun applyTo(activity: Activity, @StyleRes customOverlayRes: Int = 0) {
         when {
             customOverlayRes != 0 -> activity.theme.applyStyle(customOverlayRes, true)
@@ -53,7 +53,7 @@ object SkinManager {
             else -> current().overlay?.let { activity.theme.applyStyle(it, true) }
         }
     }
-
+    
     fun applyToContext(context: Context, @StyleRes customOverlayRes: Int = 0) {
         when {
             customOverlayRes != 0 -> context.theme.applyStyle(customOverlayRes, true)
@@ -61,6 +61,7 @@ object SkinManager {
                 com.google.android.material.R.style.ThemeOverlay_Material3_DynamicColors_DayNight,
                 true,
             )
+            
             else -> current().overlay?.let { context.theme.applyStyle(it, true) }
         }
     }

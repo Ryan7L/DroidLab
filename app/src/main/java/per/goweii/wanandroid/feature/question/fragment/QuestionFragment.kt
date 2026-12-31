@@ -24,19 +24,19 @@ import per.goweii.wanandroid.ui.util.setupPagedArticleList
 class QuestionFragment :
     BaseBindingFragment<FragmentQuestionBinding>(FragmentQuestionBinding::inflate),
     ScrollTopHelper.ScrollTop {
-
+    
     private val viewModel by viewModels<QuestionViewModel> {
         viewModelFactory { QuestionViewModel(appContainer.articleRepository) }
     }
-
+    
     private lateinit var questionAdapter: QuestionAdapter
-
+    
     /** 供宿主 [per.goweii.wanandroid.feature.main.fragment.MainFragment] 切至「问答」Tab 时同步状态栏深浅色图标。 */
     val darkStatusIcons: Boolean
         get() = EdgeToEdgeUtils.isLight(
             requireContext().themeColor(com.google.android.material.R.attr.colorSurface),
         )
-
+    
     override fun initView(savedInstanceState: Bundle?) {
         binding.tvTitle.setOnDoubleClickListener { scrollTop() }
         binding.btnAsk.setOnClickListener {
@@ -44,7 +44,7 @@ class QuestionFragment :
                 ShareArticleActivity.start(requireContext())
             }
         }
-
+        
         questionAdapter = QuestionAdapter(viewModel::toggleCollect)
         setupPagedArticleList(
             recyclerView = binding.rv,
@@ -55,7 +55,7 @@ class QuestionFragment :
             applyBottomInsets = false,
         )
     }
-
+    
     override fun observeState() {
         observePagedArticleState(
             viewModel = viewModel,
@@ -65,21 +65,21 @@ class QuestionFragment :
             restoreCollection = questionAdapter::restoreCollection,
         )
     }
-
+    
     override fun onResume() {
         super.onResume()
         viewModel.loadInitialIfNeeded()
     }
-
+    
     override fun scrollTop() {
         if (view != null) ScrollTopHelper.smoothScrollTop(binding.rv)
     }
-
+    
     override fun onDestroyView() {
         binding.rv.adapter = null
         super.onDestroyView()
     }
-
+    
     companion object {
         @JvmStatic
         fun create() = QuestionFragment()

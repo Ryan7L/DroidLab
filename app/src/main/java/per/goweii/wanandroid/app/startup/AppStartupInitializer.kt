@@ -35,7 +35,7 @@ import per.goweii.wanandroid.ui.toast.ToastMaker
  * Jetpack App Startup 按 dependencies() 排序，确保网络、数据库和刷新组件各初始化一次。
  */
 class AppStartupInitializer : Initializer<Unit> {
-
+    
     override fun create(context: Context) {
         val appContext = context.applicationContext
         if (ProcessManager.isMainProcess(appContext)) {
@@ -51,9 +51,9 @@ class AppStartupInitializer : Initializer<Unit> {
                         is PasscodeTarget.UserProfile -> {
                             RouterMap.USER_PAGE.navigation(Param("id", target.userId.toString()))
                         }
-
+                        
                         is PasscodeTarget.QqContact -> appContext.openOrCopyQQ(target.qqNumber)
-
+                        
                         PasscodeTarget.AboutAuthor -> RouterMap.ABOUT_ME.navigation()
                         PasscodeTarget.Settings -> RouterMap.SETTING.navigation()
                     }
@@ -84,7 +84,7 @@ class AppStartupInitializer : Initializer<Unit> {
         }
         AppLogger.i("All App Startup initializers completed.", tag = TAG)
     }
-
+    
     override fun dependencies(): List<Class<out Initializer<*>>> = listOf(
         AppLifecycleInitializer::class.java,
         NetworkInitializer::class.java,
@@ -92,7 +92,7 @@ class AppStartupInitializer : Initializer<Unit> {
         LegacyInfraInitializer::class.java,
         RefreshLayoutInitializer::class.java,
     )
-
+    
     private companion object {
         const val TAG = "AppStartupInitializer"
         val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

@@ -16,12 +16,12 @@ class RecreateAnimActivity : AppCompatActivity() {
         // 截图只在启动到 onCreate 之间暂存，过渡期间由页面独占。
         private var pendingSource: RecreateSource? = null
         private var animating = false
-
+        
         internal fun launch(activity: Activity, action: Runnable) {
             if (pendingSource != null || animating) {
                 return
             }
-
+            
             if (!UiMotion(activity).enabled) {
                 action.run()
                 return
@@ -49,15 +49,15 @@ class RecreateAnimActivity : AppCompatActivity() {
             }
         }
     }
-
+    
     private var source: RecreateSource? = null
     private var imageView: ImageView? = null
-
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        
         enableEdgeToEdge()
-
+        
         val current = pendingSource
         if (current == null) {
             finish()
@@ -66,7 +66,7 @@ class RecreateAnimActivity : AppCompatActivity() {
         pendingSource = null
         animating = true
         source = current
-
+        
         val overlay = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_XY
             setImageBitmap(current.bitmap)
@@ -81,7 +81,7 @@ class RecreateAnimActivity : AppCompatActivity() {
             }
         }
     }
-
+    
     private fun doAnim() {
         val imageView = imageView ?: return
         val motion = UiMotion(this)
@@ -95,7 +95,7 @@ class RecreateAnimActivity : AppCompatActivity() {
             }
             .start()
     }
-
+    
     override fun onStop() {
         super.onStop()
         if (source != null) {
@@ -103,12 +103,12 @@ class RecreateAnimActivity : AppCompatActivity() {
             releaseSource()
         }
     }
-
+    
     override fun onDestroy() {
         releaseSource()
         super.onDestroy()
     }
-
+    
     private fun releaseSource() {
         val current = source ?: return
         source = null
@@ -118,7 +118,7 @@ class RecreateAnimActivity : AppCompatActivity() {
         animating = false
         current.recycle()
     }
-
+    
     override fun finish() {
         super.finish()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

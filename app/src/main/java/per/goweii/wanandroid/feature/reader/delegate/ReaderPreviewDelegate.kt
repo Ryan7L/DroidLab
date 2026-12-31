@@ -21,7 +21,7 @@ class ReaderPreviewDelegate(
     private val binding: ActivityReaderBinding,
     private val articleTitle: () -> String,
 ) {
-
+    
     fun openCodePreview(code: String, language: String?, sectionTitle: String?) {
         if (code.isBlank()) return
         val intent = CodePreviewActivity.createIntent(
@@ -33,7 +33,7 @@ class ReaderPreviewDelegate(
         )
         activity.startActivity(intent)
     }
-
+    
     fun openImagePreview(
         images: List<ReaderImageItem>,
         index: Int,
@@ -51,7 +51,7 @@ class ReaderPreviewDelegate(
         val options = ActivityOptionsCompat.makeCustomAnimation(activity, 0, 0)
         activity.startActivity(intent, options.toBundle())
     }
-
+    
     private fun mapViewportRectToScreen(rect: ReaderViewportRect): Rect? {
         val container = binding.wc
         if (container.width <= 0 || container.height <= 0 || rect.viewportWidth <= 0f) return null
@@ -64,5 +64,5 @@ class ReaderPreviewDelegate(
         val bottom = (containerScreenLocation[1] + (rect.top + rect.height) * scale).roundToInt()
         return if (right > left && bottom > top) Rect(left, top, right, bottom) else null
     }
-
+    
 }

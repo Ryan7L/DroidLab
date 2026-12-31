@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.feature.main.activity
 
 import android.content.Context
-import android.content.Intent
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
@@ -21,7 +19,6 @@ import per.goweii.wanandroid.domain.passcode.Passcode
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
 import per.goweii.wanandroid.core.permission.PermissionHelper

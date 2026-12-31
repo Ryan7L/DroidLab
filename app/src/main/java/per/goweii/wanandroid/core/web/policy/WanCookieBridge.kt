@@ -19,14 +19,14 @@ import per.goweii.wanandroid.core.network.NetworkConfig
  */
 object WanCookieBridge {
     private const val WAN_HOST = "www.wanandroid.com"
-
+    
     /**
      * Cookie 持久化不能占用 WebView 的 shouldInterceptRequest 线程：`CookieManager.flush()` 会阻塞并做磁盘 I/O。
      * 这里用 conflated channel 合并连续请求，在独立 IO 线程串行执行。
      */
     private val flushRequests = Channel<Unit>(Channel.CONFLATED)
     private val flushScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
+    
     init {
         flushScope.launch {
             for (ignored in flushRequests) {
@@ -38,7 +38,7 @@ object WanCookieBridge {
             }
         }
     }
-
+    
     /**
      * 只把 WanAndroid 自己的登录 Cookie 同步到 WebView；仅在主文档加载前调用。
      */
@@ -56,7 +56,7 @@ object WanCookieBridge {
         }
         flushRequests.trySend(Unit)
     }
-
+    
     /**
      * 仅清理 App 管理的 WanAndroid 主站 WebView Cookie，避免影响用户在第三方站点的浏览会话。
      */
@@ -70,7 +70,10 @@ object WanCookieBridge {
                     val name = pair.substringBefore('=').trim()
                     if (name.isNotEmpty()) {
                         cookieManager.setCookie(origin, "$name=; Max-Age=0; Path=/")
-                        cookieManager.setCookie(origin, "$name=; Max-Age=0; Path=/; Domain=.wanandroid.com")
+                        cookieManager.setCookie(
+                            origin,
+                            "$name=; Max-Age=0; Path=/; Domain=.wanandroid.com"
+                        )
                     }
                 }
             }
@@ -79,30 +82,31 @@ object WanCookieBridge {
             // 清理失败不阻断登出流程。
         }
     }
-
+    
     private val WAN_COOKIE_ORIGINS = listOf(
         "https://www.wanandroid.com",
         "https://wanandroid.com",
     )
-
+    
     /**
      * 让文章抓取只使用 WebView 对目标 host 已经持有的会话，不把 Wan API Cookie 带给第三方站点。
      */
     class WebViewCookieJar : CookieJar {
         override fun loadForRequest(url: HttpUrl): List<Cookie> {
-            val rawCookieHeader = runCatching { CookieManager.getInstance().getCookie(url.toString()) }
-                .getOrNull()
-                ?.takeIf { it.isNotBlank() }
-                ?: return emptyList()
+            val rawCookieHeader =
+                runCatching { CookieManager.getInstance().getCookie(url.toString()) }
+                    .getOrNull()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: return emptyList()
             return rawCookieHeader.split(';').mapNotNull { cookiePair ->
                 Cookie.parse(url, cookiePair.trim())
             }
         }
-
+        
         // 只读桥接：阅读抓取响应的 Set-Cookie 不回写至 WebView CookieManager，避免污染浏览会话。
         override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) = Unit
     }
-
+    
     /**
      * WebView 主文档请求前的本地 Cookie 同步；不发起任何网络请求，始终返回 `null` 交由 WebView 正常加载。
      */

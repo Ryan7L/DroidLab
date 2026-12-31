@@ -15,26 +15,26 @@ import kotlin.math.abs
  */
 @SuppressLint("ClickableViewAccessibility")
 class FloatIconTouchListener(
-        private val icons: List<Icon>,
-        private val onFloatTouchedListener: OnFloatTouchedListener
+    private val icons: List<Icon>,
+    private val onFloatTouchedListener: OnFloatTouchedListener
 ) : View.OnTouchListener, Runnable {
-
+    
     data class Icon(val view: View, var touched: Boolean = false)
-
+    
     private lateinit var icon: Icon
-
+    
     private val longPressTimeout = ViewConfiguration.getLongPressTimeout()
     private val touchSlop by lazy { ViewConfiguration.get(icon.view.context).scaledTouchSlop }
-
+    
     private var touchTime = 0L
     private var touchMoved = false
     private val touchPoint = PointF()
     private var currTouchIcon: Icon? = null
     private var moveOutside = false
-
+    
     private val location = intArrayOf(0, 0)
     private val rect = Rect()
-
+    
     override fun onTouch(v: View, e: MotionEvent): Boolean {
         if (!this::icon.isInitialized) icon = Icon(v)
         when (e.action) {
@@ -49,6 +49,7 @@ class FloatIconTouchListener(
                 currTouchIcon = null
                 icon.view.postDelayed(this, longPressTimeout.toLong())
             }
+            
             MotionEvent.ACTION_MOVE -> {
                 if (abs(e.rawX - touchPoint.x) > touchSlop || abs(e.rawY - touchPoint.y) > touchSlop) {
                     touchMoved = true
@@ -62,7 +63,12 @@ class FloatIconTouchListener(
                         return@forEach
                     }
                     it.view.getLocationOnScreen(location)
-                    rect.set(location[0], location[1], location[0] + it.view.width, location[1] + it.view.height)
+                    rect.set(
+                        location[0],
+                        location[1],
+                        location[0] + it.view.width,
+                        location[1] + it.view.height
+                    )
                     if (rect.contains(e.rawX.toInt(), e.rawY.toInt())) {
                         if (!it.touched) {
                             it.touched = true
@@ -105,6 +111,7 @@ class FloatIconTouchListener(
                     }
                 }
             }
+            
             MotionEvent.ACTION_UP -> {
                 icon.view.removeCallbacks(this)
                 if (!touchMoved) {
@@ -117,21 +124,22 @@ class FloatIconTouchListener(
                 }
                 cancel()
             }
+            
             MotionEvent.ACTION_CANCEL -> cancel()
         }
         return true
     }
-
+    
     fun cancel() {
         if (this::icon.isInitialized) icon.view.removeCallbacks(this)
         if (currTouchIcon != null) onFloatTouchedListener.onTouched(null)
         currTouchIcon = null
     }
-
+    
     override fun run() {
         icon.view.performLongClick()
     }
-
+    
     interface OnFloatTouchedListener {
         fun onTouched(v: View?)
     }

@@ -32,7 +32,10 @@ fun Context.openQQGroup(group: String): Boolean =
     openSchemeUrl(PACKAGE_QQ, "mqqwpa://im/chat?chat_type=group&uin=$group")
 
 fun Context.joinQQGroup(key: String): Boolean =
-    openSchemeUrl(PACKAGE_QQ, "mqqopensdkapi://bizAgent/qm/qr?url=http%3A%2F%2Fqm.qq.com%2Fcgi-bin%2Fqm%2Fqr%3Ffrom%3Dapp%26p%3Dandroid%26k%3D$key")
+    openSchemeUrl(
+        PACKAGE_QQ,
+        "mqqopensdkapi://bizAgent/qm/qr?url=http%3A%2F%2Fqm.qq.com%2Fcgi-bin%2Fqm%2Fqr%3Ffrom%3Dapp%26p%3Dandroid%26k%3D$key"
+    )
 
 fun Context.openWechatQRCode(): Boolean = openApp(PACKAGE_WECHAT) {
     putExtra("LauncherUI.From.Scaner.Shortcut", true)
@@ -41,7 +44,11 @@ fun Context.openWechatQRCode(): Boolean = openApp(PACKAGE_WECHAT) {
 fun Context.openZFBScan(): Boolean =
     openSchemeUrl("com.eg.android.AlipayGphone", "alipayqr://platformapi/startapp?saId=10000007")
 
-private fun Context.openSchemeUrl(packageName: String, url: String, newTask: Boolean = false): Boolean = try {
+private fun Context.openSchemeUrl(
+    packageName: String,
+    url: String,
+    newTask: Boolean = false
+): Boolean = try {
     val intent = Intent(Intent.ACTION_VIEW, url.toUri()).setPackage(packageName)
     if (newTask) intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
     startActivity(intent)

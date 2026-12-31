@@ -45,13 +45,13 @@ class MineViewModel(
     private val readRecordRepository: ReadRecordRepository? = null,
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
-
+    
     private val _uiState = MutableStateFlow(MineUiState())
     val uiState: StateFlow<MineUiState> = _uiState.asStateFlow()
-
+    
     private var hasFetchedRemote: Boolean = false
     private var lastLoggedInUserId: Int = 0
-
+    
     init {
         launchSafely {
             authManager.authState.collect { state ->
@@ -68,7 +68,8 @@ class MineViewModel(
                                 userId = newUserId,
                                 username = session.user.displayName,
                                 avatarUrl = session.user.icon,
-                                coinCount = coin?.coinCount ?: it.coinCount.takeUnless { userChanged },
+                                coinCount = coin?.coinCount
+                                    ?: it.coinCount.takeUnless { userChanged },
                                 level = coin?.level ?: it.level.takeUnless { userChanged },
                                 rank = coin?.rank?.takeIf { r -> r.isNotBlank() }
                                     ?: it.rank.takeUnless { userChanged },
@@ -80,7 +81,7 @@ class MineViewModel(
                             refreshAllAsync()
                         }
                     }
-
+                    
                     AuthState.LoggedOut -> {
                         val wasLoggedIn = lastLoggedInUserId != 0
                         lastLoggedInUserId = 0
@@ -95,7 +96,7 @@ class MineViewModel(
                 }
             }
         }
-
+        
         launchSafely {
             eventBus.events.collect { event ->
                 if (event is AppEvent.MessageUnreadUpdated) {
@@ -103,7 +104,7 @@ class MineViewModel(
                 }
             }
         }
-
+        
         if (readRecordRepository != null) {
             launchSafely {
                 readRecordRepository.observeAll()
@@ -115,7 +116,7 @@ class MineViewModel(
             }
         }
     }
-
+    
     fun loadInitialIfNeeded() {
         if (!authManager.isLoggedIn) {
             eventBus.tryPost(AppEvent.MessageUnreadCountChanged(0))
@@ -125,7 +126,7 @@ class MineViewModel(
             refreshAllAsync()
         }
     }
-
+    
     fun refreshUnreadCount() {
         if (!authManager.isLoggedIn) {
             _uiState.update { it.copy(unreadCount = 0) }
@@ -136,7 +137,7 @@ class MineViewModel(
             fetchUnreadCountInternal()
         }
     }
-
+    
     suspend fun refreshForPageRequest(): PageResult {
         if (!authManager.isLoggedIn) {
             return PageResult.Cancelled
@@ -151,14 +152,14 @@ class MineViewModel(
                     hasFetchedRemote = true
                     PageResult.Success(hasMore = false)
                 }
-
+                
                 is AppResult.Error -> {
                     PageResult.Failure(userResult.throwable)
                 }
             }
         }
     }
-
+    
     private fun refreshAllAsync() {
         if (!authManager.isLoggedIn) return
         hasFetchedRemote = true
@@ -174,7 +175,7 @@ class MineViewModel(
             }
         }
     }
-
+    
     private suspend fun fetchUnreadCountInternal() {
         val expected = (authManager.authState.value as? AuthState.LoggedIn)?.generation ?: return
         when (val result = mineRepository.getUnreadMessageCount()) {
@@ -186,7 +187,7 @@ class MineViewModel(
                 _uiState.update { it.copy(unreadCount = count) }
                 eventBus.tryPost(AppEvent.MessageUnreadCountChanged(count))
             }
-
+            
             is AppResult.Error -> Unit
         }
     }

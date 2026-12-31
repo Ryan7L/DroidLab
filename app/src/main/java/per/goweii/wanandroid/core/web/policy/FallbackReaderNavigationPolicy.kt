@@ -17,22 +17,22 @@ class FallbackReaderNavigationPolicy(
     private val delegate: WebNavigationPolicy = WanNavigationPolicy(),
     private val onOpenExternalPage: (String) -> Unit,
 ) : WebNavigationPolicy {
-
+    
     @Volatile
     private var boundUrl: String = initialUrl.trim()
-
+    
     @Volatile
     private var initialLoadCompleted: Boolean = false
-
+    
     /** 只确认已放行的文档。迟到或未经过导航策略的完成回调不能改绑文章。 */
     fun onInitialPageFinished(resolvedUrl: String) {
         if (!initialLoadCompleted && isBoundDocument(resolvedUrl)) {
             initialLoadCompleted = true
         }
     }
-
+    
     fun isBoundDocument(url: String): Boolean = UrlIdentity.isSameLogicalUrl(url, boundUrl)
-
+    
     override fun onNavigation(request: WebNavigationRequest): WebNavigationDecision {
         val baseDecision = delegate.onNavigation(request)
         if (baseDecision != WebNavigationDecision.ALLOW) {

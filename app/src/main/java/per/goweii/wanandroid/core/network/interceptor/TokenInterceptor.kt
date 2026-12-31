@@ -22,29 +22,29 @@ class TokenInterceptor(
     private val tokenManager: TokenManager,
     private val mappings: List<TokenMapping>,
 ) : Interceptor {
-
+    
     constructor(
         tokenManager: TokenManager,
         builder: Builder.() -> Unit,
     ) : this(tokenManager, Builder().apply(builder).build())
-
+    
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val host = request.url.host
-        val matchedMapping = mappings.firstOrNull { it.host.equals(host, ignoreCase = true) }
+        (val headerName, val tokenName, val prefix) = mappings.firstOrNull { it.host.equals(host, ignoreCase = true) }
             ?: return chain.proceed(request)
-
-        val token = tokenManager.getToken(matchedMapping.tokenName)
+        
+        val token = tokenManager.getToken(tokenName)
             ?.takeIf { it.isNotBlank() }
             ?: return chain.proceed(request)
-
-        val headerValue = matchedMapping.prefix?.let { "$it$token" } ?: token
+        
+        val headerValue = prefix?.let { "$it$token" } ?: token
         val authenticatedRequest = request.newBuilder()
-            .header(matchedMapping.headerName, headerValue)
+            .header(headerName, headerValue)
             .build()
         return chain.proceed(authenticatedRequest)
     }
-
+    
     /**
      * Host 到 Token Header 的注入规则。
      *
@@ -59,23 +59,24 @@ class TokenInterceptor(
         val tokenName: String,
         val prefix: String? = null,
     )
-
+    
     class Builder {
         private val mappings = mutableListOf<TokenMapping>()
-
+        
         infix fun String.withHeader(headerName: String): HeaderStep =
             HeaderStep(host = this, headerName = headerName)
-
+        
         inner class HeaderStep(
             private val host: String,
             private val headerName: String,
         ) {
             infix fun named(tokenName: String): TokenMapping {
-                val mapping = TokenMapping(host = host, headerName = headerName, tokenName = tokenName)
+                val mapping =
+                    TokenMapping(host = host, headerName = headerName, tokenName = tokenName)
                 mappings.add(mapping)
                 return mapping
             }
-
+            
             fun named(tokenName: String, prefix: String?): TokenMapping {
                 val mapping = TokenMapping(
                     host = host,
@@ -87,7 +88,7 @@ class TokenInterceptor(
                 return mapping
             }
         }
-
+        
         fun build(): List<TokenMapping> = mappings.toList()
     }
 }

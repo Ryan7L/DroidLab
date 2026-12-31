@@ -22,15 +22,15 @@ class HelloGitHubSiteExtractor : SiteExtractor {
     override val version: Int = 1
     override val siteId: String = "hellogithub"
     override val priority: Int = 90
-
+    
     override fun matches(url: String): Boolean =
         ContentUtils.hostMatches(ContentUtils.hostOf(url), "hellogithub.com")
-
+    
     override fun extract(page: FetchedPage): ExtractedArticle? {
         val document = ExtractorSupport.parse(page.html, page.finalUrl)
-
+        
         extractFromNextData(document)?.let { return it }
-
+        
         val content = ExtractorSupport.content(
             document,
             ".markdown-body",
@@ -47,14 +47,16 @@ class HelloGitHubSiteExtractor : SiteExtractor {
             publishedAt = ExtractorSupport.publishedAt(document, "time"),
         )
     }
-
+    
     private fun extractFromNextData(document: org.jsoup.nodes.Document): ExtractedArticle? {
-        val scriptJson = document.selectFirst("script#__NEXT_DATA__")?.data()?.takeIf(String::isNotBlank)
+        val scriptJson =
+            document.selectFirst("script#__NEXT_DATA__")?.data()?.takeIf(String::isNotBlank)
+                ?: return null
+        val root = runCatching { JSON.parseToJsonElement(scriptJson).jsonObject }.getOrNull()
             ?: return null
-        val root = runCatching { JSON.parseToJsonElement(scriptJson).jsonObject }.getOrNull() ?: return null
         val pageProps = root["props"]?.jsonObject?.get("pageProps")?.jsonObject ?: return null
         val repo = pageProps["repo"]?.jsonObject ?: return null
-
+        
         val fullName = repo.str("full_name") ?: repo.str("name") ?: return null
         val summary = repo.str("summary").orEmpty()
         val description = repo.str("description").orEmpty()
@@ -63,7 +65,7 @@ class HelloGitHubSiteExtractor : SiteExtractor {
         val license = repo.str("license").orEmpty()
         val repoUrl = repo.str("url").orEmpty()
         val homepage = repo.str("homepage").orEmpty()
-
+        
         val html = buildString {
             if (summary.isNotEmpty()) {
                 append("<p>")
@@ -105,7 +107,7 @@ class HelloGitHubSiteExtractor : SiteExtractor {
             }
         }
         if (html.isBlank()) return null
-
+        
         return ExtractedArticle(
             title = fullName,
             contentHtml = html,
@@ -113,11 +115,11 @@ class HelloGitHubSiteExtractor : SiteExtractor {
             publishedAt = repo.str("publish_at")?.let { ContentUtils.extractDateText(it) ?: it },
         )
     }
-
+    
     private fun JsonObject.str(key: String): String? =
         runCatching { get(key)?.jsonPrimitive?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
             .getOrNull()
-
+    
     private companion object {
         val JSON = Json { ignoreUnknownKeys = true; isLenient = true }
     }

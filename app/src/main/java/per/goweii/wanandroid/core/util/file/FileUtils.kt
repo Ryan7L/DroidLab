@@ -99,8 +99,8 @@ object FileUtils {
             val ageMs = nowMs - file.lastModified()
             val isTemp = file.name.endsWith(".part") || file.name.endsWith(".tmp")
             when {
-                isTemp && (ageMs < 0 || ageMs > staleTempAgeMs) -> file.delete()
-                !isTemp && maxAgeMs > 0L && (ageMs < 0 || ageMs > maxAgeMs) -> file.delete()
+                isTemp && (ageMs !in 0..staleTempAgeMs) -> file.delete()
+                !isTemp && maxAgeMs > 0L && (ageMs !in 0..maxAgeMs) -> file.delete()
                 !isTemp -> remaining += file
             }
         }

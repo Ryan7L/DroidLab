@@ -3,11 +3,9 @@ package per.goweii.wanandroid.feature.mine.viewmodel
 import per.goweii.wanandroid.domain.model.wan.CollectedArticleModel
 import per.goweii.wanandroid.data.repository.CollectionRepository
 import per.goweii.wanandroid.ui.base.BaseViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import per.goweii.wanandroid.core.auth.AuthState
 import per.goweii.wanandroid.core.auth.sessionChanges
-import kotlinx.coroutines.coroutineScope
 import androidx.lifecycle.viewModelScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.SupervisorJob

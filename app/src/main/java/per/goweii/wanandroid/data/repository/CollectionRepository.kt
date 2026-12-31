@@ -29,57 +29,63 @@ class CollectionRepository(
     ),
 ) {
     internal val authState = authManager.authState
-
-
+    
+    
     /** 拉取我的收藏文章分页（0-based）。 */
-    suspend fun getCollectedArticles(page: Int): AppResult<PageModel<CollectedArticleModel>> = runAuthedDataCall(
-        onAuthExpired = authManager.expiryHandlerForRequest(),
-        request = { wanApi.getCollectList(page = page) },
-        transform = { pageDto -> pageDto.toDomain { it.toDomain() } },
-    )
-
-    /** 从“我的收藏”取消收藏文章（按收藏记录 ID + 原文章 ID）。 */
-    suspend fun uncollectFromMine(collectId: Int, originId: Int): AppResult<Unit> = runAuthedUnitCall(
-        onAuthExpired = authManager.expiryHandlerForRequest(),
-        request = { wanApi.uncollectFromMine(id = collectId, originId = originId) },
-    ).onSuccess {
-        val primaryId = if (originId > 0) originId.toLong() else collectId.toLong()
-        eventBus.tryPost(
-            AppEvent.ArticleCollectChanged(
-                articleId = primaryId,
-                collected = false,
-                originId = originId.takeIf { it > 0 }?.toLong(),
-                collectId = collectId.toLong(),
-            ),
+    suspend fun getCollectedArticles(page: Int): AppResult<PageModel<CollectedArticleModel>> =
+        runAuthedDataCall(
+            onAuthExpired = authManager.expiryHandlerForRequest(),
+            request = { wanApi.getCollectList(page = page) },
+            transform = { pageDto -> pageDto.toDomain { it.toDomain() } },
         )
-    }
-
+    
+    /** 从“我的收藏”取消收藏文章（按收藏记录 ID + 原文章 ID）。 */
+    suspend fun uncollectFromMine(collectId: Int, originId: Int): AppResult<Unit> =
+        runAuthedUnitCall(
+            onAuthExpired = authManager.expiryHandlerForRequest(),
+            request = { wanApi.uncollectFromMine(id = collectId, originId = originId) },
+        ).onSuccess {
+            val primaryId = if (originId > 0) originId.toLong() else collectId.toLong()
+            eventBus.tryPost(
+                AppEvent.ArticleCollectChanged(
+                    articleId = primaryId,
+                    collected = false,
+                    originId = originId.takeIf { it > 0 }?.toLong(),
+                    collectId = collectId.toLong(),
+                ),
+            )
+        }
+    
     /** 拉取收藏网址全量列表（保持与原版一致：按最新收藏倒序展示）。 */
     suspend fun getCollectWebsites(): AppResult<List<CollectWebsiteModel>> = runAuthedDataCall(
         onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.getCollectWebsites() },
         transform = { list -> list.map { it.toCollectWebsite() }.reversed() },
     )
-
+    
     /** 编辑已收藏网址的名称与链接。 */
-    suspend fun updateCollectWebsite(id: Int, name: String, link: String): AppResult<CollectWebsiteModel> =
+    suspend fun updateCollectWebsite(
+        id: Int,
+        name: String,
+        link: String
+    ): AppResult<CollectWebsiteModel> =
         runAuthedDataCall(
             onAuthExpired = authManager.expiryHandlerForRequest(),
             request = { wanApi.updateCollectWebsite(id = id, name = name, link = link) },
             transform = { it.toCollectWebsite() },
         )
-
+    
     /** 删除已收藏网址（统一复用 [ArticleRepository.uncollectWebsite]，确保失效校验与事件广播一致）。 */
     suspend fun deleteCollectWebsite(id: Int): AppResult<Unit> =
         articleRepository.uncollectWebsite(collectId = id)
-
+    
     /** 拉取当前用户自己分享的文章列表（1-based 分页）。 */
     suspend fun getMySharedArticles(page: Int): AppResult<UserPageModel> = runAuthedDataCall(
         onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.getMySharedArticles(page = page) },
         transform = { it.toDomain() },
     )
-
+    
     /** 删除自己分享的文章，成功后广播 [AppEvent.ArticleDeleted] 同步广场等页面。 */
     suspend fun deleteMySharedArticle(articleId: Int): AppResult<Unit> = runAuthedUnitCall(
         onAuthExpired = authManager.expiryHandlerForRequest(),

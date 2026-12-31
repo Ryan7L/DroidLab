@@ -26,36 +26,36 @@ class WebViewFooterLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : ViewGroup(context, attrs, defStyleAttr) {
-
+    
     private val touchSlop: Int
     private val minFlingVelocity: Int
     private val maxFlingVelocity: Int
     private val scroller = OverScroller(context)
-
+    
     private var velocityTracker: VelocityTracker? = null
     private var activePointerId: Int = MotionEvent.INVALID_POINTER_ID
     private var lastTouchX: Float = 0f
     private var lastTouchY: Float = 0f
     private var isDragging: Boolean = false
     private var maxScrollY: Int = 0
-
+    
     init {
         val vc = ViewConfiguration.get(context)
         touchSlop = vc.scaledTouchSlop
         minFlingVelocity = vc.scaledMinimumFlingVelocity
         maxFlingVelocity = vc.scaledMaximumFlingVelocity
     }
-
+    
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val widthSize = MeasureSpec.getSize(widthMeasureSpec)
         val heightSize = MeasureSpec.getSize(heightMeasureSpec)
         val contentWidth = (widthSize - paddingLeft - paddingRight).coerceAtLeast(0)
         val viewportHeight = (heightSize - paddingTop - paddingBottom).coerceAtLeast(0)
-
+        
         val childWidthSpec = MeasureSpec.makeMeasureSpec(contentWidth, MeasureSpec.EXACTLY)
         val webHeightSpec = MeasureSpec.makeMeasureSpec(viewportHeight, MeasureSpec.EXACTLY)
         val footerHeightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-
+        
         var footerHeightSum = 0
         for (index in 0 until childCount) {
             val child = getChildAt(index)
@@ -70,12 +70,12 @@ class WebViewFooterLayout @JvmOverloads constructor(
         maxScrollY = footerHeightSum.coerceAtLeast(0)
         setMeasuredDimension(widthSize, heightSize)
     }
-
+    
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val childLeft = paddingLeft
         val childRight = (right - left - paddingRight).coerceAtLeast(childLeft)
         var currentTop = paddingTop
-
+        
         for (index in 0 until childCount) {
             val child = getChildAt(index)
             if (child.isGone) continue
@@ -83,15 +83,15 @@ class WebViewFooterLayout @JvmOverloads constructor(
             child.layout(childLeft, currentTop, childRight, childBottom)
             currentTop = childBottom
         }
-
+        
         if (scrollY > maxScrollY) {
             scrollTo(0, maxScrollY)
         }
     }
-
+    
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         if (maxScrollY <= 0 || childCount <= 1) return false
-
+        
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 if (!scroller.isFinished) {
@@ -103,7 +103,7 @@ class WebViewFooterLayout @JvmOverloads constructor(
                 isDragging = false
                 initOrResetVelocityTracker(event)
             }
-
+            
             MotionEvent.ACTION_MOVE -> {
                 val pointerIndex = event.findPointerIndex(activePointerId)
                 if (pointerIndex < 0) return false
@@ -111,7 +111,7 @@ class WebViewFooterLayout @JvmOverloads constructor(
                 val y = event.getY(pointerIndex)
                 val dx = x - lastTouchX
                 val dy = y - lastTouchY
-
+                
                 if (abs(dy) > touchSlop && abs(dy) > abs(dx)) {
                     val pullingUp = dy < 0f
                     val pullingDown = dy > 0f
@@ -130,11 +130,11 @@ class WebViewFooterLayout @JvmOverloads constructor(
                     }
                 }
             }
-
+            
             MotionEvent.ACTION_POINTER_UP -> {
                 onSecondaryPointerUp(event)
             }
-
+            
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 isDragging = false
                 activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -143,14 +143,14 @@ class WebViewFooterLayout @JvmOverloads constructor(
         }
         return false
     }
-
+    
     override fun performClick(): Boolean = super.performClick()
-
+    
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (maxScrollY <= 0 || childCount <= 1) return false
-
+        
         ensureVelocityTracker().addMovement(event)
-
+        
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 if (!scroller.isFinished) {
@@ -161,7 +161,7 @@ class WebViewFooterLayout @JvmOverloads constructor(
                 lastTouchY = event.y
                 return true
             }
-
+            
             MotionEvent.ACTION_MOVE -> {
                 val pointerIndex = event.findPointerIndex(activePointerId)
                 if (pointerIndex < 0) return true
@@ -169,28 +169,28 @@ class WebViewFooterLayout @JvmOverloads constructor(
                 val deltaY = (lastTouchY - y).toInt()
                 lastTouchX = event.getX(pointerIndex)
                 lastTouchY = y
-
+                
                 if (!isDragging && abs(deltaY) > touchSlop) {
                     isDragging = true
                     parent?.requestDisallowInterceptTouchEvent(true)
                 }
-
+                
                 if (isDragging && deltaY != 0) {
                     scrollContainerOrWeb(deltaY)
                 }
             }
-
+            
             MotionEvent.ACTION_POINTER_DOWN -> {
                 val index = event.actionIndex
                 activePointerId = event.getPointerId(index)
                 lastTouchX = event.getX(index)
                 lastTouchY = event.getY(index)
             }
-
+            
             MotionEvent.ACTION_POINTER_UP -> {
                 onSecondaryPointerUp(event)
             }
-
+            
             MotionEvent.ACTION_UP -> {
                 if (isDragging) {
                     velocityTracker?.computeCurrentVelocity(1000, maxFlingVelocity.toFloat())
@@ -204,25 +204,25 @@ class WebViewFooterLayout @JvmOverloads constructor(
                 }
                 endDrag()
             }
-
+            
             MotionEvent.ACTION_CANCEL -> {
                 endDrag()
             }
         }
         return true
     }
-
+    
     override fun computeScroll() {
         if (scroller.computeScrollOffset()) {
             scrollTo(0, scroller.currY.coerceIn(0, maxScrollY))
             postInvalidateOnAnimation()
         }
     }
-
+    
     override fun scrollTo(x: Int, y: Int) {
         super.scrollTo(0, y.coerceIn(0, maxScrollY))
     }
-
+    
     override fun canScrollVertically(direction: Int): Boolean {
         if (direction > 0) {
             return scrollY < maxScrollY || !isWebAtBottom()
@@ -232,7 +232,7 @@ class WebViewFooterLayout @JvmOverloads constructor(
         }
         return super.canScrollVertically(direction)
     }
-
+    
     override fun onDetachedFromWindow() {
         if (!scroller.isFinished) {
             scroller.abortAnimation()
@@ -240,7 +240,7 @@ class WebViewFooterLayout @JvmOverloads constructor(
         recycleVelocityTracker()
         super.onDetachedFromWindow()
     }
-
+    
     private fun scrollContainerOrWeb(deltaY: Int) {
         val currentY = scrollY
         if (deltaY > 0) {
@@ -264,17 +264,17 @@ class WebViewFooterLayout @JvmOverloads constructor(
             }
         }
     }
-
+    
     private fun isWebAtBottom(): Boolean {
         val webView = findWebView() ?: return true
         return !webView.canScrollVertically(1)
     }
-
+    
     private fun findWebView(): WebView? {
         if (isEmpty()) return null
         return findWebViewInTree(getChildAt(0))
     }
-
+    
     private fun findWebViewInTree(view: View): WebView? {
         if (view is WebView) return view
         if (view is ViewGroup) {
@@ -284,7 +284,7 @@ class WebViewFooterLayout @JvmOverloads constructor(
         }
         return null
     }
-
+    
     private fun onSecondaryPointerUp(event: MotionEvent) {
         val pointerIndex = event.actionIndex
         if (event.getPointerId(pointerIndex) == activePointerId) {
@@ -296,7 +296,7 @@ class WebViewFooterLayout @JvmOverloads constructor(
             }
         }
     }
-
+    
     private fun initOrResetVelocityTracker(event: MotionEvent) {
         val tracker = velocityTracker
         if (tracker == null) {
@@ -306,15 +306,15 @@ class WebViewFooterLayout @JvmOverloads constructor(
         }
         velocityTracker?.addMovement(event)
     }
-
+    
     private fun ensureVelocityTracker(): VelocityTracker =
         velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
-
+    
     private fun recycleVelocityTracker() {
         velocityTracker?.recycle()
         velocityTracker = null
     }
-
+    
     private fun endDrag() {
         isDragging = false
         activePointerId = MotionEvent.INVALID_POINTER_ID
