@@ -4,6 +4,10 @@ import per.goweii.wanandroid.core.network.error.BusinessException
 import per.goweii.wanandroid.data.remote.dto.wan.AuthDto
 import per.goweii.wanandroid.data.remote.dto.wan.CoinInfoDto
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 
 /**
  * 本地持久化的用户会话快照。
@@ -28,8 +32,16 @@ sealed interface AuthState {
     data object LoggedOut : AuthState
 
     /** 已登录，携带当前会话快照 */
-    data class LoggedIn(val session: AuthSession) : AuthState
+    // 仅用于进程内区分登录批次。刷新个人资料时保持不变，同账号重新登录也会更新。
+    data class LoggedIn(val session: AuthSession, val generation: Long = 0) : AuthState
 }
+
+/** 仅在登录、退出或切换会话时刷新账号页面，普通资料更新不触发重载。 */
+internal fun StateFlow<AuthState>.sessionChanges() =
+    map { (it as? AuthState.LoggedIn)?.generation }
+        .distinctUntilChanged()
+        .drop(1)
+        .map { it != null }
 
 /**
  * 设备生物识别能力检测结果。

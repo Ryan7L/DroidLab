@@ -24,10 +24,9 @@ class FallbackReaderNavigationPolicy(
     @Volatile
     private var initialLoadCompleted: Boolean = false
 
-    /** 仅在首次加载阶段同步初始重定向后的最终 URL；首次加载完成后锁定绑定身份。 */
+    /** 只确认已放行的文档。迟到或未经过导航策略的完成回调不能改绑文章。 */
     fun onInitialPageFinished(resolvedUrl: String) {
-        if (!initialLoadCompleted && resolvedUrl.isNotBlank()) {
-            boundUrl = resolvedUrl.trim()
+        if (!initialLoadCompleted && isBoundDocument(resolvedUrl)) {
             initialLoadCompleted = true
         }
     }
@@ -46,7 +45,7 @@ class FallbackReaderNavigationPolicy(
             return WebNavigationDecision.ALLOW
         }
         // 首次加载期间的服务端重定向放行并更新绑定地址；一旦首次加载完成或由用户主动跳转，交由 WebActivity 承接。
-        if (!initialLoadCompleted && !request.hasGesture) {
+        if (!initialLoadCompleted && request.isRedirect && !request.hasGesture) {
             boundUrl = request.url.trim()
             return WebNavigationDecision.ALLOW
         }

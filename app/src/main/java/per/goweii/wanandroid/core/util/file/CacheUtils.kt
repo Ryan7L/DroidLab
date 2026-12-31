@@ -35,7 +35,8 @@ object CacheUtils {
     const val APK_CACHE_DIR = "apk"
 
     const val SHARED_IMAGES_MAX_AGE_MS = 24L * 60L * 60L * 1000L
-    const val SHARED_IMAGES_MAX_BYTES = 20L * 1024L * 1024L
+    // 需不低于图片预览单图下载上限（30 MiB），避免 20–30 MiB 大图落盘或下次启动即被裁剪删除。
+    const val SHARED_IMAGES_MAX_BYTES = 40L * 1024L * 1024L
     const val APK_MAX_AGE_MS = 7L * 24L * 60L * 60L * 1000L
     const val APK_MAX_BYTES = 200L * 1024L * 1024L
 
@@ -65,11 +66,13 @@ object CacheUtils {
     fun getApkCacheDir(context: Context = AppManager.app): File =
         File(context.applicationContext.cacheDir, APK_CACHE_DIR).apply { mkdirs() }
 
-    /** 裁剪超过 24 小时或超出 20 MB 上限的分享/预览临时图片。 */
+    /** 裁剪超过 24 小时或超出 40 MiB 上限的分享/预览临时图片。 */
     @JvmStatic
+    @JvmOverloads
     fun pruneSharedImagesCache(
         context: Context = AppManager.app,
         nowMs: Long = System.currentTimeMillis(),
+        protectedFileName: String? = null,
     ) {
         val dir = File(context.applicationContext.cacheDir, SHARED_IMAGES_DIR)
         FileUtils.pruneDirectory(
@@ -77,6 +80,7 @@ object CacheUtils {
             maxAgeMs = SHARED_IMAGES_MAX_AGE_MS,
             maxBytes = SHARED_IMAGES_MAX_BYTES,
             nowMs = nowMs,
+            protectedFileNames = setOfNotNull(protectedFileName),
         )
     }
 

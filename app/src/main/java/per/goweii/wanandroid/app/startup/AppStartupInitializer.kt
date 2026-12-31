@@ -10,12 +10,15 @@ import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.core.auth.LoginGate
 import per.goweii.wanandroid.domain.passcode.PasscodeNavigator
 import per.goweii.wanandroid.domain.passcode.PasscodeTarget
-import per.goweii.wanandroid.core.event.AppEvent
-import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.app.runtime.ActivityStackManager
+import per.goweii.wanandroid.feature.login.activity.QuickLoginActivity
+import per.goweii.wanandroid.feature.main.activity.RouterActivity
+import per.goweii.wanandroid.ui.base.BaseActivity
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.network.RetrofitClient
 import per.goweii.wanandroid.core.util.file.CacheUtils
-import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.reader.WanArticleStore
@@ -23,8 +26,7 @@ import per.goweii.wanandroid.core.event.LoginNotifier
 import per.goweii.wanandroid.core.router.Param
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.router.RouterMap
-import per.goweii.wanandroid.core.ext.PACKAGE_QQ
-import per.goweii.wanandroid.core.ext.openQQChat
+import per.goweii.wanandroid.core.ext.openOrCopyQQ
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
 
 /**
@@ -50,27 +52,24 @@ class AppStartupInitializer : Initializer<Unit> {
                             RouterMap.USER_PAGE.navigation(Param("id", target.userId.toString()))
                         }
 
-                        is PasscodeTarget.QqContact -> {
-                            if (AppManager.isAppInstalled(PACKAGE_QQ)) {
-                                appContext.openQQChat(target.qqNumber)
-                            }
-                        }
+                        is PasscodeTarget.QqContact -> appContext.openOrCopyQQ(target.qqNumber)
 
                         PasscodeTarget.AboutAuthor -> RouterMap.ABOUT_ME.navigation()
                         PasscodeTarget.Settings -> RouterMap.SETTING.navigation()
                     }
                 }
             }
-            // 会话失效事件统一转发至 LoginNotifier 唤起登录页
-            mainScope.launch {
-                AppEventBus.events.collect { event ->
-                    if (event is AppEvent.AuthExpired) {
-                        LoginNotifier.sendNotLogin()
-                    }
+            val auth = AuthManager.getInstance()
+            ActivityStackManager.addListener(onCreated = { activity, _ ->
+                if (activity !is BaseActivity || activity is RouterActivity) return@addListener
+                LoginNotifier.observe(activity, auth) {
+                    if (activity is AuthActivity || activity is QuickLoginActivity) return@observe
+                    ToastMaker.showShort(activity.getString(R.string.auth_session_expired))
+                    LoginGate.requireLogin(activity)
                 }
-            }
+            })
             // 统一接入 AuthManager 登出清理器：同步切换阅读缓存命名空间，再异步清理旧目录、HTTP 缓存与主站 Cookie。
-            AuthManager.getInstance().registerLogoutCleaner {
+            auth.registerLogoutCleaner {
                 WanCookieBridge.clearWanCookies()
                 WanArticleStore.rotateSessionNamespace(appContext)
                 cleanupScope.launch {
@@ -96,7 +95,6 @@ class AppStartupInitializer : Initializer<Unit> {
 
     private companion object {
         const val TAG = "AppStartupInitializer"
-        val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }

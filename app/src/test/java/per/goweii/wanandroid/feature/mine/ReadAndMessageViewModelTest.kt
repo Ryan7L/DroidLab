@@ -30,7 +30,7 @@ import per.goweii.wanandroid.feature.mine.viewmodel.ReadRecordViewModel
 import per.goweii.wanandroid.testing.InMemoryReadLaterDao
 import per.goweii.wanandroid.testing.InMemoryReadRecordDao
 import per.goweii.wanandroid.testing.StubWanApi
-import per.goweii.wanandroid.testing.createTestAuthManager
+import per.goweii.wanandroid.testing.createSignedInTestAuthManager
 import per.goweii.wanandroid.ui.state.PageViewState
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -177,7 +177,8 @@ class ReadAndMessageViewModelTest {
                 },
             )
 
-            val repo = MessageRepository(createAuthManager(api, bus), api, bus)
+            val auth = createAuthManager(api, bus)
+            val repo = MessageRepository(auth, api, bus)
             val unreadVm = MessageListViewModel(unreadOnly = true, messageRepository = repo, eventBus = bus)
             val readVm = MessageListViewModel(unreadOnly = false, messageRepository = repo, eventBus = bus)
 
@@ -201,6 +202,14 @@ class ReadAndMessageViewModelTest {
             assertEquals(listOf(20), readVm.uiState.value.items.map { it.id })
             assertEquals(listOf(11), unreadVm.uiState.value.items.map { it.id })
             assertTrue(events.any { it is AppEvent.MessageDeleted && it.messageId == 10 })
+
+            auth.handleAuthExpired()
+            assertTrue(unreadVm.uiState.value.items.isEmpty())
+            assertTrue(readVm.uiState.value.items.isEmpty())
+            assertEquals(0, unreadVm.uiState.value.totalCount)
+            assertEquals(0, readVm.uiState.value.totalCount)
+            unreadVm.refreshForPageRequest()
+            assertEquals(listOf(1), unreadPages)
 
             collector.cancel()
         }
@@ -272,7 +281,7 @@ class ReadAndMessageViewModelTest {
     private fun createAuthManager(
         wanApi: WanApi,
         eventBus: FlowEventBus<AppEvent>,
-    ): AuthManager = createTestAuthManager(wanApi = wanApi, eventBus = eventBus)
+    ): AuthManager = createSignedInTestAuthManager(wanApi, eventBus)
 
     private fun fakeWanApi(
         onGetUnreadMessages: suspend (Int) -> WanResponse<PageDto<MessageDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },

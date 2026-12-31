@@ -107,6 +107,33 @@ class FileUtilsTest {
     }
 
     @Test
+    fun `pruneDirectory preserves protected newly written file even when larger than maxBytes`() {
+        val dir = tempFolder.newFolder("shared_images_large")
+        val now = 1_700_000_000_000L
+
+        val oldFile = File(dir, "old.jpg").apply {
+            writeBytes(ByteArray(120))
+            setLastModified(now - 20_000L)
+        }
+        val justDownloaded = File(dir, "large_new.jpg").apply {
+            writeBytes(ByteArray(300))
+            setLastModified(now + 5_000L)
+        }
+
+        FileUtils.pruneDirectory(
+            dir = dir,
+            maxAgeMs = CacheUtils.SHARED_IMAGES_MAX_AGE_MS,
+            maxBytes = 200L,
+            nowMs = now,
+            protectedFileNames = setOf(justDownloaded.name),
+        )
+
+        assertFalse(oldFile.exists())
+        assertTrue(justDownloaded.exists())
+        assertEquals(40L * 1024L * 1024L, CacheUtils.SHARED_IMAGES_MAX_BYTES)
+    }
+
+    @Test
     fun `default HTTP cache max size is 20MB and managed dirs include core caches`() {
         val config = NetworkConfig.Builder().build()
         assertEquals(20L * 1024L * 1024L, config.cacheMaxSize)

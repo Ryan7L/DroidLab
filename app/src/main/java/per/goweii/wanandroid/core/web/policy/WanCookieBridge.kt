@@ -4,6 +4,11 @@ import android.webkit.CookieManager
 import per.goweii.wanandroid.core.network.NetworkConfig
 import com.crayon.web.browser.WebRequestInterceptor
 import com.crayon.web.browser.WebResourceRequestInfo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -14,6 +19,25 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  */
 object WanCookieBridge {
     private const val WAN_HOST = "www.wanandroid.com"
+
+    /**
+     * Cookie 持久化不能占用 WebView 的 shouldInterceptRequest 线程：`CookieManager.flush()` 会阻塞并做磁盘 I/O。
+     * 这里用 conflated channel 合并连续请求，在独立 IO 线程串行执行。
+     */
+    private val flushRequests = Channel<Unit>(Channel.CONFLATED)
+    private val flushScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    init {
+        flushScope.launch {
+            for (ignored in flushRequests) {
+                try {
+                    CookieManager.getInstance().flush()
+                } catch (_: Exception) {
+                    // 持久化失败不影响当前 Cookie 内存态的即时生效。
+                }
+            }
+        }
+    }
 
     /**
      * 只把 WanAndroid 自己的登录 Cookie 同步到 WebView；仅在主文档加载前调用。
@@ -30,7 +54,7 @@ object WanCookieBridge {
         for (cookie in cookies) {
             cookieManager.setCookie(url, cookie.toString())
         }
-        cookieManager.flush()
+        flushRequests.trySend(Unit)
     }
 
     /**

@@ -84,9 +84,13 @@ android {
         }
     }
 
+    // Official sample app ID: https://developers.google.com/admob/android/quick-start
+    val debugGoogleAdAppId = "ca-app-pub-3940256099942544~3347511713"
+
     buildTypes {
         release {
-            manifestPlaceholders["GOOGLE_AD_APP_ID"] = prop("GOOGLE_AD_APP_ID")
+            // 暂在未配置真实 GOOGLE_AD_APP_ID 时回退至 debug 示例 ID，避免 MobileAdsInitProvider 冷启动因空值崩溃。
+            manifestPlaceholders["GOOGLE_AD_APP_ID"] = prop("GOOGLE_AD_APP_ID").ifBlank { debugGoogleAdAppId }
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
@@ -94,8 +98,7 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
-            // Official sample app ID: https://developers.google.com/admob/android/quick-start
-            manifestPlaceholders["GOOGLE_AD_APP_ID"] = "ca-app-pub-3940256099942544~3347511713"
+            manifestPlaceholders["GOOGLE_AD_APP_ID"] = debugGoogleAdAppId
             isDebuggable = true
             isMinifyEnabled = false
             isShrinkResources = false

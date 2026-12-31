@@ -85,7 +85,8 @@ class KnowledgeNavigationFragment :
         )
 
         naviAdapter = NavigationAdapter { article ->
-            UrlOpener.with(article).open(requireContext())
+            // 导航站的网站/工具入口应直达网页，不先尝试正文提取。
+            UrlOpener.with(article).forceWeb().open(requireContext())
         }
         knowledgeAdapter = KnowledgeAdapter { chapter, childIndex ->
             KnowledgeArticleActivity.start(requireContext(), chapter, childIndex)

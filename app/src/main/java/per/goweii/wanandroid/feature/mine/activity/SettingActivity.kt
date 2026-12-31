@@ -31,7 +31,7 @@ import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.ui.dialog.ListDialog
 import per.goweii.wanandroid.ui.dialog.LoadingDialog
 import per.goweii.wanandroid.ui.dialog.TipDialog
-import per.goweii.wanandroid.ui.toast.ToastMaker
+import android.widget.Toast
 
 /**
  * 系统设置页（M3 视觉重构版：4 组圆角设置卡、MaterialSwitch 整行可点、Android 12+ Material You 动态取色开关与 5 套皮肤切换）。
@@ -140,7 +140,10 @@ class SettingActivity :
         collectWhenStarted(viewModel.uiEvents) { event ->
             when (event) {
                 SettingUiEvent.LogoutSuccess -> finish()
-                is SettingUiEvent.Error -> ToastMaker.showShort(event.message)
+                SettingUiEvent.LogoutLocalOnly -> {
+                    Toast.makeText(this, R.string.logout_local_only, Toast.LENGTH_SHORT).show()
+                    finish()
+                }
             }
         }
     }

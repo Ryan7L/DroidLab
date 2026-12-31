@@ -1,15 +1,17 @@
 package per.goweii.wanandroid.core.tts
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.app.runtime.AppManager
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 
 object TtsClient {
-    private const val TAG = "TtsClient"
+    private val main = Handler(Looper.getMainLooper())
 
     private var textToSpeech: TextToSpeech
 
@@ -18,11 +20,10 @@ object TtsClient {
     val isSpeaking: Boolean
         get() = textToSpeech.isSpeaking
 
-    private val textCache = mutableMapOf<String, String>()
+    private data class Utterance(val id: String, val text: String)
+    private val pending = mutableMapOf<String, Utterance>()
 
-    private val stateChangeListeners = arrayListOf<OnTtsStateChangeListener>()
-
-    private var currentSpeakId = -1
+    private val stateChangeListeners = CopyOnWriteArrayList<OnTtsStateChangeListener>()
 
     init {
         textToSpeech = TextToSpeech(AppManager.app) { status ->
@@ -33,52 +34,30 @@ object TtsClient {
             }
         }
         textToSpeech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            // 开始朗读
             override fun onStart(id: String?) {
-                val index = id?.toIntOrNull() ?: -1
-                currentSpeakId = index
-                val text = id?.let { textCache[it] }
-                AppLogger.d("onStart: id=${id}, text=${text}", TAG)
-                if (text != null) {
-                    stateChangeListeners.forEach { it.onStart(id, text) }
+                main.post {
+                    val item = pending[id] ?: return@post
+                    stateChangeListeners.forEach { it.onStart(item.id, item.text) }
                 }
             }
 
-            // 朗读正常结束
-            override fun onDone(id: String?) {
-                val text = id?.let { textCache[it] }
-                AppLogger.d("onDone: id=${id}, text=${text}", TAG)
-                if (text != null) {
-                    stateChangeListeners.forEach { it.onDone(id, text) }
-                }
-                if (buffer.isNotEmpty()) {
-                    val text = buffer.toString()
-                    buffer.clear()
-                    speakNow(text, null)
-                }
-            }
+            override fun onDone(id: String?) = finishUtterance(id, failed = false)
 
-            // 朗读被中断/出错
             @Deprecated("Deprecated in Java")
-            override fun onError(id: String?) {
-                val index = id?.toIntOrNull() ?: -1
-                val text = id?.let { textCache[it] }
-                AppLogger.d("onError: id=${id}, text=${text}", TAG)
-                if (text != null) {
-                    stateChangeListeners.forEach { it.onError(id, text) }
-                }
-            }
+            override fun onError(id: String?) = finishUtterance(id, failed = true)
 
-            // 朗读被中断/出错
-            override fun onError(id: String?, errorCode: Int) {
-                val index = id?.toIntOrNull() ?: -1
-                val text = id?.let { textCache[it] }
-                AppLogger.d("onError: id=${id}, text=${text}", TAG)
-                if (text != null) {
-                    stateChangeListeners.forEach { it.onError(id, text) }
-                }
-            }
+            override fun onError(id: String?, errorCode: Int) = finishUtterance(id, failed = true)
         })
+    }
+
+    private fun finishUtterance(id: String?, failed: Boolean) {
+        main.post {
+            val item = pending.remove(id) ?: return@post
+            stateChangeListeners.forEach {
+                if (failed) it.onError(item.id, item.text) else it.onDone(item.id, item.text)
+            }
+            if (!failed && buffer.isNotEmpty()) speak(null)
+        }
     }
 
     fun addStateChangeListener(listener: OnTtsStateChangeListener) {
@@ -123,18 +102,20 @@ object TtsClient {
 
     fun stop() {
         buffer.clear()
-        currentSpeakId = -1
-        textCache.clear()
+        pending.clear()
         textToSpeech.stop()
     }
 
     private fun speakNow(text: String, id: String?) {
-        val id = id ?: UUID.randomUUID().toString()
-        textCache[id] = text
+        // 暂停后可能重读同一段，不能用段落序号匹配旧队列迟到的回调。
+        val token = UUID.randomUUID().toString()
+        pending[token] = Utterance(id ?: token, text)
         val params = Bundle().apply {
-            putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
+            putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, token)
         }
-        textToSpeech.speak(text, TextToSpeech.QUEUE_ADD, params, id)
+        if (textToSpeech.speak(text, TextToSpeech.QUEUE_ADD, params, token) == TextToSpeech.ERROR) {
+            finishUtterance(token, failed = true)
+        }
     }
 
     interface OnTtsStateChangeListener {

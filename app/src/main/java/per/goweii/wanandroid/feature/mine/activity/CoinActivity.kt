@@ -52,7 +52,6 @@ class CoinActivity :
         viewModelFactory {
             CoinViewModel(
                 mineRepository = appContainer.mineRepository,
-                isLoggedInProvider = { appContainer.authManager.isLoggedIn },
             )
         }
     }
@@ -148,9 +147,13 @@ class CoinActivity :
             // 1. 顶部积分摘要
             val myInfo = state.myCoinInfo
             val stats = state.heroStats
-            binding.cardCoinHero.isVisible = appContainer.authManager.isLoggedIn
+            binding.cardCoinHero.isVisible = myInfo != null && stats != null
             if (myInfo != null && stats != null) {
                 renderHero(myInfo.rank, stats)
+            } else {
+                coinAnimator?.cancel()
+                displayedCoin = null
+                heroTarget = null
             }
 
             // 2. 底部悬浮「我的排名」卡片（无底色遮挡，列表底部动态预留空间）

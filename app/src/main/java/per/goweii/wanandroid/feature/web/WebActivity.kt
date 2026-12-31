@@ -10,6 +10,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.net.toUri
+import com.crayon.web.browser.WebAssetHost
 import com.crayon.web.browser.WebDownloadRequest
 import com.crayon.web.browser.WebNavigationDecision
 import com.crayon.web.browser.WebNavigationPolicy
@@ -21,12 +22,13 @@ import com.crayon.web.util.ContentUtils
 import org.json.JSONArray
 import org.json.JSONObject
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.app.Constant
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.core.auth.LoginGate
 import per.goweii.wanandroid.core.config.GuideStore
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.tts.TtsManager
+import per.goweii.wanandroid.core.tts.TtsPlaybackController
 import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.ext.setOnDebouncedClickListener
@@ -59,6 +61,8 @@ import per.goweii.wanandroid.ui.widget.CollectView
 class WebActivity :
     BaseBindingActivity<ActivityWebBinding>(ActivityWebBinding::inflate) {
 
+    private val ttsPlayback = TtsPlaybackController(this)
+
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
     private val viewModel: WebViewModel by viewModels {
@@ -70,6 +74,7 @@ class WebActivity :
     private lateinit var cvCollect: CollectView
 
     private var initialUrl: String = ""
+    private var historyRestored = false
     private var openedFromReader: Boolean = false
     private val motion by lazy { UiMotion(this) }
     private var scrollTopAnimator: ObjectAnimator? = null
@@ -88,10 +93,21 @@ class WebActivity :
         )
         cvCollect = binding.cvCollect
 
-        parseIntentAndInitViewModel()
+        val restoredPage = savedInstanceState?.getString(STATE_URL)?.let { url ->
+            WebNavigationSnapshot(
+                url, savedInstanceState.getString(STATE_TITLE).orEmpty(), savedInstanceState.getString(STATE_ALIAS),
+            )
+        }
+        parseIntentAndInitViewModel(restoredPage)
         setupPageHost()
         setupControls()
         setupBackHandling()
+        val currentUrl = viewModel.uiState.value.currentUrl
+        if (restoredPage?.url == currentUrl) {
+            savedInstanceState.getBundle(STATE_HISTORY)?.let { history ->
+                historyRestored = pageHost.restoreHistory(history, currentUrl)
+            }
+        }
     }
 
     override fun observeState() {
@@ -120,11 +136,22 @@ class WebActivity :
     }
 
     override fun loadData() {
-        if (initialUrl.isBlank()) {
+        if (historyRestored) return
+        val url = viewModel.uiState.value.currentUrl.ifBlank { initialUrl }
+        if (url.isBlank()) {
             ToastMaker.showShort(getString(R.string.web_invalid_url))
             return
         }
-        pageHost.loadUrl(initialUrl)
+        pageHost.loadUrl(url, hasGesture = false)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val snapshot = viewModel.navigationSnapshot()
+        outState.putString(STATE_URL, snapshot.url)
+        outState.putString(STATE_TITLE, snapshot.title)
+        outState.putString(STATE_ALIAS, snapshot.initialAlias)
+        pageHost.saveHistory(snapshot.url)?.let { outState.putBundle(STATE_HISTORY, it) }
     }
 
     override fun onStop() {
@@ -141,14 +168,18 @@ class WebActivity :
         super.onDestroy()
     }
 
-    private fun parseIntentAndInitViewModel() {
+    private fun parseIntentAndInitViewModel(restoredPage: WebNavigationSnapshot?) {
         openedFromReader = intent.getBooleanExtra(EXTRA_FROM_READER, false)
         val routedUri = Router.getUriFrom(intent)
         val initialArticleId: Int
         val initialCollectId: Int
         val initialTitle: String
         if (routedUri != null) {
-            initialUrl = routedUri.toString()
+            initialUrl = if (Router.SCHEME.equals(routedUri.scheme, ignoreCase = true)) {
+                routedUri.getQueryParameter("url").orEmpty().trim()
+            } else {
+                routedUri.toString()
+            }
             initialArticleId = -1
             initialCollectId = -1
             initialTitle = ""
@@ -167,18 +198,28 @@ class WebActivity :
             articleId = initialArticleId,
             collectId = initialCollectId,
             collected = initialCollected,
+            restoredPage = restoredPage,
         )
-        cvCollect.setChecked(initialCollected, false)
+        cvCollect.setChecked(viewModel.uiState.value.collected, false)
     }
 
     private fun setupPageHost() {
         val basePolicy = WanNavigationPolicy()
         val trackedPolicy = WebNavigationPolicy { request ->
             val decision = basePolicy.onNavigation(request)
-            if (decision == WebNavigationDecision.ALLOW && request.isForMainFrame && request.hasGesture) {
-                viewModel.onUserNavigationRequested(NavigationSource.USER_LINK)
+            if (decision == WebNavigationDecision.ALLOW && request.isForMainFrame) {
+                if (request.isRedirect) {
+                    viewModel.onServerRedirect(request.url)
+                } else if (request.hasGesture && viewModel.uiState.value.pendingUrl == null) {
+                    viewModel.onUserNavigationRequested(NavigationSource.USER_LINK)
+                }
             }
             decision
+        }
+        val localAssetHost = if (Constant.isLocalDocAssetUrl(initialUrl)) {
+            WebAssetHost(this)
+        } else {
+            null
         }
         pageHost = WebPageHost(
             activity = this,
@@ -187,6 +228,7 @@ class WebActivity :
             themeSource = Material3WebThemeSource(),
             navigationPolicy = trackedPolicy,
             requestInterceptors = listOf(WanCookieBridge.SyncInterceptor()),
+            assetHost = localAssetHost,
             pageLifecycle = pageLifecycle,
         )
         pageHost.attachTo(this)
@@ -199,11 +241,10 @@ class WebActivity :
         }
 
         override fun onPageFinished(url: String) {
-            val resolvedUrl = pageHost.webView?.url?.takeIf { it.isNotBlank() } ?: url
-            val resolvedTitle = pageHost.webView?.title?.takeIf { it.isNotBlank() }
-            viewModel.onPageFinished(resolvedUrl, resolvedTitle)
+            val webView = pageHost.webView ?: return
+            if (!viewModel.onPageFinished(url, webView.title, webView.url)) return
             showWebGuideDialogIfNeeded()
-            scrollToKeywordsIfPresent(resolvedUrl)
+            scrollToKeywordsIfPresent(viewModel.uiState.value.currentUrl)
         }
 
         override fun onProgressChanged(progress: Int) {
@@ -525,18 +566,17 @@ class WebActivity :
             if (html.isBlank()) return@evaluateJavascript
             extractPageShareInfo { resolvedUrl, covers, title, _ ->
                 if (isFinishing || isDestroyed) return@extractPageShareInfo
+                val identity = viewModel.resolveIdentity(resolvedUrl)
                 val source = TtsSource(
                     url = resolvedUrl,
                     cover = covers.firstOrNull()?.takeIf { it.isNotBlank() },
                     title = title.takeIf { it.isNotBlank() },
                     html = html,
+                    articleId = identity.articleId,
+                    collectId = identity.collectId,
+                    collected = viewModel.uiState.value.collected,
                 )
-                val ttsManager = TtsManager.getInstance(this)
-                if (!ttsManager.isSpeaking) {
-                    ttsManager.playSource(source)
-                } else {
-                    ttsManager.addSource(source)
-                }
+                ttsPlayback.playOrQueue(source)
             }
         }
     }
@@ -558,6 +598,11 @@ class WebActivity :
     }
 
     companion object {
+        private const val STATE_URL = "web.currentUrl"
+        private const val STATE_TITLE = "web.currentTitle"
+        private const val STATE_ALIAS = "web.initialAlias"
+        private const val STATE_HISTORY = "web.history"
+
         private const val EXTRA_URL = "url"
         private const val EXTRA_COMPAT_URL = "extra_web_url"
         private const val EXTRA_TITLE = "title"

@@ -6,14 +6,18 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.net.http.SslError
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Parcel
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -105,14 +109,14 @@ class WebPageHost(
     }
 
     /** 加载远程 URL（统一经过 [navigationPolicy] 校验），并记录用于渲染进程异常退出后的自动恢复。 */
-    fun loadUrl(url: String): WebPageHost {
+    fun loadUrl(url: String, hasGesture: Boolean = true): WebPageHost {
         if (isReleased) return this
         val decision = evaluateNavigation(
             WebNavigationRequest(
                 url = url,
                 isForMainFrame = true,
                 isRedirect = false,
-                hasGesture = true,
+                hasGesture = hasGesture,
             ),
         )
         when (decision) {
@@ -134,6 +138,37 @@ class WebPageHost(
             WebNavigationDecision.HANDLED -> Unit
         }
         return this
+    }
+
+    /** 只保存已提交的当前文档，避免加载中重建时把上一页的历史套到新地址。 */
+    fun saveHistory(currentUrl: String): Bundle? {
+        val view = webView ?: return null
+        if (currentUrl.isBlank()) return null
+        val state = Bundle()
+        val history = runCatching { view.saveState(state) }.getOrNull() ?: return null
+        if (history.size == 0 || history.currentItem?.url != currentUrl) return null
+        // 避免过大的浏览记录占满 Activity 保存状态的 Binder 事务，超限时由宿主按 URL 恢复。
+        val parcel = Parcel.obtain()
+        return try {
+            parcel.writeBundle(state)
+            state.takeIf { parcel.dataSize() <= MAX_SAVED_HISTORY_BYTES }
+        } finally {
+            parcel.recycle()
+        }
+    }
+
+    /** 在首次 loadUrl 之前恢复历史，保留当前策略校验和渲染进程重建所需的恢复点。 */
+    fun restoreHistory(state: Bundle, currentUrl: String): Boolean {
+        val view = webView ?: return false
+        if (lastLoad != null || currentUrl.isBlank()) return false
+        val decision = evaluateNavigation(WebNavigationRequest(currentUrl))
+        if (decision != WebNavigationDecision.ALLOW) return false
+        val history = runCatching { view.restoreState(state) }.getOrNull() ?: return false
+        if (history.size == 0 || history.currentItem?.url != currentUrl) return false
+        loadGeneration++
+        lastLoad = WebPageLoad.Url(currentUrl)
+        pageLifecycle?.onHistoryChanged(view.canGoBack(), view.canGoForward())
+        return true
     }
 
     /** 以指定安全来源 [baseUrl] 加载本地生成的 HTML 字符串，并记录用于崩溃重建恢复。 */
@@ -201,20 +236,17 @@ class WebPageHost(
         container.setBackgroundColor(theme.colors.surface)
         view.setBackgroundColor(theme.colors.surface)
         val settings = view.settings
-        if (config.profile == WebPageProfile.READER) {
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-                WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
-            } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
-                @Suppress("DEPRECATION")
-                WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
-            }
+        val darken = config.profile != WebPageProfile.READER && theme.isDark
+        // API 33+ 由系统提供此接口，WebView APK 可能没有对应的 AndroidX 扩展。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            settings.isAlgorithmicDarkeningAllowed = darken
         } else if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, theme.isDark)
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, darken)
         } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
             @Suppress("DEPRECATION")
             WebSettingsCompat.setForceDark(
                 settings,
-                if (theme.isDark) WebSettingsCompat.FORCE_DARK_ON else WebSettingsCompat.FORCE_DARK_OFF,
+                if (darken) WebSettingsCompat.FORCE_DARK_ON else WebSettingsCompat.FORCE_DARK_OFF,
             )
         }
     }
@@ -298,7 +330,7 @@ class WebPageHost(
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest,
-            ): Boolean = interceptNavigation(request)
+            ): Boolean = view !== webView || interceptNavigation(request)
 
             override fun shouldInterceptRequest(
                 view: WebView,
@@ -306,6 +338,8 @@ class WebPageHost(
             ): WebResourceResponse? = interceptRequest(request)
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                // 旧实例销毁后仍可能回调，不能再更新重建后的页面状态。
+                if (view !== webView) return
                 super.onPageStarted(view, url, favicon)
                 // 仅在 URL 模式下跟随跳转更新恢复点，避免覆盖本地阅读 HTML 快照。
                 if (lastLoad is WebPageLoad.Url && ContentUtils.isHttpOrHttps(url)) {
@@ -315,12 +349,14 @@ class WebPageHost(
             }
 
             override fun onPageFinished(view: WebView, url: String) {
+                if (view !== webView) return
                 super.onPageFinished(view, url)
                 consecutiveRendererRecoveryCount = 0
                 hostState = WebHostState.READY
                 val notifyRecovered = pendingRecoveryNotification
                 pendingRecoveryNotification = false
                 pageLifecycle?.onPageFinished(url)
+                if (view !== webView) return
                 pageLifecycle?.onHistoryChanged(view.canGoBack(), view.canGoForward())
                 if (notifyRecovered) {
                     pageLifecycle?.onRendererRecovered()
@@ -328,6 +364,7 @@ class WebPageHost(
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                if (view !== webView) return
                 super.doUpdateVisitedHistory(view, url, isReload)
                 pageLifecycle?.onHistoryChanged(view.canGoBack(), view.canGoForward())
             }
@@ -337,6 +374,7 @@ class WebPageHost(
                 request: WebResourceRequest,
                 error: WebResourceError,
             ) {
+                if (view !== webView) return
                 super.onReceivedError(view, request, error)
                 if (request.isForMainFrame) {
                     pageLifecycle?.onPageError(
@@ -352,6 +390,7 @@ class WebPageHost(
                 request: WebResourceRequest,
                 errorResponse: WebResourceResponse,
             ) {
+                if (view !== webView) return
                 super.onReceivedHttpError(view, request, errorResponse)
                 if (request.isForMainFrame && errorResponse.statusCode >= 400) {
                     pageLifecycle?.onHttpError(
@@ -362,11 +401,24 @@ class WebPageHost(
                 }
             }
 
+            override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                // 永不提供 proceed 旁路；无论主文档还是子资源，证书错误都先安全取消。
+                handler.cancel()
+                if (view !== webView) return
+                // 可恢复的 SSL 证书错误只回调本方法（不会走 onReceivedError），必须转成页面错误态。
+                pageLifecycle?.onPageError(
+                    WebViewClient.ERROR_FAILED_SSL_HANDSHAKE,
+                    "SSL 证书校验失败：${sslErrorDescription(error.primaryError)}",
+                    error.url?.takeIf { it.isNotBlank() } ?: view.url.orEmpty(),
+                )
+            }
+
             @RequiresApi(Build.VERSION_CODES.O)
             override fun onRenderProcessGone(
                 view: WebView,
                 detail: RenderProcessGoneDetail,
             ): Boolean {
+                if (view !== webView) return true
                 exitFullscreen()
                 pageLifecycle?.onWebViewReleasing(view)
                 (view.parent as? ViewGroup)?.removeView(view)
@@ -400,11 +452,13 @@ class WebPageHost(
 
         view.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView, newProgress: Int) {
+                if (view !== webView) return
                 super.onProgressChanged(view, newProgress)
                 pageLifecycle?.onProgressChanged(newProgress)
             }
 
             override fun onReceivedTitle(view: WebView, title: String) {
+                if (view !== webView) return
                 super.onReceivedTitle(view, title)
                 pageLifecycle?.onTitleChanged(title)
             }
@@ -629,8 +683,19 @@ class WebPageHost(
     }
 
     companion object {
+        private const val MAX_SAVED_HISTORY_BYTES = 256 * 1024
         private const val MAX_RENDERER_RECOVERY_ATTEMPTS = 3
         const val ERROR_RENDERER_RECOVERY_EXHAUSTED = -10099
+
+        private fun sslErrorDescription(primaryError: Int): String = when (primaryError) {
+            SslError.SSL_DATE_INVALID -> "证书日期无效"
+            SslError.SSL_EXPIRED -> "证书已过期"
+            SslError.SSL_IDMISMATCH -> "证书域名不匹配"
+            SslError.SSL_INVALID -> "证书无效"
+            SslError.SSL_NOTYETVALID -> "证书尚未生效"
+            SslError.SSL_UNTRUSTED -> "证书颁发机构不受信任"
+            else -> "证书校验失败"
+        }
     }
 }
 

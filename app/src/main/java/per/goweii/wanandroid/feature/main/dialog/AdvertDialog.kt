@@ -4,21 +4,23 @@ import per.goweii.wanandroid.databinding.DialogAdvertBinding
 import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
-import android.animation.Animator
 import android.view.View
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
-import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.showSafely
@@ -36,7 +38,7 @@ class AdvertDialog :
     private var advert: AdvertDto? = null
     private var onShowCallback: (() -> Unit)? = null
     private var onDismissCallback: (() -> Unit)? = null
-    private var closeAnimator: ValueAnimator? = null
+    private var countdownJob: Job? = null
     private var previousOrientation: Int? = null
     private var dismissNotified: Boolean = false
 
@@ -84,13 +86,13 @@ class AdvertDialog :
         onShowCallback = null
 
         if (durationMs > 0) {
-            startCloseAnimator(durationMs)
+            startCloseCountdown(durationMs)
         }
     }
 
     override fun onDestroyView() {
-        closeAnimator?.cancel()
-        closeAnimator = null
+        countdownJob?.cancel()
+        countdownJob = null
         restoreOrientation()
         super.onDestroyView()
     }
@@ -151,30 +153,31 @@ class AdvertDialog :
         ImageLoader.raw(imageView, url)
     }
 
-    private fun startCloseAnimator(durationMs: Int) {
-        closeAnimator?.cancel()
-        closeAnimator = ValueAnimator.ofInt(durationMs, 0).apply {
-            interpolator = LinearInterpolator()
-            duration = durationMs.toLong()
-            addUpdateListener { animation ->
-                if (view != null) {
-                    binding.dialogAdvertPbClose.max = durationMs
-                    binding.dialogAdvertPbClose.progress = animation.animatedValue as Int
+    /**
+     * 使用单调时钟的协程倒计时，而非 ValueAnimator：业务计时不能受系统 ANIMATOR_DURATION_SCALE=0 影响。
+     * 剩余时间每 [COUNTDOWN_TICK_MS] 刷新一次进度环，到 0 时自动关闭。
+     */
+    private fun startCloseCountdown(durationMs: Int) {
+        countdownJob?.cancel()
+        val startedAtMs = SystemClock.elapsedRealtime()
+        countdownJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (isActive) {
+                val elapsedMs = SystemClock.elapsedRealtime() - startedAtMs
+                val remainingMs = (durationMs - elapsedMs).coerceAtLeast(0L).toInt()
+                binding.dialogAdvertPbClose.max = durationMs
+                binding.dialogAdvertPbClose.progress = remainingMs
+                if (remainingMs <= 0) {
+                    if (isAdded) dismissAllowingStateLoss()
+                    return@launch
                 }
+                delay(COUNTDOWN_TICK_MS)
             }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    if (isAdded) {
-                        dismissAllowingStateLoss()
-                    }
-                }
-            })
-            start()
         }
     }
 
     companion object {
         private const val TAG = "AdvertDialog"
+        private const val COUNTDOWN_TICK_MS = 50L
 
         fun show(
             context: Context,

@@ -3,6 +3,7 @@ package per.goweii.wanandroid.core.tts
 import com.crayon.web.reader.extract.ReadabilityExtractor
 import com.crayon.web.reader.model.FetchedPage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -40,27 +41,24 @@ class TtsPlayable(
 
     private val listener = object : TtsClient.OnTtsStateChangeListener {
         override fun onStart(id: String, text: String) {
+            if (state == TtsState.STOPPED || state == TtsState.RECYCLED) return
             state = TtsState.SPEAKING
-            index = id.toInt()
+            index = id.toIntOrNull() ?: return
             onSpeakTextChangeListener.onSpeakStart(text, index, cache.size)
         }
 
         override fun onDone(id: String, text: String) {
-            index = id.toInt()
+            if (state == TtsState.STOPPED || state == TtsState.RECYCLED) return
+            index = id.toIntOrNull() ?: return
             onSpeakTextChangeListener.onSpeakDone(text, index, cache.size)
-            if (index == cache.lastIndex && job?.isActive != true) {
-                state = TtsState.STOPPED
-                onPlayStateChangeListener.onStopped(true)
-            }
+            onSegmentFinished()
         }
 
         override fun onError(id: String, text: String) {
-            index = id.toInt()
+            if (state == TtsState.STOPPED || state == TtsState.RECYCLED) return
+            index = id.toIntOrNull() ?: return
             onSpeakTextChangeListener.onSpeakError(text, index, cache.size)
-            if (index == cache.lastIndex && job?.isActive != true) {
-                state = TtsState.STOPPED
-                onPlayStateChangeListener.onStopped(true)
-            }
+            onSegmentFinished()
         }
     }
 
@@ -71,7 +69,21 @@ class TtsPlayable(
 
     private val cache = arrayListOf<String>()
     private var index: Int = -1
+    private var completed = false
+    private var lastFinished = -1
     private val buffer = StringBuilder()
+
+    private fun onSegmentFinished() {
+        lastFinished = index
+        if (job?.isActive != true) completeIfFinished()
+    }
+
+    private fun completeIfFinished() {
+        if (state != TtsState.SPEAKING || cache.isEmpty() || lastFinished != cache.lastIndex) return
+        completed = true
+        state = TtsState.STOPPED
+        onPlayStateChangeListener.onStopped(true)
+    }
 
     fun start() {
         if (state == TtsState.RECYCLED) return
@@ -94,13 +106,17 @@ class TtsPlayable(
             if (cache.isNotEmpty()) {
                 state = TtsState.SPEAKING
                 onPlayStateChangeListener.onSpeaking()
-                index = index.coerceIn(cache.indices).takeIf { it != cache.lastIndex } ?: 0
+                index = if (completed) 0 else index.coerceIn(cache.indices)
+                completed = false
+                lastFinished = -1
                 for (i in index..cache.lastIndex) {
                     TtsClient.speak(cache[i], useBuffer = false, id = i.toString())
                 }
-            } else {
+            } else if (job?.isActive == true) {
                 state = TtsState.THINKING
                 onPlayStateChangeListener.onThinking()
+            } else {
+                startNewJob()
             }
             return
         }
@@ -126,6 +142,13 @@ class TtsPlayable(
 
     private fun startNewJob() {
         job?.cancel()
+        cache.clear()
+        buffer.clear()
+        index = -1
+        completed = false
+        lastFinished = -1
+        state = TtsState.THINKING
+        onPlayStateChangeListener.onThinking()
         job = scope.launch {
             TtsClient.stop()
             if (SettingStore.getInstance().isAiEnabled && SettingStore.getInstance().aiApiKey.isNotEmpty()) {
@@ -133,23 +156,22 @@ class TtsPlayable(
             } else {
                 startByLocal()
             }
-        }.apply {
-            invokeOnCompletion {
-                job = null
-            }
         }
     }
 
-    private suspend fun startByLocal() = withContext(Dispatchers.Default) {
-        state = TtsState.THINKING
-        onPlayStateChangeListener.onThinking()
-
+    private suspend fun startByLocal() {
         try {
-            val speechText = extractReadableText(source.url, source.html, forLocalSpeech = true)
+            val speechText = withContext(Dispatchers.Default) {
+                extractReadableText(source.url, source.html, forLocalSpeech = true)
+            }
             buffer.append(speechText)
             processBuffer(isEnd = true)
-            if (state == TtsState.RECYCLED) return@withContext
-            if (state == TtsState.STOPPED) return@withContext
+            if (state == TtsState.RECYCLED || state == TtsState.STOPPED) return
+            if (cache.isEmpty()) {
+                state = TtsState.ERROR
+                onPlayStateChangeListener.onErrored()
+                return
+            }
             if (state != TtsState.SPEAKING) {
                 state = TtsState.SPEAKING
                 onPlayStateChangeListener.onSpeaking()
@@ -157,6 +179,8 @@ class TtsPlayable(
             cache.forEachIndexed { index, string ->
                 TtsClient.speak(string, useBuffer = false, id = index.toString())
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             state = TtsState.ERROR
             onPlayStateChangeListener.onErrored()
@@ -164,9 +188,6 @@ class TtsPlayable(
     }
 
     private suspend fun startByAI() {
-        state = TtsState.THINKING
-        onPlayStateChangeListener.onThinking()
-
         val readableText = withContext(Dispatchers.Default) {
             extractReadableText(source.url, source.html, forLocalSpeech = false)
         }
@@ -205,6 +226,8 @@ class TtsPlayable(
                 TtsClient.speak(cache[i], useBuffer = false, id = i.toString())
             }
             TtsClient.speak(null, useBuffer = false)
+            // 流结束时最后一句可能已在此前的分块中播完。
+            completeIfFinished()
         }
     }
 

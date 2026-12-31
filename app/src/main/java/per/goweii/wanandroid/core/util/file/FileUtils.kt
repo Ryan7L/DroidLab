@@ -73,14 +73,18 @@ object FileUtils {
 
     /**
      * 按 TTL 与容量上限（LRU，按 `lastModified` 升序）裁剪目录内文件，同时清理滞留的 `.part`/`.tmp` 临时文件。
+     *
+     * @param protectedFileNames 不允许被本次裁剪删除的文件名集合（例如刚刚写入完成、正待使用的目标文件）。
      */
     @JvmStatic
+    @JvmOverloads
     fun pruneDirectory(
         dir: File,
         maxAgeMs: Long,
         maxBytes: Long,
         nowMs: Long = System.currentTimeMillis(),
         staleTempAgeMs: Long = DEFAULT_STALE_TEMP_AGE_MS,
+        protectedFileNames: Set<String> = emptySet(),
     ) {
         if (!dir.isDirectory) return
         val files = dir.listFiles()?.filter { it.isFile }.orEmpty()
@@ -88,6 +92,10 @@ object FileUtils {
 
         val remaining = mutableListOf<File>()
         for (file in files) {
+            if (file.name in protectedFileNames) {
+                remaining += file
+                continue
+            }
             val ageMs = nowMs - file.lastModified()
             val isTemp = file.name.endsWith(".part") || file.name.endsWith(".tmp")
             when {
@@ -104,6 +112,7 @@ object FileUtils {
         remaining.sortBy { it.lastModified() }
         for (file in remaining) {
             if (totalBytes <= maxBytes) break
+            if (file.name in protectedFileNames) continue
             val size = file.length()
             if (file.delete()) {
                 totalBytes -= size

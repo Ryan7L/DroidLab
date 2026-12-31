@@ -69,7 +69,7 @@ public enum RouterMap {
     public String url(Param... param) {
         StringBuilder s = new StringBuilder(url());
         for (Param p : param) {
-            if (s.indexOf("?") != -1) s.append("?");
+            if (s.indexOf("?") == -1) s.append("?");
             else s.append("&");
             s.append(p.key).append("=").append(p.value);
         }

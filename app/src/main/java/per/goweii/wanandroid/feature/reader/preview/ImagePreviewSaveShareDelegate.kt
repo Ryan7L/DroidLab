@@ -266,7 +266,7 @@ class ImagePreviewSaveShareDelegate(
                     partFile.copyTo(targetFile, overwrite = true)
                     partFile.delete()
                 }
-                CacheUtils.pruneSharedImagesCache(activity)
+                CacheUtils.pruneSharedImagesCache(activity, protectedFileName = targetFile.name)
                 CachedShareImage(file = targetFile, mimeType = contentType)
             }
         } catch (e: CancellationException) {

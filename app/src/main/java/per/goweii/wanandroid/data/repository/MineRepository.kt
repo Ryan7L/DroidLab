@@ -19,27 +19,29 @@ class MineRepository(
     private val authManager: AuthManager = AuthManager.getInstance(),
     private val wanApi: WanApi = ApiRegistry.wanApi,
 ) {
+    internal val authState = authManager.authState
+
 
     /** 刷新服务端用户资料、积分与收藏统计，并同步更新本地会话快照。 */
     suspend fun refreshUserInfo(): AppResult<UserInfoDto> = authManager.refreshUserInfo()
 
     /** 获取当前登录账号的未读消息数量（遇到 `-1001` 自动收敛登录态）。 */
     suspend fun getUnreadMessageCount(): AppResult<Int> = runAuthedDataCall(
-        onAuthExpired = authManager::handleAuthExpired,
+        onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.getUnreadMessageCount() },
         transform = { it },
     )
 
     /** 获取当前登录用户的积分概要（`lg/coin/userinfo/json`，遇到 `-1001` 自动收敛登录态）。 */
     suspend fun getMyCoinInfo(): AppResult<UserCoinModel> = runAuthedDataCall(
-        onAuthExpired = authManager::handleAuthExpired,
+        onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.getMyCoinInfo() },
         transform = { it.toDomain() },
     )
 
     /** 获取当前登录用户的积分明细列表（1-based 分页，遇到 `-1001` 自动收敛登录态）。 */
     suspend fun getCoinRecords(page: Int): AppResult<PageModel<CoinRecordModel>> = runAuthedDataCall(
-        onAuthExpired = authManager::handleAuthExpired,
+        onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.getCoinList(page = page) },
         transform = { pageDto -> pageDto.toDomain { it.toDomain() } },
     )

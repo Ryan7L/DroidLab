@@ -5,6 +5,10 @@ data class TtsSource(
     val cover: String?,
     val title: String?,
     val html: String,
+    val fromReader: Boolean = false,
+    val articleId: Int = -1,
+    val collectId: Int = -1,
+    val collected: Boolean = false,
 ) {
     override fun hashCode(): Int {
         return url.hashCode()

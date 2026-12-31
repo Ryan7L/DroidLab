@@ -2,6 +2,7 @@ package per.goweii.wanandroid.core.theme
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 import per.goweii.wanandroid.app.runtime.AppManager
@@ -35,6 +36,43 @@ object LauncherIconManager {
         val state = context.packageManager.getComponentEnabledSetting(component(context, Skin.DEFAULT))
         return state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT ||
             state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    }
+
+    /**
+     * 解析当前处于启用状态的主入口组件（兼容非默认皮肤禁用默认 `MainActivity` 的场景，避免冷启动外链崩溃）。
+     */
+    @JvmStatic
+    fun resolveActiveMainComponent(context: Context): ComponentName {
+        val pm = context.packageManager
+        val states = Skin.entries.associateWith { skin ->
+            pm.getComponentEnabledSetting(component(context, skin))
+        }
+        val preferred = SkinManager.current()
+        val activeSkin = pickEnabledSkin(preferred, states)
+        if (activeSkin != null) {
+            return component(context, activeSkin)
+        }
+        // 极端兜底：所有入口组件均处于禁用态时，先恢复当前皮肤对应入口再启动。
+        update(context, preferred)
+        return component(context, preferred)
+    }
+
+    /** 构造指向当前已启用主入口组件的 Intent。 */
+    @JvmStatic
+    fun createMainIntent(context: Context): Intent =
+        Intent().setComponent(resolveActiveMainComponent(context))
+
+    internal fun pickEnabledSkin(preferred: Skin, states: Map<Skin, Int>): Skin? {
+        fun isEnabled(skin: Skin): Boolean {
+            val state = states[skin] ?: PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            return when (state) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> skin == Skin.DEFAULT
+                else -> false
+            }
+        }
+        if (isEnabled(preferred)) return preferred
+        return Skin.entries.firstOrNull(::isEnabled)
     }
 
     @JvmStatic

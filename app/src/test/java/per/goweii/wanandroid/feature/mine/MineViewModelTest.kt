@@ -163,6 +163,7 @@ class MineViewModelTest {
                 },
             )
             val authManager = createAuthManager(api)
+            authManager.login("alice", "123456")
             val vm = CoinViewModel(MineRepository(authManager = authManager, wanApi = api))
 
             vm.loadInitialIfNeeded(per.goweii.wanandroid.feature.mine.viewmodel.CoinTab.RECORD)
@@ -176,6 +177,14 @@ class MineViewModelTest {
             assertEquals(PageResult.Success(hasMore = false), more)
             assertEquals(listOf(1, 2), pages)
             assertEquals("分享文章", vm.uiState.value.recordItems.last().title)
+            authManager.handleAuthExpired()
+            assertTrue(vm.uiState.value.recordItems.isEmpty())
+            assertEquals(null, vm.uiState.value.myCoinInfo)
+            assertEquals(null, vm.uiState.value.heroStats)
+            assertEquals(PageViewState.EMPTY, vm.uiState.value.activeViewState)
+            authManager.login("alice", "123456")
+            assertEquals(listOf(1, 2, 1), pages)
+            assertEquals(520, vm.uiState.value.myCoinInfo?.coinCount)
         }
 
     @Test

@@ -1,13 +1,16 @@
 package per.goweii.wanandroid.core.web.policy
 
 import androidx.core.net.toUri
+import com.crayon.web.browser.WebAssetHost
 import com.crayon.web.browser.WebNavigationDecision
 import com.crayon.web.browser.WebNavigationPolicy
 import com.crayon.web.browser.WebNavigationRequest
+import per.goweii.wanandroid.app.Constant
 import per.goweii.wanandroid.core.config.SettingStore
 
 /**
  * 原网页导航策略：http/https 实时联动 [SettingStore] 与 [HostInterceptPolicy] 的域名拦截设置，
+ * 内置文档资产（`https://appassets.androidplatform.net/assets/doc/...`）不受域名白/黑名单阻断，
  * 白名单外部 scheme 交由系统拉起，其余一律拦截。
  */
 class WanNavigationPolicy : WebNavigationPolicy {
@@ -16,6 +19,13 @@ class WanNavigationPolicy : WebNavigationPolicy {
         val uri = request.url.toUri()
         val scheme = uri.scheme?.lowercase()
         if (scheme == "http" || scheme == "https") {
+            if (uri.host.equals(WebAssetHost.HOST, ignoreCase = true)) {
+                return if (Constant.isLocalDocAssetUrl(request.url)) {
+                    WebNavigationDecision.ALLOW
+                } else {
+                    WebNavigationDecision.BLOCK
+                }
+            }
             return if (shouldInterceptHost(uri.host)) {
                 WebNavigationDecision.BLOCK
             } else {

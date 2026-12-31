@@ -108,7 +108,7 @@ class AppContainer(
     val articleRepository: ArticleRepository by lazy {
         ArticleRepository(
             wanApi = wanApi,
-            onAuthExpired = authManager::handleAuthExpired,
+            expiryHandlerForRequest = authManager::expiryHandlerForRequest,
         )
     }
 

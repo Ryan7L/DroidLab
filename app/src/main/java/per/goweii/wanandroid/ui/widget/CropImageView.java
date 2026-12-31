@@ -1,6 +1,7 @@
 package per.goweii.wanandroid.ui.widget;
 
 import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.content.Context;
@@ -15,6 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import android.util.AttributeSet;
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.ui.motion.UiMotion;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 
@@ -33,6 +35,7 @@ public class CropImageView extends AppCompatImageView {
     private static final int AUTO_MOVE_ANIM_DURATION_DEFAULT = 10000;
 
     protected final Context context;
+    private final UiMotion motion;
     private int mCropType;
     private float mPercentX;
     private float mPercentY;
@@ -51,6 +54,7 @@ public class CropImageView extends AppCompatImageView {
     public CropImageView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         this.context = context;
+        motion = new UiMotion(context);
         initAttrs(attrs);
     }
 
@@ -82,107 +86,51 @@ public class CropImageView extends AppCompatImageView {
 
     public void setCropPercent(@FloatRange(from = 0, to = 1) final float percentX,
                                @FloatRange(from = 0, to = 1) final float percentY) {
-        if (mSmoothMoveAnimDuration > 0){
-            if (mAutoMove){
-                setAutoMove(false);
-                if (mSmoothMoveAnim != null){
-                    mSmoothMoveAnim.cancel();
-                    mSmoothMoveAnim = null;
-                }
-                mSmoothMoveAnim = ValueAnimator.ofFloat(0, 1);
-                mSmoothMoveAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                    private float startX = mPercentX;
-                    private float endX = percentX;
-                    private float startY = mPercentY;
-                    private float endY = percentY;
-
-                    @Override
-                    public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                        float f = (float) valueAnimator.getAnimatedValue();
-                        mPercentX = startX + (endX - startX) * f;
-                        mPercentY = startY + (endY - startY) * f;
-                        invalidate();
-                    }
-                });
-                mSmoothMoveAnim.setDuration(mSmoothMoveAnimDuration);
-                mSmoothMoveAnim.setInterpolator(mSmoothMoveAnimInterpolator != null ? mSmoothMoveAnimInterpolator : new DecelerateInterpolator());
-                mSmoothMoveAnim.addListener(new Animator.AnimatorListener() {
-                    @Override
-                    public void onAnimationStart(Animator animator) {
-                    }
-
-                    @Override
-                    public void onAnimationEnd(Animator animator) {
-                        mSmoothMoveAnim = null;
-                        setAutoMove(true);
-                    }
-
-                    @Override
-                    public void onAnimationCancel(Animator animator) {
-                        mSmoothMoveAnim = null;
-                        setAutoMove(true);
-                    }
-
-                    @Override
-                    public void onAnimationRepeat(Animator animator) {
-                    }
-                });
-                mSmoothMoveAnim.start();
-            } else {
-                if (mSmoothMoveAnim != null){
-                    mSmoothMoveAnim.cancel();
-                    mSmoothMoveAnim = null;
-                }
-                mSmoothMoveAnim = ValueAnimator.ofFloat(0, 1);
-                mSmoothMoveAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                    private float startX = mPercentX;
-                    private float endX = percentX;
-                    private float startY = mPercentY;
-                    private float endY = percentY;
-
-                    @Override
-                    public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                        float f = (float) valueAnimator.getAnimatedValue();
-                        mPercentX = startX + (endX - startX) * f;
-                        mPercentY = startY + (endY - startY) * f;
-                        invalidate();
-                    }
-                });
-                mSmoothMoveAnim.setDuration(mSmoothMoveAnimDuration);
-                mSmoothMoveAnim.setInterpolator(mSmoothMoveAnimInterpolator != null ? mSmoothMoveAnimInterpolator : new DecelerateInterpolator());
-                mSmoothMoveAnim.addListener(new Animator.AnimatorListener() {
-                    @Override
-                    public void onAnimationStart(Animator animator) {
-                    }
-
-                    @Override
-                    public void onAnimationEnd(Animator animator) {
-                        mSmoothMoveAnim = null;
-                    }
-
-                    @Override
-                    public void onAnimationCancel(Animator animator) {
-                        mSmoothMoveAnim = null;
-                    }
-
-                    @Override
-                    public void onAnimationRepeat(Animator animator) {
-                    }
-                });
-                mSmoothMoveAnim.start();
-            }
-        } else {
-            if (mAutoMove){
-                setAutoMove(false);
-                this.mPercentX = percentX;
-                this.mPercentY = percentY;
-                setAutoMove(true);
-            } else {
-                this.mPercentX = percentX;
-                this.mPercentY = percentY;
-                invalidate();
-            }
+        cancelMoveAnimations();
+        if (mSmoothMoveAnimDuration <= 0 || !isAttachedToWindow() || !motion.getEnabled()) {
+            mPercentX = percentX;
+            mPercentY = percentY;
+            invalidate();
+            return;
         }
+
+        mSmoothMoveAnim = createMoveAnimator(percentX, percentY);
+        mSmoothMoveAnim.setDuration(mSmoothMoveAnimDuration);
+        mSmoothMoveAnim.setInterpolator(mSmoothMoveAnimInterpolator != null
+                ? mSmoothMoveAnimInterpolator : new DecelerateInterpolator());
+        mSmoothMoveAnim.start();
+    }
+
+    private ValueAnimator createMoveAnimator(float targetX, float targetY) {
+        final float startX = mPercentX;
+        final float startY = mPercentY;
+        ValueAnimator animator = ValueAnimator.ofFloat(0, 1);
+        animator.addUpdateListener(animation -> {
+            float f = (float) animation.getAnimatedValue();
+            mPercentX = startX + (targetX - startX) * f;
+            mPercentY = startY + (targetY - startY) * f;
+            invalidate();
+        });
+        animator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                // 最后一帧触发的重绘会按需启动下一段，取消和同步结束均不重启动画。
+                if (animation == mAutoMoveAnim) mAutoMoveAnim = null;
+                if (animation == mSmoothMoveAnim) mSmoothMoveAnim = null;
+            }
+        });
+        return animator;
+    }
+
+    private void cancelMoveAnimations() {
+        if (mAutoMoveAnim != null) mAutoMoveAnim.cancel();
+        if (mSmoothMoveAnim != null) mSmoothMoveAnim.cancel();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        cancelMoveAnimations();
+        super.onDetachedFromWindow();
     }
 
     public float[] getCropPercent() {
@@ -197,11 +145,8 @@ public class CropImageView extends AppCompatImageView {
 
     public void setAutoMove(boolean autoMove) {
         mAutoMove = autoMove;
-        if (!autoMove) {
-            if (mAutoMoveAnim != null) {
-                mAutoMoveAnim.cancel();
-                mAutoMoveAnim = null;
-            }
+        if (!autoMove && mAutoMoveAnim != null) {
+            mAutoMoveAnim.cancel();
         }
         invalidate();
     }
@@ -212,6 +157,8 @@ public class CropImageView extends AppCompatImageView {
 
     public void setAutoMoveDuration(int autoMoveDuration) {
         mAutoMoveDuration = autoMoveDuration;
+        if (autoMoveDuration <= 0 && mAutoMoveAnim != null) mAutoMoveAnim.cancel();
+        invalidate();
     }
 
     public int getAutoMoveDuration() {
@@ -253,16 +200,10 @@ public class CropImageView extends AppCompatImageView {
     }
 
     private void initAutoMoveAnim() {
-        if (!mAutoMove) {
+        if (!mAutoMove || mAutoMoveDuration <= 0 || mAutoMoveAnim != null
+                || mSmoothMoveAnim != null || !isAttachedToWindow() || !motion.getEnabled()) {
             return;
         }
-        if (mAutoMoveAnim != null) {
-            return;
-        }
-
-        float[] percent = getCropPercent();
-        mPercentX = percent[0];
-        mPercentY = percent[1];
 
         final float percentX;
         final float percentY;
@@ -378,43 +319,11 @@ public class CropImageView extends AppCompatImageView {
             }
         }
 
-        mAutoMoveAnim = ValueAnimator.ofFloat(0, 1);
-        mAutoMoveAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            private float startX = mPercentX;
-            private float endX = percentX;
-            private float startY = mPercentY;
-            private float endY = percentY;
-
-            @Override
-            public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                float f = (float) valueAnimator.getAnimatedValue();
-                mPercentX = startX + (endX - startX) * f;
-                mPercentY = startY + (endY - startY) * f;
-            }
-        });
-        long duration = (long) (mAutoMoveDuration * (Math.pow(Math.pow(percentX - mPercentX, 2) + Math.pow(percentY - mPercentY, 2), 0.5)) / Math.pow(2, 0.5));
-        mAutoMoveAnim.setDuration(duration);
+        double distance = Math.hypot(percentX - mPercentX, percentY - mPercentY);
+        long duration = (long) (mAutoMoveDuration * distance / Math.sqrt(2));
+        mAutoMoveAnim = createMoveAnimator(percentX, percentY);
+        mAutoMoveAnim.setDuration(Math.max(1L, duration));
         mAutoMoveAnim.setInterpolator(new LinearInterpolator());
-        mAutoMoveAnim.addListener(new Animator.AnimatorListener() {
-            @Override
-            public void onAnimationStart(Animator animator) {
-            }
-
-            @Override
-            public void onAnimationEnd(Animator animator) {
-                mAutoMoveAnim = null;
-                initAutoMoveAnim();
-            }
-
-            @Override
-            public void onAnimationCancel(Animator animator) {
-                mAutoMoveAnim = null;
-            }
-
-            @Override
-            public void onAnimationRepeat(Animator animator) {
-            }
-        });
         mAutoMoveAnim.start();
     }
 
@@ -435,10 +344,7 @@ public class CropImageView extends AppCompatImageView {
             getDrawable().draw(canvas);
             canvas.restoreToCount(saveCount);
         }
-        if (mAutoMove) {
-            initAutoMoveAnim();
-            invalidate();
-        }
+        initAutoMoveAnim();
     }
 
     private void initMatrix() {

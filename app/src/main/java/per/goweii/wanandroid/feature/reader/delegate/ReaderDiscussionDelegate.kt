@@ -71,20 +71,22 @@ class ReaderDiscussionDelegate(
     fun onContentState(
         state: ReaderPageState.Content,
         webView: WebView?,
+        restoreProgress: Float = state.restoreProgress,
+        restoreAnchor: DiscussionAnchor? = state.restoreAnchor,
         loadFullHtml: (String) -> Unit,
     ) {
         if (lastRenderedHtml != state.renderedHtml) {
             lastRenderedHtml = state.renderedHtml
             lastDiscussionRevision = state.discussionRevision
             isDomReady = false
-            pendingRestoreProgress = state.restoreProgress
-            pendingRestoreAnchor = state.restoreAnchor
+            pendingRestoreProgress = restoreProgress
+            pendingRestoreAnchor = restoreAnchor
             pendingPatch = state.discussionSectionHtml?.let { html ->
                 PendingDiscussionPatch(
                     sectionHtml = html,
                     revision = state.discussionRevision,
-                    restoreAnchor = state.restoreAnchor,
-                    fallbackProgress = state.restoreProgress,
+                    restoreAnchor = restoreAnchor,
+                    fallbackProgress = restoreProgress,
                 )
             }
             initialReadyRevision = if (
@@ -105,8 +107,8 @@ class ReaderDiscussionDelegate(
             val patch = PendingDiscussionPatch(
                 sectionHtml = sectionHtml,
                 revision = state.discussionRevision,
-                restoreAnchor = state.restoreAnchor,
-                fallbackProgress = state.restoreProgress,
+                restoreAnchor = restoreAnchor,
+                fallbackProgress = restoreProgress,
             )
             if (isDomReady && webView != null) {
                 dispatchPatch(webView, patch)

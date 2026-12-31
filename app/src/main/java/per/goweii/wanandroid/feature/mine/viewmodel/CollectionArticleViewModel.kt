@@ -4,6 +4,9 @@ import per.goweii.wanandroid.domain.model.wan.CollectedArticleModel
 import per.goweii.wanandroid.data.repository.CollectionRepository
 import per.goweii.wanandroid.ui.base.BaseViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
+import per.goweii.wanandroid.core.auth.AuthState
+import per.goweii.wanandroid.core.auth.sessionChanges
 import kotlinx.coroutines.coroutineScope
 import androidx.lifecycle.viewModelScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
@@ -56,7 +59,8 @@ class CollectionArticleViewModel(
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
 
-    private val _uiState = MutableStateFlow(CollectionArticleUiState())
+    private val auth = collectionRepository.authState
+    private val _uiState = MutableStateFlow(CollectionArticleUiState(hasLoadedOnce = auth.value is AuthState.LoggedOut))
     val uiState: StateFlow<CollectionArticleUiState> = _uiState.asStateFlow()
 
     private val _uiEvents = Channel<CollectionArticleUiEvent>(Channel.BUFFERED)
@@ -65,7 +69,17 @@ class CollectionArticleViewModel(
     private val pager = PageRequestController(firstPage = FIRST_PAGE)
     private val uncollectJobs = SupervisorJob(viewModelScope.coroutineContext.job)
 
+    private var requested = false
+
     init {
+        launchSafely {
+            auth.sessionChanges().collect { loggedIn ->
+                pager.cancel(resetCursor = true)
+                uncollectJobs.cancelChildren()
+                _uiState.value = CollectionArticleUiState(hasLoadedOnce = !loggedIn)
+                if (loggedIn && requested) retry()
+            }
+        }
         launchSafely {
             eventBus.events.collect { event ->
                 if (event is AppEvent.ArticleCollectChanged) {
@@ -87,12 +101,15 @@ class CollectionArticleViewModel(
     }
 
     fun loadInitialIfNeeded() {
+        requested = true
         if (!_uiState.value.hasLoadedOnce && !pager.isLoading) {
             retry()
         }
     }
 
     fun retry() {
+        requested = true
+        if (auth.value !is AuthState.LoggedIn) return
         launchSafely { refreshForPageRequest() }
     }
 
@@ -101,6 +118,7 @@ class CollectionArticleViewModel(
     suspend fun loadMoreForPageRequest(): PageResult = loadPage(append = true)
 
     fun uncollect(item: CollectedArticleModel) {
+        if (auth.value !is AuthState.LoggedIn) return
         val collectId = item.collectId
         var accepted = false
         _uiState.update { state ->
@@ -157,7 +175,13 @@ class CollectionArticleViewModel(
         }
     }
 
-    private suspend fun loadPage(append: Boolean): PageResult = pager.execute(
+    private suspend fun loadPage(append: Boolean): PageResult {
+        requested = true
+        if (auth.value !is AuthState.LoggedIn) return PageResult.Success(hasMore = false)
+        return requestPage(append)
+    }
+
+    private suspend fun requestPage(append: Boolean): PageResult = pager.execute(
         append = append,
         canAppend = {
             val state = _uiState.value

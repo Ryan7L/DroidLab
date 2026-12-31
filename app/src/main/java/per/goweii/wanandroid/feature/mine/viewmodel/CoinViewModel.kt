@@ -9,6 +9,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
+import per.goweii.wanandroid.core.auth.AuthState
+import per.goweii.wanandroid.core.auth.sessionChanges
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -85,7 +87,6 @@ sealed interface CoinUiEvent {
  */
 class CoinViewModel(
     private val mineRepository: MineRepository,
-    private val isLoggedInProvider: () -> Boolean = { true },
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow(CoinUiState())
@@ -101,6 +102,32 @@ class CoinViewModel(
     private var isRankLoadingMore: Boolean = false
     private var isRecordLoadingMore: Boolean = false
     private var initialStarted: Boolean = false
+    private var summaryJob: Job? = null
+
+    private fun isLoggedIn() = mineRepository.authState.value is AuthState.LoggedIn
+
+    init {
+        launchSafely {
+            mineRepository.authState.sessionChanges().collect { loggedIn ->
+                rankJob?.cancel()
+                recordJob?.cancel()
+                summaryJob?.cancel()
+                rankJob = null
+                recordJob = null
+                summaryJob = null
+                isRankLoadingMore = false
+                isRecordLoadingMore = false
+                nextRankPage = FIRST_PAGE
+                nextRecordPage = FIRST_PAGE
+                val tab = _uiState.value.activeTab
+                _uiState.value = CoinUiState(activeTab = tab, hasRecordLoadedOnce = !loggedIn)
+                if (initialStarted) {
+                    initialStarted = false
+                    loadInitialIfNeeded(tab)
+                }
+            }
+        }
+    }
 
     fun selectTab(tab: CoinTab) {
         if (_uiState.value.activeTab == tab) return
@@ -119,11 +146,11 @@ class CoinViewModel(
     fun loadInitialIfNeeded(initialTab: CoinTab = CoinTab.RANK) {
         if (initialStarted) return
         initialStarted = true
-        _uiState.update { it.copy(activeTab = initialTab) }
+        _uiState.update { it.copy(activeTab = initialTab, hasRecordLoadedOnce = !isLoggedIn()) }
         launchSafely {
             coroutineScope {
                 val rankDeferred = async { loadRankPage(append = false) }
-                val recordDeferred = if (isLoggedInProvider()) {
+                val recordDeferred = if (isLoggedIn()) {
                     async { loadRecordPage(append = false, withMyCoin = true) }
                 } else {
                     null
@@ -140,7 +167,7 @@ class CoinViewModel(
 
     suspend fun refreshForPageRequest(): PageResult = when (_uiState.value.activeTab) {
         CoinTab.RANK -> coroutineScope {
-            val myCoinDeferred = if (isLoggedInProvider()) {
+            val myCoinDeferred = if (isLoggedIn()) {
                 async { refreshMyCoinAndTodayStats() }
             } else {
                 null
@@ -158,10 +185,16 @@ class CoinViewModel(
         CoinTab.RECORD -> loadRecordPage(append = true, withMyCoin = false)
     }
 
-    private suspend fun refreshMyCoinAndTodayStats() {
-        val coinResult = mineRepository.getMyCoinInfo()
-        if (coinResult is AppResult.Success) {
-            updateMyCoinInfo(coinResult.data)
+    private suspend fun refreshMyCoinAndTodayStats() = coroutineScope {
+        if (summaryJob != null) return@coroutineScope
+        val current = coroutineContext.job
+        summaryJob = current
+        try {
+            val coinResult = mineRepository.getMyCoinInfo()
+            ensureActive()
+            if (coinResult is AppResult.Success) updateMyCoinInfo(coinResult.data)
+        } finally {
+            if (summaryJob === current) summaryJob = null
         }
     }
 
@@ -245,7 +278,7 @@ class CoinViewModel(
     }
 
     private suspend fun loadRecordPage(append: Boolean, withMyCoin: Boolean): PageResult = coroutineScope {
-        if (!isLoggedInProvider()) {
+        if (!isLoggedIn()) {
             _uiState.update {
                 it.copy(
                     hasRecordLoadedOnce = true,

@@ -20,7 +20,7 @@ import per.goweii.wanandroid.domain.model.wan.PageModel
 class ArticleRepository(
     private val wanApi: WanApi = ApiRegistry.wanApi,
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
-    private val onAuthExpired: suspend (String) -> Unit = {},
+    private val expiryHandlerForRequest: () -> suspend (String) -> Unit = { {} },
 ) {
 
     /** 广场文章分页列表（0-based）。 */
@@ -35,7 +35,7 @@ class ArticleRepository(
     suspend fun shareArticle(
         title: String,
         link: String,
-    ): AppResult<Unit> = runAuthedUnitCall(onAuthExpired) {
+    ): AppResult<Unit> = runAuthedUnitCall(expiryHandlerForRequest()) {
         wanApi.shareArticle(title = title, link = link)
     }.onSuccess {
         eventBus.tryPost(AppEvent.ArticleShared)
@@ -61,7 +61,7 @@ class ArticleRepository(
 
     /** 收藏站外网址（用于浏览器/站外文章收藏）。 */
     suspend fun collectWebsite(name: String, link: String): AppResult<FriendLinkDto> = runAuthedDataCall(
-        onAuthExpired = onAuthExpired,
+        onAuthExpired = expiryHandlerForRequest(),
         request = { wanApi.collectWebsite(name = name, link = link) },
         transform = { it },
     ).onSuccess { dto ->
@@ -69,7 +69,7 @@ class ArticleRepository(
     }
 
     /** 取消收藏站外网址（按收藏记录 ID 删除，统一处理 `-1001` 会话失效并广播事件）。 */
-    suspend fun uncollectWebsite(collectId: Int): AppResult<Unit> = runAuthedUnitCall(onAuthExpired) {
+    suspend fun uncollectWebsite(collectId: Int): AppResult<Unit> = runAuthedUnitCall(expiryHandlerForRequest()) {
         wanApi.deleteCollectWebsite(collectId)
     }.onSuccess {
         eventBus.tryPost(AppEvent.WebsiteCollectChanged(collectId = collectId, collected = false))
@@ -79,7 +79,7 @@ class ArticleRepository(
         articleId: Int,
         collected: Boolean,
         emitEvent: Boolean,
-    ): AppResult<Unit> = runAuthedUnitCall(onAuthExpired) {
+    ): AppResult<Unit> = runAuthedUnitCall(expiryHandlerForRequest()) {
         if (collected) wanApi.collectArticle(articleId) else wanApi.uncollectArticle(articleId)
     }.onSuccess {
         if (emitEvent) {

@@ -18,8 +18,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import android.content.pm.PackageManager
+import per.goweii.wanandroid.app.Constant
 import per.goweii.wanandroid.core.download.ApkDownloader
 import per.goweii.wanandroid.core.download.DownloadState
+import per.goweii.wanandroid.core.router.Param
+import per.goweii.wanandroid.core.router.RouterMap
+import per.goweii.wanandroid.core.theme.LauncherIconManager
+import per.goweii.wanandroid.core.theme.Skin
 import per.goweii.wanandroid.feature.main.activity.RouterActivity
 import java.io.File
 
@@ -136,5 +142,81 @@ class ApkDownloaderAndRouterTest {
         )
         assertNull(RouterActivity.extractSharedArticle("不包含链接的纯文本"))
         assertNull(RouterActivity.extractSharedArticle(null))
+    }
+
+    @Test
+    fun `RouterMap url appends query parameters with question mark then ampersand`() {
+        assertEquals(
+            "wana://wanandroid.com/main/user_page",
+            RouterMap.USER_PAGE.url(),
+        )
+        assertEquals(
+            "wana://wanandroid.com/main/user_page?id=42",
+            RouterMap.USER_PAGE.url(Param("id", "42")),
+        )
+        assertEquals(
+            "wana://wanandroid.com/main/user_page?id=42&second_floor=true",
+            RouterMap.USER_PAGE.url(Param("id", "42"), Param("second_floor", "true")),
+        )
+    }
+
+    @Test
+    fun `Constant local doc asset url accepts privacy policy and rejects traversal or external hosts`() {
+        assertEquals(
+            "https://appassets.androidplatform.net/assets/doc/privacy_policy.html",
+            Constant.PRIVACY_POLICY_URL,
+        )
+        assertTrue(Constant.isLocalDocAssetUrl(Constant.PRIVACY_POLICY_URL))
+        assertFalse(Constant.isLocalDocAssetUrl("file:///android_asset/doc/privacy_policy.html"))
+        assertFalse(Constant.isLocalDocAssetUrl("https://appassets.androidplatform.net/assets/reader/runtime.js"))
+        assertFalse(Constant.isLocalDocAssetUrl("https://appassets.androidplatform.net/assets/doc/../reader/runtime.js"))
+        assertFalse(Constant.isLocalDocAssetUrl("https://appassets.androidplatform.net.evil.com/assets/doc/privacy_policy.html"))
+        assertFalse(Constant.isLocalDocAssetUrl("http://appassets.androidplatform.net/assets/doc/privacy_policy.html"))
+    }
+
+    @Test
+    fun `RouterActivity classifyExternalRoute dispatches wana scheme and http urls while ignoring others`() {
+        assertEquals(
+            RouterActivity.ExternalRouteKind.INTERNAL_ROUTER,
+            RouterActivity.classifyExternalRoute("wana://wanandroid.com/mine/setting"),
+        )
+        assertEquals(
+            RouterActivity.ExternalRouteKind.INTERNAL_ROUTER,
+            RouterActivity.classifyExternalRoute("WANA://wanandroid.com/main/user_page?id=42"),
+        )
+        assertEquals(
+            RouterActivity.ExternalRouteKind.HTTP_URL,
+            RouterActivity.classifyExternalRoute("https://wanandroid.com/blog/show/2"),
+        )
+        assertEquals(
+            RouterActivity.ExternalRouteKind.HTTP_URL,
+            RouterActivity.classifyExternalRoute("http://wanandroid.com/blog/show/2"),
+        )
+        assertNull(RouterActivity.classifyExternalRoute("file:///android_asset/doc/privacy_policy.html"))
+        assertNull(RouterActivity.classifyExternalRoute("javascript:alert(1)"))
+        assertNull(RouterActivity.classifyExternalRoute(null))
+    }
+
+    @Test
+    fun `LauncherIconManager pickEnabledSkin selects active themed launcher when default is disabled`() {
+        val violetActiveStates = mapOf(
+            Skin.DEFAULT to PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            Skin.VIOLET to PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            Skin.TEAL to PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            Skin.ROSE to PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            Skin.AMBER to PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+        )
+        assertEquals(Skin.VIOLET, LauncherIconManager.pickEnabledSkin(Skin.VIOLET, violetActiveStates))
+        assertEquals(Skin.VIOLET, LauncherIconManager.pickEnabledSkin(Skin.DEFAULT, violetActiveStates))
+
+        val defaultManifestStates = Skin.entries.associateWith {
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+        }
+        assertEquals(Skin.DEFAULT, LauncherIconManager.pickEnabledSkin(Skin.DEFAULT, defaultManifestStates))
+
+        val allDisabledStates = Skin.entries.associateWith {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        }
+        assertNull(LauncherIconManager.pickEnabledSkin(Skin.TEAL, allDisabledStates))
     }
 }

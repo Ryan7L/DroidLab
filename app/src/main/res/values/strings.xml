@@ -541,4 +541,10 @@
     <string name="web_error_network_desc">请检查网络连接，或尝试在外部浏览器中打开查看</string>
     <string name="web_error_retry">重新加载</string>
     <string name="web_error_open_browser">浏览器打开</string>
+    <string name="external_contact_copied">无法打开应用，已复制联系方式</string>
+    <string name="scan_from_gallery">无法打开扫码应用，二维码已保存到相册</string>
+    <string name="update_check_failed">检查更新失败，点击重试</string>
+    <string name="tts_notification_denied">朗读可继续，通知栏控制已关闭</string>
+    <string name="auth_session_expired">登录已过期，请重新登录</string>
+    <string name="logout_local_only">已在本机退出登录，服务器未确认退出。</string>
 </resources>

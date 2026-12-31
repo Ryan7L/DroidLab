@@ -539,4 +539,10 @@
     <string name="web_error_network_desc">Проверьте подключение к сети или откройте страницу во внешнем браузере.</string>
     <string name="web_error_retry">Обновить</string>
     <string name="web_error_open_browser">Открыть в браузере</string>
+    <string name="external_contact_copied">Не удалось открыть приложение. Контакт скопирован.</string>
+    <string name="scan_from_gallery">Сканер недоступен. QR-код сохранён в галерее.</string>
+    <string name="update_check_failed">Ошибка проверки обновлений. Нажмите для повтора.</string>
+    <string name="tts_notification_denied">Чтение продолжится без управления из уведомления.</string>
+    <string name="auth_session_expired">Сеанс истёк. Войдите снова.</string>
+    <string name="logout_local_only">Вы вышли на этом устройстве. Сервер не подтвердил выход.</string>
 </resources>

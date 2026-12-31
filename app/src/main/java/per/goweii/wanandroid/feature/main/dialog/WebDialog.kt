@@ -149,6 +149,11 @@ class WebDialog :
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        adapter?.resumeAllWeb()
+    }
+
     override fun onPause() {
         super.onPause()
         adapter?.pauseAllWeb()
@@ -166,6 +171,7 @@ class WebDialog :
         binding.dialogWebVp.setPageTransformer(null)
         pageChangeCallback?.let { binding.dialogWebVp.unregisterOnPageChangeCallback(it) }
         pageChangeCallback = null
+        binding.dialogWebVp.adapter = null
         adapter?.destroyAllWeb()
         adapter = null
         super.onDestroyView()

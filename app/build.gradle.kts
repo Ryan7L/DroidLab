@@ -7,6 +7,8 @@ plugins {
 android {
     namespace = "per.goweii.wanandroid"
 
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     packaging {
         resources {
             excludes += listOf(
@@ -27,6 +29,7 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.runner)
     androidTestImplementation(libs.junit)

@@ -24,7 +24,7 @@ public class Router {
         urlBuilder.append(Router.SCHEME);
         urlBuilder.append("://");
         urlBuilder.append(Router.HOST);
-        if (!TextUtils.isEmpty(path)) {
+        if (path != null && !path.isEmpty()) {
             if (!path.startsWith("/")) {
                 urlBuilder.append("/");
             }

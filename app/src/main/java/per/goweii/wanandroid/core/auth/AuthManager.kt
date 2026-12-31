@@ -35,7 +35,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * WanAndroid 身份认证与生物识别统一管理器（无 UI 层耦合）。
@@ -67,7 +66,9 @@ class AuthManager(
      * 「会话失效待跳转」原子标志。
      * 解决 `SharedFlow(replay = 0)` 在页面退到后台（STOPPED）时漏收事件，以及多观察器并发竞争重复跳转登录页的问题。
      */
-    private val sessionExpiredRedirectPending = AtomicBoolean(false)
+    private val sessionExpiredRedirectPending = MutableStateFlow(false)
+    internal val pendingLoginRedirect = sessionExpiredRedirectPending.asStateFlow()
+    private var nextGeneration = 1L
 
     /** 登出或会话失效时需一并执行的额外清理器（如清空用户态本地缓存、推送别名等）。 */
     private val logoutCleaners = CopyOnWriteArrayList<() -> Unit>()
@@ -154,7 +155,11 @@ class AuthManager(
                 collectCount = userInfo.collectArticleInfo.count,
             )
             sessionStore.save(session)
-            _authState.value = AuthState.LoggedIn(session)
+            val previous = _authState.value as? AuthState.LoggedIn
+            val generation = previous?.takeIf { it.session.user.id == session.user.id }?.generation
+                ?: nextGeneration++
+            sessionExpiredRedirectPending.value = false
+            _authState.value = AuthState.LoggedIn(session, generation)
             userInfo
         }
     }
@@ -198,10 +203,23 @@ class AuthManager(
      * 统一处理业务接口返回的登录态失效（`errorCode == -1001`）。
      *
      * 若当前本就处于未登录态则幂等忽略，避免未登录接口并发失败时反复触发踢下线跳转。
-     * 上层任意 Repository 在检测到 [WanResponse.isAuthExpired] 时均可调用本方法收敛全局登录态。
+     * Repository 请在请求前调用 [expiryHandlerForRequest]，以便识别过期响应。
      */
-    suspend fun handleAuthExpired(reason: String? = null) {
+    suspend fun handleAuthExpired(reason: String? = null) =
+        handleAuthExpired(reason, currentGeneration)
+
+    private val currentGeneration: Long?
+        get() = (_authState.value as? AuthState.LoggedIn)?.generation
+
+    /** 必须在发出请求前捕获，不能等到收到 -1001 后再读取登录批次。 */
+    internal fun expiryHandlerForRequest(): suspend (String) -> Unit {
+        val expected = currentGeneration
+        return { reason -> handleAuthExpired(reason, expected) }
+    }
+
+    private suspend fun handleAuthExpired(reason: String?, expected: Long?) {
         authMutex.withLock {
+            if (expected == null || expected != currentGeneration) return@withLock
             clearSessionInternal(notifyExpired = true, reason = reason)
         }
     }
@@ -213,7 +231,7 @@ class AuthManager(
     internal suspend fun clearLocalSessionForLegacySync() {
         authMutex.withLock {
             if (_authState.value !is AuthState.LoggedIn) return@withLock
-            sessionExpiredRedirectPending.set(false)
+            sessionExpiredRedirectPending.value = false
             cookieJar?.clear()
             sessionStore.clear()
             _authState.value = AuthState.LoggedOut
@@ -228,7 +246,7 @@ class AuthManager(
     /**
      * 原子消费一次「会话失效待跳转」标记。多个订阅方竞争时仅有一个拿到 `true`，确保只跳一次登录页。
      */
-    fun consumeSessionExpiredRedirect(): Boolean = sessionExpiredRedirectPending.getAndSet(false)
+    fun consumeSessionExpiredRedirect(): Boolean = sessionExpiredRedirectPending.compareAndSet(true, false)
 
     /**
      * 注册退出登录或会话失效时的额外清理回调（线程安全）。
@@ -402,7 +420,7 @@ class AuthManager(
         }
 
     private fun persistLoginSuccess(user: AuthDto) {
-        sessionExpiredRedirectPending.set(false)
+        sessionExpiredRedirectPending.value = false
         val sanitizedUser = user.copy(password = "")
         // 同一账号重新登录时保留已有积分快照，避免切换回页面时短暂闪烁为空
         val session = AuthSession(
@@ -411,7 +429,7 @@ class AuthManager(
             collectCount = sanitizedUser.collectIds.size,
         )
         sessionStore.save(session)
-        _authState.value = AuthState.LoggedIn(session)
+        _authState.value = AuthState.LoggedIn(session, nextGeneration++)
         eventBus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = true, username = sanitizedUser.username))
     }
 
@@ -422,13 +440,6 @@ class AuthManager(
             return
         }
 
-        if (notifyExpired) {
-            // 必须先置位、再发事件：防止 STARTED 订阅者同步收到事件时读到 false 而漏跳
-            sessionExpiredRedirectPending.set(true)
-        } else {
-            sessionExpiredRedirectPending.set(false)
-        }
-
         cookieJar?.clear()
         sessionStore.clear()
         _authState.value = AuthState.LoggedOut
@@ -437,6 +448,7 @@ class AuthManager(
                 AppLogger.w("执行 logoutCleaner 失败", throwable, tag = TAG)
             }
         }
+        sessionExpiredRedirectPending.value = notifyExpired
         if (wasLoggedIn) {
             eventBus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = false, username = null))
         }

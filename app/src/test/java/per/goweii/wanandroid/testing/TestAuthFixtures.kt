@@ -16,6 +16,10 @@ import per.goweii.wanandroid.core.auth.biometric.StoredBiometricRecord
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.data.remote.api.WanApi
+import per.goweii.wanandroid.data.remote.dto.wan.AuthDto
+
+fun createSignedInTestAuthManager(wanApi: WanApi, eventBus: FlowEventBus<AppEvent>) =
+    createTestAuthManager(wanApi, eventBus, InMemorySessionStore(AuthSession(AuthDto(id = 7, username = "alice"))))
 
 class InMemorySessionStore(initial: AuthSession? = null) : AuthSessionStore {
     private var session: AuthSession? = initial

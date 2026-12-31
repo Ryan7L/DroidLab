@@ -15,11 +15,11 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.net.toUri
 import coil3.request.Disposable
 import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.R
-import per.goweii.wanandroid.feature.main.activity.RouterActivity
+import per.goweii.wanandroid.feature.reader.ReaderActivity
+import per.goweii.wanandroid.feature.web.WebActivity
 
 class TtsNotification(val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
@@ -34,6 +34,8 @@ class TtsNotification(val context: Context) {
 
     fun show(source: TtsSource) {
         createNotificationChannel()
+        coverDisposable?.dispose()
+        coverBitmap = null
         this.source = source
         update()
         if (source.cover?.isNotEmpty() == true && hasPermission()) {
@@ -49,7 +51,18 @@ class TtsNotification(val context: Context) {
         playbackIndex: Int? = null,
         playableCount: Int? = null,
     ) {
-        this.source = source ?: this.source
+        if (source != null && source.cover != this.source?.cover) {
+            // 同一 URL 重新引入的 TtsSource 也可能更换/移除封面（TtsSource.equals 只比较 URL）。
+            coverDisposable?.dispose()
+            coverDisposable = null
+            coverBitmap = null
+            this.source = source
+            if (source.cover?.isNotEmpty() == true && hasPermission()) {
+                loadCover()
+            }
+        } else {
+            this.source = source ?: this.source
+        }
         this.isPlaying = isPlaying ?: this.isPlaying
         this.currentSpeakText = currentSpeakText ?: this.currentSpeakText
         this.playbackIndex = playbackIndex ?: this.playbackIndex
@@ -118,9 +131,17 @@ class TtsNotification(val context: Context) {
     }
 
     private fun buildNotification(): Notification {
-        val intent = Intent(context, RouterActivity::class.java).apply {
-            action = Intent.ACTION_VIEW
-            data = source?.url?.toUri()
+        val item = requireNotNull(source)
+        val intent = if (item.fromReader) {
+            ReaderActivity.createIntent(
+                context, item.url, item.title, articleId = item.articleId,
+                isCollected = item.collected, collectId = item.collectId,
+            )
+        } else {
+            WebActivity.createIntent(
+                context, item.url, item.title.orEmpty(), articleId = item.articleId,
+                collectId = item.collectId, collected = item.collected,
+            )
         }
         val openAppIntent = PendingIntent.getActivity(
             context,

@@ -211,7 +211,7 @@ class HomeSecondFloorDelegate(
         })
     }
 
-    /** `onStop` / `CloseSecondFloor` 时取消“进入二楼”的挂起状态。 */
+    /** `CloseSecondFloor` 时取消“进入二楼”的挂起状态。 */
     fun resetEntering() {
         enteringSecondFloor = false
     }

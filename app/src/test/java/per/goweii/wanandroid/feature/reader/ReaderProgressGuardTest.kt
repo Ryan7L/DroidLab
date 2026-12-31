@@ -8,6 +8,8 @@ import com.crayon.web.reader.model.ExtractionMeta
 import com.crayon.web.theme.ReaderTypography
 import com.crayon.web.theme.WebTheme
 import com.crayon.web.theme.WebThemeColors
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,9 +32,12 @@ import per.goweii.wanandroid.data.repository.ReadLaterRepository
 import per.goweii.wanandroid.data.repository.ReadRecordRepository
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.web.policy.FallbackReaderNavigationPolicy
+import per.goweii.wanandroid.core.web.reader.discussion.DiscussionAnchor
 import per.goweii.wanandroid.core.web.reader.discussion.DiscussionLoadState
+import per.goweii.wanandroid.core.web.reader.discussion.DiscussionPost
 import per.goweii.wanandroid.core.web.reader.discussion.ReaderDiscussion
 import per.goweii.wanandroid.core.web.reader.WanArticleStore
+import per.goweii.wanandroid.core.web.reader.WanReaderHtmlRenderer
 import per.goweii.wanandroid.core.web.reader.WanReaderRepository
 import per.goweii.wanandroid.core.web.state.ArticleCollectStore
 import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
@@ -177,7 +182,7 @@ class ReaderProgressGuardTest {
         assertEquals(
             WebNavigationDecision.ALLOW,
             policy.onNavigation(
-                WebNavigationRequest("https://www.wanandroid.com/blog/show/1?v=2", isForMainFrame = true, hasGesture = false),
+                WebNavigationRequest("https://www.wanandroid.com/blog/show/1?v=2", isRedirect = true, hasGesture = false),
             ),
         )
         policy.onInitialPageFinished("https://www.wanandroid.com/blog/show/1?v=2")
@@ -190,6 +195,23 @@ class ReaderProgressGuardTest {
             ),
         )
         assertEquals(listOf("https://www.wanandroid.com/blog/show/999"), opened)
+    }
+
+    @Test
+    fun fallbackRejectsScriptAndUnrelatedFinishBeforeInitialServerRedirect() {
+        val initial = "https://example.com/article"
+        val script = "https://example.com/other"
+        val redirected = "https://example.com/article?canonical=1"
+        val opened = mutableListOf<String>()
+        val policy = FallbackReaderNavigationPolicy(initial, WebNavigationPolicy.HTTP_ONLY) { opened += it }
+        assertEquals(WebNavigationDecision.HANDLED, policy.onNavigation(WebNavigationRequest(script)))
+        policy.onInitialPageFinished(script)
+        assertTrue(policy.isBoundDocument(initial))
+        assertEquals(WebNavigationDecision.ALLOW, policy.onNavigation(WebNavigationRequest(redirected, isRedirect = true)))
+        policy.onInitialPageFinished(redirected)
+        assertEquals(WebNavigationDecision.HANDLED, policy.onNavigation(WebNavigationRequest(script, isRedirect = true)))
+        assertTrue(policy.isBoundDocument(redirected))
+        assertEquals(listOf(script, script), opened)
     }
 
     @Test
@@ -312,6 +334,157 @@ class ReaderProgressGuardTest {
         // 页面 onPause / onDestroy 退出前调用 flushReadProgress 必须立即落盘
         vm.flushReadProgress()
         assertEquals(3400, recordDao.findByLink(url)?.percent)
+    }
+
+    @Test
+    fun flushReadProgressSurvivesViewModelScopeCancellation() = runTest {
+        val url = "https://www.wanandroid.com/article/302"
+        val enteredFlush = CompletableDeferred<Unit>()
+        val releaseFlush = CompletableDeferred<Unit>()
+        val recordDao = object : InMemoryReadRecordDao() {
+            override suspend fun updatePercent(link: String, percent: Int, lastTime: Long) {
+                if (percent == 3400) {
+                    enteredFlush.complete(Unit)
+                    releaseFlush.await()
+                }
+                super.updatePercent(link, percent, lastTime)
+            }
+        }
+        recordDao.insert(ReadRecordModel(url, "长文", 1L, 1L, 0))
+
+        var fakeNow = 2_000L
+        val vm = createViewModelWithState(
+            delegate = createActionDelegate(recordDao),
+            url = url,
+            state = ReaderPageState.Content(
+                document = sampleDocument(url),
+                renderedHtml = "<html/>",
+                discussion = null,
+            ),
+            clockMs = { fakeNow },
+        )
+
+        vm.onReadProgressChanged(0.30f)
+        assertEquals(3000, recordDao.findByLink(url)?.percent)
+        fakeNow += 100L
+        vm.onReadProgressChanged(0.34f)
+        assertEquals(3000, recordDao.findByLink(url)?.percent)
+
+        // 退出前 flush 进入 Room 写入的挂起点；随后 onDestroy 会 clear ViewModelStore 并取消 viewModelScope。
+        vm.flushReadProgress()
+        assertTrue(enteredFlush.isCompleted)
+        vm.viewModelScope.cancel()
+        releaseFlush.complete(Unit)
+
+        assertEquals(3400, recordDao.findByLink(url)?.percent)
+    }
+
+    @Test
+    fun loadArticleReRendersHtmlWhenThemeChangesAfterRecreateAndPreservesProgress() = runTest {
+        val recordDao = InMemoryReadRecordDao()
+        val url = "https://www.wanandroid.com/article/401"
+        val renderer = WanReaderHtmlRenderer("https://appassets.androidplatform.net/assets/reader/")
+        val lightTheme = WebTheme(
+            isDark = false,
+            colors = WebThemeColors(
+                surface = 0xFFFFFFFF.toInt(),
+                onSurface = 0xFF111111.toInt(),
+                surfaceContainerLow = 0xFFF7F8FA.toInt(),
+                surfaceContainer = 0xFFF3F4F6.toInt(),
+                onSurfaceVariant = 0xFF555555.toInt(),
+                primary = 0xFF1A73E8.toInt(),
+                onPrimary = 0xFFFFFFFF.toInt(),
+                primaryContainer = 0xFFD2E3FC.toInt(),
+                onPrimaryContainer = 0xFF041E49.toInt(),
+                outlineVariant = 0xFFDADCE0.toInt(),
+            ),
+        )
+        val darkTheme = WebTheme(
+            isDark = true,
+            colors = WebThemeColors(
+                surface = 0xFF121316.toInt(),
+                onSurface = 0xFFE6E8EE.toInt(),
+                surfaceContainerLow = 0xFF181A1F.toInt(),
+                surfaceContainer = 0xFF1E2025.toInt(),
+                onSurfaceVariant = 0xFFAAB0BC.toInt(),
+                primary = 0xFFA8C7FA.toInt(),
+                onPrimary = 0xFF062E6F.toInt(),
+                primaryContainer = 0xFF0842A0.toInt(),
+                onPrimaryContainer = 0xFFD3E3FD.toInt(),
+                outlineVariant = 0xFF44474E.toInt(),
+            ),
+        )
+        val typography = ReaderTypography.from(readerFontSizeSp = 16, systemFontScale = 1f)
+        val doc = sampleDocument(url)
+        val initialLightHtml = renderer.render(doc, lightTheme, typography)
+
+        val vm = createViewModelWithState(
+            delegate = createActionDelegate(recordDao),
+            url = url,
+            state = ReaderPageState.Content(
+                document = doc,
+                renderedHtml = initialLightHtml,
+                restoreProgress = 0f,
+                discussion = null,
+            ),
+        )
+        vm.onReadProgressChanged(0.55f)
+
+        // 模拟换肤/切夜间模式 recreate() 后 loadData() 以新主题再次调用 loadArticle
+        vm.loadArticle(renderer = renderer, theme = darkTheme, typography = typography)
+
+        // 等待 Dispatchers.Default 重渲染完成后校验状态更新
+        val deadline = System.currentTimeMillis() + 3_000L
+        while (System.currentTimeMillis() < deadline) {
+            val content = vm.uiState.value.pageState as? ReaderPageState.Content
+            if (content != null && content.renderedHtml != initialLightHtml) break
+            Thread.sleep(10L)
+        }
+
+        val updated = vm.uiState.value.pageState as ReaderPageState.Content
+        assertTrue(updated.renderedHtml != initialLightHtml)
+        assertTrue(updated.renderedHtml.contains("#121316", ignoreCase = true))
+        assertEquals(0.55f, updated.restoreProgress, 0.001f)
+    }
+
+    @Test
+    fun resolveRestoreProgressAndAnchorPreferLatestSessionOverInitialStateOnRecreate() = runTest {
+        val recordDao = InMemoryReadRecordDao()
+        val url = "https://www.wanandroid.com/wenda/show/14501"
+        val initialAnchor = DiscussionAnchor(answerId = 100, offsetPx = 12)
+        val initialState = ReaderPageState.Content(
+            document = sampleDocument(url),
+            renderedHtml = "<html>wenda</html>",
+            restoreProgress = 0.25f,
+            discussion = ReaderDiscussion(
+                answers = listOf(
+                    DiscussionPost(id = 100, author = "A", date = "2026", likes = 1, contentHtml = "<p>a</p>", preview = "a"),
+                    DiscussionPost(id = 205, author = "B", date = "2026", likes = 2, contentHtml = "<p>b</p>", preview = "b"),
+                ),
+                incomplete = false,
+                loadState = DiscussionLoadState.READY,
+            ),
+            restoreAnchor = initialAnchor,
+        )
+        val vm = createViewModelWithState(
+            delegate = createActionDelegate(recordDao),
+            url = url,
+            state = initialState,
+        )
+
+        // 未滚动前，重建恢复沿用初始加载的历史进度与锚点
+        assertEquals(0.25f, vm.resolveRestoreProgress(initialState), 0.001f)
+        assertEquals(initialAnchor, vm.resolveRestoreAnchor(initialState))
+
+        // 滚动并阅读到新的回答后，即使 renderedHtml 不变，重建恢复也应返回最新会话进度与锚点
+        vm.onReadProgressChanged(0.72f)
+        vm.onDiscussionAnchorChanged(answerId = 205, offsetPx = 48)
+        assertEquals(0.72f, vm.resolveRestoreProgress(initialState), 0.001f)
+        assertEquals(DiscussionAnchor(answerId = 205, offsetPx = 48), vm.resolveRestoreAnchor(initialState))
+
+        // 用户主动滚回顶部（0f）时，应恢复 0f 而不是回退到历史 0.25f
+        vm.onReadProgressChanged(0f)
+        assertEquals(0f, vm.resolveRestoreProgress(initialState), 0.001f)
     }
 
     private fun createActionDelegate(recordDao: InMemoryReadRecordDao): ArticleActionDelegate {

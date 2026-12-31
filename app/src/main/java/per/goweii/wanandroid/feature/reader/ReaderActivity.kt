@@ -40,7 +40,7 @@ import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.core.tts.TtsManager
+import per.goweii.wanandroid.core.tts.TtsPlaybackController
 import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.core.ext.openBrowser
@@ -72,6 +72,8 @@ import kotlin.coroutines.resume
  */
 class ReaderActivity :
     BaseBindingActivity<ActivityReaderBinding>(ActivityReaderBinding::inflate) {
+
+    private val ttsPlayback = TtsPlaybackController(this)
 
     private val viewModel: ReaderViewModel by viewModels {
         ReaderViewModel.factory(
@@ -249,6 +251,8 @@ class ReaderActivity :
                     discussionDelegate.onContentState(
                         state = pageState,
                         webView = pageHost?.webView,
+                        restoreProgress = viewModel.resolveRestoreProgress(pageState),
+                        restoreAnchor = viewModel.resolveRestoreAnchor(pageState),
                         loadFullHtml = { html ->
                             lastFallbackUrl = null
                             scrollProgressDelegate.resetForNewPage()
@@ -560,12 +564,14 @@ class ReaderActivity :
     }
 
     private fun playOrQueueTts(source: TtsSource) {
-        val ttsManager = TtsManager.getInstance(this)
-        if (!ttsManager.isSpeaking) {
-            ttsManager.playSource(source)
-        } else {
-            ttsManager.addSource(source)
-        }
+        ttsPlayback.playOrQueue(
+            source.copy(
+                fromReader = true,
+                articleId = articleId,
+                collectId = collectId,
+                collected = viewModel.uiState.value.collected,
+            ),
+        )
     }
 
     private fun handleReaderLink(url: String) {
@@ -734,11 +740,13 @@ class ReaderActivity :
             title: String? = null,
             articleId: Int = -1,
             isCollected: Boolean = false,
+            collectId: Int = -1,
         ): Intent = Intent(context, ReaderActivity::class.java).apply {
             putExtra(EXTRA_URL, url)
             if (!title.isNullOrBlank()) putExtra(EXTRA_TITLE, title)
             putExtra(EXTRA_ARTICLE_ID, articleId)
             putExtra(EXTRA_COLLECTED, isCollected)
+            putExtra(EXTRA_COLLECT_ID, collectId)
         }
     }
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import per.goweii.wanandroid.core.auth.AuthManager
+import per.goweii.wanandroid.core.auth.AuthState
 import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.util.file.CacheUtils
@@ -23,7 +24,7 @@ data class SettingUiState(
 
 sealed interface SettingUiEvent {
     data object LogoutSuccess : SettingUiEvent
-    data class Error(val message: String) : SettingUiEvent
+    data object LogoutLocalOnly : SettingUiEvent
 }
 
 /**
@@ -45,6 +46,14 @@ class SettingViewModel(
 
     private val _uiEvents = Channel<SettingUiEvent>(Channel.BUFFERED)
     val uiEvents: Flow<SettingUiEvent> = _uiEvents.receiveAsFlow()
+
+    init {
+        launchSafely {
+            authManager.authState.collect { auth ->
+                _uiState.update { it.copy(isLoggedIn = auth is AuthState.LoggedIn) }
+            }
+        }
+    }
 
     fun loadCacheSize() {
         launchSafely {
@@ -70,20 +79,17 @@ class SettingViewModel(
     }
 
     fun logout() {
-        if (_uiState.value.isBusy) return
+        if (_uiState.value.isBusy || !authManager.isLoggedIn) return
         launchSafely {
             _uiState.update { it.copy(isBusy = true) }
             try {
-                when (val result = authManager.logout()) {
-                    is AppResult.Success -> {
-                        _uiState.update { it.copy(isLoggedIn = false) }
-                        _uiEvents.trySend(SettingUiEvent.LogoutSuccess)
-                    }
-
-                    is AppResult.Error -> {
-                        _uiEvents.trySend(SettingUiEvent.Error(result.message))
-                    }
-                }
+                // AuthManager 在 finally 中清理本地会话，远端业务错误不应让页面保持已登录。
+                val result = authManager.logout()
+                if (authManager.isLoggedIn) return@launchSafely
+                _uiState.update { it.copy(isLoggedIn = false) }
+                _uiEvents.trySend(
+                    if (result is AppResult.Error) SettingUiEvent.LogoutLocalOnly else SettingUiEvent.LogoutSuccess,
+                )
             } finally {
                 _uiState.update { it.copy(isBusy = false) }
             }

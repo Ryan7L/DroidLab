@@ -2,15 +2,15 @@
 
 [信息架构](INFORMATION_ARCHITECTURE.md) · [页面规格](PAGE_SPEC.md) · [交互验收](INTERACTION_DESIGN.md) · [场景设计](SCENE_DESIGN.md)
 
-本轮交付为设计任务书。尚未创建云端项目、上传文件或生成界面。建议首轮先比较三版同内容首页，选出方向后再验证二楼、长文、动效中心和玩口令。不要把首轮样例直接复制到全部页面。
+本轮新建私有项目 [DroidLab 3 · 首页探索](https://stitch.google.com/projects/6350281839567619642)，ID `6350281839567619642`，已生成三张 P01 初稿。**后续由用户本人在 Stitch 对话、生成与编辑，AI 不操作 Stitch。旧版项目及其设计系统不使用。**
 
 ## 开始前与恢复工作
 
-当前只准备本地设计输入。下一阶段先读[交接记录](HANDOFF.md)，确认是否已有项目、屏幕或选定版本。项目归属和工具可用性以当次会话为准。仅发送脱敏的界面说明、必要设计变量和获准使用的素材。
+项目内的版本变化以用户提供的反馈为准。本地文档在收到新信息后更新。以下提示词供用户自行使用。
 
 1. **先定共用基线**　以 [DESIGN.md](DESIGN.md) 的玩蓝日间、中文、原生 Android 触控和字阶作为三版共同条件，按[组件规范](COMPONENT_SPEC.md)核对状态。先校验 YAML 与色彩角色。生成工具的 CSS 输出仅供视觉参考，实现沿用 XML、ViewBinding 和 Android 语义资源。
-2. **按实际工具选择**　若存在 list_projects 和 generate_screen_from_text，采用 V1。先查已有项目和设计系统，需要新建时使用本轮独立项目。设计基线确认后可用 upload_design_md、create_design_system_from_design_md，生成用 generate_screen_from_text，变体用 generate_variants，调整用 edit_screens。若为 project_list 与 conversation_send_message，则按 V2 文件和画布流程提供 DESIGN.md 上下文。版本依据见[官方 Stitch 工作流](https://github.com/google-labs-code/stitch-skills/blob/main/plugins/stitch-design/skills/generate-design/SKILL.md)及[设计文件规范](https://github.com/google-labs-code/design.md)。
-3. **先记后继续**　每次发起前记下目标和版本，返回后立刻登记项目、屏幕、状态和未完成项。超时先查已有结果。已选屏幕只在副本上修订。只对普通列表和面板试用 apply_design_system，书架、画廊和票券逐屏复查，避免批量覆盖专属结构。
+2. **先确认四个关键页面**　P01 首页选方向，P13 阅读器验证长文，P17 我的验证分组，P25 外观与动效验证皮肤。P03 二楼、P26 动效预览和分类口令作为特色样例。
+3. **先出组件，再扩展全量页面**　四页风格确认后，依据[组件规范](COMPONENT_SPEC.md)制作顶栏、底栏、文章行、按钮、输入、设置行、弹层和加载反馈等组件稿，补选中、禁用、加载、空态和失败。先回套四页检查一致性，再进入七批页面设计。保留二楼、画廊和口令的专属结构。
 
 ## 设计输入
 
@@ -95,7 +95,9 @@
 
 | 视图 | 状态 | 版本 | 云端屏幕 | 进度 |
 | --- | --- | --- | --- | --- |
-| P01 | 玩蓝日间、四项底栏、横幅与置顶开启 | A / B / C | 未创建 | 任务书已备 |
+| P01 | 玩蓝日间、四项底栏 | A v1 阅读优先 | `52f594756db24936b69943e2715ac016` | 已生成，当前本地未保留原图 |
+| P01 | 相同内容 | B v1 书签二楼 | `669310d850f54796a767d037f806e86e` | [本地原图](previews/04138eb0f1324f16b04980b7c61257c3.png) |
+| P01 | 相同内容 | C v1 内容分区 | `106798be37d44d9ebffed5792e218397` | [本地原图](previews/e8f200bb40de4579b84cec11f8350730.png) |
 | P03 | 浅拉、越线、展开、取消 | 跟随选定首页 | 未创建 | 等待主方向 |
 | P04、P13 | 章节回程、普通正文、问答、网页回退 | 跟随选定首页 | 未创建 | 等待主方向 |
 | P17、P22 | 登录和游客、阅读分区与取消登录 | 跟随选定首页 | 未创建 | 等待主方向 |

@@ -465,7 +465,7 @@ open class MainActivity :
 
         @JvmStatic
         fun start(context: Context) {
-            context.startActivity(Intent(context, MainActivity::class.java))
+            context.startActivity(LauncherIconManager.createMainIntent(context))
         }
     }
 }

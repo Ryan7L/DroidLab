@@ -99,6 +99,50 @@ class SettingAndAboutViewModelTest {
     }
 
     @Test
+    fun `business error on logout still clears the settings session and closes the page once`() = runTest(testDispatcher) {
+        val api = fakeWanApi(onLogout = { WanResponse(code = -2, message = "remote failure") })
+        val store = InMemorySessionStore(AuthSession(user = AuthDto(id = 7, username = "alice")))
+        val auth = createAuthManager(api, store, FlowEventBus())
+        val vm = SettingViewModel(auth, testDispatcher)
+        val events = mutableListOf<SettingUiEvent>()
+        val collector = launch { vm.uiEvents.collect { events += it } }
+        vm.logout()
+        vm.logout()
+        assertFalse(auth.isLoggedIn)
+        assertFalse(vm.uiState.value.isLoggedIn)
+        assertFalse(vm.uiState.value.isBusy)
+        assertEquals(null, store.load())
+        assertEquals(listOf(SettingUiEvent.LogoutLocalOnly), events)
+        collector.cancel()
+    }
+
+    @Test
+    fun `failed update checks never report latest and failed sharing gives feedback`() = runTest(testDispatcher) {
+        var stableFails = true
+        val api = fakeDeveloperApi(
+            onGetAppVersion = {
+                if (stableFails) DevResponse(code = -1, msg = "stable failed")
+                else DevResponse(code = 0, data = AppVersionDto())
+            },
+            onGetBetaAppVersion = { DevResponse(code = -1, msg = "beta failed") },
+        )
+        val vm = AboutAppViewModel(DeveloperConfigRepository(api)) { _, _ -> false }
+        val events = mutableListOf<AboutAppUiEvent>()
+        val collector = launch { vm.uiEvents.collect { events += it } }
+        vm.checkUpdate(UpdateCheckTrigger.REFRESH)
+        assertEquals(UpdateStatus.Failed, vm.uiState.value.updateStatus)
+        assertEquals(emptyList<AboutAppUiEvent>(), events)
+        vm.checkUpdate(UpdateCheckTrigger.NOTICE)
+        vm.checkUpdate(UpdateCheckTrigger.SHARE)
+        stableFails = false
+        vm.checkUpdate(UpdateCheckTrigger.NOTICE)
+        assertEquals(UpdateStatus.Failed, vm.uiState.value.updateStatus)
+        assertFalse(vm.uiState.value.isChecking)
+        assertEquals(listOf("stable failed", "stable failed", "beta failed"), events.map { (it as AboutAppUiEvent.Error).message })
+        collector.cancel()
+    }
+
+    @Test
     fun `AboutAppViewModel checks stable then falls back to beta update`() = runTest(testDispatcher) {
         val stableDto = AppVersionDto(versionCode = 92, versionName = "2.3.6", downloadUrl = "https://example.com/stable.apk")
         val betaDto = AppVersionDto(versionCode = 93, versionName = "2.3.7-beta1", downloadUrl = "https://example.com/beta.apk")

@@ -2,8 +2,8 @@ package per.goweii.wanandroid.core.theme.recreate
 
 import android.app.Activity
 import android.content.Intent
-import android.os.Bundle
 import android.os.Build
+import android.os.Bundle
 import android.widget.ImageView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -13,10 +13,12 @@ import per.goweii.wanandroid.ui.motion.UiMotion
 
 class RecreateAnimActivity : AppCompatActivity() {
     companion object {
-        private var recreateSource: RecreateSource? = null
+        // 截图只在启动到 onCreate 之间暂存，过渡期间由页面独占。
+        private var pendingSource: RecreateSource? = null
+        private var animating = false
 
         internal fun launch(activity: Activity, action: Runnable) {
-            if (recreateSource != null) {
+            if (pendingSource != null || animating) {
                 return
             }
 
@@ -24,17 +26,21 @@ class RecreateAnimActivity : AppCompatActivity() {
                 action.run()
                 return
             }
-            val window = activity.window
-            val decorView = window.decorView
-            val bitmap = decorView.drawToBitmap()
-
-            recreateSource = RecreateSource(
-                bitmap = bitmap,
-                action = action,
-            )
-
+            val decorView = activity.window.decorView
+            if (!decorView.isLaidOut || decorView.width == 0 || decorView.height == 0) {
+                action.run()
+                return
+            }
+            val source = RecreateSource(decorView.drawToBitmap(), action)
             val intent = Intent(activity, RecreateAnimActivity::class.java)
-            activity.startActivity(intent)
+            pendingSource = source
+            try {
+                activity.startActivity(intent)
+            } catch (error: RuntimeException) {
+                pendingSource = null
+                source.recycle()
+                throw error
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, 0, 0)
             } else {
@@ -44,6 +50,7 @@ class RecreateAnimActivity : AppCompatActivity() {
         }
     }
 
+    private var source: RecreateSource? = null
     private var imageView: ImageView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,32 +58,32 @@ class RecreateAnimActivity : AppCompatActivity() {
 
         enableEdgeToEdge()
 
-        if (recreateSource == null) {
+        val current = pendingSource
+        if (current == null) {
             finish()
             return
         }
+        pendingSource = null
+        animating = true
+        source = current
 
-        val recreateSource = recreateSource!!
-
-        val imageView = ImageView(this)
-        imageView.scaleType = ImageView.ScaleType.FIT_XY
-        imageView.setImageBitmap(recreateSource.bitmap)
-
-        this.imageView = imageView
-
-        setContentView(imageView)
-
-        imageView.doOnPreDraw {
-            recreateSource.action.run()
-            imageView.post {
-                imageView.post {
-                    doAnim(imageView)
-                }
+        val overlay = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_XY
+            setImageBitmap(current.bitmap)
+        }
+        imageView = overlay
+        setContentView(overlay)
+        overlay.doOnPreDraw {
+            if (source == null || isFinishing) return@doOnPreDraw
+            current.action.run()
+            overlay.post {
+                imageView?.post { doAnim() }
             }
         }
     }
 
-    private fun doAnim(imageView: ImageView) {
+    private fun doAnim() {
+        val imageView = imageView ?: return
         val motion = UiMotion(this)
         imageView.animate()
             .setDuration(motion.medium)
@@ -84,10 +91,32 @@ class RecreateAnimActivity : AppCompatActivity() {
             .alpha(0F)
             .withEndAction {
                 finish()
-                recreateSource?.recycle()
-                recreateSource = null
+                releaseSource()
             }
             .start()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (source != null) {
+            if (!isFinishing) finish()
+            releaseSource()
+        }
+    }
+
+    override fun onDestroy() {
+        releaseSource()
+        super.onDestroy()
+    }
+
+    private fun releaseSource() {
+        val current = source ?: return
+        source = null
+        imageView?.animate()?.cancel()
+        imageView?.setImageDrawable(null)
+        imageView = null
+        animating = false
+        current.recycle()
     }
 
     override fun finish() {

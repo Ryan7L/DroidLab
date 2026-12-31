@@ -236,15 +236,20 @@ class MineFragment :
     }
 
     private fun refreshSkinBadge() {
-        binding.tvThemeBadge.setText(SkinManager.current().labelRes)
+        if (SkinManager.isDynamicColorEnabled()) {
+            binding.tvThemeBadge.setText(R.string.setting_skin_follow_wallpaper)
+        } else {
+            binding.tvThemeBadge.setText(SkinManager.current().labelRes)
+        }
     }
 
     private fun showSkinDialog() {
         val hostActivity = activity ?: return
         val skins = Skin.entries
         val names = skins.map { getString(it.labelRes) }
+        val wasDynamicEnabled = SkinManager.isDynamicColorEnabled()
         val selectedSkin = SkinManager.current()
-        val selectedPos = skins.indexOf(selectedSkin)
+        val selectedPos = if (wasDynamicEnabled) -1 else skins.indexOf(selectedSkin)
 
         ListDialog.with(hostActivity)
             .cancelable(true)
@@ -252,7 +257,10 @@ class MineFragment :
             .datas(names)
             .currSelectPos(selectedPos)
             .onItemSelectedListener { _, pos ->
-                if (selectedPos != pos) {
+                if (wasDynamicEnabled) {
+                    SkinManager.setDynamicColorEnabled(false)
+                }
+                if (selectedSkin != skins[pos] || wasDynamicEnabled) {
                     SkinManager.select(skins[pos])
                 }
             }
@@ -260,7 +268,9 @@ class MineFragment :
                 override fun onPreDismiss(data: String?, pos: Int) = Unit
 
                 override fun onPostDismiss(data: String?, pos: Int) {
-                    if (selectedSkin == SkinManager.current()) return
+                    val changed = selectedSkin != SkinManager.current() ||
+                        wasDynamicEnabled != SkinManager.isDynamicColorEnabled()
+                    if (!changed) return
                     RecreateAnimation(hostActivity) {
                         SkinManager.recreateActivities()
                     }.start()

@@ -22,9 +22,11 @@ class MessageRepository(
     private val wanApi: WanApi = ApiRegistry.wanApi,
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) {
+    internal val authState = authManager.authState
+
     /** 拉取未读消息分页（访问后服务端会自动标为已读，成功后广播 [AppEvent.MessageUnreadUpdated]）。 */
     suspend fun getUnreadMessages(page: Int): AppResult<PageModel<MessageModel>> = runAuthedDataCall(
-        onAuthExpired = authManager::handleAuthExpired,
+        onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.getUnreadMessages(page = page) },
         transform = { pageDto -> pageDto.toDomain { it.toDomain() } },
     ).onSuccess {
@@ -33,14 +35,14 @@ class MessageRepository(
 
     /** 拉取已读消息分页（1-based）。 */
     suspend fun getReadMessages(page: Int): AppResult<PageModel<MessageModel>> = runAuthedDataCall(
-        onAuthExpired = authManager::handleAuthExpired,
+        onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.getReadMessages(page = page) },
         transform = { pageDto -> pageDto.toDomain { it.toDomain() } },
     )
 
     /** 删除指定消息并广播 [AppEvent.MessageDeleted] 同步未读/已读双 Tab。 */
     suspend fun deleteMessage(id: Int): AppResult<Unit> = runAuthedUnitCall(
-        onAuthExpired = authManager::handleAuthExpired,
+        onAuthExpired = authManager.expiryHandlerForRequest(),
         request = { wanApi.deleteMessage(id = id) },
     ).onSuccess {
         eventBus.tryPost(AppEvent.MessageDeleted(id))

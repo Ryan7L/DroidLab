@@ -539,4 +539,10 @@
     <string name="web_error_network_desc">Vérifiez votre connexion ou ouvrez la page dans un navigateur externe.</string>
     <string name="web_error_retry">Recharger</string>
     <string name="web_error_open_browser">Ouvrir dans le navigateur</string>
+    <string name="external_contact_copied">Ouverture impossible. Coordonnées copiées.</string>
+    <string name="scan_from_gallery">Scanner indisponible. Code QR enregistré dans la galerie.</string>
+    <string name="update_check_failed">Échec de la recherche de mises à jour. Touchez pour réessayer.</string>
+    <string name="tts_notification_denied">La lecture peut continuer sans commandes dans les notifications.</string>
+    <string name="auth_session_expired">Session expirée. Veuillez vous reconnecter.</string>
+    <string name="logout_local_only">Déconnexion sur cet appareil. Le serveur n’a pas confirmé la déconnexion.</string>
 </resources>

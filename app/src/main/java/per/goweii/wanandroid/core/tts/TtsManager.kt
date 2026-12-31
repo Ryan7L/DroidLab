@@ -64,20 +64,24 @@ class TtsManager(private val context: Context) {
 
     fun clearPlayback() {
         playback.clear()
-        if (playable != null) {
-            playable?.stop()
-            playable = null
-        }
+        playable?.release()
+        playable = null
         notification.cancel()
     }
 
+    internal fun refreshNotification() {
+        val current = playable?.source ?: return
+        notification.show(playback.firstOrNull { it == current } ?: current)
+    }
+
     fun playSource(source: TtsSource) {
-        if (!playback.contains(source)) {
-            playback.add(source)
-        }
+        val index = playback.indexOf(source)
+        if (index < 0) playback.add(source) else playback[index] = source
         if (playable?.source != source) {
-            playable?.stop()
+            playable?.release()
             playable = null
+        } else {
+            notification.update(source = source)
         }
         if (playable == null) {
             playable = TtsPlayable(
@@ -166,8 +170,9 @@ class TtsManager(private val context: Context) {
                     }
                 },
             )
-            playable!!.start()
         }
+        // start() 对正在播放的条目幂等，暂停、播完和失败时分别续播、重播和重试。
+        playable?.start()
     }
 
     fun pause() {

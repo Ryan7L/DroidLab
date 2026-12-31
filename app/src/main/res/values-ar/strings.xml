@@ -539,4 +539,10 @@
     <string name="web_error_network_desc">تحقق من اتصال الشبكة أو افتح الرابط في المتصفح الخارجي.</string>
     <string name="web_error_retry">إعادة التحميل</string>
     <string name="web_error_open_browser">فتح في المتصفح</string>
+    <string name="external_contact_copied">تعذّر فتح التطبيق. تم نسخ بيانات الاتصال.</string>
+    <string name="scan_from_gallery">تعذّر فتح الماسح. تم حفظ رمز الاستجابة السريعة في المعرض.</string>
+    <string name="update_check_failed">تعذّر البحث عن تحديثات. انقر لإعادة المحاولة.</string>
+    <string name="tts_notification_denied">يمكن مواصلة القراءة دون عناصر التحكم في الإشعارات.</string>
+    <string name="auth_session_expired">انتهت الجلسة. يرجى تسجيل الدخول مجددًا.</string>
+    <string name="logout_local_only">تم تسجيل الخروج على هذا الجهاز. لم يؤكد الخادم تسجيل الخروج.</string>
 </resources>

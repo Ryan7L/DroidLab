@@ -31,7 +31,8 @@ import per.goweii.wanandroid.feature.mine.viewmodel.CollectionArticleViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.CollectionLinkViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.MyShareViewModel
 import per.goweii.wanandroid.testing.StubWanApi
-import per.goweii.wanandroid.testing.createTestAuthManager
+import per.goweii.wanandroid.testing.createSignedInTestAuthManager
+import per.goweii.wanandroid.data.remote.dto.wan.AuthDto
 import per.goweii.wanandroid.ui.state.PageViewState
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -111,6 +112,39 @@ class CollectionViewModelTest {
             assertEquals(1001L, emitted.originId)
             collector.cancel()
         }
+
+    @Test
+    fun `both collection tabs clear on expiry and reload from page zero on login`() = runTest(testDispatcher) {
+        val bus = FlowEventBus<AppEvent>()
+        var user = 7
+        val pages = mutableListOf<Int>()
+        val api = object : StubWanApi() {
+            override suspend fun login(username: String, password: String) =
+                WanResponse(code = 0, data = AuthDto(id = user, username = username))
+            override suspend fun getCollectList(page: Int, pageSize: Int?): WanResponse<PageDto<CollectArticleDto>> {
+                pages += page
+                return WanResponse(code = 0, data = PageDto(curPage = 1, datas = listOf(CollectArticleDto(id = user))))
+            }
+            override suspend fun getCollectWebsites() =
+                WanResponse(code = 0, data = listOf(FriendLinkDto(id = user)))
+        }
+        val auth = createSignedInTestAuthManager(api, bus)
+        val repo = CollectionRepository(auth, api, bus)
+        val articles = CollectionArticleViewModel(repo, bus)
+        val links = CollectionLinkViewModel(repo, bus)
+        articles.loadInitialIfNeeded()
+        links.loadInitialIfNeeded()
+        assertEquals(7, articles.uiState.value.items.single().collectId)
+        assertEquals(7, links.uiState.value.items.single().id)
+        auth.handleAuthExpired()
+        assertEquals(PageViewState.EMPTY, articles.uiState.value.viewState)
+        assertEquals(PageViewState.EMPTY, links.uiState.value.viewState)
+        user = 9
+        auth.login("bob", "123456")
+        assertEquals(listOf(0, 0), pages)
+        assertEquals(9, articles.uiState.value.items.single().collectId)
+        assertEquals(9, links.uiState.value.items.single().id)
+    }
 
     @Test
     fun `CollectionLinkViewModel reverses list, edits, deletes, and syncs external uncollect`() =
@@ -245,7 +279,7 @@ class CollectionViewModelTest {
     private fun createAuthManager(
         api: WanApi,
         eventBus: FlowEventBus<AppEvent>,
-    ): AuthManager = createTestAuthManager(wanApi = api, eventBus = eventBus)
+    ): AuthManager = createSignedInTestAuthManager(api, eventBus)
 
     private fun fakeWanApi(
         onGetCollectList: suspend (Int) -> WanResponse<PageDto<CollectArticleDto>> = { WanResponse(code = 0, data = PageDto(over = true)) },

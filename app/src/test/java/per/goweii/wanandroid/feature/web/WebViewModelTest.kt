@@ -170,6 +170,71 @@ class WebViewModelTest {
     }
 
     @Test
+    fun lateFinishFromIntermediatePageCannotCompleteOrChangeANewerPage() = runTest {
+        val records = InMemoryReadRecordDao()
+        val vm = createViewModel(recordDao = records)
+        val a = "https://example.com/a"
+        val b = "https://example.com/b"
+        val c = "https://example.com/c"
+        vm.initialize(a, "A", 1, 2, true)
+        vm.onPageFinished(a, "A")
+        vm.onPageStarted(b)
+        vm.onPageStarted(c)
+        vm.onProgressChanged(47)
+        val loading = vm.uiState.value
+        assertFalse(vm.onPageFinished(b, "Old B"))
+        assertFalse(vm.onPageFinished(b, "Wrong title", webViewUrl = c))
+        assertEquals(loading, vm.uiState.value)
+        assertEquals(b, records.findByLink(b)?.title)
+        assertTrue(vm.onPageFinished(c, "C"))
+        assertFalse(vm.onPageFinished(b, "Late B"))
+        assertEquals(c, vm.uiState.value.currentUrl)
+        assertEquals("C", vm.uiState.value.currentTitle)
+        assertEquals("C", records.findByLink(c)?.title)
+    }
+
+    @Test
+    fun onlyConfirmedRedirectCanFinishAtADifferentUrlWithoutAnotherStart() = runTest {
+        val vm = createViewModel()
+        val a = "https://example.com/a"
+        val final = "https://example.com/a?resolved=1"
+        vm.initialize(a, "A", 7, 8, true)
+        vm.onPageStarted(a)
+        assertFalse(vm.onPageFinished(final, "Unrelated"))
+        vm.onServerRedirect(final)
+        assertFalse(vm.onPageFinished(a, "Old"))
+        assertTrue(vm.onPageFinished(final, "Final", webViewUrl = final))
+        assertEquals(7, vm.resolveIdentity(final).articleId)
+    }
+
+    @Test
+    fun recreatedBrowserKeepsCurrentDocumentSeparateFromInitialArticleAndRedirectAlias() = runTest {
+        val original = createViewModel()
+        val a = "https://example.com/a"
+        val alias = "https://example.com/a?resolved=1"
+        val b = "https://example.com/b"
+        original.initialize(a, "A", 7, 8, true)
+        original.onPageStarted(alias)
+        original.onPageFinished(alias, "Resolved A")
+        original.onPageStarted(b)
+        original.onPageFinished(b, "Current B")
+        original.onAddressSubmitted("https://example.org/pending")
+        val snapshot = original.navigationSnapshot()
+        for (vm in listOf(original, createViewModel())) {
+            vm.initialize(a, "A", 7, 8, true, restoredPage = snapshot)
+            assertNull(vm.uiState.value.pendingUrl)
+            assertEquals(b, vm.uiState.value.currentUrl)
+            assertEquals("Current B", vm.uiState.value.currentTitle)
+            assertFalse(vm.uiState.value.collected)
+            vm.onPageStarted(b)
+            assertTrue(vm.onPageFinished(b, "B"))
+            assertEquals(-1, vm.resolveIdentity(b).articleId)
+            assertEquals(7, vm.resolveIdentity(alias).articleId)
+            assertEquals(8, vm.resolveIdentity(alias).collectId)
+        }
+    }
+
+    @Test
     fun readLaterWriteFailureEmitsErrorAndDoesNotFakeSuccess() = runTest {
         val failingLaterDao = FakeReadLaterDao().apply { failWrites = true }
         val vm = createViewModel(laterDao = failingLaterDao)
@@ -210,6 +275,36 @@ class WebViewModelTest {
         vm.onPageStarted("https://www.wanandroid.com/article/2")
         assertEquals(null, vm.uiState.value.errorState)
         assertTrue(vm.uiState.value.isLoading)
+    }
+
+    @Test
+    fun progressCallbacksAfterHttpErrorDoNotRestoreLoadingState() = runTest {
+        val vm = createViewModel()
+        val missingUrl = "https://www.wanandroid.com/article/404"
+        vm.initialize(
+            url = missingUrl,
+            title = "",
+            articleId = -1,
+            collectId = -1,
+            collected = false,
+        )
+
+        vm.onHttpError(statusCode = 404, reasonPhrase = "Not Found", url = missingUrl)
+        val failedState = vm.uiState.value
+        assertFalse(failedState.isLoading)
+        assertEquals(0, failedState.loadProgress)
+
+        // 错误响应仍会被 Chrome 继续渲染并上报 1..99 的进度，不能把加载态与进度条重新置为活跃。
+        vm.onProgressChanged(55)
+        assertFalse(vm.uiState.value.isLoading)
+        assertEquals(0, vm.uiState.value.loadProgress)
+        assertEquals(404, vm.uiState.value.errorState?.statusCode)
+
+        // 下一次导航的 onPageStarted 会清 errorState，之后进度仍能正常驱动 loading。
+        vm.onPageStarted("https://www.wanandroid.com/article/next")
+        vm.onProgressChanged(55)
+        assertTrue(vm.uiState.value.isLoading)
+        assertEquals(55, vm.uiState.value.loadProgress)
     }
 
     private fun createViewModel(

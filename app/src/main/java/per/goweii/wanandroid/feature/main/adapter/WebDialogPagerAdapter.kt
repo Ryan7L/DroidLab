@@ -37,6 +37,7 @@ class WebDialogPagerAdapter(
     private val topItems: MutableList<ArticleModel>? = topArticles?.toMutableList()
     private val items: MutableList<ArticleModel>? = articles?.toMutableList()
     private val activeHosts = linkedSetOf<WebPageHost>()
+    private var webPaused = true
     private val themeSource = Material3WebThemeSource()
     private var onDoubleClickListener: OnDoubleClickListener? = null
 
@@ -44,7 +45,13 @@ class WebDialogPagerAdapter(
         onDoubleClickListener = listener
     }
 
+    fun resumeAllWeb() {
+        webPaused = false
+        activeHosts.forEach { it.resume() }
+    }
+
     fun pauseAllWeb() {
+        webPaused = true
         activeHosts.forEach { it.pause() }
     }
 
@@ -173,6 +180,8 @@ class WebDialogPagerAdapter(
         if (initialUrl.isNotEmpty()) {
             host.loadUrl(initialUrl)
         }
+        // ViewPager2 可能在弹窗尚未恢复或已退到后台时绑定页面。
+        if (webPaused) host.pause()
     }
 
     private fun showCardError(

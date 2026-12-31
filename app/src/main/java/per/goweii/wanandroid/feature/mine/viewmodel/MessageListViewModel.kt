@@ -6,6 +6,11 @@ import kotlinx.coroutines.job
 import per.goweii.wanandroid.ui.base.BaseViewModel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
+import per.goweii.wanandroid.core.auth.AuthState
+import per.goweii.wanandroid.core.auth.sessionChanges
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.channels.Channel
@@ -52,7 +57,8 @@ class MessageListViewModel(
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
 
-    private val _uiState = MutableStateFlow(MessageListUiState())
+    private val auth = messageRepository.authState
+    private val _uiState = MutableStateFlow(MessageListUiState(hasLoadedOnce = auth.value is AuthState.LoggedOut))
     val uiState: StateFlow<MessageListUiState> = _uiState.asStateFlow()
 
     private val _uiEvents = Channel<MessageListUiEvent>(Channel.BUFFERED)
@@ -60,7 +66,18 @@ class MessageListViewModel(
 
     private val pager = PageRequestController(firstPage = FIRST_PAGE)
 
+    private var requested = false
+    private val mutationJobs = SupervisorJob(viewModelScope.coroutineContext.job)
+
     init {
+        launchSafely {
+            auth.sessionChanges().collect { loggedIn ->
+                pager.cancel(resetCursor = true)
+                mutationJobs.cancelChildren()
+                _uiState.value = MessageListUiState(hasLoadedOnce = !loggedIn)
+                if (loggedIn && requested) retry()
+            }
+        }
         launchSafely {
             eventBus.events.collect { event ->
                 if (event is AppEvent.MessageDeleted) {
@@ -71,12 +88,15 @@ class MessageListViewModel(
     }
 
     fun loadInitialIfNeeded() {
+        requested = true
         if (!_uiState.value.hasLoadedOnce && !pager.isLoading) {
             retry()
         }
     }
 
     fun retry() {
+        requested = true
+        if (auth.value !is AuthState.LoggedIn) return
         launchSafely { refreshForPageRequest() }
     }
 
@@ -85,7 +105,8 @@ class MessageListViewModel(
     suspend fun loadMoreForPageRequest(): PageResult = loadPage(append = true)
 
     fun deleteMessage(item: MessageModel) {
-        launchSafely {
+        if (auth.value !is AuthState.LoggedIn) return
+        launchSafely(mutationJobs) {
             when (val result = messageRepository.deleteMessage(item.id)) {
                 is AppResult.Success -> removeMessageById(item.id)
                 is AppResult.Error -> _uiEvents.trySend(MessageListUiEvent.Error(result.message))
@@ -112,7 +133,13 @@ class MessageListViewModel(
         }
     }
 
-    private suspend fun loadPage(append: Boolean): PageResult = pager.execute(
+    private suspend fun loadPage(append: Boolean): PageResult {
+        requested = true
+        if (auth.value !is AuthState.LoggedIn) return PageResult.Success(hasMore = false)
+        return requestPage(append)
+    }
+
+    private suspend fun requestPage(append: Boolean): PageResult = pager.execute(
         append = append,
         canAppend = {
             val state = _uiState.value

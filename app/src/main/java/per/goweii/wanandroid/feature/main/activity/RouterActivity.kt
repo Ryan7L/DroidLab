@@ -10,7 +10,9 @@ import kotlinx.coroutines.launch
 import per.goweii.wanandroid.ui.base.BaseActivity
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.router.UrlOpener
+import java.net.URI
 
 /**
  * 外部链接（ACTION_VIEW）与系统分享文本（ACTION_SEND）统一入口路由页。
@@ -55,10 +57,12 @@ class RouterActivity : BaseActivity() {
 
     private fun handleOpenUrl(data: Uri?) {
         AppLogger.d("data=$data", TAG)
-        if (data == null) return
-        val scheme = data.scheme
-        if (scheme != "http" && scheme != "https") return
-        UrlOpener.with(data.toString()).open(this)
+        val rawUrl = data?.toString() ?: return
+        when (classifyExternalRoute(rawUrl)) {
+            ExternalRouteKind.INTERNAL_ROUTER -> Router.routeTo(rawUrl)
+            ExternalRouteKind.HTTP_URL -> UrlOpener.with(rawUrl).open(this)
+            null -> Unit
+        }
     }
 
     private fun handleShareText(sharedText: String?) {
@@ -67,8 +71,27 @@ class RouterActivity : BaseActivity() {
         ShareArticleActivity.start(this, parsed.first, parsed.second)
     }
 
+    internal enum class ExternalRouteKind {
+        INTERNAL_ROUTER,
+        HTTP_URL,
+    }
+
     companion object {
         private const val TAG = "RouterActivity"
+
+        /**
+         * 对外部 `ACTION_VIEW` URI 按 scheme 分类：`wana://` 交由应用内 [Router]，`http`/`https` 交由 [UrlOpener]，其余忽略。
+         */
+        internal fun classifyExternalRoute(rawUri: String?): ExternalRouteKind? {
+            val trimmed = rawUri?.trim().orEmpty()
+            if (trimmed.isEmpty()) return null
+            val scheme = runCatching { URI(trimmed).scheme?.lowercase() }.getOrNull() ?: return null
+            return when (scheme) {
+                Router.SCHEME -> ExternalRouteKind.INTERNAL_ROUTER
+                "http", "https" -> ExternalRouteKind.HTTP_URL
+                else -> null
+            }
+        }
 
         /**
          * 从系统分享文本中提取 `(标题/附言, 首个 http/https 链接)`；不含链接时返回 `null`。

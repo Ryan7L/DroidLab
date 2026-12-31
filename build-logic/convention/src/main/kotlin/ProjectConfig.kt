@@ -8,6 +8,6 @@ object ProjectConfig {
     const val VERSION_NAME = "2.3.6"
     const val APPLICATION_ID = "com.goweii.wanandroid"
 
-    val JAVA_VERSION = JavaVersion.VERSION_17
-    const val JVM_TARGET = "17"
+    val JAVA_VERSION = JavaVersion.VERSION_21
+    const val JVM_TARGET = "21"
 }

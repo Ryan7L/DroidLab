@@ -218,12 +218,6 @@ class HomeFragment :
         bannerHeaderAdapter?.setAutoPlay(false)
     }
 
-    override fun onStop() {
-        super.onStop()
-        secondFloor?.resetEntering()
-        binding.dl.open(0)
-    }
-
     override fun scrollTop() {
         if (view != null) {
             ScrollTopHelper.smoothScrollTop(binding.rv)

@@ -109,6 +109,10 @@ class AboutAppActivity :
             }
             when (val status = state.updateStatus) {
                 UpdateStatus.Idle -> Unit
+                UpdateStatus.Failed -> {
+                    binding.tvUpdate.setTextColor(themeColor(androidx.appcompat.R.attr.colorError))
+                    binding.tvUpdate.setText(R.string.update_check_failed)
+                }
                 UpdateStatus.Latest -> {
                     binding.tvUpdate.setTextColor(
                         themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant),
@@ -138,6 +142,7 @@ class AboutAppActivity :
                 is AboutAppUiEvent.ShowUpdateDialog -> showUpdateDialog(event.version, event.isBeta)
                 is AboutAppUiEvent.ShowShareDialog -> showShareDialog(event.version)
                 AboutAppUiEvent.ShowLatestToast -> ToastMaker.showShort(getString(R.string.this_is_the_latest_version))
+                is AboutAppUiEvent.Error -> ToastMaker.showShort(event.message.ifBlank { getString(R.string.update_check_failed) })
             }
         }
     }

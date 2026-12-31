@@ -3,6 +3,11 @@ package per.goweii.wanandroid.feature.mine.viewmodel
 import kotlinx.coroutines.job
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
+import per.goweii.wanandroid.core.auth.AuthState
+import per.goweii.wanandroid.core.auth.sessionChanges
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
@@ -50,7 +55,8 @@ class CollectionLinkViewModel(
     private val eventBus: FlowEventBus<AppEvent> = AppEventBus,
 ) : BaseViewModel() {
 
-    private val _uiState = MutableStateFlow(CollectionLinkUiState())
+    private val auth = collectionRepository.authState
+    private val _uiState = MutableStateFlow(CollectionLinkUiState(hasLoadedOnce = auth.value is AuthState.LoggedOut))
     val uiState: StateFlow<CollectionLinkUiState> = _uiState.asStateFlow()
 
     private val _uiEvents = Channel<CollectionLinkUiEvent>(Channel.BUFFERED)
@@ -58,7 +64,19 @@ class CollectionLinkViewModel(
 
     private var loadJob: Job? = null
 
+    private var requested = false
+    private val mutationJobs = SupervisorJob(viewModelScope.coroutineContext.job)
+
     init {
+        launchSafely {
+            auth.sessionChanges().collect { loggedIn ->
+                loadJob?.cancel()
+                loadJob = null
+                mutationJobs.cancelChildren()
+                _uiState.value = CollectionLinkUiState(hasLoadedOnce = !loggedIn)
+                if (loggedIn && requested) retry()
+            }
+        }
         launchSafely {
             eventBus.events.collect { event ->
                 if (event is AppEvent.WebsiteCollectChanged) {
@@ -78,16 +96,21 @@ class CollectionLinkViewModel(
     }
 
     fun loadInitialIfNeeded() {
+        requested = true
         if (!_uiState.value.hasLoadedOnce && loadJob == null) {
             retry()
         }
     }
 
     fun retry() {
+        requested = true
+        if (auth.value !is AuthState.LoggedIn) return
         launchSafely { refreshForPageRequest() }
     }
 
     suspend fun refreshForPageRequest(): PageResult = coroutineScope {
+        requested = true
+        if (auth.value !is AuthState.LoggedIn) return@coroutineScope PageResult.Success(hasMore = false)
         if (loadJob != null) {
             return@coroutineScope PageResult.Cancelled
         }
@@ -138,7 +161,8 @@ class CollectionLinkViewModel(
     }
 
     fun updateWebsite(id: Int, name: String, link: String) {
-        launchSafely {
+        if (auth.value !is AuthState.LoggedIn) return
+        launchSafely(mutationJobs) {
             when (val result = collectionRepository.updateCollectWebsite(id = id, name = name, link = link)) {
                 is AppResult.Success -> {
                     val updatedItem = result.data
@@ -157,7 +181,8 @@ class CollectionLinkViewModel(
     }
 
     fun deleteWebsite(id: Int) {
-        launchSafely {
+        if (auth.value !is AuthState.LoggedIn) return
+        launchSafely(mutationJobs) {
             when (val result = collectionRepository.deleteCollectWebsite(id = id)) {
                 is AppResult.Success -> {
                     _uiState.update { state ->

@@ -31,13 +31,11 @@ import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.permission.PermissionHelper
 import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.app.runtime.AppManager
-import per.goweii.wanandroid.core.ext.PACKAGE_QQ
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.util.bitmap.BitmapUtils
 import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.core.ext.joinQQGroup
-import per.goweii.wanandroid.core.ext.openQQChat
+import per.goweii.wanandroid.core.ext.openOrCopyQQ
 import per.goweii.wanandroid.core.ext.openWechatQRCode
 import per.goweii.wanandroid.core.ext.openZFBScan
 import per.goweii.wanandroid.core.ext.randomLetter
@@ -99,14 +97,14 @@ class AboutAuthorActivity :
         binding.pivZfbQrcode.setOnClickListener {
             requestStorageAndSave { info ->
                 saveQrcode(info.alipayQrUrl, "${info.name}_zfb_qrcode_") {
-                    this.openZFBScan()
+                    if (!openZFBScan()) ToastMaker.showShort(getString(R.string.scan_from_gallery))
                 }
             }
         }
         binding.pivWxQrcode.setOnClickListener {
             requestStorageAndSave { info ->
                 saveQrcode(info.wechatQrUrl, "${info.name}_wx_qrcode_") {
-                    this.openWechatQRCode()
+                    if (!openWechatQRCode()) ToastMaker.showShort(getString(R.string.scan_from_gallery))
                 }
             }
         }
@@ -196,28 +194,20 @@ class AboutAuthorActivity :
         }.getOrDefault(false)
         if (!launched) {
             copyText(email)
-            ToastMaker.showShort(getString(R.string.copied))
+            ToastMaker.showShort(getString(R.string.external_contact_copied))
         }
     }
 
     private fun openQQChat() {
         val info = viewModel.uiState.value.developerInfo ?: return
-        if (AppManager.isAppInstalled(PACKAGE_QQ)) {
-            if (this.openQQChat(info.qq)) return
-        }
-        copyText(info.qq)
-        ToastMaker.showShort(getString(R.string.copied))
+        openOrCopyQQ(info.qq)
     }
 
     private fun openQQGroup() {
         val info = viewModel.uiState.value.developerInfo ?: return
-        if (AppManager.isAppInstalled(PACKAGE_QQ)) {
-            if (info.qqGroupKey.isNotEmpty() && this.joinQQGroup(info.qqGroupKey)) {
-                return
-            }
-        }
+        if (info.qqGroupKey.isNotEmpty() && joinQQGroup(info.qqGroupKey)) return
         copyText(info.qqGroup)
-        ToastMaker.showShort(getString(R.string.copied))
+        ToastMaker.showShort(getString(R.string.external_contact_copied))
     }
 
     private fun requestStorageAndSave(action: (DeveloperInfoDto) -> Unit) {

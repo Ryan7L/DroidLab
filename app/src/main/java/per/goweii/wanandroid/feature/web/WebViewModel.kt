@@ -45,7 +45,13 @@ class WebViewModel(
     private var hasCompletedInitialNavigation: Boolean = false
     private var activeNavigationSource: NavigationSource = NavigationSource.INITIAL
     private var pendingNavigationSource: NavigationSource? = null
+    private var pendingRedirectUrl: String? = null
     private var initialized: Boolean = false
+
+    fun navigationSnapshot(): WebNavigationSnapshot {
+        val state = _uiState.value
+        return WebNavigationSnapshot(state.currentUrl, state.currentTitle, initialResolvedAliasUrl)
+    }
 
     fun initialize(
         url: String,
@@ -53,8 +59,15 @@ class WebViewModel(
         articleId: Int,
         collectId: Int,
         collected: Boolean,
+        restoredPage: WebNavigationSnapshot? = null,
     ) {
-        if (initialized) return
+        if (initialized) {
+            // 重建后旧 WebView 尚未开始的导航不再有效。
+            pendingNavigationSource = null
+            pendingRedirectUrl = null
+            _uiState.update { it.copy(pendingUrl = null, canGoBack = false, canGoForward = false) }
+            return
+        }
         initialized = true
 
         val normalizedUrl = url.trim()
@@ -66,13 +79,19 @@ class WebViewModel(
             articleId = articleId,
             collectId = collectId,
         )
-        activeNavigationSource = NavigationSource.INITIAL
+        val restored = restoredPage?.takeIf { it.url.isNotBlank() }
+        val activeUrl = restored?.url ?: normalizedUrl
+        if (restored != null) {
+            activeNavigationSource = NavigationSource.HISTORY
+            hasCompletedInitialNavigation = true
+            initialResolvedAliasUrl = restored.initialAlias
+        }
 
         _uiState.update {
             it.copy(
-                currentUrl = normalizedUrl,
-                currentTitle = initialTitle,
-                collected = collected,
+                currentUrl = activeUrl,
+                currentTitle = restored?.title ?: initialTitle,
+                collected = collected && isInitialArticleUrl(activeUrl),
             )
         }
         articleActions.seedCollect(
@@ -81,7 +100,7 @@ class WebViewModel(
             url = normalizedUrl,
             collected = collected,
         )
-        currentUrlFlow.value = normalizedUrl
+        currentUrlFlow.value = activeUrl
 
         viewModelScope.launch {
             currentUrlFlow
@@ -128,6 +147,7 @@ class WebViewModel(
     /** 导航被策略拦截时清空待导航地址与加载态，保留当前页面身份与标题不变。 */
     fun onNavigationBlocked(blockedUrl: String) {
         pendingNavigationSource = null
+        pendingRedirectUrl = null
         _uiState.update {
             it.copy(
                 pendingUrl = null,
@@ -137,9 +157,15 @@ class WebViewModel(
         }
     }
 
+    /** 部分内核在服务端重定向时只回调最终地址的 onPageFinished。 */
+    fun onServerRedirect(url: String) {
+        pendingRedirectUrl = url.trim()
+    }
+
     fun onPageStarted(url: String) {
         val normalized = url.trim()
         if (normalized.isEmpty()) return
+        pendingRedirectUrl = null
 
         val previousUrl = _uiState.value.currentUrl
         val pendingUrl = _uiState.value.pendingUrl
@@ -190,17 +216,18 @@ class WebViewModel(
         }
     }
 
-    fun onPageFinished(url: String, resolvedTitle: String?) {
-        val normalized = url.trim().ifEmpty { _uiState.value.currentUrl }
+    /** 返回 false 时，调用方也必须跳过引导和滚动等完成动作。 */
+    fun onPageFinished(url: String, resolvedTitle: String?, webViewUrl: String? = null): Boolean {
+        val callbackUrl = url.trim()
+        val liveUrl = webViewUrl?.trim().orEmpty()
+        if (callbackUrl.isNotEmpty() && liveUrl.isNotEmpty() &&
+            !UrlIdentity.isSameLogicalUrl(callbackUrl, liveUrl)
+        ) return false
+        val normalized = liveUrl.ifEmpty { callbackUrl }
         val currentUrl = _uiState.value.currentUrl
-        // 丢弃旧页面晚于新页面到达的 onPageFinished 回调，防止旧 URL 覆盖当前页状态。
-        if (currentUrl.isNotEmpty() && normalized.isNotEmpty() &&
-            activeNavigationSource != NavigationSource.INITIAL &&
-            !UrlIdentity.isSameLogicalUrl(currentUrl, normalized) &&
-            isInitialArticleUrl(normalized)
-        ) {
-            return
-        }
+        val expectedUrl = pendingRedirectUrl ?: currentUrl
+        if (!UrlIdentity.isSameLogicalUrl(expectedUrl, normalized)) return false
+        pendingRedirectUrl = null
 
         if (!hasCompletedInitialNavigation &&
             activeNavigationSource == NavigationSource.INITIAL &&
@@ -228,14 +255,20 @@ class WebViewModel(
                 articleActions.updateReadHistoryTitle(normalized, cleanTitle)
             }
         }
+        return true
     }
 
     fun onProgressChanged(progress: Int) {
-        _uiState.update {
-            it.copy(
-                isLoading = progress in 1..99,
-                loadProgress = progress.coerceIn(0, 100),
-            )
+        _uiState.update { state ->
+            // 4xx/5xx 错误响应渲染期间 Chrome 仍会上报进度，不能在错误态上重新显示加载进度条。
+            if (state.errorState != null) {
+                state
+            } else {
+                state.copy(
+                    isLoading = progress in 1..99,
+                    loadProgress = progress.coerceIn(0, 100),
+                )
+            }
         }
     }
 
@@ -260,6 +293,7 @@ class WebViewModel(
 
     fun onLoadInterrupted() {
         pendingNavigationSource = null
+        pendingRedirectUrl = null
         _uiState.update {
             it.copy(
                 pendingUrl = null,
@@ -271,6 +305,7 @@ class WebViewModel(
 
     fun onPageLoadError(description: String, url: String) {
         pendingNavigationSource = null
+        pendingRedirectUrl = null
         val targetUrl = url.trim().ifBlank { _uiState.value.currentUrl }
         _uiState.update {
             it.copy(
@@ -288,6 +323,7 @@ class WebViewModel(
 
     fun onHttpError(statusCode: Int, reasonPhrase: String, url: String) {
         pendingNavigationSource = null
+        pendingRedirectUrl = null
         val targetUrl = url.trim().ifBlank { _uiState.value.currentUrl }
         _uiState.update {
             it.copy(

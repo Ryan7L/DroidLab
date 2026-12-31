@@ -539,4 +539,10 @@
     <string name="web_error_network_desc">Check your network connection or open the link in an external browser.</string>
     <string name="web_error_retry">Reload</string>
     <string name="web_error_open_browser">Open in browser</string>
+    <string name="external_contact_copied">Could not open the app. Contact details copied.</string>
+    <string name="scan_from_gallery">Could not open the scanner. QR code saved to your gallery.</string>
+    <string name="update_check_failed">Update check failed. Tap to retry.</string>
+    <string name="tts_notification_denied">Reading can continue without notification controls.</string>
+    <string name="auth_session_expired">Session expired. Please sign in again.</string>
+    <string name="logout_local_only">Signed out on this device. The server did not confirm sign-out.</string>
 </resources>

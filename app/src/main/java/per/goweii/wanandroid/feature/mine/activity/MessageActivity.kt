@@ -157,9 +157,7 @@ class MessageActivity :
 
     override fun observeState() {
         collectWhenStarted(unreadViewModel.uiState) { state ->
-            if (state.hasLoadedOnce) {
-                updateUnreadCount(state.totalCount)
-            }
+            updateUnreadCount(state.totalCount)
             unreadAdapter.submitList(state.items)
             unreadPageBinding?.let { renderPageState(it, state) }
         }

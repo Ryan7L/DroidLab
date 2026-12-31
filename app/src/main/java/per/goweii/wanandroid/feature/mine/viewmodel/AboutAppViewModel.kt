@@ -21,6 +21,7 @@ enum class UpdateCheckTrigger {
 sealed interface UpdateStatus {
     data object Idle : UpdateStatus
     data object Latest : UpdateStatus
+    data object Failed : UpdateStatus
     data class StableAvailable(val version: AppVersionDto) : UpdateStatus
     data class BetaAvailable(val version: AppVersionDto) : UpdateStatus
 }
@@ -34,6 +35,7 @@ sealed interface AboutAppUiEvent {
     data class ShowUpdateDialog(val version: AppVersionDto, val isBeta: Boolean) : AboutAppUiEvent
     data class ShowShareDialog(val version: AppVersionDto) : AboutAppUiEvent
     data object ShowLatestToast : AboutAppUiEvent
+    data class Error(val message: String) : AboutAppUiEvent
 }
 
 /**
@@ -78,12 +80,7 @@ class AboutAppViewModel(
                         }
                     }
 
-                    is AppResult.Error -> {
-                        _uiState.update { it.copy(updateStatus = UpdateStatus.Latest) }
-                        if (trigger == UpdateCheckTrigger.NOTICE) {
-                            _uiEvents.trySend(AboutAppUiEvent.ShowLatestToast)
-                        }
-                    }
+                    is AppResult.Error -> onCheckFailed(trigger, stableResult)
                 }
             } finally {
                 _uiState.update { it.copy(isChecking = false) }
@@ -108,12 +105,16 @@ class AboutAppViewModel(
                 }
             }
 
-            is AppResult.Error -> {
-                _uiState.update { it.copy(updateStatus = UpdateStatus.Latest) }
-                if (trigger == UpdateCheckTrigger.NOTICE) {
-                    _uiEvents.trySend(AboutAppUiEvent.ShowLatestToast)
-                }
-            }
+            is AppResult.Error -> onCheckFailed(trigger, betaResult)
+        }
+    }
+
+    private fun onCheckFailed(trigger: UpdateCheckTrigger, error: AppResult.Error) {
+        if (trigger != UpdateCheckTrigger.SHARE) {
+            _uiState.update { it.copy(updateStatus = UpdateStatus.Failed) }
+        }
+        if (trigger != UpdateCheckTrigger.REFRESH) {
+            _uiEvents.trySend(AboutAppUiEvent.Error(error.message))
         }
     }
 }

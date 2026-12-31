@@ -184,23 +184,19 @@ class CollectionActivity :
 
     override fun observeState() {
         collectWhenStarted(articleViewModel.uiState) { state ->
-            if (state.hasLoadedOnce) {
-                binding.chipArticle.text = if (state.totalCount > 0) {
-                    getString(R.string.col_tab_article_fmt, state.totalCount)
-                } else {
-                    getString(R.string.col_tab_article)
-                }
+            binding.chipArticle.text = if (state.totalCount > 0) {
+                getString(R.string.col_tab_article_fmt, state.totalCount)
+            } else {
+                getString(R.string.col_tab_article)
             }
             articleAdapter.submitCollected(state.items, state.uncollectingIds)
             articlePageBinding?.let { renderArticlePage(it, state) }
         }
         collectWhenStarted(linkViewModel.uiState) { state ->
-            if (state.hasLoadedOnce) {
-                binding.chipLink.text = if (state.items.isNotEmpty()) {
-                    getString(R.string.col_tab_link_fmt, state.items.size)
-                } else {
-                    getString(R.string.col_tab_link)
-                }
+            binding.chipLink.text = if (state.items.isNotEmpty()) {
+                getString(R.string.col_tab_link_fmt, state.items.size)
+            } else {
+                getString(R.string.col_tab_link)
             }
             linkAdapter.submitList(state.items)
             linkPageBinding?.let { renderLinkPage(it, state) }

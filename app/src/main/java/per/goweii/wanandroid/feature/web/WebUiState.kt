@@ -2,6 +2,13 @@ package per.goweii.wanandroid.feature.web
 
 import androidx.annotation.StringRes
 
+/** 与 WebView 历史一起保存，恢复到其他网页时仍保留初始文章的重定向别名。 */
+data class WebNavigationSnapshot(
+    val url: String,
+    val title: String,
+    val initialAlias: String?,
+)
+
 /**
  * 原网页一次导航的发起源，用于区分「初始文章加载/重定向」与「用户主动切页」。
  */
