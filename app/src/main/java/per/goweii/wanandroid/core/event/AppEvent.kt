@@ -18,11 +18,13 @@ sealed interface AppEvent {
      * @property articleId 文章 ID
      * @property collected 最新收藏状态（true=已收藏，false=已取消）
      * @property originId  我的收藏列表中的原始文章 ID（部分取消收藏接口返回该字段）
+     * @property collectId 仅"我的收藏"取消站外收藏（无 originId）时携带的收藏记录 ID
      */
     data class ArticleCollectChanged(
         val articleId: Long,
         val collected: Boolean,
         val originId: Long? = null,
+        val collectId: Long? = null,
         internal val fromLegacy: Boolean = false,
     ) : AppEvent
 

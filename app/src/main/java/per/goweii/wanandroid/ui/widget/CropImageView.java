@@ -407,8 +407,8 @@ public class CropImageView extends AppCompatImageView {
                 percent[1] = 0.0f;
                 break;
             case CropType.CENTER_BOTTOM:
-                percent[0] = 1.0f;
-                percent[1] = 0.5f;
+                percent[0] = 0.5f;
+                percent[1] = 1.0f;
                 break;
             case CropType.TOP_LEFT:
                 percent[0] = 0.0f;

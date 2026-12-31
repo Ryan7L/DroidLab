@@ -3,11 +3,11 @@ package per.goweii.wanandroid.app.startup
 import android.app.Application
 import android.content.Context
 import androidx.startup.Initializer
-import per.goweii.wanandroid.core.crash.AppCrashHandler
-import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
-import per.goweii.wanandroid.BuildConfig
+import per.goweii.wanandroid.core.crash.AppCrashHandler
+import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.feature.main.activity.CrashActivity
 
 /**

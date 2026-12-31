@@ -176,8 +176,12 @@ class MineViewModel(
     }
 
     private suspend fun fetchUnreadCountInternal() {
+        val expected = (authManager.authState.value as? AuthState.LoggedIn)?.generation ?: return
         when (val result = mineRepository.getUnreadMessageCount()) {
             is AppResult.Success -> {
+                // 请求在途期间已登出/切号：丢弃旧账号的未读数，不能再写回铃铛与底栏角标。
+                val current = (authManager.authState.value as? AuthState.LoggedIn)?.generation
+                if (current != expected) return
                 val count = result.data.coerceAtLeast(0)
                 _uiState.update { it.copy(unreadCount = count) }
                 eventBus.tryPost(AppEvent.MessageUnreadCountChanged(count))

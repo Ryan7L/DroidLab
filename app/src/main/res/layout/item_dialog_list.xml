@@ -33,7 +33,7 @@
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.DroidLab.BodyLarge"
             android:textColor="?attr/colorOnSurface"
-            tools:text="玩蓝（默认）" />
+            tools:text="星海蓝（默认）" />
 
         <ImageView
             android:id="@+id/iv_check"

@@ -57,11 +57,9 @@ class LogoAnimView : FrameLayout, Runnable {
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
         val size = min(w, h)
-        setMeasuredDimension(size, size)
         val eyeSize = (size * 0.1F).toInt()
         eyeLeft.layoutParams.apply {
             this as LayoutParams
@@ -77,6 +75,9 @@ class LogoAnimView : FrameLayout, Runnable {
             rightMargin = (size * 0.23F).toInt()
             topMargin = (size * 0.45F).toInt()
         }
+        // 必须在 super.onMeasure 前设置眼睛尺寸，否则首次测量时眼睛会按 init 中的 0×0 布局。
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        setMeasuredDimension(size, size)
     }
 
     override fun onDetachedFromWindow() {

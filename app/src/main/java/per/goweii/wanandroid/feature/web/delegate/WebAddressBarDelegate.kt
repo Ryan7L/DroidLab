@@ -10,9 +10,9 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
-import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.ext.hideSoftInput
 import per.goweii.wanandroid.core.ext.showSoftInput
+import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.ActivityWebBinding
 import per.goweii.wanandroid.ui.motion.MotionFraction
 import per.goweii.wanandroid.ui.motion.UiMotion

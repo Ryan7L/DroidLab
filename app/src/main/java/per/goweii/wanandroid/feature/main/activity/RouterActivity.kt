@@ -7,11 +7,11 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.ui.base.BaseActivity
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.ui.base.BaseActivity
 import java.net.URI
 
 /**

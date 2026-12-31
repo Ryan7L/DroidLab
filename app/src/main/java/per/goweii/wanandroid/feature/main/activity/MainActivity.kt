@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.viewpager2.widget.ViewPager2
 import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.ui.base.BaseBindingActivity
@@ -75,6 +76,7 @@ open class MainActivity :
     private val predefinedTaskQueen = PredefinedTaskQueen()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             AppLogger.d("MainActivity onCreate setNotInstall", "LauncherIconManager")

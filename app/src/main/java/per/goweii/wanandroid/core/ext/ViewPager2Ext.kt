@@ -1,7 +1,6 @@
 package per.goweii.wanandroid.core.ext
 
 import android.view.View
-import android.view.ViewParent
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 

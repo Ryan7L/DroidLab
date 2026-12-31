@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.web.policy.UrlIdentity
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.web.state.ArticleActionDelegate
 
 /**
@@ -50,7 +50,12 @@ class WebViewModel(
 
     fun navigationSnapshot(): WebNavigationSnapshot {
         val state = _uiState.value
-        return WebNavigationSnapshot(state.currentUrl, state.currentTitle, initialResolvedAliasUrl)
+        return WebNavigationSnapshot(
+            state.currentUrl,
+            state.currentTitle,
+            initialResolvedAliasUrl,
+            hasCompletedInitialNavigation,
+        )
     }
 
     fun initialize(
@@ -82,8 +87,12 @@ class WebViewModel(
         val restored = restoredPage?.takeIf { it.url.isNotBlank() }
         val activeUrl = restored?.url ?: normalizedUrl
         if (restored != null) {
-            activeNavigationSource = NavigationSource.HISTORY
-            hasCompletedInitialNavigation = true
+            activeNavigationSource = if (restored.initialNavigationCompleted) {
+                NavigationSource.HISTORY
+            } else {
+                NavigationSource.INITIAL
+            }
+            hasCompletedInitialNavigation = restored.initialNavigationCompleted
             initialResolvedAliasUrl = restored.initialAlias
         }
 
@@ -165,16 +174,21 @@ class WebViewModel(
     fun onPageStarted(url: String) {
         val normalized = url.trim()
         if (normalized.isEmpty()) return
+        val redirectTarget = pendingRedirectUrl
         pendingRedirectUrl = null
 
         val previousUrl = _uiState.value.currentUrl
         val pendingUrl = _uiState.value.pendingUrl
         val pendingSource = pendingNavigationSource
 
+        val isInitialDocument = UrlIdentity.isSameLogicalUrl(normalized, initialIdentity.requestedUrl) ||
+            initialResolvedAliasUrl?.let { UrlIdentity.isSameLogicalUrl(normalized, it) } == true ||
+            redirectTarget?.let { UrlIdentity.isSameLogicalUrl(normalized, it) } == true
         val startedSource = when {
             pendingSource != null -> pendingSource
             pendingUrl != null -> NavigationSource.ADDRESS_BAR
-            !hasCompletedInitialNavigation && activeNavigationSource == NavigationSource.INITIAL ->
+            !hasCompletedInitialNavigation && activeNavigationSource == NavigationSource.INITIAL &&
+                isInitialDocument ->
                 NavigationSource.INITIAL
 
             UrlIdentity.isSameLogicalUrl(previousUrl, normalized) -> activeNavigationSource

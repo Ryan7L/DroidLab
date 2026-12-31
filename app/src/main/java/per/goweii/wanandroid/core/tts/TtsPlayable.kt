@@ -79,7 +79,11 @@ class TtsPlayable(
     }
 
     private fun completeIfFinished() {
-        if (state != TtsState.SPEAKING || cache.isEmpty() || lastFinished != cache.lastIndex) return
+        // AI 文本可能一直到流尾才产出缓存；若首个朗读回调直接失败（从未进入 SPEAKING），
+        // 仍要从 THINKING 收尾，否则状态会永久卡在 THINKING 且再点朗读被当成正在播放。
+        if ((state != TtsState.SPEAKING && state != TtsState.THINKING) ||
+            cache.isEmpty() || lastFinished != cache.lastIndex
+        ) return
         completed = true
         state = TtsState.STOPPED
         onPlayStateChangeListener.onStopped(true)

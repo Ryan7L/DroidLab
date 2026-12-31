@@ -262,11 +262,11 @@ class BottomDrawerLayout : FrameLayout, NestedScrollingParent2 {
         mRight = dragView.right
         mTop = dragView.top
         mBottom = dragView.bottom
-        initStateImmediately(open)
-        when {
-            mDragFraction <= 0F -> initStateImmediately(true)
-            mDragFraction >= 1F -> initStateImmediately(false)
-            else -> setDragY(mDragFraction * abs(getMaxDragY() - getMinDragY()) + getMinDragY())
+        if (changed) {
+            initStateImmediately(open)
+        } else {
+            // 子 View requestLayout 会反复触发 onLayout；不能每次先按 open 端点重置，否则会打断拖拽/动画。
+            setDragY(mDragFraction * abs(getMaxDragY() - getMinDragY()) + getMinDragY())
         }
     }
 

@@ -1,19 +1,6 @@
 package per.goweii.wanandroid.feature.book.activity
 
-import per.goweii.wanandroid.core.router.UrlOpener
-import per.goweii.wanandroid.core.image.ImageLoader
-import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.domain.model.wan.ChapterModel
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
-import androidx.recyclerview.widget.SimpleItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Context
-import android.graphics.Color
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -21,11 +8,14 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ConcatAdapter
 import com.google.android.material.appbar.AppBarLayout
 import com.scwang.smart.refresh.layout.ktx.PageResult
-import kotlin.math.abs
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.databinding.ActivityBookDetailBinding
+import per.goweii.wanandroid.domain.model.wan.ChapterModel
 import per.goweii.wanandroid.feature.book.adapter.BookChapterAdapter
 import per.goweii.wanandroid.feature.book.adapter.BookDirectoryHeaderAdapter
 import per.goweii.wanandroid.feature.book.viewmodel.BookChapterEntry
@@ -33,11 +23,14 @@ import per.goweii.wanandroid.feature.book.viewmodel.BookChapterFilter
 import per.goweii.wanandroid.feature.book.viewmodel.BookDetailUiEvent
 import per.goweii.wanandroid.feature.book.viewmodel.BookDetailUiState
 import per.goweii.wanandroid.feature.book.viewmodel.BookDetailViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.util.configurePagedRefresh
 import per.goweii.wanandroid.ui.util.setupLinearList
 import per.goweii.wanandroid.ui.util.syncLoadMoreState
+import kotlin.math.abs
 
 /**
  * 教程详情页（M3 重构版，对齐 `m3_book/screen.png`）：

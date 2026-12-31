@@ -1,8 +1,8 @@
 package per.goweii.wanandroid.core.network.interceptor
 
-import per.goweii.wanandroid.core.network.token.TokenManager
 import okhttp3.Interceptor
 import okhttp3.Response
+import per.goweii.wanandroid.core.network.token.TokenManager
 
 /**
  * 通用 Token 注入拦截器。

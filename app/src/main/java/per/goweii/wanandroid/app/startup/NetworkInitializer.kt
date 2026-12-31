@@ -3,14 +3,14 @@ package per.goweii.wanandroid.app.startup
 import android.content.Context
 import androidx.startup.AppInitializer
 import androidx.startup.Initializer
-import per.goweii.wanandroid.data.remote.ApiHosts
+import per.goweii.wanandroid.BuildConfig
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.network.NetworkConfig
 import per.goweii.wanandroid.core.network.RetrofitClient
 import per.goweii.wanandroid.core.network.cookie.PersistentCookieJar
 import per.goweii.wanandroid.core.network.cookie.SharedPrefsCookiePersistor
 import per.goweii.wanandroid.core.network.token.TokenManager
-import per.goweii.wanandroid.BuildConfig
+import per.goweii.wanandroid.data.remote.ApiHosts
 
 /**
  * 全局网络层初始化器。

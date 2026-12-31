@@ -1,11 +1,11 @@
 package per.goweii.wanandroid.core.network.cookie
 
 import android.content.Context
-import per.goweii.wanandroid.core.log.AppLogger
-import per.goweii.wanandroid.core.storage.SharedPrefsStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Cookie
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.storage.SharedPrefsStore
 
 /**
  * 基于 [SharedPrefsStore] + `kotlinx.serialization` JSON 的 Cookie 持久化实现。

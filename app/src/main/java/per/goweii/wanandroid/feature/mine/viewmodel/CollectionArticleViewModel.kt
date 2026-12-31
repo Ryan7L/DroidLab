@@ -90,10 +90,23 @@ class CollectionArticleViewModel(
                     } else {
                         val originId = event.originId?.takeIf { it > 0 }?.toInt()
                         val articleId = event.articleId.toInt()
-                        removeCollectedArticle(
-                            collectId = if (originId == null) articleId else null,
-                            originId = originId ?: articleId,
-                        )
+                        val collectId = event.collectId?.takeIf { it > 0 }?.toInt()
+                        when {
+                            originId != null -> removeCollectedArticle(
+                                collectId = null,
+                                originId = originId,
+                            )
+
+                            collectId != null -> removeCollectedArticle(
+                                collectId = collectId,
+                                originId = null,
+                            )
+
+                            else -> removeCollectedArticle(
+                                collectId = null,
+                                originId = articleId,
+                            )
+                        }
                     }
                 }
             }

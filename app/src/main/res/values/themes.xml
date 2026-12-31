@@ -25,7 +25,7 @@
     <style name="Theme.DroidLab.Base" parent="Base.Theme.DroidLab" />
 
     <!-- =========================================================
-         1. 默认皮肤：玩蓝 (Cobalt Blue) - Light
+         1. 默认皮肤：星海蓝 (Cobalt Blue) - Light
          ========================================================= -->
     <style name="Theme.DroidLab" parent="Theme.DroidLab.Base">
         <item name="colorPrimary">@color/blue_light_primary</item>

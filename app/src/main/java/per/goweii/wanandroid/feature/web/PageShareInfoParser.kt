@@ -1,9 +1,9 @@
 package per.goweii.wanandroid.feature.web
 
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /** 从页面 DOM 提取到的分享信息：当前 URL、图片列表、标题、描述。 */

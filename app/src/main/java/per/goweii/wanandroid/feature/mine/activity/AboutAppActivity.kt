@@ -1,15 +1,6 @@
 package per.goweii.wanandroid.feature.mine.activity
 
-import per.goweii.wanandroid.core.router.UrlOpener
-import per.goweii.wanandroid.core.config.UpdateStore
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.ui.dialog.UpdateDialog
-import per.goweii.wanandroid.ui.dialog.TipDialog
-import per.goweii.wanandroid.ui.dialog.LoadingDialog
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
 import android.annotation.SuppressLint
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -18,14 +9,18 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import per.goweii.codex.encoder.CodeEncoder
 import per.goweii.codex.processor.zxing.ZXingEncodeQRCodeProcessor
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.Constant
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.app.runtime.AppManager
+import per.goweii.wanandroid.core.config.UpdateStore
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.permission.PermissionHelper
+import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
+import per.goweii.wanandroid.data.remote.dto.developer.AppVersionDto
 import per.goweii.wanandroid.databinding.ActivityAboutAppBinding
 import per.goweii.wanandroid.feature.main.dialog.CardShareDialog
 import per.goweii.wanandroid.feature.main.dialog.DownloadDialog
@@ -33,6 +28,11 @@ import per.goweii.wanandroid.feature.mine.viewmodel.AboutAppUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.AboutAppViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.UpdateCheckTrigger
 import per.goweii.wanandroid.feature.mine.viewmodel.UpdateStatus
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.dialog.LoadingDialog
+import per.goweii.wanandroid.ui.dialog.TipDialog
+import per.goweii.wanandroid.ui.dialog.UpdateDialog
+import per.goweii.wanandroid.ui.toast.ToastMaker
 
 /**
  * 关于软件页面（M3 设计对齐版：品牌 Hero 卡 + 开发者信息直达 AboutAuthorActivity + 开源许可 + 检查更新 + 隐私政策 + 眨眼 Logo 与二维码分享）。

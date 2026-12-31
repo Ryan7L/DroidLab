@@ -257,7 +257,7 @@
                         <TextView
                             android:id="@+id/tv_skin"
                             style="@style/Widget.DroidLab.Setting.RowValue"
-                            tools:text="玩蓝" />
+                            tools:text="@string/skin_default" />
 
                         <ImageView
                             style="@style/Widget.DroidLab.Setting.RowChevron"

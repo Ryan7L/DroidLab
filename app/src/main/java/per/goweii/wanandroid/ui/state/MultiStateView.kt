@@ -16,10 +16,10 @@ import androidx.core.view.isEmpty
 import androidx.transition.Fade
 import androidx.transition.Transition
 import androidx.transition.TransitionManager
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.motion.UiMotion
 import com.google.android.material.transition.MaterialFade
 import com.google.android.material.transition.MaterialFadeThrough
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.ui.motion.UiMotion
 
 /**
  * 在内容、加载、空数据和错误布局之间切换的容器。

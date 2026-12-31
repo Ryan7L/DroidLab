@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.feature.mine.activity
 
-import per.goweii.wanandroid.ui.toast.ToastMaker
 import android.animation.ValueAnimator
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -32,10 +30,12 @@ import per.goweii.wanandroid.feature.mine.viewmodel.CoinStatsCalculator
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinTab
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.CoinViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.motion.SegmentMotion
 import per.goweii.wanandroid.ui.motion.UiMotion
 import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt

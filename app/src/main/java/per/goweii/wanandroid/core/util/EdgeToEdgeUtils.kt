@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.core.util
 
-import per.goweii.wanandroid.R
 import android.app.Activity
-import androidx.core.view.updateLayoutParams
 import android.view.View
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils

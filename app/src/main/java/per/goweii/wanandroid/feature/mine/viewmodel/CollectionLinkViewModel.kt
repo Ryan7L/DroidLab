@@ -1,13 +1,10 @@
 package per.goweii.wanandroid.feature.mine.viewmodel
 
-import kotlinx.coroutines.job
+import androidx.lifecycle.viewModelScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelChildren
-import per.goweii.wanandroid.core.auth.AuthState
-import per.goweii.wanandroid.core.auth.sessionChanges
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
@@ -17,13 +14,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import per.goweii.wanandroid.ui.base.BaseViewModel
-import per.goweii.wanandroid.data.repository.CollectionRepository
-import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
+import kotlinx.coroutines.job
+import per.goweii.wanandroid.core.auth.AuthState
+import per.goweii.wanandroid.core.auth.sessionChanges
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.data.repository.CollectionRepository
+import per.goweii.wanandroid.domain.model.wan.CollectWebsiteModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.ui.state.PageViewState
 
 /** 我的收藏-网址 Tab UI 状态。 */

@@ -1,9 +1,6 @@
 package per.goweii.wanandroid.feature.main.adapter
 
-import per.goweii.wanandroid.ui.widget.WebContainer
-import per.goweii.wanandroid.R
 import android.app.Activity
-import android.view.View
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.net.toUri

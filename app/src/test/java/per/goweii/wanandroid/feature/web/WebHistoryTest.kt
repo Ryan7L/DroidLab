@@ -98,6 +98,7 @@ class WebHistoryTest {
                 }
             })
             val view = requireNotNull(host.webView)
+            host.loadUrl(first, hasGesture = false)
             val handler = SslErrorHandler::class.java
                 .getDeclaredConstructor()
                 .apply { isAccessible = true }
@@ -113,6 +114,37 @@ class WebHistoryTest {
             assertEquals(WebViewClient.ERROR_FAILED_SSL_HANDSHAKE, errors.single().first)
             assertTrue(errors.single().second.contains("证书"))
             assertEquals(first, errors.single().third)
+            host.release()
+        }
+    }
+
+    @Test
+    fun sslErrorForSubresourceIsCancelledWithoutPageError() {
+        Robolectric.buildActivity(Activity::class.java).setup().use { activity ->
+            val errors = mutableListOf<Triple<Int, String, String>>()
+            val host = host(activity.get(), lifecycle = object : WebPageLifecycle {
+                override fun onPageError(errorCode: Int, description: String, url: String) {
+                    errors += Triple(errorCode, description, url)
+                }
+            })
+            host.loadUrl(first, hasGesture = false)
+            val view = requireNotNull(host.webView)
+            val handler = SslErrorHandler::class.java
+                .getDeclaredConstructor()
+                .apply { isAccessible = true }
+                .newInstance() as SslErrorHandler
+            val sslError = SslError(
+                SslError.SSL_EXPIRED,
+                unsafeAllocate<SslCertificate>(),
+                "https://cdn.example.net/asset.js",
+            )
+
+            view.webViewClient.onReceivedSslError(view, handler, sslError)
+
+            val shadow = shadowOf(handler)
+            assertTrue(shadow.wasCancelCalled())
+            assertFalse(shadow.wasProceedCalled())
+            assertTrue(errors.isEmpty())
             host.release()
         }
     }

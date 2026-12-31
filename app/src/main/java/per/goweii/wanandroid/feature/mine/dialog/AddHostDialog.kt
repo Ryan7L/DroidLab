@@ -18,8 +18,6 @@ class AddHostDialog :
 
     override val adjustForIme: Boolean = true
 
-    private var onConfirm: ((String) -> Unit)? = null
-
     override fun initView(savedInstanceState: Bundle?) {
         binding.dialogAddHostEtHost.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
             if (!hasFocus) {
@@ -46,7 +44,13 @@ class AddHostDialog :
     private fun submitAndDismiss() {
         val host = binding.dialogAddHostEtHost.text?.toString().orEmpty()
         dismissAllowingStateLoss()
-        onConfirm?.invoke(host)
+        parentFragmentManager.setFragmentResult(
+            RESULT_KEY,
+            Bundle().apply {
+                putString(ARG_RESULT_HOST, host)
+                putInt(ARG_TAB, arguments?.getInt(ARG_TAB, 0) ?: 0)
+            },
+        )
     }
 
     override fun onDestroyView() {
@@ -56,10 +60,13 @@ class AddHostDialog :
 
     companion object {
         private const val TAG = "AddHostDialog"
+        internal const val RESULT_KEY = "add_host_dialog_result"
+        internal const val ARG_RESULT_HOST = "host"
+        internal const val ARG_TAB = "tab"
 
-        fun show(context: Context, onConfirm: (String) -> Unit) {
+        fun show(context: Context, tabPosition: Int) {
             AddHostDialog().apply {
-                this.onConfirm = onConfirm
+                arguments = Bundle().apply { putInt(ARG_TAB, tabPosition) }
             }.showSafely(context, TAG)
         }
     }

@@ -14,15 +14,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 
-import java.util.Objects;
-
 import com.scwang.smart.refresh.layout.api.RefreshHeader;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.constant.RefreshState;
 import com.scwang.smart.refresh.layout.simple.SimpleComponent;
 
-import per.goweii.wanandroid.core.theme.ThemeResources;
+import java.util.Objects;
+
 import per.goweii.wanandroid.R;
+import per.goweii.wanandroid.core.theme.ThemeResources;
 
 public class ShiciRefreshHeader extends SimpleComponent implements RefreshHeader {
     private final ImageView imageView;

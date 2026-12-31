@@ -59,9 +59,15 @@
       }
     }
     if (!currentEl) {
+      var hadActiveAnswer = activeAnswerId > 0;
       activeAnswerId = 0;
       activeAnswerOffsetPx = 0;
       if (positionEl) positionEl.hidden = true;
+      if (hadActiveAnswer) {
+        lastReportedAnchorKey = '';
+        lastAnchorReportAt = 0;
+        postDiscussionMessage({ type: 'anchor', answerId: 0, offsetPx: 0 });
+      }
       return;
     }
     var answerIndex = Number(currentEl.getAttribute('data-answer-index') || '0');

@@ -1,15 +1,5 @@
 package per.goweii.wanandroid.feature.mine.viewmodel
 
-import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiState
-import per.goweii.wanandroid.domain.model.wan.ArticleModel
-import per.goweii.wanandroid.data.repository.CollectionRepository
-import per.goweii.wanandroid.data.repository.ArticleRepository
-import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
-import kotlinx.coroutines.job
-import per.goweii.wanandroid.ui.base.BaseViewModel
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -22,11 +12,15 @@ import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.data.repository.CollectionRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.ui.paging.PageRequestController
 import per.goweii.wanandroid.ui.state.PageViewState
+import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
 import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 import per.goweii.wanandroid.ui.viewmodel.applyCollectChanges
-import per.goweii.wanandroid.ui.viewmodel.clearArticleCollectFlags
 import per.goweii.wanandroid.ui.viewmodel.targetArticleId
 import per.goweii.wanandroid.ui.viewmodel.updateArticleCollectState
 
@@ -72,7 +66,7 @@ data class MyShareUiState(
 
     val viewState: PageViewState
         get() = when {
-            isInitialLoading && items.isEmpty() -> PageViewState.LOADING
+            !hasLoadedOnce || isInitialLoading && items.isEmpty() -> PageViewState.LOADING
             initialError != null && items.isEmpty() -> PageViewState.ERROR
             hasLoadedOnce && filteredItems.isEmpty() -> PageViewState.EMPTY
             else -> PageViewState.CONTENT
@@ -255,13 +249,7 @@ class MyShareViewModel(
         pager.cancel(resetCursor = true)
         changesDuringLoad.clear()
         collectRequests.cancelAll()
-        _uiState.update { state ->
-            state.copy(
-                items = clearArticleCollectFlags(state.items),
-                collecting = emptyMap(),
-                isInitialLoading = false,
-            )
-        }
+        _uiState.value = MyShareUiState(hasLoadedOnce = !loggedIn)
         if (loggedIn) retry()
     }
 

@@ -1,13 +1,13 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
 import android.content.Context
-import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.databinding.ItemOpenSourceBinding
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 
 data class OpenProjectItem(
     val project: String,

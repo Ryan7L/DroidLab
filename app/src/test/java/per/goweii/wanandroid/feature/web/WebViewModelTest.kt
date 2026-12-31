@@ -104,6 +104,7 @@ class WebViewModelTest {
         val redirectedUrl = "https://www.wanandroid.com/wenda/show/14500?from=redirect"
 
         vm.initialize(url = initialUrl, title = "问答", articleId = 14500, collectId = -1, collected = false)
+        vm.onServerRedirect(redirectedUrl)
         vm.onPageStarted(redirectedUrl)
         vm.onPageFinished(redirectedUrl, "问答详情")
 
@@ -158,7 +159,9 @@ class WebViewModelTest {
         val b = "https://developer.android.com/kotlin"
 
         vm.initialize(url = a0, title = "A", articleId = 88, collectId = -1, collected = false)
+        vm.onServerRedirect(a1)
         vm.onPageStarted(a1)
+        vm.onServerRedirect(a2)
         vm.onPageStarted(a2)
         vm.onPageFinished(a2, "A Final")
         assertEquals(88, vm.resolveIdentity(a2).articleId)
@@ -214,6 +217,7 @@ class WebViewModelTest {
         val alias = "https://example.com/a?resolved=1"
         val b = "https://example.com/b"
         original.initialize(a, "A", 7, 8, true)
+        original.onServerRedirect(alias)
         original.onPageStarted(alias)
         original.onPageFinished(alias, "Resolved A")
         original.onPageStarted(b)
@@ -232,6 +236,41 @@ class WebViewModelTest {
             assertEquals(7, vm.resolveIdentity(alias).articleId)
             assertEquals(8, vm.resolveIdentity(alias).collectId)
         }
+    }
+
+    @Test
+    fun initialNonGestureScriptRedirectDoesNotInheritArticleId() = runTest {
+        val vm = createViewModel()
+        val initial = "https://example.com/a"
+        val scripted = "https://example.com/interstitial"
+        vm.initialize(initial, "A", 7, 8, true)
+
+        // JS/meta 跳转没有 onServerRedirect，也没有 hasGesture；不应被当作文章别名。
+        vm.onPageStarted(scripted)
+        vm.onPageFinished(scripted, "Interstitial")
+
+        assertEquals(-1, vm.resolveIdentity(scripted).articleId)
+        assertEquals(7, vm.resolveIdentity(initial).articleId)
+    }
+
+    @Test
+    fun restoredUnfinishedInitialLoadCanStillFollowServerRedirectAlias() = runTest {
+        val initial = "https://example.com/a"
+        val redirected = "https://www.example.com/a?from=redirect"
+        val original = createViewModel()
+        original.initialize(initial, "A", 7, 8, true)
+        original.onPageStarted(initial) // initial 页面已开始但尚未 onPageFinished
+        val snapshot = original.navigationSnapshot()
+        assertFalse(snapshot.initialNavigationCompleted)
+
+        val restored = createViewModel()
+        restored.initialize(initial, "A", 7, 8, true, restoredPage = snapshot)
+        restored.onServerRedirect(redirected)
+        restored.onPageStarted(redirected)
+        restored.onPageFinished(redirected, "Resolved")
+
+        assertEquals(7, restored.resolveIdentity(redirected).articleId)
+        assertEquals(8, restored.resolveIdentity(redirected).collectId)
     }
 
     @Test

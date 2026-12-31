@@ -23,7 +23,7 @@
     </style>
 
     <!-- =========================================================
-         1. 默认皮肤：玩蓝 (Cobalt Blue) - Dark
+         1. 默认皮肤：星海蓝 (Cobalt Blue) - Dark
          ========================================================= -->
     <style name="Theme.DroidLab" parent="Theme.DroidLab.Base">
         <item name="colorPrimary">@color/blue_dark_primary</item>

@@ -114,6 +114,74 @@ class CollectionViewModelTest {
         }
 
     @Test
+    fun `article collect event never matches an unrelated collectId`() = runTest(testDispatcher) {
+        val bus = FlowEventBus<AppEvent>()
+        val api = fakeWanApi(
+            onGetCollectList = { page ->
+                WanResponse(
+                    code = 0,
+                    data = PageDto(
+                        curPage = 1,
+                        datas = listOf(
+                            CollectArticleDto(id = 100, originId = 1000, title = "A", link = "/blog/show/1000"),
+                            CollectArticleDto(id = 101, originId = 2000, title = "B", link = "/blog/show/2000"),
+                            CollectArticleDto(id = 502, originId = -1, title = "site", link = "https://kotlinlang.org"),
+                        ),
+                        over = true,
+                    ),
+                )
+            },
+        )
+        val repo = CollectionRepository(createAuthManager(api, bus), api, bus)
+        val vm = CollectionArticleViewModel(repo, bus)
+        vm.loadInitialIfNeeded()
+        assertEquals(listOf(100, 101, 502), vm.uiState.value.items.map { it.collectId })
+
+        // 通用文章取消收藏事件只带 articleId=101，不能把 collectId 恰好为 101 的其它条目误删。
+        bus.tryPost(AppEvent.ArticleCollectChanged(articleId = 101, collected = false))
+        assertEquals(listOf(100, 101, 502), vm.uiState.value.items.map { it.collectId })
+
+        // 原文章 ID 仍按 originId 命中并移除 A。
+        bus.tryPost(AppEvent.ArticleCollectChanged(articleId = 1000, collected = false))
+        assertEquals(listOf(101, 502), vm.uiState.value.items.map { it.collectId })
+
+        // “我的收藏”取消站外收藏（originId<0）时携带 collectId 仍能移除对应记录。
+        bus.tryPost(AppEvent.ArticleCollectChanged(articleId = 502, collected = false, collectId = 502))
+        assertEquals(listOf(101), vm.uiState.value.items.map { it.collectId })
+    }
+
+    @Test
+    fun `MyShareViewModel clears old account data when logged out and starts in LOADING`() =
+        runTest(testDispatcher) {
+            val bus = FlowEventBus<AppEvent>()
+            val api = fakeWanApi(
+                onGetMySharedArticles = { page ->
+                    WanResponse(
+                        code = 0,
+                        data = ShareArticlesDto(
+                            shareArticles = PageDto(
+                                curPage = page,
+                                datas = listOf(ArticleDto(id = 700 + page, title = "Share-$page")),
+                                over = true,
+                            ),
+                        ),
+                    )
+                },
+            )
+            val repo = CollectionRepository(createAuthManager(api, bus), api, bus)
+            val vm = MyShareViewModel(repo, ArticleRepository(api, bus), bus)
+            assertEquals(PageViewState.LOADING, vm.uiState.value.viewState)
+
+            vm.loadInitialIfNeeded()
+            assertTrue(vm.uiState.value.items.isNotEmpty())
+
+            bus.tryPost(AppEvent.AuthStateChanged(isLoggedIn = false))
+            assertTrue(vm.uiState.value.items.isEmpty())
+            assertEquals(0, vm.uiState.value.totalCount)
+            assertEquals(PageViewState.EMPTY, vm.uiState.value.viewState)
+        }
+
+    @Test
     fun `both collection tabs clear on expiry and reload from page zero on login`() = runTest(testDispatcher) {
         val bus = FlowEventBus<AppEvent>()
         var user = 7

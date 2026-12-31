@@ -4,12 +4,12 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.ProcessLifecycleInitializer
 import androidx.startup.Initializer
-import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
 import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.app.runtime.ProcessManager
-import per.goweii.wanandroid.core.theme.ThemeModeManager
+import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.theme.GrayFilterHelper
+import per.goweii.wanandroid.core.theme.ThemeModeManager
 
 /**
  * 应用前后台监听（[AppManager]）、Activity 栈管理（[ActivityStackManager]）与主题初始化器。

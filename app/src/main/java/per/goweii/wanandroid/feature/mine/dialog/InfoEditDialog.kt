@@ -28,7 +28,7 @@ class InfoEditDialog private constructor(
 
     fun lines(lines: Int): InfoEditDialog = apply { this.lines = lines }
 
-    fun show(onConfirm: (String) -> Unit) {
+    fun show() {
         InfoEditDialogFragment().apply {
             arguments = Bundle().apply {
                 putString(ARG_TITLE, title)
@@ -36,7 +36,6 @@ class InfoEditDialog private constructor(
                 putString(ARG_TEXT, text)
                 putInt(ARG_LINES, lines)
             }
-            this.onConfirm = onConfirm
         }.showSafely(context, TAG)
     }
 
@@ -44,8 +43,6 @@ class InfoEditDialog private constructor(
         BaseBindingBottomSheetDialogFragment<DialogInfoEditBinding>(DialogInfoEditBinding::inflate) {
 
             override val adjustForIme: Boolean = true
-
-        internal var onConfirm: ((String) -> Unit)? = null
 
         override fun initView(savedInstanceState: Bundle?) {
             val args = arguments
@@ -77,7 +74,10 @@ class InfoEditDialog private constructor(
             binding.dialogInfoEditTvYes.setOnClickListener {
                 val input = binding.dialogInfoEditEtInput.text?.toString().orEmpty()
                 dismissAllowingStateLoss()
-                onConfirm?.invoke(input)
+                parentFragmentManager.setFragmentResult(
+                    RESULT_KEY,
+                    Bundle().apply { putString(ARG_RESULT_INPUT, input) },
+                )
             }
         }
 
@@ -93,6 +93,8 @@ class InfoEditDialog private constructor(
         private const val ARG_HINT = "arg_hint"
         private const val ARG_TEXT = "arg_text"
         private const val ARG_LINES = "arg_lines"
+        internal const val RESULT_KEY = "info_edit_dialog_result"
+        internal const val ARG_RESULT_INPUT = "input"
 
         fun with(context: Context): InfoEditDialog = InfoEditDialog(context)
     }

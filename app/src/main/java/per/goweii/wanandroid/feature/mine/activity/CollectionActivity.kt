@@ -74,10 +74,16 @@ class CollectionActivity :
     private var lastClickPos: Int = TAB_ARTICLE
 
     override fun initView(savedInstanceState: Bundle?) {
-        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-        binding.btnAdd.setOnClickListener {
-            EditCollectLinkDialog.showAdd(this) { name, link ->
-                if (name.isBlank() || link.isBlank()) return@showAdd
+        supportFragmentManager.setFragmentResultListener(
+            EditCollectLinkDialog.RESULT_KEY,
+            this,
+        ) { _, result ->
+            val name = result.getString(EditCollectLinkDialog.ARG_NAME).orEmpty().trim()
+            val link = result.getString(EditCollectLinkDialog.ARG_LINK).orEmpty().trim()
+            val editId = result.getInt(EditCollectLinkDialog.ARG_ID, 0)
+            if (editId > 0) {
+                linkViewModel.updateWebsite(id = editId, name = name, link = link)
+            } else if (name.isNotBlank() && link.isNotBlank()) {
                 lifecycleScope.launch {
                     when (val result = appContainer.articleRepository.collectWebsite(name, link)) {
                         is AppResult.Success -> {
@@ -90,6 +96,10 @@ class CollectionActivity :
                     }
                 }
             }
+        }
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.btnAdd.setOnClickListener {
+            EditCollectLinkDialog.showAdd(this)
         }
 
         articleAdapter = CollectedArticleAdapter(onUncollect = articleViewModel::uncollect)
@@ -113,9 +123,7 @@ class CollectionActivity :
                 }
             },
             onEdit = { item ->
-                EditCollectLinkDialog.show(this, item) { name, link ->
-                    linkViewModel.updateWebsite(id = item.id, name = name, link = link)
-                }
+                EditCollectLinkDialog.show(this, item)
             },
             onDelete = { item ->
                 linkViewModel.deleteWebsite(id = item.id)

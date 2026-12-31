@@ -1,7 +1,6 @@
 package per.goweii.wanandroid.feature.home.fragment
 
 import android.os.Bundle
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import per.goweii.wanandroid.app.di.appContainer
@@ -12,6 +11,7 @@ import per.goweii.wanandroid.feature.home.viewmodel.SearchCommand
 import per.goweii.wanandroid.feature.home.viewmodel.SearchResultViewModel
 import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
 import per.goweii.wanandroid.ui.adapter.ArticleAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.ui.util.observePagedArticleState
 import per.goweii.wanandroid.ui.util.setupPagedArticleList
 

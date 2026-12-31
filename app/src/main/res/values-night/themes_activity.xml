@@ -1,19 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="AppTheme.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">?attr/colorSplashBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">?attr/colorSplashIconBackground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+        <item name="colorSplashBackground">@color/blue_dark_surface</item>
+        <item name="colorSplashIconBackground">@color/blue_light_primary</item>
+    </style>
+
     <!-- Cold-start launcher window backgrounds for each M3 skin (Night) -->
     <style name="AppTheme.Main.Teal" parent="AppTheme.Main">
         <item name="colorSplashBackground">@color/teal_dark_surface</item>
+        <item name="colorSplashIconBackground">@color/teal_light_primary</item>
     </style>
 
     <style name="AppTheme.Main.Amber" parent="AppTheme.Main">
         <item name="colorSplashBackground">@color/amber_dark_surface</item>
+        <item name="colorSplashIconBackground">@color/amber_light_primary</item>
     </style>
 
     <style name="AppTheme.Main.Violet" parent="AppTheme.Main">
         <item name="colorSplashBackground">@color/violet_dark_surface</item>
+        <item name="colorSplashIconBackground">@color/violet_light_primary</item>
     </style>
 
     <style name="AppTheme.Main.Rose" parent="AppTheme.Main">
         <item name="colorSplashBackground">@color/rose_dark_surface</item>
+        <item name="colorSplashIconBackground">@color/rose_light_primary</item>
     </style>
 </resources>

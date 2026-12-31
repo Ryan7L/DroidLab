@@ -487,6 +487,98 @@ class ReaderProgressGuardTest {
         assertEquals(0f, vm.resolveRestoreProgress(initialState), 0.001f)
     }
 
+    @Test
+    fun shortQuestionPlaceholderDoesNotAllowShortPageCompletionUntilDiscussionApplied() = runTest {
+        val url = "https://www.wanandroid.com/wenda/show/14600"
+        val loading = ReaderPageState.Content(
+            document = sampleDocument(url),
+            renderedHtml = "<html/>",
+            discussion = ReaderDiscussion(
+                answers = emptyList(),
+                incomplete = true,
+                loadState = DiscussionLoadState.LOADING,
+            ),
+        )
+        val loadingVm = createViewModelWithState(
+            delegate = createActionDelegate(InMemoryReadRecordDao()),
+            url = url,
+            state = loading,
+        )
+        assertEquals(false, loadingVm.canAllowShortPageProgress())
+
+        val ready = loading.copy(
+            discussion = ReaderDiscussion(
+                answers = emptyList(),
+                incomplete = false,
+                loadState = DiscussionLoadState.READY,
+            ),
+            discussionRevision = 1,
+        )
+        val readyVm = createViewModelWithState(
+            delegate = createActionDelegate(InMemoryReadRecordDao()),
+            url = url,
+            state = ready,
+        )
+        assertEquals(false, readyVm.canAllowShortPageProgress()) // DOM 尚未确认该 revision
+        readyVm.onDiscussionDomApplied(1)
+        assertEquals(true, readyVm.canAllowShortPageProgress())
+    }
+
+    @Test
+    fun nullableSessionProgressPreservesExplicitScrollToTop() = runTest {
+        val url = "https://www.wanandroid.com/article/303"
+        val vm = createViewModelWithState(
+            delegate = createActionDelegate(InMemoryReadRecordDao()),
+            url = url,
+            state = ReaderPageState.Content(
+                document = sampleDocument(url),
+                renderedHtml = "<html/>",
+                discussion = null,
+            ),
+        )
+        assertEquals(null, vm.currentSessionProgressOrNull())
+        vm.onReadProgressChanged(0f)
+        assertEquals(0f, vm.currentSessionProgressOrNull() ?: -1f, 0.001f)
+    }
+
+    @Test
+    fun scrollingBackToQuestionTopClearsSessionAnchorAndRestoreFallback() = runTest {
+        val url = "https://www.wanandroid.com/wenda/show/14601"
+        val state = ReaderPageState.Content(
+            document = sampleDocument(url),
+            renderedHtml = "<html/>",
+            discussion = ReaderDiscussion(
+                answers = listOf(
+                    DiscussionPost(
+                        id = 100, author = "A", date = "2026", likes = 1,
+                        contentHtml = "<p>a</p>", preview = "a",
+                    ),
+                    DiscussionPost(
+                        id = 205, author = "B", date = "2026", likes = 2,
+                        contentHtml = "<p>b</p>", preview = "b",
+                    ),
+                ),
+                incomplete = false,
+                loadState = DiscussionLoadState.READY,
+            ),
+            restoreAnchor = DiscussionAnchor(answerId = 100, offsetPx = 12),
+        )
+        val vm = createViewModelWithState(
+            delegate = createActionDelegate(InMemoryReadRecordDao()),
+            url = url,
+            state = state,
+        )
+        vm.onDiscussionAnchorChanged(205, 48)
+        assertEquals(205, vm.currentDiscussionAnchor()?.answerId)
+
+        vm.onDiscussionAnchorChanged(0, 0)
+
+        assertEquals(null, vm.currentDiscussionAnchor())
+        val content = vm.uiState.value.pageState as ReaderPageState.Content
+        assertEquals(null, content.restoreAnchor)
+        assertEquals(null, vm.resolveRestoreAnchor(content))
+    }
+
     private fun createActionDelegate(recordDao: InMemoryReadRecordDao): ArticleActionDelegate {
         val store = ArticleCollectStore(ArticleRepository(unstubbedApi()), FlowEventBus(), storeScope)
         return ArticleActionDelegate(

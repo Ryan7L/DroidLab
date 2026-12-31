@@ -1,10 +1,6 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import per.goweii.wanandroid.core.config.SettingStore
-import per.goweii.wanandroid.core.web.policy.HostInterceptPolicy
-import per.goweii.wanandroid.core.ext.showSafely
 import android.content.Context
-import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
@@ -14,10 +10,14 @@ import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.auth.LoginGate
+import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.core.web.policy.HostInterceptPolicy
 import per.goweii.wanandroid.databinding.DialogWebMenuBinding
 import per.goweii.wanandroid.feature.mine.activity.HostInterceptActivity
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity
+import per.goweii.wanandroid.ui.base.BaseBindingBottomSheetDialogFragment
 
 /**
  * 网页/阅读页更多操作 M3 底部弹层（[BaseBindingBottomSheetDialogFragment] + Edge-to-Edge 底部安全区）。

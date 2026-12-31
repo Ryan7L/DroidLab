@@ -1,13 +1,6 @@
 package per.goweii.wanandroid.feature.mine.activity
 
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.app.Config
-import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import androidx.recyclerview.widget.SimpleItemAnimator
 import android.content.Context
-import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
@@ -25,15 +18,18 @@ import per.goweii.wanandroid.feature.mine.adapter.MyShareAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.MyShareUiState
 import per.goweii.wanandroid.feature.mine.viewmodel.MyShareViewModel
 import per.goweii.wanandroid.feature.mine.viewmodel.ShareAuditFilter
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.motion.FilterChipMotion
 import per.goweii.wanandroid.ui.motion.UiMotion
 import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.util.ScrollTopHelper
 import per.goweii.wanandroid.ui.util.configurePagedRefresh
 import per.goweii.wanandroid.ui.util.setOnDoubleClickListener
 import per.goweii.wanandroid.ui.util.setupLinearList
 import per.goweii.wanandroid.ui.util.syncLoadMoreState
+import per.goweii.wanandroid.ui.viewmodel.ArticlePageUiEvent
 
 /**
  * 我的分享文章列表页（M3 设计对齐版：顶部 +分享 胶囊 + 3 列统计卡 + 审核状态筛选 + 悬浮扩展 FAB）。

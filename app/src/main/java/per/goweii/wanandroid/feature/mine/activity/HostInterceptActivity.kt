@@ -42,6 +42,14 @@ class HostInterceptActivity :
     private var lastClickPos: Int = TAB_WHITE
 
     override fun initView(savedInstanceState: Bundle?) {
+        supportFragmentManager.setFragmentResultListener(AddHostDialog.RESULT_KEY, this) { _, result ->
+            val host = result.getString(AddHostDialog.ARG_RESULT_HOST).orEmpty().trim()
+            if (host.isNotEmpty()) {
+                val tab = result.getInt(AddHostDialog.ARG_TAB, TAB_WHITE)
+                val target = if (tab == TAB_BLACK) blackAdapter else whiteAdapter
+                target.add(InterceptHost(host, true))
+            }
+        }
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.btnAction.setOnClickListener { openAddHostDialog(binding.vp.currentItem) }
 
@@ -139,13 +147,7 @@ class HostInterceptActivity :
         )
 
     private fun openAddHostDialog(tabPosition: Int) {
-        val target = if (tabPosition == TAB_BLACK) blackAdapter else whiteAdapter
-        AddHostDialog.show(this) { host ->
-            val trimmed = host.trim()
-            if (trimmed.isNotEmpty()) {
-                target.add(InterceptHost(trimmed, true))
-            }
-        }
+        AddHostDialog.show(this, tabPosition)
     }
 
     companion object {

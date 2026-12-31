@@ -1,9 +1,8 @@
 package per.goweii.wanandroid.data.repository
 
-import per.goweii.wanandroid.core.result.AppResult
-import per.goweii.wanandroid.core.network.error.runNetworkCall
 import per.goweii.wanandroid.core.auth.AuthManager
-import per.goweii.wanandroid.core.network.error.ApiException
+import per.goweii.wanandroid.core.network.error.runNetworkCall
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiRegistry
 import per.goweii.wanandroid.data.remote.api.WanApi

@@ -284,6 +284,57 @@ class BookViewModelTest {
         assertFalse(page2.hasMore)
     }
 
+    @Test
+    fun `BookDetailViewModel reopening completed tutorial keeps full progress when only first page loaded`() = runTest {
+        val progressStore = InMemoryProgressStore()
+        progressStore.saveRecent(
+            TutorialRecentProgress(
+                tutorialId = 548,
+                tutorialName = "Android 进阶",
+                chapterTitle = "第 40 节",
+                chapterUrl = "https://wanandroid.com/blog/show/40",
+                chapterIndex = 40,
+                totalChapters = 40,
+                learnedChapters = 40,
+                overallPercent = 100,
+                isCompleted = true,
+            ),
+        )
+        val allChapters = (1..40).map { i ->
+            ArticleDto(id = i, title = "第 $i 节", link = "https://wanandroid.com/blog/show/$i")
+        }
+        val readRecords = (1..40).map { i ->
+            ReadRecordModel(
+                link = "https://wanandroid.com/blog/show/$i",
+                title = "第 $i 节",
+                time = i.toLong(),
+                lastTime = i.toLong(),
+                percent = ReadRecordModel.MAX_PERCENT,
+            )
+        }
+        val api = fakeWanApi(
+            onGetTutorialArticles = { page, _, _ ->
+                val slice = allChapters.subList(0, 20)
+                WanResponse(
+                    code = 0,
+                    data = PageDto(curPage = page + 1, datas = slice, over = false, total = 40),
+                )
+            },
+        )
+        val vm = BookDetailViewModel(
+            bookId = 548,
+            tutorialRepository = TutorialRepository(api, progressStore),
+            readRecordRepository = ReadRecordRepository { FakeReadRecordDao(MutableStateFlow(readRecords)) },
+        )
+
+        vm.loadInitialIfNeeded()
+
+        val stored = progressStore.loadAll()[548]
+        assertEquals(40, stored?.learnedChapters)
+        assertEquals(100, stored?.overallPercent)
+        assertTrue(stored?.isCompleted == true)
+    }
+
     private class InMemoryProgressStore : TutorialProgressStore {
         private val map = linkedMapOf<Int, TutorialRecentProgress>()
         override fun loadRecent(): TutorialRecentProgress? = map.values.maxByOrNull { it.updatedAtMs }

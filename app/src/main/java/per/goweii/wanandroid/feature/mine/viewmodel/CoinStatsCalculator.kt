@@ -1,11 +1,11 @@
 package per.goweii.wanandroid.feature.mine.viewmodel
 
+import per.goweii.wanandroid.domain.model.wan.CoinRecordModel
+import per.goweii.wanandroid.domain.model.wan.UserCoinModel
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
-import per.goweii.wanandroid.domain.model.wan.CoinRecordModel
-import per.goweii.wanandroid.domain.model.wan.UserCoinModel
 
 /** 等级进度与积分统计快照。 */
 data class CoinHeroStats(

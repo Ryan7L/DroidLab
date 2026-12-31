@@ -52,6 +52,17 @@ class WanDiscussionAnchorStore(
         }
     }
 
+    /** 清除指定问答的已保存锚点（用户主动滚回题干顶部）。 */
+    fun clear(questionId: Int) {
+        if (questionId <= 0) return
+        synchronized(lock) {
+            val entries = decodeEntries()
+            if (entries.remove(questionId) != null) {
+                storage.writeRaw(json.encodeToString(entries.values.toList()))
+            }
+        }
+    }
+
     private fun decodeEntries(): LinkedHashMap<Int, AnchorRecord> {
         val raw = storage.readRaw().orEmpty()
         val result = LinkedHashMap<Int, AnchorRecord>()

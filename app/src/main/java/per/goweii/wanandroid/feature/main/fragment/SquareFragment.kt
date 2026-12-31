@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.feature.main.fragment
 
-import per.goweii.wanandroid.app.Config
 import android.os.Bundle
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import androidx.fragment.app.viewModels
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
@@ -13,6 +11,7 @@ import per.goweii.wanandroid.databinding.FragmentSquareBinding
 import per.goweii.wanandroid.feature.main.activity.ShareArticleActivity
 import per.goweii.wanandroid.feature.main.viewmodel.SquareViewModel
 import per.goweii.wanandroid.ui.adapter.ArticleAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.ui.util.ScrollTopHelper
 import per.goweii.wanandroid.ui.util.observePagedArticleState
 import per.goweii.wanandroid.ui.util.setOnDoubleClickListener

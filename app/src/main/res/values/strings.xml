@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="app_label">玩安卓</string>
     <string name="dialog_btn_yes">确定</string>
     <string name="dialog_btn_no">取消</string>
@@ -445,7 +445,7 @@
     <string name="setting_dynamic_sub">Android 12+ 自动提取系统壁纸主色</string>
     <string name="setting_dynamic_palette_label">当前壁纸取色色板</string>
     <string name="setting_skin_title">主题皮肤</string>
-    <string name="setting_skin_sub">默认玩蓝 + 4 套精选皮肤（翡冷翠 / 琥珀橘 / 暮光紫 / 蔷薇粉）</string>
+    <string name="setting_skin_sub">默认星海蓝 + 4 套精选皮肤（翡冷翠 / 琥珀橘 / 暮光紫 / 蔷薇粉）</string>
     <string name="setting_skin_follow_wallpaper">跟随壁纸</string>
     <string name="setting_group_reading_pref">首页与阅读偏好</string>
     <string name="setting_read_later_title">书签与稍后阅读提醒</string>
@@ -471,7 +471,7 @@
     <string name="setting_btn_logout">退出当前账号</string>
 
     <!-- strings_m3_skin -->
-    <string name="skin_default">玩蓝</string>
+    <string name="skin_default">星海蓝</string>
     <string name="skin_teal">翡冷翠</string>
     <string name="skin_amber">琥珀橘</string>
     <string name="skin_violet">暮光紫</string>

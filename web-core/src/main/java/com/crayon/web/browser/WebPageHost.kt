@@ -405,12 +405,15 @@ class WebPageHost(
                 // 永不提供 proceed 旁路；无论主文档还是子资源，证书错误都先安全取消。
                 handler.cancel()
                 if (view !== webView) return
-                // 可恢复的 SSL 证书错误只回调本方法（不会走 onReceivedError），必须转成页面错误态。
-                pageLifecycle?.onPageError(
-                    WebViewClient.ERROR_FAILED_SSL_HANDSHAKE,
-                    "SSL 证书校验失败：${sslErrorDescription(error.primaryError)}",
-                    error.url?.takeIf { it.isNotBlank() } ?: view.url.orEmpty(),
-                )
+                // onReceivedSslError 也会被子资源（图片/脚本/iframe）的证书错误触发，且没有 request.isForMainFrame。
+                // 只有错误 URL 就是当前主文档时才转成整页错误，否则仅取消该子资源。
+                if (isCurrentMainDocumentUrl(error.url)) {
+                    pageLifecycle?.onPageError(
+                        WebViewClient.ERROR_FAILED_SSL_HANDSHAKE,
+                        "SSL 证书校验失败：${sslErrorDescription(error.primaryError)}",
+                        error.url?.takeIf { it.isNotBlank() } ?: view.url.orEmpty(),
+                    )
+                }
             }
 
             @RequiresApi(Build.VERSION_CODES.O)
@@ -680,6 +683,17 @@ class WebPageHost(
         ViewCompat.requestApplyInsets(activity.window.decorView)
         pageLifecycle?.onFullscreenChanged(false)
         return true
+    }
+
+    private fun isCurrentMainDocumentUrl(url: String?): Boolean {
+        val candidate = url?.trim().orEmpty().substringBefore('#').trimEnd('/')
+        if (candidate.isEmpty()) return false
+        val main = ((lastLoad as? WebPageLoad.Url)?.url ?: webView?.url)
+            .orEmpty()
+            .trim()
+            .substringBefore('#')
+            .trimEnd('/')
+        return main.isNotEmpty() && candidate == main
     }
 
     companion object {

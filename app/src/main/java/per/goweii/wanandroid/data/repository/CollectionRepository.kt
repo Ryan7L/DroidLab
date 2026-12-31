@@ -1,13 +1,11 @@
 package per.goweii.wanandroid.data.repository
 
-import per.goweii.wanandroid.core.result.onSuccess
-import per.goweii.wanandroid.core.result.AppResult
-import per.goweii.wanandroid.core.network.error.runNetworkCall
-import per.goweii.wanandroid.core.network.error.ApiException
-import per.goweii.wanandroid.core.event.FlowEventBus
-import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.core.event.AppEvent
+import per.goweii.wanandroid.core.event.AppEventBus
+import per.goweii.wanandroid.core.event.FlowEventBus
+import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.core.result.onSuccess
 import per.goweii.wanandroid.data.mapper.toCollectWebsite
 import per.goweii.wanandroid.data.mapper.toDomain
 import per.goweii.wanandroid.data.remote.ApiRegistry
@@ -51,6 +49,7 @@ class CollectionRepository(
                 articleId = primaryId,
                 collected = false,
                 originId = originId.takeIf { it > 0 }?.toLong(),
+                collectId = collectId.toLong(),
             ),
         )
     }

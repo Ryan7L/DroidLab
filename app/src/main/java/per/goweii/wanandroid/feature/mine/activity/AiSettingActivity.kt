@@ -21,6 +21,15 @@ class AiSettingActivity :
     override val applyDefaultBottomSystemBarInset: Boolean = false
 
     override fun initView(savedInstanceState: Bundle?) {
+        supportFragmentManager.setFragmentResultListener(
+            InfoEditDialog.RESULT_KEY,
+            this,
+        ) { _, result ->
+            val input = result.getString(InfoEditDialog.ARG_RESULT_INPUT).orEmpty()
+            if (input != SettingStore.getInstance().aiApiKey) {
+                SettingStore.getInstance().aiApiKey = input
+            }
+        }
         EdgeToEdgeUtils.applyContentInsets(binding.nsv, includeIme = true)
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
@@ -90,11 +99,7 @@ class AiSettingActivity :
             .title(getString(R.string.ai_api_key))
             .text(currentKey)
             .lines(3)
-            .show { input ->
-                if (input != currentKey) {
-                    SettingStore.getInstance().aiApiKey = input
-                }
-            }
+            .show()
     }
 
     companion object {

@@ -14,7 +14,6 @@ import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.databinding.ActivityUserInfoBinding
-import per.goweii.wanandroid.feature.login.activity.AuthActivity
 import per.goweii.wanandroid.ui.toast.ToastMaker
 
 /**
@@ -99,7 +98,7 @@ class UserInfoActivity :
                 }
 
                 AuthState.LoggedOut -> {
-                    AuthActivity.startQuickLogin(this)
+                    // 登录失效由全局 LoginNotifier 统一拉起登录页；这里只退出资料页，避免并发启动两个登录页。
                     finish()
                 }
             }

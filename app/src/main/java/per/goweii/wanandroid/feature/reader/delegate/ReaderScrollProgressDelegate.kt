@@ -54,8 +54,14 @@ class ReaderScrollProgressDelegate(
         onProgressBarUpdate((clamped * 100f).roundToInt(), false)
     }
 
-    fun syncReaderProgress(webView: WebView? = currentWebView()) {
-        webView?.evaluateJavascript(JS_SYNC_READER_PROGRESS, null)
+    fun syncReaderProgress(
+        webView: WebView? = currentWebView(),
+        allowShortComplete: Boolean = true,
+    ) {
+        webView?.evaluateJavascript(
+            "window.__readerSyncProgress && window.__readerSyncProgress($allowShortComplete);",
+            null,
+        )
     }
 
     fun onFallbackPageStarted() {
@@ -127,9 +133,6 @@ class ReaderScrollProgressDelegate(
 
     companion object {
         private const val FALLBACK_SYNC_DELAY_MS = 320L
-        private const val JS_SYNC_READER_PROGRESS =
-            "window.__readerSyncProgress && window.__readerSyncProgress(true);"
-
         /**
          * 计算原网页降级模式下的阅读进度（纯函数）：
          * - 视图高度尚未测量或短页未完成首载时返回 `null`，避免误报 100%；

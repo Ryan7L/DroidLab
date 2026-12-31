@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.core.web.reader.site
 
-import kotlinx.serialization.json.jsonObject
 import com.crayon.web.reader.extract.SiteExtractor
 import com.crayon.web.reader.model.ExtractedArticle
 import com.crayon.web.reader.model.FetchedPage
@@ -8,6 +7,7 @@ import com.crayon.web.util.ContentUtils
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jsoup.nodes.Element
 

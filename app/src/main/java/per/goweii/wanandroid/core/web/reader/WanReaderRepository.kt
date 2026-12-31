@@ -21,9 +21,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import per.goweii.wanandroid.data.remote.dto.wan.PageDto
-import per.goweii.wanandroid.data.remote.dto.wan.WendaCommentDto
-import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
@@ -34,6 +31,9 @@ import per.goweii.wanandroid.core.web.reader.discussion.WanDiscussionMapper
 import per.goweii.wanandroid.core.web.reader.rules.ReaderRuleSnapshot
 import per.goweii.wanandroid.core.web.reader.rules.WanReaderRuleRegistry
 import per.goweii.wanandroid.core.web.reader.site.WanQuestionSiteExtractor
+import per.goweii.wanandroid.data.remote.dto.wan.PageDto
+import per.goweii.wanandroid.data.remote.dto.wan.WendaCommentDto
+import per.goweii.wanandroid.data.repository.ArticleRepository
 import java.util.concurrent.atomic.AtomicLong
 
 /** 阅读文档加载结果。 */

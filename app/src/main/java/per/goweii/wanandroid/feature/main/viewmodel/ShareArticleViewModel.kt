@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
-import per.goweii.wanandroid.ui.base.BaseViewModel
-import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.ui.base.BaseViewModel
 
 data class ShareArticleUiState(
     val isSubmitting: Boolean = false,

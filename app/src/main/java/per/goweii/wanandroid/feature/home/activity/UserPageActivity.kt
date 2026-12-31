@@ -1,43 +1,32 @@
 package per.goweii.wanandroid.feature.home.activity
 
-import per.goweii.wanandroid.core.image.ImageLoader
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.BuildConfig
-import per.goweii.wanandroid.ui.state.PageViewState
-import per.goweii.wanandroid.domain.passcode.PasscodeType
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import kotlin.math.abs
-import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import com.scwang.smart.refresh.layout.api.RefreshHeader
-import com.scwang.smart.refresh.layout.api.RefreshFooter
-import androidx.recyclerview.widget.SimpleItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Context
-import android.graphics.Color
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
-import java.text.NumberFormat
-import java.util.Random
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.core.log.AppLogger
-import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.core.ext.randomLetter
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.databinding.ActivityUserPageBinding
+import per.goweii.wanandroid.domain.passcode.PasscodeType
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageUiEvent
 import per.goweii.wanandroid.feature.home.viewmodel.UserPageViewModel
 import per.goweii.wanandroid.ui.adapter.ArticleAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.state.MultiStateHelper
+import per.goweii.wanandroid.ui.state.PageViewState
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.util.configurePagedRefresh
 import per.goweii.wanandroid.ui.util.setupLinearList
 import per.goweii.wanandroid.ui.util.syncLoadMoreState
+import java.text.NumberFormat
+import java.util.Random
 
 /**
  * 分享人主页（M3 视觉重构版：PrimaryContainer 头部信息卡 + 可折叠文章列表，完整保留玩口令分享与收藏交互）。

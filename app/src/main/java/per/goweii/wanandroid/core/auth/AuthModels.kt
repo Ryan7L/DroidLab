@@ -1,13 +1,13 @@
 package per.goweii.wanandroid.core.auth
 
-import per.goweii.wanandroid.core.network.error.BusinessException
-import per.goweii.wanandroid.data.remote.dto.wan.AuthDto
-import per.goweii.wanandroid.data.remote.dto.wan.CoinInfoDto
-import kotlinx.serialization.Serializable
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import per.goweii.wanandroid.core.network.error.BusinessException
+import per.goweii.wanandroid.data.remote.dto.wan.AuthDto
+import per.goweii.wanandroid.data.remote.dto.wan.CoinInfoDto
 
 /**
  * 本地持久化的用户会话快照。

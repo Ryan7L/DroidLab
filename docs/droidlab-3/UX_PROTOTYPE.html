@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>DroidLab · UX 走查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edeeeb;color:#20241f;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none;padding:8px 12px;min-height:44px;border-radius:8px}button:hover{background:#e9ebe7}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:2px solid #476150;outline-offset:-2px}
+h1,h2,h3,p{margin:0}h1{font-size:20px;letter-spacing:-.5px}h2{font-size:23px;line-height:1.4}h3{font-size:16px}p,small{color:#636860}a{color:inherit}small{font-size:12px}header,main{max-width:1120px;margin:auto;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}header{border-bottom:1px solid #d6d9d2}header div,.line{display:flex;align-items:center;gap:8px}main{display:grid;grid-template-columns:1fr minmax(350px,390px) 1fr;align-items:start;gap:clamp(20px,4vw,58px);padding-top:28px}
+aside{padding-top:13px}aside>p{font-size:14px;margin:10px 0 22px}.case{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;padding:15px 12px;margin:3px 0}.case b,.mono{font:600 12px/2 monospace;letter-spacing:.1em}.case small{display:block;margin-top:4px}.case.on,.solid,.solid:hover,.picked,.picked:hover{background:#242822;color:white}.case.on small{color:#d2d8d0}.note{margin-top:24px;padding-top:17px;border-top:1px solid #cfd3ca;font-size:13px;color:#62675f}
+#phone{position:relative;isolation:isolate;background:#fff;height:clamp(630px,calc(100dvh - 137px),844px);border:1px solid #c5c9c2;border-radius:26px;overflow:hidden;box-shadow:0 16px 40px #1526190d;align-self:start}
+#app{display:flex;height:100%;flex-direction:column}.bar,footer,.row,.space{display:flex;align-items:center;justify-content:space-between;gap:8px}.bar{min-height:60px;border-bottom:1px solid #eee;padding:6px 10px;flex-shrink:0}.bar h3{margin-left:7px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar button{padding:6px 10px}.bar svg{vertical-align:middle}.body{overflow:auto;flex:1;overscroll-behavior:contain;scrollbar-width:thin;padding:0 18px 22px}.row,.item{padding:13px 0;width:100%;border-bottom:1px solid #e3e5e0;border-radius:0;text-align:left}.item>button{font-size:17px;font-weight:650;text-align:left;line-height:1.55;width:100%;padding:3px 0}.item small{font-size:13px}.item .space button{padding:2px 8px;font-size:13px;min-height:40px}.item p{font-size:14px}.row span+span{color:#5e655d;font-size:13px;max-width:50%}.tag{display:inline-block;font-size:12px;background:#e9ebe6;border-radius:5px;padding:2px 6px}.body h2{margin:20px 0 12px}.body>h3{margin:18px 0 5px}.body>.solid{margin:12px 0;width:100%}
+footer{border-top:1px solid #ddd;padding:8px 6px 12px;gap:0}footer button{font-size:12px;flex:1;padding:3px;display:grid;justify-items:center;gap:2px}footer .current{font-weight:700}footer svg{width:44px;height:26px;padding:3px;border-radius:14px}footer .current svg{background:#e1e4de}
+#pull{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;background:#eff1ed;border-radius:9px;margin:12px 0;touch-action:none;user-select:none;min-height:54px}#pull b{font-size:14px}#pull.active{background:#282e26;color:white}
+.wrap{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.wrap button{border:1px solid #d6d9d2;border-radius:25px}.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.shelf button{padding:0;text-align:left}.cover{aspect-ratio:4/4.8;background:#e7e9e5;display:flex;flex-direction:column;justify-content:space-between;padding:14px;font-size:19px;font-weight:bold;margin-bottom:4px;border-left:5px solid #c1c6be}.shelf button:nth-child(even) .cover{background:#d9dcd6}
+.reader p{color:#343831;font-size:16px;line-height:1.95;margin:16px 0}.reader{padding-bottom:78px}.code{background:#f1f3ee;border-radius:6px;white-space:pre-wrap;padding:14px}.fab{position:absolute;bottom:22px;right:18px;border-radius:32px;box-shadow:0 4px 20px #1112;padding:12px 18px}
+#overlay{position:absolute;inset:0;display:flex;background:#14191355;align-items:center;justify-content:center}#overlay[hidden],#toast[hidden]{display:none}.box{background:white;border-radius:20px;padding:22px;width:88%;max-height:92%;overflow:auto}.box p{margin:12px 0 18px}.box .line{justify-content:flex-end;flex-wrap:wrap}.sheet{align-self:end;width:100%;border-radius:22px 22px 0 0;padding-bottom:24px}.box .row{padding:12px 0}#toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:11px 18px;background:#21251f;color:white;border-radius:24px;width:max-content;max-width:86%;pointer-events:none}
+form{display:flex;gap:8px;margin-top:16px}input{width:100%;min-width:0;padding:10px;background:#f2f3f0;border:1px solid #d6dbd4;border-radius:8px}form button{flex-shrink:0}.empty{text-align:center;padding:50px 12px}.empty p{margin-bottom:16px}.empty button{border:1px solid #ccc}
+#steps{list-style:none;padding:0;margin:18px 0}#steps li{display:flex;gap:10px;margin:14px 0;font-size:14px;color:#51584e}#steps i{display:inline-grid;place-items:center;flex:none;width:21px;height:21px;border:1px solid #aeb6ab;border-radius:99px;font:12px monospace}#steps .done i{background:#334831;color:white}#steps .done{color:#273f2a}#summary{padding:14px;background:#fff9;border-radius:12px;margin-top:16px;font-size:14px;overflow-wrap:anywhere}#route{margin:7px 0 14px;line-height:1.7}#reset{padding-left:0;text-decoration:underline}
+@media(max-width:900px){main{grid-template-columns:minmax(300px,390px) 1fr}.intro{grid-column:1/-1}.intro>p,.intro .note{display:none}#cases{display:flex;overflow:auto;gap:6px}.case{width:auto;white-space:nowrap}.case small{display:none}aside{padding:0}}
+@media(max-width:680px){main,header{padding:12px;display:block}header{display:flex}header small,header a:first-child,.intro h2{display:none}#phone{height:clamp(540px,76dvh,800px);max-width:412px;margin:10px auto 22px;border-radius:17px}.case{padding:10px;gap:6px}#review{max-width:412px;margin:auto}.bar{gap:2px}.bar button{padding:6px}footer button{font-size:12px}.item>button{font-size:16px}}
+</style></head>
+<body><header><div><h1>DroidLab</h1><small>／　UX 走查　01</small></div><div><a href="UX.md">路径说明</a>　<a href="WORKBENCH.html">设计工作台 ↗</a></div></header>
+<main><aside class="intro"><h2>从任务开始</h2><p>选一条任务，在中间操作。切换任务会重置模拟数据，完成的任务会打勾。</p><nav id="cases" aria-label="走查任务"></nav>
+<div class="note">灰阶线框只用于验证入口和返回。所有数据均为本地示例，刷新即重置。登录、系统权限、分享与网络请求均不实际执行。</div></aside>
+<section id="phone" aria-label="手机交互原型"><div id="app"></div><div id="overlay" hidden></div><div id="toast" role="status" hidden></div></section>
+<aside id="review"><small class="mono">当前任务</small><h2 id="goal"></h2><ol id="steps"></ol><div class="note">当前路径</div><div id="route"></div><div id="summary" aria-live="polite"></div><button id="reset">重试本条任务</button><div class="note">按 Esc 返回上一步。只演示本轮关键任务，完整功能以 UX 与界面总账为准。完成走查不等于设计验收。</div></aside></main>
+<script>
+const $=s=>document.getElementById(s)
+const tasks=[
+['找到文章，留到稍后','搜索 · 阅读 · 稍后读','home',['点搜索，搜「布局」','打开第一篇文章','点阅读工具，加入稍后读','返回首页，去我的 → 稍后读','从列表重新打开这篇文章']],
+['继续上次的教程','二楼 · 章节 · 回到首页','home',['下拉教程条，或点击教程','打开第一本书','继续阅读第 2 章','回目录选第 3 章，再返回核对进度','退出二楼，回首页']],
+['游客收藏遇到登录','取消 · 登录 · 确认收藏','home',['点第一篇文章的收藏','取消登录，原行保持未收藏','再次收藏并模拟登录','回到原处，再点一次收藏','从我的 → 收藏核对文章']],
+['清空前反悔','确认框 · Toast · 空态','later',['点击清空','取消，核对列表没有变化','再次清空并确认','查看空态，返回我的']],
+['保留偏好，切换外观','设置 · 外观 · 动效','mine',['从我的进入设置','点外观，选择其他皮肤','进入动效，选择其他预设','回设置，检查两项均保留']],
+['从问题进入讨论','问答 · 回答 · 返回','qa',['点问题，打开讨论','从索引跳到第 2 条回答','回到问题','返回问答，再点分享文章']]
+]
+const title=['一次图片加载，为什么触发了三次布局？','给离线阅读加一份可靠的缓存','如何处理 Android 的返回手势？','从一行日志看懂协程取消']
+const names={home:'首页',square:'广场',qa:'问答',nav:'导航',mine:'我的',search:'搜索',read:'阅读',later:'稍后读',fav:'收藏',shelf:'教程二楼',book:'教程目录',chapter:'阅读章节',settings:'设置',theme:'外观',motion:'动效',discussion:'讨论',explore:'探索',share:'分享文章'}
+const glyphs={home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',square:'M3 4H21V17H11L6 21V17H3Z M7 9H17 M7 13H14',qa:'M5 9a7 7 0 1 1 10 6l-3 1v1 M12 21h.1',nav:'M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z',mine:'M7 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M3 21a9 6 0 0 1 18 0',back:'M20 12H4 M11 5L4 12L11 19',scan:'M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M3 12H21'}
+const icon=k=>'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[k]+'"/></svg>'
+const btn=(a,t,c='',label='')=>'<button class="'+c+'" data-act="'+a+'" '+(label?'aria-label="'+label+'"':'')+'>'+t+'</button>'
+const row=(a,t,u='›')=>btn(a,'<span>'+t+'</span><span>'+u+'</span>','row')
+const empty=(t,a,l)=>'<div class="empty"><p>'+t+'</p>'+btn(a,l)+'</div>'
+const styles=['星海蓝','翡冷翠','琥珀橘','暮光紫','蔷薇粉'],modes=['灵动','流光','跃动','极简','空间','关闭'],books=['Android 布局原理','Kotlin 协程入门','应用性能分析','图解网络请求']
+const finished=new Set()
+let which=0,stage=0,stack=[],u,modal='',timer,prior
+const curr=()=>stack.at(-1)
+function start(i){
+ which=i;stage=0;closeBox();clearTimeout(timer);$('toast').hidden=true
+ u={later:i===3?[0,1]:[],login:i===5,fav:[],skin:0,motion:0,night:0,qa:true,progress:[2,1,1,1],shelf:0,answer:0}
+ stack=(i===3?['mine','later']:[tasks[i][2]]).map(key=>({key,pos:0,n:0}))
+ draw()
+}
+function tick(i,n){if(which===i&&stage===n){stage++;if(stage===tasks[i][3].length)finished.add(i)}}
+function report(){
+ let t=tasks[which]
+ $('cases').innerHTML=tasks.map((a,i)=>btn('case:'+i,'<b>'+(finished.has(i)?'✓':'0'+(i+1))+'</b><span>'+a[0]+'<small>'+a[1]+'</small></span>','case '+(i===which?'on':''))).join('')
+ $('goal').textContent=t[0];$('steps').innerHTML=t[3].map((s,i)=>'<li class="'+(i<stage?'done':'')+'"><i>'+(i<stage?'✓':i+1)+'</i>'+s+'</li>').join('')
+ $('route').textContent=stack.map(s=>names[s.key]).join('  ›  ')+(modal?'  ›  '+modal:'')
+ $('summary').textContent=stage===t[3].length?'已走完这条路径。检查返回位置与预期是否一致。':'下一步 · '+t[3][stage]
+}
+function toast(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2000)}
+function save(){if(curr()&&$('body'))curr().pos=$('body').scrollTop}
+function go(key,n=0){save();stack.push({key,n,pos:0});draw()}
+function back(){
+ if(modal){if(modal==='登录'&&which===2)tick(2,1);if(modal==='清空稍后读')tick(3,1);closeBox();report();return}
+ if(stack.length===1){if(curr().key!=='home')tab('home');return}
+ let old=stack.pop().key
+ if(old==='chapter'&&!curr().n&&u.progress[0]===3)tick(1,3)
+ if(old==='shelf'&&curr().key==='home')tick(1,4)
+ if(old==='later'&&curr().key==='mine'&&!u.later.length)tick(3,3)
+ if(curr().key==='settings'&&u.skin&&u.motion)tick(4,3)
+ draw()
+}
+function tab(key){save();u.pos??={};u.pos[curr().key]=curr().pos;stack=[{key,pos:u.pos[key]||0,n:0}];draw()}
+function closeBox(){modal='';$('overlay').hidden=true;$('overlay').innerHTML='';$('app').inert=false;if(prior?.isConnected)prior.focus({preventScroll:true});prior=null}
+function box(t,body,actions,sheet=false){
+ if(!modal)prior=document.activeElement
+ modal=t;$('app').inert=true;$('overlay').hidden=false;$('overlay').innerHTML='<div role="dialog" aria-modal="true" aria-label="'+t+'" class="box '+(sheet?'sheet':'')+'"><h2>'+t+'</h2>'+body+'<div class="line">'+actions+'</div></div>'
+ $('overlay').querySelector('button').focus();report()
+}
+function item(n){return '<div class="item">'+btn('article:'+n,title[n])+'<div class="space"><small>'+['林川 · 2 小时前','钟夏 · 昨天','周舟 · 3 天前','小岚 · 4 天前'][n]+'</small>'+btn('star:'+n,u.fav.includes(n)?'★ 已收藏':'☆ 收藏')+'</div></div>'}
+function read(n){return '<article class="reader"><h2>'+title[n]+'</h2><small>技术文章　·　阅读示例</small><p>'+['想象一次打开列表的过程。标题很快出现，图片却慢一步。视图原本给图片留下了多少空间？','网络不可用时，读者最在意的是已经打开的内容还能不能继续阅读。','用户从文章进入大图，按一次返回，应该看到刚刚点开的那一段。','协程被取消后，正在执行的任务会在合适的位置检查状态。'][n]+'</p><h3>从一次操作开始</h3><p>先记录触发动作时的状态，再对照内容加载后的变化。这样可以将等待过程和最终结果分开观察。</p><div class="code">开始 → 等待 → 完成或恢复</div><p>试试下方的阅读工具。加入稍后读后，即使没有登录也可以从“我的”重新进入。</p></article>'+btn('tools','阅读工具　＋','solid fab')}
+function search(s){
+ let found=title.map((t,i)=>t.toLowerCase().includes((s.q||'').toLowerCase())?i:-1).filter(i=>i!==-1)
+ return '<form id="query"><input id="term" aria-label="搜索文章" placeholder="输入关键词，例如布局" maxlength="48">'+btn('run','搜索','solid')+'</form>'+(s.q?(found.length?'<h3>找到 '+found.length+' 篇文章</h3>'+found.map(item).join(''):empty('没有匹配的文章','resetSearch','换个关键词')):'<h3>热门搜索</h3><div class="wrap">'+['布局','缓存','协程','Android'].map(t=>btn('query:'+t,t)).join('')+'</div>')
+}
+function draw(){
+ clearTimeout(timer);$("toast").hidden=true;closeBox()
+ let s=curr(),k=s.key,n=s.n,base=['home','square',...(u.qa?['qa']:[]),'nav','mine'],root=base.includes(k),actions='',body='',heading=names[k]
+ switch(k){
+ case 'home':
+ heading='DroidLab';actions=btn('open:explore','探索')+btn('open:search','搜索')+btn('scan',icon('scan'),'','扫一扫')
+ body='<button id="pull" data-act="open:shelf"><b>教程书架</b><small>点击或下拉进入二楼 ↓</small></button><div class="space"><h3>最新文章</h3><small>推荐内容</small></div>'+title.map((v,i)=>item(i)).join('');break
+ case 'explore':body='<h2>探索热榜</h2><small>示例平台　·　今日热门</small>'+[2,1,0].map(item).join('');break
+ case 'square':actions=btn('publish','分享文章');body=[3,2,0].map(item).join('');break
+ case 'qa':actions=btn('publish','分享文章');body='<h2>每日一问</h2>'+row('open:discussion','布局变化时，如何保持列表位置？','查看回答 ›')+'<p>点击问题查看回答</p>';break
+ case 'discussion':body='<h2>布局变化时，如何保持列表位置？</h2><p>加载图片后，如何让读者继续看原来的那一行？</p><div class="wrap">'+btn('answer:1','回答 1')+btn('answer:2','回答 2')+'</div>'+(u.answer?'<h3>回答 '+u.answer+'</h3><p>'+(u.answer===2?'用条目的稳定标识和相对顶部的偏移恢复位置。':'先给封面预留固定比例的空间。')+'</p>'+row('answer:0','↑ 回到问题'):'<p>选择索引查看回答</p>');break
+ case 'nav':actions=btn('open:search','搜索');body='<h2>知识分类</h2>'+row('topic:布局','布局原理')+row('topic:协程','Kotlin 协程')+'<h2>常用网站</h2>'+row('external','Android 开发者网站','网页 ↗');break
+ case 'mine':actions=btn('open:settings','设置');body='<h2>'+(u.login?'示例用户':'游客')+'</h2><p>'+(u.login?'已模拟登录':'稍后读保存在本机，收藏需要登录')+'</p><h3>阅读记录</h3>'+row('open:later','稍后读',u.later.length+' 篇　›')+row('open:fav','收藏',u.login?u.fav.length+' 篇　›':'登录查看　›')+'<h3>偏好</h3>'+row('open:theme','外观',styles[u.skin]+'　›')+row('open:settings','设置')+'<div class="note">原型简化了其他入口，完整列表见 P17。</div>';break
+ case 'search':body=search(s);break
+ case 'read':body=read(n);break
+ case 'later':case 'fav':
+ if(k==='later'&&u.later.length)actions=btn('clear','清空')
+ body=u[k].length?u[k].map(item).join(''):empty(k==='later'?'还没有稍后读文章':'暂时没有收藏','back','返回');break
+ case 'shelf':body='<h2>教程书架</h2><div class="wrap">'+['全部','在读','已完成'].map((v,i)=>btn('filter:'+i,v,u.shelf===i?'picked':'')).join('')+'</div><div class="shelf">'+books.map((t,i)=>u.shelf===2||(u.shelf===1&&u.progress[i]===1)?'':btn('book:'+i,'<div class="cover"><small>教程　0'+(i+1)+'</small>'+t+'</div><small>'+(u.progress[i]===1?'未开始':'上次读到第 '+u.progress[i]+' 章')+'</small>')).join('')+'</div>'+(u.shelf===2?empty('暂无已完成的教程','filter:0','查看全部'):'');break
+ case 'book':body='<h2>'+books[n]+'</h2><p>共 4 章 · '+(u.progress[n]===1?'未开始':'上次读到第 '+u.progress[n]+' 章')+'</p>'+btn('chapter:'+u.progress[n],u.progress[n]===1?'开始阅读':'继续阅读 · 第 '+u.progress[n]+' 章','solid')+'<h3>目录</h3>'+[1,2,3,4].map(i=>row('chapter:'+i,'第 '+i+' 章　'+['开始之前','基本概念','实践案例','小结'][i-1],i===u.progress[n]&&i>1?'最近阅读':'›')).join('');break
+ case 'chapter':body='<h2>第 '+u.progress[n]+' 章　'+['开始之前','基本概念','实践案例','小结'][u.progress[n]-1]+'</h2><small>'+books[n]+'</small><div class="reader"><p>这是一段模拟教材。点击下方按钮回目录，再打开第 3 章。回到目录时，最近阅读和继续阅读按钮会指向同一章节。</p></div>'+btn('back','回目录','solid');break
+ case 'settings':body='<h3>个性化</h3>'+row('open:theme','外观',styles[u.skin]+' · '+['跟随系统','日间','夜间'][u.night]+' ›')+row('open:motion','动效',modes[u.motion]+' ›')+'<h3>内容</h3>'+row('qaToggle','显示问答栏目',u.qa?'已开启':'已关闭');break
+ case 'theme':body='<h3>明暗模式</h3><div class="wrap">'+['跟随系统','日间','夜间'].map((t,i)=>btn('night:'+i,t,u.night===i?'picked':'')).join('')+'</div><h3>固定皮肤</h3>'+styles.map((t,i)=>row('skin:'+i,t,u.skin===i?'✓ 已选':'')).join('')+row('open:motion','动效',modes[u.motion]+' ›')+'<div class="note">原型用灰阶验证偏好回写。颜色可在设计工作台改动或扩展。动态色分支见 P25。</div>';break
+ case 'motion':body='<h3>选择动效</h3><p>不影响皮肤与明暗</p>'+modes.map((t,i)=>row('motion:'+i,t,u.motion===i?'✓ 已选':'')).join('')+'<div class="note">仅模拟偏好选择。五种实际动效请按设计规范另做分镜。</div>';break
+ case 'share':body='<h2>分享文章</h2><p>这是文章投稿入口。真实提交需要标题和网址。</p>'+row('back','返回原栏目');break
+ }
+ $('app').innerHTML='<div class="bar">'+(root?'':btn('back',icon('back'),'','返回'))+'<h3>'+heading+'</h3>'+actions+'</div><div class="body" id="body">'+body+'</div>'+(root?'<footer>'+base.map(v=>btn('tab:'+v,icon(v)+names[v],k===v?'current':'')).join('')+'</footer>':'')
+ $('body').scrollTop=s.pos||0
+ if(k==='search'){$('term').value=s.q||'';$('query').onsubmit=e=>{e.preventDefault();run($('term').value)}}
+ if(k==='home')wirePull()
+ report()
+}
+function run(q){let s=curr();s.q=q.trim();s.pos=0;if(s.q==='布局')tick(0,0);draw()}
+function login(){box('登录','<p>收藏与账号关联。取消后保留当前页面，仍可使用稍后读。</p>',btn('back','取消')+btn('login','模拟登录','solid'))}
+function act(action){
+ let [a,v]=action.split(':'),n=Number(v),s=curr()
+ switch(a){
+ case 'case':start(n);return
+ case 'reset':start(which);return
+ case 'tab':tab(v);return
+ case 'back':back();return
+ case 'open':
+ if(v==='fav'&&!u.login){login();return}
+ if(v==='shelf')tick(1,0)
+ if(v==='later'&&u.later.includes(0))tick(0,3)
+ if(v==='fav'&&u.fav.includes(0))tick(2,4)
+ if(v==='settings')tick(4,0)
+ if(v==='discussion'){u.answer=0;tick(5,0)}
+ go(v);return
+ case 'query':run(v);return
+ case 'run':run($('term').value);return
+ case 'resetSearch':run('');return
+ case 'topic':go('search');run(v);return
+ case 'article':if(n===0&&s.key==='search')tick(0,1);if(n===0&&s.key==='later')tick(0,4);go('read',n);return
+ case 'star':
+ if(!u.login){if(n===0)tick(2,0);login();return}
+ save();if(u.fav.includes(n)){u.fav=u.fav.filter(i=>i!==n);draw();toast('已取消收藏')}else{u.fav.push(n);if(!n)tick(2,3);draw();toast('已收藏')}return
+ case 'login':u.login=true;tick(2,2);save();draw();toast('模拟登录成功');return
+ case 'tools':box('阅读工具',row('later',u.later.includes(s.n)?'移出稍后读':'加入稍后读')+row('star:'+s.n,u.fav.includes(s.n)?'取消收藏':'收藏')+row('preview:朗读','朗读')+row('preview:打开原文','打开原文')+row('preview:分享海报','分享海报'),btn('back','收起'),true);return
+ case 'preview':box(v,'<p>该动作的真实交接不在本轮原型内。保留阅读位置。</p>',btn('back','返回阅读','solid'));return
+ case 'later':if(u.later.includes(s.n)){u.later=u.later.filter(i=>i!==s.n);toast('已移出稍后读')}else{u.later.unshift(s.n);if(!s.n)tick(0,2);toast('已加入稍后读')}closeBox();report();return
+ case 'clear':tick(3,0);box('清空稍后读','<p>将移除本机稍后读中的 '+u.later.length+' 篇文章，收藏和阅读历史不受影响。清空后无法恢复。</p>',btn('back','取消')+btn('confirmClear','清空稍后读','solid'));return
+ case 'confirmClear':u.later=[];tick(3,2);draw();toast('稍后读已清空');return
+ case 'filter':u.shelf=n;draw();return
+ case 'book':if(!n)tick(1,1);go('book',n);return
+ case 'chapter':if(n===2&&!s.n)tick(1,2);u.progress[s.n]=n;go('chapter',s.n);return
+ case 'answer':u.answer=n;if(n===2)tick(5,1);if(!n)tick(5,2);draw();return
+ case 'publish':if(!u.login){login();return}if(s.key==='qa')tick(5,3);go('share');return
+ case 'skin':case 'motion':case 'night':save();u[a]=n;if(a==='skin'&&n)tick(4,1);if(a==='motion'&&n)tick(4,2);draw();return
+ case 'qaToggle':u.qa=!u.qa;draw();return
+ case 'external':case 'scan':box(a==='scan'?'扫码与相册':'外部网页','<p>这是系统交接位置。原型不调用相机，也不会打开外部链接。</p>',btn('back','回到原处','solid'));return
+ }
+}
+function wirePull(){
+ const bar=$('pull'),markup=bar.innerHTML
+ let y=null,d=0,suppress=false
+ function reset(){y=null;d=0;bar.style.height='';bar.classList.remove('active');bar.innerHTML=markup}
+ bar.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;y=e.clientY;suppress=false;bar.setPointerCapture(e.pointerId)}
+ bar.onpointermove=e=>{if(y===null)return;d=Math.max(0,e.clientY-y);if(d>5){suppress=true;bar.classList.toggle('active',d>96);bar.style.height=54+Math.min(130,d)*.65+'px';bar.textContent=d>96?'松手进入教程书架':d>44?'松手刷新 · 继续拉进入二楼':'下拉刷新'}}
+ bar.onpointercancel=reset
+ bar.onpointerup=()=>{let delta=d;reset();if(delta>96)act('open:shelf');else if(delta>44)toast('已刷新示例列表')}
+ bar.onclick=e=>{if(suppress&&e.detail){e.stopPropagation();suppress=false}}
+}
+document.addEventListener('click',e=>{
+ if(e.target===$('overlay')){back();return}
+ let b=e.target.closest('button[data-act]');if(b){e.preventDefault();act(b.dataset.act)}
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back()}})
+$('reset').onclick=()=>start(which)
+start(0)
+</script></body></html>

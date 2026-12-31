@@ -592,7 +592,7 @@
                                 android:paddingBottom="2dp"
                                 android:textAppearance="@style/TextAppearance.DroidLab.LabelSmall"
                                 android:textColor="?attr/colorOnTertiaryContainer"
-                                tools:text="玩蓝" />
+                                tools:text="@string/skin_default" />
 
                             <ImageView
                                 style="@style/Widget.DroidLab.Mine.MenuRowChevron"

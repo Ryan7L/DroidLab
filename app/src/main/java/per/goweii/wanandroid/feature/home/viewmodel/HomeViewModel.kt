@@ -1,14 +1,6 @@
 package per.goweii.wanandroid.feature.home.viewmodel
 
-import per.goweii.wanandroid.domain.model.wan.BannerModel
-import per.goweii.wanandroid.domain.model.wan.ArticleModel
-import per.goweii.wanandroid.data.repository.HomeRepository
-import per.goweii.wanandroid.data.repository.ArticleRepository
-import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
-import kotlinx.coroutines.job
-import per.goweii.wanandroid.ui.base.BaseViewModel
 import com.scwang.smart.refresh.layout.ktx.PageResult
-import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -19,11 +11,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
+import per.goweii.wanandroid.data.repository.ArticleRepository
+import per.goweii.wanandroid.data.repository.HomeRepository
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.domain.model.wan.BannerModel
+import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.ui.state.PageViewState
+import per.goweii.wanandroid.ui.viewmodel.ArticleCollectRequests
 import per.goweii.wanandroid.ui.viewmodel.applyCollectChanges
 import per.goweii.wanandroid.ui.viewmodel.clearArticleCollectFlags
 import per.goweii.wanandroid.ui.viewmodel.targetArticleId

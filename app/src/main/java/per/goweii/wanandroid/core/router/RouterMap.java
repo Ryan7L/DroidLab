@@ -9,9 +9,9 @@ import androidx.annotation.NonNull;
 
 import per.goweii.wanandroid.app.runtime.AppManager;
 import per.goweii.wanandroid.feature.home.activity.UserPageActivity;
-import per.goweii.wanandroid.feature.web.WebActivity;
 import per.goweii.wanandroid.feature.mine.activity.AboutAuthorActivity;
 import per.goweii.wanandroid.feature.mine.activity.SettingActivity;
+import per.goweii.wanandroid.feature.web.WebActivity;
 
 /**
  * @author CuiZhen

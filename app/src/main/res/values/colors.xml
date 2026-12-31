@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <!-- =========================================================
-         1. 玩蓝 (Default Cobalt Blue) - Light / Dark / Fixed
+         1. 星海蓝 (Default Cobalt Blue) - Light / Dark / Fixed
          ========================================================= -->
     <color name="blue_light_primary">#004AC6</color>
     <color name="blue_light_onPrimary">#FFFFFF</color>

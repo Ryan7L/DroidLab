@@ -4,7 +4,6 @@ import android.animation.ObjectAnimator
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -27,13 +26,13 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.core.auth.LoginGate
 import per.goweii.wanandroid.core.config.GuideStore
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.copyText
+import per.goweii.wanandroid.core.ext.openBrowser
+import per.goweii.wanandroid.core.ext.setOnDebouncedClickListener
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.tts.TtsPlaybackController
 import per.goweii.wanandroid.core.tts.TtsSource
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.ext.setOnDebouncedClickListener
-import per.goweii.wanandroid.core.ext.copyText
-import per.goweii.wanandroid.core.ext.openBrowser
 import per.goweii.wanandroid.core.web.policy.UrlIdentity
 import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import per.goweii.wanandroid.core.web.policy.WanNavigationPolicy
@@ -95,7 +94,10 @@ class WebActivity :
 
         val restoredPage = savedInstanceState?.getString(STATE_URL)?.let { url ->
             WebNavigationSnapshot(
-                url, savedInstanceState.getString(STATE_TITLE).orEmpty(), savedInstanceState.getString(STATE_ALIAS),
+                url,
+                savedInstanceState.getString(STATE_TITLE).orEmpty(),
+                savedInstanceState.getString(STATE_ALIAS),
+                savedInstanceState.getBoolean(STATE_INITIAL_COMPLETED, false),
             )
         }
         parseIntentAndInitViewModel(restoredPage)
@@ -151,6 +153,7 @@ class WebActivity :
         outState.putString(STATE_URL, snapshot.url)
         outState.putString(STATE_TITLE, snapshot.title)
         outState.putString(STATE_ALIAS, snapshot.initialAlias)
+        outState.putBoolean(STATE_INITIAL_COMPLETED, snapshot.initialNavigationCompleted)
         pageHost.saveHistory(snapshot.url)?.let { outState.putBundle(STATE_HISTORY, it) }
     }
 
@@ -601,6 +604,7 @@ class WebActivity :
         private const val STATE_URL = "web.currentUrl"
         private const val STATE_TITLE = "web.currentTitle"
         private const val STATE_ALIAS = "web.initialAlias"
+        private const val STATE_INITIAL_COMPLETED = "web.initialCompleted"
         private const val STATE_HISTORY = "web.history"
 
         private const val EXTRA_URL = "url"

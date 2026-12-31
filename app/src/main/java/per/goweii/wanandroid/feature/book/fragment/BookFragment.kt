@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.feature.book.fragment
 
-import per.goweii.wanandroid.ui.toast.ToastMaker
 import android.graphics.Typeface
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import android.os.Bundle
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -24,8 +22,10 @@ import per.goweii.wanandroid.feature.book.adapter.BookAdapter
 import per.goweii.wanandroid.feature.book.viewmodel.BookShelfFilter
 import per.goweii.wanandroid.feature.book.viewmodel.BookUiEvent
 import per.goweii.wanandroid.feature.book.viewmodel.BookViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
+import per.goweii.wanandroid.ui.toast.ToastMaker
 
 /**
  * 教程书架页（首页二楼，对齐 `M3_BookShelf` 设计）：

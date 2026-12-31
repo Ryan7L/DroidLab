@@ -1,17 +1,17 @@
 package per.goweii.wanandroid.feature.home.fragment
 
-import per.goweii.wanandroid.ui.dialog.TipDialog
-import per.goweii.wanandroid.core.ext.collectWhenStarted
 import android.os.Bundle
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.databinding.FragmentSearchHistoryBinding
 import per.goweii.wanandroid.feature.home.adapter.HotKeyAdapter
 import per.goweii.wanandroid.feature.home.adapter.SearchHistoryAdapter
 import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
+import per.goweii.wanandroid.ui.dialog.TipDialog
 import per.goweii.wanandroid.ui.util.ScrollTopHelper
 
 /**

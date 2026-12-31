@@ -1,13 +1,6 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import per.goweii.wanandroid.ui.widget.CollectView
-import per.goweii.wanandroid.feature.main.adapter.WebDialogPagerAdapter
-import per.goweii.wanandroid.domain.model.wan.ArticleModel
-import per.goweii.wanandroid.databinding.DialogWebBinding
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.theme.themeColor
 import android.animation.ValueAnimator
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -28,8 +21,14 @@ import per.goweii.wanandroid.core.ext.configureStandard
 import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.databinding.DialogWebBinding
+import per.goweii.wanandroid.domain.model.wan.ArticleModel
+import per.goweii.wanandroid.feature.main.adapter.WebDialogPagerAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.ui.motion.UiMotion
 import per.goweii.wanandroid.ui.motion.applyOverlayMotion
+import per.goweii.wanandroid.ui.toast.ToastMaker
 
 /**
  * 站内网页快速预览悬浮弹窗（对齐 m3_webdialog：24dp 圆角卡片 + 域名与全屏阅读顶栏 + Expressive 悬浮胶囊坞 + 独立关闭圆钮）。

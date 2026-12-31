@@ -4,10 +4,10 @@
 
 设置页支持独立选择：
 - **主题模式**：浅色、深色、跟随系统（由 [ThemeModeManager](src/main/java/per/goweii/wanandroid/core/theme/ThemeModeManager.kt) 管理）
-- **皮肤主题**：5 套 M3 色板——玩蓝（默认）、翡冷翠（Teal）、琥珀橘（Amber）、暮光紫（Violet）、蔷薇粉（Rose），用户未手动选择时回退服务端下发的 `theme` 配置（兼容旧皮肤 key：`blue`/`green`/`gold`/`red`/`pink`）
+- **皮肤主题**：5 套 M3 色板——星海蓝（默认）、翡冷翠（Teal）、琥珀橘（Amber）、暮光紫（Violet）、蔷薇粉（Rose），用户未手动选择时回退服务端下发的 `theme` 配置（兼容旧皮肤 key：`blue`/`green`/`gold`/`red`/`pink`）
 - **动态取色（Material You）**：Android 12+ 支持开启 `DynamicColors` 跟随系统壁纸取色，优先级高于固定皮肤 Overlay
 
-皮肤控制颜色和视觉层级。新版动效风格可以独立选择，首页二楼、阅读浮球和不同玩口令可保留专属表现。换肤不改变手势阈值、口令类型、业务结果或所选动效。详见[场景设计](../docs/droidlab-3/SCENE_DESIGN.md)与[现有动效基线](../docs/UI_MOTION_GUIDE.md)。
+皮肤控制颜色和视觉层级。新版动效风格可以独立选择，首页二楼、阅读浮球和不同玩口令可保留专属表现。换肤不改变手势阈值、口令类型、业务结果或所选动效。详见[场景设计](../docs/droidlab-3/UX.md)与[现有动效基线](../docs/UI_MOTION_GUIDE.md)。
 
 ## 核心文件位置
 

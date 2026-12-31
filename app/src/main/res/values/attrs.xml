@@ -74,5 +74,6 @@
     </declare-styleable>
 
     <attr name="colorSplashBackground" format="color" />
+    <attr name="colorSplashIconBackground" format="color" />
 
 </resources>

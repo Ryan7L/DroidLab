@@ -1,23 +1,17 @@
 package per.goweii.wanandroid.feature.home.fragment
 
-import per.goweii.wanandroid.core.router.UrlOpener
-import per.goweii.wanandroid.core.config.SettingStore
-import per.goweii.wanandroid.core.config.AppConfigStore
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
-import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import androidx.recyclerview.widget.SimpleItemAnimator
 import android.os.Bundle
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.config.AppConfigStore
+import per.goweii.wanandroid.core.config.SettingStore
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.router.Router
+import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.FragmentHomeBinding
@@ -30,8 +24,10 @@ import per.goweii.wanandroid.feature.home.viewmodel.HomeViewModel
 import per.goweii.wanandroid.feature.main.activity.ScanActivity
 import per.goweii.wanandroid.feature.main.fragment.MainFragment
 import per.goweii.wanandroid.ui.adapter.ArticleAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.util.ScrollTopHelper
 import per.goweii.wanandroid.ui.util.configurePagedRefresh
 import per.goweii.wanandroid.ui.util.setOnDoubleClickListener

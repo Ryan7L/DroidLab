@@ -1,10 +1,5 @@
 package per.goweii.wanandroid.feature.main.dialog
 
-import per.goweii.wanandroid.databinding.DialogAdvertBinding
-import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
-import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
-import android.view.View
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
@@ -21,10 +16,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.showSafely
 import per.goweii.wanandroid.core.image.ImageLoader
+import per.goweii.wanandroid.core.router.Router
+import per.goweii.wanandroid.data.remote.dto.developer.AdvertDto
+import per.goweii.wanandroid.databinding.DialogAdvertBinding
+import per.goweii.wanandroid.feature.main.dialog.AdvertDialog.Companion.COUNTDOWN_TICK_MS
+import per.goweii.wanandroid.ui.base.BaseBindingDialogFragment
 import per.goweii.wanandroid.ui.widget.ParallaxStackLayout
 
 /**

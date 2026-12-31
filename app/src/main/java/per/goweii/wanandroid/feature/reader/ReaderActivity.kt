@@ -36,14 +36,14 @@ import per.goweii.wanandroid.core.auth.LoginGate
 import per.goweii.wanandroid.core.config.RecommendLoader
 import per.goweii.wanandroid.core.ext.applySystemBarsPadding
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.ext.copyText
+import per.goweii.wanandroid.core.ext.openBrowser
 import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.router.Router
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.core.tts.TtsPlaybackController
 import per.goweii.wanandroid.core.tts.TtsSource
-import per.goweii.wanandroid.core.ext.copyText
-import per.goweii.wanandroid.core.ext.openBrowser
 import per.goweii.wanandroid.core.web.policy.FallbackReaderNavigationPolicy
 import per.goweii.wanandroid.core.web.policy.ReaderNavigationPolicy
 import per.goweii.wanandroid.core.web.policy.UrlIdentity
@@ -127,7 +127,10 @@ class ReaderActivity :
 
                 override fun onReaderPageFinished() {
                     discussionDelegate.onPageFinished(pageHost?.webView)
-                    scrollProgressDelegate.syncReaderProgress(pageHost?.webView)
+                    scrollProgressDelegate.syncReaderProgress(
+                        pageHost?.webView,
+                        allowShortComplete = viewModel.canAllowShortPageProgress(),
+                    )
                     showArticleFooter()
                 }
 
@@ -138,10 +141,10 @@ class ReaderActivity :
                 override fun onReaderRendererRecovered() {
                     discussionDelegate.onRendererRecovered(
                         webView = pageHost?.webView,
-                        content = viewModel.uiState.value.pageState as? ReaderPageState.Content,
-                        sessionAnchor = viewModel.currentDiscussionAnchor(),
-                        sessionProgress = viewModel.currentSessionProgress(),
-                    )
+                    content = viewModel.uiState.value.pageState as? ReaderPageState.Content,
+                    sessionAnchor = viewModel.currentDiscussionAnchor(),
+                    sessionProgress = viewModel.currentSessionProgressOrNull(),
+                )
                 }
 
                 override fun onReaderWebViewReady(webView: WebView) {

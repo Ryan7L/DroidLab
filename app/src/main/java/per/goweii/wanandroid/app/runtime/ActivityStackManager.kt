@@ -3,6 +3,7 @@ package per.goweii.wanandroid.app.runtime
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import per.goweii.wanandroid.app.runtime.ActivityStackManager.popActivity
 import per.goweii.wanandroid.core.log.AppLogger
 import java.lang.ref.WeakReference
 import java.util.ArrayDeque

@@ -4,8 +4,8 @@ import android.content.Context
 import android.util.AttributeSet
 import android.widget.FrameLayout
 import androidx.core.content.withStyledAttributes
-import kotlin.math.min
 import per.goweii.wanandroid.R
+import kotlin.math.min
 
 /**
  * 支持 `android:maxWidth` 与 `android:maxHeight` 尺寸上限约束的轻量 [FrameLayout]

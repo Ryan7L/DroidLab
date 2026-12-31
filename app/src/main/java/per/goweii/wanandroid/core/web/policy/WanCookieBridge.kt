@@ -1,7 +1,6 @@
 package per.goweii.wanandroid.core.web.policy
 
 import android.webkit.CookieManager
-import per.goweii.wanandroid.core.network.NetworkConfig
 import com.crayon.web.browser.WebRequestInterceptor
 import com.crayon.web.browser.WebResourceRequestInfo
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +12,7 @@ import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import per.goweii.wanandroid.core.network.NetworkConfig
 
 /**
  * WanAndroid 登录状态在 OkHttp CookieJar 与系统 WebView CookieManager 之间的边界。
@@ -74,7 +74,7 @@ object WanCookieBridge {
                     }
                 }
             }
-            cookieManager.flush()
+            flushRequests.trySend(Unit)
         } catch (_: Exception) {
             // 清理失败不阻断登出流程。
         }

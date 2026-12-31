@@ -1,9 +1,6 @@
 package per.goweii.wanandroid.feature.mine.adapter
 
-import java.util.Locale
-import java.util.Date
 import android.content.Context
-import java.text.SimpleDateFormat
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.text.HtmlCompat
@@ -16,6 +13,9 @@ import per.goweii.wanandroid.databinding.ItemReadLaterBinding
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import per.goweii.wanandroid.ui.widget.NestedSwipeLayout
 import per.goweii.wanandroid.ui.widget.SwipeGroup
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 internal object ReadLaterDiffCallback : DiffUtil.ItemCallback<ReadLaterModel>() {
     override fun areItemsTheSame(oldItem: ReadLaterModel, newItem: ReadLaterModel): Boolean =

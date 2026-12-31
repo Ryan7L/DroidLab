@@ -1,6 +1,5 @@
 package per.goweii.wanandroid.core.web.reader
 
-import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import com.crayon.web.reader.model.FetchedPage
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
@@ -9,6 +8,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import per.goweii.wanandroid.core.web.policy.WanCookieBridge
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream

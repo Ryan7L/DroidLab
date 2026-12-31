@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -232,12 +233,15 @@ class ReaderViewModel(
             val sectionHtml = withContext(Dispatchers.Default) {
                 renderer.renderDiscussionSection(doc, result.discussion)
             }
-            _uiState.update {
-                it.copy(
-                    pageState = existingContent.copy(
+            _uiState.update { state ->
+                // 重渲染可能在本段挂起期间替换 renderedHtml/主题；必须基于最新 Content 更新，不能回写旧快照。
+                val current = state.pageState as? ReaderPageState.Content
+                if (current == null || current.document.id != doc.id) return@update state
+                state.copy(
+                    pageState = current.copy(
                         discussion = result.discussion,
                         discussionSectionHtml = sectionHtml,
-                        discussionRevision = existingContent.discussionRevision + 1,
+                        discussionRevision = current.discussionRevision + 1,
                         restoreAnchor = savedAnchor?.takeIf { result.discussion.answers.isNotEmpty() },
                     ),
                 )
@@ -282,29 +286,35 @@ class ReaderViewModel(
     ) {
         reRenderJob?.cancel()
         reRenderJob = viewModelScope.launch {
-            val latestContent = _uiState.value.pageState as? ReaderPageState.Content ?: return@launch
-            if (latestContent.document.id != content.document.id) return@launch
-            val html = withContext(Dispatchers.Default) {
-                renderer.render(latestContent.document, theme, typography, latestContent.discussion)
-            }
-            val current = _uiState.value.pageState as? ReaderPageState.Content ?: return@launch
-            if (current.document.id != content.document.id) return@launch
-            renderedTheme = theme
-            renderedTypography = typography
-            appliedDiscussionRevision = -1
-            val effectiveProgress = resolveRestoreProgress(current)
-            val effectiveAnchor = resolveRestoreAnchor(current)
-            _uiState.update { state ->
-                val cur = state.pageState as? ReaderPageState.Content ?: return@update state
-                if (cur.document.id != content.document.id) return@update state
-                state.copy(
-                    pageState = cur.copy(
-                        renderedHtml = html,
-                        restoreProgress = effectiveProgress,
-                        discussionSectionHtml = null,
-                        restoreAnchor = effectiveAnchor,
-                    ),
-                )
+            while (isActive) {
+                val latestContent = _uiState.value.pageState as? ReaderPageState.Content ?: return@launch
+                if (latestContent.document.id != content.document.id) return@launch
+                val sourceRevision = latestContent.discussionRevision
+                val html = withContext(Dispatchers.Default) {
+                    renderer.render(latestContent.document, theme, typography, latestContent.discussion)
+                }
+                val current = _uiState.value.pageState as? ReaderPageState.Content ?: return@launch
+                if (current.document.id != content.document.id) return@launch
+                // 渲染期间讨论答案可能更新：用最新的 discussion/章节版本重新渲染，避免把旧占位写回。
+                if (current.discussionRevision != sourceRevision) continue
+                renderedTheme = theme
+                renderedTypography = typography
+                appliedDiscussionRevision = -1
+                val effectiveProgress = resolveRestoreProgress(current)
+                val effectiveAnchor = resolveRestoreAnchor(current)
+                _uiState.update { state ->
+                    val cur = state.pageState as? ReaderPageState.Content ?: return@update state
+                    if (cur.document.id != content.document.id) return@update state
+                    state.copy(
+                        pageState = cur.copy(
+                            renderedHtml = html,
+                            restoreProgress = effectiveProgress,
+                            discussionSectionHtml = null,
+                            restoreAnchor = effectiveAnchor,
+                        ),
+                    )
+                }
+                return@launch
             }
         }
     }
@@ -430,7 +440,21 @@ class ReaderViewModel(
 
     /** 记录问答正在阅读的回答 ID 与偏移（按锁串行落盘，防止异步写入乱序覆盖最新位置）。 */
     fun onDiscussionAnchorChanged(answerId: Int, offsetPx: Int) {
-        if (answerId <= 0) return
+        if (answerId <= 0) {
+            // 用户滚回题干顶部：清空会话锚点及已持久化记录，避免恢复时被拉回旧回答。
+            latestSessionAnchor = null
+            _uiState.update { state ->
+                val content = state.pageState as? ReaderPageState.Content ?: return@update state
+                if (content.restoreAnchor == null) state
+                else state.copy(pageState = content.copy(restoreAnchor = null))
+            }
+            val questionId = boundQuestionId ?: return
+            val store = anchorStore ?: return
+            viewModelScope.launch(Dispatchers.IO) {
+                anchorWriteMutex.withLock { store.clear(questionId) }
+            }
+            return
+        }
         val anchor = DiscussionAnchor(answerId = answerId, offsetPx = offsetPx.coerceAtLeast(0))
         latestSessionAnchor = anchor
         val questionId = boundQuestionId ?: return
@@ -445,6 +469,14 @@ class ReaderViewModel(
 
     /** 返回当前会话内最新阅读的回答锚点（供渲染进程崩溃重建后恢复）。 */
     fun currentDiscussionAnchor(): DiscussionAnchor? = latestSessionAnchor
+
+    /** 问答仍在加载占位阶段时，不允许页面完成回调把短页误报为 100% 会话进度。 */
+    fun canAllowShortPageProgress(): Boolean {
+        val content = _uiState.value.pageState as? ReaderPageState.Content ?: return false
+        val discussion = content.discussion ?: return true
+        if (discussion.incomplete || discussion.loadState != DiscussionLoadState.READY) return false
+        return appliedDiscussionRevision >= content.discussionRevision
+    }
 
     /** 解析重建/恢复时应采用的阅读进度：优先取当前会话已上报位置（含主动滑回顶部 0f），未滚动过再回退历史进度。 */
     fun resolveRestoreProgress(content: ReaderPageState.Content): Float =
@@ -476,6 +508,9 @@ class ReaderViewModel(
 
     /** 返回当前会话内的最新阅读进度（供渲染进程崩溃重建后恢复原滚动位置）。 */
     fun currentSessionProgress(): Float = latestSessionProgress ?: 0f
+
+    /** 可空版本：区分“未滚动”与用户主动滚回顶部（0f），供渲染进程恢复使用。 */
+    fun currentSessionProgressOrNull(): Float? = latestSessionProgress
 
     /** 页面暂停/退出前立即刷入尚未落盘的最新阅读进度。 */
     fun flushReadProgress() {

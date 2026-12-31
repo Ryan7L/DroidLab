@@ -22,8 +22,6 @@ class EditCollectLinkDialog :
 
     override val adjustForIme: Boolean = true
 
-    private var onConfirm: ((name: String, link: String) -> Unit)? = null
-
     override fun initView(savedInstanceState: Bundle?) {
         val args = arguments
         val isAddMode = args?.getBoolean(ARG_ADD_MODE, false) ?: false
@@ -44,8 +42,19 @@ class EditCollectLinkDialog :
         binding.dialogEditCollectLinkTvYes.setOnClickListener {
             val title = binding.dialogEditCollectLinkEtTitle.text?.toString().orEmpty().trim()
             val link = binding.dialogEditCollectLinkEtLink.text?.toString().orEmpty().trim()
+            val args = arguments
+            val editId = args?.getInt(ARG_ID, 0) ?: 0
+            val addMode = args?.getBoolean(ARG_ADD_MODE, false) ?: false
             dismissAllowingStateLoss()
-            onConfirm?.invoke(title, link)
+            parentFragmentManager.setFragmentResult(
+                RESULT_KEY,
+                Bundle().apply {
+                    putBoolean(ARG_ADD_MODE, addMode)
+                    putInt(ARG_ID, editId)
+                    putString(ARG_NAME, title)
+                    putString(ARG_LINK, link)
+                },
+            )
         }
     }
 
@@ -57,34 +66,31 @@ class EditCollectLinkDialog :
 
     companion object {
         private const val TAG = "EditCollectLinkDialog"
-        private const val ARG_ADD_MODE = "arg_add_mode"
-        private const val ARG_NAME = "arg_name"
-        private const val ARG_LINK = "arg_link"
+        internal const val RESULT_KEY = "edit_collect_link_result"
+        internal const val ARG_ADD_MODE = "arg_add_mode"
+        internal const val ARG_ID = "arg_id"
+        internal const val ARG_NAME = "arg_name"
+        internal const val ARG_LINK = "arg_link"
 
         fun show(
             context: Context,
             data: CollectWebsiteModel,
-            onConfirm: (name: String, link: String) -> Unit,
         ) {
             EditCollectLinkDialog().apply {
                 arguments = Bundle().apply {
                     putBoolean(ARG_ADD_MODE, false)
+                    putInt(ARG_ID, data.id)
                     putString(ARG_NAME, data.name)
                     putString(ARG_LINK, data.link)
                 }
-                this.onConfirm = onConfirm
             }.showSafely(context, TAG)
         }
 
-        fun showAdd(
-            context: Context,
-            onConfirm: (name: String, link: String) -> Unit,
-        ) {
+        fun showAdd(context: Context) {
             EditCollectLinkDialog().apply {
                 arguments = Bundle().apply {
                     putBoolean(ARG_ADD_MODE, true)
                 }
-                this.onConfirm = onConfirm
             }.showSafely(context, TAG)
         }
     }

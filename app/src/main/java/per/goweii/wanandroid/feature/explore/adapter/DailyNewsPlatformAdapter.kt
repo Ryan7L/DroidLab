@@ -1,9 +1,6 @@
 package per.goweii.wanandroid.feature.explore.adapter
 
-import per.goweii.wanandroid.databinding.ItemExplorePlatformBinding
-import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 import android.content.Context
-import androidx.core.view.isInvisible
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -11,6 +8,8 @@ import com.chad.library.adapter4.BaseQuickAdapter
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.core.config.DailyNewsPlatform
 import per.goweii.wanandroid.core.theme.themeColor
+import per.goweii.wanandroid.databinding.ItemExplorePlatformBinding
+import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
 
 /**
  * 发现页平台选择弹窗两列网格多选适配器（支持勾选切换、全选/取消全选与对勾高亮反馈）。

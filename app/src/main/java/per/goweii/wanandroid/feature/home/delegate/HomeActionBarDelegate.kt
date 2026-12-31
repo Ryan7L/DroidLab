@@ -1,8 +1,6 @@
 package per.goweii.wanandroid.feature.home.delegate
 
-import android.graphics.drawable.ColorDrawable
 import android.content.res.ColorStateList
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.core.graphics.ColorUtils

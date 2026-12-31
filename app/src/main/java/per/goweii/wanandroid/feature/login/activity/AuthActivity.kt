@@ -1,15 +1,6 @@
 package per.goweii.wanandroid.feature.login.activity
 
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.ui.adapter.FixedFragmentPagerAdapter
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.core.ext.configureStandard
-import per.goweii.wanandroid.core.ext.applySystemBarsPadding
-import per.goweii.wanandroid.app.di.appContainer
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import android.content.ContextWrapper
 import android.content.Context
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -21,6 +12,8 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.core.auth.BiometricAuthException
@@ -29,14 +22,16 @@ import per.goweii.wanandroid.core.auth.BiometricPromptConfig
 import per.goweii.wanandroid.core.auth.BiometricStatus
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.ext.findActivity
-import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.ext.hideSoftInput
+import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.databinding.ActivityAuthBinding
 import per.goweii.wanandroid.feature.login.ui.AuthMotionController
 import per.goweii.wanandroid.feature.login.viewmodel.AuthMode
 import per.goweii.wanandroid.feature.login.viewmodel.AuthUiEvent
 import per.goweii.wanandroid.feature.login.viewmodel.AuthUiState
 import per.goweii.wanandroid.feature.login.viewmodel.AuthViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.widget.MotionActionButton.State
 
 /**

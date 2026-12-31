@@ -13,8 +13,8 @@ import okhttp3.Response
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
 import okhttp3.sse.EventSources
-import per.goweii.wanandroid.core.log.AppLogger
 import per.goweii.wanandroid.core.config.SettingStore
+import per.goweii.wanandroid.core.log.AppLogger
 import java.util.concurrent.TimeUnit
 
 /**

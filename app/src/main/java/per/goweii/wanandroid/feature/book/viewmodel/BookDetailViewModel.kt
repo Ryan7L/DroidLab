@@ -115,19 +115,25 @@ class BookDetailViewModel(
         }.getOrNull()
 
         val currentTotal = state.knownTotalCount.coerceAtLeast(entry.chapterNumber)
-        val hasFullerExisting = state.hasMore && existing != null && existing.totalChapters > currentTotal
-        val resolvedTotal = if (hasFullerExisting) existing.totalChapters else currentTotal
-        val resolvedLearned = if (hasFullerExisting) {
-            maxOf(existing.learnedChapters, state.learnedCount)
+        // 分页尚未加载完时，state.learnedCount / overallProgressPercent 只统计了已加载的前几页，
+        // 不能用它覆盖已有更完整的进度（尤其是 total 相同、已学 40/40 重开后只加载 20 节的场景）。
+        val resolvedTotal = maxOf(currentTotal, existing?.totalChapters ?: 0)
+        val resolvedLearned = if (state.hasMore) {
+            maxOf(existing?.learnedChapters ?: 0, state.learnedCount)
         } else {
             state.learnedCount
         }
-        val resolvedPercent = if (hasFullerExisting) {
-            existing.overallPercent
+        val resolvedPercent = if (state.hasMore) {
+            maxOf(existing?.overallPercent ?: 0, state.overallProgressPercent)
         } else {
             state.overallProgressPercent
         }
-        val completed = resolvedTotal > 0 && resolvedLearned >= resolvedTotal && !state.hasMore
+        val completed = if (state.hasMore) {
+            // 重开教程只加载首屏时，不能把已有的已完成状态降级。
+            existing?.isCompleted == true
+        } else {
+            resolvedTotal > 0 && resolvedLearned >= resolvedTotal
+        }
 
         val next = TutorialRecentProgress(
             tutorialId = bookId,

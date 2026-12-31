@@ -7,11 +7,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import per.goweii.wanandroid.data.repository.ReadLaterRepository
-import per.goweii.wanandroid.data.repository.ReadRecordRepository
 import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.result.runCatchingResult
 import per.goweii.wanandroid.data.local.model.ReadRecordModel
+import per.goweii.wanandroid.data.repository.ReadLaterRepository
+import per.goweii.wanandroid.data.repository.ReadRecordRepository
 import kotlin.math.roundToInt
 
 /**

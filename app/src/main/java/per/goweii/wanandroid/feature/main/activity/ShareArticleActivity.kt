@@ -1,12 +1,6 @@
 package per.goweii.wanandroid.feature.main.activity
 
-import per.goweii.wanandroid.core.router.UrlOpener
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.ui.dialog.LoadingDialog
-import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
-import android.text.Editable
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -21,13 +15,17 @@ import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.auth.LoginGate
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.core.log.AppLogger
-import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.core.ext.hideSoftInput
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.router.UrlOpener
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
+import per.goweii.wanandroid.core.web.theme.Material3WebThemeSource
 import per.goweii.wanandroid.databinding.ActivityShareArticleBinding
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleUiEvent
 import per.goweii.wanandroid.feature.main.viewmodel.ShareArticleViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.motion.bindInputMotion
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.widget.MotionActionButton
 
 /**

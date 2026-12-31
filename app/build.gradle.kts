@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.startup)
     implementation(libs.androidx.webkit)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.process)

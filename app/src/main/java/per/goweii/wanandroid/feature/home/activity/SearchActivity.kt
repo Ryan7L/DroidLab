@@ -1,10 +1,6 @@
 package per.goweii.wanandroid.feature.home.activity
 
-import per.goweii.wanandroid.core.config.SettingStore
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
-import android.view.View
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -15,17 +11,20 @@ import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.isInvisible
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.core.config.SettingStore
 import per.goweii.wanandroid.core.ext.collectWhenStarted
-import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
-import per.goweii.wanandroid.core.ext.setTextWithSelection
 import per.goweii.wanandroid.core.ext.hideSoftInput
+import per.goweii.wanandroid.core.ext.setTextWithSelection
+import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.ActivitySearchBinding
 import per.goweii.wanandroid.feature.home.fragment.SearchHistoryFragment
 import per.goweii.wanandroid.feature.home.fragment.SearchResultFragment
 import per.goweii.wanandroid.feature.home.viewmodel.SearchCommand
 import per.goweii.wanandroid.feature.home.viewmodel.SearchViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.motion.MotionFraction
 import per.goweii.wanandroid.ui.motion.UiMotion
 

@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import per.goweii.wanandroid.core.auth.AuthManager
 import per.goweii.wanandroid.core.auth.AuthState
-import per.goweii.wanandroid.ui.base.BaseViewModel
 import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.util.file.CacheUtils
+import per.goweii.wanandroid.ui.base.BaseViewModel
 
 data class SettingUiState(
     val cacheSize: String = "",

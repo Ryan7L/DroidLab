@@ -142,11 +142,12 @@ class ReaderDiscussionDelegate(
         webView: WebView?,
         content: ReaderPageState.Content?,
         sessionAnchor: DiscussionAnchor?,
-        sessionProgress: Float,
+        sessionProgress: Float?,
     ) {
         if (webView == null) return
         val anchor = sessionAnchor ?: content?.restoreAnchor
-        val fallback = sessionProgress.takeIf { it > 0f } ?: content?.restoreProgress ?: 0f
+        // 0f 是“用户主动滚回顶部”的有效位置，不能当作没有值而回退历史 restoreProgress。
+        val fallback = sessionProgress ?: content?.restoreProgress ?: 0f
         val latestSection = content?.discussionSectionHtml
         if (latestSection != null) {
             dispatchPatch(

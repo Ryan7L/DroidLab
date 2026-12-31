@@ -1,20 +1,19 @@
 package per.goweii.wanandroid.feature.explore.adapter
 
-import per.goweii.wanandroid.core.config.DailyNewsPlatform
 import android.content.Context
-import per.goweii.wanandroid.databinding.ItemArticleBinding
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import com.chad.library.adapter4.BaseQuickAdapter
-import java.text.NumberFormat
-import java.util.Locale
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.config.DailyNewsPlatform
 import per.goweii.wanandroid.core.theme.themeColor
 import per.goweii.wanandroid.databinding.ItemDailyNewsBinding
 import per.goweii.wanandroid.domain.model.trending.DailyNewsModel
 import per.goweii.wanandroid.ui.adapter.ViewBindingViewHolder
+import java.text.NumberFormat
+import java.util.Locale
 
 internal object DailyNewsDiffCallback : DiffUtil.ItemCallback<DailyNewsModel>() {
     override fun areItemsTheSame(oldItem: DailyNewsModel, newItem: DailyNewsModel): Boolean =

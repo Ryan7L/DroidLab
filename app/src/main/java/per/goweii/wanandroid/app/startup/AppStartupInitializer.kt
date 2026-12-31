@@ -6,28 +6,28 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import per.goweii.wanandroid.core.auth.AuthManager
-import per.goweii.wanandroid.core.auth.LoginGate
-import per.goweii.wanandroid.domain.passcode.PasscodeNavigator
-import per.goweii.wanandroid.domain.passcode.PasscodeTarget
 import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.runtime.ActivityStackManager
+import per.goweii.wanandroid.app.runtime.ProcessManager
+import per.goweii.wanandroid.core.auth.AuthManager
+import per.goweii.wanandroid.core.auth.LoginGate
+import per.goweii.wanandroid.core.event.LoginNotifier
+import per.goweii.wanandroid.core.ext.openOrCopyQQ
+import per.goweii.wanandroid.core.log.AppLogger
+import per.goweii.wanandroid.core.network.RetrofitClient
+import per.goweii.wanandroid.core.router.Param
+import per.goweii.wanandroid.core.router.Router
+import per.goweii.wanandroid.core.router.RouterMap
+import per.goweii.wanandroid.core.util.file.CacheUtils
+import per.goweii.wanandroid.core.web.policy.WanCookieBridge
+import per.goweii.wanandroid.core.web.reader.WanArticleStore
+import per.goweii.wanandroid.domain.passcode.PasscodeNavigator
+import per.goweii.wanandroid.domain.passcode.PasscodeTarget
+import per.goweii.wanandroid.feature.login.activity.AuthActivity
 import per.goweii.wanandroid.feature.login.activity.QuickLoginActivity
 import per.goweii.wanandroid.feature.main.activity.RouterActivity
 import per.goweii.wanandroid.ui.base.BaseActivity
 import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.core.log.AppLogger
-import per.goweii.wanandroid.core.network.RetrofitClient
-import per.goweii.wanandroid.core.util.file.CacheUtils
-import per.goweii.wanandroid.app.runtime.ProcessManager
-import per.goweii.wanandroid.core.web.policy.WanCookieBridge
-import per.goweii.wanandroid.core.web.reader.WanArticleStore
-import per.goweii.wanandroid.core.event.LoginNotifier
-import per.goweii.wanandroid.core.router.Param
-import per.goweii.wanandroid.core.router.Router
-import per.goweii.wanandroid.core.router.RouterMap
-import per.goweii.wanandroid.core.ext.openOrCopyQQ
-import per.goweii.wanandroid.feature.login.activity.AuthActivity
 
 /**
  * 应用启动聚合入口（唯一在 `AndroidManifest.xml` 中注册的 Jetpack App Startup 节点）。

@@ -7,6 +7,7 @@ data class WebNavigationSnapshot(
     val url: String,
     val title: String,
     val initialAlias: String?,
+    val initialNavigationCompleted: Boolean = false,
 )
 
 /**

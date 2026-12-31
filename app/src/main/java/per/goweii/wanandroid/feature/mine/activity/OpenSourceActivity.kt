@@ -1,15 +1,14 @@
 package per.goweii.wanandroid.feature.mine.activity
 
-import per.goweii.wanandroid.core.router.UrlOpener
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import android.content.Context
-import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Intent
 import android.os.Bundle
 import per.goweii.wanandroid.R
+import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.databinding.ActivityListPageBinding
-import per.goweii.wanandroid.feature.mine.adapter.OpenSourceAdapter
 import per.goweii.wanandroid.feature.mine.adapter.OpenProjectItem
+import per.goweii.wanandroid.feature.mine.adapter.OpenSourceAdapter
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
 import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.util.configurePureScroll
 import per.goweii.wanandroid.ui.util.setupLinearList

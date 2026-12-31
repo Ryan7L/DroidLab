@@ -11,12 +11,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import per.goweii.wanandroid.data.repository.ArticleRepository
 import per.goweii.wanandroid.core.event.AppEvent
 import per.goweii.wanandroid.core.event.AppEventBus
 import per.goweii.wanandroid.core.event.FlowEventBus
 import per.goweii.wanandroid.core.result.AppResult
 import per.goweii.wanandroid.core.result.onSuccess
+import per.goweii.wanandroid.data.repository.ArticleRepository
 
 /**
  * 站外网址收藏状态快照（按 URL 归档，保存服务端返回的收藏记录 ID 以便准确取消收藏）。

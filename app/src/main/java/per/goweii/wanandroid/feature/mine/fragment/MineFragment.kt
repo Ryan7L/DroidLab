@@ -1,18 +1,6 @@
 package per.goweii.wanandroid.feature.mine.fragment
 
-import per.goweii.wanandroid.core.image.ImageLoader
-import per.goweii.wanandroid.app.Config
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.base.BaseBindingFragment
-import com.scwang.smart.refresh.layout.simple.SimpleMultiListener
-import com.scwang.smart.refresh.layout.api.RefreshHeader
-import com.scwang.smart.refresh.layout.api.RefreshFooter
-import androidx.core.widget.NestedScrollView
-import androidx.core.view.isInvisible
-import android.widget.TextView
-import android.graphics.drawable.ColorDrawable
 import android.annotation.SuppressLint
-import android.graphics.Color
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -20,15 +8,17 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import com.scwang.smart.refresh.layout.ktx.PageResult
 import com.scwang.smart.refresh.layout.ktx.bindPageRequests
-import java.text.NumberFormat
+import per.goweii.wanandroid.R
+import per.goweii.wanandroid.app.Config
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
+import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.core.ext.collectWhenStarted
+import per.goweii.wanandroid.core.image.ImageLoader
 import per.goweii.wanandroid.core.theme.Skin
 import per.goweii.wanandroid.core.theme.SkinManager
 import per.goweii.wanandroid.core.theme.recreate.RecreateAnimation
 import per.goweii.wanandroid.core.theme.themeColor
-import per.goweii.wanandroid.app.runtime.AppManager
 import per.goweii.wanandroid.core.util.EdgeToEdgeUtils
 import per.goweii.wanandroid.databinding.FragmentMineBinding
 import per.goweii.wanandroid.feature.login.activity.AuthActivity
@@ -44,7 +34,9 @@ import per.goweii.wanandroid.feature.mine.activity.SettingActivity
 import per.goweii.wanandroid.feature.mine.activity.UserInfoActivity
 import per.goweii.wanandroid.feature.mine.viewmodel.MineUiState
 import per.goweii.wanandroid.feature.mine.viewmodel.MineViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingFragment
 import per.goweii.wanandroid.ui.dialog.ListDialog
+import java.text.NumberFormat
 
 /**
  * 我的页 Tab Fragment（M3 视觉重构版）：

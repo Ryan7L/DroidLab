@@ -1,28 +1,26 @@
 package per.goweii.wanandroid.feature.mine.activity
 
-import per.goweii.wanandroid.core.router.UrlOpener
-import per.goweii.wanandroid.ui.toast.ToastMaker
-import per.goweii.wanandroid.ui.dialog.TipDialog
-import per.goweii.wanandroid.R
-import per.goweii.wanandroid.ui.base.BaseBindingActivity
-import androidx.recyclerview.widget.SimpleItemAnimator
 import android.content.Context
-import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
+import per.goweii.wanandroid.R
 import per.goweii.wanandroid.app.di.appContainer
 import per.goweii.wanandroid.app.di.viewModelFactory
 import per.goweii.wanandroid.core.ext.collectWhenStarted
 import per.goweii.wanandroid.core.ext.copyText
 import per.goweii.wanandroid.core.ext.openBrowser
+import per.goweii.wanandroid.core.router.UrlOpener
 import per.goweii.wanandroid.databinding.ActivityListPageBinding
 import per.goweii.wanandroid.feature.mine.adapter.ReadLaterAdapter
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterUiEvent
 import per.goweii.wanandroid.feature.mine.viewmodel.ReadLaterViewModel
+import per.goweii.wanandroid.ui.base.BaseBindingActivity
+import per.goweii.wanandroid.ui.dialog.TipDialog
 import per.goweii.wanandroid.ui.state.MultiStateHelper
 import per.goweii.wanandroid.ui.state.renderPageState
+import per.goweii.wanandroid.ui.toast.ToastMaker
 import per.goweii.wanandroid.ui.util.configurePureScroll
 import per.goweii.wanandroid.ui.util.setupLinearList
 
